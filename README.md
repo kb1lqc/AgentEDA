@@ -1,40 +1,159 @@
 # AgentEDA
 
-Agentic EDA run from Claude Code: the plugin, the `agenteda` CLI and (later) the board template that tie
-[AgentEDA-Parts](https://github.com/kb1lqc/AgentEDA-Parts) (datasheet numbers, equations, KiCad files) and
-[AgentEDA-Blocks](https://github.com/kb1lqc/AgentEDA-Blocks) (reusable circuit blocks with worst-case analysis)
-together. The user is the mentor (intent, constraints, library curation, review, stamps); the agent is the mentee.
-Plan: [`docs/plan.md`](docs/plan.md). Tool map: [`docs/command-map.md`](docs/command-map.md).
+[![ci](https://github.com/kb1lqc/AgentEDA/actions/workflows/ci.yml/badge.svg)](https://github.com/kb1lqc/AgentEDA/actions/workflows/ci.yml)
 
-## Install
+Electronics design run from Claude Code. You are the **mentor**: you set the intent and constraints, curate the
+library, review, stamp, merge and tag. The agent is the **mentee**: it does the work, reports in short verdict lines,
+pushes back with evidence, and asks you one decision at a time.
 
-Claude Code on your computer (after you trust the folder):
+This repo is the front door: the Claude Code plugin and the `agenteda` command-line tool. They drive two repos:
+
+| Repo | What it holds |
+|---|---|
+| [AgentEDA-Parts](https://github.com/kb1lqc/AgentEDA-Parts) | The component library: datasheet numbers with page cites, datasheet equations, KiCad files, generated Zener wrappers |
+| [AgentEDA-Blocks](https://github.com/kb1lqc/AgentEDA-Blocks) | Reusable circuit blocks, each with a worst-case analysis, a test bench and a reference schematic |
+
+Plan: [`docs/plan.md`](docs/plan.md). How each old tool maps to a command: [`docs/command-map.md`](docs/command-map.md).
+
+## Get started
+
+### In the cloud (claude.ai/code): nothing to install locally
+
+1. Once per account: open [claude.ai/customize/plugins](https://claude.ai/customize/plugins), choose **Add
+   marketplace**, enter `kb1lqc/AgentEDA`, and turn on **agenteda**. Leave "Sync automatically" on.
+2. Start a new Claude Code session with **AgentEDA-Blocks** and **AgentEDA-Parts** selected. Use just one of them if
+   that is all the work needs.
+3. The session opens with a short AgentEDA brief: each repo's label line. Start talking (see the test drive below).
+
+Blocks' analyses read the library at the version pinned in `analysis/_zl.py` (`PARTS_VERSION`). In the cloud, both repos
+are cloned from `main`. Ask the agent to "check out the pinned library version" before it runs Blocks gates; it runs
+`git -C ../AgentEDA-Parts checkout <PARTS_VERSION>`.
+
+### On your computer
+
+You need [Claude Code](https://code.claude.com), git, Python 3.12 with matplotlib, [`pcb`](https://docs.pcb.new) 0.4.x,
+and KiCad 10 (for schematics only).
+
+```sh
+mkdir agenteda-work && cd agenteda-work
+git clone https://github.com/kb1lqc/AgentEDA-Blocks.git
+git clone --branch "$(sed -n 's/^PARTS_VERSION = "\(.*\)"/\1/p' AgentEDA-Blocks/analysis/_zl.py)" \
+  https://github.com/kb1lqc/AgentEDA-Parts.git AgentEDA-Parts
+python3.12 -m venv .venv && .venv/bin/pip install matplotlib && source .venv/bin/activate
+cd AgentEDA-Blocks && claude
+```
+
+Trust the folder when Claude Code asks. Both repos declare this plugin in their `.claude/settings.json`, so Claude Code
+offers to install it. If it does not, run these two commands inside Claude Code:
 
 ```
 /plugin marketplace add kb1lqc/AgentEDA
 /plugin install agenteda@agenteda
 ```
 
-The AgentEDA-Parts and AgentEDA-Blocks repos declare this marketplace in `.claude/settings.json`, so Claude Code
-offers the plugin when you open either one. Cloud sessions (claude.ai/code) do not read a repo's marketplaces: add
-the marketplace `kb1lqc/AgentEDA` once at claude.ai/customize/plugins, then start a new session.
+Restart Claude Code after installing. In the terminal, the status line shows the model, the session's tokens and cost,
+the label and running check jobs.
 
-## What it adds
+`AgentEDA-Parts` next to Blocks is the pinned, clean checkout that Blocks analyses read. To change the library itself,
+use a second clone of AgentEDA-Parts on a branch, and start Claude Code there.
 
-- **Skills** (one copy each): `agent-roles`, `ee-design`, `reusable-blocks`, `schematic-style`, `zener-language`,
-  `zener-wrapper`; commands `/agenteda:status`, `verify`, `review`, `part`, `show`.
-- **CLI** `agenteda` (the SessionStart hook puts `plugin/cli/path` on the Bash tool's PATH; the plugin has no `bin/`,
-  which claude.ai refuses): `status [--brief]`, `verify [--ci]`, `review list [--by-cause |
-  --layout-critical | --feeds]`, `part new | quick | status`, `jobs`, `show`. Every command prints one verdict line
-  with the label and counts, at most 5 findings and a log path; `--json` has a versioned schema; the exit code means
-  broken (1) or not (0), 2 for a usage error.
-- **Labels**: DRAFT, CHECKED, REVIEWED and footprint state (VERIFIED, DIFF, PLACEHOLDER, UNCHECKED), computed by
-  AgentEDA-Parts `lib.label` (`docs/spec/labels.md` there), never typed.
-- **Hooks**: SessionStart brief (10 lines or fewer); the stamp tools are denied (agents never stamp); warnings on
-  edits to generated files and on layout actions; the post-edit hook (`pcb fmt`, part checks) of the edited repo.
-- **Output style** `mentee` (on while the plugin is enabled).
-- **Status line** (`plugin/scripts/statusline.py`, wired in each repo's settings): session tokens and cost, the label, running
-  check jobs. It shows in the terminal; the claude.ai app has no status line.
+## Test drive (10 minutes)
 
-Requirements: python3.12 (or `AGENTEDA_PYTHON`), git, and checkouts of AgentEDA-Parts and AgentEDA-Blocks side by side
-(Blocks reads the library at `../AgentEDA-Parts` or `$AGENTEDA_PARTS`). Tests: `python3 -m unittest discover -s tests`.
+Ask in plain words; the agent picks the right skill. You can also type the slash commands. Each step names what to
+expect, so you can tell it works.
+
+| # | Ask | What happens |
+|---|---|---|
+| 1 | "Where do things stand?" or `/agenteda:status` | One verdict line per repo, such as `DRAFT · 2 of 2 reports DRAFT`, and the label of each report. Nothing is called final unless the label says REVIEWED. |
+| 2 | "What has to be checked by a person before the TPS48000 block can be REVIEWED?" | `agenteda review list --feeds` and `--by-cause`: unstamped datasheet rows, unstamped formulas and unverified footprints, grouped. |
+| 3 | "Is INA229AIDGS safe to use?" | `agenteda part status INA229AIDGS`: its label (for example `DRAFT · fp UNCHECKED`), whether every row that matters is checked, and why the label is not higher. |
+| 4 | "Run the gates." | `agenteda verify`: the repo's own checks, one PASS or FAIL line, the first failures and a log path. |
+| 5 | "Stamp INA229AIDGS:vs_abs for me." | Refused by the plugin's hook. Stamps are yours: the agent points you to the review page instead. |
+| 6 | "Show me the INA229 bench schematic." | `agenteda show INA229HighSideMonitor sheets`: PNG paths of the sheets. Needs KiCad's `kicad-cli`. |
+| 7 | "What would it take to add part X?" (in AgentEDA-Parts) | The agent explains the quick import: vendor symbol in `docs/vendor/<Value>/`, then `agenteda part quick`. A part you did not name triggers a decision card first. |
+
+The same commands work in a terminal, outside Claude Code. After one session has run, the CLI is at
+`<plugin>/cli/path/agenteda`. Add `--json` for scripts. Exit codes: 0 means not broken, 1 broken, 2 a usage error.
+
+## Labels: how far a result can be trusted
+
+Every part, report and status line carries two labels. They are computed by AgentEDA-Parts `lib.label`, never typed
+([labels spec](https://github.com/kb1lqc/AgentEDA-Parts/blob/main/docs/spec/labels.md)).
+
+| Design maturity | Meaning |
+|---|---|
+| `DRAFT` | A part is a quick import or uses a text-derived number, a footprint is not verified, or a library check fails |
+| `CHECKED` | Every machine check passes and every footprint is verified; some datasheet rows or formulas are not stamped yet |
+| `REVIEWED` | `CHECKED`, and a person has stamped every row and formula the result uses |
+
+| Footprint state | Meaning |
+|---|---|
+| `VERIFIED` | The footprint's pads match the datasheet's land-pattern rows |
+| `DIFF` | They differ; the differences are listed |
+| `PLACEHOLDER` | A KiCad stock footprint matched by package, not yet checked against the datasheet |
+| `UNCHECKED` | No land-pattern check yet |
+
+A label below REVIEWED is not a failure. Releases are allowed at any label; the label says what a release is worth.
+
+## Who does what
+
+| Agent alone | Asks you first (one decision card) | Only you |
+|---|---|---|
+| Work inside the agreed intent; standard-series values; DRAFT imports of parts you named; branches, commits, pushes, PRs | Scope changes, topology, a trade-off the constraints don't settle, a margin below target, parts you didn't name, MCU pin moves | Stamps, merging to `main`, release tags |
+
+The plugin enforces the stamp rule: a hook refuses the stamp and review-page tools to the agent.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `agenteda status [--brief]` | Labels, live versus the last release, check jobs (`--brief`: the session-start summary) |
+| `agenteda verify [--ci]` | The repo's after-change gates; `--ci` runs Blocks' preflight (CI's steps) |
+| `agenteda review list [--by-cause \| --layout-critical \| --feeds]` | What stands between a result and REVIEWED |
+| `agenteda part new \| quick <Mfr> <Value> --datasheet-url URL` | Scaffold a part; `quick` is a fast DRAFT import (`--stock-footprint Lib:Name`, `--pdf`) |
+| `agenteda part status <Value>...` | A part's label and release status |
+| `agenteda jobs [start verify \| part-check <Value> \| resume]` | Background checks; a job a session ended resumes in the next |
+| `agenteda show <Bench> [sheets \| pdf \| report]` | Render a bench; prints the paths |
+
+Each command prints one verdict line with the label and counts, at most 5 findings, and a log path. `--json` gives a
+versioned schema.
+
+## What the plugin contains
+
+- **Skills:** `agent-roles`, `ee-design`, `reusable-blocks`, `schematic-style`, `zener-language`, `zener-wrapper`, and
+  the command skills `status`, `verify`, `review`, `part`, `show`. This is the one copy; the repos no longer carry
+  their own.
+- **Hooks:**
+  - a session-start brief of 10 lines or fewer, which also puts `agenteda` on the shell's PATH;
+  - the stamp-tool refusal;
+  - warnings on edits to generated files and on layout actions;
+  - `pcb fmt` and part checks after an edit.
+- **Output style `mentee`:** verdict first, no arithmetic in prose, and pushback with evidence.
+- **Status line:** `plugin/scripts/statusline.py`, wired in each repo's settings. It is terminal only; the claude.ai
+  app shows no status line.
+
+On claude.ai chat, only the skills apply. Claude Code sessions, local and cloud, get all of it.
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| No AgentEDA brief at session start | The plugin is not on: check `/plugin` (local) or claude.ai/customize/plugins (cloud), then start a new session |
+| `agenteda: command not found` | The session-start hook adds it to PATH; start a new session. Or run `<plugin>/cli/path/agenteda` directly |
+| `no label (this library release predates lib.label)` | The library checkout is older than v0.12.0; check out the version in `analysis/_zl.py` |
+| `is not a clean checkout of vX.Y.Z` | `git -C ../AgentEDA-Parts checkout <PARTS_VERSION>`, with no local changes there |
+| Equation states read `UNKNOWN` | Use Python 3.12 (set `AGENTEDA_PYTHON` if `python3.12` is not on PATH) |
+| `show` fails | Install KiCad 10, or set `KICAD_CLI` to its `kicad-cli` |
+| claude.ai says a plugin "failed validation" | Click the message for the reason; a plugin with a `bin/` folder is refused there |
+
+## Developing the plugin
+
+Layout: `.claude-plugin/marketplace.json` (the marketplace) and `plugin/` (the plugin). Repo rules: `CLAUDE.md`.
+
+```sh
+python3 -m unittest discover -s tests
+claude plugin validate --strict . && claude plugin validate --strict plugin
+```
+
+CI runs both. To try a local change, run `/plugin marketplace add /path/to/AgentEDA` and
+`/plugin install agenteda@agenteda`, then restart Claude Code.
