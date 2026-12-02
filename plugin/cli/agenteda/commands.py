@@ -5,6 +5,7 @@ import os
 import re
 import shutil
 import subprocess
+import time
 from pathlib import Path
 
 from . import jobs as J
@@ -327,12 +328,43 @@ def jobs_cmd(ws, a):
 
 # ---------------------------------------------------------------- show
 
+DOCKERD_WAIT = 40  # seconds for a freshly started daemon to answer
+PULL_WAIT = 600  # seconds for the one-time KiCad image pull
 MAC_KICAD = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
 
 
-def find_kicad(ws):
+def _docker_up():
+    try:
+        return subprocess.run(["docker", "info"], capture_output=True, timeout=30).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def _start_dockerd(log):
+    """Start a daemon only where nothing else can: root with dockerd installed (a container). Docker Desktop and
+    systemd hosts have no dockerd on this path or are not root, so they are left alone. True when it answers."""
+    if not (hasattr(os, "geteuid") and os.geteuid() == 0 and shutil.which("dockerd")):
+        return False
+    with open(log, "a", encoding="utf-8") as f:
+        f.write("$ dockerd  (started detached by agenteda show: no docker daemon was running)\n")
+        f.flush()
+        try:
+            subprocess.Popen(["dockerd"], stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+                             start_new_session=True)
+        except OSError:
+            return False
+    deadline = time.monotonic() + DOCKERD_WAIT
+    while time.monotonic() < deadline:
+        if _docker_up():
+            return True
+        time.sleep(1)
+    return False
+
+
+def find_kicad(ws, log):
     """(env for the repo tools, None) when a kicad-cli can run, else ({}, the reason). Order: $KICAD_CLI, PATH, the macOS
-    app (the repo scripts' own default), then the repo's docker wrapper when the daemon answers."""
+    app (the repo scripts' own default), then the repo's docker wrapper: start the daemon where that is safe, pull the
+    pinned image when it is missing, so a fresh container needs no setup."""
     if os.environ.get("KICAD_CLI"):
         return {}, None
     if shutil.which("kicad-cli"):
@@ -344,19 +376,21 @@ def find_kicad(ws):
         return {}, "no kicad-cli on PATH (install KiCad 10 or set KICAD_CLI)"
     if not shutil.which("docker"):
         return {}, "no kicad-cli on PATH and no docker for .github/scripts/kicad-cli"
-    try:
-        up = subprocess.run(["docker", "info"], capture_output=True, timeout=30).returncode == 0
-    except (OSError, subprocess.TimeoutExpired):
-        up = False
-    if not up:
-        return {}, "no kicad-cli on PATH and the docker daemon is not running"
     tag = os.environ.get("KICAD_IMAGE_TAG", "")
     if not tag:
         wf = ws.root / ".github" / "workflows" / "verify.yml"
         m = re.search(r"^\s*KICAD_IMAGE_TAG:\s*(\S+)", wf.read_text(encoding="utf-8") if wf.is_file() else "", re.M)
         tag = m.group(1) if m else ""
     if not tag:
-        return {}, "docker is up but no KICAD_IMAGE_TAG is set (and none in .github/workflows/verify.yml)"
+        return {}, "no kicad-cli on PATH and no KICAD_IMAGE_TAG (env or .github/workflows/verify.yml)"
+    if not _docker_up() and not _start_dockerd(log):
+        return {}, "no kicad-cli on PATH and the docker daemon is not running (start Docker, or install KiCad 10)"
+    image = f"kicad/kicad:{tag}"
+    have = subprocess.run(["docker", "image", "inspect", image], capture_output=True).returncode == 0
+    if not have:
+        rc, out = run_tool(ws, ["docker", "pull", "-q", image], log, timeout=PULL_WAIT)
+        if rc != 0:
+            return {}, f"docker could not pull {image}: {first_line(out) or 'see the log'}"
     return {"KICAD_CLI": str(wrapper), "KICAD_IMAGE_TAG": tag}, None
 
 
@@ -374,7 +408,7 @@ def show(ws, a):
         r.data = {"path": str(pdf)}
         r.broken = not pdf.is_file()
         return r
-    kc, why = find_kicad(ws)
+    kc, why = find_kicad(ws, r.log)
     if why:
         r.broken = True
         r.next = why

@@ -306,7 +306,20 @@ if __name__ == "__main__":
 
 
 class ShowKicad(unittest.TestCase):
-    """`agenteda show` finds kicad-cli (env, PATH, macOS app, docker wrapper) and names the cause when it cannot."""
+    """`agenteda show` finds kicad-cli (env, PATH, macOS app, docker wrapper: starting the daemon and pulling the pinned
+    image where that is safe) and names the cause when it cannot."""
+
+    FAKE_DOCKER = """#!/bin/sh
+S="$FAKE_STATE"
+if [ "$1" = info ]; then [ -f "$S/up" ]; exit; fi
+if [ "$1 $2" = "image inspect" ]; then [ -f "$S/image" ]; exit; fi
+if [ "$1" = pull ]; then
+  echo "$@" >> "$S/pulls"
+  if [ -f "$S/pullfail" ]; then echo "ERROR: denied"; exit 1; fi
+  : > "$S/image"; exit 0
+fi
+exit 0
+"""
 
     def setUp(self):
         from types import SimpleNamespace
@@ -318,19 +331,30 @@ class ShowKicad(unittest.TestCase):
         self.ws = SimpleNamespace(root=t / "blocks")
         self.bin = t / "bin"
         self.bin.mkdir()
-        self.env = {"PATH": str(self.bin)}
-        self.patches = [unittest.mock.patch.dict(os.environ, self.env, clear=True),
-                        unittest.mock.patch.object(commands, "MAC_KICAD", str(t / "none"))]
+        self.state = t / "state"
+        self.state.mkdir()
+        self.log = t / "log"
+        self.patches = [unittest.mock.patch.dict(os.environ, {"PATH": str(self.bin), "FAKE_STATE": str(self.state)},
+                                                 clear=True),
+                        unittest.mock.patch.object(commands, "MAC_KICAD", str(t / "none")),
+                        unittest.mock.patch.object(commands, "DOCKERD_WAIT", 3),
+                        unittest.mock.patch.object(os, "geteuid", lambda: 0)]
         for p in self.patches:
             p.start()
             self.addCleanup(p.stop)
 
     def tool(self, name, body="exit 0"):
         f = self.bin / name
-        f.write_text(f"#!/bin/sh\n{body}\n")
+        f.write_text(body if body.startswith("#!") else f"#!/bin/sh\n{body}\n")
         f.chmod(0o755)
 
-    def wrapper(self, tag=None):
+    def docker(self, up=False, image=False):
+        self.tool("docker", self.FAKE_DOCKER)
+        for name, on in (("up", up), ("image", image)):
+            if on:
+                (self.state / name).write_text("")
+
+    def wrapper(self, tag="10.0.8"):
         d = self.ws.root / ".github" / "scripts"
         d.mkdir(parents=True)
         (d / "kicad-cli").write_text("#!/bin/sh\n")
@@ -338,42 +362,81 @@ class ShowKicad(unittest.TestCase):
             (self.ws.root / ".github" / "workflows").mkdir()
             (self.ws.root / ".github" / "workflows" / "verify.yml").write_text(f"env:\n  KICAD_IMAGE_TAG: {tag}\n")
 
+    def find(self):
+        return self.C.find_kicad(self.ws, self.log)
+
+    def pulls(self):
+        f = self.state / "pulls"
+        return f.read_text().splitlines() if f.is_file() else []
+
     def test_path_kicad(self):
         self.tool("kicad-cli")
-        env, why = self.C.find_kicad(self.ws)
+        env, why = self.find()
         self.assertIsNone(why)
         self.assertEqual(env["KICAD_CLI"], str(self.bin / "kicad-cli"))
 
     def test_no_wrapper(self):
-        self.assertIn("install KiCad", self.C.find_kicad(self.ws)[1])
+        self.assertIn("install KiCad", self.find()[1])
 
     def test_no_docker(self):
-        self.wrapper("10.0.8")
-        self.assertIn("no docker", self.C.find_kicad(self.ws)[1])
+        self.wrapper()
+        self.assertIn("no docker", self.find()[1])
 
-    def test_docker_daemon_down(self):
-        self.wrapper("10.0.8")
-        self.tool("docker", "exit 1")
-        self.assertIn("daemon is not running", self.C.find_kicad(self.ws)[1])
+    def test_no_tag(self):
+        self.wrapper(tag=None)
+        self.docker(up=True)
+        self.assertIn("KICAD_IMAGE_TAG", self.find()[1])
 
-    def test_docker_wrapper_tag_from_workflow(self):
-        self.wrapper("10.0.8")
-        self.tool("docker")
-        env, why = self.C.find_kicad(self.ws)
+    def test_daemon_down_and_no_dockerd(self):
+        self.wrapper()
+        self.docker()
+        self.assertIn("daemon is not running", self.find()[1])
+
+    def test_daemon_down_not_root_is_left_alone(self):
+        self.wrapper()
+        self.docker()
+        self.tool("dockerd", ': > "$FAKE_STATE/up"')
+        with unittest.mock.patch.object(os, "geteuid", lambda: 1000):
+            self.assertIn("daemon is not running", self.find()[1])
+        self.assertFalse((self.state / "up").exists())
+
+    def test_starts_dockerd_then_pulls_missing_image(self):
+        self.wrapper()
+        self.docker()
+        self.tool("dockerd", ': > "$FAKE_STATE/up"')
+        env, why = self.find()
         self.assertIsNone(why)
         self.assertEqual(env["KICAD_IMAGE_TAG"], "10.0.8")
         self.assertTrue(env["KICAD_CLI"].endswith(".github/scripts/kicad-cli"))
+        self.assertEqual(self.pulls(), ["pull -q kicad/kicad:10.0.8"])
+        self.assertIn("started detached", self.log.read_text())
 
-    def test_docker_up_without_tag(self):
+    def test_dockerd_that_never_answers(self):
         self.wrapper()
-        self.tool("docker")
-        self.assertIn("KICAD_IMAGE_TAG", self.C.find_kicad(self.ws)[1])
+        self.docker()
+        self.tool("dockerd", "exit 1")
+        with unittest.mock.patch.object(self.C, "DOCKERD_WAIT", 1):
+            self.assertIn("daemon is not running", self.find()[1])
+
+    def test_image_present_is_not_pulled(self):
+        self.wrapper()
+        self.docker(up=True, image=True)
+        self.assertIsNone(self.find()[1])
+        self.assertEqual(self.pulls(), [])
+
+    def test_pull_failure_is_named(self):
+        self.wrapper()
+        self.docker(up=True)
+        (self.state / "pullfail").write_text("")
+        why = self.find()[1]
+        self.assertIn("could not pull kicad/kicad:10.0.8", why)
+        self.assertIn("denied", why)
 
     def test_env_tag_wins(self):
-        self.wrapper("10.0.8")
-        self.tool("docker")
+        self.wrapper()
+        self.docker(up=True, image=True)
         with unittest.mock.patch.dict(os.environ, {"KICAD_IMAGE_TAG": "10.0.9"}):
-            self.assertEqual(self.C.find_kicad(self.ws)[0]["KICAD_IMAGE_TAG"], "10.0.9")
+            self.assertEqual(self.find()[0]["KICAD_IMAGE_TAG"], "10.0.9")
 
     def test_show_broken_names_cause_without_running_tools(self):
         import shutil
