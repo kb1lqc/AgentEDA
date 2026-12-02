@@ -7,6 +7,7 @@
   agenteda part status <Value>...                 one part's label and release status
   agenteda jobs [start verify|part-check <Value> | resume]      background checks
   agenteda show <Bench> [sheets|pdf|report]       render a bench and print the path
+  agenteda doctor                                 are the repo's tools installed at CI's pins (read-only; fix: plugin/scripts/setup-env.sh)
 
 Every command: one verdict line, at most 5 findings, a log path; --json (versioned schema); exit 0 OK, 1 BROKEN,
 2 usage. A label below REVIEWED is not broken. Global: --repo <path> (default: the git repo of the current directory).
@@ -64,6 +65,7 @@ def parser():
     s = sub.add_parser("show")
     s.add_argument("bench")
     s.add_argument("what", nargs="?", default="sheets", choices=["sheets", "pdf", "report"])
+    sub.add_parser("doctor")
     return ap
 
 
@@ -93,6 +95,8 @@ def main(argv=None):
             r = C.jobs_cmd(ws, a)
         elif a.cmd == "show":
             r = C.show(ws, a)
+        elif a.cmd == "doctor":
+            r = C.doctor(ws, a)
         return r.emit(a.json)
     except Usage as e:
         print(f"agenteda: {e}", file=sys.stderr)

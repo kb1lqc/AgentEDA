@@ -1,8 +1,11 @@
 """The P3 commands. Each wraps the repo's own tools (docs/command-map.md) and reports through core.Result."""
 
 import json
+import os
 import re
 import shutil
+import subprocess
+import time
 from pathlib import Path
 
 from . import jobs as J
@@ -323,7 +326,133 @@ def jobs_cmd(ws, a):
     return r
 
 
+# ---------------------------------------------------------------- doctor
+
+SETUP_ENV = Path(__file__).resolve().parents[2] / "scripts" / "setup-env.sh"
+
+
+def _ci_pin(root, key):
+    wf = Path(root) / ".github" / "workflows" / "verify.yml"
+    m = re.search(rf"^\s*{key}:\s*(\S+)", wf.read_text(encoding="utf-8") if wf.is_file() else "", re.M)
+    return m.group(1) if m else ""
+
+
+def _tool_version(argv):
+    try:
+        r = subprocess.run(argv, capture_output=True, text=True, timeout=30)
+        return (r.stdout + r.stderr).strip() if r.returncode == 0 else None
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+
+
+def doctor(ws, a):
+    """Read-only: is every tool this repo's scripts need installed at the version its CI pins? Never installs; the
+    fix is plugin/scripts/setup-env.sh (Linux root). Does not touch docker: KiCad via docker counts as on demand."""
+    r = Result("doctor")
+    r.log = log_path(ws, "doctor")
+    checks = {}
+
+    def check(name, ok, detail):
+        checks[name] = {"ok": bool(ok), "detail": detail}
+
+    py = python()
+    v = _tool_version([py, "-c", "import sys; print('%d.%d' % sys.version_info[:2])"])
+    check("python3.12", v == "3.12", f"{py}: {v or 'does not run'} (CI uses 3.12; $AGENTEDA_PYTHON or python3.12)")
+    check("matplotlib", _tool_version([py, "-c", "import matplotlib"]) is not None, "import matplotlib with " + py)
+    pin = _ci_pin(ws.root, "PCB_VERSION")
+    if pin:
+        found = {n: _tool_version([n, "--version"]) for n in ("pcb", f"pcb-{pin.lstrip('v')}") if shutil.which(n)}
+        ok = any(pin.lstrip("v") in (o or "") for o in found.values())
+        check(f"pcb {pin}", ok, "; ".join(f"{n}: {o}" for n, o in found.items()) or "pcb is not on PATH")
+    else:
+        check("pcb", shutil.which("pcb"), "pcb on PATH (no PCB_VERSION pin in .github/workflows/verify.yml)")
+    check("pdftoppm", shutil.which("pdftoppm"), "poppler, renders schematic sheets")
+    if ws.kind == "blocks":
+        check("zsh", shutil.which("zsh"), "runs tools/schematic/*.sh")
+        local = os.environ.get("KICAD_CLI") or shutil.which("kicad-cli") or Path(MAC_KICAD).is_file()
+        wrapper = (ws.root / ".github" / "scripts" / "kicad-cli").is_file() and shutil.which("docker")
+        check("kicad", local or wrapper,
+              "kicad-cli found" if local else "on demand through docker (agenteda show starts it and pulls the image)"
+              if wrapper else "no kicad-cli and no docker")
+    bad = [n for n, c in checks.items() if not c["ok"]]
+    r.counts = {"missing": len(bad)}
+    r.findings = [f"{n}: {checks[n]['detail']}" for n in bad]
+    r.broken = bool(bad)
+    r.data = {"checks": checks, "setup_script": str(SETUP_ENV)}
+    if bad:
+        r.next = f"bash {SETUP_ENV} (Debian/Ubuntu as root; elsewhere install the tools listed)"
+    with open(r.log, "a", encoding="utf-8") as f:
+        f.write(json.dumps(checks, indent=1) + "\n")
+    return r
+
+
 # ---------------------------------------------------------------- show
+
+DOCKERD_WAIT = 40  # seconds for a freshly started daemon to answer
+PULL_WAIT = 600  # seconds for the one-time KiCad image pull
+MAC_KICAD = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
+
+
+def _docker_up():
+    try:
+        return subprocess.run(["docker", "info"], capture_output=True, timeout=30).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def _start_dockerd(log):
+    """Start a daemon only where nothing else can: root with dockerd installed (a container). Docker Desktop and
+    systemd hosts have no dockerd on this path or are not root, so they are left alone. True when it answers."""
+    if not (hasattr(os, "geteuid") and os.geteuid() == 0 and shutil.which("dockerd")):
+        return False
+    with open(log, "a", encoding="utf-8") as f:
+        f.write("$ dockerd  (started detached by agenteda show: no docker daemon was running)\n")
+        f.flush()
+        try:
+            subprocess.Popen(["dockerd"], stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+                             start_new_session=True)
+        except OSError:
+            return False
+    deadline = time.monotonic() + DOCKERD_WAIT
+    while time.monotonic() < deadline:
+        if _docker_up():
+            return True
+        time.sleep(1)
+    return False
+
+
+def find_kicad(ws, log):
+    """(env for the repo tools, None) when a kicad-cli can run, else ({}, the reason). Order: $KICAD_CLI, PATH, the macOS
+    app (the repo scripts' own default), then the repo's docker wrapper: start the daemon where that is safe, pull the
+    pinned image when it is missing, so a fresh container needs no setup."""
+    if os.environ.get("KICAD_CLI"):
+        return {}, None
+    if shutil.which("kicad-cli"):
+        return {"KICAD_CLI": shutil.which("kicad-cli")}, None
+    if Path(MAC_KICAD).is_file():
+        return {}, None
+    wrapper = ws.root / ".github" / "scripts" / "kicad-cli"
+    if not wrapper.is_file():
+        return {}, "no kicad-cli on PATH (install KiCad 10 or set KICAD_CLI)"
+    if not shutil.which("docker"):
+        return {}, "no kicad-cli on PATH and no docker for .github/scripts/kicad-cli"
+    tag = os.environ.get("KICAD_IMAGE_TAG", "")
+    if not tag:
+        wf = ws.root / ".github" / "workflows" / "verify.yml"
+        m = re.search(r"^\s*KICAD_IMAGE_TAG:\s*(\S+)", wf.read_text(encoding="utf-8") if wf.is_file() else "", re.M)
+        tag = m.group(1) if m else ""
+    if not tag:
+        return {}, "no kicad-cli on PATH and no KICAD_IMAGE_TAG (env or .github/workflows/verify.yml)"
+    if not _docker_up() and not _start_dockerd(log):
+        return {}, "no kicad-cli on PATH and the docker daemon is not running (start Docker, or install KiCad 10)"
+    image = f"kicad/kicad:{tag}"
+    have = subprocess.run(["docker", "image", "inspect", image], capture_output=True).returncode == 0
+    if not have:
+        rc, out = run_tool(ws, ["docker", "pull", "-q", image], log, timeout=PULL_WAIT)
+        if rc != 0:
+            return {}, f"docker could not pull {image}: {first_line(out) or 'see the log'}"
+    return {"KICAD_CLI": str(wrapper), "KICAD_IMAGE_TAG": tag}, None
+
 
 def show(ws, a):
     r = Result("show")
@@ -339,7 +468,12 @@ def show(ws, a):
         r.data = {"path": str(pdf)}
         r.broken = not pdf.is_file()
         return r
-    kc = {"KICAD_CLI": shutil.which("kicad-cli") or ""} if shutil.which("kicad-cli") else {}
+    kc, why = find_kicad(ws, r.log)
+    if why:
+        r.broken = True
+        r.next = why
+        r.data = {"paths": []}
+        return r
     if a.what == "pdf":
         rc, out = run_tool(ws, ["zsh", "tools/schematic/export_pdf.sh", f"benches/{a.bench}"], r.log, env=kc)
         pdfs = sorted((bench / "docs").glob("*.pdf"))
@@ -357,6 +491,6 @@ def show(ws, a):
         r.broken = rc != 0 or not pngs
         r.findings += [str(p) for p in pngs]
     if r.broken:
-        r.next = "kicad-cli is needed (KiCad 10, or .github/scripts/kicad-cli with KICAD_IMAGE_TAG and docker)"
+        r.next = "kicad-cli failed; see the log"
     r.data = {"paths": r.findings}
     return r

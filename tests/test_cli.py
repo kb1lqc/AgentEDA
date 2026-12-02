@@ -11,6 +11,7 @@ import sys
 import tempfile
 import time
 import unittest
+import unittest.mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent / "plugin"
@@ -20,6 +21,7 @@ STATUSLINE = ROOT / "scripts" / "statusline.py"
 sys.path.insert(0, str(ROOT / "cli"))
 from agenteda import core  # noqa: E402
 
+ORIG_PATH = os.environ.get("PATH", "")
 VERDICT = r"^agenteda [a-z ]+: (OK|BROKEN)( · .+)?$"
 
 LABEL_STUB = '''import json, sys
@@ -269,11 +271,29 @@ class Hooks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             make_parts(Path(t))
             make_blocks(Path(t))
-            rc, out, _ = hook("session-start", {}, env={"CLAUDE_PROJECT_DIR": t, "AGENTEDA_PYTHON": sys.executable})
+            rc, out, _ = hook("session-start", {}, env={"CLAUDE_PROJECT_DIR": t, "AGENTEDA_PYTHON": sys.executable,
+                                                     "AGENTEDA_NO_ENV_CHECK": "1"})
             lines = out.strip().splitlines()
             self.assertLessEqual(len(lines), 10)
             self.assertTrue(lines[0].startswith("[AgentEDA-Blocks] agenteda status: OK"), out)
             self.assertTrue(any(x.startswith("[AgentEDA-Parts] agenteda status: OK · DRAFT") for x in lines), out)
+
+
+    def test_session_start_env_line_when_tools_are_missing(self):
+        with tempfile.TemporaryDirectory() as t:
+            make_parts(Path(t))
+            b = make_blocks(Path(t))
+            (b / ".github" / "workflows").mkdir(parents=True)
+            (b / ".github" / "workflows" / "verify.yml").write_text("env:\n  PCB_VERSION: v0.4.105\n")
+            empty = Path(t) / "empty"
+            empty.mkdir()
+            # a PATH with no pcb at all: the line names it and the fix; the rest of the brief follows
+            rc, out, _ = hook("session-start", {}, env={"CLAUDE_PROJECT_DIR": t, "AGENTEDA_PYTHON": sys.executable,
+                                                         "PATH": f"{empty}:/usr/bin:/bin"})
+            lines = out.strip().splitlines()
+            self.assertLessEqual(len(lines), 10)
+            self.assertRegex(lines[0], r"^\[env\] tools missing: .*pcb v0\.4\.105.*Fix: bash .*setup-env\.sh")
+            self.assertTrue(lines[1].startswith("[AgentEDA-Blocks] agenteda status"), out)
 
 
 class StatusLine(unittest.TestCase):
@@ -301,3 +321,244 @@ class StatusLine(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ShowKicad(unittest.TestCase):
+    """`agenteda show` finds kicad-cli (env, PATH, macOS app, docker wrapper: starting the daemon and pulling the pinned
+    image where that is safe) and names the cause when it cannot."""
+
+    FAKE_DOCKER = """#!/bin/sh
+S="$FAKE_STATE"
+if [ "$1" = info ]; then [ -f "$S/up" ]; exit; fi
+if [ "$1 $2" = "image inspect" ]; then [ -f "$S/image" ]; exit; fi
+if [ "$1" = pull ]; then
+  echo "$@" >> "$S/pulls"
+  if [ -f "$S/pullfail" ]; then echo "ERROR: denied"; exit 1; fi
+  : > "$S/image"; exit 0
+fi
+exit 0
+"""
+
+    def setUp(self):
+        from types import SimpleNamespace
+        from agenteda import commands
+        self.C = commands
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        t = Path(self.tmp.name)
+        self.ws = SimpleNamespace(root=t / "blocks")
+        self.bin = t / "bin"
+        self.bin.mkdir()
+        self.state = t / "state"
+        self.state.mkdir()
+        self.log = t / "log"
+        self.patches = [unittest.mock.patch.dict(os.environ, {"PATH": str(self.bin), "FAKE_STATE": str(self.state)},
+                                                 clear=True),
+                        unittest.mock.patch.object(commands, "MAC_KICAD", str(t / "none")),
+                        unittest.mock.patch.object(commands, "DOCKERD_WAIT", 3),
+                        unittest.mock.patch.object(os, "geteuid", lambda: 0)]
+        for p in self.patches:
+            p.start()
+            self.addCleanup(p.stop)
+
+    def tool(self, name, body="exit 0"):
+        f = self.bin / name
+        f.write_text(body if body.startswith("#!") else f"#!/bin/sh\n{body}\n")
+        f.chmod(0o755)
+
+    def docker(self, up=False, image=False):
+        self.tool("docker", self.FAKE_DOCKER)
+        for name, on in (("up", up), ("image", image)):
+            if on:
+                (self.state / name).write_text("")
+
+    def wrapper(self, tag="10.0.8"):
+        d = self.ws.root / ".github" / "scripts"
+        d.mkdir(parents=True)
+        (d / "kicad-cli").write_text("#!/bin/sh\n")
+        if tag:
+            (self.ws.root / ".github" / "workflows").mkdir()
+            (self.ws.root / ".github" / "workflows" / "verify.yml").write_text(f"env:\n  KICAD_IMAGE_TAG: {tag}\n")
+
+    def find(self):
+        return self.C.find_kicad(self.ws, self.log)
+
+    def pulls(self):
+        f = self.state / "pulls"
+        return f.read_text().splitlines() if f.is_file() else []
+
+    def test_path_kicad(self):
+        self.tool("kicad-cli")
+        env, why = self.find()
+        self.assertIsNone(why)
+        self.assertEqual(env["KICAD_CLI"], str(self.bin / "kicad-cli"))
+
+    def test_no_wrapper(self):
+        self.assertIn("install KiCad", self.find()[1])
+
+    def test_no_docker(self):
+        self.wrapper()
+        self.assertIn("no docker", self.find()[1])
+
+    def test_no_tag(self):
+        self.wrapper(tag=None)
+        self.docker(up=True)
+        self.assertIn("KICAD_IMAGE_TAG", self.find()[1])
+
+    def test_daemon_down_and_no_dockerd(self):
+        self.wrapper()
+        self.docker()
+        self.assertIn("daemon is not running", self.find()[1])
+
+    def test_daemon_down_not_root_is_left_alone(self):
+        self.wrapper()
+        self.docker()
+        self.tool("dockerd", ': > "$FAKE_STATE/up"')
+        with unittest.mock.patch.object(os, "geteuid", lambda: 1000):
+            self.assertIn("daemon is not running", self.find()[1])
+        self.assertFalse((self.state / "up").exists())
+
+    def test_starts_dockerd_then_pulls_missing_image(self):
+        self.wrapper()
+        self.docker()
+        self.tool("dockerd", ': > "$FAKE_STATE/up"')
+        env, why = self.find()
+        self.assertIsNone(why)
+        self.assertEqual(env["KICAD_IMAGE_TAG"], "10.0.8")
+        self.assertTrue(env["KICAD_CLI"].endswith(".github/scripts/kicad-cli"))
+        self.assertEqual(self.pulls(), ["pull -q kicad/kicad:10.0.8"])
+        self.assertIn("started detached", self.log.read_text())
+
+    def test_dockerd_that_never_answers(self):
+        self.wrapper()
+        self.docker()
+        self.tool("dockerd", "exit 1")
+        with unittest.mock.patch.object(self.C, "DOCKERD_WAIT", 1):
+            self.assertIn("daemon is not running", self.find()[1])
+
+    def test_image_present_is_not_pulled(self):
+        self.wrapper()
+        self.docker(up=True, image=True)
+        self.assertIsNone(self.find()[1])
+        self.assertEqual(self.pulls(), [])
+
+    def test_pull_failure_is_named(self):
+        self.wrapper()
+        self.docker(up=True)
+        (self.state / "pullfail").write_text("")
+        why = self.find()[1]
+        self.assertIn("could not pull kicad/kicad:10.0.8", why)
+        self.assertIn("denied", why)
+
+    def test_env_tag_wins(self):
+        self.wrapper()
+        self.docker(up=True, image=True)
+        with unittest.mock.patch.dict(os.environ, {"KICAD_IMAGE_TAG": "10.0.9"}):
+            self.assertEqual(self.find()[0]["KICAD_IMAGE_TAG"], "10.0.9")
+
+    def test_show_broken_names_cause_without_running_tools(self):
+        import shutil
+        for n in ("git", "python3", "env", "sh", "dirname", "readlink"):
+            if shutil.which(n, path=ORIG_PATH):
+                (self.bin / n).symlink_to(shutil.which(n, path=ORIG_PATH))
+        with unittest.mock.patch.dict(os.environ, {"PATH": ORIG_PATH}):
+            b = make_blocks(Path(self.tmp.name) / "w")
+        (b / "benches" / "B1" / "eda").mkdir()
+        rc, out, _ = run(b, "show", "B1", env={"PATH": str(self.bin)})
+        self.assertEqual(rc, 1)
+        self.assertRegex(out.splitlines()[0], VERDICT)
+        self.assertIn("next: no kicad-cli on PATH", out)
+
+
+class Doctor(unittest.TestCase):
+    """`agenteda doctor` (read-only): each tool the repo's scripts need, at the version its CI pins."""
+
+    def setUp(self):
+        from types import SimpleNamespace
+        from agenteda import commands
+        self.C = commands
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        t = Path(self.tmp.name)
+        self.root = t / "repo"
+        (self.root / ".github" / "workflows").mkdir(parents=True)
+        (self.root / ".github" / "workflows" / "verify.yml").write_text("env:\n  PCB_VERSION: v0.4.105\n")
+        (self.root / ".github" / "scripts").mkdir()
+        (self.root / ".github" / "scripts" / "kicad-cli").write_text("#!/bin/sh\n")
+        self.ws = SimpleNamespace(root=self.root, kind="blocks", state=t / "state")
+        self.ws.state.mkdir()
+        self.bin = t / "bin"
+        self.bin.mkdir()
+        real = commands._tool_version
+
+        def tool_version(argv):  # the interpreter is the test's own, whatever CI has installed
+            if argv[0] == commands.python():
+                return "" if "matplotlib" in argv[-1] else "3.12"
+            return real(argv)
+
+        self.patches = [unittest.mock.patch.dict(os.environ, {"PATH": str(self.bin)}, clear=True),
+                        unittest.mock.patch.object(commands, "_tool_version", tool_version),
+                        unittest.mock.patch.object(commands, "MAC_KICAD", str(t / "none")),
+                        unittest.mock.patch.object(commands, "log_path", lambda ws, c: t / f"{c}.log")]
+        for p in self.patches:
+            p.start()
+            self.addCleanup(p.stop)
+
+    def tool(self, name, out=""):
+        f = self.bin / name
+        f.write_text(f"#!/bin/sh\necho '{out}'\n")
+        f.chmod(0o755)
+
+    def everything(self, pcb_out="pcbc 0.4.105"):
+        self.tool("pcb", pcb_out)
+        for n in ("pdftoppm", "zsh", "kicad-cli"):
+            self.tool(n)
+
+    def test_all_present(self):
+        self.everything()
+        r = self.C.doctor(self.ws, None)
+        self.assertFalse(r.broken, r.findings)
+        self.assertEqual(r.to_json()["schema"], "agenteda.doctor/1")
+        self.assertIsNone(r.next)
+
+    def test_missing_tools_named_with_the_fix(self):
+        self.tool("pcb", "pcbc 0.4.105")
+        self.tool("zsh")
+        r = self.C.doctor(self.ws, None)
+        self.assertTrue(r.broken)
+        self.assertEqual(r.counts["missing"], 2)
+        self.assertEqual(sorted(f.split(":")[0] for f in r.findings), ["kicad", "pdftoppm"])
+        self.assertIn("setup-env.sh", r.next)
+        self.assertRegex(r.verdict(), VERDICT)
+
+    def test_wrong_pcb_version(self):
+        self.everything("pcbc 0.4.99")
+        r = self.C.doctor(self.ws, None)
+        self.assertEqual([f.split(":")[0] for f in r.findings], ["pcb v0.4.105"])
+        self.assertIn("0.4.99", r.findings[0])
+
+    def test_versioned_pcb_name_is_accepted(self):
+        self.everything("pcbc 0.4.99")
+        self.tool("pcb-0.4.105", "pcbc 0.4.105")
+        self.assertFalse(self.C.doctor(self.ws, None).broken)
+
+    def test_kicad_on_demand_through_docker(self):
+        self.everything()
+        (self.bin / "kicad-cli").unlink()
+        self.tool("docker")
+        r = self.C.doctor(self.ws, None)
+        self.assertFalse(r.broken)
+        self.assertIn("on demand", r.data["checks"]["kicad"]["detail"])
+
+    def test_parts_repo_does_not_need_zsh_or_kicad(self):
+        self.tool("pcb", "pcbc 0.4.105")
+        self.tool("pdftoppm")
+        self.ws.kind = "parts"
+        self.assertFalse(self.C.doctor(self.ws, None).broken)
+
+
+class SetupScript(unittest.TestCase):
+    def test_setup_env_is_valid_bash_and_executable(self):
+        script = ROOT / "scripts" / "setup-env.sh"
+        self.assertTrue(os.access(script, os.X_OK))
+        self.assertEqual(subprocess.run(["bash", "-n", str(script)], capture_output=True).returncode, 0)

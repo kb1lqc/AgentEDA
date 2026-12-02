@@ -18,11 +18,11 @@ How to read the "Future" column:
 | `tools/verify.py` | The whole after-change chain (env, builds, reports, binding, sync) as one verdict | `agenteda verify` (**P3**) |
 | `tools/verify.py --schematic <bench>` | Apply twice, netlist diff, classified ERC | `agenteda verify` (schematic gates) |
 | `tools/preflight.py` | What CI runs, before a push, one verdict | `agenteda verify --ci` (**P3**) |
-| `tools/check_env.py` | Environment and naming checks (pcb version, workspace, library checkout and dep tags, old repo names, rails, title blocks, passive size) | step of `agenteda verify` (verify.py runs it; no `doctor` command) |
+| `tools/check_env.py` | Environment and naming checks (pcb version, workspace, library checkout and dep tags, old repo names, rails, title blocks, passive size) | step of `agenteda verify` (verify.py runs it); `agenteda doctor` checks the tool versions CI pins |
 | `tools/check_reports.py` | Regenerates each bench report in a copy and compares | step of `agenteda verify` |
 | `tools/bind.py` | Binds each block's analysis to its design | step of `agenteda verify` |
 | `blocks/<Block>/analysis.py` | Per-block worst-case analysis; writes the bench report, charts, `values.json` | step of `agenteda verify` (outputs via `agenteda export`) |
-| `analysis/smoke.py` | The pinned library loads | step of `agenteda doctor` |
+| `analysis/smoke.py` | The pinned library loads | step of `agenteda verify` |
 | `analysis/md_pdf.py` | Design-analysis Markdown to PDF; `--check` for staleness | step of `agenteda export` |
 | `tools/bump_library.py` | Moves the repo to a new Parts release (version pin and dependencies together) | `agenteda promote` (dependency bump) |
 | `tools/equations.py` | Equation records: new, find, lint, check, dossier, probe, inline, index, page | `check`: step of `agenteda verify` (**P3**); record states feed `review list` and the report label; authoring stays this tool |
@@ -41,8 +41,8 @@ How to read the "Future" column:
 | `tools/git/pre-commit` | Refuses a commit with an out-of-sync schematic | hook (git) |
 | `.github/scripts/release.py` | Creates the tags `pcb publish --check` proposes | `/agenteda:release` (mentor only) |
 | `.github/scripts/summary.py` | GitHub job summary | CI internal |
-| `.github/scripts/install-pcb.sh` | Installs the pinned `pcb` | CI internal; `agenteda doctor` checks the version |
-| `.github/scripts/kicad-cli` | `kicad-cli` from the pinned KiCad image | CI internal |
+| `.github/scripts/install-pcb.sh` | Installs the pinned `pcb` | CI internal; `agenteda doctor` checks the version; `plugin/scripts/setup-env.sh` installs it for an environment |
+| `.github/scripts/kicad-cli` | `kicad-cli` from the pinned KiCad image | CI; `agenteda show` falls back to it, starting dockerd (root only) and pulling the image if needed |
 
 ## AgentEDA-Parts
 
@@ -95,7 +95,10 @@ How to read the "Future" column:
 - **One CLI, one contract.** Every command prints one verdict line (`agenteda <cmd>: OK|BROKEN · <label> · counts`), at
   most 5 findings, a log path; `--json` (`agenteda.<cmd>/1`); exit 0, 1 (broken), 2 (usage). Logs and jobs live in
   `<git dir>/agenteda/`, never tracked.
-- **No `doctor`:** the plan names none; `check_env.py` and `analysis/smoke.py` stay steps of `agenteda verify`.
+- **`doctor` is read-only:** it checks the tools (python 3.12, matplotlib, `pcb` at the repo's CI pin, poppler, zsh and KiCad for
+  Blocks) and prints the fix, `plugin/scripts/setup-env.sh` (Debian/Ubuntu as root, idempotent, pins read from the repos' CI
+  files). It never installs. SessionStart adds one `[env]` line when it finds a gap (`AGENTEDA_NO_ENV_CHECK=1` skips it).
+  `check_env.py` and `analysis/smoke.py` stay steps of `agenteda verify`.
 - **`tools/equations.py` has no `agenteda` command:** its `check` is a step of `verify`; its record states feed the
   label and `review list`; authoring stays this tool (the plan's light DRAFT records are P4).
 - **`review list`** reads `library-inputs.json` and the ledger (seconds); `review_packet.py` stays the CI artifact with
