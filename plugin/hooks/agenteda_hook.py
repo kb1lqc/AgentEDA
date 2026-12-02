@@ -3,7 +3,8 @@
 
   session-start  SessionStart: puts the agenteda CLI on the Bash tool's PATH (an `export PATH=...` line in
                  $CLAUDE_ENV_FILE), then `agenteda status --brief` for each AgentEDA repo in the project (10 lines or
-                 fewer in all); resumes stalled check jobs. Plain stdout becomes session context.
+                 fewer in all) plus one [env] line when `agenteda doctor` finds a missing tool (AGENTEDA_NO_ENV_CHECK=1 skips it);
+                 resumes stalled check jobs. Plain stdout becomes session context.
   pre-bash       PreToolUse(Bash): DENY the stamp tools (tools/stamp.py, tools/review.py, tools/eq_review.py,
                  tools/equations.py review|stamp) and any attempt to unset or override CLAUDECODE; WARN on layout
                  actions (kicad-cli pcb, pcbnew, pcb layout).
@@ -106,6 +107,21 @@ def put_cli_on_path():
         return False
 
 
+def env_line(repo):
+    """One line when the repo's tools are missing (agenteda doctor), else none. A doctor failure is silent."""
+    if os.environ.get("AGENTEDA_NO_ENV_CHECK"):
+        return []
+    try:
+        r = subprocess.run([str(CLI), "--repo", str(repo), "--json", "doctor"], capture_output=True, text=True, timeout=60)
+        d = json.loads(r.stdout)
+    except (OSError, subprocess.TimeoutExpired, ValueError):
+        return []
+    if not d.get("broken"):
+        return []
+    names = ", ".join(f.split(":")[0] for f in d["findings"])
+    return [f"[env] tools missing: {names}. Fix: {d.get('next') or 'agenteda doctor'}"]
+
+
 def session_start(p):
     put_cli_on_path()
     project = os.environ.get("CLAUDE_PROJECT_DIR") or p.get("cwd") or os.getcwd()
@@ -119,6 +135,7 @@ def session_start(p):
                              timeout=300).stdout.strip().splitlines()
         if out:
             lines += [f"[{r.name}] {out[0]}"] + out[1:per]
+    lines = env_line(rs[0]) + lines
     lines.append("AgentEDA: labels are computed (agenteda status); agents never stamp; see the plugin skills.")
     print("\n".join(lines[:BRIEF_LINES]))
     return 0

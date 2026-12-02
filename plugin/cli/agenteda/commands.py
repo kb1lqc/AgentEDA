@@ -326,6 +326,66 @@ def jobs_cmd(ws, a):
     return r
 
 
+# ---------------------------------------------------------------- doctor
+
+SETUP_ENV = Path(__file__).resolve().parents[2] / "scripts" / "setup-env.sh"
+
+
+def _ci_pin(root, key):
+    wf = Path(root) / ".github" / "workflows" / "verify.yml"
+    m = re.search(rf"^\s*{key}:\s*(\S+)", wf.read_text(encoding="utf-8") if wf.is_file() else "", re.M)
+    return m.group(1) if m else ""
+
+
+def _tool_version(argv):
+    try:
+        r = subprocess.run(argv, capture_output=True, text=True, timeout=30)
+        return (r.stdout + r.stderr).strip() if r.returncode == 0 else None
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+
+
+def doctor(ws, a):
+    """Read-only: is every tool this repo's scripts need installed at the version its CI pins? Never installs; the
+    fix is plugin/scripts/setup-env.sh (Linux root). Does not touch docker: KiCad via docker counts as on demand."""
+    r = Result("doctor")
+    r.log = log_path(ws, "doctor")
+    checks = {}
+
+    def check(name, ok, detail):
+        checks[name] = {"ok": bool(ok), "detail": detail}
+
+    py = python()
+    v = _tool_version([py, "-c", "import sys; print('%d.%d' % sys.version_info[:2])"])
+    check("python3.12", v == "3.12", f"{py}: {v or 'does not run'} (CI uses 3.12; $AGENTEDA_PYTHON or python3.12)")
+    check("matplotlib", _tool_version([py, "-c", "import matplotlib"]) is not None, "import matplotlib with " + py)
+    pin = _ci_pin(ws.root, "PCB_VERSION")
+    if pin:
+        found = {n: _tool_version([n, "--version"]) for n in ("pcb", f"pcb-{pin.lstrip('v')}") if shutil.which(n)}
+        ok = any(pin.lstrip("v") in (o or "") for o in found.values())
+        check(f"pcb {pin}", ok, "; ".join(f"{n}: {o}" for n, o in found.items()) or "pcb is not on PATH")
+    else:
+        check("pcb", shutil.which("pcb"), "pcb on PATH (no PCB_VERSION pin in .github/workflows/verify.yml)")
+    check("pdftoppm", shutil.which("pdftoppm"), "poppler, renders schematic sheets")
+    if ws.kind == "blocks":
+        check("zsh", shutil.which("zsh"), "runs tools/schematic/*.sh")
+        local = os.environ.get("KICAD_CLI") or shutil.which("kicad-cli") or Path(MAC_KICAD).is_file()
+        wrapper = (ws.root / ".github" / "scripts" / "kicad-cli").is_file() and shutil.which("docker")
+        check("kicad", local or wrapper,
+              "kicad-cli found" if local else "on demand through docker (agenteda show starts it and pulls the image)"
+              if wrapper else "no kicad-cli and no docker")
+    bad = [n for n, c in checks.items() if not c["ok"]]
+    r.counts = {"missing": len(bad)}
+    r.findings = [f"{n}: {checks[n]['detail']}" for n in bad]
+    r.broken = bool(bad)
+    r.data = {"checks": checks, "setup_script": str(SETUP_ENV)}
+    if bad:
+        r.next = f"bash {SETUP_ENV} (Debian/Ubuntu as root; elsewhere install the tools listed)"
+    with open(r.log, "a", encoding="utf-8") as f:
+        f.write(json.dumps(checks, indent=1) + "\n")
+    return r
+
+
 # ---------------------------------------------------------------- show
 
 DOCKERD_WAIT = 40  # seconds for a freshly started daemon to answer

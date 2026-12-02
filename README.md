@@ -21,9 +21,20 @@ Plan: [`docs/plan.md`](docs/plan.md). How each old tool maps to a command: [`doc
 
 1. Once per account: open [claude.ai/customize/plugins](https://claude.ai/customize/plugins), choose **Add
    marketplace**, enter `kb1lqc/AgentEDA`, and turn on **agenteda**. Leave "Sync automatically" on.
-2. Start a new Claude Code session with **AgentEDA-Blocks** and **AgentEDA-Parts** selected. Use just one of them if
+2. Once per cloud environment: give it the tools the repos' scripts need (pcb at CI's pins, Python 3.12 with matplotlib,
+   zsh, poppler, KiCad through docker). Put this one line in the environment's **setup script**, and allow the hosts
+   `github.com`, `raw.githubusercontent.com`, `release-assets.githubusercontent.com`, `objects.githubusercontent.com`,
+   `registry-1.docker.io`, `auth.docker.io` and `production.cloudflare.docker.com`:
+
+   ```sh
+   curl -fsSL https://raw.githubusercontent.com/kb1lqc/AgentEDA/main/plugin/scripts/setup-env.sh | bash
+   ```
+
+   The script reads the pins from the repos' own CI files, so it never goes stale. A session without it still opens;
+   its brief then carries one `[env]` line naming what is missing, and `agenteda doctor` lists it.
+3. Start a new Claude Code session with **AgentEDA-Blocks** and **AgentEDA-Parts** selected. Use just one of them if
    that is all the work needs.
-3. The session opens with a short AgentEDA brief: each repo's label line. Start talking (see the test drive below).
+4. The session opens with a short AgentEDA brief: each repo's label line. Start talking (see the test drive below).
 
 Blocks' analyses read the library at the version pinned in `analysis/_zl.py` (`PARTS_VERSION`). In the cloud, both repos
 are cloned from `main`. Ask the agent to "check out the pinned library version" before it runs Blocks gates; it runs
@@ -32,7 +43,7 @@ are cloned from `main`. Ask the agent to "check out the pinned library version" 
 ### On your computer
 
 You need [Claude Code](https://code.claude.com), git, Python 3.12 with matplotlib, [`pcb`](https://docs.pcb.new) 0.4.x,
-and KiCad 10 (for schematics only).
+and KiCad 10 (for schematics only). `agenteda doctor` checks them against what CI pins.
 
 ```sh
 mkdir agenteda-work && cd agenteda-work

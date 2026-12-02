@@ -271,11 +271,29 @@ class Hooks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             make_parts(Path(t))
             make_blocks(Path(t))
-            rc, out, _ = hook("session-start", {}, env={"CLAUDE_PROJECT_DIR": t, "AGENTEDA_PYTHON": sys.executable})
+            rc, out, _ = hook("session-start", {}, env={"CLAUDE_PROJECT_DIR": t, "AGENTEDA_PYTHON": sys.executable,
+                                                     "AGENTEDA_NO_ENV_CHECK": "1"})
             lines = out.strip().splitlines()
             self.assertLessEqual(len(lines), 10)
             self.assertTrue(lines[0].startswith("[AgentEDA-Blocks] agenteda status: OK"), out)
             self.assertTrue(any(x.startswith("[AgentEDA-Parts] agenteda status: OK · DRAFT") for x in lines), out)
+
+
+    def test_session_start_env_line_when_tools_are_missing(self):
+        with tempfile.TemporaryDirectory() as t:
+            make_parts(Path(t))
+            b = make_blocks(Path(t))
+            (b / ".github" / "workflows").mkdir(parents=True)
+            (b / ".github" / "workflows" / "verify.yml").write_text("env:\n  PCB_VERSION: v0.4.105\n")
+            empty = Path(t) / "empty"
+            empty.mkdir()
+            # a PATH with no pcb at all: the line names it and the fix; the rest of the brief follows
+            rc, out, _ = hook("session-start", {}, env={"CLAUDE_PROJECT_DIR": t, "AGENTEDA_PYTHON": sys.executable,
+                                                         "PATH": f"{empty}:/usr/bin:/bin"})
+            lines = out.strip().splitlines()
+            self.assertLessEqual(len(lines), 10)
+            self.assertRegex(lines[0], r"^\[env\] tools missing: .*pcb v0\.4\.105.*Fix: bash .*setup-env\.sh")
+            self.assertTrue(lines[1].startswith("[AgentEDA-Blocks] agenteda status"), out)
 
 
 class StatusLine(unittest.TestCase):
@@ -450,3 +468,97 @@ exit 0
         self.assertEqual(rc, 1)
         self.assertRegex(out.splitlines()[0], VERDICT)
         self.assertIn("next: no kicad-cli on PATH", out)
+
+
+class Doctor(unittest.TestCase):
+    """`agenteda doctor` (read-only): each tool the repo's scripts need, at the version its CI pins."""
+
+    def setUp(self):
+        from types import SimpleNamespace
+        from agenteda import commands
+        self.C = commands
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        t = Path(self.tmp.name)
+        self.root = t / "repo"
+        (self.root / ".github" / "workflows").mkdir(parents=True)
+        (self.root / ".github" / "workflows" / "verify.yml").write_text("env:\n  PCB_VERSION: v0.4.105\n")
+        (self.root / ".github" / "scripts").mkdir()
+        (self.root / ".github" / "scripts" / "kicad-cli").write_text("#!/bin/sh\n")
+        self.ws = SimpleNamespace(root=self.root, kind="blocks", state=t / "state")
+        self.ws.state.mkdir()
+        self.bin = t / "bin"
+        self.bin.mkdir()
+        real = commands._tool_version
+
+        def tool_version(argv):  # the interpreter is the test's own, whatever CI has installed
+            if argv[0] == commands.python():
+                return "" if "matplotlib" in argv[-1] else "3.12"
+            return real(argv)
+
+        self.patches = [unittest.mock.patch.dict(os.environ, {"PATH": str(self.bin)}, clear=True),
+                        unittest.mock.patch.object(commands, "_tool_version", tool_version),
+                        unittest.mock.patch.object(commands, "MAC_KICAD", str(t / "none")),
+                        unittest.mock.patch.object(commands, "log_path", lambda ws, c: t / f"{c}.log")]
+        for p in self.patches:
+            p.start()
+            self.addCleanup(p.stop)
+
+    def tool(self, name, out=""):
+        f = self.bin / name
+        f.write_text(f"#!/bin/sh\necho '{out}'\n")
+        f.chmod(0o755)
+
+    def everything(self, pcb_out="pcbc 0.4.105"):
+        self.tool("pcb", pcb_out)
+        for n in ("pdftoppm", "zsh", "kicad-cli"):
+            self.tool(n)
+
+    def test_all_present(self):
+        self.everything()
+        r = self.C.doctor(self.ws, None)
+        self.assertFalse(r.broken, r.findings)
+        self.assertEqual(r.to_json()["schema"], "agenteda.doctor/1")
+        self.assertIsNone(r.next)
+
+    def test_missing_tools_named_with_the_fix(self):
+        self.tool("pcb", "pcbc 0.4.105")
+        self.tool("zsh")
+        r = self.C.doctor(self.ws, None)
+        self.assertTrue(r.broken)
+        self.assertEqual(r.counts["missing"], 2)
+        self.assertEqual(sorted(f.split(":")[0] for f in r.findings), ["kicad", "pdftoppm"])
+        self.assertIn("setup-env.sh", r.next)
+        self.assertRegex(r.verdict(), VERDICT)
+
+    def test_wrong_pcb_version(self):
+        self.everything("pcbc 0.4.99")
+        r = self.C.doctor(self.ws, None)
+        self.assertEqual([f.split(":")[0] for f in r.findings], ["pcb v0.4.105"])
+        self.assertIn("0.4.99", r.findings[0])
+
+    def test_versioned_pcb_name_is_accepted(self):
+        self.everything("pcbc 0.4.99")
+        self.tool("pcb-0.4.105", "pcbc 0.4.105")
+        self.assertFalse(self.C.doctor(self.ws, None).broken)
+
+    def test_kicad_on_demand_through_docker(self):
+        self.everything()
+        (self.bin / "kicad-cli").unlink()
+        self.tool("docker")
+        r = self.C.doctor(self.ws, None)
+        self.assertFalse(r.broken)
+        self.assertIn("on demand", r.data["checks"]["kicad"]["detail"])
+
+    def test_parts_repo_does_not_need_zsh_or_kicad(self):
+        self.tool("pcb", "pcbc 0.4.105")
+        self.tool("pdftoppm")
+        self.ws.kind = "parts"
+        self.assertFalse(self.C.doctor(self.ws, None).broken)
+
+
+class SetupScript(unittest.TestCase):
+    def test_setup_env_is_valid_bash_and_executable(self):
+        script = ROOT / "scripts" / "setup-env.sh"
+        self.assertTrue(os.access(script, os.X_OK))
+        self.assertEqual(subprocess.run(["bash", "-n", str(script)], capture_output=True).returncode, 0)
