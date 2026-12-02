@@ -1,0 +1,14 @@
+{
+  "name": "agenteda",
+  "owner": {
+    "name": "kb1lqc"
+  },
+  "description": "AgentEDA plugin marketplace",
+  "plugins": [
+    {
+      "name": "agenteda",
+      "source": "./plugin",
+      "description": "AgentEDA plugin, CLI and hooks"
+    }
+  ]
+}
