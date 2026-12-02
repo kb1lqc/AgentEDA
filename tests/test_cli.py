@@ -563,3 +563,28 @@ class SetupScript(unittest.TestCase):
         script = ROOT / "scripts" / "setup-env.sh"
         self.assertTrue(os.access(script, os.X_OK))
         self.assertEqual(subprocess.run(["bash", "-n", str(script)], capture_output=True).returncode, 0)
+
+
+class Viewer(unittest.TestCase):
+    def test_serves_page_state_and_sheet_and_refuses_the_rest(self):
+        import json
+        import threading
+        import urllib.error
+        import urllib.request
+        from http.server import ThreadingHTTPServer
+        from agenteda import viewer
+        with tempfile.TemporaryDirectory() as t:
+            (Path(t) / "B1").mkdir()
+            (Path(t) / "B1" / "sheet-1.png").write_bytes(b"\x89PNG")
+            (Path(t) / "secret.txt").write_text("x")
+            srv = ThreadingHTTPServer(("127.0.0.1", 0), viewer.make_handler(Path(t)))
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            self.addCleanup(srv.shutdown)
+            base = f"http://127.0.0.1:{srv.server_address[1]}"
+            get = lambda p: urllib.request.urlopen(base + p).read()  # noqa: E731
+            self.assertIn(b"setInterval", get("/B1"))
+            self.assertEqual(list(json.loads(get("/api/B1"))), ["sheet-1.png"])
+            self.assertEqual(get("/B1/sheet-1.png"), b"\x89PNG")
+            for bad in ("/B1/../secret.txt", "/secret.txt", "/B1/x.txt"):
+                with self.assertRaises(urllib.error.HTTPError):
+                    get(bad)

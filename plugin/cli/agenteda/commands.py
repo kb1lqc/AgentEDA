@@ -10,6 +10,7 @@ from pathlib import Path
 
 from . import jobs as J
 from . import labels as L
+from . import viewer
 from .core import Result, Usage, first_line, git, log_path, parts_version, py_json, python, run_tool
 
 
@@ -490,10 +491,18 @@ def show(ws, a):
         rc, _ = run_tool(ws, ["zsh", str(render), str(pro[0].with_suffix(".kicad_sch")), str(out_dir)], r.log, env=kc)
         pngs = sorted(out_dir.glob("sheet-*.png"))
         r.broken = rc != 0 or not pngs
+        if pngs and not r.broken:
+            base = viewer.ensure(ws.state, ws.state / "renders")
+            if base:
+                url = f"{base}/{a.bench}"
+                r.findings.append(url + "  (live: refreshes when the sheets are re-rendered)")
+                r.data["url"] = url
+                if not (a.no_open or os.environ.get("AGENTEDA_NO_OPEN")):
+                    viewer.open_browser(url)
         r.findings += [str(p) for p in pngs]
     if r.broken:
         r.next = "kicad-cli failed; see the log"
     elif a.what == "sheets":
-        r.next = "Read each PNG above so it shows in the session; the label is the verdict"
-    r.data = {"paths": r.findings}
+        r.next = "open the link (opened already unless --no-open); Read a PNG only to judge it"
+    r.data["paths"] = [f for f in r.findings if not f.startswith("http")]
     return r

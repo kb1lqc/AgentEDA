@@ -4,6 +4,8 @@ description: Render an AgentEDA-Blocks bench for viewing - `agenteda show <Bench
 ---
 Run `agenteda show <Bench> sheets` (PNG per sheet, via the library's `tools/schematic/render.sh`), `pdf`
 (`tools/schematic/export_pdf.sh`) or `report`. The verdict line carries the bench's computed label; repeat it, not your own wording.
-For `sheets`, Read every PNG (one Read each, in order) so the images show in the session: a list of paths in a hidden
-`.git` folder is not a deliverable. Then say in a line or two what a person should check (the checklist is in
-`schematic-style`); never call a sheet reviewed. For `pdf` and `report`, give the path. Needs `kicad-cli` (KiCad 10) for sheets and pdf.
+`sheets` starts one local viewer per checkout (127.0.0.1, stdlib), opens it in the browser and prints the link; the
+page refreshes by itself when the sheets are re-rendered. Give the user that link first (`--no-open` or
+`AGENTEDA_NO_OPEN=1` skips the browser). Read a PNG yourself only to judge it (checklist: `schematic-style`); never
+call a sheet reviewed. For `pdf` and `report`, give the path. The link works only where the user's browser can reach
+the checkout's machine; in a cloud session say so and give the paths. Needs `kicad-cli` (KiCad 10) for sheets and pdf.
