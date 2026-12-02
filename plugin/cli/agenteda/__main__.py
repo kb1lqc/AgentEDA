@@ -6,7 +6,7 @@
   agenteda part new|quick <Mfr> <Value> --datasheet-url URL [--stock-footprint Lib:Name] [--pdf DS.pdf]
   agenteda part status <Value>...                 one part's label and release status
   agenteda jobs [start verify|part-check <Value> | resume]      background checks
-  agenteda show <Bench> [sheets|pdf|report]       render a bench and print the path
+  agenteda show <Bench> [sheets|pdf|report]       render a bench: live local link (opens), or the file path
   agenteda doctor                                 are the repo's tools installed at CI's pins (read-only; fix: plugin/scripts/setup-env.sh)
 
 Every command: one verdict line, at most 5 findings, a log path; --json (versioned schema); exit 0 OK, 1 BROKEN,
@@ -65,6 +65,7 @@ def parser():
     s = sub.add_parser("show")
     s.add_argument("bench")
     s.add_argument("what", nargs="?", default="sheets", choices=["sheets", "pdf", "report"])
+    s.add_argument("--no-open", action="store_true", help="do not open the browser")
     sub.add_parser("doctor")
     return ap
 

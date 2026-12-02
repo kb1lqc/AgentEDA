@@ -468,6 +468,7 @@ exit 0
         self.assertEqual(rc, 1)
         self.assertRegex(out.splitlines()[0], VERDICT)
         self.assertIn("next: no kicad-cli on PATH", out)
+        self.assertIn("DRAFT", out.splitlines()[0])  # the bench label rides on the verdict line
 
 
 class Doctor(unittest.TestCase):
@@ -562,3 +563,68 @@ class SetupScript(unittest.TestCase):
         script = ROOT / "scripts" / "setup-env.sh"
         self.assertTrue(os.access(script, os.X_OK))
         self.assertEqual(subprocess.run(["bash", "-n", str(script)], capture_output=True).returncode, 0)
+
+
+class Viewer(unittest.TestCase):
+    def test_serves_page_state_and_sheet_and_refuses_the_rest(self):
+        import json
+        import threading
+        import urllib.error
+        import urllib.request
+        from http.server import ThreadingHTTPServer
+        from agenteda import viewer
+        with tempfile.TemporaryDirectory() as t:
+            (Path(t) / "B1").mkdir()
+            (Path(t) / "B1" / "sheet-1.png").write_bytes(b"\x89PNG")
+            (Path(t) / "secret.txt").write_text("x")
+            srv = ThreadingHTTPServer(("127.0.0.1", 0), viewer.make_handler(Path(t)))
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            self.addCleanup(srv.shutdown)
+            base = f"http://127.0.0.1:{srv.server_address[1]}"
+            get = lambda p: urllib.request.urlopen(base + p).read()  # noqa: E731
+            self.assertIn(b"setInterval", get("/B1"))
+            self.assertEqual(list(json.loads(get("/api/B1"))), ["sheet-1.png"])
+            self.assertEqual(get("/B1/sheet-1.png"), b"\x89PNG")
+            for bad in ("/B1/../secret.txt", "/secret.txt", "/B1/x.txt"):
+                with self.assertRaises(urllib.error.HTTPError):
+                    get(bad)
+
+    def test_watched_only_while_a_page_polls_and_bye_clears_it(self):
+        import threading
+        import urllib.request
+        from http.server import ThreadingHTTPServer
+        from agenteda import viewer
+        with tempfile.TemporaryDirectory() as t:
+            (Path(t) / "B1").mkdir()
+            srv = ThreadingHTTPServer(("127.0.0.1", 0), viewer.make_handler(Path(t)))
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            self.addCleanup(srv.shutdown)
+            base = f"http://127.0.0.1:{srv.server_address[1]}"
+            self.assertFalse(viewer.watched(base))  # nothing has polled: open a tab
+            urllib.request.urlopen(base + "/api/B1").read()
+            self.assertTrue(viewer.watched(base))  # a page is live: do not open another
+            urllib.request.urlopen(urllib.request.Request(base + "/bye", method="POST")).read()
+            self.assertFalse(viewer.watched(base))  # the tab was closed
+            self.assertEqual(viewer.live(base)["root"], t)
+
+    def test_port_falls_back_when_busy_and_server_exits_idle(self):
+        import socket
+        import threading
+        import time
+        from agenteda import viewer
+        with tempfile.TemporaryDirectory() as t:
+            busy = socket.socket()
+            busy.bind(("127.0.0.1", 0))
+            busy.listen()
+            self.addCleanup(busy.close)
+            srv = viewer.bind(viewer.make_handler(Path(t)), busy.getsockname()[1])
+            self.assertNotEqual(srv.server_address[1], busy.getsockname()[1])
+            srv.server_close()
+            sf = Path(t) / "viewer.json"
+            th = threading.Thread(target=viewer.serve, args=(t, sf), kwargs={"idle": 0.4, "port": 0}, daemon=True)
+            th.start()
+            time.sleep(0.2)
+            self.assertTrue(sf.is_file())
+            th.join(5)
+            self.assertFalse(th.is_alive())
+            self.assertFalse(sf.exists())  # idle: it shut down and removed its state

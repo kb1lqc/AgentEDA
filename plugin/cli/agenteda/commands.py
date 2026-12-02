@@ -10,6 +10,7 @@ from pathlib import Path
 
 from . import jobs as J
 from . import labels as L
+from . import viewer
 from .core import Result, Usage, first_line, git, log_path, parts_version, py_json, python, run_tool
 
 
@@ -468,6 +469,7 @@ def show(ws, a):
         r.data = {"path": str(pdf)}
         r.broken = not pdf.is_file()
         return r
+    r.label = L.report_labels(ws.root).get(a.bench) or None  # the bench's computed label line, as `status` shows it
     kc, why = find_kicad(ws, r.log)
     if why:
         r.broken = True
@@ -489,8 +491,19 @@ def show(ws, a):
         rc, _ = run_tool(ws, ["zsh", str(render), str(pro[0].with_suffix(".kicad_sch")), str(out_dir)], r.log, env=kc)
         pngs = sorted(out_dir.glob("sheet-*.png"))
         r.broken = rc != 0 or not pngs
+        if pngs and not r.broken:
+            base = viewer.ensure(ws.state, ws.state / "renders")
+            if base:
+                url = f"{base}/{a.bench}"
+                r.findings.append(url + "  (live: refreshes when the sheets are re-rendered)")
+                r.data["url"] = url
+                r.data["opened"] = False
+                if not (a.no_open or os.environ.get("AGENTEDA_NO_OPEN") or viewer.watched(base)):
+                    r.data["opened"] = bool(viewer.open_browser(url))
         r.findings += [str(p) for p in pngs]
     if r.broken:
         r.next = "kicad-cli failed; see the log"
-    r.data = {"paths": r.findings}
+    elif a.what == "sheets":
+        r.next = "the link is live (a page already open updates itself); Read a PNG only to judge it"
+    r.data["paths"] = [f for f in r.findings if not f.startswith("http")]
     return r
