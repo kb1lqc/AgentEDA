@@ -588,3 +588,43 @@ class Viewer(unittest.TestCase):
             for bad in ("/B1/../secret.txt", "/secret.txt", "/B1/x.txt"):
                 with self.assertRaises(urllib.error.HTTPError):
                     get(bad)
+
+    def test_watched_only_while_a_page_polls_and_bye_clears_it(self):
+        import threading
+        import urllib.request
+        from http.server import ThreadingHTTPServer
+        from agenteda import viewer
+        with tempfile.TemporaryDirectory() as t:
+            (Path(t) / "B1").mkdir()
+            srv = ThreadingHTTPServer(("127.0.0.1", 0), viewer.make_handler(Path(t)))
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            self.addCleanup(srv.shutdown)
+            base = f"http://127.0.0.1:{srv.server_address[1]}"
+            self.assertFalse(viewer.watched(base))  # nothing has polled: open a tab
+            urllib.request.urlopen(base + "/api/B1").read()
+            self.assertTrue(viewer.watched(base))  # a page is live: do not open another
+            urllib.request.urlopen(urllib.request.Request(base + "/bye", method="POST")).read()
+            self.assertFalse(viewer.watched(base))  # the tab was closed
+            self.assertEqual(viewer.live(base)["root"], t)
+
+    def test_port_falls_back_when_busy_and_server_exits_idle(self):
+        import socket
+        import threading
+        import time
+        from agenteda import viewer
+        with tempfile.TemporaryDirectory() as t:
+            busy = socket.socket()
+            busy.bind(("127.0.0.1", 0))
+            busy.listen()
+            self.addCleanup(busy.close)
+            srv = viewer.bind(viewer.make_handler(Path(t)), busy.getsockname()[1])
+            self.assertNotEqual(srv.server_address[1], busy.getsockname()[1])
+            srv.server_close()
+            sf = Path(t) / "viewer.json"
+            th = threading.Thread(target=viewer.serve, args=(t, sf), kwargs={"idle": 0.4, "port": 0}, daemon=True)
+            th.start()
+            time.sleep(0.2)
+            self.assertTrue(sf.is_file())
+            th.join(5)
+            self.assertFalse(th.is_alive())
+            self.assertFalse(sf.exists())  # idle: it shut down and removed its state

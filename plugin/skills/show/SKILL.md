@@ -6,6 +6,6 @@ Run `agenteda show <Bench> sheets` (PNG per sheet, via the library's `tools/sche
 (`tools/schematic/export_pdf.sh`) or `report`. The verdict line carries the bench's computed label; repeat it, not your own wording.
 `sheets` starts one local viewer per checkout (127.0.0.1, stdlib), opens it in the browser and prints the link; the
 page refreshes by itself when the sheets are re-rendered. Give the user that link first (`--no-open` or
-`AGENTEDA_NO_OPEN=1` skips the browser). Read a PNG yourself only to judge it (checklist: `schematic-style`); never
+`AGENTEDA_NO_OPEN=1` skips the browser; it also does not open a second tab while a page is live). Read a PNG yourself only to judge it (checklist: `schematic-style`); never
 call a sheet reviewed. For `pdf` and `report`, give the path. The link works only where the user's browser can reach
 the checkout's machine; in a cloud session say so and give the paths. Needs `kicad-cli` (KiCad 10) for sheets and pdf.

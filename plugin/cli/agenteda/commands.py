@@ -497,12 +497,13 @@ def show(ws, a):
                 url = f"{base}/{a.bench}"
                 r.findings.append(url + "  (live: refreshes when the sheets are re-rendered)")
                 r.data["url"] = url
-                if not (a.no_open or os.environ.get("AGENTEDA_NO_OPEN")):
-                    viewer.open_browser(url)
+                r.data["opened"] = False
+                if not (a.no_open or os.environ.get("AGENTEDA_NO_OPEN") or viewer.watched(base)):
+                    r.data["opened"] = bool(viewer.open_browser(url))
         r.findings += [str(p) for p in pngs]
     if r.broken:
         r.next = "kicad-cli failed; see the log"
     elif a.what == "sheets":
-        r.next = "open the link (opened already unless --no-open); Read a PNG only to judge it"
+        r.next = "the link is live (a page already open updates itself); Read a PNG only to judge it"
     r.data["paths"] = [f for f in r.findings if not f.startswith("http")]
     return r
