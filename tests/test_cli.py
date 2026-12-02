@@ -11,6 +11,7 @@ import sys
 import tempfile
 import time
 import unittest
+import unittest.mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent / "plugin"
@@ -20,6 +21,7 @@ STATUSLINE = ROOT / "scripts" / "statusline.py"
 sys.path.insert(0, str(ROOT / "cli"))
 from agenteda import core  # noqa: E402
 
+ORIG_PATH = os.environ.get("PATH", "")
 VERDICT = r"^agenteda [a-z ]+: (OK|BROKEN)( · .+)?$"
 
 LABEL_STUB = '''import json, sys
@@ -301,3 +303,87 @@ class StatusLine(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ShowKicad(unittest.TestCase):
+    """`agenteda show` finds kicad-cli (env, PATH, macOS app, docker wrapper) and names the cause when it cannot."""
+
+    def setUp(self):
+        from types import SimpleNamespace
+        from agenteda import commands
+        self.C = commands
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        t = Path(self.tmp.name)
+        self.ws = SimpleNamespace(root=t / "blocks")
+        self.bin = t / "bin"
+        self.bin.mkdir()
+        self.env = {"PATH": str(self.bin)}
+        self.patches = [unittest.mock.patch.dict(os.environ, self.env, clear=True),
+                        unittest.mock.patch.object(commands, "MAC_KICAD", str(t / "none"))]
+        for p in self.patches:
+            p.start()
+            self.addCleanup(p.stop)
+
+    def tool(self, name, body="exit 0"):
+        f = self.bin / name
+        f.write_text(f"#!/bin/sh\n{body}\n")
+        f.chmod(0o755)
+
+    def wrapper(self, tag=None):
+        d = self.ws.root / ".github" / "scripts"
+        d.mkdir(parents=True)
+        (d / "kicad-cli").write_text("#!/bin/sh\n")
+        if tag:
+            (self.ws.root / ".github" / "workflows").mkdir()
+            (self.ws.root / ".github" / "workflows" / "verify.yml").write_text(f"env:\n  KICAD_IMAGE_TAG: {tag}\n")
+
+    def test_path_kicad(self):
+        self.tool("kicad-cli")
+        env, why = self.C.find_kicad(self.ws)
+        self.assertIsNone(why)
+        self.assertEqual(env["KICAD_CLI"], str(self.bin / "kicad-cli"))
+
+    def test_no_wrapper(self):
+        self.assertIn("install KiCad", self.C.find_kicad(self.ws)[1])
+
+    def test_no_docker(self):
+        self.wrapper("10.0.8")
+        self.assertIn("no docker", self.C.find_kicad(self.ws)[1])
+
+    def test_docker_daemon_down(self):
+        self.wrapper("10.0.8")
+        self.tool("docker", "exit 1")
+        self.assertIn("daemon is not running", self.C.find_kicad(self.ws)[1])
+
+    def test_docker_wrapper_tag_from_workflow(self):
+        self.wrapper("10.0.8")
+        self.tool("docker")
+        env, why = self.C.find_kicad(self.ws)
+        self.assertIsNone(why)
+        self.assertEqual(env["KICAD_IMAGE_TAG"], "10.0.8")
+        self.assertTrue(env["KICAD_CLI"].endswith(".github/scripts/kicad-cli"))
+
+    def test_docker_up_without_tag(self):
+        self.wrapper()
+        self.tool("docker")
+        self.assertIn("KICAD_IMAGE_TAG", self.C.find_kicad(self.ws)[1])
+
+    def test_env_tag_wins(self):
+        self.wrapper("10.0.8")
+        self.tool("docker")
+        with unittest.mock.patch.dict(os.environ, {"KICAD_IMAGE_TAG": "10.0.9"}):
+            self.assertEqual(self.C.find_kicad(self.ws)[0]["KICAD_IMAGE_TAG"], "10.0.9")
+
+    def test_show_broken_names_cause_without_running_tools(self):
+        import shutil
+        for n in ("git", "python3", "env", "sh", "dirname", "readlink"):
+            if shutil.which(n, path=ORIG_PATH):
+                (self.bin / n).symlink_to(shutil.which(n, path=ORIG_PATH))
+        with unittest.mock.patch.dict(os.environ, {"PATH": ORIG_PATH}):
+            b = make_blocks(Path(self.tmp.name) / "w")
+        (b / "benches" / "B1" / "eda").mkdir()
+        rc, out, _ = run(b, "show", "B1", env={"PATH": str(self.bin)})
+        self.assertEqual(rc, 1)
+        self.assertRegex(out.splitlines()[0], VERDICT)
+        self.assertIn("next: no kicad-cli on PATH", out)

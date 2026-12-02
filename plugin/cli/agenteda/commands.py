@@ -1,8 +1,10 @@
 """The P3 commands. Each wraps the repo's own tools (docs/command-map.md) and reports through core.Result."""
 
 import json
+import os
 import re
 import shutil
+import subprocess
 from pathlib import Path
 
 from . import jobs as J
@@ -325,6 +327,39 @@ def jobs_cmd(ws, a):
 
 # ---------------------------------------------------------------- show
 
+MAC_KICAD = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
+
+
+def find_kicad(ws):
+    """(env for the repo tools, None) when a kicad-cli can run, else ({}, the reason). Order: $KICAD_CLI, PATH, the macOS
+    app (the repo scripts' own default), then the repo's docker wrapper when the daemon answers."""
+    if os.environ.get("KICAD_CLI"):
+        return {}, None
+    if shutil.which("kicad-cli"):
+        return {"KICAD_CLI": shutil.which("kicad-cli")}, None
+    if Path(MAC_KICAD).is_file():
+        return {}, None
+    wrapper = ws.root / ".github" / "scripts" / "kicad-cli"
+    if not wrapper.is_file():
+        return {}, "no kicad-cli on PATH (install KiCad 10 or set KICAD_CLI)"
+    if not shutil.which("docker"):
+        return {}, "no kicad-cli on PATH and no docker for .github/scripts/kicad-cli"
+    try:
+        up = subprocess.run(["docker", "info"], capture_output=True, timeout=30).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        up = False
+    if not up:
+        return {}, "no kicad-cli on PATH and the docker daemon is not running"
+    tag = os.environ.get("KICAD_IMAGE_TAG", "")
+    if not tag:
+        wf = ws.root / ".github" / "workflows" / "verify.yml"
+        m = re.search(r"^\s*KICAD_IMAGE_TAG:\s*(\S+)", wf.read_text(encoding="utf-8") if wf.is_file() else "", re.M)
+        tag = m.group(1) if m else ""
+    if not tag:
+        return {}, "docker is up but no KICAD_IMAGE_TAG is set (and none in .github/workflows/verify.yml)"
+    return {"KICAD_CLI": str(wrapper), "KICAD_IMAGE_TAG": tag}, None
+
+
 def show(ws, a):
     r = Result("show")
     r.log = log_path(ws, "show")
@@ -339,7 +374,12 @@ def show(ws, a):
         r.data = {"path": str(pdf)}
         r.broken = not pdf.is_file()
         return r
-    kc = {"KICAD_CLI": shutil.which("kicad-cli") or ""} if shutil.which("kicad-cli") else {}
+    kc, why = find_kicad(ws)
+    if why:
+        r.broken = True
+        r.next = why
+        r.data = {"paths": []}
+        return r
     if a.what == "pdf":
         rc, out = run_tool(ws, ["zsh", "tools/schematic/export_pdf.sh", f"benches/{a.bench}"], r.log, env=kc)
         pdfs = sorted((bench / "docs").glob("*.pdf"))
@@ -357,6 +397,6 @@ def show(ws, a):
         r.broken = rc != 0 or not pngs
         r.findings += [str(p) for p in pngs]
     if r.broken:
-        r.next = "kicad-cli is needed (KiCad 10, or .github/scripts/kicad-cli with KICAD_IMAGE_TAG and docker)"
+        r.next = "kicad-cli failed; see the log"
     r.data = {"paths": r.findings}
     return r

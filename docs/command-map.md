@@ -42,7 +42,7 @@ How to read the "Future" column:
 | `.github/scripts/release.py` | Creates the tags `pcb publish --check` proposes | `/agenteda:release` (mentor only) |
 | `.github/scripts/summary.py` | GitHub job summary | CI internal |
 | `.github/scripts/install-pcb.sh` | Installs the pinned `pcb` | CI internal; `agenteda doctor` checks the version |
-| `.github/scripts/kicad-cli` | `kicad-cli` from the pinned KiCad image | CI internal |
+| `.github/scripts/kicad-cli` | `kicad-cli` from the pinned KiCad image | CI; `agenteda show` falls back to it when docker is up |
 
 ## AgentEDA-Parts
 
