@@ -468,6 +468,7 @@ def show(ws, a):
         r.data = {"path": str(pdf)}
         r.broken = not pdf.is_file()
         return r
+    r.label = L.report_labels(ws.root).get(a.bench) or None  # the bench's computed label line, as `status` shows it
     kc, why = find_kicad(ws, r.log)
     if why:
         r.broken = True
@@ -492,5 +493,7 @@ def show(ws, a):
         r.findings += [str(p) for p in pngs]
     if r.broken:
         r.next = "kicad-cli failed; see the log"
+    elif a.what == "sheets":
+        r.next = "Read each PNG above so it shows in the session; the label is the verdict"
     r.data = {"paths": r.findings}
     return r

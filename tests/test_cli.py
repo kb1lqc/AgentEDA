@@ -468,6 +468,7 @@ exit 0
         self.assertEqual(rc, 1)
         self.assertRegex(out.splitlines()[0], VERDICT)
         self.assertIn("next: no kicad-cli on PATH", out)
+        self.assertIn("DRAFT", out.splitlines()[0])  # the bench label rides on the verdict line
 
 
 class Doctor(unittest.TestCase):
