@@ -14,7 +14,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent / "plugin"
-CLI = ROOT / "bin" / "agenteda"
+CLI = ROOT / "cli" / "path" / "agenteda"
 HOOK = ROOT / "hooks" / "agenteda_hook.py"
 STATUSLINE = ROOT / "scripts" / "statusline.py"
 sys.path.insert(0, str(ROOT / "cli"))
@@ -251,6 +251,19 @@ class Hooks(unittest.TestCase):
             self.assertEqual((rc, err.strip()), (2, f"fmt {f}"))
             rc, _, _ = hook("post-edit", {"tool_input": {"file_path": "/nonexistent/a.zen"}})
             self.assertEqual(rc, 0)
+
+    def test_session_start_puts_cli_on_path(self):
+        with tempfile.TemporaryDirectory() as t:
+            env_file = Path(t) / "env.sh"
+            for _ in range(2):  # idempotent
+                hook("session-start", {}, env={"CLAUDE_PROJECT_DIR": t, "CLAUDE_ENV_FILE": str(env_file)})
+            self.assertEqual(env_file.read_text(), f'export PATH="{CLI.parent}:$PATH"\n')
+            r = subprocess.run(["bash", "-c", f". {env_file}; command -v agenteda"], capture_output=True, text=True)
+            self.assertEqual(r.stdout.strip(), str(CLI))
+
+    def test_plugin_has_no_bin_dir(self):
+        """claude.ai refuses a plugin with bin/ executables (claude.com/docs/plugins/platform-support)."""
+        self.assertFalse((ROOT / "bin").exists())
 
     def test_session_start_brief(self):
         with tempfile.TemporaryDirectory() as t:

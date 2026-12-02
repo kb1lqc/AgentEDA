@@ -1,7 +1,7 @@
 # AgentEDA: plugin and CLI rules
 
 The Claude Code plugin (`plugin/`: `skills/`, `hooks/`, `output-styles/`, `scripts/`) and the `agenteda` CLI
-(`plugin/bin/agenteda`, `plugin/cli/agenteda/`) that drive AgentEDA-Parts and AgentEDA-Blocks; the marketplace is
+(`plugin/cli/path/agenteda`, `plugin/cli/agenteda/`) that drive AgentEDA-Parts and AgentEDA-Blocks; the marketplace is
 `.claude-plugin/marketplace.json`. Plan: `docs/plan.md` (the source of truth for the epic); tool map:
 `docs/command-map.md`. I review every PR.
 

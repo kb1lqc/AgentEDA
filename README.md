@@ -23,7 +23,8 @@ the marketplace `kb1lqc/AgentEDA` once at claude.ai/customize/plugins, then star
 
 - **Skills** (one copy each): `agent-roles`, `ee-design`, `reusable-blocks`, `schematic-style`, `zener-language`,
   `zener-wrapper`; commands `/agenteda:status`, `verify`, `review`, `part`, `show`.
-- **CLI** `agenteda` (on the Bash tool's PATH): `status [--brief]`, `verify [--ci]`, `review list [--by-cause |
+- **CLI** `agenteda` (the SessionStart hook puts `plugin/cli/path` on the Bash tool's PATH; the plugin has no `bin/`,
+  which claude.ai refuses): `status [--brief]`, `verify [--ci]`, `review list [--by-cause |
   --layout-critical | --feeds]`, `part new | quick | status`, `jobs`, `show`. Every command prints one verdict line
   with the label and counts, at most 5 findings and a log path; `--json` has a versioned schema; the exit code means
   broken (1) or not (0), 2 for a usage error.
