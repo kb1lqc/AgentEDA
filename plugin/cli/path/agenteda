@@ -1,0 +1,6 @@
+#!/bin/sh
+# agenteda CLI. The plugin's SessionStart hook puts this directory on the Bash tool's PATH (CLAUDE_ENV_FILE); a
+# plugin bin/ is not used because claude.ai refuses a plugin that has one. Python: $AGENTEDA_PYTHON, python3.12, python3.
+here=$(dirname "$(readlink -f "$0")")
+py=${AGENTEDA_PYTHON:-$(command -v python3.12 || command -v python3)}
+PYTHONPATH="$here/..${PYTHONPATH:+:$PYTHONPATH}" exec "$py" -m agenteda "$@"

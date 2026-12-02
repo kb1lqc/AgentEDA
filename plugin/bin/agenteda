@@ -1,5 +1,0 @@
-#!/bin/sh
-# agenteda CLI (the plugin's bin/ is on the Bash tool's PATH). Python: $AGENTEDA_PYTHON, python3.12 (CI's), python3.
-here=$(dirname "$(readlink -f "$0")")
-py=${AGENTEDA_PYTHON:-$(command -v python3.12 || command -v python3)}
-PYTHONPATH="$here/../cli${PYTHONPATH:+:$PYTHONPATH}" exec "$py" -m agenteda "$@"

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """AgentEDA plugin hooks (docs/plan.md C3, "Hooks"). One script, one event per subcommand; stdlib only.
 
-  session-start  SessionStart: `agenteda status --brief` for each AgentEDA repo in the project (10 lines or fewer in
-                 all); resumes stalled check jobs. Plain stdout becomes session context.
+  session-start  SessionStart: puts the agenteda CLI on the Bash tool's PATH (an `export PATH=...` line in
+                 $CLAUDE_ENV_FILE), then `agenteda status --brief` for each AgentEDA repo in the project (10 lines or
+                 fewer in all); resumes stalled check jobs. Plain stdout becomes session context.
   pre-bash       PreToolUse(Bash): DENY the stamp tools (tools/stamp.py, tools/review.py, tools/eq_review.py,
                  tools/equations.py review|stamp) and any attempt to unset or override CLAUDECODE; WARN on layout
                  actions (kicad-cli pcb, pcbnew, pcb layout).
@@ -21,7 +22,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-CLI = HERE.parent / "bin" / "agenteda"
+CLI = HERE.parent / "cli" / "path" / "agenteda"
 BRIEF_LINES = 10
 
 # a command that RUNS a stamp tool (python ... X.py, ./X.py, tools/X.py at a command start); reading one is fine
@@ -89,7 +90,24 @@ def repos(project):
     return out
 
 
+def put_cli_on_path():
+    """Append the CLI directory to PATH for later Bash tool commands, once (CLAUDE_ENV_FILE, set for SessionStart)."""
+    env_file = os.environ.get("CLAUDE_ENV_FILE")
+    if not env_file:
+        return False
+    line = f'export PATH="{CLI.parent}:$PATH"\n'
+    try:
+        old = Path(env_file).read_text() if Path(env_file).is_file() else ""
+        if line not in old:
+            with open(env_file, "a") as f:
+                f.write(line)
+        return True
+    except OSError:
+        return False
+
+
 def session_start(p):
+    put_cli_on_path()
     project = os.environ.get("CLAUDE_PROJECT_DIR") or p.get("cwd") or os.getcwd()
     rs = repos(project)
     if not rs:
