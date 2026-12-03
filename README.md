@@ -42,15 +42,16 @@ are cloned from `main`. Ask the agent to "check out the pinned library version" 
 
 ### On your computer
 
-You need [Claude Code](https://code.claude.com), git, Python 3.12 with matplotlib, [`pcb`](https://docs.pcb.new) 0.4.x,
-and KiCad 10 (for schematics only). `agenteda doctor` checks them against what CI pins.
+You need [Claude Code](https://code.claude.com), git, [`uv`](https://docs.astral.sh/uv/) (`brew install uv`, or
+`curl -LsSf https://astral.sh/uv/install.sh | sh`; it fetches Python 3.12 if your machine lacks it),
+[`pcb`](https://docs.pcb.new) 0.4.x, and KiCad 10 (for schematics only). `agenteda doctor` checks them against what CI pins.
 
 ```sh
 mkdir agenteda-work && cd agenteda-work
 git clone https://github.com/kb1lqc/AgentEDA-Blocks.git
 git clone --branch "$(sed -n 's/^PARTS_VERSION = "\(.*\)"/\1/p' AgentEDA-Blocks/analysis/_zl.py)" \
   https://github.com/kb1lqc/AgentEDA-Parts.git AgentEDA-Parts
-python3.12 -m venv .venv && .venv/bin/pip install matplotlib && source .venv/bin/activate
+uv venv --python 3.12 .venv && uv pip install --python .venv matplotlib && source .venv/bin/activate
 cd AgentEDA-Blocks && claude
 ```
 
