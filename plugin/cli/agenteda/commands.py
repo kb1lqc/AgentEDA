@@ -439,7 +439,8 @@ def review_show(ws, a):
         r.findings.append(f"{x['ref']} · {x['tier']}{' · reference row' if x.get('reference') else ''} · {vals} · {x['page']} · {'boxed: ' + x['boxed'] + ' · ' if x.get('boxed') else ''}{x['row_image'] or (x['images'] or ['no image'])[0]}")
     opened = False
     if images and a.open != "none" and not os.environ.get("AGENTEDA_NO_OPEN"):
-        opened = open_files(images[:a.max_open])
+        keys = [x["row_image"] for x in rows if x["row_image"]]  # the row's own image first (boxed when found), then the rest
+        opened = open_files((keys + [i for i in images if i not in keys])[:a.max_open])
         if not opened:
             why = "could not open every image in the viewer" if desktop_opener() else "no desktop viewer here"
             r.findings.append(f"{why}; the paths are absolute, open them by hand")
