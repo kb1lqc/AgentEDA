@@ -21,5 +21,5 @@ The Claude Code plugin (`plugin/`: `skills/`, `hooks/`, `output-styles/`, `scrip
 - Hooks are convenience, except the stamp-tool deny. A warning never blocks.
 
 ## After every change
-`python3 -m unittest discover -s tests` and `claude plugin validate --strict` on `.` and `plugin` (CI runs both). After a push, read the
+`python3 -m unittest discover -s tests` and `.github/scripts/validate-plugin.sh` (strict validation of `.` and `plugin`, minus the accepted no-version warning; CI runs both). After a push, read the
 PR's CI result; the work is not done until it is green.

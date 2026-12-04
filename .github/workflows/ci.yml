@@ -18,7 +18,7 @@ jobs:
           node-version: "22"
       - name: Claude Code CLI (pinned; the version the plugin was validated with)
         run: npm install -g @anthropic-ai/claude-code@2.1.334
-      - name: claude plugin validate --strict
-        run: claude plugin validate --strict . && claude plugin validate --strict plugin
+      - name: claude plugin validate (strict, except the no-version warning)
+        run: .github/scripts/validate-plugin.sh
       - name: Unit tests (CLI output contract, jobs, hooks, status line)
         run: python3 -m unittest discover -s tests -v

@@ -167,8 +167,8 @@ A marketplace you added yourself does not update by itself. When the AgentEDA re
 ```
 
 The first prints how many plugins were bumped (`0` means you are current); the second applies it to the open session. A
-new session loads it anyway. A change under `plugin/` reaches users only when `version` in
-`plugin/.claude-plugin/plugin.json` is bumped, because Claude Code compares that version, not the commit.
+new session loads it anyway. `plugin.json` carries no `version`, so Claude Code versions the plugin by the commit: every
+merge to `main` is an update, with no bump to remember. Updating stays manual on purpose; auto-update is off.
 
 ## Labels: how far a result can be trusted
 
@@ -249,7 +249,7 @@ Layout: `.claude-plugin/marketplace.json` (the marketplace) and `plugin/` (the p
 
 ```sh
 python3 -m unittest discover -s tests
-claude plugin validate --strict . && claude plugin validate --strict plugin
+.github/scripts/validate-plugin.sh
 ```
 
 CI runs both. To try a local change, run `/plugin marketplace add /path/to/AgentEDA` and
