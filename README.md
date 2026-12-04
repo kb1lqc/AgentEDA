@@ -125,22 +125,28 @@ Work in the AgentEDA-Parts clone, on a branch; start Claude Code there.
    `INA229AIDGS:<key>` rows you confirmed. Claude Code's permission prompt shows that exact command: read the row
    list, and approve only if it is the rows you confirmed. The stamp is your GitHub login, the day and the row's hash.
    In your own shell, run the same command without the flag.
-4. **Regenerate.** Say "regen and PR". The agent runs `python3 tools/verify.py --all --regen`, which re-pins the stamps
-   and rewrites each part's README, then commits, pushes and opens the PR. Skipping the regen is the usual cause of a red
-   `verify` check: the committed README is stale (`lib.readme`).
+4. **PR.** Say "commit and PR". The stamp command already ran `tools/verify.py --regen` on the stamped parts and printed
+   its one `regen: PASS` line, so the stamps are re-pinned and each README rewritten. The agent commits, pushes and opens
+   the PR. If the line says `FAIL`, the stamps are written but the regeneration failed: ask the agent to rerun the
+   command it printed and fix what it names. (`--no-regen` skips the step; a stale README is what turns `verify` red.)
 5. **CI.** The PR author must equal the stamp's login and `verify` must be green. You merge.
 
 Equation stamps and footprint verification are different: the agent never runs them. It lists what needs a person
 (`review list`) and you stamp in your own shell.
 
 ### 4. Release the library, then pick it up in Blocks
-1. You tag the Parts release (agents never tag).
-2. In AgentEDA-Blocks say "bump Parts to v0.13.0". The agent runs `python3 tools/bump_library.py v0.13.0 --commit`
-   (pins `PARTS_VERSION` and every dependency tag, rebuilds, regenerates reports, restamps sheet hashes, re-exports
-   PDFs), then `agenteda verify`, pushes and opens the PR with a table of old and new tags. It reports the verdict line,
-   any change to a reported number, and the label counts.
-3. You review and merge. Then `git checkout main && git pull`, and put the library on the new tag:
-   `git -C ../AgentEDA-Parts checkout v0.13.0`.
+1. **Tag.** You trigger the release; agents never tag. Type this at Claude Code's prompt (the `!` runs it as you, not the
+   agent): `! gh workflow run release -R kb1lqc/AgentEDA-Parts -f dry_run=false -f version=v0.14.0`. The workflow runs the
+   full gate and creates the tags. Leave out `-f dry_run=false` to see the plan first.
+2. **Bump PR.** Blocks' `bump-parts` workflow notices the new tag within 6 hours (run it by hand to skip the wait) and opens
+   "Bump AgentEDA-Parts to v0.14.0": it pins `PARTS_VERSION` and every dependency tag, rebuilds, regenerates reports,
+   restamps sheet hashes and re-exports PDFs on CI's own toolchain. Nothing to type.
+3. **Review.** Say "check the bump PR". The agent reads the PR's CI result and reports the verdict line, any change to a
+   reported number, and the label counts. You merge. Then `git checkout main && git pull`, and put the library on the
+   new tag: `git -C ../AgentEDA-Parts checkout v0.14.0`.
+
+By hand, if the workflow is off or failed: "bump Parts to v0.14.0" makes the agent run
+`python3 tools/bump_library.py v0.14.0 --commit`, `agenteda verify`, push and open the same PR.
 
 If preflight says `PARITY MISMATCH`, your local `pcb` or Python differs from CI's. That is not a pass; CI's result on the
 PR decides. `agenteda doctor` lists the difference.
