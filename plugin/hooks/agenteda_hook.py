@@ -29,6 +29,10 @@ BRIEF_LINES = 10
 # a command that RUNS a stamp tool (python ... X.py, ./X.py, tools/X.py at a command start); reading one is fine
 STAMP = re.compile(r"(?:python[\w.]*\s+(?:-\S+\s+)*|(?:^|[;&|(]\s*|\bexec\s+)(?:\./)?)(?:\S*/)?(?:stamp|review|eq_review)\.py\b"
                    r"|\bequations\.py\s+(?:review|stamp)\b")
+# the library's row stamp tool alone: the person may approve it at the permission prompt (flag set by the command they see)
+STAMP_ROW = re.compile(r"^\s*(?:python[\w.]*\s+(?:-\S+\s+)*|(?:\./)?)(?:\S*/)?stamp\.py\b")
+APPROVED = re.compile(r"\s--approved-in-claude-code(?:\s|$)")
+COMPOUND = re.compile(r"[;&|`\n<>]|\$\(")  # one plain command only, so the prompt shows exactly what runs
 CLAUDECODE = re.compile(r"(?:env\s+(?:-\S+\s+)*-u\s*CLAUDECODE|unset\s+CLAUDECODE|CLAUDECODE=|del\s+os\.environ\[['\"]CLAUDECODE"
                         r"|os\.environ\.pop\(['\"]CLAUDECODE|-i\s+env|env\s+-i\b)")
 LAYOUT_CMD = re.compile(r"\bkicad-cli\s+pcb\b|\bpcbnew\b|\bpcb\s+layout\b|\.kicad_pcb\b")
@@ -141,11 +145,21 @@ def session_start(p):
     return 0
 
 
+def ask(msg):
+    print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask",
+                                             "permissionDecisionReason": msg}}))
+    return 0
+
+
 def pre_bash(p):
     cmd = (p.get("tool_input") or {}).get("command", "")
+    if STAMP_ROW.match(cmd) and APPROVED.search(cmd) and not COMPOUND.search(cmd):
+        return ask("AgentEDA: this writes human stamps for the rows the mentor confirmed in chat. Approve only if the "
+                   "rows listed are the ones you confirmed; the stamp line is marked as made through Claude Code.")
     if STAMP.search(cmd):
-        return deny("AgentEDA: stamps and the review/stamp pages are the mentor's (human stamps only; agents never "
-                    "stamp). List what needs a person with `agenteda review list` instead.")
+        return deny("AgentEDA: the review pages and equation stamps are the mentor's (agents never run them). Row stamps: "
+                    "one plain stamp command with --approved-in-claude-code, which the mentor approves at the prompt. "
+                    "List what needs a person with `agenteda review list`.")
     if CLAUDECODE.search(cmd):
         return deny("AgentEDA: changing or clearing CLAUDECODE is not allowed (it is how tools know an agent runs them).")
     if LAYOUT_CMD.search(cmd):

@@ -218,6 +218,16 @@ class Hooks(unittest.TestCase):
                   "env -u CLAUDECODE python3 x.py", "CLAUDECODE= python3 tools/x.py"):
             self.assertEqual(self.decision(c), "deny", c)
 
+    def test_row_stamp_with_flag_asks_the_person(self):
+        for c in ("python3 tools/stamp.py --approved-in-claude-code INA229AIDGS:vs_abs",
+                  "python3 ../AgentEDA-Parts/tools/stamp.py --approved-in-claude-code --from /tmp/rows.txt"):
+            self.assertEqual(self.decision(c), "ask", c)
+        for c in ("python3 tools/stamp.py --approved-in-claude-code A:b && rm -rf x",
+                  "python3 tools/stamp.py --approved-in-claude-code A:b; echo $(id)",
+                  "python3 tools/review.py --approved-in-claude-code",
+                  "env -u CLAUDECODE python3 tools/stamp.py --approved-in-claude-code A:b"):
+            self.assertEqual(self.decision(c), "deny", c)
+
     def test_reading_and_other_tools_allowed(self):
         for c in ("git diff tools/stamp.py", "cat tools/review.py", "python3 tools/review_packet.py --out-dir d",
                   "agenteda review list", "python3 tools/status.py X"):
