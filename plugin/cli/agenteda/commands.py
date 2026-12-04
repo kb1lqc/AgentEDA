@@ -315,7 +315,10 @@ def open_files(paths):
             ok = False
             continue
         if op == "startfile":
-            os.startfile(p)  # noqa: Windows only
+            try:
+                os.startfile(p)  # noqa: Windows only; opens the default PNG viewer
+            except OSError:  # no program is associated with PNG
+                ok = False
         else:
             rc = subprocess.run([*op, str(p)], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             ok = ok and rc.returncode == 0
@@ -430,7 +433,8 @@ def review_show(ws, a):
     if images and a.open != "none" and not os.environ.get("AGENTEDA_NO_OPEN"):
         opened = open_files(images[:a.max_open])
         if not opened:
-            r.findings.append("could not open every image in the viewer; the paths above are absolute, open them by hand")
+            why = "could not open every image in the viewer" if desktop_opener() else "no desktop viewer here"
+            r.findings.append(f"{why}; the paths are absolute, open them by hand")
         if opened and len(images) > a.max_open:
             r.findings.append(f"opened the first {a.max_open} of {len(images)} images (--max-open)")
     r.data = {"rows": rows, "images": images, "opened": opened}
