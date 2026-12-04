@@ -138,15 +138,13 @@ Equation stamps and footprint verification are different: the agent never runs t
 1. **Tag.** You trigger the release; agents never tag. Type this at Claude Code's prompt (the `!` runs it as you, not the
    agent): `! gh workflow run release -R kb1lqc/AgentEDA-Parts -f dry_run=false -f version=v0.14.0`. The workflow runs the
    full gate and creates the tags. Leave out `-f dry_run=false` to see the plan first.
-2. **Bump PR.** Blocks' `bump-parts` workflow notices the new tag within 6 hours (run it by hand to skip the wait) and opens
-   "Bump AgentEDA-Parts to v0.14.0": it pins `PARTS_VERSION` and every dependency tag, rebuilds, regenerates reports,
-   restamps sheet hashes and re-exports PDFs on CI's own toolchain. Nothing to type.
-3. **Review.** Say "check the bump PR". The agent reads the PR's CI result and reports the verdict line, any change to a
-   reported number, and the label counts. You merge. Then `git checkout main && git pull`, and put the library on the
-   new tag: `git -C ../AgentEDA-Parts checkout v0.14.0`.
-
-By hand, if the workflow is off or failed: "bump Parts to v0.14.0" makes the agent run
-`python3 tools/bump_library.py v0.14.0 --commit`, `agenteda verify`, push and open the same PR.
+2. **Bump PR.** In AgentEDA-Blocks say "bump Parts to v0.14.0". The agent runs
+   `python3 tools/bump_library.py v0.14.0 --commit` (pins `PARTS_VERSION` and every dependency tag, rebuilds, regenerates
+   reports, restamps sheet hashes, re-exports PDFs), then `agenteda verify`, pushes and opens "Bump AgentEDA-Parts to
+   v0.14.0" with a table of old and new tags.
+3. **Review.** The agent reads the PR's CI result and reports the verdict line, any change to a reported number, and the
+   label counts. You merge. Then `git checkout main && git pull`, and put the library on the new tag:
+   `git -C ../AgentEDA-Parts checkout v0.14.0`.
 
 If preflight says `PARITY MISMATCH`, your local `pcb` or Python differs from CI's. That is not a pass; CI's result on the
 PR decides. `agenteda doctor` lists the difference.
