@@ -132,7 +132,7 @@ versioned schema.
 
 ## What the plugin contains
 
-- **Skills:** `agent-roles`, `ee-design`, `reusable-blocks`, `schematic-style`, `zener-language`, `zener-wrapper`, and
+- **Skills:** `agent-roles`, `ee-design`, `reusable-blocks`, `schematic-style`, `block-diagram`, `zener-language`, `zener-wrapper`, and
   the command skills `status`, `verify`, `review`, `part`, `show`. This is the one copy; the repos no longer carry
   their own.
 - **Hooks:**
