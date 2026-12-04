@@ -17,8 +17,11 @@ description: List and look at what stands between a design and REVIEWED - librar
    conditions. Add a "check" line only when the row has a real trap (sibling row, sign, condition). No image paths, no
    restated history, no next-row list. Acknowledge a verdict in one short line ("recorded, not stamped"; give the stamp
    command once per session). Output tokens are the cost: one row, one short card.
-4. Stamping is theirs, in a normal terminal (the stamp tool refuses under `CLAUDECODE`). Never stamp, never write
-   `verified`, never run the stamp tool or the library's browser review page.
+4. Stamping is theirs. When they say "stamp the ok rows", run one plain `python3 tools/stamp.py
+   --approved-in-claude-code <Part:key>...` with exactly the rows they confirmed `ok` in chat (no compound command);
+   the permission prompt shows it to them and their approval is the stamp. Otherwise they stamp in their own terminal
+   (without the flag the tool refuses under `CLAUDECODE`). Never write `verified`, never stamp a row they did not
+   confirm, never run the library's browser review page or an equation stamp.
 
 Run `agenteda review list` with the filter that answers the question: `--by-cause` (no stamp, STALE, PDF_CHANGED,
 machine stamp, footprint state, formula), `--layout-critical` (footprints, land rows, pinouts) or `--feeds` (which

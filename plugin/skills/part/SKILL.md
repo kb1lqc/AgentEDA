@@ -11,6 +11,7 @@ description: Add or inspect a library part in AgentEDA-Parts - `agenteda part ne
 - Full import: `agenteda part new ...`, then the procedure in `docs/briefs/orchestrator.md`.
 - Datasheet for an import or a review: always ask the person for the link or file path (one question; offer the
   vendor URL you found as the suggestion), so they confirm it is the intended part. Put it in `docs/datasheets/` or
-  pass it with `--pdf`. Review the new rows with `agenteda review show <Value>` (the default, in Claude Code); stamps
-  stay the person's, in a normal terminal.
+  pass it with `--pdf`. Review the new rows with `agenteda review show <Value>` (the default, in Claude Code). Stamps
+  stay the person's: one `tools/stamp.py --approved-in-claude-code <Value>:<key>...` command for exactly the rows they
+  confirmed, which they approve at the permission prompt (or they stamp in their own terminal).
 - A part the mentor did not name: ask first (one batched decision card). Never guess a number.
