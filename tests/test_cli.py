@@ -681,7 +681,7 @@ class ReviewShow(unittest.TestCase):
 
     def test_desktop_opener_per_os(self):
         from agenteda import commands as C
-        self.assertEqual(C.desktop_opener("Darwin", {}), ["open"])
+        self.assertEqual(C.desktop_opener("Darwin", {}), ["open", "-a", "Preview"])
         self.assertEqual(C.desktop_opener("Windows", {}), "startfile")
         self.assertIsNone(C.desktop_opener("Linux", {}))  # headless: paths only
 

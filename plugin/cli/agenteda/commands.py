@@ -297,7 +297,7 @@ def desktop_opener(system=None, env=None):
     import platform
     system, env = system or platform.system(), os.environ if env is None else env
     if system == "Darwin":
-        return ["open"]
+        return ["open", "-a", "Preview"]  # crops are PNGs: Preview, not whatever the default app is
     if system == "Windows":
         return "startfile"
     if (env.get("DISPLAY") or env.get("WAYLAND_DISPLAY")) and shutil.which("xdg-open"):
@@ -309,12 +309,17 @@ def open_files(paths):
     op = desktop_opener()
     if op is None:
         return False
+    ok = True
     for p in paths:
+        if not Path(p).is_file():
+            ok = False
+            continue
         if op == "startfile":
             os.startfile(p)  # noqa: Windows only
         else:
-            subprocess.run([*op, str(p)], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    return True
+            rc = subprocess.run([*op, str(p)], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            ok = ok and rc.returncode == 0
+    return ok
 
 
 def review_show(ws, a):
@@ -409,6 +414,9 @@ def review_show(ws, a):
         rows = [x for x in rows if (x["part"], x["key"]) in used]
     elif a.target and ":" in a.target:
         rows = [x for x in rows if x["key"] == a.target.partition(":")[2]]
+    for x in rows:  # the model reports paths relative to the review root: make them absolute so any viewer finds them
+        x["images"] = [str(rr / i) for i in x["images"]]
+        x["row_image"] = str(rr / x["row_image"]) if x["row_image"] else ""
     images = []
     for x in rows:
         images += [i for i in x["images"] if i not in images]
@@ -421,6 +429,8 @@ def review_show(ws, a):
     opened = False
     if images and a.open != "none" and not os.environ.get("AGENTEDA_NO_OPEN"):
         opened = open_files(images[:a.max_open])
+        if not opened:
+            r.findings.append("could not open every image in the viewer; the paths above are absolute, open them by hand")
         if opened and len(images) > a.max_open:
             r.findings.append(f"opened the first {a.max_open} of {len(images)} images (--max-open)")
     r.data = {"rows": rows, "images": images, "opened": opened}
