@@ -5,6 +5,7 @@ AgentEDA-Blocks with one report), so CI needs no sibling checkout.
 """
 
 import json
+import shutil
 import os
 import subprocess
 import sys
@@ -131,6 +132,24 @@ class Contract(unittest.TestCase):
         finally:
             sh("git", "-C", str(self.blocks), "checkout", "-q", "--", ".")
             sh("git", "-C", str(self.blocks), "tag", "-d", "v0.1.0")
+
+    def test_status_board_label_lowers_the_repo_label(self):
+        md = self.blocks / "benches" / "B1" / "docs" / "design-analysis.md"
+        md.write_text(REPORT.format(label="CHECKED · fp VERIFIED · 2 unstamped rows"))
+        board = self.blocks / "boards" / "Brd" / "docs"
+        board.mkdir(parents=True)
+        (board / "label.md").write_text("# Brd: label\n\n- Label: **DRAFT · 2 non-library parts · no board analysis** "
+                                        "(computed).\n")
+        try:
+            rc, out, _ = run(self.blocks, "status")
+            self.check_text(out, rc)
+            self.assertIn("DRAFT · 1 of 1 reports CHECKED · 1 of 1 boards DRAFT", out.splitlines()[0])
+            self.assertIn("board Brd: DRAFT · 2 non-library parts · no board analysis", out)
+            d = json.loads(run(self.blocks, "--json", "status")[1])
+            self.assertEqual(d["data"]["boards"], {"Brd": "DRAFT · 2 non-library parts · no board analysis"})
+        finally:
+            sh("git", "-C", str(self.blocks), "checkout", "-q", "--", ".")
+            shutil.rmtree(self.blocks / "boards")
 
     def test_library_before_labels_is_not_broken(self):
         with tempfile.TemporaryDirectory() as t:

@@ -66,9 +66,22 @@ def status(ws, a):
             r.findings.append(f"{b}: {line or 'no label line (rerun the analysis)'}")
             if tag and was.get(b) != line:
                 r.findings.append(f"{b}: released as {tag}: {was.get(b) or 'no label'}; now {line or 'no label'}")
+        boards = L.board_labels(ws.root)
+        for b, line in boards.items():
+            r.findings.append(f"board {b}: {line or 'no label line (python3 tools/board_label.py)'}")
+        if boards:
+            bmats = [(v or "").split(" · ")[0] for v in boards.values()]
+            bmats = [m if m in L.ORDER else "DRAFT" for m in bmats]  # no readable label line counts as DRAFT
+            low_b = min(bmats, key=L.ORDER.index)
+            r.label = (r.label + " · " + " · ".join(f"{bmats.count(m)} of {len(boards)} boards {m}"
+                                                    for m in L.ORDER if bmats.count(m)))
+            if r.label.split(" · ")[0] in L.ORDER and L.ORDER.index(low_b) < L.ORDER.index(r.label.split(" · ")[0]):
+                r.label = low_b + r.label[len(r.label.split(" · ")[0]):]
         pv = parts_version(ws.root)
         r.counts.update(benches=len(now), library=pv)
-        r.data = {"reports": now, "released": {"tag": tag, "reports": was}, "parts_version": pv}
+        if boards:
+            r.counts["boards"] = len(boards)
+        r.data = {"reports": now, "boards": boards, "released": {"tag": tag, "reports": was}, "parts_version": pv}
     r.counts.update({f"jobs {k}": v for k, v in jc.items() if k in ("running", "queued", "stalled", "failed") and v})
     if jc["running"] and not a.brief:
         r.findings.append(f"{jc['running']} check jobs still running: a CHECKED label may arrive in a later session "

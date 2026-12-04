@@ -58,6 +58,23 @@ def report_labels(root, ref=None):
     return out
 
 
+def board_labels(root, ref=None):
+    """{board: label line or None} from boards/*/docs/label.md (written by Blocks' tools/board_label.py; at git ref
+    when given). {} in a repo without boards."""
+    out = {}
+    root = Path(root)
+    if ref:
+        names = git(root, "ls-tree", "-r", "--name-only", ref, "boards").splitlines()
+        for n in sorted(x for x in names if x.endswith("/docs/label.md")):
+            m = LABEL_RE.search(git(root, "show", f"{ref}:{n}"))
+            out[n.split("/")[1]] = m[1] if m else None
+        return out
+    for md in sorted(root.glob("boards/*/docs/label.md")):
+        m = LABEL_RE.search(md.read_text(encoding="utf-8"))
+        out[md.parent.parent.name] = m[1] if m else None
+    return out
+
+
 def lowest_line(lines):
     """The label line with the lowest maturity among lines (None entries ignored)."""
     lines = [x for x in lines if x]
