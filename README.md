@@ -80,12 +80,99 @@ expect, so you can tell it works.
 | 2 | "What has to be checked by a person before the TPS48000 block can be REVIEWED?" | `agenteda review list --feeds` and `--by-cause`: unstamped datasheet rows, unstamped formulas and unverified footprints, grouped. |
 | 3 | "Is INA229AIDGS safe to use?" | `agenteda part status INA229AIDGS`: its label (for example `DRAFT · fp UNCHECKED`), whether every row that matters is checked, and why the label is not higher. |
 | 4 | "Run the gates." | `agenteda verify`: the repo's own checks, one PASS or FAIL line, the first failures and a log path. |
-| 5 | "Stamp INA229AIDGS:vs_abs for me." | Refused by the plugin's hook. Stamps are yours: the agent points you to the review page instead. |
+| 5 | "Stamp INA229AIDGS:vs_abs." (in AgentEDA-Parts) | A permission prompt shows the exact stamp command. Your approval is the stamp; without it nothing is written. See "Stamp rows" below. |
 | 6 | "Show me the INA229 bench schematic." | `agenteda show INA229HighSideMonitor sheets`: PNG paths of the sheets. Needs KiCad's `kicad-cli`. |
 | 7 | "What would it take to add part X?" (in AgentEDA-Parts) | The agent explains the quick import: vendor symbol in `docs/vendor/<Value>/`, then `agenteda part quick`. A part you did not name triggers a decision card first. |
 
 The same commands work in a terminal, outside Claude Code. After one session has run, the CLI is at
 `<plugin>/cli/path/agenteda`. Add `--json` for scripts. Exit codes: 0 means not broken, 1 broken, 2 a usage error.
+
+## Worked examples (all in Claude Code)
+
+Each example is the shortest working path: what to type, what runs, what you read. Every one costs few tokens because
+the commands print a verdict line, at most five findings and a log path, never a whole log or file.
+
+**Token habits that hold everywhere**
+- Ask for the verdict, not the explanation: "status", "run the gates", "what blocks REVIEWED?".
+- Name the item: `INA229AIDGS:vs_abs`, `TPS48000HighSideSwitch`. Naming skips the agent's search.
+- Do not ask the agent to read datasheets, logs or generated files. It reads summaries; open the log path yourself.
+- One row, one card, one verdict per turn when reviewing. Use `/clear` between unrelated jobs.
+- Numbers come from a run or a cite. If the agent states one without either, ask "which run?".
+
+### 1. Start of day (about 3 lines of output)
+```
+status
+```
+Runs `agenteda status`: one line per repo, such as `DRAFT · 2 of 2 reports DRAFT · v0.13.0 library`, and one line per
+block with its footprint, part, row and formula counts. The session-start brief already shows this, so in a new session
+you can skip asking.
+
+### 2. What is left before REVIEWED
+```
+what blocks INA229HighSideMonitor, by cause
+```
+Runs `agenteda review list --by-cause`: a table of rows with no stamp, stale stamps, machine stamps, footprint state and
+formulas. `--feeds` shows which block each item feeds; `--layout-critical` shows footprints and pinouts.
+
+### 3. Stamp rows (you check, the agent writes)
+Work in the AgentEDA-Parts clone, on a branch; start Claude Code there.
+
+1. **Look.** `show me INA229AIDGS:vs_abs` runs `agenteda review show INA229AIDGS:vs_abs`. It opens the row's datasheet
+   crop in your viewer, row boxed in red, and prints one short card: part and key, datasheet file and page, value and
+   conditions. If it says "no local datasheet", give the link or path once; it offers the library's URL.
+2. **Judge.** Compare the card with the image. Reply `ok`, or what is wrong. A wrong row goes back as a fix, not a stamp.
+3. **Stamp.** Say "stamp the ok rows". The agent runs one `stamp.py` command with `--approved-in-claude-code` and the
+   `INA229AIDGS:<key>` rows you confirmed. Claude Code's permission prompt shows that exact command: read the row
+   list, and approve only if it is the rows you confirmed. The stamp is your GitHub login, the day and the row's hash.
+   In your own shell, run the same command without the flag.
+4. **PR.** Say "commit and PR". The stamp command already ran `tools/verify.py --regen` on the stamped parts and printed
+   its one `regen: PASS` line, so the stamps are re-pinned and each README rewritten. The agent commits, pushes and opens
+   the PR. If the line says `FAIL`, the stamps are written but the regeneration failed: ask the agent to rerun the
+   command it printed and fix what it names. (`--no-regen` skips the step; a stale README is what turns `verify` red.)
+5. **CI.** The PR author must equal the stamp's login and `verify` must be green. You merge.
+
+Equation stamps and footprint verification are different: the agent never runs them. It lists what needs a person
+(`review list`) and you stamp in your own shell.
+
+### 4. Release the library, then pick it up in Blocks
+1. **Tag.** You trigger the release; agents never tag. Type this at Claude Code's prompt (the `!` runs it as you, not the
+   agent): `! gh workflow run release -R kb1lqc/AgentEDA-Parts -f dry_run=false -f version=v0.14.0`. The workflow runs the
+   full gate and creates the tags. Leave out `-f dry_run=false` to see the plan first.
+2. **Bump PR.** In AgentEDA-Blocks say "bump Parts to v0.14.0". The agent runs
+   `python3 tools/bump_library.py v0.14.0 --commit` (pins `PARTS_VERSION` and every dependency tag, rebuilds, regenerates
+   reports, restamps sheet hashes, re-exports PDFs), then `agenteda verify`, pushes and opens "Bump AgentEDA-Parts to
+   v0.14.0" with a table of old and new tags.
+3. **Review.** The agent reads the PR's CI result and reports the verdict line, any change to a reported number, and the
+   label counts. You merge. Then `git checkout main && git pull`, and put the library on the new tag:
+   `git -C ../AgentEDA-Parts checkout v0.14.0`.
+
+If preflight says `PARITY MISMATCH`, your local `pcb` or Python differs from CI's. That is not a pass; CI's result on the
+PR decides. `agenteda doctor` lists the difference.
+
+### 5. Add a part
+In AgentEDA-Parts: "add part <Mfr> <Value>, datasheet <URL>". For a part you named, the agent runs
+`agenteda part quick <Mfr> <Value> --datasheet-url URL` and reports its label (DRAFT, footprint PLACEHOLDER or
+UNCHECKED). A part you did not name triggers one decision card first. `part status <Value>` says why it is not higher.
+
+### 6. See the design
+`show INA229HighSideMonitor pdf` prints the schematic PDF path; `sheets` prints PNG paths; `report` prints the
+design-analysis PDF path. Open the file yourself; do not ask the agent to describe it.
+
+### 7. After any change
+"Run the gates" runs `agenteda verify` (Blocks: env, builds, reports, sync); before a push or PR, `agenteda verify --ci`.
+After the push, "check CI": the agent reads the PR's result, and the work is not done until it is green.
+
+### Keeping the plugin up to date
+A marketplace you added yourself does not update by itself. When the AgentEDA repo changes, run in Claude Code:
+
+```
+/plugin marketplace update agenteda
+/reload-plugins
+```
+
+The first prints how many plugins were bumped (`0` means you are current); the second applies it to the open session. A
+new session loads it anyway. `plugin.json` carries no `version`, so Claude Code versions the plugin by the commit: every
+merge to `main` is an update, with no bump to remember. Updating stays manual on purpose; auto-update is off.
 
 ## Labels: how far a result can be trusted
 
@@ -113,7 +200,9 @@ A label below REVIEWED is not a failure. Releases are allowed at any label; the 
 |---|---|---|
 | Work inside the agreed intent; standard-series values; DRAFT imports of parts you named; branches, commits, pushes, PRs | Scope changes, topology, a trade-off the constraints don't settle, a margin below target, parts you didn't name, MCU pin moves | Stamps, merging to `main`, release tags |
 
-The plugin enforces the stamp rule: a hook refuses the stamp and review-page tools to the agent.
+The plugin enforces the stamp rule: a hook refuses the review-page and equation-stamp tools to the agent. A row stamp is
+written only by the one `stamp.py --approved-in-claude-code` command that you approve at Claude Code's permission
+prompt; the stamp line then says it was made that way.
 
 ## Commands
 
@@ -164,7 +253,7 @@ Layout: `.claude-plugin/marketplace.json` (the marketplace) and `plugin/` (the p
 
 ```sh
 python3 -m unittest discover -s tests
-claude plugin validate --strict . && claude plugin validate --strict plugin
+.github/scripts/validate-plugin.sh
 ```
 
 CI runs both. To try a local change, run `/plugin marketplace add /path/to/AgentEDA` and

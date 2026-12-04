@@ -1,6 +1,5 @@
 {
   "name": "agenteda",
-  "version": "0.2.0",
   "description": "AgentEDA: drive AgentEDA-Parts and AgentEDA-Blocks from Claude Code (skills, CLI, hooks, mentee style).",
   "author": {"name": "kb1lqc"},
   "repository": "https://github.com/kb1lqc/AgentEDA",
