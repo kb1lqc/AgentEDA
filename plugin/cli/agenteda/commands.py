@@ -228,11 +228,19 @@ def row(d, key, tier, why, card, page, imgs, reference):
     paths = [str(cache / im) for im, _ in imgs if (cache / im).is_file()]
     best = next((str(cache / im) for im, cap in imgs if cap == "row" and (cache / im).is_file()), "")
     loc = None if best else RV.locate_entry(root, d, key)  # tier 3: the cited page with the Locate boxes
+    boxed = ""
     if loc:
         best = str(cache / loc["image"])
+        try:  # red boxes on the row (library tools/mark_boxes.py; older releases: the plain page)
+            import mark_boxes as MB
+            mk = best[:-4] + "_marked.png"
+            if MB.mark(best, [b["box"] for b in loc["boxes"]], mk):
+                best, boxed = mk, loc.get("how", "")
+        except ImportError:
+            pass
         paths.append(best)
     return {"part": d.name, "key": key, "ref": f"{d.name}:{key}", "tier": tier, "why": why, "reference": reference,
-            "card": card, "page": page[0] if page else "", "images": paths, "row_image": best}
+            "card": card, "page": page[0] if page else "", "images": paths, "row_image": best, "boxed": boxed}
 
 
 out = [row(p["dir"], it["key"], it["tier"], it["why"], it["card"], it["page"], it["images"], False)
@@ -428,10 +436,11 @@ def review_show(ws, a):
     for x in rows:
         c = x["card"] or {}
         vals = "; ".join(f"{k} {v}" for k, v in c.get("lines", [])[:2]) or c.get("fix", "")
-        r.findings.append(f"{x['ref']} · {x['tier']}{' · reference row' if x.get('reference') else ''} · {vals} · {x['page']} · {x['row_image'] or (x['images'] or ['no image'])[0]}")
+        r.findings.append(f"{x['ref']} · {x['tier']}{' · reference row' if x.get('reference') else ''} · {vals} · {x['page']} · {'boxed: ' + x['boxed'] + ' · ' if x.get('boxed') else ''}{x['row_image'] or (x['images'] or ['no image'])[0]}")
     opened = False
     if images and a.open != "none" and not os.environ.get("AGENTEDA_NO_OPEN"):
-        opened = open_files(images[:a.max_open])
+        keys = [x["row_image"] for x in rows if x["row_image"]]  # the row's own image first (boxed when found), then the rest
+        opened = open_files((keys + [i for i in images if i not in keys])[:a.max_open])
         if not opened:
             why = "could not open every image in the viewer" if desktop_opener() else "no desktop viewer here"
             r.findings.append(f"{why}; the paths are absolute, open them by hand")
