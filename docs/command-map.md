@@ -62,7 +62,7 @@ How to read the "Future" column:
 | `python3 -m lib.zen` | Generates each Zener wrapper | step of `agenteda part new` and `agenteda verify` |
 | `python3 -m lib.readme` | Generates part READMEs and indexes | step of `agenteda verify` |
 | `tools/equations.py` | Library equation records | no command in plan rev 7 |
-| `tools/review.py` | A person's datasheet check page, stamp and PR button | mentor only |
+| `tools/review.py` | A person's datasheet check page, stamp and PR button | mentor only; the default way to look at the rows is `agenteda review show` (reuses its `build_model`, statement cards and crops; evidence is built in a scratch root with `tools/ds_review.py --root`, never in the library checkout) |
 | `tools/stamp.py` | Writes a person's stamp into checked rows | mentor only |
 | `tools/check_stamps.py` | Every stamp a PR adds names the PR author | CI internal (P4 stamp hardening) |
 | `tools/pr_status.py` | The PR review-status comment | CI internal |

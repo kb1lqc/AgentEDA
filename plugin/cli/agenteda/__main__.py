@@ -3,6 +3,7 @@
   agenteda status [--brief]                       labels (DRAFT/CHECKED/REVIEWED, footprint state), live vs released, jobs
   agenteda verify [--ci] [args...]                the repo's after-change chain (--ci: Blocks preflight, CI parity)
   agenteda review list [--by-cause|--layout-critical|--feeds]   rows and formulas that lack a human stamp
+  agenteda review show <Part>[:<key>] | --block <Bench> [--pdf <link|file>] [--open auto|none]   the rows to check, with datasheet crops
   agenteda part new|quick <Mfr> <Value> --datasheet-url URL [--stock-footprint Lib:Name] [--pdf DS.pdf]
   agenteda part status <Value>...                 one part's label and release status
   agenteda jobs [start verify|part-check <Value> | resume]      background checks
@@ -42,6 +43,12 @@ def parser():
     g.add_argument("--by-cause", action="store_true")
     g.add_argument("--layout-critical", action="store_true")
     g.add_argument("--feeds", action="store_true")
+    sw = rs.add_parser("show")
+    sw.add_argument("target", nargs="?", help="Part or Part:key")
+    sw.add_argument("--block", help="a bench: only the rows its analysis reads")
+    sw.add_argument("--pdf", help="the person's datasheet link or file path (one part)")
+    sw.add_argument("--open", choices=["auto", "none"], default="auto", help="open the images with the desktop viewer")
+    sw.add_argument("--max-open", type=int, default=8)
 
     s = sub.add_parser("part")
     ps = s.add_subparsers(dest="action", required=True)
@@ -84,7 +91,7 @@ def main(argv=None):
         elif a.cmd == "verify":
             r = C.verify(ws, a)
         elif a.cmd == "review":
-            r = C.review_list(ws, a)
+            r = C.review_show(ws, a) if a.action == "show" else C.review_list(ws, a)
         elif a.cmd == "part":
             if a.action == "status":
                 if ws.kind == "blocks":

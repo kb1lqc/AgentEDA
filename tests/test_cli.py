@@ -628,3 +628,65 @@ class Viewer(unittest.TestCase):
             th.join(5)
             self.assertFalse(th.is_alive())
             self.assertFalse(sf.exists())  # idle: it shut down and removed its state
+
+
+class ReviewShow(unittest.TestCase):
+    """`agenteda review show`: the datasheet comes from the person; nothing is fetched on its own, nothing is stamped."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.root = Path(cls.tmp.name)
+        cls.parts = make_parts(cls.root)
+        part = cls.parts / "components" / "Acme" / "P1"
+        (part / "component.toml").write_text(
+            '[part]\nvalue = "P1"\ndatasheet_url = "https://vendor.example/p1.pdf"\n'
+            'datasheet_file = "docs/datasheets/p1.pdf"\n')
+        (part / "review").mkdir()
+        (part / "review" / "review.toml").write_text("")
+        (cls.parts / "tools").mkdir()
+        (cls.parts / "tools" / "review.py").write_text("")
+        sh("git", "-C", str(cls.parts), "-c", "user.email=t@t", "-c", "user.name=t", "add", "-A")
+        sh("git", "-C", str(cls.parts), "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "p1")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_needs_a_target(self):
+        rc, _, err = run(self.parts, "review", "show")
+        self.assertEqual(rc, 2)
+        self.assertIn("give a part", err)
+
+    def test_unknown_part_is_usage(self):
+        rc, _, err = run(self.parts, "review", "show", "NOPE")
+        self.assertEqual(rc, 2)
+        self.assertIn("no part NOPE", err)
+
+    def test_no_pdf_asks_the_person_and_never_fetches(self):
+        rc, out, _ = run(self.parts, "review", "show", "P1", env={"AGENTEDA_NO_OPEN": "1"})
+        self.assertEqual(rc, 1)
+        self.assertRegex(out.splitlines()[0], r"^agenteda review show: BROKEN")
+        self.assertIn("no local datasheet at docs/datasheets/p1.pdf", out)
+        self.assertIn("library lists: https://vendor.example/p1.pdf", out)  # offered as the suggestion
+        self.assertIn("ask the person", out)
+        self.assertFalse((self.parts / "docs" / "datasheets" / "p1.pdf").exists())
+
+    def test_fetch_refuses_bad_urls_and_paths(self):
+        from agenteda import commands as C
+        with self.assertRaises(core.Usage):
+            C.fetch_datasheet("ftp://x/y.pdf", self.parts / "docs" / "datasheets" / "a.pdf", self.parts)
+        with self.assertRaises(core.Usage):  # a destination outside docs/datasheets/
+            C.fetch_datasheet("https://x/y.pdf", self.parts / "components" / "a.pdf", self.parts)
+
+    def test_desktop_opener_per_os(self):
+        from agenteda import commands as C
+        self.assertEqual(C.desktop_opener("Darwin", {}), ["open"])
+        self.assertEqual(C.desktop_opener("Windows", {}), "startfile")
+        self.assertIsNone(C.desktop_opener("Linux", {}))  # headless: paths only
+
+    def test_never_writes_the_library_ledger(self):
+        before = (self.parts / "components" / "Acme" / "P1" / "review" / "review.toml").read_text()
+        run(self.parts, "review", "show", "P1", env={"AGENTEDA_NO_OPEN": "1"})
+        self.assertEqual((self.parts / "components" / "Acme" / "P1" / "review" / "review.toml").read_text(), before)
+        self.assertEqual(core.git(self.parts, "status", "--porcelain"), "")

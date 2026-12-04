@@ -208,6 +208,226 @@ def review_list(ws, a):
     return r
 
 
+# ---------------------------------------------------------------- review show
+
+# Runs in a scratch root (cwd) with the library's code (argv 3): the review page's own model (tools/review.py build_model: statement cards, crops,
+# tiers), so nothing here re-implements the check. argv: root dir, {dir: [keys] | null} JSON. Prints one JSON document.
+SHOW_CODE = r'''
+import json, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[3] + "/tools")
+sys.path.insert(1, sys.argv[3])
+import review as RV
+root = Path(sys.argv[1])
+want = json.loads(sys.argv[2])
+dirs = {Path(d): (set(k) if k else None) for d, k in want.items()}
+
+
+def row(d, key, tier, why, card, page, imgs, reference):
+    cache = RV.cache_dir(root, d)
+    paths = [str(cache / im) for im, _ in imgs if (cache / im).is_file()]
+    best = next((str(cache / im) for im, cap in imgs if cap == "row" and (cache / im).is_file()), "")
+    loc = None if best else RV.locate_entry(root, d, key)  # tier 3: the cited page with the Locate boxes
+    if loc:
+        best = str(cache / loc["image"])
+        paths.append(best)
+    return {"part": d.name, "key": key, "ref": f"{d.name}:{key}", "tier": tier, "why": why, "reference": reference,
+            "card": card, "page": page[0] if page else "", "images": paths, "row_image": best}
+
+
+out = [row(p["dir"], it["key"], it["tier"], it["why"], it["card"], it["page"], it["images"], False)
+       for p in RV.build_model(root, dirs) for it in p["items"]]
+# rows a caller named that the library does not list as "rows that matter" (reference rows a block reads): same
+# classify / statement_card / page_link the page uses, which work on any param row; human-checked rows are skipped
+have = {(r["part"], r["key"]) for r in out}
+for d, keys in dirs.items():
+    if not keys:
+        continue
+    ledger = RV.evidence_merge(RV.read_toml(d / "review" / "review.toml"), RV.cache_dir(root, d))
+    comp = RV.read_toml(d / "component.toml")
+    params, status = comp.get("param", {}), RV.RS.review(d, root)["status"]
+    for key in sorted(keys):
+        if (d.name, key) in have or key not in params or status.get(key) == RV.RS.CHECKED:
+            continue
+        tier, why, imgs = RV.classify(root, d, key, ledger, params)
+        lrow = ledger.get("row", {}).get(key)
+        pg = RV.page_link(ledger, comp.get("part", {}), lrow if isinstance(lrow, dict) else None, [])
+        out.append(row(d, key, tier, why, RV.RS.statement_card(d, key, root), pg, imgs, True))
+print("\n@@JSON@@\n" + json.dumps({"rows": out}))
+'''
+
+FETCH_UA = "Mozilla/5.0 (agenteda)"  # generic client name; some vendors refuse an empty or library default agent
+
+
+def _sha256(path):
+    import hashlib
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def fetch_datasheet(url, dest, parts_root):
+    """Download a part's own datasheet_url to dest (its datasheet_file, under docs/datasheets/, git-ignored). Refuses a
+    non-http(s) URL, a destination outside docs/datasheets/ and anything that is not a PDF. Returns dest."""
+    import urllib.request
+    from urllib.parse import urlparse
+    if urlparse(url).scheme not in ("http", "https") or not urlparse(url).hostname:
+        raise Usage(f"datasheet_url is not an http(s) URL: {url}")
+    dest = Path(dest).resolve()
+    if (Path(parts_root).resolve() / "docs" / "datasheets") not in dest.parents:
+        raise Usage(f"refusing to write {dest}: datasheet_file must be under docs/datasheets/")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    data = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": FETCH_UA}), timeout=60).read()
+    if not data.startswith(b"%PDF"):
+        raise Usage(f"{urlparse(url).hostname} did not return a PDF")
+    dest.write_bytes(data)
+    return dest
+
+
+def _pdf_names_part(pdf, value):
+    """A cheap check that a datasheet is for this part: its first pages mention the Value (or its leading series
+    name). A note only; it never blocks."""
+    rc = subprocess.run(["pdftotext", "-l", "3", str(pdf), "-"], capture_output=True, text=True)
+    norm = lambda t: re.sub(r"[^A-Za-z0-9]", "", t).upper()
+    text, v = norm(rc.stdout), norm(value)
+    series = re.match(r"[A-Za-z]+\d*", value)
+    return rc.returncode != 0 or v in text or bool(series and norm(series.group()) in text)
+
+
+def desktop_opener(system=None, env=None):
+    """How to open a file on this desktop: argv prefix, "startfile" (Windows) or None (headless: print paths only)."""
+    import platform
+    system, env = system or platform.system(), os.environ if env is None else env
+    if system == "Darwin":
+        return ["open"]
+    if system == "Windows":
+        return "startfile"
+    if (env.get("DISPLAY") or env.get("WAYLAND_DISPLAY")) and shutil.which("xdg-open"):
+        return ["xdg-open"]
+    return None
+
+
+def open_files(paths):
+    op = desktop_opener()
+    if op is None:
+        return False
+    for p in paths:
+        if op == "startfile":
+            os.startfile(p)  # noqa: Windows only
+        else:
+            subprocess.run([*op, str(p)], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return True
+
+
+def review_show(ws, a):
+    """Put the rows a person must check, with their datasheet crops, in front of them. Wraps the library's own review
+    model and ds_review.py; the datasheet comes from the person (--pdf link or file) so they confirm the part; never
+    stamps or edits review/."""
+    import tomllib
+    r = Result("review show")
+    r.log = log_path(ws, "review-show")
+    if not a.target and not a.block:
+        raise Usage("give a part (INA229AIDGS or INA229AIDGS:voh_25c) or --block <Bench>")
+    parts = ws.parts if ws.kind == "blocks" else ws.root
+    if not (parts / "tools" / "review.py").is_file():
+        raise Usage(f"no tools/review.py in {parts}: the library release predates the review page")
+    want = {}  # relative component dir -> [keys] (empty: every row that needs a check)
+    if a.block:
+        if ws.kind != "blocks":
+            raise Usage("--block runs in an AgentEDA-Blocks checkout")
+        f = ws.root / "benches" / a.block / "docs" / "design-analysis" / "library-inputs.json"
+        if not f.is_file():
+            raise Usage(f"no {f.relative_to(ws.root)}: run the block's analysis first")
+        inputs = json.loads(f.read_text())
+        # the rows `review list` reports for this block (ledger only, so a PDF that differs from the pin cannot
+        # make a human-stamped row look unchecked); footprints are not datasheet rows
+        _, listed = py_json(ws, parts, REVIEW_CODE, r.log, json.dumps({a.block: inputs}))
+        need = {(i["part"], i["row"]) for i in listed or [] if i["row"] != "footprint"}
+        for row in inputs:
+            if row.get("dir") and (Path(row["dir"]).name, row["key"]) in need:
+                want.setdefault(row["dir"], []).append(row["key"])
+    else:
+        value, _, key = a.target.partition(":")
+        hits = sorted(p.parent for p in parts.glob(f"components/*/{value}/component.toml"))
+        if not hits:
+            raise Usage(f"no part {value} in {parts / 'components'}")
+        want[hits[0].relative_to(parts).as_posix()] = [key] if key else []
+    notes = []
+    rr = ws.state / "review-root"
+    for rel in want:
+        comp = tomllib.loads((parts / rel / "component.toml").read_text()).get("part", {})
+        pdf = parts / comp.get("datasheet_file", "")
+        if a.pdf:  # the person's own link or file: any host, because they chose it
+            if a.block:
+                raise Usage("--pdf names one datasheet: use it with a single part, not --block")
+            try:
+                if a.pdf.startswith(("http://", "https://")):
+                    fetch_datasheet(a.pdf, pdf, parts)
+                else:
+                    shutil.copyfile(a.pdf, pdf) if Path(a.pdf).is_file() else (_ for _ in ()).throw(
+                        Usage(f"no such file: {a.pdf}"))
+            except Usage:
+                raise
+            except Exception as e:
+                r.broken = True
+                r.findings.append(f"{Path(rel).name}: cannot use {a.pdf}: {e}")
+                r.next = "ask the person for another link or file path, then rerun with --pdf"
+                return r
+            notes.append(f"{Path(rel).name}: datasheet from {a.pdf}")
+        elif not pdf.is_file() and (parts / rel / "review").is_dir():
+            r.broken = True
+            r.findings.append(f"{Path(rel).name}: no local datasheet at {comp.get('datasheet_file')}")
+            r.findings.append(f"library lists: {comp.get('datasheet_url') or '(no datasheet_url)'}")
+            r.next = ("ask the person for the datasheet link or file path (one question; offer the library's "
+                      "datasheet_url as the suggestion, so they confirm it is the intended part), then rerun with "
+                      "--pdf <link or file>")
+            return r
+        if pdf.is_file() and not _pdf_names_part(pdf, Path(rel).name):
+            notes.append(f"{Path(rel).name}: the PDF text does not mention the part (check it is the intended part)")
+        pin = {}
+        try:
+            pin = tomllib.loads((parts / rel / "review" / "review.toml").read_text()).get("inputs", {})
+        except (OSError, ValueError):
+            pass
+        if pdf.is_file() and pin.get("pdf_sha256") and _sha256(pdf) != pin["pdf_sha256"]:
+            notes.append(f"{Path(rel).name}: local PDF differs from the ledger pin (viewing and stamping still allowed)")
+        # evidence lives in a scratch root, never in the library checkout: ds_review.py rewrites review/review.toml, and
+        # a PDF that differs from the pin would turn every human-stamped row into PDF_CHANGED there
+        if pdf.is_file():
+            shutil.rmtree(rr / rel, ignore_errors=True)
+            shutil.copytree(parts / rel, rr / rel)
+            (rr / comp["datasheet_file"]).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(pdf, rr / comp["datasheet_file"])
+            # every run: the copy's ledger is the real one again, and ds_review re-renders only what changed
+            run_tool(ws, [python(), str(parts / "tools" / "ds_review.py"), rel, "--root", str(rr)], r.log, cwd=parts)
+    rc, doc = py_json(ws, rr, SHOW_CODE, r.log, ".", json.dumps(want), parts)
+    if doc is None:
+        r.broken = True
+        r.findings.append("cannot build the review model (see log)")
+        return r
+    rows = doc["rows"]
+    if a.block:  # a block narrows to the rows its analysis read
+        used = {(Path(d).name, k) for d, ks in want.items() for k in ks}
+        rows = [x for x in rows if (x["part"], x["key"]) in used]
+    elif a.target and ":" in a.target:
+        rows = [x for x in rows if x["key"] == a.target.partition(":")[2]]
+    images = []
+    for x in rows:
+        images += [i for i in x["images"] if i not in images]
+    r.counts.update(rows=len(rows), images=len(images))
+    r.findings += notes
+    for x in rows:
+        c = x["card"] or {}
+        vals = "; ".join(f"{k} {v}" for k, v in c.get("lines", [])[:2]) or c.get("fix", "")
+        r.findings.append(f"{x['ref']} · {x['tier']}{' · reference row' if x.get('reference') else ''} · {vals} · {x['page']} · {x['row_image'] or (x['images'] or ['no image'])[0]}")
+    opened = False
+    if images and a.open != "none" and not os.environ.get("AGENTEDA_NO_OPEN"):
+        opened = open_files(images[:a.max_open])
+        if opened and len(images) > a.max_open:
+            r.findings.append(f"opened the first {a.max_open} of {len(images)} images (--max-open)")
+    r.data = {"rows": rows, "images": images, "opened": opened}
+    r.next = "compare each row with its image; stamping is yours, in a normal terminal: python3 tools/stamp.py <Value>:<key> (it refuses under CLAUDECODE)"
+    return r
+
+
 FORMULA_CODE = r'''
 import json, sys
 sys.path.insert(0, "tools")
