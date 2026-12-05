@@ -247,6 +247,22 @@ class Hooks(unittest.TestCase):
                   "env -u CLAUDECODE python3 tools/stamp.py --approved-in-claude-code A:b"):
             self.assertEqual(self.decision(c), "deny", c)
 
+    def test_equation_stamp_with_flag_asks_the_person(self):
+        for c in ("python3 tools/equations.py stamp --approved-in-claude-code INA229HighSideMonitor:shunt_power",
+                  "python3.12 tools/equations.py --root . --zl ../AgentEDA-Parts stamp --approved-in-claude-code eq.x:y"):
+            self.assertEqual(self.decision(c), "ask", c)
+        for c in ("python3 tools/equations.py stamp B:f", "python3 tools/equations.py stamp --approved-in-claude-code B:f; ls",
+                  "python3 tools/equations.py review --approved-in-claude-code B",
+                  "env -u CLAUDECODE python3 tools/equations.py stamp --approved-in-claude-code B:f"):
+            self.assertEqual(self.decision(c), "deny", c)
+
+    def test_release_dispatch_asks_the_person(self):
+        for c in ("gh workflow run release -R kb1lqc/AgentEDA-Parts -f dry_run=false -f version=v0.14.0",
+                  "gh workflow run release.yml -R kb1lqc/AgentEDA-Blocks"):
+            self.assertEqual(self.decision(c), "ask", c)
+        self.assertEqual(self.decision("gh workflow run release -R x/y && echo done"), "deny")
+        self.assertIsNone(self.decision("gh run list --workflow release"))
+
     def test_reading_and_other_tools_allowed(self):
         for c in ("git diff tools/stamp.py", "cat tools/review.py", "python3 tools/review_packet.py --out-dir d",
                   "agenteda review list", "python3 tools/status.py X"):

@@ -29,8 +29,12 @@ BRIEF_LINES = 10
 # a command that RUNS a stamp tool (python ... X.py, ./X.py, tools/X.py at a command start); reading one is fine
 STAMP = re.compile(r"(?:python[\w.]*\s+(?:-\S+\s+)*|(?:^|[;&|(]\s*|\bexec\s+)(?:\./)?)(?:\S*/)?(?:stamp|review|eq_review)\.py\b"
                    r"|\bequations\.py\s+(?:review|stamp)\b")
-# the library's row stamp tool alone: the person may approve it at the permission prompt (flag set by the command they see)
+# the row stamp tool and the equation stamp subcommand, alone: the person may approve either at the permission prompt
+# (the flag is set by the command they see)
 STAMP_ROW = re.compile(r"^\s*(?:python[\w.]*\s+(?:-\S+\s+)*|(?:\./)?)(?:\S*/)?stamp\.py\b")
+STAMP_EQ = re.compile(r"^\s*(?:python[\w.]*\s+(?:-\S+\s+)*|(?:\./)?)(?:\S*/)?equations\.py\s+(?:--(?:root|zl)\s+\S+\s+)*stamp\b")
+# a release tag is the mentor's: whoever starts it, the person sees and approves the exact dispatch
+RELEASE = re.compile(r"\bgh\s+workflow\s+run\s+(?:\S+\s+)*release(?:\.yml)?\b")
 APPROVED = re.compile(r"\s--approved-in-claude-code(?:\s|$)")
 COMPOUND = re.compile(r"[;&|`\n<>]|\$\(")  # one plain command only, so the prompt shows exactly what runs
 CLAUDECODE = re.compile(r"(?:env\s+(?:-\S+\s+)*-u\s*CLAUDECODE|unset\s+CLAUDECODE|CLAUDECODE=|del\s+os\.environ\[['\"]CLAUDECODE"
@@ -153,13 +157,22 @@ def ask(msg):
 
 def pre_bash(p):
     cmd = (p.get("tool_input") or {}).get("command", "")
-    if STAMP_ROW.match(cmd) and APPROVED.search(cmd) and not COMPOUND.search(cmd):
+    plain = APPROVED.search(cmd) and not COMPOUND.search(cmd) and not CLAUDECODE.search(cmd)
+    if STAMP_ROW.match(cmd) and plain:
         return ask("AgentEDA: this writes human stamps for the rows the mentor confirmed in chat. Approve only if the "
                    "rows listed are the ones you confirmed; the stamp line is marked as made through Claude Code.")
+    if STAMP_EQ.match(cmd) and plain:
+        return ask("AgentEDA: this writes human stamps for the formulas the mentor confirmed in chat. Approve only if "
+                   "the equations listed are the ones you confirmed; the stamp line is marked as made through Claude Code.")
     if STAMP.search(cmd):
-        return deny("AgentEDA: the review pages and equation stamps are the mentor's (agents never run them). Row stamps: "
-                    "one plain stamp command with --approved-in-claude-code, which the mentor approves at the prompt. "
-                    "List what needs a person with `agenteda review list`.")
+        return deny("AgentEDA: the review pages are the mentor's, and stamps are written only by one plain stamp command "
+                    "with --approved-in-claude-code (rows: tools/stamp.py; formulas: tools/equations.py stamp), which "
+                    "the mentor approves at the prompt. List what needs a person with `agenteda review list`.")
+    if RELEASE.search(cmd) and not COMPOUND.search(cmd):
+        return ask("AgentEDA: this dispatches a release workflow; release tags are the mentor's. Approve only if you "
+                   "asked for this release (/agenteda:release) and the repo and version are the ones you meant.")
+    if RELEASE.search(cmd):
+        return deny("AgentEDA: a release dispatch must be one plain command, so the prompt shows exactly what runs.")
     if CLAUDECODE.search(cmd):
         return deny("AgentEDA: changing or clearing CLAUDECODE is not allowed (it is how tools know an agent runs them).")
     if LAYOUT_CMD.search(cmd):
