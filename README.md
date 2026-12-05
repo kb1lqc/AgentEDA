@@ -132,20 +132,21 @@ example uses few tokens.
 ### 2. Add a part
 Start in AgentEDA-Parts-dev, on a branch.
 
-1. **Ask.** "Add part TexasInstruments INA229AIDGS, datasheet <URL>." A part you did not name gets one decision card
-   first. The agent asks you once for the datasheet link or file, so you confirm it is the intended part.
-2. **Files.** Put the vendor symbol (and footprint) in `docs/vendor/<Value>/` and the PDF in `docs/datasheets/`. Both
-   folders are git-ignored and never committed.
-3. **Import.** The agent runs `agenteda part quick <Mfr> <Value> --datasheet-url URL`. Add `--stock-footprint Lib:Name`
-   to use a KiCad stock footprint (state PLACEHOLDER) and `--pdf docs/datasheets/<file>.pdf` to check the symbol's pins
-   against the datasheet pin table. You get the label (`DRAFT · fp UNCHECKED` or `PLACEHOLDER`), and a background
-   part-check job starts.
+1. **Give it the datasheet.** Drag the PDF into the Claude Code prompt, or paste its URL, and say "add this part". If
+   you have the maker's CAD download (KiCad symbol and footprint), drop that in too.
+2. **Confirm the part.** The agent reads the maker and part number off the first page and shows them back with the
+   maker's datasheet URL. One reply from you ("yes") confirms it is the intended part. A dropped PDF with no link: it
+   asks you for the URL once, because the library records where every datasheet came from.
+3. **Import.** The agent files the PDF in `docs/datasheets/` and the CAD files in `docs/vendor/<Value>/` (both
+   git-ignored), then runs `agenteda part quick` with `--pdf`, which checks the symbol's pins against the datasheet
+   pin table. No footprint? It offers a KiCad stock one, marked PLACEHOLDER. No symbol? The import needs the maker's
+   symbol, so it asks you for the CAD download. You get the label (`DRAFT · fp UNCHECKED` or `PLACEHOLDER`), and a
+   background part-check job starts.
 4. **Fill.** The agent fills `[part]`, each pin's function and cite, and only the rows the design needs, from the page
-   images (library `docs/briefs/extractor.md`). It never types a number from memory. For a full import instead of a
-   quick one: `agenteda part new`, then `docs/briefs/orchestrator.md`.
+   images (library `docs/briefs/extractor.md`). It never types a number from memory.
 5. **Gate and PR.** "Run the gates", then "commit and PR". The PR holds the part and its generated files, with no
-   stamps. A bot comment shows `<k> of <n> rows that matter checked`. "Is INA229AIDGS safe to use?" runs
-   `agenteda part status` and says why the label is not higher.
+   stamps. A bot comment shows `<k> of <n> rows that matter checked`. "Is INA229AIDGS safe to use?" says why the label
+   is not higher.
 
 Next, a person checks the rows (example 3), and the library is released (example 6) before a block can use the part.
 
@@ -171,38 +172,78 @@ Prefer a browser page with tick boxes? In your own terminal: `python3 tools/revi
 to 4. Equation stamps and footprint verification are always yours, in your own shell. The agent never runs them.
 
 ### 4. Create a reusable block (the INA229 path)
-Start in AgentEDA-Blocks, on a branch. This is how `INA229HighSideMonitor` was built. The block's rules are
-`docs/spec/blocks.md` ("New block checklist") and [CONTRIBUTING](https://github.com/kb1lqc/AgentEDA-Blocks/blob/main/CONTRIBUTING.md).
-Schematic phase only: no layout.
+Start in AgentEDA-Blocks, on a branch. Schematic phase only: no layout.
 
-1. **Intent.** Say what the block must do and the limits it must meet, for example "New block INA229HighSideMonitor:
-   measure current, voltage, power and energy on a 12-40 V, 6 A rail, report over SPI; use the INA229." The agent
-   writes `blocks/<Block>/spec.md`: purpose, ports from the standard table, settings with valid ranges, the part list
-   with a reason for each part, and the requirements to bound. Whatever your intent does not settle (topology, a
-   trade-off, a part you did not name) comes back as one decision card. You answer it.
-2. **Parts.** Every part comes from a released library. A missing part is example 2 in AgentEDA-Parts, then a release
-   and a bump here (example 6).
-3. **Circuit and bench.** The agent writes `<Block>.zen` (ports and configs), `reference.zen`, `pcb.toml` (through
-   `pcb add`), `benches/<Block>/bench.zen` and `params.json`. Each analysis-only input has a stated basis. Gates:
-   `pcb build -Dwarnings benches/<Block>/bench.zen` is clean, and `python3 tools/bind.py --init <Block>` drafts
-   `topology.toml`, which ties the analysis to the circuit.
-4. **Equations, then analysis.** `python3 tools/equations.py new-block <Block>`. Every reported calculation becomes a
-   registered equation that `analysis.py` calls. The analysis writes the bench report, `design-analysis.md` with a PDF,
-   and judges every requirement with a margin. A margin below target comes to you as a decision card.
-5. **Schematic.** This follows the library's `docs/briefs/schematic-capture.md`. You make the naming, port, note and box
-   decisions once. A generator script then places every part (for INA229, `benches/INA229HighSideMonitor/arrange_sheet.py`),
-   followed by `update_notes.py` twice, `export_pdf.sh`, and `check_sync.sh`, which must print `IN SYNC`. Notes carry
-   numbers only from the spec and the report. Say "show INA229HighSideMonitor pdf" to look.
-6. **Gates and PR.** "Run the gates" also covers `verify --schematic`. Then "get it ready to push". The PR text names
-   every UNVERIFIED net, waiver and open item, and the agent reads CI.
-7. **Your part.** Review the formulas in your own terminal: `python3 tools/equations.py review <Block>` opens one card
-   per formula and a **Stamp** button. Then stamp the datasheet rows the block reads (example 3, `--block`), merge, and
-   tag the block: `! gh workflow run release -R kb1lqc/AgentEDA-Blocks -f dry_run=false`. Leave out the flag to see
-   the plan first.
+**A clear schematic starts with a clear brief.** The INA229 and TPS48000 blocks were built from many written designer
+decisions. Read the "designer" entries in each block's `spec.md`. Every decision you leave out becomes a decision card
+mid-build, or a choice the agent makes and you later correct. The TPS48000 spec lists those under "Decisions made
+without designer input". Write the brief once, up front.
+
+**Leave out what the plugin already knows.** The `schematic-style` and `ee-design` skills carry these on every block:
+left-to-right flow, titled group boxes, power symbols up and ground down, role names (`BUS_IN`, `V3V3`, `_N` for active
+low), notes whose numbers come only from the spec and the report, worst-case bounds, the fewest BOM lines, 0603 or
+larger, and long-term availability over today's stock. Restate one only to change it.
+
+**Put in what only you can decide.** This is what the INA229 and TPS48000 specs show the designer had to say:
+
+| Topic | What to state | From the TPS48000 / INA229 specs |
+|---|---|---|
+| Function and topology | What it does; what is fixed; what is out of scope | High-side only; low-side is a separate block. Sense shunt on the block. No reverse-polarity blocking. |
+| Operating range | Bus min and max, tolerance, design current, ambient, derating | 12-40 V bus; 6 A; 5-40 degC lab ambient; no derating |
+| Limits to bound | Each requirement, phrased so it can pass or fail worst case | UVLO turn-on guaranteed at 12 V -10 % with margin; OV never trips below 12 V +10 % |
+| What the load and host do | Behaviour the circuit must survive or serve | Loads just power up and never wait for PGOOD_N; 200 uF reference load at turn-on |
+| Faults | Response, and what the system outside the block guarantees | Latch off, not retry; prospective short current capped by the PSU or a fuse |
+| Deliberate omissions | Parts left out, and the limit that replaces them | No INA229 input filter or protection: cap the bus at 40 V instead. TVS "not yet". |
+| Interface | Ports, logic rail and tolerance, pull-ups, termination | SPI peripheral; open-drain outputs pulled up to V3V3, DNP-able; 3.3 V ±3 % |
+| Parts | Ones you name; what any part the agent proposes must pass | TPS48000QDGXQ1 named; the FET must pass SOA for the 200 uF inrush at 40 V (the BSC040 failed it, so the ISC035 was chosen) |
+| Sheet | The path's direction, where the IC sits, box titles, the numbers the notes must carry | Power enters left through the shunt and leaves right, controller below; boxes POWER PATH, SOFT START / GATE DRIVE, SHORT-CIRCUIT / LATCH, UVLO / OV, BOOTSTRAP, STATUS / CONTROL; notes carry the bus range, trip window, ramp time |
+
+**The prompt.** One message, in this shape (the TPS48000 brief, as it could have been written up front):
+
+```text
+New block TPS48000HighSideSwitch. Spec first; no circuit until I approve the spec.
+
+Function: high-side electronic load switch, one N-FET in the positive rail, TPS48000QDGXQ1 controller.
+Slew-controlled inrush, shunt-sensed short-circuit protection, latch-off on a short, PGOOD_N to the host.
+Fixed topology; configs change values and DNP only. Out of scope: low-side, reverse-polarity blocking.
+
+Operating range: bus 12-40 V DC (bench instance 12 V). Design current 6 A continuous. Ambient 5-40 degC, no derating.
+Limits: UVLO turn-on guaranteed at or below 10.8 V with 0.2 V margin; OV never trips below 13.2 V.
+Every current between 6 A and the worst-case trip maximum either trips or is survived continuously.
+Loads: they just power up; none waits for PGOOD_N. Inrush reference: 200 uF at 12 V and at 40 V.
+Faults: latch off (reset by EN low). Prospective short current <= 100 A, set by the PSU or a fuse outside the block.
+Omissions: no input TVS or output diode yet; report the turn-off transient as an open item.
+Interface: EN in; FAULT_N, PGOOD_N open drain with 10 k pull-ups to V3V3, DNP-able. V3V3 is 3.3 V ±3 %.
+Parts: controller as named. Propose the FET and shunt; the FET must pass SOA for the 200 uF inrush at 40 V,
+the shunt the soft-short check. Ask me before choosing.
+
+Sheet: BUS_IN left, BUS_OUT right at the same height, shunt then FET along one straight path, controller below.
+Boxes: POWER PATH, SOFT START / GATE DRIVE, SHORT-CIRCUIT / LATCH, UVLO / OV, BOOTSTRAP, STATUS / CONTROL.
+Notes: bus range, trip window, ramp time, from the report.
+```
+
+**Then build in reviewed stages.** Each stage ends with something you read before the next one starts:
+
+1. **Spec.** The agent writes `blocks/<Block>/spec.md` from the brief, with ports, configs, requirements, and parts
+   with a reason each, and returns at most one decision card for whatever the brief did not settle. Read the spec. A
+   wrong spec costs one edit here; after the schematic it costs a rebuild.
+2. **Parts.** A part not in a released library is example 2, then a release and a bump (example 6).
+3. **Circuit, equations, analysis.** "Build it." The `.zen`, bench, registered equations and `analysis.py` follow
+   `docs/spec/blocks.md` ("New block checklist") and [CONTRIBUTING](https://github.com/kb1lqc/AgentEDA-Blocks/blob/main/CONTRIBUTING.md).
+   Every requirement in your brief is judged with a margin. One below target comes back as a card.
+4. **Schematic.** "Draw the sheet", then "show me the sheet". Critique it in one message, with every point at once
+   ("move the bootstrap cap next to its pin; the STATUS / CONTROL box cuts the EN wire"). A remark that should hold for
+   every block, such as "rails never cross ground", gets "add that to the style notes", so the next block starts with
+   it.
+5. **Gates and PR.** "Get it ready to push." The PR text names every UNVERIFIED net, waiver and open item, and the
+   agent reads CI.
+6. **Your part.** Review the formulas in your own terminal: `python3 tools/equations.py review <Block>` opens one card
+   per formula and a **Stamp** button. Then stamp the datasheet rows the block reads (example 3), merge, and tag the
+   block: `! gh workflow run release -R kb1lqc/AgentEDA-Blocks -f dry_run=false`. Leave out the flag to see the plan
+   first.
 
 A new block is DRAFT while any part it uses is DRAFT (a quick import, a footprint not verified, a failing library
-check). It reaches
-REVIEWED only when every row and formula it uses carries your stamp.
+check). It reaches REVIEWED only when every row and formula it uses carries your stamp.
 
 ### 5. A larger circuit made of blocks (a board)
 A board connects released blocks, pulled in by URL at a version and used unchanged. The first board is
