@@ -17,5 +17,5 @@ description: Add or inspect a library part in AgentEDA-Parts - `agenteda part ne
   goes to `docs/vendor/<Value>/`. No vendor symbol: say the import needs one and ask for the CAD download; no
   footprint: offer `--stock-footprint` (PLACEHOLDER). Review the new rows with `agenteda review show <Value>` (the default, in Claude Code). Stamps
   stay the person's: one `tools/stamp.py --approved-in-claude-code <Value>:<key>...` command for exactly the rows they
-  confirmed, which they approve at the permission prompt (or they stamp in their own terminal).
+  confirmed, which they approve at the permission prompt.
 - A part the mentor did not name: ask first (one batched decision card). Never guess a number.

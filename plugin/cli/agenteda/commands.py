@@ -460,7 +460,7 @@ def review_show(ws, a):
         if opened and len(images) > a.max_open:
             r.findings.append(f"opened the first {a.max_open} of {len(images)} images (--max-open)")
     r.data = {"rows": rows, "images": images, "opened": opened}
-    r.next = "compare each row with its image; stamping is yours, in a normal terminal: python3 tools/stamp.py <Value>:<key> (it refuses under CLAUDECODE)"
+    r.next = 'compare each row with its image and reply ok or what is wrong; "stamp the ok rows" runs one stamp command you approve at the permission prompt'
     return r
 
 

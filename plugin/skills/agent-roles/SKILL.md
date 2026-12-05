@@ -19,7 +19,7 @@ Work is schematic phase until the designer says layout has started. Do no PCB pl
 | Spec text from a decisions brief, Zener modules and benches, `analysis.py`, params, notes, file moves, toolchain probes | Haiku |
 | Verification of any deliverable (numbers trace to library or analysis, ports, gates rerun) | fresh read-only Haiku, never the author |
 | Equation records (from `equations.py new` stubs) and equation verification (`dossier`, `probe`); brief `docs/briefs/equations.md` | Haiku author, fresh read-only Haiku verifier |
-| Equation stamps | humans only, in their own shell; agents never stamp |
+| Equation stamps | humans only: the person approves one plain `--approved-in-claude-code` stamp command at the permission prompt (skill `review`); agents never stamp on their own |
 | Equation find, scaffold, lint, check, hash, page, index | tools |
 | Schematic pre-flight and placement generator; deep adversarial review (re-derive equations, hunt unit, sign and typ-as-bound errors) | Sonnet |
 

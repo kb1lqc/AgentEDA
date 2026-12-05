@@ -19,11 +19,22 @@ description: List and look at what stands between a design and REVIEWED - librar
    command once per session). Output tokens are the cost: one row, one short card.
 4. Stamping is theirs. When they say "stamp the ok rows", run one plain `python3 tools/stamp.py
    --approved-in-claude-code <Part:key>...` with exactly the rows they confirmed `ok` in chat (no compound command);
-   the permission prompt shows it to them and their approval is the stamp. Otherwise they stamp in their own terminal
-   (without the flag the tool refuses under `CLAUDECODE`). Never write `verified`, never stamp a row they did not
-   confirm, never run the library's browser review page or an equation stamp.
+   the permission prompt shows it to them and their approval is the stamp (without the flag the tool refuses under
+   `CLAUDECODE`). Never write `verified`, never stamp a row they did not confirm, never run the library's browser
+   review page.
+
+**Formulas, also in Claude Code** ("review the INA229 formulas"). Python 3.12 only (`.venv/bin/python`).
+1. Cards: `python3 tools/equations.py page <Block> --out-dir <scratch dir>` in AgentEDA-Blocks (library formulas: the
+   same with `<Value>` in AgentEDA-Parts-dev). Read the `.md` it writes and show one formula per turn: id, what it
+   calculates, the worked case (inputs with units and sources, the steps with numbers, the result) and the sanity
+   check. Every number comes from the page; never compute one. FIX_FIRST: show its findings; no verdict is asked.
+2. They reply `ok` or say what is wrong; a wrong one becomes a fix, never a stamp.
+3. "Stamp the ok formulas": on a fresh branch `review/<block>-eq-<login>-<date>` from `origin/main` (stamps go in
+   their own PR), one plain `python3 tools/equations.py stamp --approved-in-claude-code <id>...` with exactly the
+   ids they confirmed. The permission prompt shows it; their approval is the stamp.
+4. `agenteda verify`, commit only the stamped `equations.toml` files, push, open the PR. CI checks that every new
+   stamp names the PR author. Never run the browser review page (`equations.py` `review`).
 
 Run `agenteda review list` with the filter that answers the question: `--by-cause` (no stamp, STALE, PDF_CHANGED,
 machine stamp, footprint state, formula), `--layout-critical` (footprints, land rows, pinouts) or `--feeds` (which
-block each item feeds). Relay the table. Never run `tools/equations.py review`; say which items a person should
-check, and show them with `agenteda review show`.
+block each item feeds). Relay the table.
