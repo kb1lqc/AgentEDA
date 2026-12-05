@@ -52,6 +52,7 @@ git clone https://github.com/kb1lqc/AgentEDA-Blocks.git
 git clone --branch "$(sed -n 's/^PARTS_VERSION = "\(.*\)"/\1/p' AgentEDA-Blocks/analysis/_zl.py)" \
   https://github.com/kb1lqc/AgentEDA-Parts.git AgentEDA-Parts
 uv venv --python 3.12 .venv && uv pip install --python .venv matplotlib && source .venv/bin/activate
+git -C AgentEDA-Blocks config core.hooksPath tools/git   # commit checks: env and schematic IN SYNC
 cd AgentEDA-Blocks && claude
 ```
 
@@ -66,13 +67,19 @@ offers to install it. If it does not, run these two commands inside Claude Code:
 Restart Claude Code after installing. In the terminal, the status line shows the model, the session's tokens and cost,
 the label and running check jobs.
 
-`AgentEDA-Parts` next to Blocks is the pinned, clean checkout that Blocks analyses read. To change the library itself,
-use a second clone of AgentEDA-Parts on a branch, and start Claude Code there.
+`AgentEDA-Parts` next to Blocks is the pinned, clean checkout that Blocks analyses read. Never edit it. To change the
+library itself (add a part, stamp rows), make a second clone on a branch and start Claude Code there:
 
-## Test drive (10 minutes)
+```sh
+git clone https://github.com/kb1lqc/AgentEDA-Parts.git AgentEDA-Parts-dev   # from agenteda-work
+cd AgentEDA-Parts-dev && git switch -c <branch> && claude
+```
+
+## First session (10 minutes)
 
 Ask in plain words; the agent picks the right skill. You can also type the slash commands. Each step names what to
-expect, so you can tell it works.
+expect, so you can tell it works. Only step 5 writes stamps, and only if you approve it; `verify` and `show pdf` can
+regenerate tracked reports and PDFs, which `git status` shows.
 
 | # | Ask | What happens |
 |---|---|---|
@@ -80,17 +87,29 @@ expect, so you can tell it works.
 | 2 | "What has to be checked by a person before the TPS48000 block can be REVIEWED?" | `agenteda review list --feeds` and `--by-cause`: unstamped datasheet rows, unstamped formulas and unverified footprints, grouped. |
 | 3 | "Is INA229AIDGS safe to use?" | `agenteda part status INA229AIDGS`: its label (for example `DRAFT · fp UNCHECKED`), whether every row that matters is checked, and why the label is not higher. |
 | 4 | "Run the gates." | `agenteda verify`: the repo's own checks, one PASS or FAIL line, the first failures and a log path. |
-| 5 | "Stamp INA229AIDGS:vs_abs." (in AgentEDA-Parts) | A permission prompt shows the exact stamp command. Your approval is the stamp; without it nothing is written. See "Stamp rows" below. |
+| 5 | "Stamp INA229AIDGS:vs_abs." (in your AgentEDA-Parts-dev clone) | A permission prompt shows the exact stamp command. Your approval is the stamp; deny it and nothing is written. See example 3. |
 | 6 | "Show me the INA229 bench schematic." | `agenteda show INA229HighSideMonitor sheets`: PNG paths of the sheets. Needs KiCad's `kicad-cli`. |
-| 7 | "What would it take to add part X?" (in AgentEDA-Parts) | The agent explains the quick import: vendor symbol in `docs/vendor/<Value>/`, then `agenteda part quick`. A part you did not name triggers a decision card first. |
+| 7 | "What would it take to add part X?" (in AgentEDA-Parts-dev) | The agent explains the quick import: vendor symbol in `docs/vendor/<Value>/`, then `agenteda part quick`. A part you did not name triggers a decision card first. |
+
+If a step fails with a missing tool, say "doctor": `agenteda doctor` lists each tool against the version CI pins.
 
 The same commands work in a terminal, outside Claude Code. After one session has run, the CLI is at
 `<plugin>/cli/path/agenteda`. Add `--json` for scripts. Exit codes: 0 means not broken, 1 broken, 2 a usage error.
 
-## Worked examples (all in Claude Code)
+## Examples (all in Claude Code)
 
-Each example is the shortest working path: what to type, what runs, what you read. Every one costs few tokens because
-the commands print a verdict line, at most five findings and a log path, never a whole log or file.
+Each example is the shortest path that works: what to say, what runs, and what you read or decide. The commands print
+a verdict line or a short table, at most five findings and a log path. They never print a whole log or file, so every
+example uses few tokens.
+
+| # | Example | Where to start Claude Code |
+|---|---|---|
+| 1 | [Every session](#1-every-session) | AgentEDA-Blocks or AgentEDA-Parts-dev |
+| 2 | [Add a part](#2-add-a-part) | AgentEDA-Parts-dev, on a branch |
+| 3 | [Verify a part parameter](#3-verify-a-part-parameter-stamp-a-row) | AgentEDA-Parts-dev, on a branch |
+| 4 | [Create a reusable block](#4-create-a-reusable-block-the-ina229-path) | AgentEDA-Blocks, on a branch |
+| 5 | [A larger circuit made of blocks](#5-a-larger-circuit-made-of-blocks-a-board) | AgentEDA-Blocks (or your own board repo) |
+| 6 | [Release the library, then pick it up in Blocks](#6-release-the-library-then-pick-it-up-in-blocks) | both |
 
 **Token habits that hold everywhere**
 - Ask for the verdict, not the explanation: "status", "run the gates", "what blocks REVIEWED?".
@@ -99,42 +118,120 @@ the commands print a verdict line, at most five findings and a log path, never a
 - One row, one card, one verdict per turn when reviewing. Use `/clear` between unrelated jobs.
 - Numbers come from a run or a cite. If the agent states one without either, ask "which run?".
 
-### 1. Start of day (about 3 lines of output)
-```
-status
-```
-Runs `agenteda status`: one line per repo, such as `DRAFT · 2 of 2 reports DRAFT · v0.13.0 library`, and one line per
-block with its footprint, part, row and formula counts. The session-start brief already shows this, so in a new session
-you can skip asking.
+### 1. Every session
 
-### 2. What is left before REVIEWED
-```
-what blocks INA229HighSideMonitor, by cause
-```
-Runs `agenteda review list --by-cause`: a table of rows with no stamp, stale stamps, machine stamps, footprint state and
-formulas. `--feeds` shows which block each item feeds; `--layout-critical` shows footprints and pinouts.
+| When | Say | What runs, what you read |
+|---|---|---|
+| Start | nothing | The session-start brief already shows `agenteda status`: one line per repo, such as `DRAFT · 2 of 2 reports DRAFT · v0.13.0 library`, and one line per block with footprint, part, row and formula counts. |
+| Planning | "what blocks INA229HighSideMonitor, by cause" | `agenteda review list --by-cause`: rows with no stamp, stale stamps, machine stamps, footprint state, formulas. `--feeds` shows which block each item feeds; `--layout-critical` shows footprints and pinouts. |
+| After any change | "run the gates" | `agenteda verify`. Blocks: env, builds, reports, sync and `equations.py check`. Parts: `lib.check`, generators, builds, tests. You get one PASS or FAIL line. |
+| To see it | "show INA229HighSideMonitor pdf" | The schematic PDF path (`sheets`: PNG paths; `report`: the design-analysis PDF). Open the file yourself. |
+| Before a push | "get it ready to push" | `agenteda verify --ci` (Blocks' `tools/preflight.py`, CI's steps in one verdict). `PARITY MISMATCH` means your local `pcb` or Python differs from CI's. That is not a pass; CI's result on the PR decides. |
+| After a push | "check CI" | The agent reads the PR's CI result. The work is not done until it is green. You merge. |
 
-### 3. Stamp rows (you check, the agent writes)
-Work in the AgentEDA-Parts clone, on a branch; start Claude Code there.
+### 2. Add a part
+Start in AgentEDA-Parts-dev, on a branch.
 
-1. **Look.** `show me INA229AIDGS:vs_abs` runs `agenteda review show INA229AIDGS:vs_abs`. It opens the row's datasheet
-   crop in your viewer, row boxed in red, and prints one short card: part and key, datasheet file and page, value and
-   conditions. If it says "no local datasheet", give the link or path once; it offers the library's URL.
-2. **Judge.** Compare the card with the image. Reply `ok`, or what is wrong. A wrong row goes back as a fix, not a stamp.
+1. **Ask.** "Add part TexasInstruments INA229AIDGS, datasheet <URL>." A part you did not name gets one decision card
+   first. The agent asks you once for the datasheet link or file, so you confirm it is the intended part.
+2. **Files.** Put the vendor symbol (and footprint) in `docs/vendor/<Value>/` and the PDF in `docs/datasheets/`. Both
+   folders are git-ignored and never committed.
+3. **Import.** The agent runs `agenteda part quick <Mfr> <Value> --datasheet-url URL`. Add `--stock-footprint Lib:Name`
+   to use a KiCad stock footprint (state PLACEHOLDER) and `--pdf docs/datasheets/<file>.pdf` to check the symbol's pins
+   against the datasheet pin table. You get the label (`DRAFT · fp UNCHECKED` or `PLACEHOLDER`), and a background
+   part-check job starts.
+4. **Fill.** The agent fills `[part]`, each pin's function and cite, and only the rows the design needs, from the page
+   images (library `docs/briefs/extractor.md`). It never types a number from memory. For a full import instead of a
+   quick one: `agenteda part new`, then `docs/briefs/orchestrator.md`.
+5. **Gate and PR.** "Run the gates", then "commit and PR". The PR holds the part and its generated files, with no
+   stamps. A bot comment shows `<k> of <n> rows that matter checked`. "Is INA229AIDGS safe to use?" runs
+   `agenteda part status` and says why the label is not higher.
+
+Next, a person checks the rows (example 3), and the library is released (example 6) before a block can use the part.
+
+### 3. Verify a part parameter (stamp a row)
+Start in AgentEDA-Parts-dev, on a branch. You check the row and the agent writes the stamp.
+
+1. **Look.** "Show me INA229AIDGS:vs_abs" runs `agenteda review show INA229AIDGS:vs_abs`. It opens the row's datasheet
+   crop in your viewer, with the row boxed in red, and prints one short card: part and key, datasheet file and page,
+   value and conditions. If it says "no local datasheet", give the link or path once; it offers the library's URL. To go
+   through every row one block reads: "show the rows INA229HighSideMonitor reads" (`review show --block <Bench>`).
+2. **Judge.** Compare the card with the image: value and sign, unit, the min, typ and max columns, conditions,
+   footnotes, and the cite. Reply `ok`, or say what is wrong. A wrong row goes back as a fix, never a stamp.
 3. **Stamp.** Say "stamp the ok rows". The agent runs one `stamp.py` command with `--approved-in-claude-code` and the
-   `INA229AIDGS:<key>` rows you confirmed. Claude Code's permission prompt shows that exact command: read the row
-   list, and approve only if it is the rows you confirmed. The stamp is your GitHub login, the day and the row's hash.
-   In your own shell, run the same command without the flag.
+   `INA229AIDGS:<key>` rows you confirmed. Claude Code's permission prompt shows that exact command. Read the row list,
+   and approve only if it is the rows you confirmed. The stamp is your GitHub login, the day and the row's hash.
 4. **PR.** Say "commit and PR". The stamp command already ran `tools/verify.py --regen` on the stamped parts and printed
-   its one `regen: PASS` line, so the stamps are re-pinned and each README rewritten. The agent commits, pushes and opens
-   the PR. If the line says `FAIL`, the stamps are written but the regeneration failed: ask the agent to rerun the
-   command it printed and fix what it names. (`--no-regen` skips the step; a stale README is what turns `verify` red.)
-5. **CI.** The PR author must equal the stamp's login and `verify` must be green. You merge.
+   its one `regen: PASS` line. The agent commits, pushes and opens the PR. If the line says `FAIL`, the stamps are
+   written but regeneration failed: ask the agent to rerun the command it printed.
+5. **CI.** The PR author must equal the stamp's login, and `verify` must be green. You merge.
 
-Equation stamps and footprint verification are different: the agent never runs them. It lists what needs a person
-(`review list`) and you stamp in your own shell.
+Prefer a browser page with tick boxes? In your own terminal: `python3 tools/review.py INA229AIDGS` (or
+`--block INA229HighSideMonitor --blocks-repo ../AgentEDA-Blocks`). Its **Stamp N rows and open PR** button does steps 3
+to 4. Equation stamps and footprint verification are always yours, in your own shell. The agent never runs them.
 
-### 4. Release the library, then pick it up in Blocks
+### 4. Create a reusable block (the INA229 path)
+Start in AgentEDA-Blocks, on a branch. This is how `INA229HighSideMonitor` was built. The block's rules are
+`docs/spec/blocks.md` ("New block checklist") and [CONTRIBUTING](https://github.com/kb1lqc/AgentEDA-Blocks/blob/main/CONTRIBUTING.md).
+Schematic phase only: no layout.
+
+1. **Intent.** Say what the block must do and the limits it must meet, for example "New block INA229HighSideMonitor:
+   measure current, voltage, power and energy on a 12-40 V, 6 A rail, report over SPI; use the INA229." The agent
+   writes `blocks/<Block>/spec.md`: purpose, ports from the standard table, settings with valid ranges, the part list
+   with a reason for each part, and the requirements to bound. Whatever your intent does not settle (topology, a
+   trade-off, a part you did not name) comes back as one decision card. You answer it.
+2. **Parts.** Every part comes from a released library. A missing part is example 2 in AgentEDA-Parts, then a release
+   and a bump here (example 6).
+3. **Circuit and bench.** The agent writes `<Block>.zen` (ports and configs), `reference.zen`, `pcb.toml` (through
+   `pcb add`), `benches/<Block>/bench.zen` and `params.json`. Each analysis-only input has a stated basis. Gates:
+   `pcb build -Dwarnings benches/<Block>/bench.zen` is clean, and `python3 tools/bind.py --init <Block>` drafts
+   `topology.toml`, which ties the analysis to the circuit.
+4. **Equations, then analysis.** `python3 tools/equations.py new-block <Block>`. Every reported calculation becomes a
+   registered equation that `analysis.py` calls. The analysis writes the bench report, `design-analysis.md` with a PDF,
+   and judges every requirement with a margin. A margin below target comes to you as a decision card.
+5. **Schematic.** This follows the library's `docs/briefs/schematic-capture.md`. You make the naming, port, note and box
+   decisions once. A generator script then places every part (for INA229, `benches/INA229HighSideMonitor/arrange_sheet.py`),
+   followed by `update_notes.py` twice, `export_pdf.sh`, and `check_sync.sh`, which must print `IN SYNC`. Notes carry
+   numbers only from the spec and the report. Say "show INA229HighSideMonitor pdf" to look.
+6. **Gates and PR.** "Run the gates" also covers `verify --schematic`. Then "get it ready to push". The PR text names
+   every UNVERIFIED net, waiver and open item, and the agent reads CI.
+7. **Your part.** Review the formulas in your own terminal: `python3 tools/equations.py review <Block>` opens one card
+   per formula and a **Stamp** button. Then stamp the datasheet rows the block reads (example 3, `--block`), merge, and
+   tag the block: `! gh workflow run release -R kb1lqc/AgentEDA-Blocks -f dry_run=false`. Leave out the flag to see
+   the plan first.
+
+A new block is DRAFT while any part it uses is DRAFT (a quick import, a footprint not verified, a failing library
+check). It reaches
+REVIEWED only when every row and formula it uses carries your stamp.
+
+### 5. A larger circuit made of blocks (a board)
+A board connects released blocks, pulled in by URL at a version and used unchanged. The first board is
+`boards/FourStringSwitchMonitor` in AgentEDA-Blocks: one 28 V input feeds four strings, each a `TPS48000HighSideSwitch`
+then an `INA229HighSideMonitor`, with one host header. It is in
+[PR #38](https://github.com/kb1lqc/AgentEDA-Blocks/pull/38), not yet on `main`. Read its PR text as the worked example.
+
+1. **Intent.** "New board: one 28 V input feeding four strings, each TPS48000HighSideSwitch then
+   INA229HighSideMonitor; one host header with shared SPI." The agent comes back with one card for hierarchy, string
+   order, connectors and the host interface. PR #38 lists the answers it applied.
+2. **Composition.** The board `.zen` imports each block by URL, for example
+   `Module("github.com/kb1lqc/AgentEDA-Blocks/blocks/INA229HighSideMonitor/INA229HighSideMonitor.zen")`. In another repo,
+   pull the block in first with `pcb add github.com/kb1lqc/AgentEDA-Blocks/blocks/<Block>@<version>`. A repeated
+   channel is one wrapper module (`SwitchString.zen`) instanced four times. Every port net declares its voltage range.
+   Gate: `pcb build -Dwarnings` is clean.
+3. **Block diagram.** "Make a block diagram of the board" uses the `block-diagram` skill. It writes a TOML spec, which
+   is rendered to SVG. The board's top sheet is that block diagram.
+4. **Schematic reuse.** Block internals are never re-arranged on a board. The agent stamps each block's reference
+   sheet into each instance (`tools/schematic/stamp_block.py`; `--parent` for block sheets nested in a channel sheet,
+   added in PR #38), then arranges the root and channel sheets with the board's script. It applies twice, diffs the
+   netlist and runs ERC (`docs/spec/blocks.md`, "Schematic reuse").
+5. **Per-instance analysis.** Each block's analysis runs with the board's own values:
+   `python3 blocks/<Block>/analysis.py --params <instance.json> --out <dir> --instance <NAME>`, from a checkout at the
+   block's tag. A board-level runner, for results that span blocks, is not built yet. PR #38's notes cite the bench
+   reports instead. That is why it flags its main open item: the TPS overvoltage ladder is the 12 V bench ladder, so
+   at 28 V the switch would sit in overvoltage. Treat any bench number reused at a different operating point as an
+   open item until the instance analysis runs.
+
+### 6. Release the library, then pick it up in Blocks
 1. **Tag.** You trigger the release; agents never tag. Type this at Claude Code's prompt (the `!` runs it as you, not the
    agent): `! gh workflow run release -R kb1lqc/AgentEDA-Parts -f dry_run=false -f version=v0.14.0`. The workflow runs the
    full gate and creates the tags. Leave out `-f dry_run=false` to see the plan first.
@@ -146,24 +243,9 @@ Equation stamps and footprint verification are different: the agent never runs t
    label counts. You merge. Then `git checkout main && git pull`, and put the library on the new tag:
    `git -C ../AgentEDA-Parts checkout v0.14.0`.
 
-If preflight says `PARITY MISMATCH`, your local `pcb` or Python differs from CI's. That is not a pass; CI's result on the
-PR decides. `agenteda doctor` lists the difference.
-
-### 5. Add a part
-In AgentEDA-Parts: "add part <Mfr> <Value>, datasheet <URL>". For a part you named, the agent runs
-`agenteda part quick <Mfr> <Value> --datasheet-url URL` and reports its label (DRAFT, footprint PLACEHOLDER or
-UNCHECKED). A part you did not name triggers one decision card first. `part status <Value>` says why it is not higher.
-
-### 6. See the design
-`show INA229HighSideMonitor pdf` prints the schematic PDF path; `sheets` prints PNG paths; `report` prints the
-design-analysis PDF path. Open the file yourself; do not ask the agent to describe it.
-
-### 7. After any change
-"Run the gates" runs `agenteda verify` (Blocks: env, builds, reports, sync); before a push or PR, `agenteda verify --ci`.
-After the push, "check CI": the agent reads the PR's result, and the work is not done until it is green.
-
 ### Keeping the plugin up to date
-A marketplace you added yourself does not update by itself. When the AgentEDA repo changes, run in Claude Code:
+Claude Code updates a marketplace you added yourself only if you turn on auto-update for it (`/plugin`,
+Marketplaces). To update by hand, run in Claude Code:
 
 ```
 /plugin marketplace update agenteda
@@ -172,7 +254,7 @@ A marketplace you added yourself does not update by itself. When the AgentEDA re
 
 The first prints how many plugins were bumped (`0` means you are current); the second applies it to the open session. A
 new session loads it anyway. `plugin.json` carries no `version`, so Claude Code versions the plugin by the commit: every
-merge to `main` is an update, with no bump to remember. Updating stays manual on purpose; auto-update is off.
+merge to `main` is an update, with no bump to remember.
 
 ## Labels: how far a result can be trusted
 
@@ -215,6 +297,8 @@ prompt; the stamp line then says it was made that way.
 | `agenteda part status <Value>...` | A part's label and release status |
 | `agenteda jobs [start verify \| part-check <Value> \| resume]` | Background checks; a job a session ended resumes in the next |
 | `agenteda show <Bench> [sheets \| pdf \| report]` | Render a bench; prints the paths |
+| `agenteda review show <Part>[:<key>] \| --block <Bench>` | A row's datasheet crop and one card, for you to judge |
+| `agenteda doctor` | Each tool the repos' scripts need, against the version CI pins (read-only; never installs) |
 
 Each command prints one verdict line with the label and counts, at most 5 findings, and a log path. `--json` gives a
 versioned schema.
