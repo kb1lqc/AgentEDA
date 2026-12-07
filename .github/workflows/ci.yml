@@ -32,6 +32,7 @@ jobs:
       - run: python -m eda.kicad build
       - run: |
           export AGENTEDA_KICAD="$PWD/out/kicad"
+          mkdir -p out/svg/sym out/svg/fp
           kicad-cli sym export svg out/kicad/AgentEDA.kicad_sym -o out/svg/sym
           kicad-cli fp export svg out/kicad/AgentEDA.pretty -o out/svg/fp
           syms=$(grep -c '^	(symbol "' out/kicad/AgentEDA.kicad_sym)
