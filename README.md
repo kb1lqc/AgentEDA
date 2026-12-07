@@ -24,6 +24,9 @@ Needs poppler (`pdftotext`, `pdftoppm`) for the extraction aids and `eda.review 
 - `python -m eda.kicad build`: `out/kicad/` with `AgentEDA.kicad_sym`, `AgentEDA.pretty/`, `AgentEDA.3dshapes/` and
   `sym-lib-table` / `fp-lib-table` snippets. Set `AGENTEDA_KICAD` to that directory in KiCad (Preferences, Paths).
 - `python -m eda.report <Block>`: `out/report/<Block>.md`, one PASS/FAIL line per requirement.
+- `python -m eda.netcheck <netlist> [--lock parts.lock]`: a `kicad-cli sch export netlist --format kicadsexpr`
+  netlist against the library (MPN, PartRev) and each block's `topology.toml` (roles per sheet path, connections,
+  repeated instances identical); writes `parts.lock` when it passes.
 - `python -m eda.review show <Value>:<key>`: the row, the cited page, the text-layer check and a crop.
 - `python -m eda.review mark <Value>:<key> --who <login>`: the engineer's review mark (never run by Claude).
 - `python -m eda.lc status [<name>]`, `where-used <name>`, `board <Board>`, `dscheck <Value> <pdf>`; the engineer's
@@ -32,12 +35,12 @@ Needs poppler (`pdftotext`, `pdftoppm`) for the extraction aids and `eda.review 
 ## Layout
 
 ```
-eda/                     param units wca part check series kicad review newpart lc report
+eda/                     param units wca part check series kicad review newpart lc report netcheck
 eda/extract/             datasheet aids: ds_index, table_xcheck, pins_from_sym (OK / UNSURE / FAIL per item)
 parts/<Mfr>/<Value>/     component.toml, <Value>.kicad_sym, .kicad_mod, .step (catalog.csv, calc.py for series)
 parts/series_used.toml   series part numbers used in designs
 blocks/<Block>/          requirements.toml, topology.toml, analysis.py, test_<Block>.py, <Block>.kicad_sch
-boards/<Board>/          board.toml ([[block]] name), parts.lock
+boards/<Board>/          board.toml ([[block]] name), <Board>.kicad_sch, <Board>.net, parts.lock (DemoMonitor: fixture)
 tests/                   pytest
 ```
 
@@ -53,7 +56,8 @@ tests/                   pytest
 `requirements.toml` holds `[[req]]` rows (id, statement, limit, unit, `reviewed`); a limit is a number, a library
 row `"<Value>:<key>.max"` or `"design:<key>"`. `topology.toml` names each role's part and MPN, the connections the
 analysis relies on, and every design value with its basis. `analysis.py` has one `req_<id>()` per requirement that
-returns the margin as a `Param` from `eda.wca` (min >= 0 passes); `test_<Block>.py` checks every margin.
+returns the margin as a `Param` from `eda.wca` (min >= 0 passes); `test_<Block>.py` checks every margin. The block
+sheet's symbols carry Role, MPN, Manufacturer, PartRev and Lifecycle fields; `eda.netcheck` checks them.
 
 ## Review marks
 

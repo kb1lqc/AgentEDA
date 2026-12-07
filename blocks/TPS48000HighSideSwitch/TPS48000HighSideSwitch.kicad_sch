@@ -3942,7 +3942,51 @@
 				)
 			)
 		)
-		(property "Path" "TPS.C_SRC.GCM188"
+		(property "Role" "C_SRC"
+			(at 254 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "GCM188R71H104KA57D"
+			(at 254 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Murata"
+			(at 254 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "PartRev" "1"
+			(at 254 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Lifecycle" "Draft"
 			(at 254 119.38 0)
 			(hide yes)
 			(show_name no)
@@ -3960,8 +4004,8 @@
 			(uuid "7c166eb0-f1c5-5f3f-add3-3d4d072addfe")
 		)
 		(instances
-			(project "TPS48000HighSideSwitch_bench"
-				(path "/513d9cc1-d27a-514d-a37c-2f1ca04dddfa/7f10fbe4-be93-52ab-8f5a-c3a25c48dc33"
+			(project "TPS48000HighSideSwitch"
+				(path "/f7f61e53-408b-54f1-bc25-d52d0cce3d49"
 					(reference "C3")
 					(unit 1)
 				)
@@ -4038,7 +4082,51 @@
 				)
 			)
 		)
-		(property "Path" "TPS.R_BOT.ERJ-3EKF"
+		(property "Role" "R_BOT"
+			(at 43.18 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "ERJ3EKF5112V"
+			(at 43.18 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Panasonic"
+			(at 43.18 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "PartRev" "1"
+			(at 43.18 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Lifecycle" "Draft"
 			(at 43.18 186.69 0)
 			(hide yes)
 			(show_name no)
@@ -4056,8 +4144,8 @@
 			(uuid "9ea04efd-3fdf-51f4-9483-727d5275b337")
 		)
 		(instances
-			(project "TPS48000HighSideSwitch_bench"
-				(path "/513d9cc1-d27a-514d-a37c-2f1ca04dddfa/7f10fbe4-be93-52ab-8f5a-c3a25c48dc33"
+			(project "TPS48000HighSideSwitch"
+				(path "/f7f61e53-408b-54f1-bc25-d52d0cce3d49"
 					(reference "R1")
 					(unit 1)
 				)
@@ -4133,7 +4221,51 @@
 				)
 			)
 		)
-		(property "Path" "TPS.C_BST.GCM21B"
+		(property "Role" "C_BST"
+			(at 309.88 163.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "GCM21BR71H474KA55L"
+			(at 309.88 163.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Murata"
+			(at 309.88 163.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "PartRev" "1"
+			(at 309.88 163.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Lifecycle" "Draft"
 			(at 309.88 163.83 0)
 			(hide yes)
 			(show_name no)
@@ -4151,8 +4283,8 @@
 			(uuid "60ba3d8b-9f47-50e7-9c2f-32638e71099b")
 		)
 		(instances
-			(project "TPS48000HighSideSwitch_bench"
-				(path "/513d9cc1-d27a-514d-a37c-2f1ca04dddfa/7f10fbe4-be93-52ab-8f5a-c3a25c48dc33"
+			(project "TPS48000HighSideSwitch"
+				(path "/f7f61e53-408b-54f1-bc25-d52d0cce3d49"
 					(reference "C1")
 					(unit 1)
 				)
@@ -4226,7 +4358,51 @@
 				)
 			)
 		)
-		(property "Path" "TPS.Q1.ISC035N10NM5LF2"
+		(property "Role" "Q1"
+			(at 254 43.18 270)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "ISC035N10NM5LF2"
+			(at 254 43.18 270)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Infineon Technologies"
+			(at 254 43.18 270)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "PartRev" "1"
+			(at 254 43.18 270)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Lifecycle" "Draft"
 			(at 254 43.18 270)
 			(hide yes)
 			(show_name no)
@@ -4262,8 +4438,8 @@
 			(uuid "1d718691-e9a0-542d-8d41-222f890dc041")
 		)
 		(instances
-			(project "TPS48000HighSideSwitch_bench"
-				(path "/513d9cc1-d27a-514d-a37c-2f1ca04dddfa/7f10fbe4-be93-52ab-8f5a-c3a25c48dc33"
+			(project "TPS48000HighSideSwitch"
+				(path "/f7f61e53-408b-54f1-bc25-d52d0cce3d49"
 					(reference "Q1")
 					(unit 1)
 				)
@@ -4340,7 +4516,51 @@
 				)
 			)
 		)
-		(property "Path" "TPS.C_TMR.GCM188"
+		(property "Role" "C_TMR"
+			(at 180.34 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "GCM1885C2A682JE02D"
+			(at 180.34 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Murata"
+			(at 180.34 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "PartRev" "1"
+			(at 180.34 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Lifecycle" "Draft"
 			(at 180.34 165.1 0)
 			(hide yes)
 			(show_name no)
@@ -4358,8 +4578,8 @@
 			(uuid "0ffd447d-0656-523f-8113-fb541dee9872")
 		)
 		(instances
-			(project "TPS48000HighSideSwitch_bench"
-				(path "/513d9cc1-d27a-514d-a37c-2f1ca04dddfa/7f10fbe4-be93-52ab-8f5a-c3a25c48dc33"
+			(project "TPS48000HighSideSwitch"
+				(path "/f7f61e53-408b-54f1-bc25-d52d0cce3d49"
 					(reference "C4")
 					(unit 1)
 				)
@@ -4435,7 +4655,51 @@
 				)
 			)
 		)
-		(property "Path" "TPS.R_DAMP.ERJ-3EKF"
+		(property "Role" "R_DAMP"
+			(at 332.74 109.22 270)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "ERJ3EKF10R0V"
+			(at 332.74 109.22 270)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Panasonic"
+			(at 332.74 109.22 270)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "PartRev" "1"
+			(at 332.74 109.22 270)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Lifecycle" "Draft"
 			(at 332.74 109.22 270)
 			(hide yes)
 			(show_name no)
@@ -4453,8 +4717,8 @@
 			(uuid "98ef8fe8-3629-5793-a5b6-782bc93845e0")
 		)
 		(instances
-			(project "TPS48000HighSideSwitch_bench"
-				(path "/513d9cc1-d27a-514d-a37c-2f1ca04dddfa/7f10fbe4-be93-52ab-8f5a-c3a25c48dc33"
+			(project "TPS48000HighSideSwitch"
+				(path "/f7f61e53-408b-54f1-bc25-d52d0cce3d49"
 					(reference "R2")
 					(unit 1)
 				)
@@ -4531,7 +4795,51 @@
 				)
 			)
 		)
-		(property "Path" "TPS.R_PGOOD.ERJ-3EKF"
+		(property "Role" "R_PGOOD"
+			(at 97.79 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "ERJ3EKF1002V"
+			(at 97.79 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Panasonic"
+			(at 97.79 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "PartRev" "1"
+			(at 97.79 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Lifecycle" "Draft"
 			(at 97.79 96.52 0)
 			(hide yes)
 			(show_name no)
@@ -4549,8 +4857,8 @@
 			(uuid "d67961e4-b53b-508e-b29a-e8fa980e573d")
 		)
 		(instances
-			(project "TPS48000HighSideSwitch_bench"
-				(path "/513d9cc1-d27a-514d-a37c-2f1ca04dddfa/7f10fbe4-be93-52ab-8f5a-c3a25c48dc33"
+			(project "TPS48000HighSideSwitch"
+				(path "/f7f61e53-408b-54f1-bc25-d52d0cce3d49"
 					(reference "R7")
 					(unit 1)
 				)
@@ -4627,7 +4935,51 @@
 				)
 			)
 		)
-		(property "Path" "TPS.C_VS.GCM188"
+		(property "Role" "C_VS"
+			(at 254 93.98 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "GCM188R71H104KA57D"
+			(at 254 93.98 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Murata"
+			(at 254 93.98 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "PartRev" "1"
+			(at 254 93.98 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Lifecycle" "Draft"
 			(at 254 93.98 0)
 			(hide yes)
 			(show_name no)
@@ -4645,8 +4997,8 @@
 			(uuid "cefec724-2997-5a77-8f87-f9f19ac9b5d8")
 		)
 		(instances
-			(project "TPS48000HighSideSwitch_bench"
-				(path "/513d9cc1-d27a-514d-a37c-2f1ca04dddfa/7f10fbe4-be93-52ab-8f5a-c3a25c48dc33"
+			(project "TPS48000HighSideSwitch"
+				(path "/f7f61e53-408b-54f1-bc25-d52d0cce3d49"
 					(reference "C5")
 					(unit 1)
 				)
@@ -4723,7 +5075,51 @@
 				)
 			)
 		)
-		(property "Path" "TPS.C_GATE.GCM188"
+		(property "Role" "C_GATE"
+			(at 332.74 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "GCM1885C2A682JE02D"
+			(at 332.74 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Murata"
+			(at 332.74 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "PartRev" "1"
+			(at 332.74 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Lifecycle" "Draft"
 			(at 332.74 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -4741,8 +5137,8 @@
 			(uuid "82de15b3-3a35-577d-9eca-05df59f6533f")
 		)
 		(instances
-			(project "TPS48000HighSideSwitch_bench"
-				(path "/513d9cc1-d27a-514d-a37c-2f1ca04dddfa/7f10fbe4-be93-52ab-8f5a-c3a25c48dc33"
+			(project "TPS48000HighSideSwitch"
+				(path "/f7f61e53-408b-54f1-bc25-d52d0cce3d49"
 					(reference "C2")
 					(unit 1)
 				)
@@ -4818,7 +5214,51 @@
 				)
 			)
 		)
-		(property "Path" "TPS.R_MID.ERJ-3EKF"
+		(property "Role" "R_MID"
+			(at 43.18 168.91 270)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "ERJ3EKF3012V"
+			(at 43.18 168.91 270)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Panasonic"
+			(at 43.18 168.91 270)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "PartRev" "1"
+			(at 43.18 168.91 270)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Lifecycle" "Draft"
 			(at 43.18 168.91 270)
 			(hide yes)
 			(show_name no)
@@ -4836,8 +5276,8 @@
 			(uuid "7301d6e8-b50a-5fbb-a121-63443f19929f")
 		)
 		(instances
-			(project "TPS48000HighSideSwitch_bench"
-				(path "/513d9cc1-d27a-514d-a37c-2f1ca04dddfa/7f10fbe4-be93-52ab-8f5a-c3a25c48dc33"
+			(project "TPS48000HighSideSwitch"
+				(path "/f7f61e53-408b-54f1-bc25-d52d0cce3d49"
 					(reference "R6")
 					(unit 1)
 				)
@@ -4914,7 +5354,51 @@
 				)
 			)
 		)
-		(property "Path" "TPS.R_TOP.ERJ-3EKF"
+		(property "Role" "R_TOP"
+			(at 43.18 151.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "ERJ3EKF5363V"
+			(at 43.18 151.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Panasonic"
+			(at 43.18 151.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "PartRev" "1"
+			(at 43.18 151.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Lifecycle" "Draft"
 			(at 43.18 151.13 0)
 			(hide yes)
 			(show_name no)
@@ -4932,8 +5416,8 @@
 			(uuid "87d9b6e7-2633-5b1d-81bb-d2a6c88bac23")
 		)
 		(instances
-			(project "TPS48000HighSideSwitch_bench"
-				(path "/513d9cc1-d27a-514d-a37c-2f1ca04dddfa/7f10fbe4-be93-52ab-8f5a-c3a25c48dc33"
+			(project "TPS48000HighSideSwitch"
+				(path "/f7f61e53-408b-54f1-bc25-d52d0cce3d49"
 					(reference "R9")
 					(unit 1)
 				)
@@ -5010,7 +5494,51 @@
 				)
 			)
 		)
-		(property "Path" "TPS.SHUNT.WSK2512-LOW"
+		(property "Role" "SHUNT"
+			(at 106.68 38.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "WSK25124L000DEA"
+			(at 106.68 38.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Vishay Dale"
+			(at 106.68 38.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "PartRev" "1"
+			(at 106.68 38.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Lifecycle" "Draft"
 			(at 106.68 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -5034,8 +5562,8 @@
 			(uuid "d3da09f5-8995-5979-9f84-97bcf55fd316")
 		)
 		(instances
-			(project "TPS48000HighSideSwitch_bench"
-				(path "/513d9cc1-d27a-514d-a37c-2f1ca04dddfa/7f10fbe4-be93-52ab-8f5a-c3a25c48dc33"
+			(project "TPS48000HighSideSwitch"
+				(path "/f7f61e53-408b-54f1-bc25-d52d0cce3d49"
 					(reference "R10")
 					(unit 1)
 				)
@@ -5112,7 +5640,51 @@
 				)
 			)
 		)
-		(property "Path" "TPS.R_TMR.ERJ-3EKF"
+		(property "Role" "R_TMR"
+			(at 213.36 170.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "ERJ3EKF1003V"
+			(at 213.36 170.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Panasonic"
+			(at 213.36 170.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "PartRev" "1"
+			(at 213.36 170.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Lifecycle" "Draft"
 			(at 213.36 170.18 0)
 			(hide yes)
 			(show_name no)
@@ -5130,8 +5702,8 @@
 			(uuid "9f3b2a49-a26b-5535-a0ef-ab965d7b94e2")
 		)
 		(instances
-			(project "TPS48000HighSideSwitch_bench"
-				(path "/513d9cc1-d27a-514d-a37c-2f1ca04dddfa/7f10fbe4-be93-52ab-8f5a-c3a25c48dc33"
+			(project "TPS48000HighSideSwitch"
+				(path "/f7f61e53-408b-54f1-bc25-d52d0cce3d49"
 					(reference "R8")
 					(unit 1)
 				)
@@ -5208,7 +5780,51 @@
 				)
 			)
 		)
-		(property "Path" "TPS.R_GATE.ERJ-3EKF"
+		(property "Role" "R_GATE"
+			(at 314.96 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "ERJ3EKF1003V"
+			(at 314.96 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Panasonic"
+			(at 314.96 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "PartRev" "1"
+			(at 314.96 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Lifecycle" "Draft"
 			(at 314.96 96.52 0)
 			(hide yes)
 			(show_name no)
@@ -5226,8 +5842,8 @@
 			(uuid "3b6a338d-107d-570a-8ee8-6a600e99e93f")
 		)
 		(instances
-			(project "TPS48000HighSideSwitch_bench"
-				(path "/513d9cc1-d27a-514d-a37c-2f1ca04dddfa/7f10fbe4-be93-52ab-8f5a-c3a25c48dc33"
+			(project "TPS48000HighSideSwitch"
+				(path "/f7f61e53-408b-54f1-bc25-d52d0cce3d49"
 					(reference "R4")
 					(unit 1)
 				)
@@ -5304,7 +5920,51 @@
 				)
 			)
 		)
-		(property "Path" "TPS.R_FAULT.ERJ-3EKF"
+		(property "Role" "R_FAULT"
+			(at 48.26 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "ERJ3EKF1002V"
+			(at 48.26 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Panasonic"
+			(at 48.26 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "PartRev" "1"
+			(at 48.26 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Lifecycle" "Draft"
 			(at 48.26 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -5322,8 +5982,8 @@
 			(uuid "094c315e-ae3b-5f2a-beab-7cca79dbb5d9")
 		)
 		(instances
-			(project "TPS48000HighSideSwitch_bench"
-				(path "/513d9cc1-d27a-514d-a37c-2f1ca04dddfa/7f10fbe4-be93-52ab-8f5a-c3a25c48dc33"
+			(project "TPS48000HighSideSwitch"
+				(path "/f7f61e53-408b-54f1-bc25-d52d0cce3d49"
 					(reference "R3")
 					(unit 1)
 				)
@@ -5397,7 +6057,51 @@
 				)
 			)
 		)
-		(property "Path" "TPS.U.TPS48000QDGXQ1"
+		(property "Role" "U"
+			(at 190.5 109.22 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "TPS48000QDGXRQ1"
+			(at 190.5 109.22 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
+			(at 190.5 109.22 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "PartRev" "1"
+			(at 190.5 109.22 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Lifecycle" "Draft"
 			(at 190.5 109.22 0)
 			(hide yes)
 			(show_name no)
@@ -5466,8 +6170,8 @@
 			(uuid "702b7346-d7e7-5ce5-a182-403af8d4d04c")
 		)
 		(instances
-			(project "TPS48000HighSideSwitch_bench"
-				(path "/513d9cc1-d27a-514d-a37c-2f1ca04dddfa/7f10fbe4-be93-52ab-8f5a-c3a25c48dc33"
+			(project "TPS48000HighSideSwitch"
+				(path "/f7f61e53-408b-54f1-bc25-d52d0cce3d49"
 					(reference "U1")
 					(unit 1)
 				)
@@ -5544,7 +6248,51 @@
 				)
 			)
 		)
-		(property "Path" "TPS.R_ISCP.ERJ-3EKF"
+		(property "Role" "R_ISCP"
+			(at 147.32 170.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "ERJ3EKF1052V"
+			(at 147.32 170.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Panasonic"
+			(at 147.32 170.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "PartRev" "1"
+			(at 147.32 170.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Lifecycle" "Draft"
 			(at 147.32 170.18 0)
 			(hide yes)
 			(show_name no)
@@ -5562,8 +6310,8 @@
 			(uuid "6f077d75-034a-5965-a99c-20cd0006125e")
 		)
 		(instances
-			(project "TPS48000HighSideSwitch_bench"
-				(path "/513d9cc1-d27a-514d-a37c-2f1ca04dddfa/7f10fbe4-be93-52ab-8f5a-c3a25c48dc33"
+			(project "TPS48000HighSideSwitch"
+				(path "/f7f61e53-408b-54f1-bc25-d52d0cce3d49"
 					(reference "R5")
 					(unit 1)
 				)

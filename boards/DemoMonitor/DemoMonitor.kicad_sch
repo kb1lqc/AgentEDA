@@ -1,0 +1,37 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(uuid "76fad1dc-cee6-5ddd-ab6a-22a0f01c4119")
+	(paper "A4")
+	(title_block (title "DemoMonitor"))
+	(lib_symbols)
+	(sheet
+		(at 50 40)
+		(size 40 20)
+		(uuid "a359f6f9-d17b-5962-8a3b-ce617d0d5029")
+		(property "Sheetname" "INA1"
+			(at 50 39 0)
+			(effects (font (size 1.27 1.27)) (justify left bottom))
+		)
+		(property "Sheetfile" "../../blocks/INA229HighSideMonitor/INA229HighSideMonitor.kicad_sch"
+			(at 50 61 0)
+			(effects (font (size 1.27 1.27)) (justify left top))
+		)
+		(instances (project "DemoMonitor" (path "/76fad1dc-cee6-5ddd-ab6a-22a0f01c4119" (page "2"))))
+	)
+	(sheet
+		(at 50 80)
+		(size 40 20)
+		(uuid "a6991b4d-0dbe-5683-8790-ad3b9ad76b21")
+		(property "Sheetname" "INA2"
+			(at 50 79 0)
+			(effects (font (size 1.27 1.27)) (justify left bottom))
+		)
+		(property "Sheetfile" "../../blocks/INA229HighSideMonitor/INA229HighSideMonitor.kicad_sch"
+			(at 50 101 0)
+			(effects (font (size 1.27 1.27)) (justify left top))
+		)
+		(instances (project "DemoMonitor" (path "/76fad1dc-cee6-5ddd-ab6a-22a0f01c4119" (page "3"))))
+	)
+	(sheet_instances (path "/" (page "1")))
+)

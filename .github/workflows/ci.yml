@@ -41,3 +41,16 @@ jobs:
           echo "symbols $syms, svg $(ls out/svg/sym | wc -l); footprints $fps, svg $(ls out/svg/fp | wc -l)"
           test "$(ls out/svg/fp | wc -l)" -ge "$fps"
           test "$(ls out/svg/sym | wc -l)" -ge "$syms"
+      - run: |
+          # Each block sheet's real netlist, and the fixture board's, checked against the library and topology.toml.
+          mkdir -p out/net
+          for s in blocks/*/*.kicad_sch boards/*/*.kicad_sch; do
+            n="out/net/$(basename "$s" .kicad_sch).net"
+            kicad-cli sch export netlist --format kicadsexpr "$s" -o "$n"
+            python -m eda.netcheck "$n"
+          done
+          for b in boards/*/; do
+            name=$(basename "$b")
+            python -m eda.netcheck "out/net/$name.net" --lock "out/net/$name.lock"
+            diff "$b/parts.lock" "out/net/$name.lock"
+          done
