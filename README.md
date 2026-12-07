@@ -11,13 +11,25 @@ git clone https://github.com/kb1lqc/AgentEDA && cd AgentEDA
 python3.12 -m venv .venv && . .venv/bin/activate && pip install pytest
 python -m pytest            # tests
 python -m eda.check         # structural checks of every part
+python -m eda.review list   # rows waiting for review, pins and footprints first
 ```
+
+Needs poppler (`pdftotext`, `pdftoppm`) for the extraction aids and `eda.review show`.
+
+## Commands
+
+- `python -m eda.newpart part <Mfr> <Value> --datasheet-url <url>`: a part template from `docs/vendor/<Value>/`.
+- `python -m eda.newpart pn <PN>`: decode a series part number and add it to `parts/series_used.toml`.
+- `python -m eda.review show <Value>:<key>`: the row, the cited page, the text-layer check and a crop.
+- `python -m eda.review mark <Value>:<key> --who <login>`: the engineer's review mark (never run by Claude).
 
 ## Layout
 
 ```
-eda/                     the library: param units wca part check series kicad
+eda/                     param units wca part check series kicad review newpart
+eda/extract/             datasheet aids: ds_index, table_xcheck, pins_from_sym (OK / UNSURE / FAIL per item)
 parts/<Mfr>/<Value>/     component.toml, <Value>.kicad_sym, .kicad_mod, .step (catalog.csv, calc.py for series)
+parts/series_used.toml   series part numbers used in designs
 tests/                   pytest
 ```
 

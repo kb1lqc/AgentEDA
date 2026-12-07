@@ -204,9 +204,9 @@ class Part:
 
     def select(self, capacitance, rated_voltage, dielectric, tolerance=None):
         """One catalog part (Selection). Its .part holds the rows that apply plus capacitance, tolerance, rated_v
-        (from catalog.csv, ref '<Value>[<catalog value>]:<key>', unreviewed: no mark covers catalog rows) and tc."""
+        (from catalog.csv, ref '<Series>[<catalog value>]:<key>', unreviewed: no mark covers catalog rows) and tc."""
         row = _series.choose(self.catalog(), capacitance, rated_voltage, dielectric, tolerance)
-        params, _ = _applicable(self.raw.get("param", {}), self.value, dielectric, row.value)
+        params, _ = _applicable(self.raw.get("param", {}), self.path.name, dielectric, row.value)
         cap, tol, rated = _series.selection_params(row)
         for key, p in (("capacitance", cap), ("tolerance", tol), ("rated_v", rated)):
             p.ref, p.review = f"{self.value}[{row.value}]:{key}", "unreviewed"
@@ -360,11 +360,15 @@ def load(name, root=None, variant=None):
         raise ValueError(f"{path.name} is a family; load it with variant= one of: {', '.join(sorted(variants))}")
     if variants:
         raw = merge_variant(raw, variants, variant)
-    value = variant or raw.get("part", {}).get("value")
+    own = variants.get(variant, {}).get("param", {}) if variant else {}
+
+    def ref(key):  # "<directory>:<review key>", the name review_rows and eda.review mark use
+        return f"{path.name}:variant.{variant}.{key}" if key in own else f"{path.name}:{key}"
+
     if raw.get("part", {}).get("series") == "capacitor":
-        params, hidden = _applicable(raw.get("param", {}), value)
+        params, hidden = _applicable(raw.get("param", {}), path.name)
     else:
-        params, hidden = {k: to_param(t, f"{value}:{k}") for k, t in raw.get("param", {}).items()}, {}
+        params, hidden = {k: to_param(t, ref(k)) for k, t in raw.get("param", {}).items()}, {}
     calc = load_calc(path / "calc.py") if (path / "calc.py").exists() else None
     return Part(path, raw.get("part", {}), raw.get("pin", []), params, calc, raw, variant=variant, hidden=hidden)
 
