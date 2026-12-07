@@ -1,0 +1,101 @@
+# INA229HighSideMonitor: what the analysis assumes about the circuit, and its design values.
+# Ported from AgentEDA-Blocks main 4cc8c4f (blocks/INA229HighSideMonitor/topology.toml, spec.md, benches/.../params.json).
+# [role.<name>]: the part (library value) and orderable MPN at that position; `pins` are the connections the analysis
+# relies on (checked by eda.netcheck against the drawn sheet). [design]: every non-datasheet number, each a DESIGN
+# CHOICE or an ASSUMPTION with its basis in [basis].
+
+[role.U]
+part = "INA229AIDGS"
+mpn = "INA229AIDGSR"
+
+[role.SHUNT]
+part = "WSK2512"
+mpn = "WSK2512R0100DEA"
+
+[role.C_VS]
+part = "GCM188"
+mpn = "GCM188R71H104KA57D"
+
+[role.R_MISO]
+part = "ERJ-3EKF"
+mpn = "ERJ3EKF33R0V"
+
+[role.R_ALERT]
+part = "ERJ-3EKF"
+mpn = "ERJ3EKF1002V"
+
+# Connections (role.pin groups that share one net, and nothing else for `exact`).
+[[connect]]
+id = "SENSE-P"
+what = "Kelvin tap E1 wired straight to IN+"
+exact = ["SHUNT.E1", "U.IN+"]
+
+[[connect]]
+id = "SENSE-N"
+what = "Kelvin tap E2 wired straight to IN-"
+exact = ["SHUNT.E2", "U.IN-"]
+
+[[connect]]
+id = "VBUS-LOAD"
+what = "VBUS sensed at the load-side current terminal I2 (DS Fig 10-1 note 1)"
+contains = ["SHUNT.I2", "U.VBUS"]
+
+[[connect]]
+id = "VS-BYPASS-VS"
+what = "C_VS at VS"
+contains = ["U.VS", "C_VS.1"]
+
+[[connect]]
+id = "VS-BYPASS-GND"
+what = "C_VS at GND"
+contains = ["U.GND", "C_VS.2"]
+
+[[connect]]
+id = "MISO-SERIES"
+what = "R_MISO is the only part on the INA229 MISO pin"
+exact = ["U.MISO", "R_MISO.1"]
+
+[[connect]]
+id = "ALERT-PULLUP"
+what = "ALERT_N pulled up to VS by R_ALERT"
+contains = ["U.ALERT", "R_ALERT.1"]
+
+[design]
+rshunt_ohm = 0.01
+rshunt_tol = "D"
+r_miso_ohm = 33.0
+r_alert_ohm = 10000.0
+vbus_lo_v = 12.0
+vbus_hi_v = 40.0
+vs_nom_v = 3.3
+vs_tol = 0.03
+ta_min_c = 0.0
+ta_typ_c = 25.0
+ta_max_c = 70.0
+derate = 1.0
+i_fs_a = 6.0
+t_ref_c = 25.0
+cal_ref_pct = 0.1
+cal_ta_c = 25.0
+cal_i_a = 6.0
+adcrange = 0
+
+[basis]
+rshunt_ohm = "DESIGN CHOICE 2026-11-15: 10 mohm WSK2512, meets the accuracy requirement after one-point calibration"
+rshunt_tol = "DESIGN CHOICE 2026-11-15: tolerance code D (+/-0.5 %)"
+r_miso_ohm = "DESIGN CHOICE, placeholder (OI-MISO): source series termination, R_series + R_out about 50 ohm"
+r_alert_ohm = "DESIGN CHOICE: ALERT_N pull-up, DS Fig 8-2"
+vbus_lo_v = "operating condition: bus 12 to 40 V DC"
+vbus_hi_v = "operating condition: bus 12 to 40 V DC"
+vs_nom_v = "operating condition: logic supply 3.3 V +/-3 %, shared with the host"
+vs_tol = "operating condition: 3 % keeps logic levels within VIO abs max (5 % would exceed it by 30 mV)"
+ta_min_c = "operating condition: ambient 0 to 70 degC"
+ta_typ_c = "typical reference for typical rows"
+ta_max_c = "operating condition: ambient 0 to 70 degC"
+derate = "operating condition: no derating (1.0)"
+i_fs_a = "DESIGN CHOICE 2026-11-15: 6 A full scale, bidirectional; the accuracy requirement is judged here"
+t_ref_c = "ASSUMPTION: shunt TCR reference; the WSK2512 DS states none"
+cal_ref_pct = "design input 2026-11-15: one-point calibration reference accuracy, % of reading"
+cal_ta_c = "ASSUMPTION (designer 2026-11-15): calibration ambient"
+cal_i_a = "designer 2026-11-15: one-point gain calibration at full scale"
+adcrange = "DESIGN CHOICE: CONFIG ADCRANGE 0 (+/-163.84 mV)"

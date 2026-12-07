@@ -224,7 +224,7 @@ def _used_refs(root=ROOT):
     if not blocks:
         return set()
     from . import report
-    return {i["ref"] for b in blocks for r in report.evaluate(b) for i in r["inputs"] if i["ref"]}
+    return {ref for b in blocks for r in report.evaluate(b, root) for ref in r["reads"]}
 
 
 def _block_tests(it):
