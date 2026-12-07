@@ -1,0 +1,13 @@
+# Lifecycle of ERJ-8ENF (python -m eda.lc). Edited only by eda.lc; promote is the engineer's.
+
+[[rev]]
+n = 1
+hash = "0cdf980549c956429f9cb98bf4785c137b7b043f552d3917dc8aae447fa0c04c"
+state = "Draft"
+
+[[rev.history]]
+from = ""
+to = "Draft"
+who = "eda.lc"
+date = "2026-12-07"
+reason = "imported from AgentEDA-Parts main bf21a7a"

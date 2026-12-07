@@ -1,0 +1,13 @@
+# Lifecycle of INA821IDGK (python -m eda.lc). Edited only by eda.lc; promote is the engineer's.
+
+[[rev]]
+n = 1
+hash = "98b8af3130abe8e45a3c8d93c4d90f41100234eedf7f8c37dc91585690b57fc3"
+state = "Draft"
+
+[[rev.history]]
+from = ""
+to = "Draft"
+who = "eda.lc"
+date = "2026-12-07"
+reason = "imported from AgentEDA-Parts main bf21a7a"

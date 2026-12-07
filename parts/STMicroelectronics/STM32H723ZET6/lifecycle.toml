@@ -1,0 +1,13 @@
+# Lifecycle of STM32H723ZET6 (python -m eda.lc). Edited only by eda.lc; promote is the engineer's.
+
+[[rev]]
+n = 1
+hash = "6b323f7ec6b8e0ce7ad78df78adec5f3eb34057d35e7cb1aedb7dc9fe7721262"
+state = "Draft"
+
+[[rev.history]]
+from = ""
+to = "Draft"
+who = "eda.lc"
+date = "2026-12-07"
+reason = "imported from AgentEDA-Parts main bf21a7a"

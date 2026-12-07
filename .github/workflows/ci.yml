@@ -15,6 +15,7 @@ jobs:
       - run: pip install pytest
       - run: python -m pytest
       - run: python -m eda.check
+      - run: python -m eda.lc status
       - run: python -m eda.kicad build
   kicad10:
     # The built library must load in KiCad 10: every symbol and footprint is exported to SVG by kicad-cli.

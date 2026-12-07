@@ -1,0 +1,13 @@
+# Lifecycle of ISC750P10LM (python -m eda.lc). Edited only by eda.lc; promote is the engineer's.
+
+[[rev]]
+n = 1
+hash = "62113c87f61a09dad187740c8f86e1fb74fb89360c3d8ece43f94eac7a19e849"
+state = "Draft"
+
+[[rev.history]]
+from = ""
+to = "Draft"
+who = "eda.lc"
+date = "2026-12-07"
+reason = "imported from AgentEDA-Parts main bf21a7a"
