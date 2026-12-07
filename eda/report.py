@@ -3,8 +3,8 @@
     python -m eda.report <Block>     writes out/report/<Block>.md; one line per requirement, then PASS or FAIL
 
 blocks/<Block>/requirements.toml holds [[req]] rows: id, statement, limit, unit and the engineer's `reviewed` mark.
-`limit` is a number in `unit`, or a library row "<Value>:<key>.<min|typ|max>" (then `unit` is the row's SI unit and the
-number lives only in the part). blocks/<Block>/analysis.py has one function per requirement, named req_<id> (id lower
+`limit` is a number in `unit`, a library row "<Value>:<key>.<min|typ|max>" (then `unit` is the row's SI unit and the
+number lives only in the part), or "design:<key>", a value of the block's topology.toml [design] in SI. blocks/<Block>/analysis.py has one function per requirement, named req_<id> (id lower
 case, "-" -> "_"), that returns the margin as a Param from eda.wca: min is the worst margin, >= 0 passes.
 """
 
@@ -29,7 +29,9 @@ def requirements(block_dir, root=ROOT):
     """[[req]] rows of a block, each with `limit_si` (float) and `unit_si` added."""
     out = []
     for r in read_toml(Path(block_dir) / "requirements.toml").get("req", []):
-        if isinstance(r["limit"], str):
+        if isinstance(r["limit"], str) and r["limit"].startswith("design:"):
+            lim, unit = read_toml(Path(block_dir) / "topology.toml")["design"][r["limit"][7:]], r["unit"]
+        elif isinstance(r["limit"], str):
             lim, unit = _row_limit(r["limit"], root)
         else:
             lim, unit = to_si(r["limit"], r["unit"])

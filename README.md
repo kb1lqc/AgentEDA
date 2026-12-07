@@ -12,6 +12,7 @@ python3.12 -m venv .venv && . .venv/bin/activate && pip install pytest
 python -m pytest            # tests
 python -m eda.check         # structural checks of every part
 python -m eda.review list   # rows waiting for review, pins and footprints first
+python -m eda.report INA229HighSideMonitor   # requirements, margins, inputs ranked by sensitivity
 ```
 
 Needs poppler (`pdftotext`, `pdftoppm`) for the extraction aids and `eda.review show`.
@@ -22,6 +23,7 @@ Needs poppler (`pdftotext`, `pdftoppm`) for the extraction aids and `eda.review 
 - `python -m eda.newpart pn <PN>`: decode a series part number and add it to `parts/series_used.toml`.
 - `python -m eda.kicad build`: `out/kicad/` with `AgentEDA.kicad_sym`, `AgentEDA.pretty/`, `AgentEDA.3dshapes/` and
   `sym-lib-table` / `fp-lib-table` snippets. Set `AGENTEDA_KICAD` to that directory in KiCad (Preferences, Paths).
+- `python -m eda.report <Block>`: `out/report/<Block>.md`, one PASS/FAIL line per requirement.
 - `python -m eda.review show <Value>:<key>`: the row, the cited page, the text-layer check and a crop.
 - `python -m eda.review mark <Value>:<key> --who <login>`: the engineer's review mark (never run by Claude).
 - `python -m eda.lc status [<name>]`, `where-used <name>`, `board <Board>`, `dscheck <Value> <pdf>`; the engineer's
@@ -30,11 +32,12 @@ Needs poppler (`pdftotext`, `pdftoppm`) for the extraction aids and `eda.review 
 ## Layout
 
 ```
-eda/                     param units wca part check series kicad review newpart lc
+eda/                     param units wca part check series kicad review newpart lc report
 eda/extract/             datasheet aids: ds_index, table_xcheck, pins_from_sym (OK / UNSURE / FAIL per item)
 parts/<Mfr>/<Value>/     component.toml, <Value>.kicad_sym, .kicad_mod, .step (catalog.csv, calc.py for series)
 parts/series_used.toml   series part numbers used in designs
-boards/<Board>/           board.toml ([[block]] name), parts.lock
+blocks/<Block>/          requirements.toml, topology.toml, analysis.py, test_<Block>.py, <Block>.kicad_sch
+boards/<Board>/          board.toml ([[block]] name), parts.lock
 tests/                   pytest
 ```
 
@@ -44,6 +47,13 @@ tests/                   pytest
   `cite`). `eda.part.load("ERJ-3EKF")` returns them as `Param`s in SI units.
 - Series passives (ERJ, ERA, WSK resistors; GCM capacitors) are one directory per series;
   `eda.series.decode("ERJ3EKF1002V")` finds the series and value of an orderable part number.
+
+## Blocks
+
+`requirements.toml` holds `[[req]]` rows (id, statement, limit, unit, `reviewed`); a limit is a number, a library
+row `"<Value>:<key>.max"` or `"design:<key>"`. `topology.toml` names each role's part and MPN, the connections the
+analysis relies on, and every design value with its basis. `analysis.py` has one `req_<id>()` per requirement that
+returns the margin as a `Param` from `eda.wca` (min >= 0 passes); `test_<Block>.py` checks every margin.
 
 ## Review marks
 
