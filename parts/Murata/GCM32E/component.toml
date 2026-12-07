@@ -1,0 +1,1003 @@
+# Murata GCM32E series: 3225M (1210) thickness code E (T 2.5 mm) X7R (R7) and C0G (5C) MLCCs, a capacitor series
+# (docs/SPEC.md, "Capacitor series"). One directory per Murata size+thickness code (the symbol, footprint and STEP are per
+# directory). Every orderable value is a row of catalog.csv, generated from Murata's product-list export by
+#   python3 -m lib.catalog murata-gcm docs/vendor/Murata_GCM/series-product-list.csv components/Murata/GCM32E --dielectrics X7R,C0G
+# and cited per row to that export (a manufacturer export, not a datasheet). X7R and C0G rows are listed; each
+# dielectric has its temperature-characteristic row (tc_x7r, tc_c0g) and its operating-temperature row (op_temp_*).
+# Row scopes: rows without a restriction apply to every part; rows with dielectric = "X7R" / "C0G" to every part of that
+# dielectric; rows with parts = [...] only to the catalog values named there.
+# The per-part rows come from the two reference sheets of this directory: the C0G sheet GCM32E5C2J223FX03 (22000 pF, DC 630 V,
+# +/-1 %), docs/datasheets/GCM32E5C2J223FX03-00B-EN.pdf, and the X7R sheet GCM32ER71C226ME19 (22 uF, DC 16 V, +/-20 %),
+# docs/datasheets/GCM32ER71C226ME19-01A-EN.pdf (Murata reference sheets, "product specifications as of Apr.13,2026").
+# The other catalog values have no per-part datasheet rows (open item). Dielectric rows: the C0G rows come from the C0G
+# sheet GCM32E5C2J223FX03 (DS p.2, p.6-7); the X7R rows come from the X7R sheet GCM32ER71C226ME19-01A (DS p.2).
+# Lifecycle, revision currency, errata and PCN: not checked (no web access).
+#
+# Part decode (DS p.2, MURATA Part No. System, example GCM32E5C2J223FX03-00B): GCM series, 32 = L x W 3225M (1210) 3.2 x 2.5,
+# E = T 2.5 mm (thickness code E), 5C = C0G (EIA), 2J = DC 630 V, 223 = 22000 pF, F = +/-1 %, X03 = individual specification
+# (Murata control code), L/K = package (see below). R7 = X7R (EIA); the X7R example is GCM32ER71C226ME19 (1C = DC 16 V, 226 = 22 uF,
+# M = +/-20 %, E19 = individual specification).
+# Package letters (DS p.2 Package table, C0G and X7R sheets, thickness 2.5 mm): L = phi180 reel, plastic tape W8P4, 1000 pcs/reel;
+#   K = phi330 reel, plastic tape W8P4, 4000 pcs/reel. Both sheets print the same letters and quantities (X7R DS p.2 and p.9).
+#   MPN = catalog value + package letter; default letter L; K is the same part in other packaging.
+# The decode tables in lib/catalog.py are a cross-check of the export only ("Not a DS rule"): the reference sheets decode
+# just their own example numbers.
+#
+# Open items (DS gives no numbers, so nothing is stored):
+#   - DC voltage characteristic (X7R capacitance loss under DC bias): the DS figure is an example for another sample
+#     (0.1 uF, 50 VDC, DS p.14 section 5 of the X7R sheet); no number is printed, so nothing is stored as a bound (see dc_bias).
+#     capacitance_worst_pct/_ppm exclude it.
+#   - AC voltage characteristic: text only. Self-heating (below 20 degC at 25 degC ambient, rated voltage below 100 VDC) and the
+#     AC peak rule are stored (self_heating, ac_peak); the self-heating row applies to the 16 V X7R part only.
+#   - Aging (capacitance decrease with time): DS p.15 (X7R sheet, section 6) and DS p.16 (C0G sheet), text only; no rate printed.
+#   - Operating temperature range is a single row (-55 to 125 degC); no derating curve is printed.
+#   - L/W/T tolerance class: the X7R sheet is L 3.2+/-0.3, W 2.5+/-0.2, T 2.5+/-0.2; the C0G sheet is 3.2/2.5/2.5 +/-0.15. The
+#     export's own class of each row is in catalog.csv. The per-part size rows apply to each reference part only (open item).
+#   - Land pattern: footprint uses a 2.2 / b 1.1 / c 2.0 mm (inside the 3.2x2.5 row of the shared land table,
+#     GCM32ER71C226ME19-01A DS p.28). a and b at midpoints; c 2.0 is inside 1.8-2.3 (midpoint 2.05).
+#     The -00B C0G sheets (GCM32E5C2J223FX03-00B DS p.29; GCM32D5C3A682GX01-00B DS p.29) print the same 3.2x2.5 row (a 2.0-2.4,
+#     b 1.0-1.2, c 1.8-2.3): no -00B vs -01A difference for the 1210 land row.
+# Product URL: the reference sheets print no product page address; the only URL printed is a contact form; datasheet_url
+# says so and datasheet_file is the source (open item).
+
+# Open item: X7R qualification text rows not stored: No. 14 Resistance to Soldering Heat ('Capacitance: within the specified
+#   initial value', GCM32ER71C226ME19-01A DS p.5) and No. 23 Terminal Strength (DS p.6).
+[part]
+value           = "GCM32E"                    # series: the catalog values are rows of catalog.csv
+manufacturer    = "Murata"
+description     = "Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 3225M (1210), thickness 2.5 mm (code E), AEC-Q200 (GCM series)"
+category        = "capacitor_mlcc"
+package         = "3225M (1210)"
+kicad_symbol    = "GCM32E.kicad_sym"
+kicad_footprint = "GCM32E.kicad_mod"
+step            = "GCM32E.step"
+datasheet_url   = ""  # open item: the reference sheets print no datasheet URL (only a contact form); use datasheet_file
+datasheet_file  = "docs/datasheets/GCM32ER71C226ME19-01A-EN.pdf"  # X7R reference sheet of GCM32ER71C226ME19; its per-part rows and the X7R dielectric rows come from it (the C0G per-part rows come from GCM32E5C2J223FX03-00B)
+datasheet_rev   = "01A"
+datasheet_date  = "2026-04"                   # DS p.2 "product specifications in this catalog are as of Apr.13,2026"
+series          = "capacitor"
+catalog         = "catalog.csv"
+catalog_decoder = "murata-gcm"          # lib.check re-decodes every row (lib/catalog.py tables, cross-check only)
+tc_param        = { X7R = "tc_x7r", C0G = "tc_c0g" }  # dielectric -> the row holding its temperature characteristic
+package_default    = "L"                      # DS p.2 Package table (X7R and C0G sheets, 2.5 mm): L = phi180 reel, plastic tape
+package_alternates = ["K"]                    # DS p.2 Package table: K = phi330 reel, plastic tape (packaging only)
+
+# Pins: DS p.2 Type & Dimension figure. Non-polarized two-terminal chip capacitor; pin names are the terminal numbers.
+
+[[pin]]
+number   = "1"
+name     = "1"
+type     = "passive"
+function = "Capacitor terminal (non-polarized)"
+cite     = "DS p.2, Type & Dimension, image:Dimension"
+
+[[pin]]
+number   = "2"
+name     = "2"
+type     = "passive"
+function = "Capacitor terminal (non-polarized)"
+cite     = "DS p.2, Type & Dimension, image:Dimension"
+
+# Land pattern (footprint, reflow), shared by every 1210 directory. Source: the 1210 X7R reference sheet
+# (docs/datasheets/GCM32ER71C226ME19-01A-EN.pdf), DS p.28, "2. Land Dimensions", Table 2 Reflow Soldering Method, row
+# 3.2x2.5. The DS labels the dimensions only by letter: neutral names. Inferred meaning, not printed: a = land-to-land gap,
+# b = land length, c = land width (as for GCM21). Footprint used: a 2.2 / b 1.1 / c 2.0 mm (c 2.0 is inside the printed 1.8-2.3).
+
+[param.land_a]
+name       = "Land pattern dimension a (reflow)"
+symbol     = "a"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.0
+max        = 2.4
+unit       = "mm"
+conditions = "Reflow soldering, chip 3.2x2.5, code 32"
+cite       = "DS p.28 (GCM32ER71C226ME19-01A-EN.pdf), 2. Land Dimensions, Table 2 Reflow Soldering Method, 3.2x2.5, a"
+note       = "Letter label only in the DS figure; neutral name. Inferred meaning: gap between lands (not printed)."
+
+[param.land_b]
+name       = "Land pattern dimension b (reflow)"
+symbol     = "b"
+kind       = "mechanical"
+scope      = "na"
+min        = 1.0
+max        = 1.2
+unit       = "mm"
+conditions = "Reflow soldering, chip 3.2x2.5, code 32"
+cite       = "DS p.28 (GCM32ER71C226ME19-01A-EN.pdf), 2. Land Dimensions, Table 2 Reflow Soldering Method, 3.2x2.5, b"
+note       = "Letter label only in the DS figure; neutral name. Inferred meaning: land length, outer side (not printed)."
+
+[param.land_c]
+name       = "Land pattern dimension c (reflow)"
+symbol     = "c"
+kind       = "mechanical"
+scope      = "na"
+min        = 1.8
+max        = 2.3
+unit       = "mm"
+conditions = "Reflow soldering, chip 3.2x2.5, code 32"
+cite       = "DS p.28 (GCM32ER71C226ME19-01A-EN.pdf), 2. Land Dimensions, Table 2 Reflow Soldering Method, 3.2x2.5, c"
+note       = "Letter label only in the DS figure; neutral name. Inferred meaning: land width across the chip (not printed)."
+
+# C0G per-part rows: GCM32E5C2J223FX03 (22000 pF, DC 630 V, +/-1 %), from its C0G reference sheet
+# (docs/datasheets/GCM32E5C2J223FX03-00B-EN.pdf). Keys end in _c0g; the C0G suffix marks the dielectric.
+
+# Rated value (DS p.2, Rated Value)
+
+[param.capacitance_ds_c0g]
+parts = ["GCM32E5C2J223FX03"]
+name       = "Capacitance"
+symbol     = "C"
+kind       = "electrical"
+scope      = "25C"
+typ        = 22000
+unit       = "pF"
+conditions = "25 degC, 1.0 +/-0.1 kHz, 1.0 +/-0.2 Vrms (DS p.5, No. 17)"
+cite       = "DS p.2 (GCM32E5C2J223FX03-00B-EN.pdf), Rated Value, Capacitance (22000pF)"
+
+[param.rated_v_ds_c0g]
+parts = ["GCM32E5C2J223FX03"]
+name       = "Rated voltage (DC)"
+kind       = "rec_op"
+scope      = "na"
+min        = -630
+max        = 630
+unit       = "V"
+min_ref    = "2"
+max_ref    = "2"
+unchecked  = "the generated rated_voltage check applies the catalog rated voltage of the selected part; this per-part row duplicates it (owner: module)"
+conditions = "Voltage between pin 1 and pin 2 (non-polarized; either polarity)"
+cite       = "DS p.2 (GCM32E5C2J223FX03-00B-EN.pdf), Rated Value, Rated Voltage (DC 630V)"
+note       = "DS prints DC 630V with no MIN/MAX label. Stored symmetric (min -630, max 630) because the part is non-polarized. The wrapper checks the catalog rating, not this row."
+
+[param.tolerance_ds_c0g]
+parts = ["GCM32E5C2J223FX03"]
+name       = "Capacitance tolerance"
+kind       = "electrical"
+scope      = "na"
+min        = -1
+max        = 1
+unit       = "%"
+conditions = ""
+cite       = "DS p.2 (GCM32E5C2J223FX03-00B-EN.pdf), Rated Value, Capacitance Tolerance (+/-1 %)"
+note       = "Printed +/-1 % as a limit: min -1, max 1 (SPEC +/-X rule). The catalog tolerance of this value (catalog.csv) is the export's own printed value."
+
+# Type & Dimension (DS p.2, C0G sheet): L 3.2+/-0.15, W 2.5+/-0.15, T 2.5+/-0.15, e 0.3 min., g 1.5 min.
+
+[param.length_c0g]
+parts = ["GCM32E5C2J223FX03"]
+name       = "Length (L)"
+symbol     = "L"
+kind       = "mechanical"
+scope      = "na"
+min        = 3.05
+typ        = 3.2
+max        = 3.35
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2 (GCM32E5C2J223FX03-00B-EN.pdf), Type & Dimension, L (3.2+/-0.15)"
+note       = "min and max are the printed nominal 3.2 -/+ 0.15 (arithmetic)."
+
+[param.width_c0g]
+parts = ["GCM32E5C2J223FX03"]
+name       = "Width (W)"
+symbol     = "W"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.35
+typ        = 2.5
+max        = 2.65
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2 (GCM32E5C2J223FX03-00B-EN.pdf), Type & Dimension, W (2.5+/-0.15)"
+note       = "min and max are the printed nominal 2.5 -/+ 0.15 (arithmetic)."
+
+[param.thickness_t_c0g]
+parts = ["GCM32E5C2J223FX03"]
+name       = "Thickness (T)"
+symbol     = "T"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.35
+typ        = 2.5
+max        = 2.65
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2 (GCM32E5C2J223FX03-00B-EN.pdf), Type & Dimension, T (2.5+/-0.15)"
+note       = "min and max are the printed nominal 2.5 -/+ 0.15 (arithmetic). Catalog thickness column: 2.5mm +/-0.15mm (export, agrees)."
+
+[param.dim_e_c0g]
+parts = ["GCM32E5C2J223FX03"]
+name       = "Terminal width (e)"
+symbol     = "e"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.3
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2 (GCM32E5C2J223FX03-00B-EN.pdf), Type & Dimension, e (0.3 min.)"
+note       = "Printed as a minimum only; no max stored."
+
+[param.dim_g_c0g]
+parts = ["GCM32E5C2J223FX03"]
+name       = "Gap between terminals (g)"
+symbol     = "g"
+kind       = "mechanical"
+scope      = "na"
+min        = 1.5
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2 (GCM32E5C2J223FX03-00B-EN.pdf), Type & Dimension, g (1.5 min.)"
+note       = "Printed as a minimum only; no max stored."
+
+# Specifications and Test Methods (C0G sheet, GCM32E5C2J223FX03). Limits after stress are scope na (room temperature).
+
+[param.q_25c_c0g]
+parts = ["GCM32E5C2J223FX03"]
+name       = "Q or dissipation factor (Q), initial"
+symbol     = "Q"
+kind       = "electrical"
+scope      = "25C"
+min        = 1000
+unit       = ""
+conditions = "25 degC, 1.0 +/-0.1 kHz, 1.0 +/-0.2 Vrms"
+cite       = "DS p.5 (GCM32E5C2J223FX03-00B-EN.pdf), Specifications and Test Methods, No. 18 Q or Dissipation Factor (DF): Q>=1000"
+note       = "C0G is specified as Q (not DF): stored as a minimum, as printed."
+
+[param.ir_25c_c0g]
+parts = ["GCM32E5C2J223FX03"]
+name       = "Insulation resistance (IR), 25 degC"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "25C"
+text       = "More than 1000 MΩ·µF (printed 'More than 1000MΩ·µF')"
+unit       = ""
+conditions = "25 degC, DC 500 V +/-50 V, charging time 1 min, charge/discharge current 50 mA max"
+cite       = "DS p.5 (GCM32E5C2J223FX03-00B-EN.pdf), Specifications and Test Methods, No. 19 Insulation Resistance (IR), Room Temperature"
+
+[param.ir_125c_c0g]
+parts = ["GCM32E5C2J223FX03"]
+name       = "Insulation resistance (IR), 125 degC"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "na"
+text       = "More than 10 MΩ·µF (printed 'More than 10MΩ·µF')"
+unit       = ""
+conditions = "125 degC, DC 500 V +/-50 V, charging time 1 min, charge/discharge current 50 mA max"
+cite       = "DS p.5 (GCM32E5C2J223FX03-00B-EN.pdf), Specifications and Test Methods, No. 20 Insulation Resistance (IR), High Temperature"
+
+[param.hte_cap_c0g]
+parts = ["GCM32E5C2J223FX03"]
+name       = "Capacitance change, high-temperature exposure (storage)"
+symbol     = "dC"
+kind       = "electrical"
+scope      = "na"
+min        = -2
+max        = 2
+unit       = "%"
+conditions = "150 degC, 1000 h, no bias; after 24 h at room temperature"
+cite       = "DS p.3 (GCM32E5C2J223FX03-00B-EN.pdf), Specifications and Test Methods, No. 3 High Temperature Exposure (Storage), Capacitance Change"
+
+[param.hte_q_c0g]
+parts = ["GCM32E5C2J223FX03"]
+name       = "Q, high-temperature exposure"
+symbol     = "Q"
+kind       = "electrical"
+scope      = "na"
+text       = "Within the specified initial value"
+unit       = ""
+conditions = "150 degC, 1000 h, no bias; after 24 h at room temperature"
+cite       = "DS p.3 (GCM32E5C2J223FX03-00B-EN.pdf), Specifications and Test Methods, No. 3 High Temperature Exposure (Storage), Q or D.F."
+
+[param.hte_ir_c0g]
+parts = ["GCM32E5C2J223FX03"]
+name       = "Insulation resistance, high-temperature exposure"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "na"
+text       = "More than 100 MΩ·µF (printed 'More than 100MΩ·µF')"
+unit       = ""
+conditions = "Room temperature, after 150 degC, 1000 h exposure"
+cite       = "DS p.3 (GCM32E5C2J223FX03-00B-EN.pdf), Specifications and Test Methods, No. 3 High Temperature Exposure (Storage), I.R. (Room Temp.)"
+
+[param.cycle_cap_c0g]
+parts = ["GCM32E5C2J223FX03"]
+name       = "Capacitance change, temperature cycling"
+symbol     = "dC"
+kind       = "electrical"
+scope      = "na"
+min        = -2
+max        = 2
+unit       = "%"
+conditions = "1000 cycles, min operating temp to max operating temp (15 min dwell each); after room-temperature sit"
+cite       = "DS p.3 (GCM32E5C2J223FX03-00B-EN.pdf), Specifications and Test Methods, No. 4 Temperature Cycling, Capacitance Change"
+
+[param.cycle_q_c0g]
+parts = ["GCM32E5C2J223FX03"]
+name       = "Q, temperature cycling"
+symbol     = "Q"
+kind       = "electrical"
+scope      = "na"
+text       = "Within the specified initial value"
+unit       = ""
+conditions = "1000 cycles; after room-temperature sit"
+cite       = "DS p.3 (GCM32E5C2J223FX03-00B-EN.pdf), Specifications and Test Methods, No. 4 Temperature Cycling, Q or D.F."
+
+[param.cycle_ir_c0g]
+parts = ["GCM32E5C2J223FX03"]
+name       = "Insulation resistance, temperature cycling"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "na"
+text       = "More than 100 MΩ·µF (printed 'More than 100MΩ·µF')"
+unit       = ""
+conditions = "Room temperature, after 1000 cycles"
+cite       = "DS p.3 (GCM32E5C2J223FX03-00B-EN.pdf), Specifications and Test Methods, No. 4 Temperature Cycling, I.R. (Room Temp.)"
+
+[param.solder_cap_c0g]
+parts = ["GCM32E5C2J223FX03"]
+name       = "Capacitance change, resistance to soldering heat"
+symbol     = "dC"
+kind       = "electrical"
+scope      = "na"
+min        = -5
+max        = 5
+unit       = "%"
+conditions = "Solder bath method, Sn-3.0Ag-0.5Cu, 260 +/-5 degC, 10 +/-1 s; after 24 h at room temperature"
+cite       = "DS p.4 (GCM32E5C2J223FX03-00B-EN.pdf), Specifications and Test Methods, No. 14 Resistance to Soldering Heat, Capacitance Change"
+
+[param.moist_cap_c0g]
+parts = ["GCM32E5C2J223FX03"]
+name       = "Capacitance change, moisture resistance"
+symbol     = "dC"
+kind       = "electrical"
+scope      = "na"
+min        = -2
+max        = 2
+unit       = "%"
+conditions = "+25 degC to +65 degC, 80 to 98 %RH, 10 cycles of the 24 h profile"
+cite       = "DS p.3 (GCM32E5C2J223FX03-00B-EN.pdf), Specifications and Test Methods, No. 6 Moisture Resistance, Capacitance Change"
+
+[param.moist_q_c0g]
+parts = ["GCM32E5C2J223FX03"]
+name       = "Q, moisture resistance"
+symbol     = "Q"
+kind       = "electrical"
+scope      = "na"
+min        = 350
+unit       = ""
+conditions = "+25 degC to +65 degC, 80 to 98 %RH, 10 cycles of the 24 h profile"
+cite       = "DS p.3 (GCM32E5C2J223FX03-00B-EN.pdf), Specifications and Test Methods, No. 6 Moisture Resistance, Q or D.F."
+
+[param.moist_ir_c0g]
+parts = ["GCM32E5C2J223FX03"]
+name       = "Insulation resistance, moisture resistance"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "na"
+text       = "More than 100 MΩ·µF (printed 'More than 100MΩ·µF')"
+unit       = ""
+conditions = "Room temperature, after the moisture test"
+cite       = "DS p.3 (GCM32E5C2J223FX03-00B-EN.pdf), Specifications and Test Methods, No. 6 Moisture Resistance, I.R. (Room Temp.)"
+
+[param.hb_cap_c0g]
+parts = ["GCM32E5C2J223FX03"]
+name       = "Capacitance change, humidity bias"
+symbol     = "dC"
+kind       = "electrical"
+scope      = "na"
+min        = -3
+max        = 3
+unit       = "%"
+conditions = "85 degC, 80 to 85 %RH, 1000 h; test voltage: rated voltage and 1.3 +0.2/-0 V DC (6.8 kohm series, as printed)"
+cite       = "DS p.4 (GCM32E5C2J223FX03-00B-EN.pdf), Specifications and Test Methods, No. 7 Humidity Bias, Capacitance Change"
+
+[param.hb_q_c0g]
+parts = ["GCM32E5C2J223FX03"]
+name       = "Q, humidity bias"
+symbol     = "Q"
+kind       = "electrical"
+scope      = "na"
+min        = 200
+unit       = ""
+conditions = "85 degC, 80 to 85 %RH, 1000 h"
+cite       = "DS p.4 (GCM32E5C2J223FX03-00B-EN.pdf), Specifications and Test Methods, No. 7 Humidity Bias, Q or D.F."
+
+[param.hb_ir_c0g]
+parts = ["GCM32E5C2J223FX03"]
+name       = "Insulation resistance, humidity bias"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "na"
+text       = "More than 1000 MΩ (printed 'More than 1000MΩ')"
+unit       = ""
+conditions = "Room temperature, after the humidity bias test"
+cite       = "DS p.4 (GCM32E5C2J223FX03-00B-EN.pdf), Specifications and Test Methods, No. 7 Humidity Bias, I.R. (Room Temp.)"
+
+[param.htol_cap_c0g]
+parts = ["GCM32E5C2J223FX03"]
+name       = "Capacitance change, high-temperature operating life"
+symbol     = "dC"
+kind       = "electrical"
+scope      = "na"
+min        = -3
+max        = 3
+unit       = "%"
+conditions = "Max operating temp +/-3 degC (125 degC), 1000 h, 120 % of rated voltage"
+cite       = "DS p.4 (GCM32E5C2J223FX03-00B-EN.pdf), Specifications and Test Methods, No. 8 High Temperature Operating Life, Capacitance Change"
+
+[param.htol_q_c0g]
+parts = ["GCM32E5C2J223FX03"]
+name       = "Q, high-temperature operating life"
+symbol     = "Q"
+kind       = "electrical"
+scope      = "na"
+min        = 350
+unit       = ""
+conditions = "Max operating temp +/-3 degC, 1000 h, 120 % of rated voltage"
+cite       = "DS p.4 (GCM32E5C2J223FX03-00B-EN.pdf), Specifications and Test Methods, No. 8 High Temperature Operating Life, Q or D.F."
+
+[param.htol_ir_c0g]
+parts = ["GCM32E5C2J223FX03"]
+name       = "Insulation resistance, high-temperature operating life"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "na"
+text       = "More than 1000 MΩ (printed 'More than 1000MΩ')"
+unit       = ""
+conditions = "Room temperature, after the high-temperature operating life test"
+cite       = "DS p.4 (GCM32E5C2J223FX03-00B-EN.pdf), Specifications and Test Methods, No. 8 High Temperature Operating Life, I.R. (Room Temp.)"
+
+[param.board_flex_cap_c0g]
+parts = ["GCM32E5C2J223FX03"]
+name       = "Capacitance change, board flex"
+symbol     = "dC"
+kind       = "electrical"
+scope      = "na"
+min        = -5
+max        = 5
+unit       = "%"
+conditions = "Flexure 3 mm, holding time 60 s, reflow solder on test substrate (1.6 mm glass epoxy); after test"
+cite       = "DS p.5 (GCM32E5C2J223FX03-00B-EN.pdf), Specifications and Test Methods, No. 22 Board Flex, Capacitance Change"
+
+[param.voltage_proof_c0g]
+parts = ["GCM32E5C2J223FX03"]
+name       = "Voltage proof"
+kind       = "electrical"
+scope      = "na"
+text       = "No defects or abnormalities at 150 % of the rated voltage, applied 1 s to 5 s"
+unit       = ""
+conditions = "Test voltage 150 % of the rated voltage; charge/discharge current 50 mA max"
+cite       = "DS p.5 (GCM32E5C2J223FX03-00B-EN.pdf), Specifications and Test Methods, No. 21 Voltage proof"
+
+[param.beam_load_c0g]
+parts = ["GCM32E5C2J223FX03"]
+name       = "Beam load test, destruction value"
+kind       = "mechanical"
+scope      = "na"
+text       = "More than 54.5 N (destruction value)"
+unit       = ""
+conditions = "Speed 2.5 mm/s; placement diagram"
+cite       = "DS p.5 (GCM32E5C2J223FX03-00B-EN.pdf), Specifications and Test Methods, No. 24 Beam Load Test"
+
+[param.solderability_c0g]
+parts = ["GCM32E5C2J223FX03"]
+name       = "Solderability: terminations soldered evenly and continuously"
+kind       = "mechanical"
+scope      = "na"
+min        = 95
+unit       = "%"
+conditions = "Specifications and Test Methods No.16 (a) test conditions"
+cite       = "DS p.5 (GCM32E5C2J223FX03-00B-EN.pdf), Specifications and Test Methods, No.16 Solderability (a)"
+note       = "Assembly acceptance criterion, not a circuit limit."
+
+# X7R per-part rows: GCM32ER71C226ME19 (22 uF, DC 16 V, +/-20 %), from its X7R reference sheet
+# (docs/datasheets/GCM32ER71C226ME19-01A-EN.pdf). Keys without suffix, as for GCM21B's X7R rows (the C0G rows above carry _c0g).
+
+# Rated value (DS p.2, Rated Value)
+
+[param.capacitance_ds]
+parts = ["GCM32ER71C226ME19"]
+name       = "Capacitance"
+symbol     = "C"
+kind       = "electrical"
+scope      = "25C"
+typ        = 22
+unit       = "uF"
+conditions = "25 degC, 120 +/-24 Hz, 0.5 +/-0.1 Vrms (DS p.5, No. 17)"
+cite       = "DS p.2, Rated Value, Capacitance (22uF)"
+
+[param.rated_v_ds]
+parts = ["GCM32ER71C226ME19"]
+name       = "Rated voltage (DC)"
+kind       = "rec_op"
+scope      = "na"
+min        = -16
+max        = 16
+unit       = "V"
+min_ref    = "2"
+max_ref    = "2"
+unchecked  = "the generated rated_voltage check applies the catalog rated voltage of the selected part; this per-part row duplicates it (owner: module)"
+conditions = "Voltage between pin 1 and pin 2 (non-polarized; either polarity)"
+cite       = "DS p.2, Rated Value, Rated Voltage (DC 16V)"
+note       = "DS prints DC 16V with no MIN/MAX label. Stored symmetric (min -16, max 16) because the part is non-polarized. The wrapper checks the catalog rating, not this row."
+
+[param.tolerance_ds]
+parts = ["GCM32ER71C226ME19"]
+name       = "Capacitance tolerance"
+kind       = "electrical"
+scope      = "na"
+min        = -20
+max        = 20
+unit       = "%"
+conditions = ""
+cite       = "DS p.2, Rated Value, Capacitance Tolerance (+/-20 %)"
+note       = "Printed +/-20 % as a limit: min -20, max 20 (SPEC +/-X rule). The catalog tolerance of this value (catalog.csv) is the export's own printed value."
+
+# Type & Dimension (DS p.2, X7R sheet): L 3.2+/-0.3, W 2.5+/-0.2, T 2.5+/-0.2, e 0.3 min., g 1.0 min.
+
+[param.length]
+parts = ["GCM32ER71C226ME19"]
+name       = "Length (L)"
+symbol     = "L"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.9
+typ        = 3.2
+max        = 3.5
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, Type & Dimension, L (3.2+/-0.3)"
+note       = "min and max are the printed nominal 3.2 -/+ 0.3 (arithmetic)."
+
+[param.width]
+parts = ["GCM32ER71C226ME19"]
+name       = "Width (W)"
+symbol     = "W"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.3
+typ        = 2.5
+max        = 2.7
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, Type & Dimension, W (2.5+/-0.2)"
+note       = "min and max are the printed nominal 2.5 -/+ 0.2 (arithmetic)."
+
+[param.thickness_t]
+parts = ["GCM32ER71C226ME19"]
+name       = "Thickness (T)"
+symbol     = "T"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.3
+typ        = 2.5
+max        = 2.7
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, Type & Dimension, T (2.5+/-0.2)"
+note       = "min and max are the printed nominal 2.5 -/+ 0.2 (arithmetic)."
+
+[param.dim_e]
+parts = ["GCM32ER71C226ME19"]
+name       = "Terminal width (e)"
+symbol     = "e"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.3
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, Type & Dimension, e (0.3 min.)"
+note       = "Printed as a minimum only; no max stored."
+
+[param.dim_g]
+parts = ["GCM32ER71C226ME19"]
+name       = "Gap between terminals (g)"
+symbol     = "g"
+kind       = "mechanical"
+scope      = "na"
+min        = 1.0
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, Type & Dimension, g (1.0 min.)"
+note       = "Printed as a minimum only; no max stored."
+
+# Specifications and Test Methods (X7R sheet). Limits after stress are scope na (room temperature).
+
+[param.df_25c]
+parts = ["GCM32ER71C226ME19"]
+name       = "Dissipation factor (DF), initial"
+symbol     = "DF"
+kind       = "electrical"
+scope      = "25C"
+max        = 0.1
+unit       = ""
+conditions = "25 degC, 120 +/-24 Hz, 0.5 +/-0.1 Vrms"
+cite       = "DS p.6, Specifications and Test Methods, No. 18 Q or Dissipation Factor (DF)"
+
+[param.ir_25c]
+parts = ["GCM32ER71C226ME19"]
+name       = "Insulation resistance (IR), 25 degC"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "25C"
+text       = "More than 50 Ω·F (printed 'More than 50Ω・F'), IR x C"
+unit       = ""
+conditions = "25 degC, rated voltage, charging time 1 min, charge/discharge current 50 mA max"
+cite       = "DS p.6, Specifications and Test Methods, No. 19 Insulation Resistance (IR), Room Temperature"
+
+[param.ir_125c]
+parts = ["GCM32ER71C226ME19"]
+name       = "Insulation resistance (IR), 125 degC"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "na"
+text       = "More than 5 Ω·F (printed 'More than 5Ω・F'), IR x C"
+unit       = ""
+conditions = "125 degC, rated voltage, charging time 1 min, charge/discharge current 50 mA max"
+cite       = "DS p.6, Specifications and Test Methods, No. 20 Insulation Resistance (IR), High Temperature"
+
+[param.hte_cap]
+parts = ["GCM32ER71C226ME19"]
+name       = "Capacitance change, high-temperature exposure (storage)"
+symbol     = "dC"
+kind       = "electrical"
+scope      = "na"
+min        = -10
+max        = 10
+unit       = "%"
+conditions = "150 degC, 1000 h, no bias; after 24 h at room temperature (pre-treatment: 150 degC 1 h heat treatment)"
+cite       = "DS p.3, Specifications and Test Methods, No. 3 High Temperature Exposure (Storage), Capacitance Change"
+
+[param.hte_df]
+parts = ["GCM32ER71C226ME19"]
+name       = "Dissipation factor, high-temperature exposure"
+symbol     = "DF"
+kind       = "electrical"
+scope      = "na"
+max        = 0.2
+unit       = ""
+conditions = "150 degC, 1000 h, no bias; after 24 h at room temperature"
+cite       = "DS p.3, Specifications and Test Methods, No. 3 High Temperature Exposure (Storage), Q or D.F."
+
+[param.hte_ir]
+parts = ["GCM32ER71C226ME19"]
+name       = "Insulation resistance, high-temperature exposure"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "na"
+text       = "More than 50 Ω·F (printed 'More than 50Ω・F')"
+unit       = ""
+conditions = "Room temperature, after 150 degC, 1000 h exposure"
+cite       = "DS p.3, Specifications and Test Methods, No. 3 High Temperature Exposure (Storage), I.R. (Room Temp.)"
+
+[param.cycle_cap]
+parts = ["GCM32ER71C226ME19"]
+name       = "Capacitance change, temperature cycling"
+symbol     = "dC"
+kind       = "electrical"
+scope      = "na"
+min        = -7.5
+max        = 7.5
+unit       = "%"
+conditions = "1000 cycles, min operating temp to max operating temp; after room-temperature sit"
+cite       = "DS p.3, Specifications and Test Methods, No. 4 Temperature Cycling, Capacitance Change"
+
+[param.cycle_q]
+parts = ["GCM32ER71C226ME19"]
+name       = "Q, temperature cycling"
+symbol     = "Q"
+kind       = "electrical"
+scope      = "na"
+text       = "Within the specified initial value"
+unit       = ""
+conditions = "1000 cycles; after room-temperature sit"
+cite       = "DS p.3, Specifications and Test Methods, No. 4 Temperature Cycling, Q or D.F."
+
+[param.cycle_ir]
+parts = ["GCM32ER71C226ME19"]
+name       = "Insulation resistance, temperature cycling"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "na"
+text       = "Within the specified initial value"
+unit       = ""
+conditions = "Room temperature, after 1000 cycles"
+cite       = "DS p.3, Specifications and Test Methods, No. 4 Temperature Cycling, I.R. (Room Temp.)"
+
+[param.moist_cap]
+parts = ["GCM32ER71C226ME19"]
+name       = "Capacitance change, moisture resistance"
+symbol     = "dC"
+kind       = "electrical"
+scope      = "na"
+min        = -10
+max        = 10
+unit       = "%"
+conditions = "+25 degC to +65 degC, 80 to 98 %RH, 10 cycles of the 24 h profile"
+cite       = "DS p.4, Specifications and Test Methods, No. 6 Moisture Resistance, Capacitance Change"
+
+[param.moist_df]
+parts = ["GCM32ER71C226ME19"]
+name       = "Dissipation factor, moisture resistance"
+symbol     = "DF"
+kind       = "electrical"
+scope      = "na"
+max        = 0.2
+unit       = ""
+conditions = "+25 degC to +65 degC, 80 to 98 %RH, 10 cycles of the 24 h profile"
+cite       = "DS p.4, Specifications and Test Methods, No. 6 Moisture Resistance, Q or D.F."
+
+[param.moist_ir]
+parts = ["GCM32ER71C226ME19"]
+name       = "Insulation resistance, moisture resistance"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "na"
+text       = "More than 25 Ω·F (printed 'More than 25Ω・F'), IR x C"
+unit       = ""
+conditions = "Room temperature, after the moisture test"
+cite       = "DS p.4, Specifications and Test Methods, No. 6 Moisture Resistance, I.R. (Room Temp.)"
+
+[param.hb_cap]
+parts = ["GCM32ER71C226ME19"]
+name       = "Capacitance change, humidity bias"
+symbol     = "dC"
+kind       = "electrical"
+scope      = "na"
+min        = -12.5
+max        = 12.5
+unit       = "%"
+conditions = "85 degC, 80 to 85 %RH, 1000 h; test voltage: rated voltage and 1.3 +0.2/-0 V DC (6.8 kohm series, as printed)"
+cite       = "DS p.4, Specifications and Test Methods, No. 7 Humidity Bias, Capacitance Change"
+
+[param.hb_df]
+parts = ["GCM32ER71C226ME19"]
+name       = "Dissipation factor, humidity bias"
+symbol     = "DF"
+kind       = "electrical"
+scope      = "na"
+max        = 0.2
+unit       = ""
+conditions = "85 degC, 80 to 85 %RH, 1000 h"
+cite       = "DS p.4, Specifications and Test Methods, No. 7 Humidity Bias, Q or D.F."
+
+[param.hb_ir]
+parts = ["GCM32ER71C226ME19"]
+name       = "Insulation resistance, humidity bias"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "na"
+text       = "More than 12.5 Ω·F (printed 'More than 12.5Ω・F'), IR x C"
+unit       = ""
+conditions = "Room temperature, after the humidity bias test"
+cite       = "DS p.4, Specifications and Test Methods, No. 7 Humidity Bias, I.R. (Room Temp.)"
+
+[param.htol_cap]
+parts = ["GCM32ER71C226ME19"]
+name       = "Capacitance change, high-temperature operating life"
+symbol     = "dC"
+kind       = "electrical"
+scope      = "na"
+min        = -12.5
+max        = 12.5
+unit       = "%"
+conditions = "Max operating temp +/-3 degC, 1000 h, 150 % of rated voltage"
+cite       = "DS p.4, Specifications and Test Methods, No. 8 High Temperature Operating Life, Capacitance Change"
+
+[param.htol_df]
+parts = ["GCM32ER71C226ME19"]
+name       = "Dissipation factor, high-temperature operating life"
+symbol     = "DF"
+kind       = "electrical"
+scope      = "na"
+max        = 0.2
+unit       = ""
+conditions = "Max operating temp +/-3 degC, 1000 h, 150 % of rated voltage"
+cite       = "DS p.4, Specifications and Test Methods, No. 8 High Temperature Operating Life, Q or D.F."
+
+[param.htol_ir]
+parts = ["GCM32ER71C226ME19"]
+name       = "Insulation resistance, high-temperature operating life"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "na"
+text       = "More than 25 Ω·F (printed 'More than 25Ω・F'), IR x C"
+unit       = ""
+conditions = "Room temperature, after the high-temperature operating life test"
+cite       = "DS p.4, Specifications and Test Methods, No. 8 High Temperature Operating Life, I.R. (Room Temp.)"
+
+[param.board_flex_cap]
+parts = ["GCM32ER71C226ME19"]
+name       = "Capacitance change, board flex"
+symbol     = "dC"
+kind       = "electrical"
+scope      = "na"
+min        = -10
+max        = 10
+unit       = "%"
+conditions = "Board flex: flexure 2 mm, holding time 60 s, reflow solder on test substrate; after test"
+cite       = "DS p.6, Specifications and Test Methods, No. 22 Board Flex, Capacitance Change"
+
+[param.voltage_proof]
+parts = ["GCM32ER71C226ME19"]
+name       = "Voltage proof"
+kind       = "electrical"
+scope      = "na"
+text       = "No defects or abnormalities at 250 % of the rated voltage, applied 1 s to 5 s"
+unit       = ""
+conditions = "Test voltage 250 % of the rated voltage; charge/discharge current 50 mA max"
+cite       = "DS p.6, Specifications and Test Methods, No. 21 Voltage proof"
+
+[param.beam_load]
+parts = ["GCM32ER71C226ME19"]
+name       = "Beam load test, destruction value"
+kind       = "mechanical"
+scope      = "na"
+text       = "More than 54.5 N (destruction value)"
+unit       = ""
+conditions = "Speed 0.5 mm/s; placement diagram"
+cite       = "DS p.6, Specifications and Test Methods, No. 24 Beam Load Test"
+
+[param.solderability]
+parts = ["GCM32ER71C226ME19"]
+name       = "Solderability: terminations soldered evenly and continuously"
+kind       = "mechanical"
+scope      = "na"
+min        = 95
+unit       = "%"
+conditions = "Specifications and Test Methods No.16 (a) test conditions"
+cite       = "DS p.5, Specifications and Test Methods, No.16 Solderability (a)"
+note       = "Assembly acceptance criterion, not a circuit limit."
+
+# Rating (DS p.13-14, X7R sheet): applied voltage, self-heating, DC bias (text only; no number is stored for the DC bias).
+
+[param.self_heating]
+parts = ["GCM32ER71C226ME19"]
+name       = "Self-heating of the capacitor body (AC or pulse load)"
+kind       = "rec_op"
+scope      = "na"
+text       = "Below 20 degC self-heating at 25 degC ambient, for rated voltages below 100 VDC (this part: 16 VDC)"
+unit       = "degC"
+conditions = "Measured at 25 degC ambient; applies to rated voltage below 100 VDC"
+cite       = "DS p.14, Rating 4. Type of Applied Voltage and Self-heating Temperature, '< Applicable to Rated Voltage of less than 100VDC >'"
+unchecked  = "depends on AC/pulse current, not a DC net voltage; owner: module"
+note       = "The DS limit applies to this part (16 VDC < 100 VDC). It is a self-heating limit under AC or pulse current, not a DC node voltage: not a Zener check. Surface temperature must be confirmed by the module (open item)."
+
+[param.dc_bias]
+parts = ["GCM32ER71C226ME19"]
+name       = "Capacitance change with DC bias"
+kind       = "electrical"
+scope      = "na"
+text       = "Not specified: the sheet shows only an example curve"
+unit       = ""
+conditions = "DC voltage applied"
+cite       = "DS p.14, Rating 5. DC Voltage and AC Voltage Characteristic (example figure)"
+note       = "X7R loses capacitance under DC bias; the DS example curve (0.1 uF, 50 VDC sample) shows a large loss approaching rated voltage; it is an example, not a rating for this part. capacitance_worst_pct/_ppm exclude it: do not use capacitance_worst_pct as an in-circuit minimum."
+
+[param.ac_peak]
+parts = ["GCM32ER71C226ME19"]
+name       = "AC or pulse voltage: peak-to-peak (and zero-to-peak with DC) within the rated DC voltage"
+kind       = "rec_op"
+scope      = "na"
+text       = "Vp-p <= rated DC voltage; AC superimposed on DC: zero-to-peak <= rated DC voltage"
+unit       = ""
+conditions = "AC or pulse voltage applied"
+cite       = "DS p.13, Rating 3. Applied Voltage, 1-1 (1)"
+unchecked  = "AC/pulse waveform is not modelled by the DC net-voltage check; owner: module"
+
+# X7R dielectric rows (dielectric X7R, Murata public code R7 / X7R (EIA)). Source: the X7R reference sheet
+# GCM32ER71C226ME19-01A (DS p.2). Every 1210 directory lists these rows.
+
+[param.tc_x7r]
+dielectric = "X7R"
+name       = "Temperature characteristic, R7 (X7R)"
+symbol     = "TC"
+kind       = "electrical"
+scope      = "full"
+min        = -15
+max        = 15
+unit       = "%"
+conditions = "Ref. temp 25 degC; temp range -55 to 125 degC; capacitance change over temperature"
+cite       = "DS p.2 (GCM32ER71C226ME19-01A-EN.pdf), Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %)"
+note       = "Public STD code X7R (EIA). Capacitance change over temperature, not a DC-bias or aging limit. Read from the 1210 X7R sheet of this thickness code (the one part this directory has); used for every X7R catalog row (open item: confirm for each other X7R part)."
+
+[param.op_temp_x7r]
+dielectric = "X7R"
+name       = "Operating temperature range"
+kind       = "rec_op"
+scope      = "na"
+min        = -55
+max        = 125
+unit       = "degC"
+conditions = ""
+cite       = "DS p.2 (GCM32ER71C226ME19-01A-EN.pdf), Rated Value, Operating Temp. Range (-55 to 125 degC)"
+check_ambient = true
+note       = "Read from the 1210 X7R sheet GCM32ER71C226ME19-01A. lib.catalog refuses an export row whose Operating Temperature is not -55 to 125 degC, so every X7R catalog row uses it."
+
+# C0G dielectric rows (dielectric 5C). Source: the C0G reference sheet GCM32E5C2J223FX03 (DS p.2, p.6-7), identical to the
+# 1210 C0G sheet GCM32D5C3A682GX01 (same 5C characteristic).
+
+[param.tc_c0g]
+dielectric = "C0G"
+name       = "Temperature characteristic, C0G (EIA)"
+symbol     = "TC"
+kind       = "electrical"
+scope      = "partial"
+min        = -30
+max        = 30
+unit       = "ppm/degC"
+conditions = "Ref. temp 25 degC; temp range printed as 25 to 125 degC; coefficient 0 +/-30 ppm/degC"
+cite       = "DS p.2 (GCM32E5C2J223FX03-00B-EN.pdf), Rated Value, Temp. coeff. or Cap. Change (0+/-30 ppm/degC), Temp. Range (25 to 125 degC)"
+note       = "C0G (EIA) temperature coefficient, not a percent-change class. Printed for 25 to 125 degC only. -55 to -10 degC drift is in the Table A rows (capdrift_*_c0g); -10 to 25 degC has no printed number (open item). capacitance_worst_ppm refuses dt outside 0 to 100 degC (docs/SPEC.md, Capacitor series)."
+
+[param.op_temp_c0g]
+dielectric = "C0G"
+name       = "Operating temperature range"
+kind       = "rec_op"
+scope      = "na"
+min        = -55
+max        = 125
+unit       = "degC"
+conditions = ""
+cite       = "DS p.2 (GCM32E5C2J223FX03-00B-EN.pdf), Rated Value, Operating Temp. Range (-55 to 125 degC)"
+check_ambient = true
+note       = "Read from the C0G reference sheet of GCM32E5C2J223FX03. lib.catalog refuses an export row whose Operating Temperature is not -55 to 125 degC, so every C0G catalog row uses it."
+
+# Table A (DS p.7 of the C0G sheet): capacitance change between the reference temperature (25 degC) and each stated temperature, 5C.
+# Printed as Max. and Min. columns in %. Identical on the 1210 C0G sheets (GCM32E5C2J223FX03, GCM32D5C3A682GX01).
+
+[param.capdrift_m55_c0g]
+dielectric = "C0G"
+name       = "Capacitance change at -55 degC vs 25 degC (Table A)"
+symbol     = "dC"
+kind       = "electrical"
+scope      = "partial"
+min        = -0.24
+max        = 0.58
+unit       = "%"
+conditions = "Reference 25 degC, no bias; measured at -55 degC"
+cite       = "DS p.7 (GCM32E5C2J223FX03-00B-EN.pdf), Table A Capacitance Change between at Reference Temp. and at each Temp. (%), 5C, -55 degC"
+note       = "Printed Max 0.58, Min -0.24: stored as min -0.24, max 0.58 (printed columns). Covers only the -55 degC point."
+
+[param.capdrift_m30_c0g]
+dielectric = "C0G"
+name       = "Capacitance change at -30 degC vs 25 degC (Table A)"
+symbol     = "dC"
+kind       = "electrical"
+scope      = "partial"
+min        = -0.17
+max        = 0.4
+unit       = "%"
+conditions = "Reference 25 degC, no bias; measured at -30 degC"
+cite       = "DS p.7 (GCM32E5C2J223FX03-00B-EN.pdf), Table A Capacitance Change between at Reference Temp. and at each Temp. (%), 5C, -30 degC"
+note       = "Printed Max 0.4, Min -0.17: stored as min -0.17, max 0.4 (printed columns). Covers only the -30 degC point."
+
+[param.capdrift_m10_c0g]
+dielectric = "C0G"
+name       = "Capacitance change at -10 degC vs 25 degC (Table A)"
+symbol     = "dC"
+kind       = "electrical"
+scope      = "partial"
+min        = -0.11
+max        = 0.25
+unit       = "%"
+conditions = "Reference 25 degC, no bias; measured at -10 degC"
+cite       = "DS p.7 (GCM32E5C2J223FX03-00B-EN.pdf), Table A Capacitance Change between at Reference Temp. and at each Temp. (%), 5C, -10 degC"
+note       = "Printed Max 0.25, Min -0.11: stored as min -0.11, max 0.25 (printed columns). Covers only the -10 degC point."
+
+[param.capdrift_limit_c0g]
+dielectric = "C0G"
+name       = "Capacitance drift limit (temperature characteristics test)"
+symbol     = "dC"
+kind       = "electrical"
+scope      = "na"
+text       = "Within +/-0.2 % or +/-0.05 pF, whichever is larger"
+unit       = "%"
+conditions = "Temperature characteristics test, 1.0 Vrms max; capacitance at steps 1, 3, 5 compared with step 3"
+cite       = "DS p.6 (GCM32E5C2J223FX03-00B-EN.pdf), Specifications and Test Methods, No. 25 Temperature Characteristics, Capacitance Drift"
+note       = "Text row: the limit is the larger of a percentage and an absolute value. Not stored as numbers."
+
+# Open item: qualification-test rows not stored (as for GCM21A): visual, dimensions, DPA (No. 5), solvents, shock,
+# vibration, solder-heat and ESD rows (text only, 'within the specified initial value'), terminal strength (No. 23),
+# mounting method, rating section (DS p.12 onward except the rows stored above).

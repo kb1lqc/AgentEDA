@@ -1,0 +1,1973 @@
+# ISC035N10NM5LF2: 100 V N-channel OptiMOS 5 Linear FET 2, PG-TDSON-8-59. Source: docs/datasheets/infineon/
+# infineon-isc035n10nm5lf2-datasheet-en.pdf, Final datasheet Revision 2.3, 2025-11-07. Raw datasheet values in printed units.
+# Electrical rows are at Tj = 25 degC (DS p.5, "at Tj=25 degC, unless otherwise specified") and carry scope "25C".
+# Rows with a single stated temperature in their own condition (Tj = 125 degC, TC = 25 degC) carry scope "na".
+# Charge (nC) and energy (mJ) rows are loaded: lib/units.py accepts C and J (coordinator, this revision).
+# Open item: Diagram 3 (TC = 25 degC) 100 ms and DC lines are one merged trace at 40-80 V in the render; no rows for them.
+# Diagram 3 10 us: rows at 50 and 80 V only (merged with 1 us or label at 20-40 V).
+# Open item: 10 us line in Diagram 4 is hidden under its label at 50 V; Diagram 3 1 us and 10 us near 5 V sit on corner rounding (no rows).
+[part]
+value           = "ISC035N10NM5LF2"
+mpn             = "ISC035N10NM5LF2"            # DS p.1 Part number prints the type name only; no reel suffix printed (open item)
+# Unverified: the user's vendor downloads are named ISC035N10NM5LF2ATMA1. The DS prints no suffix, so mpn stays the type name.
+manufacturer    = "Infineon Technologies"
+description     = "100 V N-channel OptiMOS 5 Linear FET 2 (hot swap / e-fuse), 164 A, 3.5 mohm max, PG-TDSON-8-59"
+category        = "mosfet"
+package         = "PG-TDSON-8-59"
+datasheet_url   = "https://www.infineon.com"  # DS prints the site only, not a part-specific URL (open item)
+datasheet_file  = "docs/datasheets/infineon/infineon-isc035n10nm5lf2-datasheet-en.pdf"
+datasheet_rev   = "Revision 2.3"
+datasheet_date  = "2025-11-07"                 # DS p.1 footer
+temp_grade      = "-55 to 175 degC"            # informational: Tj,Tstg range (DS p.3 Table 2), a junction range
+kicad_symbol    = "ISC035N10NM5LF2.kicad_sym"
+kicad_footprint = "ISC035N10NM5LF2.kicad_mod"
+step            = "ISC035N10NM5LF2.step"
+# Lead finish: "Pb-free lead plating; RoHS compliant" (DS p.1 Features). MSL: not printed in the DS (open item).
+
+# Pins: DS p.1 pin diagram (PG-TDSON-8). Pins 1-3 source, pin 4 gate, pins 5-8 drain. The diagram prints the drain
+# label as "Pin 5-8, tab": the tab (exposed drain pad) has NO printed number, so there is no pin for it (open item).
+# Discrete transistor: S, D and G are passive terminals (function text states it).
+
+[[pin]]
+number   = "1"
+name     = "S"
+type     = "passive"
+function = "Source, discrete MOSFET terminal; pins 1 to 3 are one source node (DS p.1 pin diagram 'Source Pin 1-3')"
+cite     = "DS p.1, pin diagram (PG-TDSON-8), Source Pin 1-3"
+
+[[pin]]
+number   = "2"
+name     = "S"
+type     = "passive"
+function = "Source, discrete MOSFET terminal; same source node as pin 1"
+cite     = "DS p.1, pin diagram (PG-TDSON-8), Source Pin 1-3"
+
+[[pin]]
+number   = "3"
+name     = "S"
+type     = "passive"
+function = "Source, discrete MOSFET terminal; same source node as pin 1"
+cite     = "DS p.1, pin diagram (PG-TDSON-8), Source Pin 1-3"
+
+[[pin]]
+number   = "4"
+name     = "G"
+type     = "passive"
+function = "Gate, discrete MOSFET terminal (DS p.1 pin diagram 'Gate Pin 4')"
+cite     = "DS p.1, pin diagram (PG-TDSON-8), Gate Pin 4"
+
+[[pin]]
+number   = "5"
+name     = "D"
+type     = "passive"
+function = "Drain, discrete MOSFET terminal; pins 5 to 8 and the tab are one drain node (DS p.1 'Drain Pin 5-8, tab'). The drain tab (exposed pad) has no DS number and is not a separate pin: the footprint makes it pad 5 (a real pad on the drain net), overlapping the drain lead pads 5-8."
+cite     = "DS p.1, pin diagram (PG-TDSON-8), Drain Pin 5-8, tab"
+
+[[pin]]
+number   = "6"
+name     = "D"
+type     = "passive"
+function = "Drain, discrete MOSFET terminal; same drain node as pin 5"
+cite     = "DS p.1, pin diagram (PG-TDSON-8), Drain Pin 5-8, tab"
+
+[[pin]]
+number   = "7"
+name     = "D"
+type     = "passive"
+function = "Drain, discrete MOSFET terminal; same drain node as pin 5"
+cite     = "DS p.1, pin diagram (PG-TDSON-8), Drain Pin 5-8, tab"
+
+[[pin]]
+number   = "8"
+name     = "D"
+type     = "passive"
+function = "Drain, discrete MOSFET terminal; same drain node as pin 5"
+cite     = "DS p.1, pin diagram (PG-TDSON-8), Drain Pin 5-8, tab"
+
+# ---------------------------------------------------------------------------------------------------------------
+# Maximum ratings: DS p.3, Table 2 "Maximum ratings", at TA = 25 degC unless the row says otherwise.
+# VDS: the Maximum ratings table has no VDS row. VDS = 100 V is the DS key performance parameter (DS p.1, Table 1).
+# ---------------------------------------------------------------------------------------------------------------
+
+[param.vds_rating]
+reviewed = "kb1lqc 2026-11-24 5e489e72c156"
+name       = "Drain-source voltage rating"
+symbol     = "VDS"
+kind       = "rec_op"
+scope      = "na"
+max        = 100
+unit       = "V"
+conditions = ""
+cite       = "DS p.1, Table 1 Key performance parameters, VDS"
+note       = "Not a row of the Maximum ratings table (DS p.3). The DS gives no temperature for it. The guaranteed minimum breakdown voltage is V(BR)DSS = 100 V at 25 degC (vbr_dss, DS p.5 Table 4). Printed with no MIN/TYP/MAX label: stored as max. Only the upper bound is checked."
+check_pins = ["D"]
+max_ref    = "S"
+
+[param.id_tc25]
+reviewed = "kb1lqc 2026-11-26 453031af6861"
+name       = "Continuous drain current, TC = 25 degC"
+symbol     = "ID"
+kind       = "abs_max"
+scope      = "na"
+max        = 164
+unit       = "A"
+conditions = "VGS = 10 V, TC = 25 degC"
+cite       = "DS p.3, Table 2 Maximum ratings, Continuous drain current ID (row 1)"
+note       = "Footnote 1: rating refers to the product only with absolute maximum values, case temperature as specified; derate for other case temperatures (Diagram 2)."
+unchecked  = "not a voltage; owner: module"
+
+[param.id_tc100]
+reviewed = "kb1lqc 2026-11-26 7e9b30ed83af"
+name       = "Continuous drain current, TC = 100 degC"
+symbol     = "ID"
+kind       = "abs_max"
+scope      = "na"
+max        = 116
+unit       = "A"
+conditions = "VGS = 10 V, TC = 100 degC"
+cite       = "DS p.3, Table 2 Maximum ratings, Continuous drain current ID (row 2)"
+unchecked  = "not a voltage; owner: module"
+
+[param.id_pcb]
+reviewed = "kb1lqc 2026-11-24 adcb5b0355ec"
+name       = "Continuous drain current, PCB-limited"
+symbol     = "ID"
+kind       = "abs_max"
+scope      = "na"
+max        = 19
+unit       = "A"
+conditions = "VGS = 10 V, TA = 25 degC, RthJA = 50 degC/W"
+cite       = "DS p.3, Table 2 Maximum ratings, Continuous drain current ID (row 3), footnote 2"
+note       = "Footnote 2: 40 x 40 x 1.5 mm FR4 PCB with 6 cm2 drain copper, vertical in still air. Printed RthJA 50 degC/W is the PCB value."
+unchecked  = "not a voltage; owner: module"
+
+[param.id_pulse]
+reviewed = "kb1lqc 2026-11-24 7fcf7ce936ed"
+name       = "Pulsed drain current"
+symbol     = "ID,pulse"
+kind       = "abs_max"
+scope      = "na"
+max        = 656
+unit       = "A"
+conditions = "TA = 25 degC"
+cite       = "DS p.3, Table 2 Maximum ratings, Pulsed drain current ID,pulse (footnote 3: Diagrams 3 and 4)"
+note       = "The pulsed rating is the SOA ceiling: the Diagram 3 and 4 curve rows (soa_tc25_*, soa_tc125_*) give the limit per pulse width and VDS."
+unchecked  = "not a voltage; owner: module"
+
+[param.id_lin_50v_10ms]
+name       = "Linear-mode drain current, tp = 10 ms"
+symbol     = "I"
+kind       = "electrical"
+scope      = "na"
+max        = 7.4
+unit       = "A"
+conditions = "VDS = 50 V, tp = 10 ms"
+cite       = "DS p.1, Table 1 Key performance parameters, I(VDS=50 V, tp=10 ms)"
+note       = "Printed with no MIN/TYP/MAX label: stored as max, a capability limit like BSC040N10NS5 vds_rating. Not checked in Zener. Table 1 gives no case temperature. Cross-check: Diagram 3 10 ms line (TC = 25 degC) reads 7.30 A at 50 V (soa_tc25_10ms_50v), within read accuracy of the printed 7.4 A; Diagram 4 (TC = 125 degC) reads 5.84 A."
+unchecked  = "not a voltage; owner: module"
+
+[param.soa_tc25_1us_12v]
+name       = "Drain current limit, SOA, TC = 25 degC, tp = 1 us, VDS = 12 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 650
+unit       = "A"
+conditions = "ID = f(VDS), TC = 25 degC, D = 0; tp = 1 us; VDS = 12 V"
+cite       = "DS p.7, Diagram 3 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound. Flat top of the 1 us line (650 A level)."
+unchecked  = "curve read off Diagram 3 (DS p.7, TC = 25 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc25_1us_20v]
+name       = "Drain current limit, SOA, TC = 25 degC, tp = 1 us, VDS = 20 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 650
+unit       = "A"
+conditions = "ID = f(VDS), TC = 25 degC, D = 0; tp = 1 us; VDS = 20 V"
+cite       = "DS p.7, Diagram 3 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound. Flat top of the 1 us line (650 A level)."
+unchecked  = "curve read off Diagram 3 (DS p.7, TC = 25 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc25_1us_40v]
+name       = "Drain current limit, SOA, TC = 25 degC, tp = 1 us, VDS = 40 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 650
+unit       = "A"
+conditions = "ID = f(VDS), TC = 25 degC, D = 0; tp = 1 us; VDS = 40 V"
+cite       = "DS p.7, Diagram 3 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound. Flat top of the 1 us line (650 A level)."
+unchecked  = "curve read off Diagram 3 (DS p.7, TC = 25 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc25_1us_50v]
+name       = "Drain current limit, SOA, TC = 25 degC, tp = 1 us, VDS = 50 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 650
+unit       = "A"
+conditions = "ID = f(VDS), TC = 25 degC, D = 0; tp = 1 us; VDS = 50 V"
+cite       = "DS p.7, Diagram 3 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound. Flat top of the 1 us line (650 A level)."
+unchecked  = "curve read off Diagram 3 (DS p.7, TC = 25 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc25_1us_80v]
+name       = "Drain current limit, SOA, TC = 25 degC, tp = 1 us, VDS = 80 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 553
+unit       = "A"
+conditions = "ID = f(VDS), TC = 25 degC, D = 0; tp = 1 us; VDS = 80 V"
+cite       = "DS p.7, Diagram 3 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 3 (DS p.7, TC = 25 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc25_10us_50v]
+name       = "Drain current limit, SOA, TC = 25 degC, tp = 10 us, VDS = 50 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 247
+unit       = "A"
+conditions = "ID = f(VDS), TC = 25 degC, D = 0; tp = 10 us; VDS = 50 V"
+cite       = "DS p.7, Diagram 3 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 3 (DS p.7, TC = 25 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc25_10us_80v]
+name       = "Drain current limit, SOA, TC = 25 degC, tp = 10 us, VDS = 80 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 154
+unit       = "A"
+conditions = "ID = f(VDS), TC = 25 degC, D = 0; tp = 10 us; VDS = 80 V"
+cite       = "DS p.7, Diagram 3 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 3 (DS p.7, TC = 25 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc25_100us_20v]
+name       = "Drain current limit, SOA, TC = 25 degC, tp = 100 us, VDS = 20 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 137
+unit       = "A"
+conditions = "ID = f(VDS), TC = 25 degC, D = 0; tp = 100 us; VDS = 20 V"
+cite       = "DS p.7, Diagram 3 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 3 (DS p.7, TC = 25 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc25_100us_40v]
+name       = "Drain current limit, SOA, TC = 25 degC, tp = 100 us, VDS = 40 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 68.3
+unit       = "A"
+conditions = "ID = f(VDS), TC = 25 degC, D = 0; tp = 100 us; VDS = 40 V"
+cite       = "DS p.7, Diagram 3 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 3 (DS p.7, TC = 25 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc25_100us_50v]
+name       = "Drain current limit, SOA, TC = 25 degC, tp = 100 us, VDS = 50 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 54.7
+unit       = "A"
+conditions = "ID = f(VDS), TC = 25 degC, D = 0; tp = 100 us; VDS = 50 V"
+cite       = "DS p.7, Diagram 3 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 3 (DS p.7, TC = 25 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc25_100us_80v]
+name       = "Drain current limit, SOA, TC = 25 degC, tp = 100 us, VDS = 80 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 34.2
+unit       = "A"
+conditions = "ID = f(VDS), TC = 25 degC, D = 0; tp = 100 us; VDS = 80 V"
+cite       = "DS p.7, Diagram 3 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 3 (DS p.7, TC = 25 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc25_1ms_20v]
+name       = "Drain current limit, SOA, TC = 25 degC, tp = 1 ms, VDS = 20 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 38.1
+unit       = "A"
+conditions = "ID = f(VDS), TC = 25 degC, D = 0; tp = 1 ms; VDS = 20 V"
+cite       = "DS p.7, Diagram 3 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 3 (DS p.7, TC = 25 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc25_1ms_40v]
+name       = "Drain current limit, SOA, TC = 25 degC, tp = 1 ms, VDS = 40 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 19.1
+unit       = "A"
+conditions = "ID = f(VDS), TC = 25 degC, D = 0; tp = 1 ms; VDS = 40 V"
+cite       = "DS p.7, Diagram 3 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 3 (DS p.7, TC = 25 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc25_1ms_50v]
+name       = "Drain current limit, SOA, TC = 25 degC, tp = 1 ms, VDS = 50 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 15.3
+unit       = "A"
+conditions = "ID = f(VDS), TC = 25 degC, D = 0; tp = 1 ms; VDS = 50 V"
+cite       = "DS p.7, Diagram 3 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 3 (DS p.7, TC = 25 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc25_1ms_80v]
+name       = "Drain current limit, SOA, TC = 25 degC, tp = 1 ms, VDS = 80 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 9.55
+unit       = "A"
+conditions = "ID = f(VDS), TC = 25 degC, D = 0; tp = 1 ms; VDS = 80 V"
+cite       = "DS p.7, Diagram 3 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 3 (DS p.7, TC = 25 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc25_10ms_20v]
+name       = "Drain current limit, SOA, TC = 25 degC, tp = 10 ms, VDS = 20 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 18.6
+unit       = "A"
+conditions = "ID = f(VDS), TC = 25 degC, D = 0; tp = 10 ms; VDS = 20 V"
+cite       = "DS p.7, Diagram 3 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 3 (DS p.7, TC = 25 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc25_10ms_40v]
+name       = "Drain current limit, SOA, TC = 25 degC, tp = 10 ms, VDS = 40 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 9.33
+unit       = "A"
+conditions = "ID = f(VDS), TC = 25 degC, D = 0; tp = 10 ms; VDS = 40 V"
+cite       = "DS p.7, Diagram 3 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 3 (DS p.7, TC = 25 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc25_10ms_50v]
+name       = "Drain current limit, SOA, TC = 25 degC, tp = 10 ms, VDS = 50 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 7.3
+unit       = "A"
+conditions = "ID = f(VDS), TC = 25 degC, D = 0; tp = 10 ms; VDS = 50 V"
+cite       = "DS p.7, Diagram 3 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 3 (DS p.7, TC = 25 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc25_10ms_80v]
+name       = "Drain current limit, SOA, TC = 25 degC, tp = 10 ms, VDS = 80 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 2.92
+unit       = "A"
+conditions = "ID = f(VDS), TC = 25 degC, D = 0; tp = 10 ms; VDS = 80 V"
+cite       = "DS p.7, Diagram 3 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 3 (DS p.7, TC = 25 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc125_1us_12v]
+name       = "Drain current limit, SOA, TC = 125 degC, tp = 1 us, VDS = 12 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 660
+unit       = "A"
+conditions = "ID = f(VDS), TC = 125 degC, D = 0; tp = 1 us; VDS = 12 V"
+cite       = "DS p.7, Diagram 4 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc125_1us_20v]
+name       = "Drain current limit, SOA, TC = 125 degC, tp = 1 us, VDS = 20 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 660
+unit       = "A"
+conditions = "ID = f(VDS), TC = 125 degC, D = 0; tp = 1 us; VDS = 20 V"
+cite       = "DS p.7, Diagram 4 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc125_1us_40v]
+name       = "Drain current limit, SOA, TC = 125 degC, tp = 1 us, VDS = 40 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 660
+unit       = "A"
+conditions = "ID = f(VDS), TC = 125 degC, D = 0; tp = 1 us; VDS = 40 V"
+cite       = "DS p.7, Diagram 4 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc125_1us_50v]
+name       = "Drain current limit, SOA, TC = 125 degC, tp = 1 us, VDS = 50 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 660
+unit       = "A"
+conditions = "ID = f(VDS), TC = 125 degC, D = 0; tp = 1 us; VDS = 50 V"
+cite       = "DS p.7, Diagram 4 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc125_1us_80v]
+name       = "Drain current limit, SOA, TC = 125 degC, tp = 1 us, VDS = 80 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 436
+unit       = "A"
+conditions = "ID = f(VDS), TC = 125 degC, D = 0; tp = 1 us; VDS = 80 V"
+cite       = "DS p.7, Diagram 4 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc125_10us_20v]
+name       = "Drain current limit, SOA, TC = 125 degC, tp = 10 us, VDS = 20 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 485
+unit       = "A"
+conditions = "ID = f(VDS), TC = 125 degC, D = 0; tp = 10 us; VDS = 20 V"
+cite       = "DS p.7, Diagram 4 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc125_10us_40v]
+name       = "Drain current limit, SOA, TC = 125 degC, tp = 10 us, VDS = 40 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 236
+unit       = "A"
+conditions = "ID = f(VDS), TC = 125 degC, D = 0; tp = 10 us; VDS = 40 V"
+cite       = "DS p.7, Diagram 4 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc125_10us_80v]
+name       = "Drain current limit, SOA, TC = 125 degC, tp = 10 us, VDS = 80 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 122
+unit       = "A"
+conditions = "ID = f(VDS), TC = 125 degC, D = 0; tp = 10 us; VDS = 80 V"
+cite       = "DS p.7, Diagram 4 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc125_100us_12v]
+name       = "Drain current limit, SOA, TC = 125 degC, tp = 100 us, VDS = 12 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 179
+unit       = "A"
+conditions = "ID = f(VDS), TC = 125 degC, D = 0; tp = 100 us; VDS = 12 V"
+cite       = "DS p.7, Diagram 4 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc125_100us_40v]
+name       = "Drain current limit, SOA, TC = 125 degC, tp = 100 us, VDS = 40 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 53.0
+unit       = "A"
+conditions = "ID = f(VDS), TC = 125 degC, D = 0; tp = 100 us; VDS = 40 V"
+cite       = "DS p.7, Diagram 4 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc125_100us_50v]
+name       = "Drain current limit, SOA, TC = 125 degC, tp = 100 us, VDS = 50 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 42.8
+unit       = "A"
+conditions = "ID = f(VDS), TC = 125 degC, D = 0; tp = 100 us; VDS = 50 V"
+cite       = "DS p.7, Diagram 4 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc125_100us_80v]
+name       = "Drain current limit, SOA, TC = 125 degC, tp = 100 us, VDS = 80 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 26.5
+unit       = "A"
+conditions = "ID = f(VDS), TC = 125 degC, D = 0; tp = 100 us; VDS = 80 V"
+cite       = "DS p.7, Diagram 4 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc125_1ms_12v]
+name       = "Drain current limit, SOA, TC = 125 degC, tp = 1 ms, VDS = 12 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 49.9
+unit       = "A"
+conditions = "ID = f(VDS), TC = 125 degC, D = 0; tp = 1 ms; VDS = 12 V"
+cite       = "DS p.7, Diagram 4 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc125_1ms_40v]
+name       = "Drain current limit, SOA, TC = 125 degC, tp = 1 ms, VDS = 40 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 14.8
+unit       = "A"
+conditions = "ID = f(VDS), TC = 125 degC, D = 0; tp = 1 ms; VDS = 40 V"
+cite       = "DS p.7, Diagram 4 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc125_1ms_50v]
+name       = "Drain current limit, SOA, TC = 125 degC, tp = 1 ms, VDS = 50 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 11.9
+unit       = "A"
+conditions = "ID = f(VDS), TC = 125 degC, D = 0; tp = 1 ms; VDS = 50 V"
+cite       = "DS p.7, Diagram 4 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc125_1ms_80v]
+name       = "Drain current limit, SOA, TC = 125 degC, tp = 1 ms, VDS = 80 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 7.41
+unit       = "A"
+conditions = "ID = f(VDS), TC = 125 degC, D = 0; tp = 1 ms; VDS = 80 V"
+cite       = "DS p.7, Diagram 4 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc125_10ms_12v]
+name       = "Drain current limit, SOA, TC = 125 degC, tp = 10 ms, VDS = 12 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 24.2
+unit       = "A"
+conditions = "ID = f(VDS), TC = 125 degC, D = 0; tp = 10 ms; VDS = 12 V"
+cite       = "DS p.7, Diagram 4 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc125_10ms_20v]
+name       = "Drain current limit, SOA, TC = 125 degC, tp = 10 ms, VDS = 20 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 14.6
+unit       = "A"
+conditions = "ID = f(VDS), TC = 125 degC, D = 0; tp = 10 ms; VDS = 20 V"
+cite       = "DS p.7, Diagram 4 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc125_10ms_40v]
+name       = "Drain current limit, SOA, TC = 125 degC, tp = 10 ms, VDS = 40 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 7.24
+unit       = "A"
+conditions = "ID = f(VDS), TC = 125 degC, D = 0; tp = 10 ms; VDS = 40 V"
+cite       = "DS p.7, Diagram 4 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc125_10ms_50v]
+name       = "Drain current limit, SOA, TC = 125 degC, tp = 10 ms, VDS = 50 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 5.84
+unit       = "A"
+conditions = "ID = f(VDS), TC = 125 degC, D = 0; tp = 10 ms; VDS = 50 V"
+cite       = "DS p.7, Diagram 4 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc125_10ms_80v]
+name       = "Drain current limit, SOA, TC = 125 degC, tp = 10 ms, VDS = 80 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 2.39
+unit       = "A"
+conditions = "ID = f(VDS), TC = 125 degC, D = 0; tp = 10 ms; VDS = 80 V"
+cite       = "DS p.7, Diagram 4 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc125_100ms_12v]
+name       = "Drain current limit, SOA, TC = 125 degC, tp = 100 ms, VDS = 12 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 13.7
+unit       = "A"
+conditions = "ID = f(VDS), TC = 125 degC, D = 0; tp = 100 ms; VDS = 12 V"
+cite       = "DS p.7, Diagram 4 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc125_100ms_20v]
+name       = "Drain current limit, SOA, TC = 125 degC, tp = 100 ms, VDS = 20 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 8.57
+unit       = "A"
+conditions = "ID = f(VDS), TC = 125 degC, D = 0; tp = 100 ms; VDS = 20 V"
+cite       = "DS p.7, Diagram 4 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc125_100ms_40v]
+name       = "Drain current limit, SOA, TC = 125 degC, tp = 100 ms, VDS = 40 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 3.31
+unit       = "A"
+conditions = "ID = f(VDS), TC = 125 degC, D = 0; tp = 100 ms; VDS = 40 V"
+cite       = "DS p.7, Diagram 4 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc125_100ms_50v]
+name       = "Drain current limit, SOA, TC = 125 degC, tp = 100 ms, VDS = 50 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 2.13
+unit       = "A"
+conditions = "ID = f(VDS), TC = 125 degC, D = 0; tp = 100 ms; VDS = 50 V"
+cite       = "DS p.7, Diagram 4 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc125_100ms_80v]
+name       = "Drain current limit, SOA, TC = 125 degC, tp = 100 ms, VDS = 80 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 0.835
+unit       = "A"
+conditions = "ID = f(VDS), TC = 125 degC, D = 0; tp = 100 ms; VDS = 80 V"
+cite       = "DS p.7, Diagram 4 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc125_dc_12v]
+name       = "Drain current limit, SOA, TC = 125 degC, tp = DC, VDS = 12 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 6.07
+unit       = "A"
+conditions = "ID = f(VDS), TC = 125 degC, D = 0; tp = DC; VDS = 12 V"
+cite       = "DS p.7, Diagram 4 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc125_dc_20v]
+name       = "Drain current limit, SOA, TC = 125 degC, tp = DC, VDS = 20 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 3.65
+unit       = "A"
+conditions = "ID = f(VDS), TC = 125 degC, D = 0; tp = DC; VDS = 20 V"
+cite       = "DS p.7, Diagram 4 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc125_dc_40v]
+name       = "Drain current limit, SOA, TC = 125 degC, tp = DC, VDS = 40 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 1.38
+unit       = "A"
+conditions = "ID = f(VDS), TC = 125 degC, D = 0; tp = DC; VDS = 40 V"
+cite       = "DS p.7, Diagram 4 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc125_dc_50v]
+name       = "Drain current limit, SOA, TC = 125 degC, tp = DC, VDS = 50 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 0.888
+unit       = "A"
+conditions = "ID = f(VDS), TC = 125 degC, D = 0; tp = DC; VDS = 50 V"
+cite       = "DS p.7, Diagram 4 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
+
+[param.soa_tc125_dc_80v]
+name       = "Drain current limit, SOA, TC = 125 degC, tp = DC, VDS = 80 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 0.347
+unit       = "A"
+conditions = "ID = f(VDS), TC = 125 degC, D = 0; tp = DC; VDS = 80 V"
+cite       = "DS p.7, Diagram 4 Safe operating area (figure), curve"
+curve      = true
+note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
+
+[param.ioutput_tj25_vgs15v_vds0p5v]
+name       = "Output current, Tj = 25 degC, VGS = 15 V, VDS = 0.5 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 198
+unit       = "A"
+conditions = "ID = f(VDS), Tj = 25 degC; parameter VGS = 15 V; VDS = 0.5 V"
+cite       = "DS p.8, Diagram 6 Typ. output characteristics (figure), curve"
+curve      = true
+note       = "Axis fit (200 dpi, gridlines): VDS = 962 + 117.7 x V px; ID = (1048.5 - y) / 0.86214 A. Read accuracy about +/-1 %. Tj = 25 degC (printed)."
+unchecked  = "curve read off Diagram 6, not a voltage; owner: module"
+
+[param.ioutput_tj25_vgs15v_vds1v]
+name       = "Output current, Tj = 25 degC, VGS = 15 V, VDS = 1 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 382
+unit       = "A"
+conditions = "ID = f(VDS), Tj = 25 degC; parameter VGS = 15 V; VDS = 1 V"
+cite       = "DS p.8, Diagram 6 Typ. output characteristics (figure), curve"
+curve      = true
+note       = "Axis fit (200 dpi, gridlines): VDS = 962 + 117.7 x V px; ID = (1048.5 - y) / 0.86214 A. Read accuracy about +/-1 %. Tj = 25 degC (printed)."
+unchecked  = "curve read off Diagram 6, not a voltage; owner: module"
+
+[param.ioutput_tj25_vgs15v_vds2v]
+name       = "Output current, Tj = 25 degC, VGS = 15 V, VDS = 2 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 697
+unit       = "A"
+conditions = "ID = f(VDS), Tj = 25 degC; parameter VGS = 15 V; VDS = 2 V"
+cite       = "DS p.8, Diagram 6 Typ. output characteristics (figure), curve"
+curve      = true
+note       = "Curve reading, not a typ: clipped at the 700 A chart top, so a lower bound. Axis fit (200 dpi): VDS = 962 + 117.7 x V px; ID = (1048.5 - y) / 0.86214 A. Read accuracy about +/-1 %. Tj = 25 degC (printed). Use with care at the top edge."
+unchecked  = "curve read off Diagram 6, not a voltage; owner: module"
+
+[param.ioutput_tj25_vgs12v_vds0p5v]
+name       = "Output current, Tj = 25 degC, VGS = 12 V, VDS = 0.5 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 182
+unit       = "A"
+conditions = "ID = f(VDS), Tj = 25 degC; parameter VGS = 12 V; VDS = 0.5 V"
+cite       = "DS p.8, Diagram 6 Typ. output characteristics (figure), curve"
+curve      = true
+note       = "Axis fit (200 dpi, gridlines): VDS = 962 + 117.7 x V px; ID = (1048.5 - y) / 0.86214 A. Read accuracy about +/-1 %. Tj = 25 degC (printed)."
+unchecked  = "curve read off Diagram 6, not a voltage; owner: module"
+
+[param.ioutput_tj25_vgs12v_vds1v]
+name       = "Output current, Tj = 25 degC, VGS = 12 V, VDS = 1 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 348
+unit       = "A"
+conditions = "ID = f(VDS), Tj = 25 degC; parameter VGS = 12 V; VDS = 1 V"
+cite       = "DS p.8, Diagram 6 Typ. output characteristics (figure), curve"
+curve      = true
+note       = "Axis fit (200 dpi, gridlines): VDS = 962 + 117.7 x V px; ID = (1048.5 - y) / 0.86214 A. Read accuracy about +/-1 %. Tj = 25 degC (printed)."
+unchecked  = "curve read off Diagram 6, not a voltage; owner: module"
+
+[param.ioutput_tj25_vgs12v_vds2v]
+name       = "Output current, Tj = 25 degC, VGS = 12 V, VDS = 2 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 626
+unit       = "A"
+conditions = "ID = f(VDS), Tj = 25 degC; parameter VGS = 12 V; VDS = 2 V"
+cite       = "DS p.8, Diagram 6 Typ. output characteristics (figure), curve"
+curve      = true
+note       = "Axis fit (200 dpi, gridlines): VDS = 962 + 117.7 x V px; ID = (1048.5 - y) / 0.86214 A. Read accuracy about +/-1 %. Tj = 25 degC (printed). Near the 700 A chart top: value at the top edge, use with care."
+unchecked  = "curve read off Diagram 6, not a voltage; owner: module"
+
+[param.ioutput_tj25_vgs10v_vds0p5v]
+name       = "Output current, Tj = 25 degC, VGS = 10 V, VDS = 0.5 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 158
+unit       = "A"
+conditions = "ID = f(VDS), Tj = 25 degC; parameter VGS = 10 V; VDS = 0.5 V"
+cite       = "DS p.8, Diagram 6 Typ. output characteristics (figure), curve"
+curve      = true
+note       = "Axis fit (200 dpi, gridlines): VDS = 962 + 117.7 x V px; ID = (1048.5 - y) / 0.86214 A. Read accuracy about +/-1 %. Tj = 25 degC (printed)."
+unchecked  = "curve read off Diagram 6, not a voltage; owner: module"
+
+[param.ioutput_tj25_vgs10v_vds1v]
+name       = "Output current, Tj = 25 degC, VGS = 10 V, VDS = 1 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 296
+unit       = "A"
+conditions = "ID = f(VDS), Tj = 25 degC; parameter VGS = 10 V; VDS = 1 V"
+cite       = "DS p.8, Diagram 6 Typ. output characteristics (figure), curve"
+curve      = true
+note       = "Axis fit (200 dpi, gridlines): VDS = 962 + 117.7 x V px; ID = (1048.5 - y) / 0.86214 A. Read accuracy about +/-1 %. Tj = 25 degC (printed)."
+unchecked  = "curve read off Diagram 6, not a voltage; owner: module"
+
+[param.ioutput_tj25_vgs10v_vds2v]
+name       = "Output current, Tj = 25 degC, VGS = 10 V, VDS = 2 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 501
+unit       = "A"
+conditions = "ID = f(VDS), Tj = 25 degC; parameter VGS = 10 V; VDS = 2 V"
+cite       = "DS p.8, Diagram 6 Typ. output characteristics (figure), curve"
+curve      = true
+note       = "Axis fit (200 dpi, gridlines): VDS = 962 + 117.7 x V px; ID = (1048.5 - y) / 0.86214 A. Read accuracy about +/-1 %. Tj = 25 degC (printed)."
+unchecked  = "curve read off Diagram 6, not a voltage; owner: module"
+
+[param.ioutput_tj25_vgs10v_vds3v]
+name       = "Output current, Tj = 25 degC, VGS = 10 V, VDS = 3 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 617
+unit       = "A"
+conditions = "ID = f(VDS), Tj = 25 degC; parameter VGS = 10 V; VDS = 3 V"
+cite       = "DS p.8, Diagram 6 Typ. output characteristics (figure), curve"
+curve      = true
+note       = "Axis fit (200 dpi, gridlines): VDS = 962 + 117.7 x V px; ID = (1048.5 - y) / 0.86214 A. Read accuracy about +/-1 %. Tj = 25 degC (printed)."
+unchecked  = "curve read off Diagram 6, not a voltage; owner: module"
+
+[param.ioutput_tj25_vgs10v_vds5v]
+name       = "Output current, Tj = 25 degC, VGS = 10 V, VDS = 5 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 666
+unit       = "A"
+conditions = "ID = f(VDS), Tj = 25 degC; parameter VGS = 10 V; VDS = 5 V"
+cite       = "DS p.8, Diagram 6 Typ. output characteristics (figure), curve"
+curve      = true
+note       = "Axis fit (200 dpi, gridlines): VDS = 962 + 117.7 x V px; ID = (1048.5 - y) / 0.86214 A. Read accuracy about +/-1 %. Tj = 25 degC (printed). Flat (saturation) current at the chart max VDS, after the 3.9 V label."
+unchecked  = "curve read off Diagram 6, not a voltage; owner: module"
+
+[param.ioutput_tj25_vgs9v_vds0p5v]
+name       = "Output current, Tj = 25 degC, VGS = 9 V, VDS = 0.5 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 138
+unit       = "A"
+conditions = "ID = f(VDS), Tj = 25 degC; parameter VGS = 9 V; VDS = 0.5 V"
+cite       = "DS p.8, Diagram 6 Typ. output characteristics (figure), curve"
+curve      = true
+note       = "Axis fit (200 dpi, gridlines): VDS = 962 + 117.7 x V px; ID = (1048.5 - y) / 0.86214 A. Read accuracy about +/-1 %. Tj = 25 degC (printed)."
+unchecked  = "curve read off Diagram 6, not a voltage; owner: module"
+
+[param.ioutput_tj25_vgs9v_vds1v]
+name       = "Output current, Tj = 25 degC, VGS = 9 V, VDS = 1 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 248
+unit       = "A"
+conditions = "ID = f(VDS), Tj = 25 degC; parameter VGS = 9 V; VDS = 1 V"
+cite       = "DS p.8, Diagram 6 Typ. output characteristics (figure), curve"
+curve      = true
+note       = "Axis fit (200 dpi, gridlines): VDS = 962 + 117.7 x V px; ID = (1048.5 - y) / 0.86214 A. Read accuracy about +/-1 %. Tj = 25 degC (printed)."
+unchecked  = "curve read off Diagram 6, not a voltage; owner: module"
+
+[param.ioutput_tj25_vgs9v_vds2v]
+name       = "Output current, Tj = 25 degC, VGS = 9 V, VDS = 2 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 371
+unit       = "A"
+conditions = "ID = f(VDS), Tj = 25 degC; parameter VGS = 9 V; VDS = 2 V"
+cite       = "DS p.8, Diagram 6 Typ. output characteristics (figure), curve"
+curve      = true
+note       = "Axis fit (200 dpi, gridlines): VDS = 962 + 117.7 x V px; ID = (1048.5 - y) / 0.86214 A. Read accuracy about +/-1 %. Tj = 25 degC (printed)."
+unchecked  = "curve read off Diagram 6, not a voltage; owner: module"
+
+[param.ioutput_tj25_vgs9v_vds3v]
+name       = "Output current, Tj = 25 degC, VGS = 9 V, VDS = 3 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 406
+unit       = "A"
+conditions = "ID = f(VDS), Tj = 25 degC; parameter VGS = 9 V; VDS = 3 V"
+cite       = "DS p.8, Diagram 6 Typ. output characteristics (figure), curve"
+curve      = true
+note       = "Axis fit (200 dpi, gridlines): VDS = 962 + 117.7 x V px; ID = (1048.5 - y) / 0.86214 A. Read accuracy about +/-1 %. Tj = 25 degC (printed)."
+unchecked  = "curve read off Diagram 6, not a voltage; owner: module"
+
+[param.ioutput_tj25_vgs9v_vds5v]
+name       = "Output current, Tj = 25 degC, VGS = 9 V, VDS = 5 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 420
+unit       = "A"
+conditions = "ID = f(VDS), Tj = 25 degC; parameter VGS = 9 V; VDS = 5 V"
+cite       = "DS p.8, Diagram 6 Typ. output characteristics (figure), curve"
+curve      = true
+note       = "Axis fit (200 dpi, gridlines): VDS = 962 + 117.7 x V px; ID = (1048.5 - y) / 0.86214 A. Read accuracy about +/-1 %. Tj = 25 degC (printed). Flat (saturation) current at the chart max VDS."
+unchecked  = "curve read off Diagram 6, not a voltage; owner: module"
+
+[param.ioutput_tj25_vgs8v_vds0p5v]
+name       = "Output current, Tj = 25 degC, VGS = 8 V, VDS = 0.5 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 106
+unit       = "A"
+conditions = "ID = f(VDS), Tj = 25 degC; parameter VGS = 8 V; VDS = 0.5 V"
+cite       = "DS p.8, Diagram 6 Typ. output characteristics (figure), curve"
+curve      = true
+note       = "Axis fit (200 dpi, gridlines): VDS = 962 + 117.7 x V px; ID = (1048.5 - y) / 0.86214 A. Read accuracy about +/-1 %. Tj = 25 degC (printed)."
+unchecked  = "curve read off Diagram 6, not a voltage; owner: module"
+
+[param.ioutput_tj25_vgs8v_vds1v]
+name       = "Output current, Tj = 25 degC, VGS = 8 V, VDS = 1 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 167
+unit       = "A"
+conditions = "ID = f(VDS), Tj = 25 degC; parameter VGS = 8 V; VDS = 1 V"
+cite       = "DS p.8, Diagram 6 Typ. output characteristics (figure), curve"
+curve      = true
+note       = "Axis fit (200 dpi, gridlines): VDS = 962 + 117.7 x V px; ID = (1048.5 - y) / 0.86214 A. Read accuracy about +/-1 %. Tj = 25 degC (printed)."
+unchecked  = "curve read off Diagram 6, not a voltage; owner: module"
+
+[param.ioutput_tj25_vgs8v_vds2v]
+name       = "Output current, Tj = 25 degC, VGS = 8 V, VDS = 2 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 208
+unit       = "A"
+conditions = "ID = f(VDS), Tj = 25 degC; parameter VGS = 8 V; VDS = 2 V"
+cite       = "DS p.8, Diagram 6 Typ. output characteristics (figure), curve"
+curve      = true
+note       = "Axis fit (200 dpi, gridlines): VDS = 962 + 117.7 x V px; ID = (1048.5 - y) / 0.86214 A. Read accuracy about +/-1 %. Tj = 25 degC (printed)."
+unchecked  = "curve read off Diagram 6, not a voltage; owner: module"
+
+[param.ioutput_tj25_vgs8v_vds3v]
+name       = "Output current, Tj = 25 degC, VGS = 8 V, VDS = 3 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 217
+unit       = "A"
+conditions = "ID = f(VDS), Tj = 25 degC; parameter VGS = 8 V; VDS = 3 V"
+cite       = "DS p.8, Diagram 6 Typ. output characteristics (figure), curve"
+curve      = true
+note       = "Axis fit (200 dpi, gridlines): VDS = 962 + 117.7 x V px; ID = (1048.5 - y) / 0.86214 A. Read accuracy about +/-1 %. Tj = 25 degC (printed)."
+unchecked  = "curve read off Diagram 6, not a voltage; owner: module"
+
+[param.ioutput_tj25_vgs8v_vds5v]
+name       = "Output current, Tj = 25 degC, VGS = 8 V, VDS = 5 V (curve)"
+symbol     = "ID"
+kind       = "electrical"
+scope      = "na"
+typ        = 224
+unit       = "A"
+conditions = "ID = f(VDS), Tj = 25 degC; parameter VGS = 8 V; VDS = 5 V"
+cite       = "DS p.8, Diagram 6 Typ. output characteristics (figure), curve"
+curve      = true
+note       = "Axis fit (200 dpi, gridlines): VDS = 962 + 117.7 x V px; ID = (1048.5 - y) / 0.86214 A. Read accuracy about +/-1 %. Tj = 25 degC (printed). Flat (saturation) current at the chart max VDS."
+unchecked  = "curve read off Diagram 6, not a voltage; owner: module"
+
+[param.rds_tj25_vgs8v_id50a]
+name       = "Drain-source on resistance, Tj = 25 degC, VGS = 8 V, ID = 50 A (curve)"
+symbol     = "RDS(on)"
+kind       = "electrical"
+scope      = "na"
+typ        = 4.23
+unit       = "mohm"
+conditions = "RDS(on) = f(ID), Tj = 25 degC; parameter VGS = 8 V; ID = 50 A"
+cite       = "DS p.8, Diagram 7 Typ. drain-source on resistance (figure), curve"
+curve      = true
+note       = "Axis fit (200 dpi, gridlines): ID = 217 + 1.7053 x A px; RDS(on) = (1925.5 - y) / 75.44 mohm. Read accuracy about +/-1 %. Printed ID = 50 A, Tj = 25 degC."
+unchecked  = "curve read off Diagram 7, not a voltage; owner: module"
+
+[param.rds_tj25_vgs9v_id50a]
+name       = "Drain-source on resistance, Tj = 25 degC, VGS = 9 V, ID = 50 A (curve)"
+symbol     = "RDS(on)"
+kind       = "electrical"
+scope      = "na"
+typ        = 3.38
+unit       = "mohm"
+conditions = "RDS(on) = f(ID), Tj = 25 degC; parameter VGS = 9 V; ID = 50 A"
+cite       = "DS p.8, Diagram 7 Typ. drain-source on resistance (figure), curve"
+curve      = true
+note       = "Axis fit (200 dpi, gridlines): ID = 217 + 1.7053 x A px; RDS(on) = (1925.5 - y) / 75.44 mohm. Read accuracy about +/-1 %. Printed ID = 50 A, Tj = 25 degC."
+unchecked  = "curve read off Diagram 7, not a voltage; owner: module"
+
+[param.rds_tj25_vgs10v_id50a]
+name       = "Drain-source on resistance, Tj = 25 degC, VGS = 10 V, ID = 50 A (curve)"
+symbol     = "RDS(on)"
+kind       = "electrical"
+scope      = "na"
+typ        = 3.01
+unit       = "mohm"
+conditions = "RDS(on) = f(ID), Tj = 25 degC; parameter VGS = 10 V; ID = 50 A"
+cite       = "DS p.8, Diagram 7 Typ. drain-source on resistance (figure), curve"
+curve      = true
+note       = "Axis fit (200 dpi, gridlines): ID = 217 + 1.7053 x A px; RDS(on) = (1925.5 - y) / 75.44 mohm. Read accuracy about +/-1 %. Printed ID = 50 A, Tj = 25 degC."
+unchecked  = "curve read off Diagram 7, not a voltage; owner: module"
+
+[param.rds_tj25_vgs12v_id50a]
+name       = "Drain-source on resistance, Tj = 25 degC, VGS = 12 V, ID = 50 A (curve)"
+symbol     = "RDS(on)"
+kind       = "electrical"
+scope      = "na"
+typ        = 2.66
+unit       = "mohm"
+conditions = "RDS(on) = f(ID), Tj = 25 degC; parameter VGS = 12 V; ID = 50 A"
+cite       = "DS p.8, Diagram 7 Typ. drain-source on resistance (figure), curve"
+curve      = true
+note       = "Axis fit (200 dpi, gridlines): ID = 217 + 1.7053 x A px; RDS(on) = (1925.5 - y) / 75.44 mohm. Read accuracy about +/-1 %. Printed ID = 50 A, Tj = 25 degC."
+unchecked  = "curve read off Diagram 7, not a voltage; owner: module"
+
+[param.rds_tj25_vgs15v_id50a]
+name       = "Drain-source on resistance, Tj = 25 degC, VGS = 15 V, ID = 50 A (curve)"
+symbol     = "RDS(on)"
+kind       = "electrical"
+scope      = "na"
+typ        = 2.47
+unit       = "mohm"
+conditions = "RDS(on) = f(ID), Tj = 25 degC; parameter VGS = 15 V; ID = 50 A"
+cite       = "DS p.8, Diagram 7 Typ. drain-source on resistance (figure), curve"
+curve      = true
+note       = "Axis fit (200 dpi, gridlines): ID = 217 + 1.7053 x A px; RDS(on) = (1925.5 - y) / 75.44 mohm. Read accuracy about +/-1 %. Printed ID = 50 A, Tj = 25 degC."
+unchecked  = "curve read off Diagram 7, not a voltage; owner: module"
+
+[param.rds_tj25_vgs8p24v_id50a]
+name       = "Drain-source on resistance, Tj = 25 degC, VGS = 8.24 V, ID = 50 A (curve)"
+symbol     = "RDS(on)"
+kind       = "electrical"
+scope      = "na"
+typ        = 3.94
+unit       = "mohm"
+conditions = "RDS(on) = f(VGS), ID = 50 A; parameter Tj = 25 degC; VGS = 8.24 V"
+cite       = "DS p.9, Diagram 9 Typ. drain-source on resistance (figure), curve"
+curve      = true
+note       = "Curve reading. Axis fit (200 dpi): VGS = 218 + 60.1 x (VGS - 6) px; RDS(on) = (1049 - y) / 75.6 mohm; accuracy about +/-1 %. Printed ID = 50 A. Chart starts at VGS about 7.1 V (25 degC) and 8.2 V (175 degC); 6 and 7 V are off chart (25 degC line above 8 mohm at 7 V; 175 degC absent)."
+unchecked  = "curve read off Diagram 9, not a voltage; owner: module"
+
+[param.rds_tj175_vgs8p24v_id50a]
+name       = "Drain-source on resistance, Tj = 175 degC, VGS = 8.24 V, ID = 50 A (curve)"
+symbol     = "RDS(on)"
+kind       = "electrical"
+scope      = "na"
+typ        = 7.92
+unit       = "mohm"
+conditions = "RDS(on) = f(VGS), ID = 50 A; parameter Tj = 175 degC; VGS = 8.24 V"
+cite       = "DS p.9, Diagram 9 Typ. drain-source on resistance (figure), curve"
+curve      = true
+note       = "Curve reading. Axis fit (200 dpi): VGS = 218 + 60.1 x (VGS - 6) px; RDS(on) = (1049 - y) / 75.6 mohm; accuracy about +/-1 %. Printed ID = 50 A. Chart starts at VGS about 7.1 V (25 degC) and 8.2 V (175 degC); 6 and 7 V are off chart (25 degC line above 8 mohm at 7 V; 175 degC absent)."
+unchecked  = "curve read off Diagram 9, not a voltage; owner: module"
+
+[param.rds_tj175_vgs10v_id50a]
+name       = "Drain-source on resistance, Tj = 175 degC, VGS = 10 V, ID = 50 A (curve)"
+symbol     = "RDS(on)"
+kind       = "electrical"
+scope      = "na"
+typ        = 6.86
+unit       = "mohm"
+conditions = "RDS(on) = f(VGS), ID = 50 A; parameter Tj = 175 degC; VGS = 10 V"
+cite       = "DS p.9, Diagram 9 Typ. drain-source on resistance (figure), curve"
+curve      = true
+note       = "Curve reading. Axis fit (200 dpi): VGS = 218 + 60.1 x (VGS - 6) px; RDS(on) = (1049 - y) / 75.6 mohm; accuracy about +/-1 %. Printed ID = 50 A. Chart starts at VGS about 7.1 V (25 degC) and 8.2 V (175 degC); 6 and 7 V are off chart (25 degC line above 8 mohm at 7 V; 175 degC absent)."
+unchecked  = "curve read off Diagram 9, not a voltage; owner: module"
+
+[param.rds_tj175_vgs12v_id50a]
+name       = "Drain-source on resistance, Tj = 175 degC, VGS = 12 V, ID = 50 A (curve)"
+symbol     = "RDS(on)"
+kind       = "electrical"
+scope      = "na"
+typ        = 6.42
+unit       = "mohm"
+conditions = "RDS(on) = f(VGS), ID = 50 A; parameter Tj = 175 degC; VGS = 12 V"
+cite       = "DS p.9, Diagram 9 Typ. drain-source on resistance (figure), curve"
+curve      = true
+note       = "Curve reading. Axis fit (200 dpi): VGS = 218 + 60.1 x (VGS - 6) px; RDS(on) = (1049 - y) / 75.6 mohm; accuracy about +/-1 %. Printed ID = 50 A. Chart starts at VGS about 7.1 V (25 degC) and 8.2 V (175 degC); 6 and 7 V are off chart (25 degC line above 8 mohm at 7 V; 175 degC absent)."
+unchecked  = "curve read off Diagram 9, not a voltage; owner: module"
+
+[param.rds_tj175_vgs15v_id50a]
+name       = "Drain-source on resistance, Tj = 175 degC, VGS = 15 V, ID = 50 A (curve)"
+symbol     = "RDS(on)"
+kind       = "electrical"
+scope      = "na"
+typ        = 6.14
+unit       = "mohm"
+conditions = "RDS(on) = f(VGS), ID = 50 A; parameter Tj = 175 degC; VGS = 15 V"
+cite       = "DS p.9, Diagram 9 Typ. drain-source on resistance (figure), curve"
+curve      = true
+note       = "Curve reading. Axis fit (200 dpi): VGS = 218 + 60.1 x (VGS - 6) px; RDS(on) = (1049 - y) / 75.6 mohm; accuracy about +/-1 %. Printed ID = 50 A. Chart starts at VGS about 7.1 V (25 degC) and 8.2 V (175 degC); 6 and 7 V are off chart (25 degC line above 8 mohm at 7 V; 175 degC absent)."
+unchecked  = "curve read off Diagram 9, not a voltage; owner: module"
+
+[param.iav_tjstart25_1us]
+name       = "Avalanche current, Tj,start = 25 degC, tAV = 1 us (curve)"
+symbol     = "IAV"
+kind       = "electrical"
+scope      = "na"
+typ        = 50.1
+unit       = "A"
+conditions = "IAS = f(tAV), RGS = 25 ohm; parameter Tj,start = 25 degC; tAV = 1 us"
+cite       = "DS p.10, Diagram 14 Avalanche characteristics (figure), curve"
+curve      = true
+note       = "Curve reading. Axis fit (200 dpi): tAV = 10^((x - 960) / 193.2) us; IAV = 10^(2 - (y - 446.5) / 299.75) A. The 1000 us value is the log-log fit of three read points at tAV about 890 to 980 us (slope -0.60 at 25 degC, -0.65 at 100 and 150 degC), evaluated at 1000 us. Accuracy about +/-1 %. Plateau about 50 A (50.1 A read) before the knee."
+unchecked  = "curve read off Diagram 14, not a voltage; owner: module"
+
+[param.iav_tjstart25_10us]
+name       = "Avalanche current, Tj,start = 25 degC, tAV = 10 us (curve)"
+symbol     = "IAV"
+kind       = "electrical"
+scope      = "na"
+typ        = 50.1
+unit       = "A"
+conditions = "IAS = f(tAV), RGS = 25 ohm; parameter Tj,start = 25 degC; tAV = 10 us"
+cite       = "DS p.10, Diagram 14 Avalanche characteristics (figure), curve"
+curve      = true
+note       = "Curve reading. Axis fit (200 dpi): tAV = 10^((x - 960) / 193.2) us; IAV = 10^(2 - (y - 446.5) / 299.75) A. The 1000 us value is the log-log fit of three read points at tAV about 890 to 980 us (slope -0.60 at 25 degC, -0.65 at 100 and 150 degC), evaluated at 1000 us. Accuracy about +/-1 %. Plateau about 50 A (50.1 A read) before the knee."
+unchecked  = "curve read off Diagram 14, not a voltage; owner: module"
+
+[param.iav_tjstart25_100us]
+name       = "Avalanche current, Tj,start = 25 degC, tAV = 100 us (curve)"
+symbol     = "IAV"
+kind       = "electrical"
+scope      = "na"
+typ        = 50.1
+unit       = "A"
+conditions = "IAS = f(tAV), RGS = 25 ohm; parameter Tj,start = 25 degC; tAV = 100 us"
+cite       = "DS p.10, Diagram 14 Avalanche characteristics (figure), curve"
+curve      = true
+note       = "Curve reading. Axis fit (200 dpi): tAV = 10^((x - 960) / 193.2) us; IAV = 10^(2 - (y - 446.5) / 299.75) A. The 1000 us value is the log-log fit of three read points at tAV about 890 to 980 us (slope -0.60 at 25 degC, -0.65 at 100 and 150 degC), evaluated at 1000 us. Accuracy about +/-1 %. Plateau about 50 A (50.1 A read) before the knee."
+unchecked  = "curve read off Diagram 14, not a voltage; owner: module"
+
+[param.iav_tjstart25_1000us]
+name       = "Avalanche current, Tj,start = 25 degC, tAV = 1000 us (curve)"
+symbol     = "IAV"
+kind       = "electrical"
+scope      = "na"
+typ        = 13.5
+unit       = "A"
+conditions = "IAS = f(tAV), RGS = 25 ohm; parameter Tj,start = 25 degC; tAV = 1000 us"
+cite       = "DS p.10, Diagram 14 Avalanche characteristics (figure), curve"
+curve      = true
+note       = "Axis fit (200 dpi, gridlines): tAV = 10^((x - 960) / 193.2) us; IAV = 10^(2 - (y - 446.5) / 299.75) A. The 1000 us value is the read at the 1000 us chart edge (verifier re-read within 1.4 %).60 for 25 degC, -0.65 for 100 and 150 degC), evaluated at 1000 us. Read accuracy about +/-1 %."
+unchecked  = "curve read off Diagram 14, not a voltage; owner: module"
+
+[param.iav_tjstart100_1us]
+name       = "Avalanche current, Tj,start = 100 degC, tAV = 1 us (curve)"
+symbol     = "IAV"
+kind       = "electrical"
+scope      = "na"
+typ        = 50.1
+unit       = "A"
+conditions = "IAS = f(tAV), RGS = 25 ohm; parameter Tj,start = 100 degC; tAV = 1 us"
+cite       = "DS p.10, Diagram 14 Avalanche characteristics (figure), curve"
+curve      = true
+note       = "Curve reading. Axis fit (200 dpi): tAV = 10^((x - 960) / 193.2) us; IAV = 10^(2 - (y - 446.5) / 299.75) A. The 1000 us value is the log-log fit of three read points at tAV about 890 to 980 us (slope -0.60 at 25 degC, -0.65 at 100 and 150 degC), evaluated at 1000 us. Accuracy about +/-1 %. Plateau about 50 A (50.1 A read) before the knee."
+unchecked  = "curve read off Diagram 14, not a voltage; owner: module"
+
+[param.iav_tjstart100_10us]
+name       = "Avalanche current, Tj,start = 100 degC, tAV = 10 us (curve)"
+symbol     = "IAV"
+kind       = "electrical"
+scope      = "na"
+typ        = 50.1
+unit       = "A"
+conditions = "IAS = f(tAV), RGS = 25 ohm; parameter Tj,start = 100 degC; tAV = 10 us"
+cite       = "DS p.10, Diagram 14 Avalanche characteristics (figure), curve"
+curve      = true
+note       = "Curve reading. Axis fit (200 dpi): tAV = 10^((x - 960) / 193.2) us; IAV = 10^(2 - (y - 446.5) / 299.75) A. The 1000 us value is the log-log fit of three read points at tAV about 890 to 980 us (slope -0.60 at 25 degC, -0.65 at 100 and 150 degC), evaluated at 1000 us. Accuracy about +/-1 %. Plateau about 50 A (50.1 A read) before the knee."
+unchecked  = "curve read off Diagram 14, not a voltage; owner: module"
+
+[param.iav_tjstart100_100us]
+name       = "Avalanche current, Tj,start = 100 degC, tAV = 100 us (curve)"
+symbol     = "IAV"
+kind       = "electrical"
+scope      = "na"
+typ        = 23.9
+unit       = "A"
+conditions = "IAS = f(tAV), RGS = 25 ohm; parameter Tj,start = 100 degC; tAV = 100 us"
+cite       = "DS p.10, Diagram 14 Avalanche characteristics (figure), curve"
+curve      = true
+note       = "Curve reading. Axis fit (200 dpi): tAV = 10^((x - 960) / 193.2) us; IAV = 10^(2 - (y - 446.5) / 299.75) A. The 1000 us value is the log-log fit of three read points at tAV about 890 to 980 us, evaluated at 1000 us. Accuracy about +/-1 %."
+unchecked  = "curve read off Diagram 14, not a voltage; owner: module"
+
+[param.iav_tjstart100_1000us]
+name       = "Avalanche current, Tj,start = 100 degC, tAV = 1000 us (curve)"
+symbol     = "IAV"
+kind       = "electrical"
+scope      = "na"
+typ        = 5.65
+unit       = "A"
+conditions = "IAS = f(tAV), RGS = 25 ohm; parameter Tj,start = 100 degC; tAV = 1000 us"
+cite       = "DS p.10, Diagram 14 Avalanche characteristics (figure), curve"
+curve      = true
+note       = "Axis fit (200 dpi, gridlines): tAV = 10^((x - 960) / 193.2) us; IAV = 10^(2 - (y - 446.5) / 299.75) A. The 1000 us value is the read at the 1000 us chart edge (verifier re-read within 1.4 %).60 for 25 degC, -0.65 for 100 and 150 degC), evaluated at 1000 us. Read accuracy about +/-1 %."
+unchecked  = "curve read off Diagram 14, not a voltage; owner: module"
+
+[param.iav_tjstart150_1us]
+name       = "Avalanche current, Tj,start = 150 degC, tAV = 1 us (curve)"
+symbol     = "IAV"
+kind       = "electrical"
+scope      = "na"
+typ        = 50.1
+unit       = "A"
+conditions = "IAS = f(tAV), RGS = 25 ohm; parameter Tj,start = 150 degC; tAV = 1 us"
+cite       = "DS p.10, Diagram 14 Avalanche characteristics (figure), curve"
+curve      = true
+note       = "Curve reading. Axis fit (200 dpi): tAV = 10^((x - 960) / 193.2) us; IAV = 10^(2 - (y - 446.5) / 299.75) A. The 1000 us value is the log-log fit of three read points at tAV about 890 to 980 us (slope -0.60 at 25 degC, -0.65 at 100 and 150 degC), evaluated at 1000 us. Accuracy about +/-1 %. Plateau about 50 A (50.1 A read) before the knee."
+unchecked  = "curve read off Diagram 14, not a voltage; owner: module"
+
+[param.iav_tjstart150_10us]
+name       = "Avalanche current, Tj,start = 150 degC, tAV = 10 us (curve)"
+symbol     = "IAV"
+kind       = "electrical"
+scope      = "na"
+typ        = 25.6
+unit       = "A"
+conditions = "IAS = f(tAV), RGS = 25 ohm; parameter Tj,start = 150 degC; tAV = 10 us"
+cite       = "DS p.10, Diagram 14 Avalanche characteristics (figure), curve"
+curve      = true
+note       = "Curve reading. Axis fit (200 dpi): tAV = 10^((x - 960) / 193.2) us; IAV = 10^(2 - (y - 446.5) / 299.75) A. The 1000 us value is the log-log fit of three read points at tAV about 890 to 980 us, evaluated at 1000 us. Accuracy about +/-1 %."
+unchecked  = "curve read off Diagram 14, not a voltage; owner: module"
+
+[param.iav_tjstart150_100us]
+name       = "Avalanche current, Tj,start = 150 degC, tAV = 100 us (curve)"
+symbol     = "IAV"
+kind       = "electrical"
+scope      = "na"
+typ        = 6.06
+unit       = "A"
+conditions = "IAS = f(tAV), RGS = 25 ohm; parameter Tj,start = 150 degC; tAV = 100 us"
+cite       = "DS p.10, Diagram 14 Avalanche characteristics (figure), curve"
+curve      = true
+note       = "Curve reading. Axis fit (200 dpi): tAV = 10^((x - 960) / 193.2) us; IAV = 10^(2 - (y - 446.5) / 299.75) A. The 1000 us value is the log-log fit of three read points at tAV about 890 to 980 us, evaluated at 1000 us. Accuracy about +/-1 %."
+unchecked  = "curve read off Diagram 14, not a voltage; owner: module"
+
+[param.iav_tjstart150_1000us]
+name       = "Avalanche current, Tj,start = 150 degC, tAV = 1000 us (curve)"
+symbol     = "IAV"
+kind       = "electrical"
+scope      = "na"
+typ        = 1.43
+unit       = "A"
+conditions = "IAS = f(tAV), RGS = 25 ohm; parameter Tj,start = 150 degC; tAV = 1000 us"
+cite       = "DS p.10, Diagram 14 Avalanche characteristics (figure), curve"
+curve      = true
+note       = "Axis fit (200 dpi, gridlines): tAV = 10^((x - 960) / 193.2) us; IAV = 10^(2 - (y - 446.5) / 299.75) A. The 1000 us value is the read at the 1000 us chart edge (verifier re-read within 1.4 %).60 for 25 degC, -0.65 for 100 and 150 degC), evaluated at 1000 us. Read accuracy about +/-1 %."
+unchecked  = "curve read off Diagram 14, not a voltage; owner: module"
+
+[param.vgs]
+reviewed = "kb1lqc 2026-11-24 06510cdcc5b7"
+name       = "Gate-source voltage"
+symbol     = "VGS"
+kind       = "abs_max"
+scope      = "na"
+min        = -20
+max        = 20
+unit       = "V"
+conditions = ""
+cite       = "DS p.3, Table 2 Maximum ratings, Gate source voltage VGS"
+note       = "No reference pin printed; applied as gate to source (pin-pair row, S is the reference)."
+check_pins = ["G"]
+min_ref    = "S"
+max_ref    = "S"
+
+[param.ptot_tc25]
+reviewed = "kb1lqc 2026-11-26 70d80d9017c5"
+name       = "Power dissipation, TC = 25 degC"
+symbol     = "Ptot"
+kind       = "abs_max"
+scope      = "na"
+max        = 217
+unit       = "W"
+conditions = "TC = 25 degC"
+cite       = "DS p.3, Table 2 Maximum ratings, Power dissipation Ptot (row 1)"
+note       = "Ptot = f(TC) is Diagram 1 (curve, not extracted). Stored at TC = 25 degC only."
+unchecked  = "not a voltage; owner: module"
+
+[param.ptot_pcb]
+reviewed = "kb1lqc 2026-11-24 f65fd8b1da0e"
+name       = "Power dissipation, PCB-limited"
+symbol     = "Ptot"
+kind       = "abs_max"
+scope      = "na"
+max        = 3
+unit       = "W"
+conditions = "TA = 25 degC, RthJA = 50 degC/W"
+cite       = "DS p.3, Table 2 Maximum ratings, Power dissipation Ptot (row 2), footnote 2"
+unchecked  = "not a voltage; owner: module"
+
+[param.tj_tstg]
+reviewed = "kb1lqc 2026-11-24 56f704e6f617"
+name       = "Operating and storage temperature Tj, Tstg"
+symbol     = "Tj,Tstg"
+kind       = "abs_max"
+scope      = "na"
+min        = -55
+max        = 175
+unit       = "degC"
+conditions = ""
+cite       = "DS p.3, Table 2 Maximum ratings, Operating and storage temperature Tj, Tstg"
+note       = "Junction range (Tj); the storage part of the row is assembly-owned (see the unchecked reason)."
+unchecked  = "TJ: needs dissipation x RthJA; owner: module (Tstg part: owner: assembly)"
+
+# ---------------------------------------------------------------------------------------------------------------
+# Thermal characteristics: DS p.4, Table 3. Printed unit degC/W, used as printed.
+# ---------------------------------------------------------------------------------------------------------------
+
+[param.rth_jc_bottom]
+reviewed = "kb1lqc 2026-11-24 89ad5c647aab"
+name       = "Thermal resistance, junction to case, bottom"
+symbol     = "RthJC"
+kind       = "thermal"
+scope      = "na"
+max        = 0.7
+unit       = "degC/W"
+conditions = ""
+cite       = "DS p.4, Table 3 Thermal characteristics, Thermal resistance junction-case, bottom"
+note       = "Only a max is printed; the Min/Typ columns are '-'."
+
+[param.rth_jc_top]
+reviewed = "kb1lqc 2026-11-26 4645c4454185"
+name       = "Thermal resistance, junction to case, top"
+symbol     = "RthJC"
+kind       = "thermal"
+scope      = "na"
+max        = 20
+unit       = "degC/W"
+conditions = ""
+cite       = "DS p.4, Table 3 Thermal characteristics, Thermal resistance junction-case, top"
+note       = "Top side is not the drain-to-PCB path; calc.tj_from_case uses the bottom row."
+
+[param.rth_ja]
+reviewed = "kb1lqc 2026-11-24 20c6bc89e073"
+name       = "Thermal resistance, junction to ambient, 6 cm2 cooling area"
+symbol     = "RthJA"
+kind       = "thermal"
+scope      = "na"
+max        = 50
+unit       = "degC/W"
+conditions = "6 cm2 cooling area"
+cite       = "DS p.4, Table 3 Thermal characteristics, Thermal resistance junction-ambient, 6 cm2 cooling area (RthJA), footnote 5"
+note       = "Valid only for the DS PCB (footnote 5)."
+
+[param.zthjc_single_10us]
+reviewed = "kb1lqc 2026-11-24 db2fe19d9d5d"
+name       = "Max. transient thermal impedance, junction to case, single pulse, tp = 10 us (curve)"
+symbol     = "ZthJC"
+kind       = "thermal"
+scope      = "na"
+typ        = 0.0121
+unit       = "degC/W"
+conditions = "single pulse (solid line), tp = 10 us, D = tp/T; printed K/W, same number in degC/W"
+cite       = "DS p.8, Diagram 5 Max. transient thermal impedance (figure), curve"
+curve      = true
+note       = "Pixel read of the solid single-pulse trace at 200 dpi, log axes fitted from gridlines; read accuracy about +/-3 %. Not a bound."
+unchecked  = "curve read off Diagram 5, not a voltage; owner: module"
+
+[param.zthjc_single_100us]
+reviewed = "kb1lqc 2026-11-24 2aef98efc7a0"
+name       = "Max. transient thermal impedance, junction to case, single pulse, tp = 100 us (curve)"
+symbol     = "ZthJC"
+kind       = "thermal"
+scope      = "na"
+typ        = 0.0545
+unit       = "degC/W"
+conditions = "single pulse (solid line), tp = 100 us, D = tp/T; printed K/W, same number in degC/W"
+cite       = "DS p.8, Diagram 5 Max. transient thermal impedance (figure), curve"
+curve      = true
+note       = "Pixel read of the solid single-pulse trace at 200 dpi, log axes fitted from gridlines; read accuracy about +/-3 %. Not a bound."
+unchecked  = "curve read off Diagram 5, not a voltage; owner: module"
+
+[param.zthjc_single_1ms]
+reviewed = "kb1lqc 2026-11-24 88ead1f243f6"
+name       = "Max. transient thermal impedance, junction to case, single pulse, tp = 1 ms (curve)"
+symbol     = "ZthJC"
+kind       = "thermal"
+scope      = "na"
+typ        = 0.201
+unit       = "degC/W"
+conditions = "single pulse (solid line), tp = 1 ms, D = tp/T; printed K/W, same number in degC/W"
+cite       = "DS p.8, Diagram 5 Max. transient thermal impedance (figure), curve"
+curve      = true
+note       = "Pixel read of the solid single-pulse trace at 200 dpi, log axes fitted from gridlines; read accuracy about +/-3 %. Not a bound."
+unchecked  = "curve read off Diagram 5, not a voltage; owner: module"
+
+[param.zthjc_single_10ms]
+reviewed = "kb1lqc 2026-11-24 6bcf89c49b6b"
+name       = "Max. transient thermal impedance, junction to case, single pulse, tp = 10 ms (curve)"
+symbol     = "ZthJC"
+kind       = "thermal"
+scope      = "na"
+typ        = 0.404
+unit       = "degC/W"
+conditions = "single pulse (solid line), tp = 10 ms, D = tp/T; printed K/W, same number in degC/W"
+cite       = "DS p.8, Diagram 5 Max. transient thermal impedance (figure), curve"
+curve      = true
+note       = "Pixel read of the solid single-pulse trace at 200 dpi, log axes fitted from gridlines; read accuracy about +/-3 %. Not a bound."
+unchecked  = "curve read off Diagram 5, not a voltage; owner: module"
+
+[param.zthjc_single_100ms]
+reviewed = "kb1lqc 2026-11-24 1c1c61d29b06"
+name       = "Max. transient thermal impedance, junction to case, single pulse, tp = 100 ms (curve)"
+symbol     = "ZthJC"
+kind       = "thermal"
+scope      = "na"
+typ        = 0.676
+unit       = "degC/W"
+conditions = "single pulse (solid line), tp = 100 ms, D = tp/T; printed K/W, same number in degC/W"
+cite       = "DS p.8, Diagram 5 Max. transient thermal impedance (figure), curve"
+curve      = true
+note       = "Pixel read of the solid single-pulse trace at 200 dpi, log axes fitted from gridlines; read accuracy about +/-3 %. Not a bound. Sanity: the trace reaches about 0.68 degC/W at 100 ms, against the 0.7 degC/W RthJC max (rth_jc_bottom)."
+unchecked  = "curve read off Diagram 5, not a voltage; owner: module"
+
+# ---------------------------------------------------------------------------------------------------------------
+# Static characteristics: DS p.5, Table 4 (at Tj = 25 degC).
+# ---------------------------------------------------------------------------------------------------------------
+
+[param.vbr_dss]
+name       = "Drain-source breakdown voltage"
+symbol     = "V(BR)DSS"
+kind       = "electrical"
+scope      = "25C"
+min        = 100
+unit       = "V"
+conditions = "VGS = 0 V, ID = 1 mA"
+cite       = "DS p.5, Table 4 Static characteristics, Drain-source breakdown voltage V(BR)DSS"
+
+[param.vgs_th]
+name       = "Gate threshold voltage"
+symbol     = "VGS(th)"
+kind       = "electrical"
+scope      = "25C"
+min        = 2.8
+typ        = 3.15
+max        = 3.5
+unit       = "V"
+conditions = "VDS = VGS, ID = 115 uA"
+cite       = "DS p.5, Table 4 Static characteristics, Gate threshold voltage VGS(th)"
+
+[param.idss_25c]
+name       = "Zero gate voltage drain current, Tj = 25 degC"
+symbol     = "IDSS"
+kind       = "electrical"
+scope      = "25C"
+typ        = 0.1
+max        = 1
+unit       = "uA"
+conditions = "VDS = 100 V, VGS = 0 V, Tj = 25 degC"
+cite       = "DS p.5, Table 4 Static characteristics, Zero gate voltage drain current IDSS (row 1)"
+
+[param.idss_125c]
+name       = "Zero gate voltage drain current, Tj = 125 degC"
+symbol     = "IDSS"
+kind       = "electrical"
+scope      = "na"
+typ        = 10
+max        = 100
+unit       = "uA"
+conditions = "VDS = 100 V, VGS = 0 V, Tj = 125 degC"
+cite       = "DS p.5, Table 4 Static characteristics, Zero gate voltage drain current IDSS (row 2)"
+note       = "Single stated temperature (125 degC); not a full-range row."
+
+[param.igss]
+name       = "Gate-source leakage current"
+symbol     = "IGSS"
+kind       = "electrical"
+scope      = "25C"
+typ        = 10
+max        = 100
+unit       = "nA"
+conditions = "VGS = 20 V, VDS = 0 V"
+cite       = "DS p.5, Table 4 Static characteristics, Gate-source leakage current IGSS"
+
+[param.rds_on_10v]
+reviewed = "kb1lqc 2026-11-24 90269e837d0f"
+name       = "Drain-source on-state resistance, VGS = 10 V"
+symbol     = "RDS(on)"
+kind       = "electrical"
+scope      = "25C"
+typ        = 3.0
+max        = 3.5
+unit       = "mohm"
+conditions = "VGS = 10 V, ID = 50 A"
+cite       = "DS p.5, Table 4 Static characteristics, Drain-source on-state resistance RDS(on)"
+note       = "Table 1 prints RDS(on),max 3.5 mohm (DS p.1), same value. Tj = 25 degC only: no RDS(on) row over temperature (open item, see calc.py)."
+
+[param.norm_rds_100c]
+name       = "Normalized drain-source on-state resistance at Tj = 100 degC (curve)"
+symbol     = "RDS(on)/RDS(on)25C"
+kind       = "electrical"
+scope      = "na"
+typ        = 1.55
+unit       = ""
+conditions = "ID = 50 A, VGS = 10 V, normalized to 25 degC, Tj = 100 degC"
+cite       = "DS p.9, Diagram 10 figure Normalized drain-source on resistance, RDS(on)=f(Tj), ID = 50 A, VGS = 10 V, read at Tj = 100 degC"
+curve      = true
+note       = "Read by eye, +/-0.05 (re-read at 220 dpi against the 25 degC = 1.0 point). The figure has one unlabelled line: read as the typical curve (no typ or max line printed). Not a bound."
+
+[param.norm_rds_150c]
+reviewed = "kb1lqc 2026-11-26 02bbe506ec38"
+name       = "Normalized drain-source on-state resistance at Tj = 150 degC (curve)"
+symbol     = "RDS(on)/RDS(on)25C"
+kind       = "electrical"
+scope      = "na"
+typ        = 2.0
+unit       = ""
+conditions = "ID = 50 A, VGS = 10 V, normalized to 25 degC, Tj = 150 degC"
+cite       = "DS p.9, Diagram 10 figure Normalized drain-source on resistance, RDS(on)=f(Tj), ID = 50 A, VGS = 10 V, read at Tj = 150 degC"
+curve      = true
+note       = "Read by eye, +/-0.05 (re-read at 220 dpi against the 25 degC = 1.0 point). Unlabelled single line: typical curve, not a bound. The curve runs to about 175 degC (factor about 2.3 there); 150 degC is the printed Tj max."
+
+[param.norm_rds_m50c]
+name       = "Normalized drain-source on-state resistance at Tj = -50 degC (curve)"
+symbol     = "RDS(on)/RDS(on)25C"
+kind       = "electrical"
+scope      = "na"
+typ        = 0.651
+unit       = ""
+conditions = "ID = 50 A, VGS = 10 V, normalized to 25 degC, Tj = -50 degC"
+cite       = "DS p.9, Diagram 10 Normalized drain-source on resistance (figure), curve"
+curve      = true
+note       = "Axis fit (200 dpi, gridlines): Tj = -75 + (x - 960) / 2.1036 degC; RDS(on)/RDS(on)25 = 2.4 - (y - 445) / 300.5. Read accuracy about +/-1 %. Single unlabelled line, no max line printed. Conditions: ID = 50 A, VGS = 10 V."
+unchecked  = "curve read off Diagram 10, not a voltage; owner: module"
+
+[param.norm_rds_25c]
+name       = "Normalized drain-source on-state resistance at Tj = 25 degC (curve)"
+symbol     = "RDS(on)/RDS(on)25C"
+kind       = "electrical"
+scope      = "na"
+typ        = 1.0
+unit       = ""
+conditions = "ID = 50 A, VGS = 10 V, normalized to 25 degC, Tj = 25 degC"
+cite       = "DS p.9, Diagram 10 Normalized drain-source on resistance (figure), curve"
+curve      = true
+note       = "Axis fit (200 dpi, gridlines): Tj = -75 + (x - 960) / 2.1036 degC; RDS(on)/RDS(on)25 = 2.4 - (y - 445) / 300.5. Read accuracy about +/-1 %. Single unlabelled line, no max line printed. Conditions: ID = 50 A, VGS = 10 V. The curve is normalized to 25 degC, so 1.00 is the definition (curve reading 0.999)."
+unchecked  = "curve read off Diagram 10, not a voltage; owner: module"
+
+[param.norm_rds_75c]
+name       = "Normalized drain-source on-state resistance at Tj = 75 degC (curve)"
+symbol     = "RDS(on)/RDS(on)25C"
+kind       = "electrical"
+scope      = "na"
+typ        = 1.33
+unit       = ""
+conditions = "ID = 50 A, VGS = 10 V, normalized to 25 degC, Tj = 75 degC"
+cite       = "DS p.9, Diagram 10 Normalized drain-source on resistance (figure), curve"
+curve      = true
+note       = "Axis fit (200 dpi, gridlines): Tj = -75 + (x - 960) / 2.1036 degC; RDS(on)/RDS(on)25 = 2.4 - (y - 445) / 300.5. Read accuracy about +/-1 %. Single unlabelled line, no max line printed. Conditions: ID = 50 A, VGS = 10 V."
+unchecked  = "curve read off Diagram 10, not a voltage; owner: module"
+
+[param.norm_rds_125c]
+name       = "Normalized drain-source on-state resistance at Tj = 125 degC (curve)"
+symbol     = "RDS(on)/RDS(on)25C"
+kind       = "electrical"
+scope      = "na"
+typ        = 1.74
+unit       = ""
+conditions = "ID = 50 A, VGS = 10 V, normalized to 25 degC, Tj = 125 degC"
+cite       = "DS p.9, Diagram 10 Normalized drain-source on resistance (figure), curve"
+curve      = true
+note       = "Axis fit (200 dpi, gridlines): Tj = -75 + (x - 960) / 2.1036 degC; RDS(on)/RDS(on)25 = 2.4 - (y - 445) / 300.5. Read accuracy about +/-1 %. Single unlabelled line, no max line printed. Conditions: ID = 50 A, VGS = 10 V."
+unchecked  = "curve read off Diagram 10, not a voltage; owner: module"
+
+[param.norm_rds_175c]
+name       = "Normalized drain-source on-state resistance at Tj = 175 degC (curve)"
+symbol     = "RDS(on)/RDS(on)25C"
+kind       = "electrical"
+scope      = "na"
+typ        = 2.27
+unit       = ""
+conditions = "ID = 50 A, VGS = 10 V, normalized to 25 degC, Tj = 175 degC"
+cite       = "DS p.9, Diagram 10 Normalized drain-source on resistance (figure), curve"
+curve      = true
+note       = "Axis fit (200 dpi, gridlines): Tj = -75 + (x - 960) / 2.1036 degC; RDS(on)/RDS(on)25 = 2.4 - (y - 445) / 300.5. Read accuracy about +/-1 %. Single unlabelled line, no max line printed. Conditions: ID = 50 A, VGS = 10 V."
+unchecked  = "curve read off Diagram 10, not a voltage; owner: module"
+
+[param.rg]
+name       = "Gate resistance"
+symbol     = "RG"
+kind       = "electrical"
+scope      = "25C"
+typ        = 1.5
+max        = 2.3
+unit       = "ohm"
+conditions = ""
+cite       = "DS p.5, Table 4 Static characteristics, Gate resistance RG"
+
+[param.gfs]
+name       = "Transconductance"
+symbol     = "gfs"
+kind       = "electrical"
+scope      = "25C"
+min        = 26
+typ        = 52
+unit       = "A/V"
+conditions = "|VDS| >= 2|ID| RDS(on)max, ID = 50 A"
+cite       = "DS p.5, Table 4 Static characteristics, Transconductance gfs (footnote 6)"
+note       = "Printed unit S; S = A/V, stored as A/V (loader has no S unit). Footnote 6: defined by design, not subject to production test."
+
+# ---------------------------------------------------------------------------------------------------------------
+# Dynamic characteristics: DS p.5, Table 5 (at Tj = 25 degC). Ciss, Coss, Crss are defined by design (footnote 7).
+# ---------------------------------------------------------------------------------------------------------------
+
+[param.ciss]
+name       = "Input capacitance"
+symbol     = "Ciss"
+kind       = "electrical"
+scope      = "25C"
+typ        = 5500
+max        = 7200
+unit       = "pF"
+conditions = "VGS = 0 V, VDS = 50 V, f = 1 MHz"
+cite       = "DS p.5, Table 5 Dynamic characteristics, Input capacitance Ciss"
+note       = "Defined by design. Not subject to production test (footnote 7)."
+
+[param.coss]
+name       = "Output capacitance"
+symbol     = "Coss"
+kind       = "electrical"
+scope      = "25C"
+typ        = 780
+max        = 1000
+unit       = "pF"
+conditions = "VGS = 0 V, VDS = 50 V, f = 1 MHz"
+cite       = "DS p.5, Table 5 Dynamic characteristics, Output capacitance Coss"
+note       = "Defined by design. Not subject to production test (footnote 7)."
+
+[param.crss]
+name       = "Reverse transfer capacitance"
+symbol     = "Crss"
+kind       = "electrical"
+scope      = "25C"
+typ        = 19
+max        = 33
+unit       = "pF"
+conditions = "VGS = 0 V, VDS = 50 V, f = 1 MHz"
+cite       = "DS p.5, Table 5 Dynamic characteristics, Reverse transfer capacitance Crss"
+note       = "Defined by design. Not subject to production test (footnote 7)."
+
+[param.td_on]
+name       = "Turn-on delay time"
+symbol     = "td(on)"
+kind       = "electrical"
+scope      = "25C"
+typ        = 16
+unit       = "ns"
+conditions = "VDD = 50 V, VGS = 10 V, ID = 50 A, RG,ext = 1.6 ohm"
+cite       = "DS p.5, Table 5 Dynamic characteristics, Turn-on delay time td(on)"
+note       = "Typical only (no min or max printed)."
+
+[param.tr]
+name       = "Rise time"
+symbol     = "tr"
+kind       = "electrical"
+scope      = "25C"
+typ        = 11
+unit       = "ns"
+conditions = "VDD = 50 V, VGS = 10 V, ID = 50 A, RG,ext = 1.6 ohm"
+cite       = "DS p.5, Table 5 Dynamic characteristics, Rise time tr"
+note       = "Typical only."
+
+[param.td_off]
+name       = "Turn-off delay time"
+symbol     = "td(off)"
+kind       = "electrical"
+scope      = "25C"
+typ        = 25
+unit       = "ns"
+conditions = "VDD = 50 V, VGS = 10 V, ID = 50 A, RG,ext = 1.6 ohm"
+cite       = "DS p.5, Table 5 Dynamic characteristics, Turn-off delay time td(off)"
+note       = "Typical only."
+
+[param.tf]
+name       = "Fall time"
+symbol     = "tf"
+kind       = "electrical"
+scope      = "25C"
+typ        = 10
+unit       = "ns"
+conditions = "VDD = 50 V, VGS = 10 V, ID = 50 A, RG,ext = 1.6 ohm"
+cite       = "DS p.5, Table 5 Dynamic characteristics, Fall time tf"
+note       = "Typical only."
+
+# ---------------------------------------------------------------------------------------------------------------
+# Gate charge: DS p.6, Table 6. Charge rows are below.
+# ---------------------------------------------------------------------------------------------------------------
+
+[param.vplateau]
+name       = "Gate plateau voltage"
+symbol     = "Vplateau"
+kind       = "electrical"
+scope      = "25C"
+typ        = 6.4
+unit       = "V"
+conditions = "VDD = 50 V, ID = 50 A, VGS = 0 to 10 V"
+cite       = "DS p.6, Table 6 Gate charge characteristics, Gate plateau voltage Vplateau"
+note       = "Typical only (value in the Typ column, Max '-')."
+
+# ---------------------------------------------------------------------------------------------------------------
+# Reverse diode: DS p.6, Table 7 (charge row below).
+# ---------------------------------------------------------------------------------------------------------------
+
+[param.is_cont]
+name       = "Diode continuous forward current"
+symbol     = "IS"
+kind       = "electrical"
+scope      = "na"
+max        = 159
+unit       = "A"
+conditions = "TC = 25 degC"
+cite       = "DS p.6, Table 7 Reverse diode, Diode continuous forward current IS"
+note       = "Single stated temperature (TC = 25 degC)."
+
+[param.is_pulse]
+name       = "Diode pulse current"
+symbol     = "IS,pulse"
+kind       = "electrical"
+scope      = "na"
+max        = 656
+unit       = "A"
+conditions = "TC = 25 degC"
+cite       = "DS p.6, Table 7 Reverse diode, Diode pulse current IS,pulse"
+note       = "Condition cell is merged with IS on DS p.6 (render): TC = 25 degC applies to both rows."
+
+[param.vsd]
+name       = "Diode forward voltage"
+symbol     = "VSD"
+kind       = "electrical"
+scope      = "25C"
+typ        = 0.84
+max        = 1.2
+unit       = "V"
+conditions = "VGS = 0 V, IF = 50 A, Tj = 25 degC"
+cite       = "DS p.6, Table 7 Reverse diode, Diode forward voltage VSD"
+
+[param.trr]
+name       = "Reverse recovery time"
+symbol     = "trr"
+kind       = "electrical"
+scope      = "25C"
+typ        = 49
+max        = 98
+unit       = "ns"
+conditions = "VR = 50 V, IF = 50 A, diF/dt = 100 A/us"
+cite       = "DS p.6, Table 7 Reverse diode, Reverse recovery time trr"
+note       = "Defined by design. Not subject to production test (footnote 10)."
+
+# ---------------------------------------------------------------------------------------------------------------
+# Former blocked rows (EAS, Qg/Qgs/Qgd/Qsw/Qoss/Qrr), now loaded. Each cite is checked against the DS pages named.
+# ---------------------------------------------------------------------------------------------------------------
+
+[param.eas]
+reviewed = "kb1lqc 2026-11-24 8c2fa7dbdca7"
+name       = "Avalanche energy, single pulse"
+symbol     = "EAS"
+kind       = "abs_max"
+scope      = "na"
+max        = 398
+unit       = "mJ"
+conditions = "ID = 50 A, RGS = 25 ohm"
+cite       = "DS p.3, Table 2 Maximum ratings, Avalanche energy, single pulse EAS (footnote 4: Diagram 14)"
+unchecked  = "not a voltage; owner: module"
+
+[param.qgs]
+name       = "Gate to source charge"
+symbol     = "Qgs"
+kind       = "electrical"
+scope      = "25C"
+typ        = 35
+unit       = "nC"
+conditions = "VDD = 50 V, ID = 50 A, VGS = 0 to 10 V"
+cite       = "DS p.6, Table 6 Gate charge characteristics, Gate to source charge Qgs"
+
+[param.qg_th]
+name       = "Gate charge at threshold"
+symbol     = "Qg(th)"
+kind       = "electrical"
+scope      = "25C"
+typ        = 17
+unit       = "nC"
+conditions = "VDD = 50 V, ID = 50 A, VGS = 0 to 10 V"
+cite       = "DS p.6, Table 6 Gate charge characteristics, Gate charge at threshold Qg(th)"
+
+[param.qgd]
+name       = "Gate to drain charge"
+symbol     = "Qgd"
+kind       = "electrical"
+scope      = "25C"
+typ        = 12
+max        = 18
+unit       = "nC"
+conditions = "VDD = 50 V, ID = 50 A, VGS = 0 to 10 V"
+cite       = "DS p.6, Table 6 Gate charge characteristics, Gate to drain charge Qgd (footnote 9)"
+note       = "Defined by design. Not subject to production test (footnote 9)."
+
+[param.qsw]
+name       = "Switching charge"
+symbol     = "Qsw"
+kind       = "electrical"
+scope      = "25C"
+typ        = 30
+unit       = "nC"
+conditions = "VDD = 50 V, ID = 50 A, VGS = 0 to 10 V"
+cite       = "DS p.6, Table 6 Gate charge characteristics, Switching charge Qsw"
+
+[param.qg]
+reviewed = "kb1lqc 2026-11-24 7de9b511f44a"
+name       = "Gate charge total"
+symbol     = "Qg"
+kind       = "electrical"
+scope      = "25C"
+typ        = 70
+max        = 88
+unit       = "nC"
+conditions = "VDD = 50 V, ID = 50 A, VGS = 0 to 10 V"
+cite       = "DS p.6, Table 6 Gate charge characteristics, Gate charge total Qg (footnote 9)"
+note       = "Defined by design. Not subject to production test (footnote 9)."
+
+[param.qoss]
+name       = "Output charge"
+symbol     = "Qoss"
+kind       = "electrical"
+scope      = "25C"
+typ        = 90
+max        = 115
+unit       = "nC"
+conditions = "VDS = 50 V, VGS = 0 V"
+cite       = "DS p.6, Table 6 Gate charge characteristics, Output charge Qoss (footnote 9)"
+note       = "Defined by design. Not subject to production test (footnote 9)."
+
+[param.qrr]
+name       = "Reverse recovery charge"
+symbol     = "Qrr"
+kind       = "electrical"
+scope      = "25C"
+typ        = 72
+max        = 144
+unit       = "nC"
+conditions = "VR = 50 V, IF = 50 A, diF/dt = 100 A/us"
+cite       = "DS p.6, Table 7 Reverse diode, Reverse recovery charge Qrr (footnote 10)"
+note       = "Defined by design. Not subject to production test (footnote 10)."
+
+[pins]
+reviewed = "kb1lqc 2026-11-26 532281e14093"

@@ -1,0 +1,10 @@
+# Copyrighted or third-party downloads: kept locally, never committed (cites point to their pages)
+docs/datasheets/
+docs/vendor/
+
+# Generated
+out/
+__pycache__/
+.pytest_cache/
+.venv/
+.claude/settings.local.json

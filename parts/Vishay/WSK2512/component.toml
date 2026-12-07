@@ -1,0 +1,565 @@
+# Open item: no pin-1 marker in the vendor footprint (none added; the part is symmetric about its centre); check the orientation in KiCad.
+[part]
+value          = "WSK2512"
+series         = "resistor"                  # value and tolerance are design inputs; calc.mpn(value, tol_code) gives the part number
+value_param    = "res_range"                 # directory range (below); each tolerance range is clipped to it
+e_series       = ["VISHAY-DECADE"]           # two significant digits 10..99 per decade (Vishay Dale doc 30117, lib/series.py)
+series_power   = "p70"
+series_pins    = ["I1", "I2"]               # 4-terminal part: rated voltage is checked across the current terminals I1 and I2 (E1, E2 sense the same terminals)
+# No series_vlimit: the DS prints no limiting element voltage, rated voltage is (P x R)^1/2 (DS p.2).
+series_tolerances = { B = { tol = "tol_b", range = "r_range_b" }, D = { tol = "tol_d", range = "r_range_d" }, F = { tol = "tol_f", range = "r_range_f" } }   # code -> tolerance row + resistance range row
+series_tcr     = [{ tcr = "tcr_5m_200m", range = "tcr_5m_200m_range" }]   # TCR row + the range it applies to; Part.tcr(value) picks the row
+alternates     = []                          # EK (bulk) is the same part in other packaging (DS p.1) but the wrapper has no per-value alternates: open item
+manufacturer   = "Vishay Dale"               # printed on every DS page header (pp.1-4)
+description    = "0.005 to 0.2 ohm (decade values) +/-0.1 % / +/-0.5 % / +/-1.0 % 1 W 4-terminal (Kelvin) Power Metal Strip current-sense resistor series, 2512"
+category       = "current_sense_resistor"
+package        = "2512 (4-terminal Kelvin, Power Metal Strip)"
+datasheet_url  = "https://www.vishay.com/doc?30108"
+datasheet_file = "docs/datasheets/wsk2512.pdf"
+datasheet_rev  = "11-Dec-2023 (Document 30108)"
+datasheet_date = "2023-12-11"
+temp_grade     = "-65 to +170 degC"          # informational; the number lives in a param (operating range, DS p.2)
+kicad_symbol    = "WSK2512.kicad_sym"
+kicad_footprint = "WSK2512.kicad_mod"
+step            = "none"                     # no STEP in docs/vendor (open item)
+
+# Series of the WSK2512 model for 0.005 to 0.2 ohm (value set: decade table, Vishay Dale document 30117, "WSL Type
+# Resistors"; the WSK datasheet does not reference that table: open item). The single part WSK2512R0250D stays a
+# separate directory; its value (0.025 ohm, code D) is also reachable through components/Vishay/WSK2512.
+# No Absolute Maximum Ratings table exists in this datasheet. Ratings are Standard Electrical Specifications (DS p.1)
+# and Technical Specifications (DS p.2).
+
+[[pin]]
+number   = "1"
+name     = "I2"                            # matches WSK2512R0250D.kicad_sym pin 1 exactly
+type     = "passive"                       # matches the symbol
+function = "Current connection (I2)"
+cite     = "DS p.3, ELECTRICAL CONNECTION, I2 (figure, left terminal outer end) and Notes ('I1 and I2: current connection')"
+
+[[pin]]
+number   = "2"
+name     = "E2"
+type     = "passive"
+function = "Voltage sense connection (E2), on the I2 terminal"
+cite     = "DS p.3, ELECTRICAL CONNECTION, E2 (figure, left terminal notch) and Notes ('E1 and E2: voltage sense connections')"
+
+[[pin]]
+number   = "3"
+name     = "E1"
+type     = "passive"
+function = "Voltage sense connection (E1), on the I1 terminal"
+cite     = "DS p.3, ELECTRICAL CONNECTION, E1 (figure, right terminal notch) and Notes ('E1 and E2: voltage sense connections')"
+
+[[pin]]
+number   = "4"
+name     = "I1"
+type     = "passive"
+function = "Current connection (I1)"
+cite     = "DS p.3, ELECTRICAL CONNECTION, I1 (figure, right terminal outer end) and Notes ('I1 and I2: current connection')"
+
+# Resistance ranges and tolerances (DS p.1, Standard Electrical Specifications; tolerance codes DS p.1, Global Part Number Information).
+
+[param.res_range]
+reviewed = "kb1lqc 2026-12-05 1f1b0c1736de"
+name       = "Series resistance range (this directory)"
+kind       = "electrical"
+scope      = "na"
+min        = 0.005
+max        = 0.2
+unit       = "ohm"
+conditions = ""
+cite       = "DS p.2, SOLDER PAD DIMENSIONS table, resistance range 0.005 to 0.2 row (also DS p.2, DIMENSIONS table, row 0.005 to 0.2)"
+note       = "Directory range: the high-value part of the WSK2512 model, split where the DS pad dimensions (a, l) change (0.005 ohm). Each tolerance range is clipped to it: code B (0.01 to 0.2 ohm) starts at 0.01, D (0.001 to 0.2) and F (0.0005 to 0.2) at 0.005."
+
+[param.r_range_b]
+reviewed = "kb1lqc 2026-12-05 3a019ebd5d98"
+name       = "Resistance value range, +/-0.1 % tolerance (code B)"
+kind       = "electrical"
+scope      = "na"
+min        = 0.01
+max        = 0.2
+unit       = "ohm"
+conditions = ""
+cite       = "DS p.1, Standard Electrical Specifications, Resistance value range TOL. +/-0.1 % column, 0.01 to 0.2 row"
+note       = "As printed for the whole WSK2512 model; the series clips it to res_range."
+
+[param.r_range_d]
+reviewed = "kb1lqc 2026-12-05 3799f9540a23"
+name       = "Resistance value range, +/-0.5 % tolerance (code D)"
+kind       = "electrical"
+scope      = "na"
+min        = 0.001
+max        = 0.2
+unit       = "ohm"
+conditions = ""
+cite       = "DS p.1, Standard Electrical Specifications, Resistance value range TOL. +/-0.5 % column, 0.001 to 0.2 row"
+note       = "As printed for the whole WSK2512 model; the series clips it to res_range."
+
+[param.r_range_f]
+reviewed = "kb1lqc 2026-12-05 be1766f13389"
+name       = "Resistance value range, +/-1.0 % tolerance (code F)"
+kind       = "electrical"
+scope      = "na"
+min        = 0.0005
+max        = 0.2
+unit       = "ohm"
+conditions = ""
+cite       = "DS p.1, Standard Electrical Specifications, Resistance value range TOL. +/-1.0 % column, 0.0005 to 0.2 row"
+note       = "As printed for the whole WSK2512 model; the series clips it to res_range."
+
+[param.tol_b]
+name       = "Resistance tolerance, code B"
+symbol     = "TOL"
+kind       = "electrical"
+scope      = "na"
+min        = -0.1
+max        = 0.1
+unit       = "%"
+conditions = ""
+cite       = "DS p.1, Standard Electrical Specifications, TOL. +/-0.1 % column; DS p.1, Global Part Number Information, tolerance code B = +/-0.1 %"
+note       = "The DS does not state the reference temperature for the tolerance."
+
+[param.tol_d]
+reviewed = "kb1lqc 2026-12-05 6e93e3dcc401"
+name       = "Resistance tolerance, code D"
+symbol     = "TOL"
+kind       = "electrical"
+scope      = "na"
+min        = -0.5
+max        = 0.5
+unit       = "%"
+conditions = ""
+cite       = "DS p.1, Standard Electrical Specifications, TOL. +/-0.5 % column; DS p.1, Global Part Number Information, tolerance code D = +/-0.5 %"
+note       = "The DS does not state the reference temperature for the tolerance."
+
+[param.tol_f]
+name       = "Resistance tolerance, code F"
+symbol     = "TOL"
+kind       = "electrical"
+scope      = "na"
+min        = -1.0
+max        = 1.0
+unit       = "%"
+conditions = ""
+cite       = "DS p.1, Standard Electrical Specifications, TOL. +/-1.0 % column; DS p.1, Global Part Number Information, tolerance code F = +/-1.0 %"
+note       = "The DS does not state the reference temperature for the tolerance."
+
+# TCR by resistance range (DS p.2, Technical Specifications). Each row has a range row (_range) used by Part.tcr(value).
+
+[param.tcr_5m_200m]
+reviewed = "kb1lqc 2026-11-22 de380a544554"
+name       = "Temperature coefficient of resistance, 0.005 ohm to 0.2 ohm"
+symbol     = "TCR"
+kind       = "electrical"
+scope      = "na"
+min        = -35
+max        = 35
+unit       = "ppm/degC"
+conditions = "Resistance range 0.005 ohm to 0.2 ohm"
+cite       = "DS p.2, Technical Specifications, Temperature coefficient (RESISTOR CHARACTERISTICS), +/-35 for 0.005 ohm to 0.2 ohm"
+note       = "DS p.1 Features says 'low TCR (< 20 ppm/degC)'. Feature text is not a specification; the table value +/-35 is used (open item). The DS states neither the reference temperature nor the temperature span over which the TCR holds. Selected per value by Part.tcr(value) through [part] series_tcr (its range row is tcr_5m_200m_range)."
+
+[param.tcr_5m_200m_range]
+reviewed = "kb1lqc 2026-12-05 6b6b54ee8744"
+name       = "TCR range: 0.005 ohm to 0.2 ohm"
+kind       = "electrical"
+scope      = "na"
+min        = 0.005
+max        = 0.2
+unit       = "ohm"
+conditions = ""
+cite       = "DS p.2, Technical Specifications, Temperature coefficient, range 0.005 ohm to 0.2 ohm"
+note       = "Range for which the TCR row of the same name applies, as printed."
+
+[param.p70]
+reviewed = "kb1lqc 2026-11-22 fe32af6faf28"
+name       = "Power rating at 70 degC ambient"
+symbol     = "P70 degC"
+kind       = "rec_op"
+scope      = "na"
+max        = 1.0
+unit       = "W"
+conditions = "Ambient 70 degC; one rating for every value of the WSK2512 model"
+cite       = "DS p.1, Standard Electrical Specifications, POWER RATING P70 degC, W, 1.0"
+note       = "Rating: a maximum, stored as max. No abs-max table. Rated against AMBIENT (DS p.3 DERATING axis); self-heating is not given."
+unchecked  = "dissipation depends on the load current; owner: module (calc.dissipation vs calc.rated_power)"
+
+[param.max_working_voltage]
+reviewed = "kb1lqc 2026-12-05 0942a3930372"
+name       = "Maximum working voltage"
+kind       = "rec_op"
+scope      = "na"
+text       = "(P x R)^1/2"
+unit       = "V"
+conditions = ""
+cite       = "DS p.2, Technical Specifications, Maximum working voltage, (P x R)^1/2"
+note       = "Formula, not a number. calc.py max_working_voltage implements it. The DS prints no limiting element voltage, so the series has no series_vlimit."
+unchecked  = "formula rating; owner: module (calc.max_working_voltage)"
+
+[param.t_oper]
+reviewed = "kb1lqc 2026-11-22 e2e3360a4008"
+name       = "Operating temperature range"
+kind       = "rec_op"
+scope      = "na"
+min        = -65
+max        = 170
+unit       = "degC"
+conditions = ""
+cite       = "DS p.2, Technical Specifications, Operating temperature range, -65 to +170"
+note       = "The DS does not say whether this is ambient or element temperature; read as ambient (DS p.3 DERATING axis). Only temperature rating in the DS (no storage or abs-max row)."
+check_ambient = true
+
+[param.derate_knee]
+reviewed = "kb1lqc 2026-11-22 95c5c286de7e"
+name       = "Derating knee: 100 % rated power up to"
+symbol     = "TA knee"
+kind       = "rec_op"
+scope      = "na"
+typ        = 70
+unit       = "degC"
+conditions = ""
+cite       = "DS p.3, Figure: DERATING graph (unnumbered; rated power vs ambient, 100 % line ends at 70 degC); coincides with DS p.1 P70 degC"
+curve      = true
+note       = "Read off the graph. Not a worst-case bound (curve)."
+unchecked  = "curve value; used by calc.rated_power"
+
+[param.derate_zero]
+reviewed = "kb1lqc 2026-11-22 d8484fe64f5e"
+name       = "Derating: 0 % rated power at"
+symbol     = "TA zero"
+kind       = "rec_op"
+scope      = "na"
+typ        = 170
+unit       = "degC"
+conditions = ""
+cite       = "DS p.3, Figure: DERATING graph (unnumbered; rated power vs ambient, line reaches 0 % at 170 degC)"
+curve      = true
+note       = "Read off the graph (no printed number). Coincides with the top of the operating range (DS p.2). Linear between knee and zero (graph shape)."
+
+# Performance test limits (DS p.3, PERFORMANCE, TEST LIMITS), printed as "± X % + 0.0005 ohm".
+# Total limit for each row: ±(X % of R + 0.0005 ohm). The percent term is stored as min = -X, max = X; the additive
+# 0.0005 ohm is stored once in perf_offset_ohm (the printed "+" is one-sided, so it is max only).
+# The DS gives no end-of-life guarantee outside these conditions; typical performance is better (DS p.3 note).
+unchecked  = "curve value; used by calc.rated_power"
+
+[param.perf_offset_ohm]
+reviewed = "kb1lqc 2026-11-22 d61fe9b7a6fc"
+name       = "Performance test limit, additive term (all PERFORMANCE rows)"
+kind       = "electrical"
+scope      = "na"
+min        = -0.0005
+max        = 0.0005
+unit       = "ohm"
+conditions = "Added to the percent term of every PERFORMANCE row: total limit ±(X % of R + 0.0005 ohm)"
+cite       = "DS p.3, PERFORMANCE, TEST LIMITS column, '+ 0.0005 ohm' (all rows)"
+note       = "Printed '± X % + 0.0005 Ω' with no brackets. Stored symmetric, ±(X % of R + 0.0005 ohm): the conservative worst-case reading (a one-sided +0.0005 would understate the low side). Open item: confirm the reading with Vishay."
+
+[param.perf_thermal_shock]
+name       = "Resistance change, thermal shock"
+kind       = "electrical"
+scope      = "na"
+min        = -0.5
+max        = 0.5
+unit       = "%"
+conditions = "-55 degC to +150 degC, 1000 cycles, 15 min at each extreme"
+cite       = "DS p.3, PERFORMANCE, Thermal shock, TEST LIMITS"
+note       = "Printed ± 0.5 %. Total limit ±(0.5 % of R + 0.0005 ohm); add perf_offset_ohm."
+
+[param.perf_short_time_overload]
+name       = "Resistance change, short time overload"
+kind       = "electrical"
+scope      = "na"
+min        = -0.5
+max        = 0.5
+unit       = "%"
+conditions = "Overload level not printed; DS refers to external link www.vishay.com/en/resistors/power-metal-strip-calculator/"
+cite       = "DS p.3, PERFORMANCE, Short time overload, TEST LIMITS"
+note       = "Printed ± 0.5 %. Total limit ±(0.5 % of R + 0.0005 ohm); add perf_offset_ohm. Do not apply to any specific overload: the DS gives no level. Pulse capability has no numbers in the DS (online calculator only)."
+
+[param.perf_low_temp_operation]
+name       = "Resistance change, low temperature operation"
+kind       = "electrical"
+scope      = "na"
+min        = -0.5
+max        = 0.5
+unit       = "%"
+conditions = "-65 degC for 24 h"
+cite       = "DS p.3, PERFORMANCE, Low temperature operation, TEST LIMITS"
+note       = "Printed ± 0.5 %. Total limit ±(0.5 % of R + 0.0005 ohm); add perf_offset_ohm."
+
+[param.perf_high_temp_exposure]
+name       = "Resistance change, high temperature exposure"
+kind       = "electrical"
+scope      = "na"
+min        = -1.0
+max        = 1.0
+unit       = "%"
+conditions = "1000 h at +170 degC"
+cite       = "DS p.3, PERFORMANCE, High temperature exposure, TEST LIMITS"
+note       = "Printed ± 1.0 % (not 0.5 %). Total limit ±(1.0 % of R + 0.0005 ohm); add perf_offset_ohm."
+
+[param.perf_bias_humidity]
+name       = "Resistance change, bias humidity"
+kind       = "electrical"
+scope      = "na"
+min        = -0.5
+max        = 0.5
+unit       = "%"
+conditions = "+85 degC, 85 % RH, 10 % bias, 1000 h"
+cite       = "DS p.3, PERFORMANCE, Bias humidity, TEST LIMITS"
+note       = "Printed ± 0.5 %. Total limit ±(0.5 % of R + 0.0005 ohm); add perf_offset_ohm."
+
+[param.perf_mechanical_shock]
+name       = "Resistance change, mechanical shock"
+kind       = "electrical"
+scope      = "na"
+min        = -0.5
+max        = 0.5
+unit       = "%"
+conditions = "100 g for 6 ms, 5 pulses"
+cite       = "DS p.3, PERFORMANCE, Mechanical shock, TEST LIMITS"
+note       = "Printed ± 0.5 %. Total limit ±(0.5 % of R + 0.0005 ohm); add perf_offset_ohm."
+
+[param.perf_vibration]
+name       = "Resistance change, vibration"
+kind       = "electrical"
+scope      = "na"
+min        = -0.5
+max        = 0.5
+unit       = "%"
+conditions = "Frequency varied 10 Hz to 2000 Hz in 1 min, 3 directions, 12 h"
+cite       = "DS p.3, PERFORMANCE, Vibration, TEST LIMITS"
+note       = "Printed ± 0.5 %. Total limit ±(0.5 % of R + 0.0005 ohm); add perf_offset_ohm."
+
+[param.perf_load_life]
+reviewed = "kb1lqc 2026-11-26 73ea94ab5ca7"
+name       = "Resistance change, load life"
+kind       = "electrical"
+scope      = "na"
+min        = -1.0
+max        = 1.0
+unit       = "%"
+conditions = "1000 h at rated power, +70 degC, 1.5 h ON, 0.5 h OFF"
+cite       = "DS p.3, PERFORMANCE, Load life, TEST LIMITS"
+note       = "Printed ± 1.0 % (not 0.5 %). Total limit ±(1.0 % of R + 0.0005 ohm); add perf_offset_ohm."
+
+[param.perf_solder_heat]
+reviewed = "kb1lqc 2026-12-05 ae3f0c3e1266"
+name       = "Resistance change, resistance to solder heat"
+kind       = "electrical"
+scope      = "na"
+min        = -0.5
+max        = 0.5
+unit       = "%"
+conditions = "+260 degC solder, 10 s to 12 s dwell, 25 mm/s emergence"
+cite       = "DS p.3, PERFORMANCE, Resistance to solder heat, TEST LIMITS"
+note       = "Printed ± 0.5 %. Total limit ±(0.5 % of R + 0.0005 ohm); add perf_offset_ohm."
+
+[param.perf_moisture]
+name       = "Resistance change, moisture resistance"
+kind       = "electrical"
+scope      = "na"
+min        = -0.5
+max        = 0.5
+unit       = "%"
+conditions = "MIL-STD-202, method 106, 0 % power, 7a and 7b not required"
+cite       = "DS p.3, PERFORMANCE, Moisture resistance, TEST LIMITS"
+note       = "Printed ± 0.5 %. Total limit ±(0.5 % of R + 0.0005 ohm); add perf_offset_ohm."
+
+# Mechanical data (DS p.2). mm values in brackets are stored; min/max are nominal ±0.254 mm (printed tolerance).
+
+[param.dim_l]
+reviewed = "kb1lqc 2026-11-26 5060f55a3dc8"
+name       = "Body length"
+symbol     = "L"
+kind       = "mechanical"
+scope      = "na"
+min        = 6.096
+typ        = 6.35
+max        = 6.604
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, DIMENSIONS table (mm in brackets), row 0.005 to 0.2, column L"
+note       = "Printed 6.35 +/-0.254 mm (0.250 in). Same for all resistance rows. min/max = nominal ±0.254 mm (arithmetic on the printed tolerance)."
+
+[param.dim_w]
+reviewed = "kb1lqc 2026-11-26 a909de691a90"
+name       = "Body width"
+symbol     = "W"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.926
+typ        = 3.18
+max        = 3.434
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, DIMENSIONS table (mm in brackets), row 0.005 to 0.2, column W"
+note       = "Printed 3.18 +/-0.254 mm (0.125 in). Same for all resistance rows. min/max = nominal ±0.254 mm (arithmetic on the printed tolerance)."
+
+[param.dim_h]
+reviewed = "kb1lqc 2026-11-26 01dce4977c5b"
+name       = "Body height"
+symbol     = "H"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.381
+typ        = 0.635
+max        = 0.889
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, DIMENSIONS table (mm in brackets), row 0.005 to 0.2, column H"
+note       = "Printed 0.635 +/-0.254 mm (0.025 in). Same for all resistance rows. min/max = nominal ±0.254 mm (arithmetic on the printed tolerance)."
+
+[param.dim_t]
+reviewed = "kb1lqc 2026-11-26 b703dd8a069a"
+name       = "Terminal length (T)"
+symbol     = "T"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.936
+typ        = 1.19
+max        = 1.444
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, DIMENSIONS table (mm in brackets), row 0.005 to 0.2, column T"
+note       = "Printed 1.19 +/-0.254 mm (0.047 in) for 0.005 to 0.2 ohm; other rows differ. min/max = nominal ±0.254 mm (arithmetic on the printed tolerance)."
+
+[param.dim_a]
+reviewed = "kb1lqc 2026-11-26 50a42076c781"
+name       = "Terminal width, A"
+symbol     = "A"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.508
+typ        = 0.762
+max        = 1.016
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, DIMENSIONS table (mm in brackets), row 0.005 to 0.2, column A"
+note       = "Printed 0.762 +/-0.254 mm (0.030 in). Same for all resistance rows. min/max = nominal ±0.254 mm (arithmetic on the printed tolerance)."
+
+[param.dim_b]
+reviewed = "kb1lqc 2026-11-26 51cee1e27a14"
+name       = "Terminal width, B"
+symbol     = "B"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.254
+typ        = 0.508
+max        = 0.762
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, DIMENSIONS table (mm in brackets), row 0.005 to 0.2, column B"
+note       = "Printed 0.508 +/-0.254 mm (0.020 in). Same for all resistance rows. min/max = nominal ±0.254 mm (arithmetic on the printed tolerance)."
+
+# Land pattern (DS p.2, SOLDER PAD DIMENSIONS, row 0.005 to 0.2). The DS labels these only by letter on the
+# diagram. The feature for each letter is an INFERENCE from the diagram (not printed); see each note.
+
+[param.pad_a]
+reviewed = "kb1lqc 2026-12-06 13a90edaed0b"
+name       = "Land pattern dimension a (DS p.2 diagram)"
+symbol     = "a"
+kind       = "mechanical"
+scope      = "na"
+typ        = 2.29
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, SOLDER PAD DIMENSIONS (mm in brackets), row 0.005 to 0.2, column a"
+note       = "Printed 0.090 in (2.29 mm). INFERRED: a = X length of the current pad (footprint pad 1 X); the figure extension lines span the sense-pad outer end to the current-pad inner end."
+
+[param.pad_b]
+reviewed = "kb1lqc 2026-12-06 b67db4dfd09b"
+name       = "Land pattern dimension b (DS p.2 diagram)"
+symbol     = "b"
+kind       = "mechanical"
+scope      = "na"
+typ        = 3.30
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, SOLDER PAD DIMENSIONS (mm in brackets), row 0.005 to 0.2, column b"
+note       = "Printed 0.130 in (3.30 mm). INFERRED feature, not printed: overall Y span of the pattern (3.30 = footprint -1.651..+1.651 mm). Arrow b runs from the top of the upper current pad to the bottom of the sense pad."
+
+[param.pad_c]
+reviewed = "kb1lqc 2026-12-06 293579918943"
+name       = "Land pattern dimension c (DS p.2 diagram)"
+symbol     = "c"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.76
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, SOLDER PAD DIMENSIONS (mm in brackets), row 0.005 to 0.2, column c"
+note       = "Printed 0.030 in (0.76 mm). INFERRED feature, not printed: width of the sense pad (arrow c spans its short edge)."
+
+[param.pad_d]
+reviewed = "kb1lqc 2026-12-06 2ac7b8fb1f26"
+name       = "Land pattern dimension d (DS p.2 diagram)"
+symbol     = "d"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.51
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, SOLDER PAD DIMENSIONS (mm in brackets), row 0.005 to 0.2, column d"
+note       = "Printed 0.020 in (0.51 mm). INFERRED feature, not printed: gap between the current pad and the sense pad (arrow d)."
+
+[param.pad_e]
+reviewed = "kb1lqc 2026-12-06 a97c2842c699"
+name       = "Land pattern dimension e (DS p.2 diagram)"
+symbol     = "e"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.70
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, SOLDER PAD DIMENSIONS (mm in brackets), row 0.005 to 0.2, column e"
+note       = "Printed 0.067 in (1.70 mm). INFERRED feature, not printed: length of the sense pad (arrow e spans its long edge)."
+
+[param.pad_l]
+reviewed = "kb1lqc 2026-12-06 70c059aae59b"
+name       = "Land pattern dimension l (DS p.2 diagram)"
+symbol     = "l"
+kind       = "mechanical"
+scope      = "na"
+typ        = 3.68
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, SOLDER PAD DIMENSIONS (mm in brackets), row 0.005 to 0.2, column l"
+note       = "Printed 0.145 in (3.68 mm). INFERRED, supported by footprint and figure: l = gap between the two current pads."
+
+# Kelvin land pattern for the [land] map (DS p.2, SOLDER PAD DIMENSIONS, row 0.005 to 0.2; typ only, printed in inches with mm in brackets).
+
+[param.land_pad_count]
+reviewed = "kb1lqc 2026-12-06 bbbbb9c1fb68"
+name       = "Land pattern pad count"
+symbol     = "N"
+kind       = "mechanical"
+scope      = "na"
+typ        = 4
+unit       = ""
+conditions = "Solder pad dimensions, row 0.005 to 0.2: two force pads and two sense pads"
+cite       = "DS p.2, SOLDER PAD DIMENSIONS drawing, pads counted on the figure (two force, two sense)"
+note       = "Count of land pads in the drawing (two force, two sense), not a printed value. Unitless."
+
+[land]
+pad_count = "land_pad_count"
+force_len = "pad_a"
+force_gap = "pad_l"
+sense_len = "pad_e"
+sense_wid = "pad_c"
+fs_gap    = "pad_d"
+end_span  = "pad_b"
+
+[param.weight]
+reviewed = "kb1lqc 2026-11-26 ffed09cfe47e"
+name       = "Weight"
+kind       = "mechanical"
+scope      = "na"
+typ        = 63.6
+unit       = "mg"
+conditions = "typical; DS prints 63.6 g per 1000 pieces"
+cite       = "DS p.1, Standard Electrical Specifications, WEIGHT (typical) g/1000 pieces, row WSK2512"
+note       = "Per part: 63.6 g per 1000 pieces = 63.6 mg per part. Typical only."
+
+[pins]
+reviewed = "kb1lqc 2026-11-26 9ac15ff224f5"

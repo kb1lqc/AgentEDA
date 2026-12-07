@@ -1,0 +1,1050 @@
+# Murata GCM188 series: 1608M (0603) X7R (R7) and C0G (5C) MLCCs, a capacitor series (docs/SPEC.md, "Capacitor series").
+# One directory per Murata size+thickness code (the symbol, footprint and STEP are per directory). Every orderable value
+# is a row of catalog.csv, generated from Murata's product-list export by
+#   python3 -m lib.catalog murata-gcm docs/vendor/Murata_GCM/series-product-list.csv components/Murata/GCM188 --dielectrics X7R,C0G
+# and cited per row to that export (a manufacturer export, not a datasheet). X7R and C0G rows are listed; each
+# dielectric has its temperature-characteristic row (tc_x7r, tc_c0g) and its operating-temperature row (op_temp_*).
+# Row scopes: rows without a restriction apply to every part; rows with dielectric = "X7R" to every X7R part; rows with
+# parts = [...] only to the catalog values named there. The part-restricted rows come from the two reference sheets this
+# directory has: GCM188R71H104KA57 (X7R, rows without suffix) and GCM1885C1H101GA16 (C0G, rows with suffix _c0g); the
+# other catalog parts have no per-part datasheet rows (open item).
+# Sources of the per-part rows: docs/datasheets/GCM188R71H104KA57-01A-EN.pdf (Murata reference sheet, "product specifications as of Apr.8,2026")
+# and docs/datasheets/GCM1885C1H101GA16-01A-EN.pdf (Murata reference sheet, "product specifications as of Apr.7,2026").
+# Lifecycle, revision currency, errata and PCN: not checked (no web access).
+#
+# Part decode (DS p.2, MURATA Part No. System, example GCM188R71H104KA57D): GCM series, 18 = L x W 1608M (0603) 1.6 x 0.8, 8 = T 0.8 mm, R7 = X7R (EIA), 1H = DC 50 V, 104 = 0.1 uF, K = +/-10 %, A57 = individual specification (Murata control code), D = package.
+# Package letters (DS p.2 Package table): D = phi180 reel, paper tape W8P4, 4000 pcs/reel; W = phi180, W8P2, 8000 pcs/reel; J = phi330, W8P4, 10000 pcs/reel; V = phi330, W8P2, 30000 pcs/reel.
+#   MPN = catalog value + package letter; default letter D (the example package); the others are the same part in other packaging.
+# The decode tables in lib/catalog.py are a cross-check of the export only ("Not a DS rule"): the reference sheet decodes
+# just its own example number.
+#
+# Open items (DS gives no numbers, so nothing is stored):
+#   - DC voltage characteristic (X7R capacitance loss under DC bias): the DS figure is an example for another sample
+#     (R(R1)); no number is printed, so nothing is stored as a bound (see the dc_bias row). capacitance_worst_pct/_ppm exclude it.
+#   - AC voltage characteristic: text only. Self-heating (< 20 degC) and the AC peak rule are stored (self_heating, ac_peak).
+#   - Aging (capacitance decrease with time): DS p.14, section 6, figure "Example of Change Over Time (Aging
+#     characteristics)" only (rendered and read); no rate printed.
+#   - Operating temperature range is a single row (-55 to 125 degC); no derating curve is printed.
+# Product URL: the reference sheet prints no product page address; the only URL printed in the PDF is
+# No datasheet URL is printed (only a contact form); datasheet_url says so and datasheet_file is the source (open item).
+
+[part]
+value           = "GCM188"                    # series: the catalog values are rows of catalog.csv
+manufacturer    = "Murata"
+description     = "Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 1608M (0603), AEC-Q200 (GCM series)"
+category        = "capacitor_mlcc"
+package         = "1608M (0603)"
+kicad_symbol    = "GCM188.kicad_sym"
+kicad_footprint = "GCM188.kicad_mod"
+step            = "GCM188.step"
+datasheet_url   = ""  # open item: the reference sheet prints no datasheet URL (only a contact form); use datasheet_file
+datasheet_file  = "docs/datasheets/GCM188R71H104KA57-01A-EN.pdf"  # reference sheet of GCM188R71H104KA57; the per-part rows come from it
+datasheet_rev   = "01A"
+datasheet_date  = "2026-04"                   # DS p.2 "product specifications are as of Apr.8,2026"
+series          = "capacitor"
+catalog         = "catalog.csv"
+catalog_decoder = "murata-gcm"          # lib.check re-decodes every row (lib/catalog.py tables, cross-check only)
+tc_param        = { X7R = "tc_x7r", C0G = "tc_c0g" }  # dielectric -> the row holding its temperature characteristic
+package_default    = "D"                      # DS p.2 Package table: the example package letter
+package_alternates = ["W", "J", "V"]          # DS p.2 Package table: the other package letters (packaging only)
+
+# Pins: DS p.2 Type & Dimension figure. Non-polarized two-terminal chip capacitor; pin names are the terminal numbers.
+
+[[pin]]
+number   = "1"
+name     = "1"
+type     = "passive"
+function = "Capacitor terminal (non-polarized)"
+cite     = "DS p.2, Type & Dimension, image:Dimension"
+
+[[pin]]
+number   = "2"
+name     = "2"
+type     = "passive"
+function = "Capacitor terminal (non-polarized)"
+cite     = "DS p.2, Type & Dimension, image:Dimension"
+
+# Shared rows: size and series generic (apply to every variant in this family).
+
+# Land pattern (footprint, reflow). Size-generic for the 1608M size. DS p.27 "2. Land Dimensions", Table 2 (Reflow),
+# row "1.6x0.8 (+/-0.10)", chip code 18 (1608M). The DS labels the dimensions only by letter (figure on p.27): neutral
+# names. Inferred meaning, not printed: a = land-to-land gap, b = land length, c = land width. Ranges as printed.
+# Flow soldering (Table 1) also covers 1.6x0.8 (code 18, a 0.6 to 1.0, b 0.8 to 0.9, c 0.6 to 0.8). Not stored: the
+# reflow row is the one for the reflow mounting method (DS p.2 lists Flow and Reflow). Open item: pick flow or reflow.
+
+[param.land_a]
+reviewed = "kb1lqc 2026-11-27 08ed5016bb77"
+name       = "Land pattern dimension a (reflow)"
+symbol     = "a"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.6
+max        = 0.8
+unit       = "mm"
+conditions = "Reflow soldering, chip 1.6x0.8 (+/-0.10), chip code 18"
+cite       = "DS p.27, 2. Land Dimensions, Table 2 Reflow Soldering Method, 1.6x0.8 (+/-0.10), a"
+note       = "Letter label only in the DS figure; neutral name. Inferred meaning: gap between lands (not printed)."
+
+[param.land_b]
+reviewed = "kb1lqc 2026-11-27 1d043cb5c6f1"
+name       = "Land pattern dimension b (reflow)"
+symbol     = "b"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.6
+max        = 0.7
+unit       = "mm"
+conditions = "Reflow soldering, chip 1.6x0.8 (+/-0.10), chip code 18"
+cite       = "DS p.27, 2. Land Dimensions, Table 2 Reflow Soldering Method, 1.6x0.8 (+/-0.10), b"
+note       = "Letter label only in the DS figure; neutral name. Inferred meaning: land length, outer side (not printed)."
+
+[param.land_c]
+reviewed = "kb1lqc 2026-11-27 10619f411f80"
+name       = "Land pattern dimension c (reflow)"
+symbol     = "c"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.6
+max        = 0.8
+unit       = "mm"
+conditions = "Reflow soldering, chip 1.6x0.8 (+/-0.10), chip code 18"
+cite       = "DS p.27, 2. Land Dimensions, Table 2 Reflow Soldering Method, 1.6x0.8 (+/-0.10), c"
+note       = "Letter label only in the DS figure; neutral name. Inferred meaning: land width across the chip (not printed)."
+
+# Per-part rows (GCM188R71H104KA57, from its reference sheet) and X7R rows
+
+# Rated value (DS p.2, Rated Value)
+
+[param.capacitance_ds]
+parts = ["GCM188R71H104KA57"]
+name       = "Capacitance"
+symbol     = "C"
+kind       = "electrical"
+scope      = "25C"
+typ        = 0.1
+unit       = "uF"
+conditions = "25 degC, 1.0 +/-0.1 kHz, 1.0 +/-0.2 Vrms (DS p.5, No. 17)"
+cite       = "DS p.2, Rated Value, Capacitance (0.1uF)"
+
+[param.rated_v_ds]
+parts = ["GCM188R71H104KA57"]
+name       = "Rated voltage (DC)"
+kind       = "rec_op"
+scope      = "na"
+min        = -50
+max        = 50
+unit       = "V"
+min_ref    = "2"
+max_ref    = "2"
+unchecked  = "the generated rated_voltage check applies the catalog rated voltage of the selected part; this per-part row duplicates it (owner: module)"
+conditions = "Voltage between pin 1 and pin 2 (non-polarized; either polarity)"
+cite       = "DS p.2, Rated Value, Rated Voltage (DC 50V)"
+note       = "DS prints DC 50V with no MIN/MAX label. Stored symmetric (min -50, max 50) because the part is non-polarized: |V(1)-V(2)| <= 50 V. The wrapper checks the catalog rating (same value for this part), not this row."
+
+[param.tolerance_ds]
+parts = ["GCM188R71H104KA57"]
+name       = "Capacitance tolerance"
+kind       = "electrical"
+scope      = "na"
+min        = -10
+max        = 10
+unit       = "%"
+conditions = ""
+cite       = "DS p.2, Rated Value, Capacitance Tolerance (+/-10 %)"
+note       = "Printed +/-10 % as a limit: min -10, max 10 (SPEC +/-X rule)."
+
+# Type & Dimension (DS p.2). L and W are shared (component.toml).
+
+[param.thickness_t]
+reviewed = "kb1lqc 2026-11-27 de1dfd0932c5"
+parts = ["GCM188R71H104KA57"]
+name       = "Thickness (T)"
+symbol     = "T"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.7
+typ        = 0.8
+max        = 0.9
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, Type & Dimension, T (0.8+/-0.1)"
+note       = "min and max are the printed nominal 0.8 -/+ 0.1 (arithmetic)."
+
+[param.dim_e]
+reviewed = "kb1lqc 2026-11-27 900ea78e6833"
+parts = ["GCM188R71H104KA57"]
+name       = "Terminal width (e)"
+symbol     = "e"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.2
+max        = 0.5
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, Type & Dimension, e (0.2 to 0.5)"
+
+[param.dim_g]
+reviewed = "kb1lqc 2026-11-27 7fa845debff5"
+parts = ["GCM188R71H104KA57"]
+name       = "Gap between terminals (g)"
+symbol     = "g"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.5
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, Type & Dimension, g (0.5 min.)"
+note       = "Printed as a minimum only; no max stored."
+
+# Specifications and Test Methods, initial (25 degC) limits
+
+[param.df_25c]
+parts = ["GCM188R71H104KA57"]
+name       = "Dissipation factor (DF), initial"
+symbol     = "DF"
+kind       = "electrical"
+scope      = "25C"
+max        = 0.025
+unit       = ""
+conditions = "25 degC, 1.0 +/-0.1 kHz, 1.0 +/-0.2 Vrms"
+cite       = "DS p.5, Specifications and Test Methods, No. 18 Q or Dissipation Factor (DF)"
+
+[param.ir_25c]
+parts = ["GCM188R71H104KA57"]
+name       = "Insulation resistance (IR), 25 degC"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "25C"
+text       = "More than 500 ohm*F (printed 'More than 500 Ohm.F'), IR x C"
+unit       = ""
+conditions = "25 degC, rated voltage, charging time 2 min, charge/discharge current 50 mA max"
+cite       = "DS p.6, Specifications and Test Methods, No. 19 Insulation Resistance (IR), Room Temperature"
+
+[param.ir_125c]
+parts = ["GCM188R71H104KA57"]
+name       = "Insulation resistance (IR), 125 degC"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "na"
+text       = "More than 10 ohm*F (printed 'More than 10 Ohm.F'), IR x C"
+unit       = ""
+conditions = "125 degC, rated voltage, charging time 2 min, charge/discharge current 50 mA max"
+cite       = "DS p.6, Specifications and Test Methods, No. 20 Insulation Resistance (IR), High Temperature"
+
+[param.beam_load]
+parts = ["GCM188R71H104KA57"]
+name       = "Beam load test, destruction value"
+kind       = "mechanical"
+scope      = "na"
+text       = "More than 20 N (destruction value)"
+unit       = ""
+conditions = "Speed 0.5 mm/s; chip length 2.5 mm max."
+cite       = "DS p.6, Specifications and Test Methods, No. 24 Beam Load Test"
+
+# Mechanical and solder tests: capacitance and IR limits after the test (scope na)
+
+[param.solvents_ir]
+parts = ["GCM188R71H104KA57"]
+name       = "Insulation resistance, after resistance to solvents"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "na"
+text       = "More than 500 ohm*F (printed 'More than 500 Ohm.F'), IR x C"
+unit       = ""
+conditions = "Room temperature, after MIL-STD-202 Method 215"
+cite       = "DS p.5, Specifications and Test Methods, No. 11 Resistance to Solvents, I.R. (Room Temp.)"
+
+[param.shock_ir]
+parts = ["GCM188R71H104KA57"]
+name       = "Insulation resistance, after mechanical shock"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "na"
+text       = "More than 500 ohm*F (printed 'More than 500 Ohm.F'), IR x C"
+unit       = ""
+conditions = "Room temperature, after mechanical shock (1500 g, half-sine, 0.5 ms)"
+cite       = "DS p.5, Specifications and Test Methods, No. 12 Mechanical Shock, I.R. (Room Temp.)"
+
+[param.vibration_ir]
+parts = ["GCM188R71H104KA57"]
+name       = "Insulation resistance, after vibration"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "na"
+text       = "More than 500 ohm*F (printed 'More than 500 Ohm.F'), IR x C"
+unit       = ""
+conditions = "Room temperature, after vibration (10 Hz to 2000 Hz to 10 Hz, 1.5 mm total amplitude, 20 min)"
+cite       = "DS p.5, Specifications and Test Methods, No. 13 Vibration, I.R. (Room Temp.)"
+
+[param.solder_ir]
+parts = ["GCM188R71H104KA57"]
+name       = "Insulation resistance, after resistance to soldering heat"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "na"
+text       = "More than 500 ohm*F (printed 'More than 500 Ohm.F'), IR x C"
+unit       = ""
+conditions = "Room temperature, after 260 degC solder bath, 10 s"
+cite       = "DS p.5, Specifications and Test Methods, No. 14 Resistance to Soldering Heat, I.R. (Room Temp.)"
+
+[param.esd_ir]
+parts = ["GCM188R71H104KA57"]
+name       = "Insulation resistance, after ESD"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "na"
+text       = "More than 500 ohm*F (printed 'More than 500 Ohm.F'), IR x C"
+unit       = ""
+conditions = "Room temperature, after AEC-Q200-002 ESD"
+cite       = "DS p.5, Specifications and Test Methods, No. 15 ESD, I.R. (Room Temp.)"
+
+[param.board_flex_cap]
+parts = ["GCM188R71H104KA57"]
+name       = "Capacitance change, board flex"
+symbol     = "dC"
+kind       = "electrical"
+scope      = "na"
+min        = -10
+max        = 10
+unit       = "%"
+conditions = "Board flex: flexure 2 mm, holding time 60 s, reflow solder on test substrate; after test"
+cite       = "DS p.6, Specifications and Test Methods, No. 22 Board Flex, Capacitance Change"
+
+[param.board_flex_ir]
+parts = ["GCM188R71H104KA57"]
+name       = "Insulation resistance, board flex"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "na"
+text       = "More than 500 ohm*F (printed 'More than 500 Ohm.F'), IR x C"
+unit       = ""
+conditions = "Room temperature, after board flex test"
+cite       = "DS p.6, Specifications and Test Methods, No. 22 Board Flex, I.R. (Room Temp.)"
+
+[param.terminal_ir]
+parts = ["GCM188R71H104KA57"]
+name       = "Insulation resistance, after terminal strength"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "na"
+text       = "More than 500 ohm*F (printed 'More than 500 Ohm.F'), IR x C"
+unit       = ""
+conditions = "Room temperature, after terminal strength test (18 N applied force, 60 s)"
+cite       = "DS p.6, Specifications and Test Methods, No. 23 Terminal Strength, I.R. (Room Temp.)"
+
+# Stress tests (after the stated stress, measured at room temperature; scope na)
+
+[param.hte_cap]
+parts = ["GCM188R71H104KA57"]
+name       = "Capacitance change, high-temperature exposure (storage)"
+symbol     = "dC"
+kind       = "electrical"
+scope      = "na"
+min        = -10
+max        = 10
+unit       = "%"
+conditions = "150 degC, 1000 h, no bias; after 24 h at room temperature"
+cite       = "DS p.3, Specifications and Test Methods, No. 3 High Temperature Exposure (Storage), Capacitance Change"
+
+[param.hte_df]
+parts = ["GCM188R71H104KA57"]
+name       = "Dissipation factor, high-temperature exposure"
+symbol     = "DF"
+kind       = "electrical"
+scope      = "na"
+max        = 0.03
+unit       = ""
+conditions = "150 degC, 1000 h, no bias; after 24 h at room temperature"
+cite       = "DS p.3, Specifications and Test Methods, No. 3 High Temperature Exposure (Storage), Q or D.F."
+
+[param.hte_ir]
+parts = ["GCM188R71H104KA57"]
+name       = "Insulation resistance, high-temperature exposure"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "na"
+text       = "More than 500 ohm*F (printed 'More than 500 Ohm.F'), IR x C"
+unit       = ""
+conditions = "Room temperature, after 150 degC, 1000 h exposure"
+cite       = "DS p.3, Specifications and Test Methods, No. 3 High Temperature Exposure (Storage), I.R. (Room Temp.)"
+
+[param.tc_cap]
+parts = ["GCM188R71H104KA57"]
+name       = "Capacitance change, temperature cycling"
+symbol     = "dC"
+kind       = "electrical"
+scope      = "na"
+min        = -10
+max        = 10
+unit       = "%"
+conditions = "1000 cycles, min operating temp to max operating temp (30 min dwell each); after room-temperature sit"
+cite       = "DS p.3, Specifications and Test Methods, No. 4 Temperature Cycling, Capacitance Change"
+
+[param.tc_df]
+parts = ["GCM188R71H104KA57"]
+name       = "Dissipation factor, temperature cycling"
+symbol     = "DF"
+kind       = "electrical"
+scope      = "na"
+max        = 0.05
+unit       = ""
+conditions = "1000 cycles, min operating temp to max operating temp"
+cite       = "DS p.3, Specifications and Test Methods, No. 4 Temperature Cycling, Q or D.F."
+
+[param.tc_ir]
+parts = ["GCM188R71H104KA57"]
+name       = "Insulation resistance, temperature cycling"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "na"
+text       = "More than 500 ohm*F (printed 'More than 500 Ohm.F'), IR x C"
+unit       = ""
+conditions = "Room temperature, after 1000 temperature cycles"
+cite       = "DS p.3, Specifications and Test Methods, No. 4 Temperature Cycling, I.R. (Room Temp.)"
+
+[param.moist_cap]
+parts = ["GCM188R71H104KA57"]
+name       = "Capacitance change, moisture resistance"
+symbol     = "dC"
+kind       = "electrical"
+scope      = "na"
+min        = -12.5
+max        = 12.5
+unit       = "%"
+conditions = "+25 degC to +65 degC, 80 to 98 %RH, 10 cycles of the 24 h profile"
+cite       = "DS p.4, Specifications and Test Methods, No. 6 Moisture Resistance, Capacitance Change"
+
+[param.moist_df]
+parts = ["GCM188R71H104KA57"]
+name       = "Dissipation factor, moisture resistance"
+symbol     = "DF"
+kind       = "electrical"
+scope      = "na"
+max        = 0.03
+unit       = ""
+conditions = "+25 degC to +65 degC, 80 to 98 %RH, 10 cycles of the 24 h profile"
+cite       = "DS p.4, Specifications and Test Methods, No. 6 Moisture Resistance, Q or D.F."
+
+[param.moist_ir]
+parts = ["GCM188R71H104KA57"]
+name       = "Insulation resistance, moisture resistance"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "na"
+text       = "More than 500 ohm*F (printed 'More than 500 Ohm.F'), IR x C"
+unit       = ""
+conditions = "Room temperature, after the moisture test"
+cite       = "DS p.4, Specifications and Test Methods, No. 6 Moisture Resistance, I.R. (Room Temp.)"
+
+[param.hb_cap]
+parts = ["GCM188R71H104KA57"]
+name       = "Capacitance change, humidity bias"
+symbol     = "dC"
+kind       = "electrical"
+scope      = "na"
+min        = -12.5
+max        = 12.5
+unit       = "%"
+conditions = "85 degC, 80 to 85 %RH, 1000 h; test voltage: rated voltage and 1.3 +0.2/-0 V DC (6.8 kohm series, as printed)"
+cite       = "DS p.4, Specifications and Test Methods, No. 7 Humidity Bias, Capacitance Change"
+
+[param.hb_df]
+parts = ["GCM188R71H104KA57"]
+name       = "Dissipation factor, humidity bias"
+symbol     = "DF"
+kind       = "electrical"
+scope      = "na"
+max        = 0.035
+unit       = ""
+conditions = "85 degC, 80 to 85 %RH, 1000 h"
+cite       = "DS p.4, Specifications and Test Methods, No. 7 Humidity Bias, Q or D.F."
+
+[param.hb_ir]
+parts = ["GCM188R71H104KA57"]
+name       = "Insulation resistance, humidity bias"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "na"
+text       = "More than 50 ohm*F (printed 'More than 50 Ohm.F'), IR x C"
+unit       = ""
+conditions = "Room temperature, after the humidity bias test"
+cite       = "DS p.4, Specifications and Test Methods, No. 7 Humidity Bias, I.R. (Room Temp.)"
+
+[param.htol_cap]
+parts = ["GCM188R71H104KA57"]
+name       = "Capacitance change, high-temperature operating life"
+symbol     = "dC"
+kind       = "electrical"
+scope      = "na"
+min        = -12.5
+max        = 12.5
+unit       = "%"
+conditions = "Max operating temp +/-3 degC (125 degC), 1000 h, 200 % of rated voltage"
+cite       = "DS p.4, Specifications and Test Methods, No. 8 High Temperature Operating Life, Capacitance Change"
+
+[param.htol_df]
+parts = ["GCM188R71H104KA57"]
+name       = "Dissipation factor, high-temperature operating life"
+symbol     = "DF"
+kind       = "electrical"
+scope      = "na"
+max        = 0.035
+unit       = ""
+conditions = "Max operating temp +/-3 degC, 1000 h, 200 % of rated voltage"
+cite       = "DS p.4, Specifications and Test Methods, No. 8 High Temperature Operating Life, Q or D.F."
+
+[param.htol_ir]
+parts = ["GCM188R71H104KA57"]
+name       = "Insulation resistance, high-temperature operating life"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "na"
+text       = "More than 50 ohm*F (printed 'More than 50 Ohm.F'), IR x C"
+unit       = ""
+conditions = "Room temperature, after the high-temperature operating life test"
+cite       = "DS p.4, Specifications and Test Methods, No. 8 High Temperature Operating Life, I.R. (Room Temp.)"
+
+# Moved from the shared file: field 4 of the part number (temperature characteristic) and the chip L/W tolerance
+# class can differ between values of one size, so these rows belong to each variant.
+[param.length]
+reviewed = "kb1lqc 2026-11-27 c10e84e24633"
+parts = ["GCM188R71H104KA57"]
+name       = "Length (L)"
+symbol     = "L"
+kind       = "mechanical"
+scope      = "na"
+min        = 1.5
+typ        = 1.6
+max        = 1.7
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, Type & Dimension, L (1.6+/-0.1)"
+note       = "min and max are the printed nominal 1.6 -/+ 0.1 (arithmetic); the DS prints 1.6+/-0.1."
+
+[param.width]
+reviewed = "kb1lqc 2026-11-27 8a6beb1b4d06"
+parts = ["GCM188R71H104KA57"]
+name       = "Width (W)"
+symbol     = "W"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.7
+typ        = 0.8
+max        = 0.9
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, Type & Dimension, W (0.8+/-0.1)"
+note       = "min and max are the printed nominal 0.8 -/+ 0.1 (arithmetic); the DS prints 0.8+/-0.1."
+
+[param.tc_x7r]
+reviewed = "kb1lqc 2026-11-27 807e0dd8405d"
+dielectric = "X7R"
+name       = "Temperature characteristic, R7 (X7R)"
+symbol     = "TC"
+kind       = "electrical"
+scope      = "full"
+min        = -15
+max        = 15
+unit       = "%"
+conditions = "Ref. temp 25 degC; temp range -55 to 125 degC; capacitance change over temperature"
+cite       = "DS p.2, Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %)"
+note       = "X7R (EIA) temperature coefficient: capacitance change over temperature, not a DC-bias or aging limit. Read from the reference sheet of the one part in this directory; used for every X7R catalog row because -15 to 15 % over -55 to 125 degC is the X7R class limit printed for code R7 (open item: confirm for each other X7R part)."
+
+[param.op_temp_x7r]
+reviewed = "kb1lqc 2026-11-27 91fe476c7264"
+dielectric = "X7R"
+name       = "Operating temperature range"
+kind       = "rec_op"
+scope      = "na"
+min        = -55
+max        = 125
+unit       = "degC"
+conditions = ""
+cite       = "DS p.2, Rated Value, Operating Temp. Range (-55 to 125 degC)"
+check_ambient = true
+note       = "Read from the reference sheet of the one part this directory has. lib.catalog refuses an export row whose Operating Temperature is not -55 to 125 degC, so every X7R catalog row uses it."
+
+[param.self_heating]
+parts = ["GCM188R71H104KA57"]
+name       = "Self-heating of the capacitor body (AC or pulse load)"
+kind       = "rec_op"
+scope      = "na"
+max        = 20
+unit       = "degC"
+conditions = "Measured at 25 degC ambient; rated voltage below 100 VDC"
+cite       = "DS p.13, Rating 4. Type of Applied Voltage and Self-heating Temperature"
+unchecked  = "depends on AC/pulse current, not a DC net voltage; owner: module"
+
+[param.dc_bias]
+parts = ["GCM188R71H104KA57"]
+name       = "Capacitance change with DC bias"
+kind       = "electrical"
+scope      = "na"
+text       = "Not specified: the sheet shows only an example curve"
+unit       = ""
+conditions = "DC voltage applied"
+cite       = "DS p.13, Rating 5. DC Voltage and AC Voltage Characteristic (example figure)"
+note       = "Not a rating for this part: the DS example curve (sample R(R1), 0.1 uF, 50 VDC, a different TC code) shows large X7R loss near rated voltage. capacitance_worst_pct/_ppm exclude it; do not use them as an in-circuit minimum. The DS also limits AC/pulse zero-to-peak voltage to the rated DC voltage; the Zener check is DC steady state only."
+
+[param.ac_peak]
+parts = ["GCM188R71H104KA57"]
+name       = "AC or pulse voltage: peak-to-peak (and zero-to-peak with DC) within the rated DC voltage"
+kind       = "rec_op"
+scope      = "na"
+text       = "Vp-p <= rated DC voltage; AC superimposed on DC: zero-to-peak <= rated DC voltage"
+unit       = ""
+conditions = "AC or pulse voltage applied"
+cite       = "DS p.12, Rating 3. Applied Voltage, 1-1 (1)"
+unchecked  = "AC/pulse waveform is not modelled by the DC net-voltage check; owner: module"
+
+[param.solderability]
+parts = ["GCM188R71H104KA57"]
+name       = "Solderability: terminations soldered evenly and continuously"
+kind       = "mechanical"
+scope      = "na"
+min        = 95
+unit       = "%"
+conditions = "Specifications and Test Methods No.16 (a) test conditions"
+cite       = "DS p.5, Specifications and Test Methods, No.16 Solderability (a)"
+note       = "Assembly acceptance criterion, not a circuit limit."
+
+# C0G rows (dielectric 5C, Murata public code C0G (EIA)). Source: docs/datasheets/GCM1885C1H101GA16-01A-EN.pdf
+# (reference sheet of GCM1885C1H101GA16, product specifications as of Apr.7,2026). Shared C0G rows apply to every C0G
+# catalog value; the per-part rows (parts = ["GCM1885C1H101GA16"]) come from that sheet and have _c0g keys.
+
+[param.tc_c0g]
+reviewed = "kb1lqc 2026-11-27 9a26912dda24"
+dielectric = "C0G"
+name       = "Temperature characteristic, C0G (EIA)"
+symbol     = "TC"
+kind       = "electrical"
+scope      = "partial"
+min        = -30
+max        = 30
+unit       = "ppm/degC"
+conditions = "Ref. temp 25 degC; temp range printed as 25 to 125 degC; coefficient 0 +/-30 ppm/degC"
+cite       = "DS p.2 (GCM1885C1H101GA16-01A-EN.pdf), Rated Value, Temp. coeff. or Cap. Change (0+/-30 ppm/degC), Temp. Range (25 to 125 degC)"
+note       = "C0G (EIA) temperature coefficient, not a percent-change class. Printed for 25 to 125 degC only. -55 to -10 degC drift is in the Table A rows (capdrift_*_c0g); -10 to 25 degC has no printed number (open item). capacitance_worst_ppm refuses dt outside 0 to 100 degC (docs/SPEC.md, Capacitor series)."
+
+[param.op_temp_c0g]
+reviewed = "kb1lqc 2026-11-27 4aac1fb7ef2b"
+dielectric = "C0G"
+name       = "Operating temperature range"
+kind       = "rec_op"
+scope      = "na"
+min        = -55
+max        = 125
+unit       = "degC"
+conditions = ""
+cite       = "DS p.2 (GCM1885C1H101GA16-01A-EN.pdf), Rated Value, Operating Temp. Range (-55 to 125 degC)"
+check_ambient = true
+note       = "Read from the C0G reference sheet of GCM1885C1H101GA16. lib.catalog refuses an export row whose Operating Temperature is not -55 to 125 degC, so every C0G catalog row uses it."
+
+# Table A (DS p.7): capacitance change between the reference temperature (25 degC) and each stated temperature, 5C.
+# Printed as Max. and Min. columns in %. Identical on this sheet and on the 0402 C0G sheet (same 5C characteristic).
+
+[param.capdrift_m55_c0g]
+dielectric = "C0G"
+name       = "Capacitance change at -55 degC vs 25 degC (Table A)"
+symbol     = "dC"
+kind       = "electrical"
+scope      = "partial"
+min        = -0.24
+max        = 0.58
+unit       = "%"
+conditions = "Reference 25 degC, no bias; measured at -55 degC"
+cite       = "DS p.7 (GCM1885C1H101GA16-01A-EN.pdf), Table A Capacitance Change between at Reference Temp. and at each Temp. (%), 5C, -55 degC"
+note       = "Printed Max 0.58, Min -0.24: stored as min -0.24, max 0.58 (printed columns). Covers only the -55 degC point."
+
+[param.capdrift_m30_c0g]
+dielectric = "C0G"
+name       = "Capacitance change at -30 degC vs 25 degC (Table A)"
+symbol     = "dC"
+kind       = "electrical"
+scope      = "partial"
+min        = -0.17
+max        = 0.4
+unit       = "%"
+conditions = "Reference 25 degC, no bias; measured at -30 degC"
+cite       = "DS p.7 (GCM1885C1H101GA16-01A-EN.pdf), Table A Capacitance Change between at Reference Temp. and at each Temp. (%), 5C, -30 degC"
+note       = "Printed Max 0.4, Min -0.17: stored as min -0.17, max 0.4 (printed columns). Covers only the -30 degC point."
+
+[param.capdrift_m10_c0g]
+dielectric = "C0G"
+name       = "Capacitance change at -10 degC vs 25 degC (Table A)"
+symbol     = "dC"
+kind       = "electrical"
+scope      = "partial"
+min        = -0.11
+max        = 0.25
+unit       = "%"
+conditions = "Reference 25 degC, no bias; measured at -10 degC"
+cite       = "DS p.7 (GCM1885C1H101GA16-01A-EN.pdf), Table A Capacitance Change between at Reference Temp. and at each Temp. (%), 5C, -10 degC"
+note       = "Printed Max 0.25, Min -0.11: stored as min -0.11, max 0.25 (printed columns). Covers only the -10 degC point."
+
+# Per-part rows: GCM1885C1H101GA16 (100 pF, +/-2 %, DC 50 V, C0G), from the C0G reference sheet.
+
+[param.capdrift_limit_c0g]
+dielectric = "C0G"
+name       = "Capacitance drift limit (temperature characteristics test)"
+symbol     = "dC"
+kind       = "electrical"
+scope      = "na"
+text       = "Within +/-0.2 % or +/-0.05 pF, whichever is larger"
+unit       = "%"
+conditions = "Temperature characteristics test, 1.0 Vrms max; capacitance at steps 1, 3, 5 compared with step 3"
+cite       = "DS p.6 (GCM1885C1H101GA16-01A-EN.pdf), Specifications and Test Methods, No. 25 Temperature Characteristics, Capacitance Drift"
+note       = "Text row: the limit is the larger of a percentage and an absolute value. Not stored as numbers."
+
+# Open item: qualification-test rows not stored (as for X7R): visual, dimensions, solvents, mechanical shock, vibration,
+# soldering heat, ESD (DS p.4 No. 9-15), DPA (p.3 No. 5), voltage proof (p.5 No. 21), board-flex Q/IR (p.5 No. 22),
+# terminal strength (p.5 No. 23), mounting method (p.2), rating section (DS p.11 onward).
+
+[param.capacitance_ds_c0g]
+parts = ["GCM1885C1H101GA16"]
+name       = "Capacitance"
+symbol     = "C"
+kind       = "electrical"
+scope      = "25C"
+typ        = 100
+unit       = "pF"
+conditions = "25 degC, 1.0 +/-0.1 MHz, 0.5 to 5.0 Vrms (DS p.5, No. 17)"
+cite       = "DS p.2 (GCM1885C1H101GA16-01A-EN.pdf), Rated Value, Capacitance (100pF)"
+
+[param.tolerance_ds_c0g]
+parts = ["GCM1885C1H101GA16"]
+name       = "Capacitance tolerance"
+kind       = "electrical"
+scope      = "na"
+min        = -2
+max        = 2
+unit       = "%"
+conditions = ""
+cite       = "DS p.2 (GCM1885C1H101GA16-01A-EN.pdf), Rated Value, Capacitance Tolerance (+/-2 %)"
+note       = "Printed +/-2 % as a limit: min -2, max 2 (SPEC +/-X rule). The catalog tolerance of this value (catalog.csv) is the export's own printed value."
+
+[param.rated_v_ds_c0g]
+parts = ["GCM1885C1H101GA16"]
+name       = "Rated voltage (DC)"
+kind       = "rec_op"
+scope      = "na"
+min        = -50
+max        = 50
+unit       = "V"
+min_ref    = "2"
+max_ref    = "2"
+unchecked  = "the generated rated_voltage check applies the catalog rated voltage of the selected part; this per-part row duplicates it (owner: module)"
+conditions = "Voltage between pin 1 and pin 2 (non-polarized; either polarity)"
+cite       = "DS p.2 (GCM1885C1H101GA16-01A-EN.pdf), Rated Value, Rated Voltage (DC 50V)"
+note       = "DS prints DC 50V with no MIN/MAX label. Stored symmetric (min -50, max 50) because the part is non-polarized, as for the X7R row."
+
+[param.length_c0g]
+reviewed = "kb1lqc 2026-11-27 80b0c0bf9e63"
+parts = ["GCM1885C1H101GA16"]
+name       = "Length (L)"
+symbol     = "L"
+kind       = "mechanical"
+scope      = "na"
+min        = 1.5
+typ        = 1.6
+max        = 1.7
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2 (GCM1885C1H101GA16-01A-EN.pdf), Type & Dimension, L (1.6+/-0.1)"
+note       = "min and max are the printed nominal 1.6 -/+ 0.1 (arithmetic)."
+
+[param.width_c0g]
+reviewed = "kb1lqc 2026-11-27 74fed7819193"
+parts = ["GCM1885C1H101GA16"]
+name       = "Width (W)"
+symbol     = "W"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.7
+typ        = 0.8
+max        = 0.9
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2 (GCM1885C1H101GA16-01A-EN.pdf), Type & Dimension, W (0.8+/-0.1)"
+note       = "min and max are the printed nominal 0.8 -/+ 0.1 (arithmetic)."
+
+[param.thickness_t_c0g]
+reviewed = "kb1lqc 2026-11-27 e98a5bde5749"
+parts = ["GCM1885C1H101GA16"]
+name       = "Thickness (T)"
+symbol     = "T"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.7
+typ        = 0.8
+max        = 0.9
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2 (GCM1885C1H101GA16-01A-EN.pdf), Type & Dimension, T (0.8+/-0.1)"
+note       = "min and max are the printed nominal 0.8 -/+ 0.1 (arithmetic)."
+
+[param.dim_e_c0g]
+reviewed = "kb1lqc 2026-11-27 aac6576f897e"
+parts = ["GCM1885C1H101GA16"]
+name       = "Terminal width (e)"
+symbol     = "e"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.2
+max        = 0.5
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2 (GCM1885C1H101GA16-01A-EN.pdf), Type & Dimension, e (0.2 to 0.5)"
+
+[param.dim_g_c0g]
+reviewed = "kb1lqc 2026-11-27 2c816ce82fb3"
+parts = ["GCM1885C1H101GA16"]
+name       = "Gap between terminals (g)"
+symbol     = "g"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.5
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2 (GCM1885C1H101GA16-01A-EN.pdf), Type & Dimension, g (0.5 min.)"
+note       = "Printed as a minimum only; no max stored."
+
+[param.q_25c_c0g]
+parts = ["GCM1885C1H101GA16"]
+name       = "Q or dissipation factor (Q), initial"
+symbol     = "Q"
+kind       = "electrical"
+scope      = "25C"
+min        = 1000
+unit       = ""
+conditions = "25 degC, 1.0 +/-0.1 MHz, 0.5 to 5.0 Vrms"
+cite       = "DS p.5 (GCM1885C1H101GA16-01A-EN.pdf), Specifications and Test Methods, No. 18 Q or Dissipation Factor (DF): Q>=1000"
+note       = "C0G is specified as Q (not DF): stored as a minimum, as printed."
+
+[param.ir_25c_c0g]
+parts = ["GCM1885C1H101GA16"]
+name       = "Insulation resistance (IR), 25 degC"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "25C"
+text       = "More than 100000 Mohm (printed 'More than 100000MΩ')"
+unit       = ""
+conditions = "25 degC, rated voltage, charging time 2 min, charge/discharge current 50 mA max"
+cite       = "DS p.5 (GCM1885C1H101GA16-01A-EN.pdf), Specifications and Test Methods, No. 19 Insulation Resistance (IR), Room Temperature"
+
+[param.ir_125c_c0g]
+parts = ["GCM1885C1H101GA16"]
+name       = "Insulation resistance (IR), 125 degC"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "na"
+text       = "More than 10000 Mohm (printed 'More than 10000MΩ')"
+unit       = ""
+conditions = "125 degC, rated voltage, charging time 2 min, charge/discharge current 50 mA max"
+cite       = "DS p.5 (GCM1885C1H101GA16-01A-EN.pdf), Specifications and Test Methods, No. 20 Insulation Resistance (IR), High Temperature"
+
+[param.hte_cap_c0g]
+parts = ["GCM1885C1H101GA16"]
+name       = "Capacitance change, high-temperature exposure (storage)"
+symbol     = "dC"
+kind       = "electrical"
+scope      = "na"
+min        = -2.5
+max        = 2.5
+unit       = "%"
+conditions = "150 degC, 1000 h, no bias; after 24 h at room temperature"
+cite       = "DS p.3 (GCM1885C1H101GA16-01A-EN.pdf), Specifications and Test Methods, No. 3 High Temperature Exposure (Storage), Capacitance Change"
+
+[param.hte_q_c0g]
+parts = ["GCM1885C1H101GA16"]
+name       = "Q, high-temperature exposure"
+symbol     = "Q"
+kind       = "electrical"
+scope      = "na"
+min        = 1000
+unit       = ""
+conditions = "150 degC, 1000 h, no bias; after 24 h at room temperature"
+cite       = "DS p.3 (GCM1885C1H101GA16-01A-EN.pdf), Specifications and Test Methods, No. 3 High Temperature Exposure (Storage), Q or D.F."
+
+[param.hte_ir_c0g]
+parts = ["GCM1885C1H101GA16"]
+name       = "Insulation resistance, high-temperature exposure"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "na"
+text       = "More than 10000 Mohm (printed 'More than 10000MΩ')"
+unit       = ""
+conditions = "Room temperature, after 150 degC, 1000 h exposure"
+cite       = "DS p.3 (GCM1885C1H101GA16-01A-EN.pdf), Specifications and Test Methods, No. 3 High Temperature Exposure (Storage), I.R. (Room Temp.)"
+
+[param.cycle_cap_c0g]
+parts = ["GCM1885C1H101GA16"]
+name       = "Capacitance change, temperature cycling"
+symbol     = "dC"
+kind       = "electrical"
+scope      = "na"
+min        = -2.5
+max        = 2.5
+unit       = "%"
+conditions = "1000 cycles, min operating temp to max operating temp (30 min dwell each); after room-temperature sit"
+cite       = "DS p.3 (GCM1885C1H101GA16-01A-EN.pdf), Specifications and Test Methods, No. 4 Temperature Cycling, Capacitance Change"
+
+[param.cycle_q_c0g]
+parts = ["GCM1885C1H101GA16"]
+name       = "Q, temperature cycling"
+symbol     = "Q"
+kind       = "electrical"
+scope      = "na"
+min        = 1000
+unit       = ""
+conditions = "1000 cycles; after room-temperature sit"
+cite       = "DS p.3 (GCM1885C1H101GA16-01A-EN.pdf), Specifications and Test Methods, No. 4 Temperature Cycling, Q or D.F."
+
+[param.cycle_ir_c0g]
+parts = ["GCM1885C1H101GA16"]
+name       = "Insulation resistance, temperature cycling"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "na"
+text       = "More than 10000 Mohm (printed 'More than 10000MΩ')"
+unit       = ""
+conditions = "Room temperature, after 1000 cycles"
+cite       = "DS p.3 (GCM1885C1H101GA16-01A-EN.pdf), Specifications and Test Methods, No. 4 Temperature Cycling, I.R. (Room Temp.)"
+
+[param.moist_cap_c0g]
+parts = ["GCM1885C1H101GA16"]
+name       = "Capacitance change, moisture resistance"
+symbol     = "dC"
+kind       = "electrical"
+scope      = "na"
+min        = -3
+max        = 3
+unit       = "%"
+conditions = "+25 degC to +65 degC, 80 to 98 %RH, 10 cycles of the 24 h profile"
+cite       = "DS p.3 (GCM1885C1H101GA16-01A-EN.pdf), Specifications and Test Methods, No. 6 Moisture Resistance, Capacitance Change"
+
+[param.moist_q_c0g]
+parts = ["GCM1885C1H101GA16"]
+name       = "Q, moisture resistance"
+symbol     = "Q"
+kind       = "electrical"
+scope      = "na"
+min        = 350
+unit       = ""
+conditions = "+25 degC to +65 degC, 80 to 98 %RH, 10 cycles of the 24 h profile"
+cite       = "DS p.3 (GCM1885C1H101GA16-01A-EN.pdf), Specifications and Test Methods, No. 6 Moisture Resistance, Q or D.F."
+
+[param.moist_ir_c0g]
+parts = ["GCM1885C1H101GA16"]
+name       = "Insulation resistance, moisture resistance"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "na"
+text       = "More than 10000 Mohm (printed 'More than 10000MΩ')"
+unit       = ""
+conditions = "Room temperature, after the moisture test"
+cite       = "DS p.3 (GCM1885C1H101GA16-01A-EN.pdf), Specifications and Test Methods, No. 6 Moisture Resistance, I.R. (Room Temp.)"
+
+[param.hb_cap_c0g]
+parts = ["GCM1885C1H101GA16"]
+name       = "Capacitance change, humidity bias"
+symbol     = "dC"
+kind       = "electrical"
+scope      = "na"
+min        = -3
+max        = 3
+unit       = "%"
+conditions = "85 degC, 80 to 85 %RH, 1000 h; test voltage: rated voltage and 1.3 +0.2/-0 V DC (6.8 kohm series, as printed)"
+cite       = "DS p.4 (GCM1885C1H101GA16-01A-EN.pdf), Specifications and Test Methods, No. 7 Humidity Bias, Capacitance Change"
+
+[param.hb_q_c0g]
+parts = ["GCM1885C1H101GA16"]
+name       = "Q, humidity bias"
+symbol     = "Q"
+kind       = "electrical"
+scope      = "na"
+min        = 200
+unit       = ""
+conditions = "85 degC, 80 to 85 %RH, 1000 h"
+cite       = "DS p.4 (GCM1885C1H101GA16-01A-EN.pdf), Specifications and Test Methods, No. 7 Humidity Bias, Q or D.F."
+
+[param.hb_ir_c0g]
+parts = ["GCM1885C1H101GA16"]
+name       = "Insulation resistance, humidity bias"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "na"
+text       = "More than 1000 Mohm (printed 'More than 1000MΩ')"
+unit       = ""
+conditions = "Room temperature, after the humidity bias test"
+cite       = "DS p.4 (GCM1885C1H101GA16-01A-EN.pdf), Specifications and Test Methods, No. 7 Humidity Bias, I.R. (Room Temp.)"
+
+[param.htol_cap_c0g]
+parts = ["GCM1885C1H101GA16"]
+name       = "Capacitance change, high-temperature operating life"
+symbol     = "dC"
+kind       = "electrical"
+scope      = "na"
+min        = -3
+max        = 3
+unit       = "%"
+conditions = "Max operating temp +/-3 degC (125 degC), 1000 h, 200 % of rated voltage"
+cite       = "DS p.4 (GCM1885C1H101GA16-01A-EN.pdf), Specifications and Test Methods, No. 8 High Temperature Operating Life, Capacitance Change"
+
+[param.htol_q_c0g]
+parts = ["GCM1885C1H101GA16"]
+name       = "Q, high-temperature operating life"
+symbol     = "Q"
+kind       = "electrical"
+scope      = "na"
+min        = 350
+unit       = ""
+conditions = "Max operating temp +/-3 degC, 1000 h, 200 % of rated voltage"
+cite       = "DS p.4 (GCM1885C1H101GA16-01A-EN.pdf), Specifications and Test Methods, No. 8 High Temperature Operating Life, Q or D.F."
+
+[param.htol_ir_c0g]
+parts = ["GCM1885C1H101GA16"]
+name       = "Insulation resistance, high-temperature operating life"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "na"
+text       = "More than 1000 Mohm (printed 'More than 1000MΩ')"
+unit       = ""
+conditions = "Room temperature, after the high-temperature operating life test"
+cite       = "DS p.4 (GCM1885C1H101GA16-01A-EN.pdf), Specifications and Test Methods, No. 8 High Temperature Operating Life, I.R. (Room Temp.)"
+
+[param.board_flex_cap_c0g]
+parts = ["GCM1885C1H101GA16"]
+name       = "Capacitance change, board flex"
+symbol     = "dC"
+kind       = "electrical"
+scope      = "na"
+min        = -5
+max        = 5
+unit       = "%"
+conditions = "Flexure 3 mm, holding time 60 s, reflow solder on test substrate (1.6 mm glass epoxy); after test"
+cite       = "DS p.5 (GCM1885C1H101GA16-01A-EN.pdf), Specifications and Test Methods, No. 22 Board Flex, Capacitance Change"
+
+[param.beam_load_c0g]
+parts = ["GCM1885C1H101GA16"]
+name       = "Beam load test, destruction value"
+kind       = "mechanical"
+scope      = "na"
+text       = "More than 20 N (destruction value)"
+unit       = ""
+conditions = "Speed 0.5 mm/s; chip length 2.5 mm max."
+cite       = "DS p.5 (GCM1885C1H101GA16-01A-EN.pdf), Specifications and Test Methods, No. 24 Beam Load Test"
+
+[param.solderability_c0g]
+parts = ["GCM1885C1H101GA16"]
+name       = "Solderability: terminations soldered evenly and continuously"
+kind       = "mechanical"
+scope      = "na"
+min        = 95
+unit       = "%"
+conditions = "Specifications and Test Methods No.16 (a) test conditions"
+cite       = "DS p.5 (GCM1885C1H101GA16-01A-EN.pdf), Specifications and Test Methods, No.16 Solderability (a)"
+note       = "Assembly acceptance criterion, not a circuit limit."
+
+[pins]
+reviewed = "kb1lqc 2026-11-27 b78130ca19ed"

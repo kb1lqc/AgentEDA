@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "ask": [
+      "Bash(python -m eda.review mark*)",
+      "Bash(python3 -m eda.review mark*)",
+      "Bash(python -m eda.lc promote*)",
+      "Bash(python3 -m eda.lc promote*)"
+    ]
+  }
+}
