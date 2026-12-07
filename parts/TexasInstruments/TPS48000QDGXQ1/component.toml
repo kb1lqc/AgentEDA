@@ -1,0 +1,1395 @@
+# TPS48000-Q1 (TPS4800-Q1 datasheet) 100 V automotive low-IQ high-side driver, DGX (VSSOP-19) package.
+# Raw datasheet values in printed units (docs/SPEC.md). Source: docs/datasheets/tps4800-q1.pdf, SLUSEZ1B Rev. B
+# (Dec 2023, revised Mar 2026). Printed page numbers are cited; PDF page = printed page for pages 2-31.
+# Orderable: TPS48000QDGXRQ1 (Production, Active, DS PDF p.32 Package Option Addendum, dated 23-Sep-2025). The
+# preproduction PTPS48000QDGXRQ1 is not an alternate. The .A suffix row is the same orderable; alternates = [].
+# Lead finish NIPDAU; MSL Level-2-260C-1 YEAR; RoHS Yes (DS PDF p.32 addendum). Lifecycle beyond the printed status:
+# not checked (no web access).
+# Device options: the DS covers the TPS4800-Q1 family but its body and the addendum name only TPS48000-Q1 in the
+# DGX package. No option-specific rows are stored (the DS prints no other option with different ratings).
+# General test condition for every Electrical Characteristics row (DS p.6, 5.5 header): TJ = -40 to +150 degC,
+# V(VS) = 48 V, V(BST-SRC) = 11 V. Those rows are scope "full" (over TJ -40 to 150 degC) unless the row says otherwise.
+# The DS prints no ambient (TA) range in a table. The grade-1 ambient range is a Features bullet (DS p.1: "Device
+# temperature grade 1: -40 degC to +125 degC ambient operating temperature range"); it is stored as rec_op
+# ta_grade_1 with check_ambient = true.
+# Abs-max and rec-op voltages are referenced as printed in the DS (GND, SRC, VS, CS-). The DS states no global
+# reference; each row names its reference pin as printed in the row title ("to GND", "to SRC", pin pair).
+# Pin 16 is not in the DS pin table: DGX pin numbers run 1-15 and 17-20 (19 pins). See pin notes below.
+# Revision currency, errata, PCN and lifecycle: not checked (no web access).
+
+[part]
+value           = "TPS48000QDGXQ1"
+mpn             = "TPS48000QDGXRQ1"
+alternates      = []
+manufacturer    = "Texas Instruments"
+description     = "100 V automotive low-IQ high-side driver with reverse polarity, short-circuit protection and diagnostics, VSSOP-19 (DGX), TPS4800-Q1 data sheet"
+category        = "high_side_driver"
+package         = "VSSOP-19 (DGX), 5.1 x 3.0 mm nominal (DS p.1 Package Information)"
+datasheet_url   = "https://www.ti.com/lit/ds/symlink/tps4800-q1.pdf"
+datasheet_file  = "docs/datasheets/tps4800-q1.pdf"
+datasheet_rev   = "SLUSEZ1B Rev. B"          # DS p.1 footer: SLUSEZ1B - December 2023 - revised March 2026
+datasheet_date  = "2026-03"                  # DS p.1 footer, revised March 2026
+temp_grade      = "TJ -40 to 150 degC; ambient -40 to 125 degC (grade 1)"
+kicad_symbol    = "TPS48000QDGXQ1.kicad_sym"
+kicad_footprint = "TPS48000QDGXQ1.kicad_mod"
+step            = "TPS48000QDGXQ1.step"
+
+# ---------------------------------------------------------------------------------------------------------------
+# Pins: DS p.3 Figure 4-1 (DGX top view) and DS p.3-4 Table 4-1 "Pin Functions". Names as printed in Table 4-1.
+# Type from the Table 4-1 function text (see notes per pin). Pin 16 has no entry in the DS table and no position
+# in Figure 4-1 (DGX is a 19-pin package and the DS numbers its pins 1-15 and 17-20).
+# No exposed pad is printed for the DGX package in Table 4-1 or Figure 4-1.
+# ---------------------------------------------------------------------------------------------------------------
+
+[[pin]]
+number   = "1"
+name     = "EN/UVLO"
+type     = "input"
+function = "Condensed from DS Table 4-1: EN/UVLO input. A voltage higher than 1 V enables normal operation. Below 0.3 V shuts down the device; optionally connect to the input supply through a resistive divider to set the UVLO. Floating: internal pull-down keeps the device in shutdown."
+cite     = "DS p.3, Table 4-1 Pin Functions, EN/UVLO"
+
+[[pin]]
+number   = "2"
+name     = "OV"
+type     = "input"
+function = "Condensed from DS Table 4-1: Adjustable overvoltage threshold input. Resistor ladder from input supply, OV to GND. Must be connected to GND when not used (internal pull-down holds PU to BST when floating)."
+cite     = "DS p.3, Table 4-1 Pin Functions, OV"
+
+[[pin]]
+number   = "3"
+name     = "INP"
+type     = "input"
+function = "Condensed from DS Table 4-1: Input signal for external discharge FET control. CMOS compatible input referenced to GND that sets the state of PD and PU. Internal weak pull-down to GND."
+cite     = "DS p.3, Table 4-1 Pin Functions, INP"
+
+[[pin]]
+number   = "4"
+name     = "FLT_GD"
+type     = "open_collector"
+function = "Condensed from DS Table 4-1: Open drain fault output for gate drive UVLO. Asserts low when gate drive across PD to SRC is above 7 V (typ.)."
+cite     = "DS p.3, Table 4-1 Pin Functions, FLT_GD"
+
+[[pin]]
+number   = "5"
+name     = "FLT"
+type     = "open_collector"
+function = "Condensed from DS Table 4-1: Open drain fault output. Asserts low during short circuit fault, input UVLO, overvoltage and during SCP comparator diagnosis. Connect to GND if FLT feature not desired."
+cite     = "DS p.3, Table 4-1 Pin Functions, FLT"
+
+[[pin]]
+number   = "6"
+name     = "GND"
+type     = "power_in"
+function = "Condensed from DS Table 4-1: Connect GND to system ground. (DS type G, ground)"
+cite     = "DS p.3, Table 4-1 Pin Functions, GND"
+
+[[pin]]
+number   = "7"
+name     = "CS_SEL"
+type     = "input"
+function = "Condensed from DS Table 4-1: Current sense select input. Connect to ground for high side current sense. Drive above 1.58 V for low side current sensing. Internal weak pull-down to GND."
+cite     = "DS p.3, Table 4-1 Pin Functions, CS_SEL"
+
+[[pin]]
+number   = "8"
+name     = "ISCP"
+type     = "passive"
+function = "Condensed from DS Table 4-1: Short circuit detection setting. A resistor across ISCP to GND sets the short circuit current comparator threshold (external bias on ISCP is the alternative, DS p.17). Connect ISCP and TMR to GND if short-circuit protection is not desired. DS type I; passive because an external resistor or bias sets the node."
+cite     = "DS p.3, Table 4-1 Pin Functions, ISCP"
+
+[[pin]]
+number   = "9"
+name     = "TMR"
+type     = "passive"
+function = "Condensed from DS Table 4-1: Fault timer input. A capacitor across TMR to GND sets the times for fault turn-off. Leave open for fastest setting. DS type I; passive because the external capacitor sets the node."
+cite     = "DS p.3, Table 4-1 Pin Functions, TMR"
+
+[[pin]]
+number   = "10"
+name     = "SCP_TEST"
+type     = "input"
+function = "Condensed from DS Table 4-1: Internal short circuit comparator (SCP) diagnosis input. Driven low to high with INP high checks the SCP comparator; FLT goes low and PD is pulled to SRC if the comparator is functional. Connect to GND if not used. Internal weak pull-down to GND."
+cite     = "DS p.3, Table 4-1 Pin Functions, SCP_TEST"
+
+[[pin]]
+number   = "11"
+name     = "N.C"
+type     = "no_connect"
+function = "Condensed from DS Table 4-1: No connect."
+cite     = "DS p.4, Table 4-1 Pin Functions, N.C (pin 11)"
+
+[[pin]]
+number   = "12"
+name     = "BST"
+type     = "passive"
+function = "Condensed from DS Table 4-1: High side bootstrapped supply. External capacitor (minimum > Qg(tot) of the external FET) between BST and SRC. DS type O; a charge-pump capacitor node, so passive for schematic capture."
+cite     = "DS p.4, Table 4-1 Pin Functions, BST"
+
+[[pin]]
+number   = "13"
+name     = "SRC"
+type     = "passive"
+function = "Condensed from DS Table 4-1: Source connection of the external FET. DS type O; the external FET source node, so passive for schematic capture."
+cite     = "DS p.4, Table 4-1 Pin Functions, SRC"
+
+[[pin]]
+number   = "14"
+name     = "PD"
+type     = "passive"
+function = "Condensed from DS Table 4-1: High current gate driver pull-down. Pulls down to SRC. Tie directly to the gate of the external high side MOSFET for fastest turn-off. DS type O; passive because PU and PD are normally tied together (an output-output pair fails KiCad ERC)."
+cite     = "DS p.4, Table 4-1 Pin Functions, PD"
+
+[[pin]]
+number   = "15"
+name     = "PU"
+type     = "passive"
+function = "Condensed from DS Table 4-1: High current gate driver pull-up. Pulls up to BST. Connect to PD for maximum transition speed. A resistor from PU to the gate controls turn-on inrush. DS type O; passive because PU and PD are normally tied together (an output-output pair fails KiCad ERC)."
+cite     = "DS p.4, Table 4-1 Pin Functions, PU"
+
+[[pin]]
+number   = "17"
+name     = "CS-"
+type     = "input"
+function = "Condensed from DS Table 4-1: Current sense negative input."
+cite     = "DS p.4, Table 4-1 Pin Functions, CS-"
+
+[[pin]]
+number   = "18"
+name     = "CS+"
+type     = "input"
+function = "Condensed from DS Table 4-1: Current sense positive input."
+cite     = "DS p.4, Table 4-1 Pin Functions, CS+"
+
+[[pin]]
+number   = "19"
+name     = "N.C"
+type     = "no_connect"
+function = "Condensed from DS Table 4-1: No connect."
+cite     = "DS p.4, Table 4-1 Pin Functions, N.C (pin 19)"
+
+[[pin]]
+number   = "20"
+name     = "VS"
+type     = "power_in"
+function = "Condensed from DS Table 4-1: Supply pin of the controller (DS type P, power)."
+cite     = "DS p.4, Table 4-1 Pin Functions, VS"
+
+# ---------------------------------------------------------------------------------------------------------------
+# 5.1 Absolute Maximum Ratings: DS p.5. Header "over operating free-air temperature range (unless otherwise noted)".
+# Rows are as printed (MIN, MAX). Reference pins are the pins named in each row title; the DS prints no global
+# reference. Storage and junction temperature rows are kind abs_max with no check (see unchecked).
+# ---------------------------------------------------------------------------------------------------------------
+
+[param.abs_vs_cs_gnd]
+reviewed = "kb1lqc 2026-11-24 bb80c25725b1"
+name       = "VS, CS+, CS- voltage to GND"
+symbol     = "VS, CS+, CS-"
+kind       = "abs_max"
+scope      = "na"
+min        = -65
+max        = 100
+min_ref    = "GND"
+max_ref    = "GND"
+unit       = "V"
+conditions = "Absolute maximum, referenced to GND"
+cite       = "DS p.5, 5.1 Absolute Maximum Ratings, Input Pins, VS, CS+, CS- to GND"
+note       = "Reference GND from the row title ('to GND'). Pin-pair rows (CS+ to CS-) are a separate row below."
+check_pins = ["VS", "CS+", "CS-"]
+
+[param.abs_src_gnd]
+reviewed = "kb1lqc 2026-11-24 d97ed9e284c2"
+name       = "SRC voltage to GND"
+symbol     = "SRC"
+kind       = "abs_max"
+scope      = "na"
+min        = -65
+max        = 100
+min_ref    = "GND"
+max_ref    = "GND"
+unit       = "V"
+conditions = "Absolute maximum, referenced to GND"
+cite       = "DS p.5, 5.1 Absolute Maximum Ratings, Input Pins, SRC to GND"
+note       = "Reference GND from the row title ('to GND')."
+unchecked  = "SRC is the external FET source node; its voltage is set by the external MOSFET and load; owner: module"
+
+[param.abs_gate_bst_src]
+reviewed = "kb1lqc 2026-11-24 9fd02675c735"
+name       = "PU, PD, BST voltage to SRC"
+symbol     = "PU, PD, BST"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.3
+max        = 19
+min_ref    = "SRC"
+max_ref    = "SRC"
+unit       = "V"
+conditions = "Absolute maximum, referenced to SRC"
+cite       = "DS p.5, 5.1 Absolute Maximum Ratings, Input Pins, PU, PD, BST to SRC"
+note       = "Reference SRC from the row title ('to SRC'). The DS prints the same -0.3 V to 19 V for each of the three pins."
+unchecked  = "PU, PD and BST are driven by the part (gate driver and charge pump); owner: module"
+
+[param.abs_iscp_tmr_scp_test]
+reviewed = "kb1lqc 2026-11-24 a105d1204995"
+name       = "ISCP, TMR, SCP_TEST voltage to GND"
+symbol     = "ISCP, TMR, SCP_TEST"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.3
+max        = 5.5
+min_ref    = "GND"
+max_ref    = "GND"
+unit       = "V"
+conditions = "Absolute maximum, referenced to GND"
+cite       = "DS p.5, 5.1 Absolute Maximum Ratings, Input Pins, ISCP, TMR, SCP_TEST to GND"
+note       = "Reference GND from the row title ('to GND'). SCP_TEST is checked; ISCP and TMR are not (below)."
+check_pins = ["SCP_TEST"]
+unchecked  = "ISCP and TMR voltages are set by the internal sources and the external RISCP / CTMR components (an external ISCP bias, if used, must stay <= 3 V: rec_iscp_bias); owner: module"
+
+[param.abs_input_vs_pos]
+reviewed = "kb1lqc 2026-11-24 4cda5660f884"
+name       = "EN/UVLO, OV, INP, CS_SEL voltage (V(VS) > 0 V)"
+symbol     = "EN/UVLO, OV, INP, CS_SEL"
+kind       = "abs_max"
+scope      = "na"
+min        = -1
+max        = 70
+min_ref    = "GND"
+max_ref    = "GND"
+unit       = "V"
+conditions = "V(VS) > 0 V"
+cite       = "DS p.5, 5.1 Absolute Maximum Ratings, Input Pins, EN/UVLO, OV, INP, CS_SEL, V(VS) > 0 V"
+note       = "Reference GND from the row title (the DS prints the range to GND only for VS > 0). The second row below is the VS <= 0 V case. The DS has no rec-op row for OV (EN/UVLO, INP, CS_SEL have 0-65 V, rec_en_inp_cs_sel); OV usually shares their divider, so 65 V is the practical module bound."
+check_pins = ["EN/UVLO", "OV", "INP", "CS_SEL"]
+
+[param.abs_input_vs_neg]
+reviewed = "kb1lqc 2026-11-26 24eb3f4c3988"
+name       = "EN/UVLO, OV, INP, CS_SEL voltage (V(VS) <= 0 V)"
+symbol     = "EN/UVLO, OV, INP, CS_SEL"
+kind       = "abs_max"
+scope      = "na"
+min        = 0
+min_ref    = "VS"
+max        = 70
+max_ref    = "VS"
+unit       = "V"
+conditions = "V(VS) <= 0 V"
+cite       = "DS p.5, 5.1 Absolute Maximum Ratings, Input Pins, EN/UVLO, OV, INP, CS_SEL, V(VS) <= 0 V (V(VS) to (70 + V(VS)))"
+note       = "Printed as V(VS) (MIN) and (70 + V(VS)) (MAX): min = 0 V and max = 70 V, both relative to VS (min_ref/max_ref = VS). Rail-relative row (Defaults table)."
+unchecked  = "Reverse-polarity condition (V(VS) <= 0 V) is not the normal operating point; the module must keep the input pins within V(VS)..V(VS)+70 V; owner: module"
+
+[param.abs_cs_pair]
+reviewed = "kb1lqc 2026-11-24 dc7bff64c9dc"
+name       = "CS+ to CS- voltage"
+symbol     = "CS+ - CS-"
+kind       = "abs_max"
+scope      = "na"
+min        = -1
+max        = 100
+min_ref    = "CS-"
+max_ref    = "CS-"
+unit       = "V"
+conditions = "Absolute maximum, pin pair"
+cite       = "DS p.5, 5.1 Absolute Maximum Ratings, Input Pins, CS+ to CS-"
+note       = "Pin-pair row: the second pin (CS-) is the reference (Defaults table). Checked on the CS+ net. Zener checks each net range independently: declare CS+ and CS- with a correlated (tight) tolerance, or the real mV drop shows as a large worst-case difference (open item)."
+check_pins = ["CS+"]
+
+[param.abs_flt_gnd]
+reviewed = "kb1lqc 2026-11-24 500ea2de8025"
+name       = "FLT, FLT_GD voltage to GND"
+symbol     = "FLT, FLT_GD"
+kind       = "abs_max"
+scope      = "na"
+min        = -1
+max        = 20
+min_ref    = "GND"
+max_ref    = "GND"
+unit       = "V"
+conditions = "Absolute maximum, referenced to GND"
+cite       = "DS p.5, 5.1 Absolute Maximum Ratings, Input Pins, FLT, FLT_GD to GND"
+note       = "Reference GND from the row title. Open drain: the high level is set by the circuit's pull-up rail, so both pins are checked."
+check_pins = ["FLT", "FLT_GD"]  # open drain: the circuit's pull-up rail sets the high level (DS p.3 Table 4-1)
+
+[param.abs_i_flt_sink]
+reviewed = "kb1lqc 2026-11-24 a130a04b9198"
+name       = "FLT sink current"
+symbol     = "I(FLT)"
+kind       = "abs_max"
+scope      = "na"
+max        = 10
+unit       = "mA"
+conditions = ""
+cite       = "DS p.5, 5.1 Absolute Maximum Ratings, Sink current, I(FLT)"
+note       = "Printed MAX only (no MIN column value). A sink-current rating, not a voltage."
+unchecked  = "Current rating, not a voltage check; module must keep V(pull-up) / R(pull-up) < 10 mA; owner: module"
+
+[param.abs_i_cs_1ms]
+reviewed = "kb1lqc 2026-11-26 33bc6ad85fe2"
+name       = "CS+, CS- current, 1 ms"
+symbol     = "I(CS+), I(CS-)"
+kind       = "abs_max"
+scope      = "na"
+min        = -100
+max        = 100
+unit       = "mA"
+conditions = "1 ms"
+cite       = "DS p.5, 5.1 Absolute Maximum Ratings, Sink current, I(CS+), I(CS-), 1 msec"
+note       = "Printed MIN -100 and MAX 100 mA. Stored numerically (min <= max). Current rating, not a voltage."
+unchecked  = "Current rating over 1 ms, not a voltage check; owner: module"
+
+[param.abs_gate_out_gnd]
+reviewed = "kb1lqc 2026-11-24 fe1ff0a636e5"
+name       = "PU, PD, G2, BST voltage to GND"
+symbol     = "PU, PD, G2, BST"
+kind       = "abs_max"
+scope      = "na"
+min        = -65
+max        = 112
+min_ref    = "GND"
+max_ref    = "GND"
+unit       = "V"
+conditions = "Absolute maximum, referenced to GND"
+cite       = "DS p.5, 5.1 Absolute Maximum Ratings, Output Pins, PU, PD, G2, BST to GND"
+note       = "The DS prints G2 in this row; G2 is not in the DGX pin table (Table 4-1). Stored as printed; G2 is not a pin of this package."
+unchecked  = "PU, PD and BST are driven by the part (see abs_gate_bst_src); owner: module"
+
+[param.tj_abs]
+reviewed = "kb1lqc 2026-11-24 af8d2f84af06"
+name       = "Operating junction temperature, Tj (absolute maximum)"
+symbol     = "Tj"
+kind       = "abs_max"
+scope      = "na"
+min        = -40
+max        = 150
+unit       = "degC"
+conditions = ""
+cite       = "DS p.5, 5.1 Absolute Maximum Ratings, Operating junction temperature, Tj"
+note       = "Junction temperature, not ambient. TJ = TA + P x RthJA (RthJA DS p.6, 92.3 degC/W). The module must check the dissipation."
+unchecked  = "TJ rating; needs dissipation; owner: module"
+
+[param.tstg_abs]
+reviewed = "kb1lqc 2026-11-26 83b1804835be"
+name       = "Storage temperature, Tstg"
+symbol     = "Tstg"
+kind       = "abs_max"
+scope      = "na"
+min        = -55
+max        = 150
+unit       = "degC"
+conditions = ""
+cite       = "DS p.5, 5.1 Absolute Maximum Ratings, Storage temperature, Tstg"
+unchecked  = "Storage temperature; owner: assembly"
+
+# ESD ratings: DS p.5, 5.2 ESD Ratings. Printed as +/- values (min = -X, max = X).
+
+[param.esd_hbm]
+reviewed = "kb1lqc 2026-11-26 2b58c0662630"
+name       = "ESD, human body model"
+symbol     = "V(ESD) HBM"
+kind       = "abs_max"
+scope      = "na"
+min        = -2000
+max        = 2000
+unit       = "V"
+conditions = "HBM per AEC Q100-002"
+cite       = "DS p.5, 5.2 ESD Ratings, Human body model (HBM), per AEC Q100-002"
+note       = "Printed +/-2000 V; min = -2000, max = 2000 (Defaults table, +/- limit)."
+unchecked  = "ESD rating; owner: assembly"
+
+[param.esd_cdm_corner]
+reviewed = "kb1lqc 2026-11-26 1050eb3e3806"
+name       = "ESD, charged device model, corner pins"
+symbol     = "V(ESD) CDM"
+kind       = "abs_max"
+scope      = "na"
+min        = -750
+max        = 750
+unit       = "V"
+conditions = "CDM per AEC Q100-011, corner pins EN/UVLO, VS, SCP_TEST"
+cite       = "DS p.5, 5.2 ESD Ratings, Charged device model (CDM), Corner pins (EN/UVLO, VS, SCP_TEST)"
+note       = "Printed +/-750 V; min = -750, max = 750."
+unchecked  = "ESD rating; owner: assembly"
+
+[param.esd_cdm_other]
+reviewed = "kb1lqc 2026-11-26 7165fd719ac2"
+name       = "ESD, charged device model, other pins"
+symbol     = "V(ESD) CDM"
+kind       = "abs_max"
+scope      = "na"
+min        = -500
+max        = 500
+unit       = "V"
+conditions = "CDM per AEC Q100-011, other pins"
+cite       = "DS p.5, 5.2 ESD Ratings, Charged device model (CDM), Other pins"
+note       = "Printed +/-500 V; min = -500, max = 500."
+unchecked  = "ESD rating; owner: assembly"
+
+# ---------------------------------------------------------------------------------------------------------------
+# 5.3 Recommended Operating Conditions: DS p.5. Header "over operating free-air temperature range (unless otherwise
+# noted)". NOM column is blank for every row.
+# ---------------------------------------------------------------------------------------------------------------
+
+[param.rec_vs]
+reviewed = "kb1lqc 2026-11-24 adfafd30424d"
+name       = "VS voltage to GND, operating"
+symbol     = "VS"
+kind       = "rec_op"
+scope      = "na"
+min        = 3.5
+max        = 95
+min_ref    = "GND"
+max_ref    = "GND"
+unit       = "V"
+conditions = "Recommended operating, to GND"
+cite       = "DS p.5, 5.3 Recommended Operating Conditions, Input Pins, VS to GND"
+note       = "Same span as the electrical row vs_op (DS p.6, 5.5 Supply voltage, VS 3.5 to 95 V). Checked here once."
+check_pins = ["VS"]
+
+[param.rec_vs_scp_min]
+reviewed = "kb1lqc 2026-11-26 3126844efdd7"
+name       = "VS minimum for short-circuit protection"
+symbol     = "VS"
+kind       = "rec_op"
+scope      = "partial"
+min        = 4
+min_ref    = "GND"
+unit       = "V"
+conditions = "Minimum voltage on the VS pin for short circuit protection"
+cite       = "DS p.5, 5.3 Recommended Operating Conditions, Input Pins, Minimum voltage on VS pin for Short Circuit Protection"
+note       = "Printed MIN only. Reference GND assumed as for the VS row (the DS gives none here). Scope partial (waivable): applies only with short-circuit protection in use; below 4 V the part still operates per rec_vs (3.5 V). A module that disables SCP (CS+, CS-, VS tied; ISCP and TMR to GND, DS p.4 Table 4-1) waives it with waive_rec_vs_scp_min."
+check_pins = ["VS"]
+
+[param.rec_iscp_bias]
+name       = "External bias voltage on ISCP, maximum"
+kind       = "rec_op"
+scope      = "na"
+max        = 3
+max_ref    = "GND"
+unit       = "V"
+conditions = "Only when ISCP is externally biased instead of using RISCP"
+cite       = "DS p.17, 7.3.3 Short-Circuit Protection, text under the V(SCP_BIAS) equation: 'External bias voltage on ISCP pin should not exceed 3V.'"
+note       = "Design-text limit, not in the 5.3 table; stricter than the 5.5 V abs max (abs_iscp_tmr_scp_test)."
+unchecked  = "applies only to an externally biased ISCP; with RISCP the part sets the pin voltage; owner: module"
+
+[param.rec_en_inp_cs_sel]
+reviewed = "kb1lqc 2026-11-24 848b1e834c66"
+name       = "EN/UVLO, INP, CS_SEL voltage to GND, operating"
+symbol     = "EN/UVLO, INP, CS_SEL"
+kind       = "rec_op"
+scope      = "na"
+min        = 0
+max        = 65
+min_ref    = "GND"
+max_ref    = "GND"
+unit       = "V"
+conditions = "Recommended operating, to GND"
+cite       = "DS p.5, 5.3 Recommended Operating Conditions, Input Pins, EN/UVLO, INP, CS_SEL to GND"
+note       = "Reference GND from the row title."
+check_pins = ["EN/UVLO", "INP", "CS_SEL"]
+
+[param.rec_flt]
+reviewed = "kb1lqc 2026-11-24 d8ec42ad7f9a"
+name       = "FLT voltage to GND, operating"
+symbol     = "FLT"
+kind       = "rec_op"
+scope      = "na"
+min        = 0
+max        = 15
+min_ref    = "GND"
+max_ref    = "GND"
+unit       = "V"
+conditions = "Recommended operating, to GND"
+cite       = "DS p.5, 5.3 Recommended Operating Conditions, Output Pins, FLT to GND"
+note       = "Open-drain output of the part; the pull-up rail is set by the module."
+check_pins = ["FLT"]  # open drain: the circuit's pull-up rail sets the high level (DS p.3 Table 4-1)
+
+[param.rec_cap_vs_src]
+name       = "External capacitor, VS and SRC to GND"
+symbol     = "C"
+kind       = "rec_op"
+scope      = "na"
+min        = 22
+unit       = "nF"
+conditions = "External capacitor, VS, SRC to GND"
+cite       = "DS p.5, 5.3 Recommended Operating Conditions, External Capacitor, VS, SRC to GND"
+note       = "Printed MIN 22 nF only."
+unchecked  = "Capacitance requirement, not a voltage check; owner: module"
+
+[param.rec_cap_bst_src]
+name       = "External capacitor, BST to SRC"
+symbol     = "C"
+kind       = "rec_op"
+scope      = "na"
+min        = 0.1
+unit       = "uF"
+conditions = "External capacitor, BST to SRC"
+cite       = "DS p.5, 5.3 Recommended Operating Conditions, External Capacitor, BST to SRC"
+note       = "Printed MIN 0.1 uF only. Charge-pump capacitor (see also DS p.17-18 for the sizing equations)."
+unchecked  = "Capacitance requirement, not a voltage check; owner: module"
+
+[param.rec_tj]
+name       = "Operating junction temperature, Tj (recommended)"
+symbol     = "Tj"
+kind       = "rec_op"
+scope      = "na"
+min        = -40
+max        = 150
+unit       = "degC"
+conditions = "Recommended operating"
+cite       = "DS p.5, 5.3 Recommended Operating Conditions, Tj Operating Junction temperature"
+note       = "Junction temperature. TJ = TA + P x RthJA; the module must check the dissipation."
+unchecked  = "TJ rating; needs dissipation; owner: module"
+
+[param.ta_grade_1]
+name       = "Operating ambient temperature range, grade 1"
+kind       = "rec_op"
+scope      = "na"
+min        = -40
+max        = 125
+unit       = "degC"
+conditions = "Device temperature grade 1, ambient operating temperature range"
+cite       = "DS p.1, Features, AEC-Q100 bullet 'Device temperature grade 1: -40 degC to +125 degC ambient operating temperature range'"
+note       = "From a Features bullet, not a table row. The only ambient range printed; the grade is AEC-Q100 grade 1. Checked through the ambient config."
+check_ambient = true
+
+# ---------------------------------------------------------------------------------------------------------------
+# 5.4 Thermal Information: DS p.6, DGX column (19 pins). Single values (typ only, no min/max).
+# ---------------------------------------------------------------------------------------------------------------
+
+[param.rth_ja]
+name       = "Junction-to-ambient thermal resistance, RthJA"
+symbol     = "RthJA"
+kind       = "thermal"
+scope      = "na"
+typ        = 92.3
+unit       = "degC/W"
+conditions = "DGX, 19 pins"
+cite       = "DS p.6, 5.4 Thermal Information, RthJA, DGX 19 PINS"
+note       = "Single printed value; typ only (not a bound). JEDEC board condition not printed in this table."
+
+[param.rth_jc_top]
+reviewed = "kb1lqc 2026-11-26 68f5bfc836c6"
+name       = "Junction-to-case (top) thermal resistance"
+symbol     = "RthJC(top)"
+kind       = "thermal"
+scope      = "na"
+typ        = 28.6
+unit       = "degC/W"
+conditions = "DGX, 19 pins"
+cite       = "DS p.6, 5.4 Thermal Information, RthJC(top), DGX 19 PINS"
+note       = "Single printed value; typ only."
+
+[param.rth_jb]
+name       = "Junction-to-board thermal resistance"
+symbol     = "RthJB"
+kind       = "thermal"
+scope      = "na"
+typ        = 47.5
+unit       = "degC/W"
+conditions = "DGX, 19 pins"
+cite       = "DS p.6, 5.4 Thermal Information, RthJB, DGX 19 PINS"
+note       = "Single printed value; typ only."
+
+[param.psi_jt]
+name       = "Junction-to-top characterization parameter"
+symbol     = "PsiJT"
+kind       = "thermal"
+scope      = "na"
+typ        = 0.6
+unit       = "degC/W"
+conditions = "DGX, 19 pins"
+cite       = "DS p.6, 5.4 Thermal Information, PsiJT, DGX 19 PINS"
+note       = "Single printed value; typ only."
+
+[param.psi_jb]
+name       = "Junction-to-board characterization parameter"
+symbol     = "PsiJB"
+kind       = "thermal"
+scope      = "na"
+typ        = 47.2
+unit       = "degC/W"
+conditions = "DGX, 19 pins"
+cite       = "DS p.6, 5.4 Thermal Information, PsiJB, DGX 19 PINS"
+note       = "Single printed value; typ only."
+
+# ---------------------------------------------------------------------------------------------------------------
+# 5.5 Electrical Characteristics: DS p.6-7. Header on each page: TJ = -40 to +150 degC, V(VS) = 48 V, V(BST-SRC) = 11 V.
+# Every row is scope "full" unless its conditions say otherwise. Printed MIN/TYP/MAX; blank columns are not stored.
+# ---------------------------------------------------------------------------------------------------------------
+
+# Supply voltage
+
+[param.vs_op]
+name       = "Operating input voltage, VS"
+symbol     = "VS"
+kind       = "electrical"
+scope      = "full"
+min        = 3.5
+max        = 95
+unit       = "V"
+conditions = "TJ = -40 to +150 degC"
+cite       = "DS p.6, 5.5 Electrical Characteristics, Supply Voltage, VS"
+note       = "Same span as rec_vs (DS p.5). Listed for completeness; the Zener check is on rec_vs."
+
+[param.vs_porr]
+name       = "Input supply POR threshold, rising"
+symbol     = "V(S_PORR)"
+kind       = "electrical"
+scope      = "full"
+min        = 1.7
+typ        = 2.5
+max        = 3.34
+unit       = "V"
+conditions = ""
+cite       = "DS p.6, 5.5 Electrical Characteristics, Supply Voltage, V(S_PORR)"
+
+[param.vs_porf]
+name       = "Input supply POR threshold, falling"
+symbol     = "V(S_PORF)"
+kind       = "electrical"
+scope      = "full"
+min        = 1.7
+typ        = 2.4
+max        = 3.16
+unit       = "V"
+conditions = ""
+cite       = "DS p.6, 5.5 Electrical Characteristics, Supply Voltage, V(S_PORF)"
+
+[param.i_gnd_full]
+name       = "Total system quiescent current, operating"
+symbol     = "I(GND)"
+kind       = "electrical"
+scope      = "full"
+typ        = 46
+max        = 56
+unit       = "uA"
+conditions = "V(EN/UVLO) = 2 V, TJ = -40 to +150 degC"
+cite       = "DS p.6, 5.5 Electrical Characteristics, Supply Voltage, I(GND), V(EN/UVLO) = 2 V"
+note       = "Printed TYP 46, MAX 56 uA; no MIN. Quiescent current cannot be negative: the printed max is the worst case."
+
+[param.i_gnd_m40_85]
+name       = "Total system quiescent current, operating, TJ -40 to +85 degC"
+symbol     = "I(GND)"
+kind       = "electrical"
+scope      = "partial"
+max        = 53
+unit       = "uA"
+conditions = "V(EN/UVLO) = 2 V, -40 degC <= TJ <= +85 degC. Partial range; use i_gnd_full over the full range."
+cite       = "DS p.6, 5.5 Electrical Characteristics, Supply Voltage, I(GND), V(EN/UVLO) = 2 V, -40 degC <= TJ <= +85 degC"
+note       = "Printed MAX only. Partial scope (Defaults table: row covers part of the grade range)."
+
+[param.i_shdn]
+name       = "Shutdown supply current, I(GND)"
+symbol     = "I(SHDN)"
+kind       = "electrical"
+scope      = "full"
+typ        = 1
+max        = 4.3
+unit       = "uA"
+conditions = "V(EN/UVLO) = 0 V, V(SRC) = 0 V"
+cite       = "DS p.6, 5.5 Electrical Characteristics, Supply Voltage, I(SHDN), V(EN/UVLO) = 0 V, V(SRC) = 0 V"
+note       = "Printed TYP 1, MAX 4.3 uA; no MIN."
+
+[param.i_rev]
+name       = "VS leakage current during reverse polarity"
+symbol     = "I(REV)"
+kind       = "electrical"
+scope      = "full"
+min        = 15
+typ        = 22.1
+max        = 38
+unit       = "uA"
+conditions = "0 V <= V(VS) <= -65 V"
+cite       = "DS p.6, 5.5 Electrical Characteristics, Supply Voltage, I(REV), I(VS) leakage current during reverse polarity"
+
+# Enable, UVLO, SCP_TEST input
+
+[param.v_uvlor]
+reviewed = "kb1lqc 2026-11-24 ff24a9526c34"
+name       = "UVLO threshold voltage, rising (EN/UVLO)"
+symbol     = "V(UVLOR)"
+kind       = "electrical"
+scope      = "full"
+min        = 1.17
+typ        = 1.23
+max        = 1.29
+unit       = "V"
+conditions = ""
+cite       = "DS p.6, 5.5 Electrical Characteristics, Enable, UVLO, V(UVLOR)"
+
+[param.v_uvlof]
+name       = "UVLO threshold voltage, falling (EN/UVLO)"
+symbol     = "V(UVLOF)"
+kind       = "electrical"
+scope      = "full"
+min        = 1.09
+typ        = 1.14
+max        = 1.19
+unit       = "V"
+conditions = ""
+cite       = "DS p.6, 5.5 Electrical Characteristics, Enable, UVLO, V(UVLOF)"
+
+[param.v_enr]
+name       = "Enable threshold voltage, rising"
+symbol     = "V(ENR)"
+kind       = "electrical"
+scope      = "full"
+max        = 1
+unit       = "V"
+conditions = ""
+cite       = "DS p.6, 5.5 Electrical Characteristics, Enable, V(ENR)"
+note       = "Printed MAX only."
+
+[param.v_enf]
+name       = "Enable threshold voltage, falling"
+symbol     = "V(ENF)"
+kind       = "electrical"
+scope      = "full"
+min        = 0.3
+unit       = "V"
+conditions = ""
+cite       = "DS p.6, 5.5 Electrical Characteristics, Enable, V(ENF)"
+note       = "Printed MIN only."
+
+[param.i_en]
+name       = "Enable input leakage current, EN/UVLO"
+symbol     = "I(EN/UVLO)"
+kind       = "electrical"
+scope      = "full"
+typ        = 174
+max        = 490
+unit       = "nA"
+conditions = "V(EN/UVLO) = 70 V"
+cite       = "DS p.6, 5.5 Electrical Characteristics, Enable, I(EN/UVLO), V(EN/UVLO) = 70 V"
+note       = "Printed TYP 174, MAX 490 nA; no MIN."
+
+[param.v_scp_test_h]
+name       = "SCP test mode rising threshold"
+symbol     = "V(SCP_TEST_H)"
+kind       = "electrical"
+scope      = "full"
+max        = 2
+unit       = "V"
+conditions = ""
+cite       = "DS p.6, 5.5 Electrical Characteristics, Enable, V(SCP_TEST_H)"
+note       = "Printed MAX only."
+
+[param.v_scp_test_l]
+name       = "SCP test mode falling threshold"
+symbol     = "V(SCP_TEST_L)"
+kind       = "electrical"
+scope      = "full"
+min        = 0.8
+unit       = "V"
+conditions = ""
+cite       = "DS p.6, 5.5 Electrical Characteristics, Enable, V(SCP_TEST_L)"
+note       = "Printed MIN only."
+
+[param.i_scp_test]
+name       = "SCP_TEST input leakage current"
+symbol     = "I(SCP_TEST)"
+kind       = "electrical"
+scope      = "full"
+typ        = 90
+max        = 730
+unit       = "nA"
+conditions = ""
+cite       = "DS p.6, 5.5 Electrical Characteristics, Enable, I(SCP_TEST)"
+note       = "Printed TYP 90, MAX 730 nA; no MIN."
+
+# Overvoltage input
+
+[param.v_ovr]
+reviewed = "kb1lqc 2026-11-24 a6f71f4ee0da"
+name       = "Overvoltage threshold input, rising (OV)"
+symbol     = "V(OVR)"
+kind       = "electrical"
+scope      = "full"
+min        = 1.17
+typ        = 1.23
+max        = 1.28
+unit       = "V"
+conditions = ""
+cite       = "DS p.6, 5.5 Electrical Characteristics, Overvoltage Protection, V(OVR)"
+note       = "The design example text (DS p.24) uses V(OVR) = 1.225 V; that value is not in this row (see the decision log)."
+
+[param.v_ovf]
+name       = "Overvoltage threshold input, falling (OV)"
+symbol     = "V(OVF)"
+kind       = "electrical"
+scope      = "full"
+min        = 1.08
+typ        = 1.14
+max        = 1.19
+unit       = "V"
+conditions = ""
+cite       = "DS p.6, 5.5 Electrical Characteristics, Overvoltage Protection, V(OVF)"
+
+[param.i_ov]
+name       = "OV input leakage current"
+symbol     = "I(OV)"
+kind       = "electrical"
+scope      = "full"
+typ        = 86
+max        = 205
+unit       = "nA"
+conditions = ""
+cite       = "DS p.6, 5.5 Electrical Characteristics, Overvoltage Protection, I(OV)"
+note       = "Printed TYP 86, MAX 205 nA; no MIN."
+
+# Charge pump (BST-SRC)
+
+[param.i_bst]
+reviewed = "kb1lqc 2026-11-24 d487d326072b"
+name       = "Charge pump supply current"
+symbol     = "I(BST)"
+kind       = "electrical"
+scope      = "full"
+min        = 100
+typ        = 345
+max        = 555
+unit       = "uA"
+conditions = "V(BST-SRC) = 10 V, V(EN/UVLO) = 2 V"
+cite       = "DS p.6, 5.5 Electrical Characteristics, Charge Pump, I(BST)"
+note       = "Used by the bootstrap delay equation (DS p.14 eq. 1; DS p.14 text quotes 345 uA)."
+
+[param.v_bst_uvlor]
+reviewed = "kb1lqc 2026-11-24 8c3d5234eb79"
+name       = "V(BST-SRC) UVLO threshold voltage, rising"
+symbol     = "V(BST_UVLOR)"
+kind       = "electrical"
+scope      = "full"
+min        = 7.19
+typ        = 9
+max        = 10.81
+unit       = "V"
+conditions = "V(EN/UVLO) = 2 V"
+cite       = "DS p.6, 5.5 Electrical Characteristics, Charge Pump, V(BST_UVLOR)"
+note       = "DS p.14 text: 'V(BST_UVLOR) = 10.81 V (max)' is used in eq. 1."
+
+[param.v_bst_uvlof]
+name       = "V(BST-SRC) UVLO threshold voltage, falling"
+symbol     = "V(BST_UVLOF)"
+kind       = "electrical"
+scope      = "full"
+min        = 6.54
+typ        = 8.2
+max        = 9.64
+unit       = "V"
+conditions = "V(EN/UVLO) = 2 V"
+cite       = "DS p.6, 5.5 Electrical Characteristics, Charge Pump, V(BST_UVLOF)"
+
+[param.v_bst_src_on]
+name       = "Charge pump turn ON voltage"
+symbol     = "V(BST-SRC_ON)"
+kind       = "electrical"
+scope      = "full"
+min        = 8.24
+typ        = 10.3
+max        = 12.46
+unit       = "V"
+conditions = "V(EN/UVLO) = 2 V"
+cite       = "DS p.6, 5.5 Electrical Characteristics, Charge Pump, V(BST-SRC_ON)"
+
+[param.v_bst_src_off]
+name       = "Charge pump turn OFF voltage"
+symbol     = "V(BST-SRC_OFF)"
+kind       = "electrical"
+scope      = "full"
+min        = 9.34
+typ        = 11.6
+max        = 13.86
+unit       = "V"
+conditions = "V(EN/UVLO) = 2 V"
+cite       = "DS p.6, 5.5 Electrical Characteristics, Charge Pump, V(BST-SRC_OFF)"
+
+[param.v_bst_src_3v5]
+name       = "Charge pump voltage at VS = 3.5 V"
+symbol     = "V(BST-SRC)"
+kind       = "electrical"
+scope      = "full"
+min        = 8.9
+typ        = 10.5
+max        = 11.82
+unit       = "V"
+conditions = "V(VS) = 3.5 V, V(EN/UVLO) = 2 V"
+cite       = "DS p.6, 5.5 Electrical Characteristics, Charge Pump, V(BST-SRC) Charge Pump Voltage at V(VS) = 3.5 V"
+note       = "Test condition V(VS) = 3.5 V stated in the row; the other charge pump rows are at the table header VS = 48 V."
+
+# Gate driver outputs (PU, PD)
+
+[param.i_pu_peak]
+name       = "Peak source current, PU"
+symbol     = "I(PU)"
+kind       = "electrical"
+scope      = "full"
+typ        = 1.69
+unit       = "A"
+conditions = ""
+cite       = "DS p.7, 5.5 Electrical Characteristics, Gate Driver Outputs (G1PU, G1PD), I(PU)"
+note       = "Printed TYP 1.69 A only (no MIN or MAX). Features bullet (DS p.1) says '1.69A source'. Used with the 2 A sink."
+
+[param.i_pd_peak]
+name       = "Peak sink current, PD"
+symbol     = "I(PD)"
+kind       = "electrical"
+scope      = "full"
+typ        = 2
+unit       = "A"
+conditions = ""
+cite       = "DS p.7, 5.5 Electrical Characteristics, Gate Driver Outputs (G1PU, G1PD), I(PD)"
+note       = "Printed TYP 2 A only. Features bullet (DS p.1) says '2A sink'."
+
+[param.v_g_good]
+name       = "VGS good threshold"
+symbol     = "V(G_GOOD)"
+kind       = "electrical"
+scope      = "full"
+min        = 5.32
+typ        = 7
+max        = 8.48
+unit       = "V"
+conditions = ""
+cite       = "DS p.7, 5.5 Electrical Characteristics, Gate Driver Outputs, V(G_GOOD)"
+
+# Short circuit protection (ISCP)
+
+[param.i_iscp]
+name       = "SCP input bias current"
+symbol     = "I(ISCP)"
+kind       = "electrical"
+scope      = "full"
+min        = 8.22
+typ        = 10
+max        = 12.51
+unit       = "uA"
+conditions = ""
+cite       = "DS p.7, 5.5 Electrical Characteristics, Short Circuit Protection, I(ISCP)"
+note       = "The ISCP bias current row. The equations use the printed 2 uA constant (DS p.17 eq. 5); see the decision log."
+
+[param.v_scp_r140k5]
+reviewed = "kb1lqc 2026-11-26 9b710edc2ec1"
+name       = "SCP threshold, R(ISCP) = 140.5 kohm"
+symbol     = "V(SCP)"
+kind       = "electrical"
+scope      = "full"
+min        = 283
+typ        = 300
+max        = 318
+unit       = "mV"
+conditions = "R(ISCP) = 140.5 kohm"
+cite       = "DS p.7, 5.5 Electrical Characteristics, Short Circuit Protection, V(SCP), R(ISCP) = 140.5 kohm"
+
+[param.v_scp_r28k]
+name       = "SCP threshold, R(ISCP) = 28 kohm"
+symbol     = "V(SCP)"
+kind       = "electrical"
+scope      = "full"
+min        = 58.4
+typ        = 75
+max        = 91.6
+unit       = "mV"
+conditions = "R(ISCP) = 28 kohm"
+cite       = "DS p.7, 5.5 Electrical Characteristics, Short Circuit Protection, V(SCP), R(ISCP) = 28 kohm"
+
+[param.v_scp_r10k5]
+name       = "SCP threshold, R(ISCP) = 10.5 kohm"
+symbol     = "V(SCP)"
+kind       = "electrical"
+scope      = "full"
+min        = 31.1
+typ        = 40
+max        = 48.9
+unit       = "mV"
+conditions = "R(ISCP) = 10.5 kohm"
+cite       = "DS p.7, 5.5 Electrical Characteristics, Short Circuit Protection, V(SCP), R(ISCP) = 10.5 kohm"
+
+[param.v_scp_r500]
+name       = "SCP threshold, R(ISCP) = 500 ohm"
+symbol     = "V(SCP)"
+kind       = "electrical"
+scope      = "full"
+min        = 14.9
+typ        = 20
+max        = 25.2
+unit       = "mV"
+conditions = "R(ISCP) = 500 ohm"
+cite       = "DS p.7, 5.5 Electrical Characteristics, Short Circuit Protection, V(SCP), R(ISCP) = 500 ohm"
+
+[param.v_scp_r_open]
+name       = "SCP threshold, R(ISCP) open"
+symbol     = "V(SCP)"
+kind       = "electrical"
+scope      = "full"
+min        = 468
+typ        = 560
+max        = 651
+unit       = "mV"
+conditions = "R(ISCP) = open"
+cite       = "DS p.7, 5.5 Electrical Characteristics, Short Circuit Protection, V(SCP), R(ISCP) = Open"
+
+[param.v_scp_viscp_3v]
+name       = "SCP threshold with external bias, V(ISCP) = 3 V"
+symbol     = "V(SCP)"
+kind       = "electrical"
+scope      = "full"
+min        = 470
+typ        = 563
+max        = 642
+unit       = "mV"
+conditions = "External bias on ISCP pin, V(ISCP) = 3 V"
+cite       = "DS p.7, 5.5 Electrical Characteristics, Short Circuit Protection, V(SCP) with external bias on ISCP, V(ISCP) = 3 V"
+
+[param.v_scp_viscp_1405m]
+name       = "SCP threshold with external bias, V(ISCP) = 1.405 V"
+symbol     = "V(SCP)"
+kind       = "electrical"
+scope      = "full"
+min        = 279
+typ        = 300
+max        = 319
+unit       = "mV"
+conditions = "External bias on ISCP pin, V(ISCP) = 1.405 V"
+cite       = "DS p.7, 5.5 Electrical Characteristics, Short Circuit Protection, V(SCP) with external bias on ISCP, V(ISCP) = 1.405 V"
+
+[param.v_scp_viscp_280m]
+name       = "SCP threshold with external bias, V(ISCP) = 280 mV"
+symbol     = "V(SCP)"
+kind       = "electrical"
+scope      = "full"
+min        = 67
+typ        = 75
+max        = 83
+unit       = "mV"
+conditions = "External bias on ISCP pin, V(ISCP) = 280 mV"
+cite       = "DS p.7, 5.5 Electrical Characteristics, Short Circuit Protection, V(SCP) with external bias on ISCP, V(ISCP) = 280 mV"
+
+[param.v_scp_viscp_105m]
+name       = "SCP threshold with external bias, V(ISCP) = 105 mV"
+symbol     = "V(SCP)"
+kind       = "electrical"
+scope      = "full"
+min        = 33
+typ        = 40
+max        = 47
+unit       = "mV"
+conditions = "External bias on ISCP pin, V(ISCP) = 105 mV"
+cite       = "DS p.7, 5.5 Electrical Characteristics, Short Circuit Protection, V(SCP) with external bias on ISCP, V(ISCP) = 105 mV"
+
+# Delay timer (TMR)
+
+[param.i_tmr_src_cb]
+reviewed = "kb1lqc 2026-11-24 b15c098c04bd"
+name       = "TMR source current, circuit breaker (charge) pull-up"
+symbol     = "I(TMR_SRC_CB)"
+kind       = "electrical"
+scope      = "full"
+min        = 65
+typ        = 87
+max        = 106
+unit       = "uA"
+conditions = ""
+cite       = "DS p.7, 5.5 Electrical Characteristics, Delay Timer (TMR), I(TMR_SRC_CB)"
+note       = "DS p.19 eq. 8 and DS p.25 design eq. 11 use I(TMR_SRC_CB). Typ 87 uA is the value eq. 11 prints (see the decision log)."
+
+[param.i_tmr_src_flt]
+name       = "TMR source current, fault retry pull-up"
+symbol     = "I(TMR_SRC_FLT)"
+kind       = "electrical"
+scope      = "full"
+min        = 1.33
+typ        = 2.73
+max        = 3.87
+unit       = "uA"
+conditions = ""
+cite       = "DS p.7, 5.5 Electrical Characteristics, Delay Timer (TMR), I(TMR_SRC_FLT)"
+
+[param.i_tmr_snk]
+name       = "TMR sink current"
+symbol     = "I(TMR_SNK)"
+kind       = "electrical"
+scope      = "full"
+min        = 2.14
+typ        = 2.8
+max        = 3.43
+unit       = "uA"
+conditions = ""
+cite       = "DS p.7, 5.5 Electrical Characteristics, Delay Timer (TMR), I(TMR_SNK)"
+
+[param.v_tmr_sc]
+reviewed = "kb1lqc 2026-11-24 c41b4ec8cdca"
+name       = "TMR input clamp level"
+symbol     = "V(TMR_SC)"
+kind       = "electrical"
+scope      = "full"
+min        = 0.87
+typ        = 1.1
+max        = 1.26
+unit       = "V"
+conditions = ""
+cite       = "DS p.7, 5.5 Electrical Characteristics, Delay Timer (TMR), V(TMR_SC)"
+
+[param.v_tmr_low]
+name       = "TMR input low level"
+symbol     = "V(TMR_LOW)"
+kind       = "electrical"
+scope      = "full"
+min        = 0.14
+typ        = 0.21
+max        = 0.26
+unit       = "V"
+conditions = ""
+cite       = "DS p.7, 5.5 Electrical Characteristics, Delay Timer (TMR), V(TMR_LOW)"
+
+[param.n_ar_count]
+name       = "Number of TMR charge-discharge cycles (auto-retry)"
+symbol     = "N(A-R Count)"
+kind       = "electrical"
+scope      = "full"
+typ        = 32
+unit       = ""
+conditions = ""
+cite       = "DS p.7, 5.5 Electrical Characteristics, Delay Timer (TMR), N(A-R Count)"
+note       = "Printed TYP 32 only (a count, unitless)."
+
+# Input control, fault flags (INP, FLT, FLT_GD, CS_SEL)
+
+[param.r_flt_pd]
+name       = "FLT, FLT_GD pull-down resistance"
+symbol     = "R(FLT), R(FLT_GD)"
+kind       = "electrical"
+scope      = "full"
+min        = 52
+typ        = 85
+max        = 107
+unit       = "ohm"
+conditions = ""
+cite       = "DS p.7, 5.5 Electrical Characteristics, Input Control, FLT, FLT_GD Pull-down resistance, R(FLT), R(FLT_GD)"
+
+[param.i_flt_leak]
+name       = "FLT, FLT_GD input leakage current"
+symbol     = "I(FLT), I(FLT_GD)"
+kind       = "electrical"
+scope      = "full"
+max        = 410
+unit       = "nA"
+conditions = "0 V <= V(FLT) <= 20 V"
+cite       = "DS p.7, 5.5 Electrical Characteristics, Input Control, I(FLT), I(FLT_GD), 0 V <= V(FLT) <= 20 V"
+note       = "Printed MAX only (410 nA)."
+
+[param.v_inp_h]
+name       = "INP input logic high level"
+symbol     = "V(INP_H)"
+kind       = "electrical"
+scope      = "full"
+max        = 2
+unit       = "V"
+conditions = ""
+cite       = "DS p.7, 5.5 Electrical Characteristics, Input Control, V(INP_H)"
+note       = "Printed MAX only."
+
+[param.v_inp_l]
+name       = "INP input logic low level"
+symbol     = "V(INP_L)"
+kind       = "electrical"
+scope      = "full"
+min        = 0.8
+unit       = "V"
+conditions = ""
+cite       = "DS p.7, 5.5 Electrical Characteristics, Input Control, V(INP_L)"
+note       = "Printed MIN only."
+
+[param.i_inp]
+name       = "INP input leakage current"
+symbol     = "I(INP)"
+kind       = "electrical"
+scope      = "full"
+typ        = 89
+max        = 210
+unit       = "nA"
+conditions = ""
+cite       = "DS p.7, 5.5 Electrical Characteristics, Input Control, I(INP)"
+note       = "Printed TYP 89, MAX 210 nA; no MIN."
+
+[param.v_cs_sel_h]
+name       = "CS_SEL threshold for low side sensing"
+symbol     = "V(CS_SEL_H)"
+kind       = "electrical"
+scope      = "full"
+min        = 1.25
+max        = 1.58
+unit       = "V"
+conditions = ""
+cite       = "DS p.7, 5.5 Electrical Characteristics, Input Control, V(CS_SEL_H), CS_SEL threshold for low side sensing"
+note       = "Printed row label is 'CS_SEL threshold for low side sensing' (the H row). Table 4-1 uses the same 1.58 V level."
+
+[param.v_cs_sel_l]
+name       = "CS_SEL threshold for high side sensing"
+symbol     = "V(CS_SEL_L)"
+kind       = "electrical"
+scope      = "full"
+min        = 0.66
+max        = 1.14
+unit       = "V"
+conditions = ""
+cite       = "DS p.7, 5.5 Electrical Characteristics, Input Control, V(CS_SEL_L), CS_SEL threshold for high side sensing"
+
+[param.i_cs_sel]
+name       = "CS_SEL input leakage current"
+symbol     = "I(CS_SEL)"
+kind       = "electrical"
+scope      = "full"
+min        = 10
+typ        = 88.8
+max        = 210
+unit       = "nA"
+conditions = ""
+cite       = "DS p.7, 5.5 Electrical Characteristics, Input Control, I(CS_SEL)"
+
+# ---------------------------------------------------------------------------------------------------------------
+# 5.6 Switching Characteristics: DS p.7-8. Header: TJ = -40 to +150 degC, V(VS) = 48 V, V(BST-SRC) = 11 V. All scope "full".
+# ---------------------------------------------------------------------------------------------------------------
+
+[param.t_pu_inp_h]
+name       = "INP turn-ON propagation delay (to PU)"
+symbol     = "tPU(INP_H)"
+kind       = "electrical"
+scope      = "full"
+min        = 0.32
+max        = 1.68
+unit       = "us"
+conditions = "INP rising to PU rising, CL = 47 nF"
+cite       = "DS p.7, 5.6 Switching Characteristics, tPU(INP_H), CL = 47 nF"
+note       = "Printed MIN 0.32, MAX 1.68 us; no TYP."
+
+[param.t_pd_inp_l]
+name       = "INP turn-OFF propagation delay (to PD)"
+symbol     = "tPD(INP_L)"
+kind       = "electrical"
+scope      = "full"
+typ        = 0.36
+max        = 1.05
+unit       = "us"
+conditions = "INP falling to PD falling, CL = 47 nF"
+cite       = "DS p.7, 5.6 Switching Characteristics, tPD(INP_L), CL = 47 nF"
+note       = "Printed TYP 0.36, MAX 1.05 us; no MIN."
+
+[param.t_pd_en_off]
+name       = "EN turn-OFF propagation delay (to PD)"
+symbol     = "tPD(EN_OFF)"
+kind       = "electrical"
+scope      = "full"
+min        = 1.68
+typ        = 4.6
+max        = 6.52
+unit       = "us"
+conditions = "EN falling to PD falling, CL = 47 nF"
+cite       = "DS p.7, 5.6 Switching Characteristics, tPD(EN_OFF), CL = 47 nF"
+
+[param.t_pd_uvlo_off]
+name       = "UVLO turn-OFF propagation delay (to PD and FLT)"
+symbol     = "tPD(UVLO_OFF)"
+kind       = "electrical"
+scope      = "full"
+min        = 2.22
+typ        = 4.8
+max        = 6.58
+unit       = "us"
+conditions = "UVLO falling to PD falling and FLT falling, CL = 47 nF"
+cite       = "DS p.7, 5.6 Switching Characteristics, tPD(UVLO_OFF), CL = 47 nF"
+
+[param.t_pd_ov_off]
+name       = "OV turn-OFF propagation delay (to PD and FLT)"
+symbol     = "tPD(OV_OFF)"
+kind       = "electrical"
+scope      = "full"
+typ        = 4.5
+max        = 5.55
+unit       = "us"
+conditions = "OV rising to PD falling and FLT falling, CL = 47 nF"
+cite       = "DS p.7, 5.6 Switching Characteristics, tPD(OV_OFF), CL = 47 nF"
+note       = "Printed TYP 4.5, MAX 5.55 us; no MIN."
+
+[param.t_sc_hard]
+name       = "Hard short-circuit protection propagation delay"
+symbol     = "tSC"
+kind       = "electrical"
+scope      = "full"
+max        = 4
+unit       = "us"
+conditions = "V(CS+ - CS-) rising to V(SCP) to PD falling, CL = 47 nF, C(TMR) = open"
+cite       = "DS p.7, 5.6 Switching Characteristics, tSC, C(TMR) = Open"
+note       = "Printed MAX only."
+
+[param.t_sc_pus]
+name       = "Short-circuit protection propagation delay, power-up with output short"
+symbol     = "tSC_PUS"
+kind       = "electrical"
+scope      = "full"
+max        = 10
+unit       = "us"
+conditions = "C(TMR) = open"
+cite       = "DS p.8, 5.6 Switching Characteristics (continued), tSC_PUS, CTMR = Open"
+note       = "Printed MAX only."
+
+[param.t_pd_flt_sc]
+name       = "FLT assertion delay during short circuit"
+symbol     = "tPD(FLT_SC)"
+kind       = "electrical"
+scope      = "full"
+typ        = 10.5
+max        = 15
+unit       = "us"
+conditions = "V(CS+ - CS-) rising to V(SCP) to FLT falling, C(TMR) = open"
+cite       = "DS p.8, 5.6 Switching Characteristics (continued), tPD(FLT_SC), C(TMR) = Open"
+note       = "Printed TYP 10.5, MAX 15 us; no MIN."
+
+[param.f_iscp]
+name       = "ISCP pulse current frequency"
+symbol     = "FISCP"
+kind       = "electrical"
+scope      = "full"
+typ        = 1.18
+unit       = "kHz"
+conditions = ""
+cite       = "DS p.8, 5.6 Switching Characteristics (continued), FISCP"
+note       = "Printed TYP 1.18 kHz only."
+
+[param.t_pd_flt_gd_on]
+name       = "FLT_GD assertion delay during gate drive UVLO"
+symbol     = "tPD(FLT_GD)"
+kind       = "electrical"
+scope      = "full"
+typ        = 120
+unit       = "us"
+conditions = "V(PD-SRC) rising, V(BST_UVLOR), to FLT_GD falling"
+cite       = "DS p.8, 5.6 Switching Characteristics (continued), tPD(FLT_GD) assertion, V(PD-SRC) rising"
+note       = "Printed TYP 120 us only. Assertion row."
+
+[param.t_pd_flt_gd_off]
+name       = "FLT_GD de-assertion delay during gate drive UVLO"
+symbol     = "tPD(FLT_GD)"
+kind       = "electrical"
+scope      = "full"
+typ        = 127
+unit       = "us"
+conditions = "V(PD-SRC) falling, V(BST_UVLOR), to FLT_GD rising"
+cite       = "DS p.8, 5.6 Switching Characteristics (continued), tPD(FLT_GD) de-assertion, V(PD-SRC) falling"
+note       = "Printed TYP 127 us only. De-assertion row."
+
+# ---------------------------------------------------------------------------------------------------------------
+# Application-section values used by calc.py (design requirements text and equations, not table rows).
+# ---------------------------------------------------------------------------------------------------------------
+
+[param.i_tmr_pullup_text]
+name       = "TMR internal pull-up current (equation text)"
+symbol     = "ITMR"
+kind       = "electrical"
+scope      = "na"
+typ        = 80
+unit       = "uA"
+conditions = "Stated in the text of the CTMR equation section"
+cite       = "DS p.18, 7.3.3.1 Short-Circuit Protection With Auto-Retry, 'ITMR is internal pull-up current of 80 uA' (text under eq. 6)"
+note       = "Typ-only value from the text, not an Electrical Characteristics row; the table gives I(TMR_SRC_CB) 87 uA typ (DS p.7). Eq. 6 uses 80 uA as printed; design eq. 11 uses 87 uA. Conflict is recorded in the decision log. Stored as typ (never a bound). The DS states no temperature for it (scope na). Not used by INPUTS."
+
+[pins]
+reviewed = "kb1lqc 2026-11-26 285bf2bbd55a"

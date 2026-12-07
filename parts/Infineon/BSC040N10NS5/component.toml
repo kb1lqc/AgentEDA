@@ -1,0 +1,654 @@
+# BSC040N10NS5: 100 V N-channel OptiMOS 5 power MOSFET, PG-TDSON-8 (SuperSO8). Source: docs/datasheets/infineon/
+# infineon-bsc040n10ns5-datasheet-en.pdf, Final Data Sheet Rev.2.4, 2020-05-15. Raw datasheet values in printed units.
+# Electrical rows are at Tj = 25 degC (DS p.4, "at Tj=25 degC, unless otherwise specified") and carry scope "25C".
+# Rows with a single stated temperature in their own note/condition (Tj = 125 degC, TC = 25 degC) carry scope "na".
+# Charge (nC) and energy (mJ) rows are loaded: lib/units.py accepts C and J (coordinator, this revision).
+
+[part]
+value           = "BSC040N10NS5"
+mpn             = "BSC040N10NS5"               # DS p.1 Type/Ordering Code prints the type name only; no reel suffix printed (open item)
+# Unverified: the user's vendor downloads are named BSC040N10NS5ATMA1. The DS prints no suffix, so mpn stays the type name.
+manufacturer    = "Infineon Technologies"
+description     = "100 V N-channel OptiMOS 5 power MOSFET, 136 A, 4.0 mohm max at VGS=10 V, PG-TDSON-8 (SuperSO8)"
+category        = "mosfet"
+package         = "PG-TDSON-8 (SuperSO8)"
+datasheet_url   = "https://www.infineon.com"  # DS prints no part-specific URL (open item)
+datasheet_file  = "docs/datasheets/infineon/infineon-bsc040n10ns5-datasheet-en.pdf"
+datasheet_rev   = "Rev.2.4"
+datasheet_date  = "2020-05-15"                # DS p.1 footer, Rev.2.4,2020-05-15
+temp_grade      = "-55 to 150 degC"           # informational: Tj,Tstg range (DS p.3 Table 2), a junction range
+kicad_symbol    = "BSC040N10NS5.kicad_sym"
+kicad_footprint = "BSC040N10NS5.kicad_mod"
+step            = "none"                      # no STEP supplied (open item)
+# Lead finish: "Pb-free lead plating; RoHS compliant" (DS p.1 Features). MSL: not printed in the DS (open item).
+
+# Pins: DS p.1 pin diagram (SuperSO8 / PG-TDSON-8). Pins 1-3 source, pin 4 gate, pins 5-8 drain. The figure prints no
+# exposed-pad number (the drain pad under the package is not shown in the pin diagram), so there is no pin for it.
+# Discrete transistor: S, D and G are passive terminals (function text states it).
+
+[[pin]]
+number   = "1"
+name     = "S"
+type     = "passive"
+function = "Source (S1), discrete MOSFET terminal; S1, S2 and S3 are one source node"
+cite     = "DS p.1, pin diagram (SuperSO8), S 1"
+
+[[pin]]
+number   = "2"
+name     = "S"
+type     = "passive"
+function = "Source (S2), discrete MOSFET terminal; same source node as pin 1"
+cite     = "DS p.1, pin diagram (SuperSO8), S 2"
+
+[[pin]]
+number   = "3"
+name     = "S"
+type     = "passive"
+function = "Source (S3), discrete MOSFET terminal; same source node as pin 1"
+cite     = "DS p.1, pin diagram (SuperSO8), S 3"
+
+[[pin]]
+number   = "4"
+name     = "G"
+type     = "passive"
+function = "Gate (G4), discrete MOSFET terminal"
+cite     = "DS p.1, pin diagram (SuperSO8), G 4"
+
+[[pin]]
+number   = "5"
+name     = "D"
+type     = "passive"
+function = "Drain (D5), discrete MOSFET terminal; pins 5 to 8 are one drain node. The drain tab (exposed pad) has no DS number and is not a separate pin: the footprint makes it pad 5 (a real pad on the drain net), overlapping the drain lead pads 5-8."
+cite     = "DS p.1, pin diagram (SuperSO8), 5 D"
+
+[[pin]]
+number   = "6"
+name     = "D"
+type     = "passive"
+function = "Drain (D6), discrete MOSFET terminal; same drain node as pin 5"
+cite     = "DS p.1, pin diagram (SuperSO8), 6 D"
+
+[[pin]]
+number   = "7"
+name     = "D"
+type     = "passive"
+function = "Drain (D7), discrete MOSFET terminal; same drain node as pin 5"
+cite     = "DS p.1, pin diagram (SuperSO8), 7 D"
+
+[[pin]]
+number   = "8"
+name     = "D"
+type     = "passive"
+function = "Drain (D8), discrete MOSFET terminal; same drain node as pin 5"
+cite     = "DS p.1, pin diagram (SuperSO8), 8 D"
+
+# ---------------------------------------------------------------------------------------------------------------
+# Maximum ratings: DS p.3, Table 2 "Maximum ratings", at TA = 25 degC unless the row says otherwise.
+# VDS: the Maximum ratings table has no VDS row. VDS = 100 V is the DS key performance parameter (DS p.1, Table 1).
+# ---------------------------------------------------------------------------------------------------------------
+
+[param.vds_rating]
+name       = "Drain-source voltage rating"
+symbol     = "VDS"
+kind       = "rec_op"
+scope      = "na"
+max        = 100
+unit       = "V"
+conditions = ""
+cite       = "DS p.1, Table 1 Key Performance Parameters, VDS"
+note       = "Not in the Maximum ratings table (DS p.3); no temperature printed. Printed with no MIN/TYP/MAX label: stored as max, so only the upper bound is checked. Guaranteed minimum breakdown is V(BR)DSS = 100 V at 25 degC (vbr_dss, DS p.4 Table 4). The body-diode negative drain voltage is not a row in this DS."
+check_pins = ["D"]
+max_ref    = "S"
+
+[param.id_tc25]
+name       = "Continuous drain current, TC = 25 degC"
+symbol     = "ID"
+kind       = "abs_max"
+scope      = "na"
+max        = 136
+unit       = "A"
+conditions = "VGS = 10 V, TC = 25 degC"
+cite       = "DS p.3, Table 2 Maximum ratings, Continuous drain current ID (row 1)"
+note       = "Footnote 1: rating refers to the product only with absolute maximum values, case temperature held at 25 degC; derate above it (Diagram 2)."
+unchecked  = "not a voltage; owner: module"
+
+[param.id_tc100]
+name       = "Continuous drain current, TC = 100 degC"
+symbol     = "ID"
+kind       = "abs_max"
+scope      = "na"
+max        = 86
+unit       = "A"
+conditions = "VGS = 10 V, TC = 100 degC"
+cite       = "DS p.3, Table 2 Maximum ratings, Continuous drain current ID (row 2)"
+unchecked  = "not a voltage; owner: module"
+
+[param.id_pcb]
+name       = "Continuous drain current, PCB-limited"
+symbol     = "ID"
+kind       = "abs_max"
+scope      = "na"
+max        = 18
+unit       = "A"
+conditions = "VGS = 10 V, TC = 25 degC, RthJA = 50 K/W"
+cite       = "DS p.3, Table 2 Maximum ratings, Continuous drain current ID (row 3), footnote 2"
+note       = "Footnote 2: 40 x 40 x 1.5 mm FR4 PCB with 6 cm2 drain copper, vertical in still air. Printed RthJA 50 K/W is the PCB value."
+unchecked  = "not a voltage; owner: module"
+
+[param.id_pulse]
+name       = "Pulsed drain current"
+symbol     = "ID,pulse"
+kind       = "abs_max"
+scope      = "na"
+max        = 544
+unit       = "A"
+conditions = "TC = 25 degC"
+cite       = "DS p.3, Table 2 Maximum ratings, Pulsed drain current ID,pulse (footnote 3: Diagram 3 SOA)"
+note       = "The SOA (Diagram 3) is not extracted (open item)."
+unchecked  = "not a voltage; owner: module"
+
+[param.vgs]
+name       = "Gate-source voltage"
+symbol     = "VGS"
+kind       = "abs_max"
+scope      = "na"
+min        = -20
+max        = 20
+unit       = "V"
+conditions = ""
+cite       = "DS p.3, Table 2 Maximum ratings, Gate source voltage VGS"
+note       = "No reference pin printed; applied as gate to source (pin-pair row, S is the reference)."
+check_pins = ["G"]
+min_ref    = "S"
+max_ref    = "S"
+
+[param.ptot_tc25]
+name       = "Power dissipation, TC = 25 degC"
+symbol     = "Ptot"
+kind       = "abs_max"
+scope      = "na"
+max        = 139
+unit       = "W"
+conditions = "TC = 25 degC"
+cite       = "DS p.3, Table 2 Maximum ratings, Power dissipation Ptot (row 1)"
+note       = "Ptot = f(TC) is Diagram 1 (curve, not extracted). Stored at TC = 25 degC only."
+unchecked  = "not a voltage; owner: module"
+
+[param.ptot_pcb]
+name       = "Power dissipation, PCB-limited"
+symbol     = "Ptot"
+kind       = "abs_max"
+scope      = "na"
+max        = 2.5
+unit       = "W"
+conditions = "TA = 25 degC, RthJA = 50 K/W"
+cite       = "DS p.3, Table 2 Maximum ratings, Power dissipation Ptot (row 2), footnote 3"
+unchecked  = "not a voltage; owner: module"
+
+[param.tj_tstg]
+name       = "Operating and storage temperature Tj, Tstg"
+symbol     = "Tj,Tstg"
+kind       = "abs_max"
+scope      = "na"
+min        = -55
+max        = 150
+unit       = "degC"
+conditions = ""
+cite       = "DS p.3, Table 2 Maximum ratings, Operating and storage temperature Tj, Tstg"
+note       = "Junction range (Tj); the storage part of the row is assembly-owned (see the note below)."
+unchecked  = "TJ: needs dissipation x RthJA; owner: module (Tstg part: owner: assembly)"
+
+[param.iec_climatic]
+name       = "IEC climatic category"
+kind       = "abs_max"
+scope      = "na"
+text       = "55/150/56"
+unit       = ""
+conditions = "DIN IEC 68-1"
+cite       = "DS p.3, Table 2 Maximum ratings, Operating and storage temperature, IEC climatic category (note column)"
+note       = "Classification printed as text; no number."
+unchecked  = "owner: assembly (climatic classification, not an operating voltage or temperature)"
+
+# ---------------------------------------------------------------------------------------------------------------
+# Thermal characteristics: DS p.3, Table 3. Printed K/W is stored as degC/W (temperature difference, same number).
+# ---------------------------------------------------------------------------------------------------------------
+
+[param.rth_jc_bottom]
+name       = "Thermal resistance, junction to case, bottom"
+symbol     = "RthJC"
+kind       = "thermal"
+scope      = "na"
+typ        = 0.5
+max        = 0.9
+unit       = "degC/W"
+conditions = ""
+cite       = "DS p.3, Table 3 Thermal characteristics, Thermal resistance junction-case, bottom"
+note       = "Printed unit K/W, stored as degC/W (same value for a temperature difference, the loader does not accept K/W)."
+
+[param.rth_jc_top]
+name       = "Thermal resistance, junction to case, top"
+symbol     = "RthJC"
+kind       = "thermal"
+scope      = "na"
+max        = 20
+unit       = "degC/W"
+conditions = ""
+cite       = "DS p.3, Table 3 Thermal characteristics, Thermal resistance junction-case, top"
+note       = "Printed unit K/W, stored as degC/W. Top side is not the drain-to-PCB path; calc.tj_from_case uses the bottom row."
+
+[param.rth_ja]
+name       = "Thermal resistance, junction to ambient, 6 cm2 PCB"
+symbol     = "RthJA"
+kind       = "thermal"
+scope      = "na"
+max        = 50
+unit       = "degC/W"
+conditions = "Device on PCB, 6 cm2 cooling area"
+cite       = "DS p.3, Table 3 Thermal characteristics, Device on PCB 6 cm2 cooling area (RthJA), footnote 2"
+note       = "Printed unit K/W, stored as degC/W. Valid only for the DS PCB (footnote 2)."
+
+# ---------------------------------------------------------------------------------------------------------------
+# Static characteristics: DS p.4, Table 4 (at Tj = 25 degC).
+# ---------------------------------------------------------------------------------------------------------------
+
+[param.vbr_dss]
+name       = "Drain-source breakdown voltage"
+symbol     = "V(BR)DSS"
+kind       = "electrical"
+scope      = "25C"
+min        = 100
+unit       = "V"
+conditions = "VGS = 0 V, ID = 1 mA"
+cite       = "DS p.4, Table 4 Static characteristics, Drain-source breakdown voltage V(BR)DSS"
+
+[param.vgs_th]
+name       = "Gate threshold voltage"
+symbol     = "VGS(th)"
+kind       = "electrical"
+scope      = "25C"
+min        = 2.2
+typ        = 3.0
+max        = 3.8
+unit       = "V"
+conditions = "VDS = VGS, ID = 95 uA"
+cite       = "DS p.4, Table 4 Static characteristics, Gate threshold voltage VGS(th)"
+
+[param.idss_25c]
+name       = "Zero gate voltage drain current, Tj = 25 degC"
+symbol     = "IDSS"
+kind       = "electrical"
+scope      = "25C"
+typ        = 0.1
+max        = 1
+unit       = "uA"
+conditions = "VDS = 100 V, VGS = 0 V, Tj = 25 degC"
+cite       = "DS p.4, Table 4 Static characteristics, Zero gate voltage drain current IDSS (row 1)"
+
+[param.idss_125c]
+name       = "Zero gate voltage drain current, Tj = 125 degC"
+symbol     = "IDSS"
+kind       = "electrical"
+scope      = "na"
+typ        = 10
+max        = 100
+unit       = "uA"
+conditions = "VDS = 100 V, VGS = 0 V, Tj = 125 degC"
+cite       = "DS p.4, Table 4 Static characteristics, Zero gate voltage drain current IDSS (row 2)"
+note       = "Single stated temperature (125 degC); not a full-range row."
+
+[param.igss]
+name       = "Gate-source leakage current"
+symbol     = "IGSS"
+kind       = "electrical"
+scope      = "25C"
+typ        = 10
+max        = 100
+unit       = "nA"
+conditions = "VGS = 20 V, VDS = 0 V"
+cite       = "DS p.4, Table 4 Static characteristics, Gate-source leakage current IGSS"
+
+[param.rds_on_10v]
+name       = "Drain-source on-state resistance, VGS = 10 V"
+symbol     = "RDS(on)"
+kind       = "electrical"
+scope      = "25C"
+typ        = 3.4
+max        = 4.0
+unit       = "mohm"
+conditions = "VGS = 10 V, ID = 50 A"
+cite       = "DS p.4, Table 4 Static characteristics, Drain-source on-state resistance RDS(on) (row 1)"
+note       = "Table 1 prints RDS(on),max 4.0 mohm (DS p.1), same value. Tj = 25 degC only: no RDS(on) row over temperature (open item, see calc.py)."
+
+[param.rds_on_6v]
+name       = "Drain-source on-state resistance, VGS = 6 V"
+symbol     = "RDS(on)"
+kind       = "electrical"
+scope      = "25C"
+typ        = 4.0
+max        = 5.6
+unit       = "mohm"
+conditions = "VGS = 6 V, ID = 25 A"
+cite       = "DS p.4, Table 4 Static characteristics, Drain-source on-state resistance RDS(on) (row 2)"
+
+[param.rds_on_100c_typ]
+name       = "Drain-source on-state resistance at Tj = 100 degC, typical line (curve)"
+symbol     = "RDS(on)"
+kind       = "electrical"
+scope      = "na"
+typ        = 4.9
+unit       = "mohm"
+conditions = "ID = 50 A, VGS = 10 V, Tj = 100 degC"
+cite       = "DS p.8, Diagram 9 figure Drain-source on-state resistance, RDS(on)=f(Tj), typ line, read at Tj = 100 degC"
+curve      = true
+note       = "Read by eye off the figure, +/-0.15 mohm. Typical line (labelled typ on the figure). Not a bound."
+
+[param.rds_on_100c_max]
+name       = "Drain-source on-state resistance at Tj = 100 degC, max line (curve)"
+symbol     = "RDS(on)"
+kind       = "electrical"
+scope      = "na"
+max        = 5.8
+unit       = "mohm"
+conditions = "ID = 50 A, VGS = 10 V, Tj = 100 degC"
+cite       = "DS p.8, Diagram 9 figure Drain-source on-state resistance, RDS(on)=f(Tj), max line, read at Tj = 100 degC"
+curve      = true
+note       = "Read by eye off the figure, +/-0.15 mohm. Printed max line: the bound-like curve value (not a guaranteed row)."
+
+[param.rds_on_150c_typ]
+name       = "Drain-source on-state resistance at Tj = 150 degC, typical line (curve)"
+symbol     = "RDS(on)"
+kind       = "electrical"
+scope      = "na"
+typ        = 6.2
+unit       = "mohm"
+conditions = "ID = 50 A, VGS = 10 V, Tj = 150 degC"
+cite       = "DS p.8, Diagram 9 figure Drain-source on-state resistance, RDS(on)=f(Tj), typ line, read at Tj = 150 degC"
+curve      = true
+note       = "Read by eye off the figure, +/-0.15 mohm. Typical line (labelled typ). Not a bound. 150 degC is the printed Tj max."
+
+[param.rds_on_150c_max]
+name       = "Drain-source on-state resistance at Tj = 150 degC, max line (curve)"
+symbol     = "RDS(on)"
+kind       = "electrical"
+scope      = "na"
+max        = 7.4
+unit       = "mohm"
+conditions = "ID = 50 A, VGS = 10 V, Tj = 150 degC"
+cite       = "DS p.8, Diagram 9 figure Drain-source on-state resistance, RDS(on)=f(Tj), max line, read at Tj = 150 degC"
+curve      = true
+note       = "Read by eye off the figure, +/-0.15 mohm. Printed max line: the bound-like curve value at the hottest printed Tj (not a guaranteed row). Use this for hot conduction loss."
+
+[param.rg]
+name       = "Gate resistance"
+symbol     = "RG"
+kind       = "electrical"
+scope      = "25C"
+typ        = 1.3
+max        = 2.0
+unit       = "ohm"
+conditions = ""
+cite       = "DS p.4, Table 4 Static characteristics, Gate resistance RG"
+note       = "Footnote 1 on the row: defined by design, not subject to production test."
+
+[param.gfs]
+name       = "Transconductance"
+symbol     = "gfs"
+kind       = "electrical"
+scope      = "25C"
+min        = 60
+typ        = 120
+unit       = "A/V"
+conditions = "|VDS| > 2|ID| RDS(on)max, ID = 50 A"
+cite       = "DS p.4, Table 4 Static characteristics, Transconductance gfs"
+note       = "Printed unit S; S = A/V, stored as A/V (loader has no S unit)."
+
+# ---------------------------------------------------------------------------------------------------------------
+# Dynamic characteristics: DS p.4, Table 5 (at Tj = 25 degC). Ciss, Coss, Crss are defined by design (footnote 1).
+# ---------------------------------------------------------------------------------------------------------------
+
+[param.ciss]
+name       = "Input capacitance"
+symbol     = "Ciss"
+kind       = "electrical"
+scope      = "25C"
+typ        = 4100
+max        = 5300
+unit       = "pF"
+conditions = "VGS = 0 V, VDS = 50 V, f = 1 MHz"
+cite       = "DS p.4, Table 5 Dynamic characteristics, Input capacitance Ciss"
+note       = "Defined by design. Not subject to production test (footnote 1)."
+
+[param.coss]
+name       = "Output capacitance"
+symbol     = "Coss"
+kind       = "electrical"
+scope      = "25C"
+typ        = 630
+max        = 820
+unit       = "pF"
+conditions = "VGS = 0 V, VDS = 50 V, f = 1 MHz"
+cite       = "DS p.4, Table 5 Dynamic characteristics, Output capacitance Coss"
+note       = "Defined by design. Not subject to production test (footnote 1)."
+
+[param.crss]
+name       = "Reverse transfer capacitance"
+symbol     = "Crss"
+kind       = "electrical"
+scope      = "25C"
+typ        = 28
+max        = 49
+unit       = "pF"
+conditions = "VGS = 0 V, VDS = 50 V, f = 1 MHz"
+cite       = "DS p.4, Table 5 Dynamic characteristics, Reverse transfer capacitance Crss"
+note       = "Defined by design. Not subject to production test (footnote 1)."
+
+[param.td_on]
+name       = "Turn-on delay time"
+symbol     = "td(on)"
+kind       = "electrical"
+scope      = "25C"
+typ        = 13
+unit       = "ns"
+conditions = "VDD = 50 V, VGS = 10 V, ID = 50 A, RG,ext = 3.0 ohm"
+cite       = "DS p.4, Table 5 Dynamic characteristics, Turn-on delay time td(on)"
+note       = "Typical only (no min or max printed)."
+
+[param.tr]
+name       = "Rise time"
+symbol     = "tr"
+kind       = "electrical"
+scope      = "25C"
+typ        = 9
+unit       = "ns"
+conditions = "VDD = 50 V, VGS = 10 V, ID = 50 A, RG,ext = 3.0 ohm"
+cite       = "DS p.4, Table 5 Dynamic characteristics, Rise time tr"
+note       = "Typical only."
+
+[param.td_off]
+name       = "Turn-off delay time"
+symbol     = "td(off)"
+kind       = "electrical"
+scope      = "25C"
+typ        = 32
+unit       = "ns"
+conditions = "VDD = 50 V, VGS = 10 V, ID = 50 A, RG,ext = 3.0 ohm"
+cite       = "DS p.4, Table 5 Dynamic characteristics, Turn-off delay time td(off)"
+note       = "Typical only."
+
+[param.tf]
+name       = "Fall time"
+symbol     = "tf"
+kind       = "electrical"
+scope      = "25C"
+typ        = 10
+unit       = "ns"
+conditions = "VDD = 50 V, VGS = 10 V, ID = 50 A, RG,ext = 3.0 ohm"
+cite       = "DS p.4, Table 5 Dynamic characteristics, Fall time tf"
+note       = "Typical only."
+
+# ---------------------------------------------------------------------------------------------------------------
+# Gate charge: DS p.4, Table 6. Charge rows are below.
+# ---------------------------------------------------------------------------------------------------------------
+
+[param.vplateau]
+name       = "Gate plateau voltage"
+symbol     = "Vplateau"
+kind       = "electrical"
+scope      = "25C"
+typ        = 4.6
+unit       = "V"
+conditions = "VDD = 50 V, ID = 50 A, VGS = 0 to 10 V"
+cite       = "DS p.4, Table 6 Gate charge characteristics, Gate plateau voltage Vplateau"
+note       = "Typical only."
+
+# ---------------------------------------------------------------------------------------------------------------
+# Reverse diode: DS p.5, Table 7 (charge row below).
+# ---------------------------------------------------------------------------------------------------------------
+
+[param.is_cont]
+name       = "Diode continuous forward current"
+symbol     = "IS"
+kind       = "electrical"
+scope      = "na"
+max        = 126
+unit       = "A"
+conditions = "TC = 25 degC"
+cite       = "DS p.5, Table 7 Reverse diode, Diode continuous forward current IS"
+note       = "Single stated temperature (TC = 25 degC)."
+
+[param.is_pulse]
+name       = "Diode pulse current"
+symbol     = "IS,pulse"
+kind       = "electrical"
+scope      = "na"
+max        = 544
+unit       = "A"
+conditions = "TC = 25 degC"
+cite       = "DS p.5, Table 7 Reverse diode, Diode pulse current IS,pulse"
+note       = "Single stated temperature (TC = 25 degC)."
+
+[param.vsd]
+name       = "Diode forward voltage"
+symbol     = "VSD"
+kind       = "electrical"
+scope      = "25C"
+typ        = 0.86
+max        = 1.1
+unit       = "V"
+conditions = "VGS = 0 V, IF = 50 A, Tj = 25 degC"
+cite       = "DS p.5, Table 7 Reverse diode, Diode forward voltage VSD"
+
+[param.trr]
+name       = "Reverse recovery time"
+symbol     = "trr"
+kind       = "electrical"
+scope      = "25C"
+typ        = 54
+max        = 108
+unit       = "ns"
+conditions = "VR = 50 V, IF = 50 A, diF/dt = 100 A/us"
+cite       = "DS p.5, Table 7 Reverse diode, Reverse recovery time trr"
+note       = "Defined by design. Not subject to production test (footnote 1)."
+
+# ---------------------------------------------------------------------------------------------------------------
+# Former blocked rows (EAS, Qg/Qgs/Qgd/Qsw/Qoss/Qrr), now loaded. Each cite is checked against the DS pages named.
+# ---------------------------------------------------------------------------------------------------------------
+
+[param.eas]
+name       = "Avalanche energy, single pulse"
+symbol     = "EAS"
+kind       = "abs_max"
+scope      = "na"
+max        = 268
+unit       = "mJ"
+conditions = "ID = 50 A, RGS = 25 ohm"
+cite       = "DS p.3, Table 2 Maximum ratings, Avalanche energy, single pulse EAS (footnote 4: Diagram 13)"
+unchecked  = "not a voltage; owner: module"
+
+[param.qgs]
+name       = "Gate to source charge"
+symbol     = "Qgs"
+kind       = "electrical"
+scope      = "25C"
+typ        = 19
+unit       = "nC"
+conditions = "VDD = 50 V, ID = 50 A, VGS = 0 to 10 V"
+cite       = "DS p.4, Table 6 Gate charge characteristics, Gate to source charge Qgs"
+
+[param.qg_th]
+name       = "Gate charge at threshold"
+symbol     = "Qg(th)"
+kind       = "electrical"
+scope      = "25C"
+typ        = 11
+unit       = "nC"
+conditions = "VDD = 50 V, ID = 50 A, VGS = 0 to 10 V"
+cite       = "DS p.4, Table 6 Gate charge characteristics, Gate charge at threshold Qg(th)"
+
+[param.qgd]
+name       = "Gate to drain charge"
+symbol     = "Qgd"
+kind       = "electrical"
+scope      = "25C"
+typ        = 12
+max        = 18
+unit       = "nC"
+conditions = "VDD = 50 V, ID = 50 A, VGS = 0 to 10 V"
+cite       = "DS p.4, Table 6 Gate charge characteristics, Gate to drain charge Qgd"
+note       = "Defined by design. Not subject to production test (footnote 1)."
+
+[param.qsw]
+name       = "Switching charge"
+symbol     = "Qsw"
+kind       = "electrical"
+scope      = "25C"
+typ        = 19
+unit       = "nC"
+conditions = "VDD = 50 V, ID = 50 A, VGS = 0 to 10 V"
+cite       = "DS p.4, Table 6 Gate charge characteristics, Switching charge Qsw"
+
+[param.qg]
+name       = "Gate charge total"
+symbol     = "Qg"
+kind       = "electrical"
+scope      = "25C"
+typ        = 58
+max        = 72
+unit       = "nC"
+conditions = "VDD = 50 V, ID = 50 A, VGS = 0 to 10 V"
+cite       = "DS p.4, Table 6 Gate charge characteristics, Gate charge total Qg"
+note       = "Defined by design. Not subject to production test (footnote 1)."
+
+[param.qg_sync]
+name       = "Gate charge total, sync. FET"
+symbol     = "Qg(sync)"
+kind       = "electrical"
+scope      = "25C"
+typ        = 50
+unit       = "nC"
+conditions = "VDS = 0.1 V, VGS = 0 to 10 V"
+cite       = "DS p.4, Table 6 Gate charge characteristics, Gate charge total, sync. FET Qg(sync)"
+
+[param.qoss]
+name       = "Output charge"
+symbol     = "Qoss"
+kind       = "electrical"
+scope      = "25C"
+typ        = 75
+max        = 100
+unit       = "nC"
+conditions = "VDD = 50 V, VGS = 0 V"
+cite       = "DS p.4, Table 6 Gate charge characteristics, Output charge Qoss"
+note       = "Defined by design. Not subject to production test (footnote 1)."
+
+[param.qrr]
+name       = "Reverse recovery charge"
+symbol     = "Qrr"
+kind       = "electrical"
+scope      = "25C"
+typ        = 90
+max        = 180
+unit       = "nC"
+conditions = "VR = 50 V, IF = 50 A, diF/dt = 100 A/us"
+cite       = "DS p.5, Table 7 Reverse diode, Reverse recovery charge Qrr"
+note       = "Defined by design. Not subject to production test (footnote 1)."

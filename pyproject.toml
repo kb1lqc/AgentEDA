@@ -1,0 +1,17 @@
+[project]
+name = "agenteda"
+version = "0.1.0"
+description = "Parts library and worst-case analysis for one engineer, run from Claude Code"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest"]
+plot = ["matplotlib"]
+
+[tool.setuptools]
+packages = ["eda"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "blocks"]
+addopts = "-q"

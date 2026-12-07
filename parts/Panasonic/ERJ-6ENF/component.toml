@@ -1,0 +1,382 @@
+# Series component: the resistance VALUE is a design input (10 ohm to 2.2 Mohm, E24/E96), not fixed.
+# Source: Panasonic "Fixed Resistors" products catalog, 2026.5 (docs/datasheets/panasonic-fixed-resistors-catalog-2026-05.pdf),
+# "Precision Thick Film Chip Resistors", printed pp.9-11 (PDF pp.11-13). Ratings are the ERJ6EN row of the
+# "Ratings <+/-1 %>" table (printed p.10). The catalog has NO Absolute Maximum Ratings table. Its ratings are the Ratings
+# table (rec_op) and the Performance test limits (electrical). Rating rows are value-dependent and checked per series wrapper.
+#
+# Part-number decode (catalog printed p.9, "Explanation of part numbers", +/-1 % block), 12 characters:
+#   1-3  E R J   thick film chip resistor (product code)
+#   4-6  6 E N   size code 6EN = 0805 (2012 metric), 0.125 W (the N is part of the size code in this block)
+#   7    F       resistance tolerance code F = +/-1 %
+#   8-11 1002    resistance value: first three digits significant, last digit = number of zeros (1002 = 10 kohm).
+#                Decimal point is "R" (catalog p.9 text). The catalog prints NO example of an R-decimal code.
+#   12   V       packaging: punched carrier taping, 4 mm pitch, 5,000 pcs (catalog p.9 packaging table, ERJ6EN listed)
+# mpn is CONSTRUCTED: the catalog prints no ERJ6ENF part number (its only printed example is 1002 -> 10 kohm).
+# The catalog prints part numbers without a hyphen ("ERJ6EN"), so the hyphen is dropped in mpn.
+
+[part]
+value          = "ERJ-6ENF"
+series          = "resistor"                 # value is a design input; calc.mpn(value) gives the part number
+value_param     = "res_range"
+e_series        = ["E24", "E96"]              # catalog p.10 Ratings <+/-1 %>: resistance range "10 to 2.2 M (E24,E96)"
+series_power    = "p70"
+series_vlimit   = "v_limit"
+series_tol      = "tol"
+alternates     = []                          # catalog packaging table lists ERJ6EN only under V (no other packaging)
+manufacturer   = "Panasonic"                 # printed on every catalog page header (Panasonic Industry)
+description    = "0805 (2012 metric) 0.125 W +/-1 % thick film chip resistor, ERJ-6ENF series (10 ohm to 2.2 Mohm, E24/E96)"
+category       = "resistor_thick_film"
+package        = "0805 (2012 metric)"
+datasheet_url  = ""                         # open item: the catalog prints no datasheet URL; datasheet_file is the source
+datasheet_file = "docs/datasheets/panasonic-fixed-resistors-catalog-2026-05.pdf"
+datasheet_rev  = "Products catalog 2026.5; page footers dated 29-May-25 (printed pp.8-11)"
+datasheet_date = "2025-05-29"
+temp_grade     = "-55 to 155 degC"           # informational; the number lives in param category_temp (catalog p.10, Ratings)
+kicad_symbol    = "ERJ-6ENF.kicad_sym"       # vendor (Ultra Librarian) symbol, fixed up
+kicad_footprint = "ERJ-6ENF.kicad_mod"       # vendor N footprint, pads from DMM0000COL17 (middle of each land range)
+step            = "ERJ-6ENF.step"            # Panasonic model via Ultra Librarian (generic 0.711 mm height: visual only)
+# Land pattern: not in the catalog; from DMM0000COL17 (land_a/b/c rows); footprint pads 1.15 x 1.15 mm at +/-1.175 mm.
+
+[[pin]]
+number   = "1"
+name     = "1"
+type     = "passive"
+function = "Resistor terminal"
+cite     = "DS p.10, Construction (figure; no pin drawing or pin table in this datasheet)"
+
+[[pin]]
+number   = "2"
+name     = "2"
+type     = "passive"
+function = "Resistor terminal"
+cite     = "DS p.10, Construction (figure; no pin drawing or pin table in this datasheet)"
+
+# ---- Ratings: ERJ6EN row of the "Ratings <+/-1 %>" table (catalog printed p.10). ----
+
+[param.p70]
+name       = "Rated power at 70 degC"
+symbol     = "P70"
+kind       = "rec_op"
+scope      = "na"
+max        = 0.125
+unit       = "W"
+conditions = "Ambient 70 degC; use with case temperature below the upper category temperature (footnote *1)"
+cite       = "DS p.10, Ratings <+/-1 %>, Power rating (70 degC) (W), ERJ6EN row"
+note       = "The catalog prints 0.125 W for ERJ6EN. Printed with no MIN/TYP/MAX label: stored as max (Defaults table). Derated above 70 degC (derate_knee, derate_zero). No abs-max table in this catalog."
+unchecked  = "series_power: used by the wrapper rated_voltage check (70 degC rating, optimistic above 70 degC ambient)"
+
+[param.v_limit]
+name       = "Limiting element voltage"
+symbol     = "V limit"
+kind       = "rec_op"
+scope      = "na"
+max        = 150
+unit       = "V"
+conditions = ""
+cite       = "DS p.10, Ratings <+/-1 %>, Limiting element voltage (V), ERJ6EN row"
+note       = "Upper limit on RCWV (footnote *2): RCWV = sqrt(Power rating x Resistance value) or this limit, whichever is less. See rcwv_rule."
+unchecked  = "series_vlimit: used by the wrapper rated_voltage check"
+
+[param.v_overload]
+name       = "Maximum overload voltage"
+symbol     = "V overload"
+kind       = "rec_op"
+scope      = "na"
+max        = 200
+unit       = "V"
+conditions = ""
+cite       = "DS p.10, Ratings <+/-1 %>, Maximum overload voltage (V), ERJ6EN row"
+note       = "Upper limit on the overload test voltage (footnote *3): OTV = specified magnification x RCWV or this limit, whichever is less."
+unchecked  = "overload test voltage (short-time test condition), not an operating limit; owner: module"
+
+[param.rcwv_rule]
+name       = "Rated continuous working voltage, RCWV"
+symbol     = "RCWV"
+kind       = "rec_op"
+scope      = "na"
+text       = "sqrt(Power rating x Resistance value), or limiting element voltage, whichever less"
+unit       = "V"
+conditions = ""
+cite       = "DS p.10, Ratings <+/-1 %>, footnote *2"
+note       = "Formula, not a number. calc.py rated_voltage implements it."
+unchecked  = "formula rating; owner: module (calc.rated_voltage)"
+
+[param.category_temp]
+name       = "Category temperature range"
+symbol     = "T category"
+kind       = "rec_op"
+scope      = "na"
+min        = -55
+max        = 155
+unit       = "degC"
+conditions = ""
+cite       = "DS p.10, Ratings <+/-1 %>, Category temperature range (degC), ERJ6EN row (merged cell with ERJ2RK, ERJ3EK)"
+note       = "Read as ambient, the axis of the derating figure (DS p.10). Ratings are for the case temperature below this limit (footnote *1)."
+check_ambient = true
+
+[param.derate_knee]
+name       = "Derating knee: full rated power up to"
+symbol     = "TA knee"
+kind       = "rec_op"
+scope      = "na"
+typ        = 70
+unit       = "degC"
+conditions = ""
+cite       = "DS p.10, Power derating curve (text: 'above 70 degC, power rating shall be derated')"
+note       = "Printed in the text, not read off the graph. Used by calc.rated_power."
+unchecked  = "derating knee (printed in text, not a limit); used by calc.rated_power"
+
+[param.derate_zero]
+name       = "Derating: 0 % rated power at"
+symbol     = "TA zero"
+kind       = "rec_op"
+scope      = "na"
+typ        = 155
+unit       = "degC"
+conditions = ""
+cite       = "DS p.10, Power derating curve (figure: the 155 degC line reaches 0 %)"
+curve      = true
+note       = "Read off the graph (no printed number). The 155 degC line is used because this part's category range is -55 to +155 degC; the steeper 125 degC line is labelled ERJXG,1G,1R. Linear between knee and zero (graph shape). Curve-based estimate; reading uncertainty not quantified (open item)."
+unchecked  = "curve value; used by calc.rated_power"
+
+# ---- Resistance and tolerance ----
+
+[param.tol]
+name       = "Resistance tolerance, code F"
+symbol     = "TOL"
+kind       = "electrical"
+scope      = "na"
+min        = -1
+max        = 1
+unit       = "%"
+conditions = "Resistance measured at 20 degC (catalog p.11, Performance <+/-1 %> (F), Resistance row)"
+cite       = "DS p.10, Ratings <+/-1 %>, Resistance tolerance (%), ERJ6EN row; DS p.9, tolerance code F = +/-1 %"
+note       = "Reference temperature 20 degC from the Performance table; the T.C.R. test runs from +25 degC (DS p.11)."
+
+[param.res_range]
+name       = "Resistance range"
+kind       = "electrical"
+scope      = "na"
+min        = 10
+max        = 2200000
+unit       = "ohm"
+conditions = "E24, E96 values"
+cite       = "DS p.10, Ratings <+/-1 %>, Resistance range (ohm), ERJ6EN row '10 to 2.2 M'"
+note       = "Printed '10 to 2.2 M' in the ohm column; 2.2 M is written out as 2200000 ohm. Values below 100 ohm use the R decimal code (DS p.9), see calc.mpn."
+
+[param.tcr_10r_2m2]
+name       = "Temperature coefficient of resistance, 10 ohm to 2.2 Mohm"
+symbol     = "TCR"
+kind       = "electrical"
+scope      = "na"
+min        = -100
+max        = 100
+unit       = "ppm/degC"
+conditions = "Resistance 10 ohm to 2.2 Mohm; T.C.R. test at +25 degC / +155 degC (DS p.11, Performance <+/-1 %> (F), T. C. R. row)"
+cite       = "DS p.10, Ratings <+/-1 %>, T.C.R. (x10-6/K), ERJ6EN row (+/-100, one value for the whole +/-1 % range)"
+note       = "Printed +/-100 x10-6/K (= ppm/degC): stored as min = -100, max = 100. One TCR for the full +/-1 % range (the catalog's single +/-100 cell covers ERJ2RK, ERJ3EK and ERJ6EN). The catalog does not state the TCR reference temperature. Use this key for any value in 10 ohm to 2.2 Mohm."
+
+# ---- Performance test limits: +/-1 % (F) block (DS p.11). Printed +/-X: min = -X, max = X. ----
+
+[param.perf_overload]
+name       = "Resistance change, overload"
+kind       = "electrical"
+scope      = "na"
+min        = -2
+max        = 2
+unit       = "%"
+conditions = "Rated voltage x 2.5, 5 s"
+cite       = "DS p.11, Performance, ERJ XGN, 1GN, 1GJ, 2RC, 2RK, 3EK, 6EN, 8EN, 14N, 12N, 12S, 1TN series: +/-1 % (F), Overload"
+note       = "Printed +/-2 %."
+
+[param.perf_soldering_heat]
+name       = "Resistance change, resistance to soldering heat"
+kind       = "electrical"
+scope      = "na"
+min        = -1
+max        = 1
+unit       = "%"
+conditions = "270 degC, 10 s"
+cite       = "DS p.11, Performance, +/-1 % (F) block, Resistance to soldering heat"
+note       = "Printed +/-1 %."
+
+[param.perf_rapid_change]
+name       = "Resistance change, rapid change of temperature"
+kind       = "electrical"
+scope      = "na"
+min        = -1
+max        = 1
+unit       = "%"
+conditions = "-55 degC (30 min) / +155 degC (30 min), 100 cycles"
+cite       = "DS p.11, Performance, +/-1 % (F) block, Rapid change of temperature"
+note       = "Printed +/-1 %."
+
+[param.perf_high_temp_exposure]
+name       = "Resistance change, high temperature exposure"
+kind       = "electrical"
+scope      = "na"
+min        = -1
+max        = 1
+unit       = "%"
+conditions = "+155 degC, 1000 h"
+cite       = "DS p.11, Performance, +/-1 % (F) block, High temperature exposure"
+note       = "Printed +/-1 %."
+
+[param.perf_damp_heat]
+name       = "Resistance change, damp heat, steady state"
+kind       = "electrical"
+scope      = "na"
+min        = -1
+max        = 1
+unit       = "%"
+conditions = "60 degC, 90 % to 95 %RH, 1000 h"
+cite       = "DS p.11, Performance, +/-1 % (F) block, Damp heat, Steady state"
+note       = "Printed +/-1 %."
+
+[param.perf_load_life_humidity]
+name       = "Resistance change, load life in humidity"
+kind       = "electrical"
+scope      = "na"
+min        = -2
+max        = 2
+unit       = "%"
+conditions = "60 degC, 90 % to 95 %RH, rated voltage, 1.5 h ON / 0.5 h OFF cycle, 1000 h"
+cite       = "DS p.11, Performance, +/-1 % (F) block, Load life in humidity"
+note       = "Printed +/-2 % (the +/-3 % limit is for ERJXG, 1G only, not this part)."
+
+[param.perf_endurance_70c]
+name       = "Resistance change, endurance at 70 degC"
+kind       = "electrical"
+scope      = "na"
+min        = -2
+max        = 2
+unit       = "%"
+conditions = "70 degC, rated voltage, 1.5 h ON / 0.5 h OFF cycle, 1000 h"
+cite       = "DS p.11, Performance, +/-1 % (F) block, Endurance at 70 degC"
+note       = "Printed +/-2 % (the +/-3 % limit is for ERJXG, 1G only, not this part)."
+
+# ---- Grade (text) ----
+
+[param.aec_grade]
+name       = "AEC-Q200 grade"
+kind       = "electrical"
+scope      = "na"
+text       = "Grade 0"
+unit       = ""
+conditions = ""
+cite       = "DS p.10, Ratings <+/-1 %>, AEC-Q200 Grade, ERJ6EN row (merged cell with ERJ2RK, ERJ3EK)"
+note       = "Informational. Grade column of the Ratings table only; the AEC-Q200 claim is not restated elsewhere in the pages read."
+
+# ---- Mechanical (DS p.11, Dimensions (mm) table, row ERJ6E (0805)). mm. Printed +/-X: min = nominal - X, max = nominal + X. ----
+# The ERJ6E row is shared with ERJ6R in the table (merged cells). All five dimensions are printed with +/-X.
+
+[param.dim_l]
+name       = "Body length"
+symbol     = "L"
+kind       = "mechanical"
+scope      = "na"
+min        = 1.80
+typ        = 2.00
+max        = 2.20
+unit       = "mm"
+conditions = ""
+cite       = "DS p.11, Dimensions (mm) table, row ERJ6E (0805), column L"
+note       = "Printed 2.00+/-0.20. The ERJ6E row is shared with ERJ6R in the DS table."
+
+[param.dim_w]
+name       = "Body width"
+symbol     = "W"
+kind       = "mechanical"
+scope      = "na"
+min        = 1.15
+typ        = 1.25
+max        = 1.35
+unit       = "mm"
+conditions = ""
+cite       = "DS p.11, Dimensions (mm) table, row ERJ6E (0805), column W"
+note       = "Printed 1.25+/-0.10."
+
+[param.dim_a]
+name       = "Terminal width, a"
+symbol     = "a"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.20
+typ        = 0.40
+max        = 0.60
+unit       = "mm"
+conditions = ""
+cite       = "DS p.11, Dimensions (mm) table, row ERJ6E (0805), column a"
+note       = "Printed 0.40+/-0.20."
+
+[param.dim_b]
+name       = "Terminal width, b"
+symbol     = "b"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.20
+typ        = 0.40
+max        = 0.60
+unit       = "mm"
+conditions = ""
+cite       = "DS p.11, Dimensions (mm) table, row ERJ6E (0805), column b"
+note       = "Printed 0.40+/-0.20."
+
+[param.dim_t]
+name       = "Terminal thickness, T"
+symbol     = "T"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.50
+typ        = 0.60
+max        = 0.70
+unit       = "mm"
+conditions = ""
+cite       = "DS p.11, Dimensions (mm) table, row ERJ6E (0805), column T"
+note       = "Printed 0.60+/-0.10."
+
+[param.mass]
+name       = "Mass (reference)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 4
+unit       = "mg"
+conditions = "Reference value, per part"
+cite       = "DS p.11, Dimensions (mm) table, row ERJ6E (0805), Mass (Weight) (Reference) (g/1000 pcs) = 4"
+note       = "4 g per 1000 pcs = 4 mg per part (per-part value in mg keeps the printed digits). Reference only, not a bound."
+
+[param.land_a]
+name       = "Land pattern dimension a (DS land pattern table, rectangular type)"
+symbol     = "a"
+kind       = "mechanical"
+scope      = "na"
+min        = 1.0
+max        = 1.4
+unit       = "mm"
+conditions = "Recommended land pattern (not a tolerance on the body)"
+cite       = "DS p.1 (DMM0000COL17.pdf), Panasonic land-pattern document, Recommended land pattern, 'General purpose type (ERJ)' key, row 0805 (2012), column a"
+note       = "Printed as a range. Inferred meaning: inner gap between lands (inferred; letter label only). The footprint uses the middle of the range."
+
+[param.land_b]
+name       = "Land pattern dimension b (DS land pattern table, rectangular type)"
+symbol     = "b"
+kind       = "mechanical"
+scope      = "na"
+min        = 3.2
+max        = 3.8
+unit       = "mm"
+conditions = "Recommended land pattern (not a tolerance on the body)"
+cite       = "DS p.1 (DMM0000COL17.pdf), Panasonic land-pattern document, Recommended land pattern, 'General purpose type (ERJ)' key, row 0805 (2012), column b"
+note       = "Printed as a range. Inferred meaning: outer span of the two lands (inferred). The footprint uses the middle of the range."
+
+[param.land_c]
+name       = "Land pattern dimension c (DS land pattern table, rectangular type)"
+symbol     = "c"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.9
+max        = 1.4
+unit       = "mm"
+conditions = "Recommended land pattern (not a tolerance on the body)"
+cite       = "DS p.1 (DMM0000COL17.pdf), Panasonic land-pattern document, Recommended land pattern, 'General purpose type (ERJ)' key, row 0805 (2012), column c"
+note       = "Printed as a range. Inferred meaning: land width (inferred). The footprint uses the middle of the range."
