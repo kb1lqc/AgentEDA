@@ -33,6 +33,8 @@ class Param:
     typ_spread: float = None  # set when the DS prints "+/-X" as typ: typ is then 0 and X is the typical spread
     ref: str = None  # "<Value>:<key>" of the library row this came from
     review: str = None  # review state of that row
+    fn: object = None  # for a wca result: the function evaluated, so eda.report can rank its inputs by sensitivity
+    inputs: dict = None  # for a wca result: the inputs it was given
 
     @classmethod
     def tol(cls, nominal, fraction, unit):

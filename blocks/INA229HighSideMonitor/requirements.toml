@@ -1,0 +1,51 @@
+# INA229HighSideMonitor requirements. Ported from AgentEDA-Blocks main 4cc8c4f (spec.md, "Results account").
+# limit: a number in `unit`, or a library row "<Value>:<key>.<min|typ|max>". Margin >= 0 passes (eda.report).
+# `reviewed` is the engineer's mark (python -m eda.review mark); any edit to the row clears it.
+
+[[req]]
+id = "VSENSE-HEADROOM"
+statement = "Self-heated worst sense voltage at full-scale current stays inside the ADCRANGE 0 input range"
+limit = "INA229AIDGS:vdiff_adcr0_full.max"
+unit = "V"
+
+[[req]]
+id = "SHUNT-POWER"
+statement = "Shunt dissipation at full-scale current (ambient resistance) stays at or below the rated power at ambient x derate"
+limit = "WSK2512:p70.max"
+unit = "W"
+
+[[req]]
+id = "SHUNT-ELEMENT-T"
+statement = "Shunt element temperature at full-scale current (ESTIMATE, theta from the derating curve) stays at or below the derating curve's zero-power point, taken as the element limit (ASSUMPTION)"
+limit = "WSK2512:derate_zero.typ"
+unit = "degC"
+
+[[req]]
+id = "CAL-ERROR"
+statement = "Current reading error at full scale, beginning of life, self-heated, after one-point gain calibration, plus 1 LSB, within +/-1 % of reading"
+limit = 1.0
+unit = "%"
+
+[[req]]
+id = "INA-TJ"
+statement = "INA229 junction temperature at the highest ambient (ESTIMATE, rtheta_ja typical) stays at or below tj_abs"
+limit = "INA229AIDGS:tj_abs.max"
+unit = "degC"
+
+[[req]]
+id = "DIFF-SHORT"
+statement = "Hard load short (IN+ at the bus, IN- at 0 V): the differential input stays within vin_diff_abs"
+limit = "INA229AIDGS:vin_diff_abs.max"
+unit = "V"
+
+[[req]]
+id = "VIO-HIGH"
+statement = "Logic high level on MOSI, MISO, SCLK and ALERT_N (V3V3 max) stays at or below VS + vio_abs max, with VS at its min"
+limit = "INA229AIDGS:vio_abs.max"
+unit = "V"
+
+[[req]]
+id = "MISO-ROUT"
+statement = "R_MISO drop at the VOH test current (1 mA, row conditions) stays within the VOH drop bound |voh_25c min|, so R_MISO stays at or below the bound on the MISO output resistance (placeholder value, OI-MISO)"
+limit = "INA229AIDGS:voh_25c.min"
+unit = "V"

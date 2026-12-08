@@ -1,0 +1,13 @@
+# Lifecycle of INA229HighSideMonitor (python -m eda.lc). Edited only by eda.lc; promote is the engineer's.
+
+[[rev]]
+n = 1
+hash = "f68e05e031546cc0bc07841fa747e539d18f5f835cd38aab4be00842d3f7e9ec"
+state = "Draft"
+
+[[rev.history]]
+from = ""
+to = "Draft"
+who = "eda.lc"
+date = "2026-12-07"
+reason = "ported from AgentEDA-Blocks main 4cc8c4f"
