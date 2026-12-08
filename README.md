@@ -20,6 +20,8 @@ Needs poppler (`pdftotext`, `pdftoppm`) for the extraction aids and `eda.review 
 
 - `python -m eda.newpart part <Mfr> <Value> --datasheet-url <url>`: a part template from `docs/vendor/<Value>/`.
 - `python -m eda.newpart pn <PN>`: decode a series part number and add it to `parts/series_used.toml`.
+- `python -m eda.kicad build`: `out/kicad/` with `AgentEDA.kicad_sym`, `AgentEDA.pretty/`, `AgentEDA.3dshapes/` and
+  `sym-lib-table` / `fp-lib-table` snippets. Set `AGENTEDA_KICAD` to that directory in KiCad (Preferences, Paths).
 - `python -m eda.review show <Value>:<key>`: the row, the cited page, the text-layer check and a crop.
 - `python -m eda.review mark <Value>:<key> --who <login>`: the engineer's review mark (never run by Claude).
 
