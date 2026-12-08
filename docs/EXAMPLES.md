@@ -7,7 +7,8 @@ output or cited datasheet pages. Numbers in the samples are real output from thi
 which stand for what Claude reports on a real run. For Claude's script reference see [CLI.md](CLI.md).
 
 Contents: 1 Start, 2 Where things stand, 3 Add a part, 4 Review and stamp, 5 Use a part, 6 Worst-case numbers,
-7 Series passives, 8 When something goes wrong.
+7 Series passives, 8 Build the KiCad library and use it, 9 Lifecycle and release, 10 Block analysis, 11 Check a schematic or
+board, 12 When something goes wrong.
 
 ## 1. Start
 
@@ -33,6 +34,7 @@ at the permission prompt.
 
 PASS: 34 parts, 0 errors, 19 without datasheet_url (open items). pytest: 80 passed.
 - 3948 rows unreviewed: 59 pins/footprint rows, 0 used by an analysis, 3889 other.
+- Lifecycle: PASS, 36 items, 0 frozen revisions changed; every part and block is still Draft.
 - 34 of 34 datasheets are missing on this machine, so review shows no page evidence until they are downloaded.
 Next: /review <Value> for a part you plan to use.
 ```
@@ -137,8 +139,8 @@ Largest contributor: the supply (0.0999 V of output span), then each resistor (0
 ```
 Claude writes and runs the analysis; the numbers come from the run, not from its arithmetic. Parts with datasheet
 equations (the resistor series, for example) supply them with the cited rows: "rated voltage of a 10 kohm ERJ-3EKF"
-returns 31.6 V from the datasheet formula and its limiting voltage of 75 V. Requirements and block analyses belong
-to the separate Blocks library; Claude proposes the requirements and waits for your approval before analysing.
+returns 31.6 V from the datasheet formula and its limiting voltage of 75 V. For a whole circuit block with named
+requirements see section 10; Claude proposes new requirements and waits for your approval before analysing.
 
 ## 7. Series passives
 
@@ -152,7 +154,95 @@ PASS: 2 part numbers, 0 FAIL. Added to parts/series_used.toml.
 Capacitor numbers include the package letter on the end (`...16D`). If one number fails to decode, none is added, and
 Claude tells you which and why.
 
-## 8. When something goes wrong
+## 8. Build the KiCad library and use it
+
+```
+> /build-library
+
+PASS: out/kicad/ 50 symbols, 34 footprints, 26 3d models.
+KiCad loaded all of it: 50 symbols (52 SVGs, one per unit) and 34 footprints (34 SVGs).
+Derived symbols: one per variant of a family. No series part numbers are listed yet (parts/series_used.toml does not
+exist), so no resistor or capacitor has its own symbol; tell me the part numbers, for example "add ERJ3EKF1002V".
+Install it into your KiCad? That adds the AgentEDA symbol and footprint libraries and sets the AGENTEDA_KICAD path
+variable, after backing up your KiCad config files. Close KiCad first.
+
+> yes
+
+[permission prompt: run the install?]
+sym-lib-table | OK | AgentEDA -> ${AGENTEDA_KICAD}/AgentEDA.kicad_sym
+fp-lib-table | OK | AgentEDA -> ${AGENTEDA_KICAD}/AgentEDA.pretty
+kicad_common.json | OK | AGENTEDA_KICAD = <repo>/out/kicad
+PASS: AgentEDA installed in <KiCad config dir>; restart KiCad to load it.
+```
+In KiCad the `AgentEDA` library then shows up in the symbol chooser and in the footprint library list, every symbol
+already points at its footprint (`AgentEDA:<Value>`), and each symbol carries the MPN, manufacturer, datasheet link, the
+part revision and its lifecycle state as fields. Rebuild after parts change (`/build-library` again; the same parts give
+the same output). If a part's symbol, footprint and pin table disagree, nothing is built and Claude tells you which
+part and which pin numbers differ. To take the library out again, ask: "remove AgentEDA from KiCad".
+
+## 9. Lifecycle and release
+
+```
+> /lifecycle where is INA229AIDGS used?
+
+INA229AIDGS is used by 3 places: the block INA229HighSideMonitor and, on the board DemoMonitor, U101 (/INA1/) and
+U201 (/INA2/), both INA229AIDGSR at revision 1.
+
+> /lifecycle status
+
+PASS: 36 items, 0 frozen revisions changed, 0 without lifecycle.toml. Every part and block is Draft, revision 1.
+```
+Moving to the next state is your decision:
+```
+> release the INA821IDGK
+
+Moving INA821IDGK from Draft to InReview ... the checks block it:
+- footprint land check DIFF: <quantity> (<row>): datasheet <min> to <max>, footprint <value>
+Fix the footprint or the land row first? I will not promote while it differs.
+
+> fixed it; move INA821IDGK to InReview
+
+Promoting INA821IDGK Draft -> InReview as <your login>.
+[permission prompt: run the promotion?]   <- your approval here is the release decision
+```
+(`<...>` in the blocked example stands for the quantity, row and values the check prints.)
+To Released a part needs reviewed pins and footprint, every row a block analysis uses reviewed, and a recorded
+datasheet revision; a block needs its tests passing, every requirement reviewed and all its parts Released. A
+Released item is frozen: if its content changes, `/lifecycle status` fails until Claude opens a new revision
+("revise"), and the new revision starts in Draft.
+
+## 10. Block analysis
+
+```
+> /block-report INA229HighSideMonitor
+
+PASS: INA229HighSideMonitor 8 of 8 requirements met.
+- DIFF-SHORT has a margin of 0 V: it passes with no headroom.
+- CAL-ERROR has 0.6253 % of margin against its 1 % limit.
+- SHUNT-ELEMENT-T (63.72 degC of margin) is an ESTIMATE: the datasheet gives no thermal resistance, so it comes from
+  the derating curve.
+- All 8 requirements are unreviewed; the report is at out/report/INA229HighSideMonitor.md.
+- <n> input rows the analysis reads are not reviewed; the biggest movers are listed in the report.
+Next: /review for those rows, then /lifecycle when the block is ready.
+```
+A new block starts in chat: you describe the circuit, Claude proposes the requirements (id, statement, limit, unit) and
+waits for your approval, then writes the analysis and its tests, runs them, and shows the margins. A requirement
+changes only when you change it; the engineer's review mark on a requirement goes stale the same way a row's does.
+
+## 11. Check a schematic or board
+
+```
+> /check-board DemoMonitor
+
+PASS: DemoMonitor netlist: 10 components, 2 block instances, 0 problems. The parts lock is identical to
+boards/DemoMonitor/parts.lock.
+```
+Claude has KiCad export the sheet's netlist and checks every component's MPN and revision against the library, that
+each block instance has exactly its roles and connections, and that repeated instances are identical. On a failure it
+lists the problems as printed (for example a part that is not in the library) and does not edit the schematic to make
+it pass.
+
+## 12. When something goes wrong
 
 Claude reports failures in plain words with what it tried. Common ones:
 
@@ -167,4 +257,8 @@ Claude reports failures in plain words with what it tried. Common ones:
 | "<row> is stale" | The row changed after you reviewed it; review it again. |
 | "The cross-check disagrees on <row>" | Claude compares the page image and fixes the row or reports the page to you. |
 | "That part number does not decode" | Wrong number, no package letter on a capacitor, or the series is not in the library. |
-| "Blocks are not in this library" | Block analysis lives in the separate Blocks library. |
+| "That block or board does not exist" | Check the name; `blocks/` and `boards/` list what is here. |
+| "A part's symbol, footprint and pins disagree" | The library is not built until they match. Claude names the part and pin numbers; fix the source file or the pin table. |
+| "KiCad is not installed / kicad-cli not found" | The library was built but not loaded in KiCad, and netlist checks cannot run. Install KiCad 10 or tell Claude where `kicad-cli` is. |
+| "A frozen revision changed" | A Released item's content changed. Claude opens a new revision (Draft); it never edits the hash. |
+| "Promotion refused" | The list says what is missing (unreviewed pins, a failing test, a part not Released). Use `/review` or fix it; Claude does not work around it. |

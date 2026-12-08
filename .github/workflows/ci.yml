@@ -15,3 +15,42 @@ jobs:
       - run: pip install pytest
       - run: python -m pytest
       - run: python -m eda.check
+      - run: python -m eda.lc status
+      - run: python -m eda.kicad build
+  kicad10:
+    # The built library must load in KiCad 10: every symbol and footprint is exported to SVG by kicad-cli.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          sudo add-apt-repository -y ppa:kicad/kicad-10.0-releases
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends kicad-cli || sudo apt-get install -y --no-install-recommends kicad
+          kicad-cli version
+      - run: python -m eda.kicad build
+      - run: |
+          export AGENTEDA_KICAD="$PWD/out/kicad"
+          mkdir -p out/svg/sym out/svg/fp
+          kicad-cli sym export svg out/kicad/AgentEDA.kicad_sym -o out/svg/sym
+          kicad-cli fp export svg out/kicad/AgentEDA.pretty -o out/svg/fp
+          syms=$(grep -c '^	(symbol "' out/kicad/AgentEDA.kicad_sym)
+          fps=$(ls out/kicad/AgentEDA.pretty | wc -l)
+          echo "symbols $syms, svg $(ls out/svg/sym | wc -l); footprints $fps, svg $(ls out/svg/fp | wc -l)"
+          test "$(ls out/svg/fp | wc -l)" -ge "$fps"
+          test "$(ls out/svg/sym | wc -l)" -ge "$syms"
+      - run: |
+          # Each block sheet's real netlist, and the fixture board's, checked against the library and topology.toml.
+          mkdir -p out/net
+          for s in blocks/*/*.kicad_sch boards/*/*.kicad_sch; do
+            n="out/net/$(basename "$s" .kicad_sch).net"
+            kicad-cli sch export netlist --format kicadsexpr "$s" -o "$n"
+            python -m eda.netcheck "$n"
+          done
+          for b in boards/*/; do
+            name=$(basename "$b")
+            python -m eda.netcheck "out/net/$name.net" --lock "out/net/$name.lock"
+            diff "$b/parts.lock" "out/net/$name.lock"
+          done

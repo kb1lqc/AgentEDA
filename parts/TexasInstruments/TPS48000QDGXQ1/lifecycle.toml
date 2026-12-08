@@ -1,0 +1,13 @@
+# Lifecycle of TPS48000QDGXQ1 (python -m eda.lc). Edited only by eda.lc; promote is the engineer's.
+
+[[rev]]
+n = 1
+hash = "f0335281d260ba128db55ea7449e4c7ac8250802979a095a633c558d84ce22d3"
+state = "Draft"
+
+[[rev.history]]
+from = ""
+to = "Draft"
+who = "eda.lc"
+date = "2026-12-07"
+reason = "imported from AgentEDA-Parts main bf21a7a"

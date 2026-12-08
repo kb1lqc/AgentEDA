@@ -1,0 +1,1611 @@
+(export
+	(version "E")
+	(design
+		(source "/home/user/AgentEDA/boards/DemoMonitor/DemoMonitor.kicad_sch")
+		(date "2026-12-07T12:02:44")
+		(tool "Eeschema 10.0.8-10.0.8~ubuntu24.04.1")
+		(sheet
+			(number "1")
+			(name "/")
+			(tstamps "/")
+			(title_block
+				(title "DemoMonitor")
+				(company)
+				(rev)
+				(date)
+				(source "DemoMonitor.kicad_sch")
+				(comment
+					(number "1")
+					(value "")
+				)
+				(comment
+					(number "2")
+					(value "")
+				)
+				(comment
+					(number "3")
+					(value "")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
+		(sheet
+			(number "2")
+			(name "/INA1/")
+			(tstamps "/a359f6f9-d17b-5962-8a3b-ce617d0d5029/")
+			(title_block
+				(title "INA229HighSideMonitor")
+				(company "Bryce Salmi Consulting")
+				(rev "A")
+				(date "2026-11-17")
+				(source "INA229HighSideMonitor.kicad_sch")
+				(comment
+					(number "1")
+					(value "github.com/kb1lqc/AgentEDA-Blocks @ c9db49a: blocks/INA229HighSideMonitor")
+				)
+				(comment
+					(number "2")
+					(value "Reference sheet: INA229 high-side monitor, on-block shunt, SPI, ALERT_N")
+				)
+				(comment
+					(number "3")
+					(value "Author: Bryce Salmi")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
+		(sheet
+			(number "3")
+			(name "/INA2/")
+			(tstamps "/a6991b4d-0dbe-5683-8790-ad3b9ad76b21/")
+			(title_block
+				(title "INA229HighSideMonitor")
+				(company "Bryce Salmi Consulting")
+				(rev "A")
+				(date "2026-11-17")
+				(source "INA229HighSideMonitor.kicad_sch")
+				(comment
+					(number "1")
+					(value "github.com/kb1lqc/AgentEDA-Blocks @ c9db49a: blocks/INA229HighSideMonitor")
+				)
+				(comment
+					(number "2")
+					(value "Reference sheet: INA229 high-side monitor, on-block shunt, SPI, ALERT_N")
+				)
+				(comment
+					(number "3")
+					(value "Author: Bryce Salmi")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
+	)
+	(components
+		(comp
+			(ref "C101")
+			(value "GCM188R71H104KA57D")
+			(footprint "AgentEDA:GCM188")
+			(fields
+				(field
+					(name "Role") "C_VS")
+				(field
+					(name "MPN") "GCM188R71H104KA57D")
+				(field
+					(name "Manufacturer") "Murata")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:GCM188")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "GCM188")
+				(description "")
+			)
+			(property
+				(name "Role")
+				(value "C_VS")
+			)
+			(property
+				(name "MPN")
+				(value "GCM188R71H104KA57D")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Murata")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "INA1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "../../blocks/INA229HighSideMonitor/INA229HighSideMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor MLCC GCM188")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "GCM188")
+			)
+			(sheetpath
+				(names "/INA1/")
+				(tstamps "/a359f6f9-d17b-5962-8a3b-ce617d0d5029/")
+			)
+			(tstamps "382ef552-f838-58ac-b771-3b524e90e360")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R101")
+			(value "ERJ3EKF1002V")
+			(footprint "AgentEDA:ERJ-3EKF")
+			(datasheet "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+			(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERJ-3EKF series (10 ohm to 1 Mohm, E24/E96)")
+			(fields
+				(field
+					(name "Role") "R_ALERT")
+				(field
+					(name "MPN") "ERJ3EKF1002V")
+				(field
+					(name "Manufacturer") "Panasonic")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:ERJ-3EKF")
+				(field
+					(name "Datasheet") "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+				(field
+					(name "Description") "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERJ-3EKF series (10 ohm to 1 Mohm, E24/E96)")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "ERJ-3EKF")
+				(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERJ-3EKF series (10 ohm to 1 Mohm, E24/E96)")
+			)
+			(property
+				(name "Role")
+				(value "R_ALERT")
+			)
+			(property
+				(name "MPN")
+				(value "ERJ3EKF1002V")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Panasonic")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "INA1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "../../blocks/INA229HighSideMonitor/INA229HighSideMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "resistor thick film ERJ-3EKF")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "ERJ-3EKF")
+			)
+			(sheetpath
+				(names "/INA1/")
+				(tstamps "/a359f6f9-d17b-5962-8a3b-ce617d0d5029/")
+			)
+			(tstamps "d650b0c3-c362-5f5c-ba37-ad77d19183c4")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R102")
+			(value "ERJ3EKF33R0V")
+			(footprint "AgentEDA:ERJ-3EKF")
+			(datasheet "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+			(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERJ-3EKF series (10 ohm to 1 Mohm, E24/E96)")
+			(fields
+				(field
+					(name "Role") "R_MISO")
+				(field
+					(name "MPN") "ERJ3EKF33R0V")
+				(field
+					(name "Manufacturer") "Panasonic")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:ERJ-3EKF")
+				(field
+					(name "Datasheet") "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+				(field
+					(name "Description") "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERJ-3EKF series (10 ohm to 1 Mohm, E24/E96)")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "ERJ-3EKF")
+				(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERJ-3EKF series (10 ohm to 1 Mohm, E24/E96)")
+			)
+			(property
+				(name "Role")
+				(value "R_MISO")
+			)
+			(property
+				(name "MPN")
+				(value "ERJ3EKF33R0V")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Panasonic")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "INA1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "../../blocks/INA229HighSideMonitor/INA229HighSideMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "resistor thick film ERJ-3EKF")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "ERJ-3EKF")
+			)
+			(sheetpath
+				(names "/INA1/")
+				(tstamps "/a359f6f9-d17b-5962-8a3b-ce617d0d5029/")
+			)
+			(tstamps "fdf8a6da-7fa1-5560-bdfe-07386c26f791")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R103")
+			(value "WSK2512R0100DEA")
+			(footprint "AgentEDA:WSK2512")
+			(datasheet "https://www.vishay.com/doc?30108")
+			(description "WSK2512 series 4-terminal (Kelvin) Power Metal Strip current-sense resistor, 2512, 0.005 to 0.2 ohm")
+			(fields
+				(field
+					(name "Role") "SHUNT")
+				(field
+					(name "MPN") "WSK2512R0100DEA")
+				(field
+					(name "Manufacturer") "Vishay Dale")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:WSK2512")
+				(field
+					(name "Datasheet") "https://www.vishay.com/doc?30108")
+				(field
+					(name "Description") "WSK2512 series 4-terminal (Kelvin) Power Metal Strip current-sense resistor, 2512, 0.005 to 0.2 ohm")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "WSK2512")
+				(description "WSK2512 series 4-terminal (Kelvin) Power Metal Strip current-sense resistor, 2512, 0.005 to 0.2 ohm")
+			)
+			(property
+				(name "Role")
+				(value "SHUNT")
+			)
+			(property
+				(name "MPN")
+				(value "WSK2512R0100DEA")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Vishay Dale")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "INA1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "../../blocks/INA229HighSideMonitor/INA229HighSideMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "WSK2512 shunt Kelvin current sense")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "WSK2512")
+			)
+			(sheetpath
+				(names "/INA1/")
+				(tstamps "/a359f6f9-d17b-5962-8a3b-ce617d0d5029/")
+			)
+			(tstamps "90c2c19a-cabb-5284-8f38-5c0a8c84dcbb")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "3")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U101")
+			(value "INA229AIDGSR")
+			(footprint "AgentEDA:INA229AIDGS")
+			(datasheet "https://www.ti.com/lit/ds/symlink/ina229.pdf")
+			(description "85-V, 20-bit, ultra-precise digital power monitor with SPI, VSSOP-10 (DGS)")
+			(fields
+				(field
+					(name "Role") "U")
+				(field
+					(name "MPN") "INA229AIDGSR")
+				(field
+					(name "Manufacturer") "Texas Instruments")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:INA229AIDGS")
+				(field
+					(name "Datasheet") "https://www.ti.com/lit/ds/symlink/ina229.pdf")
+				(field
+					(name "Description") "85-V, 20-bit, ultra-precise digital power monitor with SPI, VSSOP-10 (DGS)")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "INA229AIDGS")
+				(description "85-V, 20-bit, ultra-precise digital power monitor with SPI, VSSOP-10 (DGS)")
+			)
+			(property
+				(name "Role")
+				(value "U")
+			)
+			(property
+				(name "MPN")
+				(value "INA229AIDGSR")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Texas Instruments")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "INA1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "../../blocks/INA229HighSideMonitor/INA229HighSideMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "INA229AIDGS")
+			)
+			(sheetpath
+				(names "/INA1/")
+				(tstamps "/a359f6f9-d17b-5962-8a3b-ce617d0d5029/")
+			)
+			(tstamps "7fc307dd-55de-5a03-a106-8fac68e116e9")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "10")
+						)
+						(pin
+							(num "9")
+						)
+						(pin
+							(num "8")
+						)
+						(pin
+							(num "7")
+						)
+						(pin
+							(num "6")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C201")
+			(value "GCM188R71H104KA57D")
+			(footprint "AgentEDA:GCM188")
+			(fields
+				(field
+					(name "Role") "C_VS")
+				(field
+					(name "MPN") "GCM188R71H104KA57D")
+				(field
+					(name "Manufacturer") "Murata")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:GCM188")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "GCM188")
+				(description "")
+			)
+			(property
+				(name "Role")
+				(value "C_VS")
+			)
+			(property
+				(name "MPN")
+				(value "GCM188R71H104KA57D")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Murata")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "INA2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "../../blocks/INA229HighSideMonitor/INA229HighSideMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor MLCC GCM188")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "GCM188")
+			)
+			(sheetpath
+				(names "/INA2/")
+				(tstamps "/a6991b4d-0dbe-5683-8790-ad3b9ad76b21/")
+			)
+			(tstamps "382ef552-f838-58ac-b771-3b524e90e360")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R201")
+			(value "ERJ3EKF1002V")
+			(footprint "AgentEDA:ERJ-3EKF")
+			(datasheet "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+			(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERJ-3EKF series (10 ohm to 1 Mohm, E24/E96)")
+			(fields
+				(field
+					(name "Role") "R_ALERT")
+				(field
+					(name "MPN") "ERJ3EKF1002V")
+				(field
+					(name "Manufacturer") "Panasonic")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:ERJ-3EKF")
+				(field
+					(name "Datasheet") "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+				(field
+					(name "Description") "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERJ-3EKF series (10 ohm to 1 Mohm, E24/E96)")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "ERJ-3EKF")
+				(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERJ-3EKF series (10 ohm to 1 Mohm, E24/E96)")
+			)
+			(property
+				(name "Role")
+				(value "R_ALERT")
+			)
+			(property
+				(name "MPN")
+				(value "ERJ3EKF1002V")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Panasonic")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "INA2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "../../blocks/INA229HighSideMonitor/INA229HighSideMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "resistor thick film ERJ-3EKF")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "ERJ-3EKF")
+			)
+			(sheetpath
+				(names "/INA2/")
+				(tstamps "/a6991b4d-0dbe-5683-8790-ad3b9ad76b21/")
+			)
+			(tstamps "d650b0c3-c362-5f5c-ba37-ad77d19183c4")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R202")
+			(value "ERJ3EKF33R0V")
+			(footprint "AgentEDA:ERJ-3EKF")
+			(datasheet "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+			(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERJ-3EKF series (10 ohm to 1 Mohm, E24/E96)")
+			(fields
+				(field
+					(name "Role") "R_MISO")
+				(field
+					(name "MPN") "ERJ3EKF33R0V")
+				(field
+					(name "Manufacturer") "Panasonic")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:ERJ-3EKF")
+				(field
+					(name "Datasheet") "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+				(field
+					(name "Description") "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERJ-3EKF series (10 ohm to 1 Mohm, E24/E96)")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "ERJ-3EKF")
+				(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERJ-3EKF series (10 ohm to 1 Mohm, E24/E96)")
+			)
+			(property
+				(name "Role")
+				(value "R_MISO")
+			)
+			(property
+				(name "MPN")
+				(value "ERJ3EKF33R0V")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Panasonic")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "INA2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "../../blocks/INA229HighSideMonitor/INA229HighSideMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "resistor thick film ERJ-3EKF")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "ERJ-3EKF")
+			)
+			(sheetpath
+				(names "/INA2/")
+				(tstamps "/a6991b4d-0dbe-5683-8790-ad3b9ad76b21/")
+			)
+			(tstamps "fdf8a6da-7fa1-5560-bdfe-07386c26f791")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R203")
+			(value "WSK2512R0100DEA")
+			(footprint "AgentEDA:WSK2512")
+			(datasheet "https://www.vishay.com/doc?30108")
+			(description "WSK2512 series 4-terminal (Kelvin) Power Metal Strip current-sense resistor, 2512, 0.005 to 0.2 ohm")
+			(fields
+				(field
+					(name "Role") "SHUNT")
+				(field
+					(name "MPN") "WSK2512R0100DEA")
+				(field
+					(name "Manufacturer") "Vishay Dale")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:WSK2512")
+				(field
+					(name "Datasheet") "https://www.vishay.com/doc?30108")
+				(field
+					(name "Description") "WSK2512 series 4-terminal (Kelvin) Power Metal Strip current-sense resistor, 2512, 0.005 to 0.2 ohm")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "WSK2512")
+				(description "WSK2512 series 4-terminal (Kelvin) Power Metal Strip current-sense resistor, 2512, 0.005 to 0.2 ohm")
+			)
+			(property
+				(name "Role")
+				(value "SHUNT")
+			)
+			(property
+				(name "MPN")
+				(value "WSK2512R0100DEA")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Vishay Dale")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "INA2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "../../blocks/INA229HighSideMonitor/INA229HighSideMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "WSK2512 shunt Kelvin current sense")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "WSK2512")
+			)
+			(sheetpath
+				(names "/INA2/")
+				(tstamps "/a6991b4d-0dbe-5683-8790-ad3b9ad76b21/")
+			)
+			(tstamps "90c2c19a-cabb-5284-8f38-5c0a8c84dcbb")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "3")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U201")
+			(value "INA229AIDGSR")
+			(footprint "AgentEDA:INA229AIDGS")
+			(datasheet "https://www.ti.com/lit/ds/symlink/ina229.pdf")
+			(description "85-V, 20-bit, ultra-precise digital power monitor with SPI, VSSOP-10 (DGS)")
+			(fields
+				(field
+					(name "Role") "U")
+				(field
+					(name "MPN") "INA229AIDGSR")
+				(field
+					(name "Manufacturer") "Texas Instruments")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:INA229AIDGS")
+				(field
+					(name "Datasheet") "https://www.ti.com/lit/ds/symlink/ina229.pdf")
+				(field
+					(name "Description") "85-V, 20-bit, ultra-precise digital power monitor with SPI, VSSOP-10 (DGS)")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "INA229AIDGS")
+				(description "85-V, 20-bit, ultra-precise digital power monitor with SPI, VSSOP-10 (DGS)")
+			)
+			(property
+				(name "Role")
+				(value "U")
+			)
+			(property
+				(name "MPN")
+				(value "INA229AIDGSR")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Texas Instruments")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "INA2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "../../blocks/INA229HighSideMonitor/INA229HighSideMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "INA229AIDGS")
+			)
+			(sheetpath
+				(names "/INA2/")
+				(tstamps "/a6991b4d-0dbe-5683-8790-ad3b9ad76b21/")
+			)
+			(tstamps "7fc307dd-55de-5a03-a106-8fac68e116e9")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "10")
+						)
+						(pin
+							(num "9")
+						)
+						(pin
+							(num "8")
+						)
+						(pin
+							(num "7")
+						)
+						(pin
+							(num "6")
+						)
+					)
+				)
+			)
+		)
+	)
+	(groups)
+	(variants)
+	(libparts
+		(libpart
+			(lib "AgentEDA")
+			(part "ERJ-3EKF")
+			(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERJ-3EKF series (10 ohm to 1 Mohm, E24/E96)")
+			(docs "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+			(footprints
+				(fp "ERJ-3EKF")
+			)
+			(fields
+				(field
+					(name "Reference") "R")
+				(field
+					(name "Value") "ERJ-3EKF")
+				(field
+					(name "Footprint") "AgentEDA:ERJ-3EKF")
+				(field
+					(name "Datasheet") "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+				(field
+					(name "Description") "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERJ-3EKF series (10 ohm to 1 Mohm, E24/E96)")
+				(field
+					(name "Manufacturer_Name") "Panasonic")
+				(field
+					(name "Manufacturer_Part_Number") "ERJ-3EKF series: part number set by value (calc.mpn)")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "1")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "2")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "AgentEDA")
+			(part "GCM188")
+			(docs "per variant: Murata reference sheet (variants.toml datasheet_file)")
+			(footprints
+				(fp "GCM188")
+			)
+			(fields
+				(field
+					(name "Reference") "C")
+				(field
+					(name "Value") "GCM188")
+				(field
+					(name "Footprint") "AgentEDA:GCM188")
+				(field
+					(name "Datasheet") "per variant: Murata reference sheet (variants.toml datasheet_file)")
+				(field
+					(name "Description")
+				)
+				(field
+					(name "Manufacturer_Name") "Murata")
+				(field
+					(name "Manufacturer_Part_Number") "GCM188 family: part number per variant (variants.toml)")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "1")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "2")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "AgentEDA")
+			(part "INA229AIDGS")
+			(description "85-V, 20-bit, ultra-precise digital power monitor with SPI, VSSOP-10 (DGS)")
+			(docs "https://www.ti.com/lit/ds/symlink/ina229.pdf")
+			(footprints
+				(fp "INA229AIDGS")
+			)
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "INA229AIDGS")
+				(field
+					(name "Footprint") "AgentEDA:INA229AIDGS")
+				(field
+					(name "Datasheet") "https://www.ti.com/lit/ds/symlink/ina229.pdf")
+				(field
+					(name "Description") "85-V, 20-bit, ultra-precise digital power monitor with SPI, VSSOP-10 (DGS)")
+				(field
+					(name "Manufacturer_Name") "Texas Instruments")
+				(field
+					(name "Manufacturer_Part_Number") "INA229AIDGSR")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "CS")
+					(type "input")
+				)
+				(pin
+					(num "2")
+					(name "MOSI")
+					(type "input")
+				)
+				(pin
+					(num "3")
+					(name "ALERT")
+					(type "open_collector")
+				)
+				(pin
+					(num "4")
+					(name "MISO")
+					(type "output")
+				)
+				(pin
+					(num "5")
+					(name "SCLK")
+					(type "input")
+				)
+				(pin
+					(num "6")
+					(name "VS")
+					(type "power_in")
+				)
+				(pin
+					(num "7")
+					(name "GND")
+					(type "power_in")
+				)
+				(pin
+					(num "8")
+					(name "VBUS")
+					(type "input")
+				)
+				(pin
+					(num "9")
+					(name "IN-")
+					(type "input")
+				)
+				(pin
+					(num "10")
+					(name "IN+")
+					(type "input")
+				)
+			)
+		)
+		(libpart
+			(lib "AgentEDA")
+			(part "WSK2512")
+			(description "WSK2512 series 4-terminal (Kelvin) Power Metal Strip current-sense resistor, 2512, 0.005 to 0.2 ohm")
+			(docs "https://www.vishay.com/doc?30108")
+			(footprints
+				(fp "WSK2512")
+			)
+			(fields
+				(field
+					(name "Reference") "R")
+				(field
+					(name "Value") "WSK2512")
+				(field
+					(name "Footprint") "AgentEDA:WSK2512")
+				(field
+					(name "Datasheet") "https://www.vishay.com/doc?30108")
+				(field
+					(name "Description") "WSK2512 series 4-terminal (Kelvin) Power Metal Strip current-sense resistor, 2512, 0.005 to 0.2 ohm")
+				(field
+					(name "Manufacturer_Name") "Vishay Dale")
+				(field
+					(name "Manufacturer_Part_Number") "WSK2512 series: part number set by value and tolerance (calc.mpn)")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "I2")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "E2")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "E1")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "I1")
+					(type "passive")
+				)
+			)
+		)
+	)
+	(libraries)
+	(nets
+		(net
+			(code "1")
+			(name "/INA1/ALERT_N")
+			(class "Default")
+			(node
+				(ref "R101")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U101")
+				(pin "3")
+				(pinfunction "ALERT_3")
+				(pintype "open_collector")
+			)
+		)
+		(net
+			(code "2")
+			(name "/INA1/BUS_IN")
+			(class "Default")
+			(node
+				(ref "R103")
+				(pin "4")
+				(pinfunction "I1_4")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "3")
+			(name "/INA1/BUS_OUT")
+			(class "Default")
+			(node
+				(ref "R103")
+				(pin "1")
+				(pinfunction "I2_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U101")
+				(pin "8")
+				(pinfunction "VBUS_8")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "4")
+			(name "/INA1/GND")
+			(class "Default")
+			(node
+				(ref "C101")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U101")
+				(pin "7")
+				(pinfunction "GND_7")
+				(pintype "power_in")
+			)
+		)
+		(net
+			(code "5")
+			(name "/INA1/INA.MISO_SRC")
+			(class "Default")
+			(node
+				(ref "R102")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U101")
+				(pin "4")
+				(pinfunction "MISO_4")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "6")
+			(name "/INA1/INA.SENSE_N")
+			(class "Default")
+			(node
+				(ref "R103")
+				(pin "2")
+				(pinfunction "E2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U101")
+				(pin "9")
+				(pinfunction "IN-_9")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "7")
+			(name "/INA1/INA.SENSE_P")
+			(class "Default")
+			(node
+				(ref "R103")
+				(pin "3")
+				(pinfunction "E1_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "U101")
+				(pin "10")
+				(pinfunction "IN+_10")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "8")
+			(name "/INA1/SPI.CLK")
+			(class "Default")
+			(node
+				(ref "U101")
+				(pin "5")
+				(pinfunction "SCLK_5")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "9")
+			(name "/INA1/SPI.CS")
+			(class "Default")
+			(node
+				(ref "U101")
+				(pin "1")
+				(pinfunction "CS_1")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "10")
+			(name "/INA1/SPI.MISO")
+			(class "Default")
+			(node
+				(ref "R102")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "11")
+			(name "/INA1/SPI.MOSI")
+			(class "Default")
+			(node
+				(ref "U101")
+				(pin "2")
+				(pinfunction "MOSI_2")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "12")
+			(name "/INA1/V3V3")
+			(class "Default")
+			(node
+				(ref "C101")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R101")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U101")
+				(pin "6")
+				(pinfunction "VS_6")
+				(pintype "power_in")
+			)
+		)
+		(net
+			(code "13")
+			(name "/INA2/ALERT_N")
+			(class "Default")
+			(node
+				(ref "R201")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U201")
+				(pin "3")
+				(pinfunction "ALERT_3")
+				(pintype "open_collector")
+			)
+		)
+		(net
+			(code "14")
+			(name "/INA2/BUS_IN")
+			(class "Default")
+			(node
+				(ref "R203")
+				(pin "4")
+				(pinfunction "I1_4")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "15")
+			(name "/INA2/BUS_OUT")
+			(class "Default")
+			(node
+				(ref "R203")
+				(pin "1")
+				(pinfunction "I2_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U201")
+				(pin "8")
+				(pinfunction "VBUS_8")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "16")
+			(name "/INA2/GND")
+			(class "Default")
+			(node
+				(ref "C201")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U201")
+				(pin "7")
+				(pinfunction "GND_7")
+				(pintype "power_in")
+			)
+		)
+		(net
+			(code "17")
+			(name "/INA2/INA.MISO_SRC")
+			(class "Default")
+			(node
+				(ref "R202")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U201")
+				(pin "4")
+				(pinfunction "MISO_4")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "18")
+			(name "/INA2/INA.SENSE_N")
+			(class "Default")
+			(node
+				(ref "R203")
+				(pin "2")
+				(pinfunction "E2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U201")
+				(pin "9")
+				(pinfunction "IN-_9")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "19")
+			(name "/INA2/INA.SENSE_P")
+			(class "Default")
+			(node
+				(ref "R203")
+				(pin "3")
+				(pinfunction "E1_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "U201")
+				(pin "10")
+				(pinfunction "IN+_10")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "20")
+			(name "/INA2/SPI.CLK")
+			(class "Default")
+			(node
+				(ref "U201")
+				(pin "5")
+				(pinfunction "SCLK_5")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "21")
+			(name "/INA2/SPI.CS")
+			(class "Default")
+			(node
+				(ref "U201")
+				(pin "1")
+				(pinfunction "CS_1")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "22")
+			(name "/INA2/SPI.MISO")
+			(class "Default")
+			(node
+				(ref "R202")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "23")
+			(name "/INA2/SPI.MOSI")
+			(class "Default")
+			(node
+				(ref "U201")
+				(pin "2")
+				(pinfunction "MOSI_2")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "24")
+			(name "/INA2/V3V3")
+			(class "Default")
+			(node
+				(ref "C201")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R201")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U201")
+				(pin "6")
+				(pinfunction "VS_6")
+				(pintype "power_in")
+			)
+		)
+	)
+)

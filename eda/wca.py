@@ -33,6 +33,7 @@ def wca(fn, samples=0, unit="", **kwargs):
     min/max: lowest and highest result over all 2^n min/max corners.
     samples=N also tries N interior points per input (for non-monotonic fn).
     unit: unit label for the result Param.
+    The result keeps fn and the inputs (Param.fn, Param.inputs), so eda.report can rank them with sensitivity().
     """
     inputs = {k: _as_param(k, v) for k, v in kwargs.items()}
     typ = None
@@ -41,7 +42,7 @@ def wca(fn, samples=0, unit="", **kwargs):
     names = list(inputs)
     choices = [_points(k, inputs[k], samples) for k in names]
     results = [fn(**dict(zip(names, combo))) for combo in itertools.product(*choices)]
-    return Param(min=min(results), typ=typ, max=max(results), unit=unit)
+    return Param(min=min(results), typ=typ, max=max(results), unit=unit, fn=fn, inputs=dict(kwargs))
 
 
 def sweep(fn, name, values, **kwargs):
@@ -54,16 +55,25 @@ def _centre(p):
     return p.typ if p.typ is not None else (p.min + p.max) / 2
 
 
-def sensitivity(fn, **inputs):
+def worst_corner(fn, **inputs):
+    """The min/max corner (dict of input values) where fn is lowest: for a margin, the worst case."""
+    ps = {k: _as_param(k, v) for k, v in inputs.items()}
+    names = list(ps)
+    combos = itertools.product(*[_points(k, ps[k], 0) for k in names])
+    return min((dict(zip(names, c)) for c in combos), key=lambda a: fn(**a))
+
+
+def sensitivity(fn, at=None, **inputs):
     """{name: span} for each input, largest first: how far fn moves (absolute, result units) when that input goes
-    from its min to its max with every other input at typ (the min/max midpoint when it has no typ).
+    from its min to its max with every other input held at `at` (a dict, e.g. worst_corner) or, by default, at typ
+    (the min/max midpoint when it has no typ).
 
     span = max - min of fn over (min, max) of the input; an exact input (a float, or min == max) gives 0.
     """
     ps = {k: _as_param(k, v) for k, v in inputs.items()}
     for k, p in ps.items():
         _points(k, p, 0)  # same errors as wca for text or missing bounds
-    centre = {k: _centre(p) for k, p in ps.items()}
+    centre = dict(at) if at is not None else {k: _centre(p) for k, p in ps.items()}
     out = {}
     for k, p in ps.items():
         ys = [fn(**{**centre, k: x}) for x in (p.min, p.max)]

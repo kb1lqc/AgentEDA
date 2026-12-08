@@ -1,0 +1,13 @@
+# Lifecycle of BSC040N10NS5 (python -m eda.lc). Edited only by eda.lc; promote is the engineer's.
+
+[[rev]]
+n = 1
+hash = "86fa25b49ed788f50e9049bbc7b2caeaed42ed7ec11b0c12ac2d4f1c94e9df8a"
+state = "Draft"
+
+[[rev.history]]
+from = ""
+to = "Draft"
+who = "eda.lc"
+date = "2026-12-07"
+reason = "imported from AgentEDA-Parts main bf21a7a"

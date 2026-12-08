@@ -71,19 +71,22 @@ def used_scores(blocks=None):
     try:
         from . import report
     except ImportError:
-        return {}  # no analysis engine in this library: blocks live in the separate Blocks library
+        return {}  # eda.report missing: no sensitivity scores
     scores = {}
     for b in blocks:
         for r in report.evaluate(b):
             for i in r["inputs"]:
                 if i["ref"]:
                     scores[i["ref"]] = max(scores.get(i["ref"], 0.0), i["score"])
+            for ref in r["reads"]:
+                scores.setdefault(ref, 0.0)
     return scores
 
 
 def ranked(folders, scores, everything=False):
     """[(rank, ref, state, cite, score)], rank 0 pins/footprint, 1 used, 2 the rest; reviewed rows only with
-    everything=True."""
+    everything=True. Within rank 0, the pins and footprints of parts an analysis uses come first."""
+    used_parts = {ref.split(":")[0].split("[")[0] for ref in scores}
     out = []
     for d in folders:
         for key, r in review_rows(d).items():
@@ -91,7 +94,10 @@ def ranked(folders, scores, everything=False):
                 continue
             ref = f"{d.name}:{key}"
             rank = 0 if r["kind"] != "row" else 1 if ref in scores else 2
-            out.append((rank, ref, r["state"], r["cite"], scores.get(ref)))
+            score = scores.get(ref)
+            if rank == 0 and score is None and d.name in used_parts:
+                score = 1.0
+            out.append((rank, ref, r["state"], r["cite"], score))
     return sorted(out, key=lambda x: (x[0], -(x[4] or 0), x[1]))
 
 
@@ -100,7 +106,7 @@ def cmd_list(args):
     board = args[args.index("--board") + 1] if "--board" in args else None
     for kind, name in (("blocks", block), ("boards", board)):
         if name and not (ROOT / kind / name).is_dir():
-            print(f"FAIL: no {kind}/{name} in this library; blocks and boards live in the separate Blocks library. "
+            print(f"FAIL: no {kind}/{name} in this repository. "
                   "List all rows by leaving out --block and --board.")
             return 2
     blocks = [ROOT / "blocks" / block] if block else None

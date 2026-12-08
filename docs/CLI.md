@@ -6,7 +6,8 @@ captured from this repository; part names, row keys and numbers are real library
 reruns the ones marked (tested), so they cannot silently go stale.
 
 Contents: 1 Setup and status, 2 Import a part, 3 Series part numbers, 4 Review, 5 Use a part, 6 Worst-case analysis,
-7 Part equations, 8 Families and capacitor series, 9 Stamp guard, 10 When something fails.
+7 Part equations, 8 Families and capacitor series, 9 Stamp guard, 10 When something fails, 11 The KiCad library,
+12 Lifecycle, 13 Blocks and analysis, 14 Netlist check and boards.
 
 ## 1. Setup and status
 
@@ -194,7 +195,8 @@ footprints, 1 rows an analysis uses, 2 the rest. `--all` also lists reviewed row
 ...
 4159 rows: 68 pins/footprint, 0 used by an analysis, 4091 other
 ```
-`--block` and `--board` fail here with a clear message: blocks and boards live in the separate Blocks library.
+`--block <Block>` and `--board <Board>` limit the list to the parts that block or board uses (section 13); a name with no
+directory fails with `FAIL: no blocks/<name> in this repository.` and exit 2.
 
 `.venv/bin/python -m eda.review show ERJ-3EKF:p70 ERJ-3EKF:pins` shows, per row, the row as written, its state, and the
 evidence:
@@ -302,10 +304,11 @@ Catalog rows are always `unreviewed`: no mark covers them.
 
 ## 9. Stamp guard
 
-`.claude/hooks/guard_review.py` makes any command or edit that writes a review mark ask first: `eda.review mark` in any
-spelling (venv path, `cd ... &&`, an environment prefix), a `sed` or `tee` that writes `reviewed = ` into a `component.toml`
-or `variants.toml`, and an Edit or Write that adds a `reviewed` key to one. `eda.review list`, `show` and `pdfs` never
-ask. It is wired in `.claude/settings.json` as a `PreToolUse` hook on Bash, Edit, Write and MultiEdit, together with
+`.claude/hooks/guard_review.py` makes any command or edit that records an engineer's decision ask first: `eda.review
+mark` or `eda.lc promote` in any spelling (venv path, `cd ... &&`, an environment prefix), a `sed` or `tee` that writes
+`reviewed = ` into a `component.toml` or `variants.toml` or `state = ` into a `lifecycle.toml`, and an Edit or Write
+that adds a `reviewed` key to the first two or a `state` key to the third. Reading commands (`eda.review list`, `show`,
+`pdfs`, `eda.lc status`, `where-used`, `board`) and `eda.lc revise` never ask. It is wired in `.claude/settings.json` as a `PreToolUse` hook on Bash, Edit, Write and MultiEdit, together with
 the permission rule `Bash(*eda.review mark*)`; `tests/test_guard.py` tests the hook. The approval prompt it forces is
 the engineer's stamp: if it does not appear, stop and tell the engineer, and do not run the command another way.
 
@@ -323,4 +326,143 @@ the engineer's stamp: if it does not appear, stop and tell the engineer, and do 
 | `no series in parts/ makes this part number` | Wrong or incomplete number (capacitors need the package letter), or the series is not in the library. |
 | a `stale` row | The row changed after review. Review it again; never edit a reviewed row to pass a test. |
 | `FAIL: give --who <login>` | Add `--who <login>` or set `AGENTEDA_WHO`. |
-| `FAIL: no blocks/X in this library` | Blocks live in the separate Blocks library. |
+| `FAIL: no blocks/X in this repository.` | `--block`/`--board` name a directory that does not exist; `ls blocks boards`. |
+
+## 11. The KiCad library
+
+`.venv/bin/python -m eda.kicad build` turns the parts into a KiCad 10 library under `out/kicad/` (git-ignored):
+```
+PASS: out/kicad/ 50 symbols, 34 footprints, 26 3d models
+```
+- `AgentEDA.kicad_sym`: every part's symbol plus derived symbols (`extends`) for each variant of a family and each
+  part number in `parts/series_used.toml` (add with section 3). Fields: `MPN`, `Manufacturer`, `Datasheet`, `PartRev`,
+  `Lifecycle`, `Footprint` = `AgentEDA:<Value>`, and an empty `Role`. A derived resistor reads `Value` `10 kohm`.
+- `AgentEDA.pretty/`: the footprints, with the 3D model pointed at `${AGENTEDA_KICAD}/AgentEDA.3dshapes/<Value>.step`.
+- `AgentEDA.3dshapes/`, `sym-lib-table` and `fp-lib-table` (snippets that use `${AGENTEDA_KICAD}`).
+- The build is byte-identical between runs. It writes nothing and exits 1 when a part's symbol pin numbers, footprint
+  pad numbers and `[[pin]]` numbers disagree (the lines name the part and the numbers).
+
+**Verify with KiCad** (`kicad-cli` is `/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli` on macOS):
+```
+K=/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli
+mkdir -p out/svg/sym out/svg/fp
+$K sym export svg out/kicad/AgentEDA.kicad_sym -o out/svg/sym
+$K fp export svg out/kicad/AgentEDA.pretty -o out/svg/fp
+```
+Each export prints `Done.` on success. Here: 50 symbols gave 52 SVGs (a multi-unit symbol is one SVG per unit) and 34
+footprints gave 34. CI runs the same check (`kicad10` job); fewer SVGs than symbols or footprints is a failure.
+
+**Install into the engineer's KiCad** (only after they say yes in chat; close KiCad first):
+```
+.venv/bin/python -m eda.kicad install [--out <built dir>] [--config <KiCad 10 config dir>]
+```
+```
+sym-lib-table | OK | AgentEDA -> ${AGENTEDA_KICAD}/AgentEDA.kicad_sym
+fp-lib-table | OK | AgentEDA -> ${AGENTEDA_KICAD}/AgentEDA.pretty
+kicad_common.json | OK | AGENTEDA_KICAD = /Users/<you>/dev/AgentEDA/out/kicad
+PASS: AgentEDA installed in <config dir>; restart KiCad to load it (backups: *.bak-20261208-135311)
+```
+The config directory defaults to `~/Library/Preferences/kicad/10.0` (macOS) or `~/.config/kicad/10.0`. Each of the
+three files is copied to `<name>.bak-<time>` first. Running it again replaces the entry; there is never more than one
+`AgentEDA` line per table. `.venv/bin/python -m eda.kicad uninstall [--config <dir>]` removes the entries and the variable, restoring the tables
+byte for byte (tested). It fails without writing when nothing is built (`FAIL: <dir> holds no built library; run
+python -m eda.kicad build first`) or no config directory is found. The values above were captured against a scratch
+copy of the real config.
+
+**Land pattern check.** A part may carry a `[land]` table mapping measured footprint quantities (`pad_w`, `pad_l`,
+`pitch`, `pad_gap`, `row_span`, ... listed in `eda.kicad`) to `[param.<key>]` rows with the datasheet's land numbers
+(unit `mm`). `eda.kicad.land_check(folder, data)` returns `VERIFIED` (every mapped row matches the footprint within
+0.01 mm), `DIFF` (it lists each difference) or `UNCHECKED` (no map, an incomplete map, or a footprint shape it cannot
+measure). `eda.check` validates the table; `eda.lc promote <part> InReview` refuses a `DIFF`. Here: 3 parts
+`VERIFIED`, 31 `UNCHECKED`.
+
+## 12. Lifecycle
+
+Parts and blocks have revisions with a state (Draft, InReview, Released, Deprecated, Obsolete) in `lifecycle.toml`.
+An item is a part directory name (or `Mfr/Dir`, or a variant value) or a block name.
+```
+.venv/bin/python -m eda.lc status [<item> ...]
+part INA821IDGK | rev 1 | Draft | effective Draft
+block INA229HighSideMonitor | rev 1 | Draft | effective Draft
+PASS: 2 items, 0 frozen revisions changed, 0 without lifecycle.toml
+```
+`effective` is no higher than the lowest state of the parts an item uses. Released, Deprecated and Obsolete revisions
+are frozen: a changed hash fails `status` (CI runs it) and the way out is `revise`.
+```
+.venv/bin/python -m eda.lc where-used INA229AIDGS
+block INA229HighSideMonitor
+board DemoMonitor /INA1/ U101 (INA229AIDGSR@1)
+board DemoMonitor /INA2/ U201 (INA229AIDGSR@1)
+3 uses of INA229AIDGS
+
+.venv/bin/python -m eda.lc board DemoMonitor
+  ERJ-3EKF: Draft
+  GCM188: Draft
+  INA229AIDGS: Draft
+  INA229HighSideMonitor: Draft
+  WSK2512: Draft
+PASS: board DemoMonitor effective state Draft
+```
+Not run here, because they change state:
+- `eda.lc revise <item> [--who <login>] [--reason <text>]` opens revision N+1 in Draft.
+- `eda.lc dscheck <item> <pdf>` records the datasheet's sha256; a changed datasheet opens a new Draft revision.
+- `eda.lc promote <item> <State> [--who <login>] [--reason <text>]` is the engineer's decision (the guard in section 9
+  asks first). The move must be a transition (Draft->InReview->Released->Deprecated->Obsolete). To InReview it runs
+  `eda.check`, the pin/pad/`[[pin]]` agreement and the land check (a DIFF blocks). To Released a part needs reviewed
+  pins and footprint, every row a block analysis uses reviewed, and a recorded `datasheet_rev`; a block needs passing
+  tests, every requirement reviewed and every part it uses Released. The refusals are listed, one per line.
+
+## 13. Blocks and analysis
+
+A block is `blocks/<Block>/`:
+- `topology.toml`: `[role.<name>]` (library `part` and orderable `mpn` at that position), `[[connect]]` groups (role
+  pins that share one net, `exact` meaning nothing else), and `[design]` (every non-datasheet number with its basis).
+- `requirements.toml`: `[[req]]` rows with `id`, `statement`, `limit` and `unit`, plus the engineer's `reviewed` mark.
+  `limit` is a number in `unit`, a library row `"<Value>:<key>.<min|typ|max>"`, or `"design:<key>"`.
+- `analysis.py`: one function `req_<id>` per requirement (id lower case, `-` becomes `_`) returning the margin as a
+  `Param` from `eda.wca` (`min` is the worst margin; `>= 0` passes). `test_<Block>.py` checks every margin.
+- `<Block>.kicad_sch`: the schematic sheet.
+
+Here: `INA229HighSideMonitor` and `TPS48000HighSideSwitch`, ported from the older Blocks repo. Propose
+`requirements.toml` first and wait for approval before writing `analysis.py` (CLAUDE.md).
+```
+.venv/bin/python -m eda.report INA229HighSideMonitor
+  PASS VSENSE-HEADROOM: margin 103.4 mV
+  PASS SHUNT-POWER: margin 637.6 mW
+  ...
+  PASS MISO-ROUT: margin 367 mV
+PASS: INA229HighSideMonitor 8 of 8 requirements met; <repo>/out/report/INA229HighSideMonitor.md
+```
+`out/report/<Block>.md` has a table of limits, worst margins and results, then per requirement the inputs ranked by
+how far they move the margin, each with its library row and review state (`reviewed` / `unreviewed`). `eda.review list
+--block INA229HighSideMonitor` lists the unreviewed rows of the parts that block uses, the rows its analysis reads
+first (largest sensitivity first):
+```
+0 | ERJ-3EKF:footprint | unreviewed | 1 | ERJ-3EKF.kicad_mod
+2 | ERJ-3EKF:aec_grade | unreviewed | - | DS PDF p.3, Ratings <+/-1 %>, AEC-Q200 Grade, ERJ3EK row
+132 rows: 4 pins/footprint, 0 used by an analysis, 128 other
+```
+
+## 14. Netlist check and boards
+
+`eda.netcheck` checks a KiCad netlist against the library and the block topologies: every component's MPN is in the
+library and its `PartRev` is the part's latest revision; each block instance has exactly one component per role with
+the role's MPN and no extras; each `[[connect]]` holds; repeated instances of a block are identical. Export the
+netlist with KiCad first:
+```
+K=/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli
+mkdir -p out/net
+$K sch export netlist --format kicadsexpr blocks/INA229HighSideMonitor/INA229HighSideMonitor.kicad_sch -o out/net/INA229HighSideMonitor.net
+.venv/bin/python -m eda.netcheck out/net/INA229HighSideMonitor.net
+PASS: out/net/INA229HighSideMonitor.net: 5 components, 1 block instances, 0 problems
+```
+(`kicad-cli` may print Fontconfig warnings first; they are harmless.) A board is `boards/<Board>/`: a `board.toml`
+naming its `[[block]]`s, the sheet, and `parts.lock` (`<MPN>@<PartRev> <sheet path> <reference>` lines). `--lock` writes
+the lock from the netlist, and it must equal the committed one:
+```
+$K sch export netlist --format kicadsexpr boards/DemoMonitor/DemoMonitor.kicad_sch -o out/net/DemoMonitor.net
+.venv/bin/python -m eda.netcheck out/net/DemoMonitor.net --lock out/net/DemoMonitor.lock
+PASS: out/net/DemoMonitor.net: 10 components, 2 block instances, 0 problems; wrote out/net/DemoMonitor.lock
+diff boards/DemoMonitor/parts.lock out/net/DemoMonitor.lock      (no output: identical)
+```
+On FAIL it prints one problem per line and writes nothing.

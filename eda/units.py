@@ -82,6 +82,8 @@ def eng(x, unit):
     """Format an SI value with an engineering prefix: eng(5490, 'ohm') -> '5.49 kohm'."""
     if x is None:
         return "-"
+    if x != x or x in (float("inf"), float("-inf")):
+        return f"{x} {unit}"
     divisor, shown = eng_scale([x], unit)
     text = f"{x / divisor:.4g}"
     return f"{text} {shown}" if shown else text

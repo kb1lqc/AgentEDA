@@ -1,0 +1,13 @@
+# Lifecycle of ERA-2AEB (python -m eda.lc). Edited only by eda.lc; promote is the engineer's.
+
+[[rev]]
+n = 1
+hash = "32657998b4b2671b44fd459f1195d3d6eae940268055c7a28f16d97c7cd2fdaa"
+state = "Draft"
+
+[[rev.history]]
+from = ""
+to = "Draft"
+who = "eda.lc"
+date = "2026-12-07"
+reason = "imported from AgentEDA-Parts main bf21a7a"

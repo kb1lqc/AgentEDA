@@ -1,0 +1,13 @@
+# Lifecycle of INA229AIDGS (python -m eda.lc). Edited only by eda.lc; promote is the engineer's.
+
+[[rev]]
+n = 1
+hash = "38ab78dd8a2c1d5d1ee709b73ee976acb9572a3291e4b37fe3370f20011d415e"
+state = "Draft"
+
+[[rev.history]]
+from = ""
+to = "Draft"
+who = "eda.lc"
+date = "2026-12-07"
+reason = "imported from AgentEDA-Parts main bf21a7a"
