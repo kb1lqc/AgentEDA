@@ -1,0 +1,13 @@
+# Lifecycle of TPS48000HighSideSwitch (python -m eda.lc). Edited only by eda.lc; promote is the engineer's.
+
+[[rev]]
+n = 1
+hash = "0266725872acf5e31a3385c35c0665cfbf25c56d73e3798ad25a2e888e011479"
+state = "Draft"
+
+[[rev.history]]
+from = ""
+to = "Draft"
+who = "eda.lc"
+date = "2026-12-07"
+reason = "ported from AgentEDA-Blocks main 4cc8c4f"

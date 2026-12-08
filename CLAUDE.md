@@ -1,15 +1,18 @@
 # AgentEDA: agent rules
 
 An AI-maintained KiCad parts library with worst-case analysis data, used entirely from Claude Code. You import and
-verify parts with deterministic scripts and datasheet reading; the engineer reviews, stamps and releases. Blocks and
-boards live in a separate Blocks library, not here. Python 3.12 or newer, stdlib plus pytest. README.md is the
-engineer's guide; `docs/CLI.md` is your reference for every script and API (with real output); `docs/EXAMPLES.md`
-shows the conversations the engineer expects. Keep all three true when you change a script: CLI.md examples marked
-(tested) are rerun by `tests/test_examples.py`.
+verify parts with deterministic scripts and datasheet reading; build the KiCad library; run block analyses; the
+engineer reviews, stamps and releases. Python 3.12 or newer, stdlib plus pytest. README.md is the engineer's guide;
+`docs/CLI.md` is your reference for every script and API (with real output); `docs/EXAMPLES.md` shows the
+conversations the engineer expects. Keep all three true when you change a script: CLI.md examples marked (tested)
+are rerun by `tests/test_examples.py`, and `tests/test_docs.py` fails when a script command or slash command is not
+documented.
 
 ## Running things
 - Work from this directory (the one holding this file). Claude Code loads these rules and `.claude/` from where it
   was started.
+- The engineer never types CLI commands: they use slash commands and plain words. The CLI is your reference. Never
+  hand them a command to run.
 - Shell state does not persist between commands, so never rely on an activated venv: run `.venv/bin/python -m ...`.
 - No `.venv`, or tools missing (`pdftotext`, `pdftoppm`)? Run `/setup`.
 - The `agenteda` plugin's skills and output style may describe an `agenteda` CLI, separate AgentEDA-Parts and
@@ -17,7 +20,8 @@ shows the conversations the engineer expects. Keep all three true when you chang
   below.
 
 ## Scripts first
-- A deterministic script does every step it can: `eda.newpart`, `eda.extract.*`, `eda.check`, `eda.review`.
+- A deterministic script does every step it can: `eda.newpart`, `eda.extract.*`, `eda.check`, `eda.review`,
+  `eda.kicad`, `eda.lc`, `eda.report`, `eda.netcheck`.
 - A repeatable step with no script gets one: write it in `eda/` with a test in `tests/`, stdlib only, then use it.
   Model judgement is for reading datasheet page images and deciding what a row means.
 
@@ -41,27 +45,47 @@ shows the conversations the engineer expects. Keep all three true when you chang
 3. `.venv/bin/python -m eda.newpart part <Mfr> <Value> [--datasheet-url <url>] --datasheet-pdf <pdf>` writes the
    template and pin skeleton, copies and indexes the PDF into `out/ds/<Value>/` and checks each pin against the
    datasheet (OK pins are verified by the script; UNSURE ones you check by hand).
-4. Read the table crops under `out/ds/<Value>/crops/` (rerun `eda.extract.ds_index` for figures) to fill `component.toml`: function and cite for every pin, one `[param.<key>]` row per datasheet number.
-5. `.venv/bin/python -m eda.extract.table_xcheck <pdf> parts/<Mfr>/<Value>/component.toml` cross-checks the rows. It
-   is a check, never a source; adjudicate every DISAGREE and UNSURE against the page image.
+4. Read the table crops under `out/ds/<Value>/crops/` (rerun `eda.extract.ds_index` for figures) to fill
+   `component.toml`: function and cite for every pin, one `[param.<key>]` row per datasheet number. Add a `[land]`
+   map when the datasheet prints a land pattern (see `eda.kicad.land_check`).
+5. `.venv/bin/python -m eda.extract.table_xcheck <pdf> parts/<Mfr>/<Value>/component.toml` cross-checks the rows
+   (the PDF is the part's `datasheet_file`). It is a check, never a source; adjudicate every DISAGREE and UNSURE
+   against the page image.
 6. Series passives: `.venv/bin/python -m eda.newpart pn <PN>`.
 7. Finish with the "After every change" gates, then report: rows added, open items, anything UNSURE.
 
-## Analysis
-- Part equations are `calc.py` next to the part (only `import math`; `EXAMPLES` and `INPUTS` per `eda.check`).
-  Worst case is `eda.wca` over `Param` inputs read through `eda.part`.
-- A block's requirements and analysis belong to the Blocks library. There: propose `requirements.toml` (id,
-  statement, limit, unit) before writing an analysis, and wait for approval; one function per requirement, returning
-  a margin `Param` computed with `eda.wca`.
+## The KiCad library (`/build-library`)
+- `eda.kicad build` writes `out/kicad/`: `AgentEDA.kicad_sym` (every symbol, plus a derived symbol per family variant
+  and per series part number in `parts/series_used.toml`), `AgentEDA.pretty/`, `AgentEDA.3dshapes/` and the library
+  tables. It fails, writing nothing, when a part's symbol, footprint and `[[pin]]` numbers disagree.
+- After a build, when `kicad-cli` exists, load it: `kicad-cli sym export svg` and `fp export svg` on the output (see
+  docs/CLI.md). Report the counts.
+- `eda.kicad install` changes the engineer's own KiCad config (library tables and the `AGENTEDA_KICAD` path
+  variable). Run it only after the engineer says yes in chat, once per request; it backs up each file first. KiCad
+  should be closed. Never run `uninstall` or touch KiCad's config any other way unless asked.
+
+## Lifecycle (`/lifecycle`)
+- Parts and blocks have revisions with states Draft, InReview, Released, Deprecated, Obsolete (`eda.lc`). Run
+  `eda.lc promote` only for the exact item and state the engineer named in chat, as one plain command (no `cd`, `&&`,
+  `;` or pipe), with `--who` their login. The guard asks first; the engineer's approval is the release decision.
+- `status`, `where-used`, `board`, `revise` and `dscheck` are yours to run. A frozen revision whose content changed
+  fails `status`; the way out is `revise`, not editing the hash.
+
+## Analysis (`/block-report`, `/check-board`)
+- A block is `blocks/<Block>/`: `topology.toml` (roles, connections, `[design]` values with their basis),
+  `requirements.toml` (`[[req]]`: id, statement, limit, unit), `analysis.py` (one function per requirement, named
+  `req_<id>`, returning a margin `Param` from `eda.wca`), `test_<Block>.py` and the schematic sheet.
+- Propose `requirements.toml` and wait for the engineer's approval before writing an analysis. Part equations are
+  `calc.py` next to the part (only `import math`; `EXAMPLES` and `INPUTS` per `eda.check`).
+- `eda.report <Block>` writes the margin report; `eda.netcheck` checks a KiCad netlist against the library and the
+  block topologies (netlists come from `kicad-cli sch export netlist --format kicadsexpr`).
 
 ## Review marks
-- The engineer works only through you; they never type CLI commands, and the CLI (`docs/CLI.md`) is your reference,
-  not theirs. Never hand them a command to run.
-- A mark is the engineer's review decision. Run `eda.review mark` only for the exact rows the engineer named as OK in
-  chat, as one plain command (no `cd`, `&&`, `;` or pipe), with `--who` their login (ask once per session, never
-  guess). Their approval at the permission prompt is the stamp. Present the evidence first (`/review`); never mark on
-  your own initiative, never mark rows they did not name, never write a `reviewed = ` line into a `.toml` any other
-  way.
+- The engineer works only through you. A mark is their review decision. Run `eda.review mark` only for the exact rows
+  the engineer named as OK in chat, as one plain command (no `cd`, `&&`, `;` or pipe), with `--who` their login (ask
+  once per session, never guess). Their approval at the permission prompt is the stamp. Present the evidence first
+  (`/review`); never mark on your own initiative, never mark rows they did not name, never write a `reviewed = ` line
+  into a `.toml` any other way.
 - The engineer may confirm in any words ("OK", "verified", "correct", "approved"). It counts only when it names rows
   (or a whole part) or refers to the list you just showed ("all of those"). A bare "correct" stamps nothing: ask which
   rows. Restate the exact `<Value>:<key>` rows before you run the command; "all of those" covers only the rows in your
@@ -73,4 +97,5 @@ shows the conversations the engineer expects. Keep all three true when you chang
   after review.
 
 ## After every change
-- Run `.venv/bin/python -m pytest` and `.venv/bin/python -m eda.check`. Both must pass before a commit.
+- Run `.venv/bin/python -m pytest` and `.venv/bin/python -m eda.check`. Both must pass before a commit. For library
+  work also `.venv/bin/python -m eda.lc status` and `.venv/bin/python -m eda.kicad build`.

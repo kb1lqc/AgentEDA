@@ -2,14 +2,15 @@
 
 An AI-maintained KiCad parts library with worst-case analysis data. You use it entirely through Claude Code: you say
 what you want, Claude imports and checks parts with deterministic scripts (and writes new scripts, with tests, when a
-step repeats), and you spend your time on judgement: reviewing the few numbers that move a margin, and designing.
+step repeats), builds the KiCad library you design with, and runs the analyses. You spend your time on judgement:
+reviewing the few numbers that move a margin, releasing, and designing.
 
 - One directory per manufacturer part number: a `component.toml` with every number cited to a datasheet page and its
   conditions, plus the KiCad symbol, footprint and STEP model.
-- Worst-case analysis on those numbers, so results trace back to a cited row.
+- A KiCad 10 library built from those parts (symbols, footprints, 3D models) that you load in KiCad and design with.
+- Worst-case analysis of circuit blocks on those numbers, so every margin traces back to a cited row.
 - A review mark per row, bound to the row's content: any edit makes it stale, so a mark never outlives the data you
-  approved.
-- Blocks and boards live in a separate Blocks library, not here.
+  approved. A lifecycle per part and block (Draft to Released), with guarded promotion.
 
 ## Start
 
@@ -17,14 +18,22 @@ step repeats), and you spend your time on judgement: reviewing the few numbers t
    the rules and the commands from the directory it starts in.
 2. Type `/setup` the first time. Claude creates the Python environment and runs the tests. It asks before installing
    anything on your system (poppler, for reading datasheet PDFs).
-3. Use the commands below, or just ask in plain words.
+3. Use the commands below, or just ask in plain words. You never type a script command yourself.
+
+## Commands
 
 | Command | What happens |
 |---|---|
 | `/setup` | Python 3.12+ environment, working folders, poppler check, runs the tests |
-| `/status` | Test and check results, parts with no datasheet URL, rows waiting for review |
-| `/import-part <Mfr> <Value> [<datasheet-url>]` | Imports a part from the vendor files and its datasheet; it ends `unreviewed` |
+| `/status` | Test and check results, lifecycle, datasheets missing, rows waiting for review |
+| `/import-part <Mfr> <Value> [<datasheet-url>]` | Imports a part from the vendor files and its datasheet (drag the PDF in); it ends `unreviewed` |
 | `/review [<Value>]` | Shows each row with its cited datasheet page and crop (asks for the PDF if it is missing); stamps the rows you approve |
+| `/build-library` | Builds the KiCad library, loads it in KiCad's own tools to check it, and (if you say yes) installs it into your KiCad |
+| `/lifecycle [<request>]` | Lifecycle status, where a part is used, revising, releasing (promotion only on your word) |
+| `/block-report <Block>` | Worst-case margin of every requirement of a block, the inputs that move them, and what is unreviewed |
+| `/check-board [<Block or Board>]` | Exports the schematic netlist with KiCad and checks it against the library and the block definitions |
+
+Worked conversations for each of these: **[docs/EXAMPLES.md](docs/EXAMPLES.md)**.
 
 ### Drag and drop
 
@@ -37,16 +46,45 @@ Claude copies the PDF into the git-ignored `docs/datasheets/` itself; where the 
 client attaches the PDF without a file path, Claude tells you and asks for the path or a URL, because the scripts read
 the file from disk. Excel files are not supported yet; export a catalog as CSV.
 
-Worked conversations for each of these: **[docs/EXAMPLES.md](docs/EXAMPLES.md)**.
-
 ## What you do, what Claude does
 
 | You | Claude |
 |---|---|
-| Say what part or analysis you want | Runs the scripts, reads the datasheet pages, fills the rows, reports a verdict line and at most five findings |
+| Say what part, library or analysis you want | Runs the scripts, reads the datasheet pages, fills the rows, reports a verdict line and at most five findings |
 | Download the vendor symbol, footprint and STEP in your browser (vendor sites need your login) and say where they are; drag the datasheet PDF into the prompt, or give its URL | Copies them into place, indexes the datasheet, checks every pin against it |
 | Decide which rows are OK, in chat | Shows the evidence; stamps only the rows you name, after your approval at the permission prompt |
-| Decide trade-offs and release | Never stamps on its own, never guesses a number: a missing number is an open item |
+| Decide when a part or block moves to InReview or Released | Runs the promotion only for the item and state you name, after your approval; lists what blocks it |
+| Say yes to installing the library into your KiCad | Backs up your KiCad config, adds the library and the path variable, tells you to restart KiCad |
+| Approve requirements for a block | Proposes them first, then writes and runs the analysis |
+
+Claude never stamps or releases on its own, never guesses a number (a missing number is an open item), and never
+calls anything verified or final unless the tool's own state says so.
+
+## Everything it can do
+
+- **Import parts** from vendor files and a datasheet: template, pin check against the datasheet, a table cross-check
+  of every row, structural checks (cites, units, ranges, pins against symbol and footprint pads, equation examples).
+- **Series passives and families**: resistor and capacitor series decode a full part number (`ERJ3EKF1002V`,
+  `GCM1885C1H101JA16D`) into values; families (several orderables sharing rows) load by variant.
+- **Review**: which rows need your eye (pins and footprints first, then rows an analysis reads, largest sensitivity
+  first), the evidence for each row, and the stamp.
+- **KiCad library**: symbols with `MPN`, `Manufacturer`, `Datasheet`, `PartRev`, `Lifecycle` fields, footprints with 3D
+  models, derived symbols per variant and per series part number, checked to load in KiCad 10; installed on request.
+- **Footprint land check**: the footprint's pads against the datasheet's land-pattern numbers, where the part maps them.
+- **Lifecycle**: Draft, InReview, Released, Deprecated, Obsolete for parts and blocks, a frozen-content check,
+  where-used, board roll-up, a datasheet-change check.
+- **Blocks and analysis**: requirements, worst-case margin per requirement over every min/max corner, a ranked report
+  of what moves each margin.
+- **Netlist check**: a drawn sheet or board against the library (MPN and revision) and the block definitions (roles,
+  connections, repeated instances), with a parts lock for a board.
+- **Datasheet help**: a table index from the PDF, a row-by-row cross-check, a pin cross-check; all of them checks, never
+  a source of numbers.
+
+## Using the library in KiCad
+
+Say `/build-library`. After a yes, KiCad's symbol and footprint libraries include `AgentEDA`, and the path variable
+`AGENTEDA_KICAD` points at the built folder. Restart KiCad once. Rebuild after parts change; the output is the same
+every time for the same parts. The built files live in `out/kicad/` (git-ignored).
 
 ## Review marks
 
@@ -61,28 +99,30 @@ file). Three states:
 "Reviewed" is the one word for a parameter row, the pin table, the footprint, a part and a component. A part is fully
 reviewed when none of its rows is left unreviewed or stale. You can confirm in your own words ("OK", "verified",
 "correct"), as long as you name the rows or mean the list Claude just showed; Claude restates the rows before it
-stamps.
-
-A hook (`.claude/hooks/guard_review.py`) makes Claude ask before any command or edit that writes a mark, so the
-permission prompt is always your approval.
+stamps. A hook (`.claude/hooks/guard_review.py`) makes Claude ask before any command or edit that writes a mark or
+promotes a lifecycle state, so the permission prompt is always your approval.
 
 ## What is in the repository
 
 ```
-parts/<Mfr>/<Value>/     component.toml, <Value>.kicad_sym, .kicad_mod, .step (calc.py, catalog.csv, variants.toml)
+parts/<Mfr>/<Value>/     component.toml, <Value>.kicad_sym, .kicad_mod, .step, lifecycle.toml (calc.py, catalog.csv, variants.toml)
 parts/series_used.toml   series part numbers used in designs (created when first needed)
-eda/                     the scripts Claude runs (units, parts, checks, review, import, datasheet extraction, worst case)
-tests/                   pytest, including the documented examples
+blocks/<Block>/          topology.toml, requirements.toml, analysis.py, tests, the schematic sheet
+boards/<Board>/          board.toml, parts.lock, the sheet and its netlist
+eda/                     the scripts Claude runs (parts, import, review, KiCad library, lifecycle, analysis, netlist check)
+tests/                   pytest, including the documented examples and a check that every command is documented
 docs/EXAMPLES.md         conversations showing every feature
-docs/CLI.md              script and API reference, for Claude
-docs/vendor/, docs/datasheets/, out/    vendor downloads, datasheet PDFs, generated crops: git-ignored
-.claude/                 settings, the review guard hook and the slash commands above
+docs/CLI.md             script and API reference, for Claude
+docs/vendor/, docs/datasheets/, out/    vendor downloads, datasheet PDFs, generated output: git-ignored
+.claude/                 settings, the guard hook and the slash commands above
 CLAUDE.md                the rules Claude follows here
 ```
 
-`component.toml` holds `[part]`, `[[pin]]` and `[param.<key>]` rows (`min`/`typ`/`max`, `unit`, `conditions`, `cite`).
-Series passives (ERJ, ERA, WSK resistors; GCM capacitors) are one directory per series; a part with `calc.py` carries
-its datasheet equations; a family directory with `variants.toml` holds several orderable values.
+`component.toml` holds `[part]`, `[[pin]]`, `[param.<key>]` rows (`min`/`typ`/`max`, `unit`, `conditions`, `cite`)
+and optionally `[land]`. Series passives (ERJ, ERA, WSK resistors; GCM capacitors) are one directory per series; a part
+with `calc.py` carries its datasheet equations; a family directory with `variants.toml` holds several orderable
+values. `blocks/` holds the two ported reference blocks (INA229HighSideMonitor, TPS48000HighSideSwitch) and `boards/` a
+fixture board (DemoMonitor); the tools read whatever blocks are in `blocks/`.
 
 The command-line tools exist for Claude to run, and [docs/CLI.md](docs/CLI.md) documents them for Claude. You do not
 need them.

@@ -132,7 +132,10 @@ def new_part(mfr, value, url=None, root=ROOT, pdf=None):
         (dest / "component.toml").write_text(TEMPLATE.format(value=value, url=url, step=step, pins=pins, pdf=shown))
         for src, name in copies:
             shutil.copyfile(src, dest / name)
+        from .lc import Item, start
+        start(Item(dest), reason="python -m eda.newpart")
         items.append(("component.toml", "OK", "template written; eda.check rejects it until filled"))
+        items.append(("lifecycle.toml", "OK", "rev 1 Draft"))
     fails = sum(s == "FAIL" for _, s, _ in items)
     lines = [f"{i} | {s} | {r}" for i, s, r in sorted(items)]
     return int(bool(fails)), lines + [f"{'FAIL' if fails else 'PASS'}: newpart {mfr}/{value}, {fails} FAIL"]

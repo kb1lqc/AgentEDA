@@ -1,0 +1,13 @@
+# Lifecycle of GCM32D (python -m eda.lc). Edited only by eda.lc; promote is the engineer's.
+
+[[rev]]
+n = 1
+hash = "6fdfe8f703acc243a76117396bd55b391be5756eb72a876bfaee2fad64d9c3df"
+state = "Draft"
+
+[[rev.history]]
+from = ""
+to = "Draft"
+who = "eda.lc"
+date = "2026-12-07"
+reason = "imported from AgentEDA-Parts main bf21a7a"

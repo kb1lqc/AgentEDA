@@ -1,0 +1,13 @@
+# Lifecycle of GCM21B (python -m eda.lc). Edited only by eda.lc; promote is the engineer's.
+
+[[rev]]
+n = 1
+hash = "8482d9236c18b24fb9a8c5b8f3e520a0f67c05e6caf453c528faabb40a2900e3"
+state = "Draft"
+
+[[rev.history]]
+from = ""
+to = "Draft"
+who = "eda.lc"
+date = "2026-12-07"
+reason = "imported from AgentEDA-Parts main bf21a7a"

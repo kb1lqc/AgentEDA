@@ -21,6 +21,18 @@ def test_mark_commands_ask_however_they_are_spelled():
         assert bash(cmd), cmd
 
 
+def test_lifecycle_promotion_asks_however_it_is_spelled():
+    for cmd in (".venv/bin/python -m eda.lc promote INA821IDGK Released --who a",
+                "cd x && python3 -m eda.lc   promote A InReview",
+                "sed -i 's/Draft/state = \"Released\"/' parts/M/V/lifecycle.toml"):
+        assert bash(cmd), cmd
+    assert guard.needs_ask("Edit", {"file_path": "/r/parts/M/V/lifecycle.toml", "new_string": 'state = "Released"'})
+    assert not guard.needs_ask("Edit", {"file_path": "/r/parts/M/V/lifecycle.toml", "new_string": "# note"})
+    for cmd in (".venv/bin/python -m eda.lc status", ".venv/bin/python -m eda.lc where-used X",
+                ".venv/bin/python -m eda.lc revise X --who a"):
+        assert not bash(cmd), cmd
+
+
 def test_hand_written_marks_ask():
     assert bash("sed -i 's/x/reviewed = \"a 2026-01-01 abc\"/' parts/M/V/component.toml")
     assert guard.needs_ask("Edit", {"file_path": "/r/parts/M/V/component.toml",

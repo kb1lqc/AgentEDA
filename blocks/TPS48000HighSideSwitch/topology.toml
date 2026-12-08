@@ -1,0 +1,268 @@
+# TPS48000HighSideSwitch: what the analysis assumes about the circuit, and its design values.
+# Ported from AgentEDA-Blocks main 4cc8c4f (blocks/TPS48000HighSideSwitch/topology.toml, spec.md, benches/.../params.json).
+# [role.<name>]: the part and its orderable MPN; [[connect]]: role.pin groups on one net (`exact`: nothing else on it).
+# [design]: every non-datasheet number, each with its basis in [basis].
+
+[role.U]
+part = "TPS48000QDGXQ1"
+mpn = "TPS48000QDGXRQ1"
+
+[role.Q1]
+part = "ISC035N10NM5LF2"
+mpn = "ISC035N10NM5LF2"
+
+[role.SHUNT]
+part = "WSK2512-LOW"
+mpn = "WSK25124L000DEA"
+
+[role.C_BST]
+part = "GCM21B"
+mpn = "GCM21BR71H474KA55L"
+
+[role.C_GATE]
+part = "GCM188"
+mpn = "GCM1885C2A682JE02D"
+
+[role.C_TMR]
+part = "GCM188"
+mpn = "GCM1885C2A682JE02D"
+
+[role.C_VS]
+part = "GCM188"
+mpn = "GCM188R71H104KA57D"
+
+[role.C_SRC]
+part = "GCM188"
+mpn = "GCM188R71H104KA57D"
+
+[role.R_TOP]
+part = "ERJ-3EKF"
+mpn = "ERJ3EKF5363V"
+
+[role.R_MID]
+part = "ERJ-3EKF"
+mpn = "ERJ3EKF3012V"
+
+[role.R_BOT]
+part = "ERJ-3EKF"
+mpn = "ERJ3EKF5112V"
+
+[role.R_GATE]
+part = "ERJ-3EKF"
+mpn = "ERJ3EKF1003V"
+
+[role.R_DAMP]
+part = "ERJ-3EKF"
+mpn = "ERJ3EKF10R0V"
+
+[role.R_TMR]
+part = "ERJ-3EKF"
+mpn = "ERJ3EKF1003V"
+
+[role.R_ISCP]
+part = "ERJ-3EKF"
+mpn = "ERJ3EKF1052V"
+
+[role.R_FAULT]
+part = "ERJ-3EKF"
+mpn = "ERJ3EKF1002V"
+
+[role.R_PGOOD]
+part = "ERJ-3EKF"
+mpn = "ERJ3EKF1002V"
+
+[[connect]]
+id = "CS-P"
+what = "Kelvin tap E1 straight to CS+"
+exact = ["SHUNT.E1", "U.CS+"]
+
+[[connect]]
+id = "CS-N"
+what = "Kelvin tap E2 straight to CS-"
+exact = ["SHUNT.E2", "U.CS-"]
+
+[[connect]]
+id = "POWER-PATH"
+what = "shunt I2 to the FET drain, nothing else on DRAIN"
+exact = ["SHUNT.I2", "Q1.D"]
+
+[[connect]]
+id = "BUS-IN"
+what = "VS, the divider top and the VS bypass on BUS_IN with shunt I1"
+contains = ["SHUNT.I1", "U.VS", "R_TOP.1", "C_VS.1"]
+
+[[connect]]
+id = "BUS-OUT"
+what = "FET source, SRC, the bootstrap return and the SRC bypass on BUS_OUT"
+contains = ["Q1.S", "U.SRC", "C_BST.2", "C_SRC.1"]
+
+[[connect]]
+id = "DIV-EN"
+what = "R_TOP to R_MID at EN/UVLO (DS Fig 7-5)"
+exact = ["R_TOP.2", "R_MID.1", "U.EN/UVLO"]
+
+[[connect]]
+id = "DIV-OV"
+what = "R_MID to R_BOT at OV"
+exact = ["R_MID.2", "R_BOT.1", "U.OV"]
+
+[[connect]]
+id = "DIV-GND"
+what = "R_BOT to GND"
+contains = ["R_BOT.2", "U.GND"]
+
+[[connect]]
+id = "GATE"
+what = "FET gate, PD, R_GATE and R_DAMP, nothing else"
+exact = ["Q1.G", "R_DAMP.1", "R_GATE.2", "U.PD"]
+
+[[connect]]
+id = "GATE-PU"
+what = "R_GATE from PU"
+exact = ["R_GATE.1", "U.PU"]
+
+[[connect]]
+id = "GATE-C"
+what = "R_DAMP to C_GATE"
+exact = ["C_GATE.1", "R_DAMP.2"]
+
+[[connect]]
+id = "GATE-C-GND"
+what = "C_GATE returns to GND (DS Fig 7-4)"
+contains = ["C_GATE.2", "U.GND"]
+
+[[connect]]
+id = "BOOTSTRAP"
+what = "C_BST alone from BST"
+exact = ["C_BST.1", "U.BST"]
+
+[[connect]]
+id = "ISCP"
+what = "R_ISCP alone on ISCP"
+exact = ["R_ISCP.1", "U.ISCP"]
+
+[[connect]]
+id = "ISCP-GND"
+what = "R_ISCP to GND"
+contains = ["R_ISCP.2", "U.GND"]
+
+[[connect]]
+id = "TIMER"
+what = "C_TMR and R_TMR from TMR, nothing else"
+exact = ["C_TMR.1", "R_TMR.1", "U.TMR"]
+
+[[connect]]
+id = "TIMER-GND-C"
+what = "C_TMR to GND"
+contains = ["C_TMR.2", "U.GND"]
+
+[[connect]]
+id = "TIMER-GND-R"
+what = "R_TMR to GND"
+contains = ["R_TMR.2", "U.GND"]
+
+[[connect]]
+id = "MODE-PINS"
+what = "CS_SEL and SCP_TEST tied to GND"
+contains = ["U.GND", "U.CS_SEL", "U.SCP_TEST"]
+
+[[connect]]
+id = "VS-BYPASS"
+what = "C_VS to GND"
+contains = ["C_VS.2", "U.GND"]
+
+[[connect]]
+id = "SRC-BYPASS"
+what = "C_SRC to GND"
+contains = ["C_SRC.2", "U.GND"]
+
+[[connect]]
+id = "FAULT-PULLUP"
+what = "R_FAULT on FLT"
+contains = ["R_FAULT.1", "U.FLT"]
+
+[[connect]]
+id = "PGOOD-PULLUP"
+what = "R_PGOOD on FLT_GD"
+contains = ["R_PGOOD.1", "U.FLT_GD"]
+
+[[connect]]
+id = "PULLUP-RAIL"
+what = "both pull-ups to one rail (V3V3)"
+contains = ["R_FAULT.2", "R_PGOOD.2"]
+
+[design]
+i_design_a = 6.0
+rshunt_ohm = 0.004
+rshunt_tol = "D"
+riscp_ohm = 10500.0
+ctmr_f = 6.8e-09
+rtmr_ohm = 100000.0
+r1_ohm = 100000.0
+c1_f = 6.8e-09
+r2_ohm = 10.0
+r_top_ohm = 536000.0
+r_mid_ohm = 30100.0
+r_bot_ohm = 51100.0
+r_fault_ohm = 10000.0
+r_pgood_ohm = 10000.0
+c_small_rated_v = 100.0
+c_small_dielectric = "C0G"
+c_small_tolerance = "+/-5%"
+cbst_f = 4.7e-07
+cbst_rated_v = 50.0
+cbst_dielectric = "X7R"
+cbst_tolerance = "+/-10%"
+cbyp_f = 1e-07
+cbyp_rated_v = 50.0
+vbus_lo_v = 12.0
+vbus_hi_v = 40.0
+vbus_bench_v = 12.0
+v3v3_nom_v = 3.3
+v3v3_tol = 0.03
+ta_min_c = 5.0
+ta_max_c = 40.0
+derate = 1.0
+t_ref_c = 25.0
+dv_bst_v = 1.0
+cload_f = 0.0002
+i_fault_a = 100.0
+l_lead_uh = [0.25, 0.5, 1.0, 2.0, 5.0]
+
+[basis]
+i_design_a = "DESIGN CHOICE 2026-11-15: maximum continuous load current"
+rshunt_ohm = "DESIGN CHOICE D1: 4 mohm WSK2512-LOW, the passing 3.8-4.6 mohm range"
+rshunt_tol = "DESIGN CHOICE D1: tolerance code D (+/-0.5 %)"
+riscp_ohm = "DESIGN CHOICE: the v_scp_r10k5 table row (bounded V(SCP))"
+ctmr_f = "DESIGN CHOICE D13: GCM188 C0G 6.8 nF +/-5 % 100 V"
+rtmr_ohm = "DESIGN CHOICE: latch-off resistor (DS p.19)"
+r1_ohm = "DESIGN CHOICE: gate ramp R1 (DS p.16 suggestion)"
+c1_f = "DESIGN CHOICE D12, D13: gate ramp C1 to GND, GCM188 C0G 6.8 nF +/-5 % 100 V"
+r2_ohm = "DESIGN CHOICE: damping R2 (DS p.16, about 10 ohm)"
+r_top_ohm = "DESIGN CHOICE D8: E96 ladder selected with the ERJ-3EKF solder-heat shift in the windows"
+r_mid_ohm = "DESIGN CHOICE D8"
+r_bot_ohm = "DESIGN CHOICE D8"
+r_fault_ohm = "DESIGN CHOICE: FAULT_N pull-up"
+r_pgood_ohm = "DESIGN CHOICE: PGOOD_N pull-up"
+c_small_rated_v = "DESIGN CHOICE D13: C1 and CTMR rated voltage"
+c_small_dielectric = "DESIGN CHOICE D13"
+c_small_tolerance = "DESIGN CHOICE D13"
+cbst_f = "DESIGN CHOICE D14: one GCM21B X7R 470 nF +/-10 % 50 V"
+cbst_rated_v = "DESIGN CHOICE D14"
+cbst_dielectric = "DESIGN CHOICE D14"
+cbst_tolerance = "DESIGN CHOICE D14"
+cbyp_f = "DESIGN CHOICE: VS and SRC bypass, 100 nF X7R (DS p.28: >= 0.1 uF)"
+cbyp_rated_v = "DESIGN CHOICE: VS and SRC bypass rated voltage"
+vbus_lo_v = "operating condition 2026-11-15: rated 12 to 40 V DC"
+vbus_hi_v = "operating condition 2026-11-15: rated 12 to 40 V DC"
+vbus_bench_v = "operating condition: bench instance 12 V nominal"
+v3v3_nom_v = "operating condition: pull-up rail 3.3 V +/-3 %"
+v3v3_tol = "operating condition: pull-up rail 3.3 V +/-3 %"
+ta_min_c = "operating condition: laboratory 5 to 40 degC (IEC 61010-1 cl. 1.4.1)"
+ta_max_c = "operating condition: laboratory 5 to 40 degC"
+derate = "operating condition: no derating"
+t_ref_c = "ASSUMPTION: shunt TCR reference; the DS states none"
+dv_bst_v = "design input: bootstrap droop allowed in DS eq. 4"
+cload_f = "design input 2026-11-15: 200 uF reference load for the inrush and SOA study"
+i_fault_a = "system requirement 2026-11-15: prospective fault current at BUS_IN <= 100 A (PSU limit or fuse)"
+l_lead_uh = "design input: lead inductance sweep (inductance not known, OI-AVALANCHE)"
