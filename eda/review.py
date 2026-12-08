@@ -3,12 +3,18 @@
     python -m eda.review list [--block <Block> | --board <Board>] [--all]
         Rows without a current mark, ranked: each part's pins and footprint first, then the rows a block analysis
         uses (largest sensitivity first), then the rest. --block / --board limit it to the parts those use.
+    python -m eda.review pdfs [<Value> ...]
+        Which parts have their datasheet PDF on this machine (datasheet_file in [part]), and the URL to get it from:
+        `show` has no page evidence without it. One line per part: `<Value> | present|missing (why) | <file> | <url>`.
+    python -m eda.review attach <Value> <pdf>
+        Copy a datasheet PDF from any path (e.g. one dragged into Claude Code) to the part's datasheet_file, so `show`
+        has page evidence. FAIL when the file is not a PDF or a different file of that name exists.
     python -m eda.review show <Ref> [<Ref> ...]
         Per row: the TOML table as written, its review state, the cited page resolved in the local datasheet
         (docs/datasheets/, never committed), the eda.extract.table_xcheck verdict, the text-layer lines holding the
         row's symbol, and a PNG crop of the cited table (out/review/<Dir>/<key>.png).
     python -m eda.review mark <Ref> [<Ref> ...] [--who <login>]
-        The engineer only. Writes `reviewed = "<who> <YYYY-MM-DD> <hash12>"` over each row's current content.
+        The engineer's decision: run only for rows they named OK in chat (the permission prompt is their approval). Writes `reviewed = "<who> <YYYY-MM-DD> <hash12>"` over each row's current content.
         who: --who, else $AGENTEDA_WHO.
 
 A Ref is "<Dir>:<key>": the part directory name (or a family's variant Value), and a [param] key, `pins` or
@@ -62,7 +68,10 @@ def used_scores(blocks=None):
         blocks = sorted(p.parent for p in (ROOT / "blocks").glob("*/analysis.py"))
     if not blocks:
         return {}
-    from . import report
+    try:
+        from . import report
+    except ImportError:
+        return {}  # no analysis engine in this library: blocks live in the separate Blocks library
     scores = {}
     for b in blocks:
         for r in report.evaluate(b):
@@ -89,12 +98,59 @@ def ranked(folders, scores, everything=False):
 def cmd_list(args):
     block = args[args.index("--block") + 1] if "--block" in args else None
     board = args[args.index("--board") + 1] if "--board" in args else None
+    for kind, name in (("blocks", block), ("boards", board)):
+        if name and not (ROOT / kind / name).is_dir():
+            print(f"FAIL: no {kind}/{name} in this library; blocks and boards live in the separate Blocks library. "
+                  "List all rows by leaving out --block and --board.")
+            return 2
     blocks = [ROOT / "blocks" / block] if block else None
     rows = ranked(parts_used_by(block, board), used_scores(blocks), "--all" in args)
     for rank, ref, state, cite, score in rows:
         print(f"{rank} | {ref} | {state} | {'-' if score is None else f'{score:.3g}'} | {cite}")
     n = [sum(r[0] == k for r in rows) for k in range(3)]
     print(f"{len(rows)} rows: {n[0]} pins/footprint, {n[1]} used by an analysis, {n[2]} other")
+    return 0
+
+
+# ---------------------------------------------------------------- pdfs
+
+def cmd_pdfs(names):
+    folders = sorted({find(n)[0] for n in names}) if names else part_dirs()
+    missing = 0
+    for d in folders:
+        info = read_toml(d / "component.toml")["part"]
+        file = info.get("datasheet_file", "")
+        why = D.check_file(str(ROOT / file)) if file else "no datasheet_file"
+        missing += bool(why)
+        print(f"{d.name} | {'missing (' + why + ')' if why else 'present'} | {file or '-'} | "
+              f"{info.get('datasheet_url') or '-'}")
+    print(f"{len(folders)} parts, {missing} datasheets missing")
+    return 0
+
+
+def cmd_attach(args):
+    """Copy a datasheet PDF (any path, e.g. one dragged into Claude Code) to the part's datasheet_file."""
+    if len(args) != 2:
+        print("usage: python -m eda.review attach <Value> <pdf>")
+        return 2
+    folder, _ = find(args[0])
+    file = read_toml(folder / "component.toml")["part"].get("datasheet_file", "")
+    src = Path(args[1]).expanduser()
+    if not re.fullmatch(r"docs/datasheets/[A-Za-z0-9_.+-]+\.pdf", file):
+        print(f"FAIL: {folder.name} has no usable datasheet_file ({file!r}); set it to docs/datasheets/<name>.pdf")
+        return 1
+    why = D.check_file(str(src))
+    if why:
+        print(f"FAIL: {src}: {why}")
+        return 1
+    dest = ROOT / file
+    if dest.exists() and dest.read_bytes() != src.read_bytes():
+        print(f"FAIL: {file} already exists with different content")
+        return 1
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if not dest.exists():
+        dest.write_bytes(src.read_bytes())
+    print(f"PASS: {folder.name} datasheet at {file}")
     return 0
 
 
@@ -203,8 +259,8 @@ def cmd_mark(args):
 
 def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
-    cmds = {"list": cmd_list, "show": cmd_show, "mark": cmd_mark}
-    if not args or args[0] not in cmds or (args[0] != "list" and len(args) < 2):
+    cmds = {"list": cmd_list, "pdfs": cmd_pdfs, "attach": cmd_attach, "show": cmd_show, "mark": cmd_mark}
+    if not args or args[0] not in cmds or (args[0] not in ("list", "pdfs") and len(args) < 2):
         print(__doc__)
         return 2
     return cmds[args[0]](args[1:])
