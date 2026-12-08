@@ -122,6 +122,23 @@ def check_kicad(pins, info, folder):
     return out
 
 
+def check_land(land, params):
+    """[land] maps a measured quantity to the row that gives it (eda.kicad.land_check); tol is mm >= 0."""
+    out = []
+    for q, k in (land or {}).items():
+        if q == "tol":
+            if isinstance(k, bool) or not isinstance(k, (int, float)) or k < 0:
+                out.append("[land] tol must be a number of mm >= 0")
+        elif q not in kicad.QUANTITIES:
+            out.append(f"[land] {q}: not one of {', '.join(kicad.QUANTITIES)}")
+        elif not isinstance(params.get(k), dict):
+            out.append(f'[land] {q} = "{k}": no [param.{k}]')
+        elif params[k].get("unit", "") != ("" if q == "pad_count" else "mm") or not (
+                "typ" in params[k] or {"min", "max"} <= set(params[k])):
+            out.append(f'[land] {q} = "{k}": the row needs unit "{"" if q == "pad_count" else "mm"}" and typ or min and max')
+    return out
+
+
 def check_calc(folder, params, check_inputs=True):
     """calc.py: imports only math, EXAMPLES reproduce, INPUTS name real functions, arguments and rows."""
     path = folder / "calc.py"
@@ -221,7 +238,7 @@ def check_folder(folder):
         mark = data.get(table, {}).get("reviewed")
         if mark is not None and not MARK_RE.match(str(mark)):
             out.append(f"[{table}] reviewed mark '{mark}' is not '<who> <YYYY-MM-DD> <hash12>'")
-    out += check_kicad(pins, info, folder)
+    out += check_kicad(pins, info, folder) + check_land(data.get("land"), params)
     if info.get("series"):
         out += check_series(info, pins, params, folder)
     out += check_calc(folder, params, check_inputs=not variants)

@@ -1,0 +1,13 @@
+# Lifecycle of LTC4364MS (python -m eda.lc). Edited only by eda.lc; promote is the engineer's.
+
+[[rev]]
+n = 1
+hash = "b60f07aa4713679db26ac3c9fed06101a28bc550f080e4b9d8fce396cce220d0"
+state = "Draft"
+
+[[rev.history]]
+from = ""
+to = "Draft"
+who = "eda.lc"
+date = "2026-12-07"
+reason = "imported from AgentEDA-Parts main bf21a7a"
