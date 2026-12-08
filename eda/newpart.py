@@ -1,10 +1,14 @@
 """Start a new part, or record a series part number.
 
-    python -m eda.newpart part <Mfr> <Value> --datasheet-url <url>
+    python -m eda.newpart part <Mfr> <Value> --datasheet-url <url> [--datasheet-pdf <pdf>]
         Creates parts/<Mfr>/<Value>/ from the vendor files in docs/vendor/<Value>/ (exactly one .kicad_sym; one
         .kicad_mod, or the one ending -N among several; zero or one .step). component.toml is a template with empty
         values and the [[pin]] skeleton read from the symbol (eda.extract.pins_from_sym: number, name, vendor type;
         function and cite left empty), so `python -m eda.check` rejects it until it is filled from the datasheet.
+        With --datasheet-pdf (a path under the repo or absolute) it also indexes the PDF (eda.extract.ds_index into
+        out/ds/<Value>/), checks every pin name and number against the datasheet's Pin Functions table so a pin can be
+        OK instead of UNSURE, and writes the PDF's path into datasheet_file. A PDF that cannot be indexed is a FAIL
+        when it is missing or not a PDF, and UNSURE (pins unchecked) when it has no usable text layer.
     python -m eda.newpart pn <PN> [<PN> ...]
         Decodes each orderable PN of a series in the library (eda.series.decode) and adds it to
         parts/series_used.toml, the list the KiCad library builds one derived symbol for.
@@ -12,12 +16,15 @@
 Output: one `item | status | reason` line each, then a summary; exit 1 on any FAIL (then nothing is written).
 """
 
+import contextlib
+import io
 import re
 import shutil
 import sys
+from pathlib import Path
 
 from . import series
-from .extract import pins_from_sym
+from .extract import ds_index, pins_from_sym
 from .part import ROOT, read_toml
 
 TEMPLATE = '''# {value}: every value below is EMPTY until filled from the datasheet page images. Never guess a number.
@@ -30,7 +37,7 @@ description     = ""   # one line
 category        = ""   # snake_case part kind
 package         = ""   # package name and drawing code as printed
 datasheet_url   = "{url}"   # recorded, not fetched
-datasheet_file  = "docs/datasheets/<file>.pdf"   # git-ignored; replace <file>
+datasheet_file  = "{pdf}"   # git-ignored PDF
 datasheet_rev   = ""   # document number / revision as printed
 datasheet_date  = ""   # YYYY-MM as printed
 kicad_symbol    = "{value}.kicad_sym"
@@ -45,9 +52,16 @@ step            = "{step}"
 USED = ROOT / "parts" / "series_used.toml"
 
 
-def new_part(mfr, value, url, root=ROOT):
-    """(exit code, lines). Copies the vendor files and writes the template; writes nothing on any FAIL."""
+def new_part(mfr, value, url, root=ROOT, pdf=None):
+    """(exit code, lines). Copies the vendor files and writes the template; writes nothing on any FAIL.
+    pdf: the datasheet PDF (relative to root or absolute); it is indexed and used to check the pins."""
     items, copies = [], []
+    pdf_path = None
+    if pdf:
+        pdf_path = Path(pdf) if Path(pdf).is_absolute() else Path(root) / pdf
+        err = ds_index.check_file(str(pdf_path))
+        if err:
+            items.append(("datasheet", "FAIL", f"{pdf}: {err}"))
     if not url or not re.match(r"^https?://\S+$", url) or '"' in url:
         items.append(("datasheet_url", "FAIL", "missing or not http(s)"))
     if any(not re.match(r"^[A-Za-z0-9][A-Za-z0-9_.+-]*$", n) for n in (mfr, value)):
@@ -56,7 +70,7 @@ def new_part(mfr, value, url, root=ROOT):
     if dest.exists():
         items.append(("directory", "FAIL", f"{dest.relative_to(root)} already exists"))
     if not vend.is_dir():
-        items.append(("vendor", "FAIL", f"missing: docs/vendor/{value}/"))
+        items.append(("vendor", "FAIL", f"missing: docs/vendor/{value}/ (put the vendor .kicad_sym, .kicad_mod and .step there first)"))
     files = [] if items else sorted(p for p in vend.rglob("*") if p.is_file())
     for kind, suffixes, dst in (("symbol", (".kicad_sym",), ".kicad_sym"), ("footprint", (".kicad_mod",), ".kicad_mod"),
                                 ("step", (".step", ".stp"), ".step")) if files else ():
@@ -75,7 +89,17 @@ def new_part(mfr, value, url, root=ROOT):
     pins = ""
     sym = next((src for src, dst in copies if dst.endswith(".kicad_sym")), None)
     if sym and not any(s == "FAIL" for _, s, _ in items):
-        found, head, fatal = pins_from_sym.run(str(sym))
+        index = None
+        if pdf_path:
+            out_dir = Path(root) / "out" / "ds" / value
+            with contextlib.redirect_stdout(io.StringIO()) as log:
+                rc = ds_index.main([str(pdf_path), "--out", str(out_dir)])
+            summary = [ln for ln in log.getvalue().splitlines() if ln.startswith(("summary:", "DOCUMENT:"))]
+            index = str(out_dir / "index.json") if rc == 0 else None
+            items.append(("datasheet", "OK" if rc == 0 else "UNSURE",
+                          f"indexed {pdf}: {summary[-1] if summary else 'no summary'}" if rc == 0 else
+                          f"not indexed ({summary[0] if summary else 'failed'}); pins unchecked"))
+        found, head, fatal = pins_from_sym.run(str(sym), index, pdf=str(pdf_path) if index else None)
         pins, c = pins_from_sym.render(found, head, fatal)
         status = "FAIL" if c.get("FAIL") else "UNSURE" if c.get("UNSURE") else "OK"
         items.append(("pins", status, f"{c.get('OK', 0)} OK, {c.get('UNSURE', 0)} UNSURE, {c.get('FAIL', 0)} FAIL "
@@ -83,7 +107,13 @@ def new_part(mfr, value, url, root=ROOT):
     if not any(s == "FAIL" for _, s, _ in items):
         dest.mkdir(parents=True)
         step = f"{value}.step" if any(d.endswith(".step") for _, d in copies) else "none"
-        (dest / "component.toml").write_text(TEMPLATE.format(value=value, url=url, step=step, pins=pins))
+        shown = "docs/datasheets/<file>.pdf"
+        if pdf_path:
+            try:
+                shown = pdf_path.resolve().relative_to(Path(root).resolve()).as_posix()
+            except ValueError:
+                shown = str(pdf_path)
+        (dest / "component.toml").write_text(TEMPLATE.format(value=value, url=url, step=step, pins=pins, pdf=shown))
         for src, name in copies:
             shutil.copyfile(src, dest / name)
         items.append(("component.toml", "OK", "template written; eda.check rejects it until filled"))
@@ -128,8 +158,9 @@ def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
     if args[:1] == ["pn"] and len(args) > 1:
         rc, lines = add_pns(args[1:])
-    elif args[:1] == ["part"] and len(args) == 5 and args[3] == "--datasheet-url":
-        rc, lines = new_part(args[1], args[2], args[4])
+    elif args[:1] == ["part"] and len(args) in (5, 7) and args[3] == "--datasheet-url" and (
+            len(args) == 5 or args[5] == "--datasheet-pdf"):
+        rc, lines = new_part(args[1], args[2], args[4], pdf=args[6] if len(args) == 7 else None)
     else:
         print(__doc__)
         return 2

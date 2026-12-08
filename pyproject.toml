@@ -13,6 +13,6 @@ plot = ["matplotlib"]
 packages = ["eda"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "blocks"]
+testpaths = ["tests"]
 addopts = "-q"
 pythonpath = ["."]

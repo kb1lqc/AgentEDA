@@ -3,7 +3,7 @@
 
 usage: python -m eda.extract.pins_from_sym <file.kicad_sym> [--datasheet-index index.json] [--symbol NAME] [--out FILE]
 
-Emits number, name and the vendor's electrical type in the TOML form docs/spec/extract.md wants, one status per pin.
+Emits number, name and the vendor's electrical type in the component.toml [[pin]] form, one status per pin.
 It does NOT write `function` or `cite` (those are model work: DS function text decides the final type too).
 
 Pin status:

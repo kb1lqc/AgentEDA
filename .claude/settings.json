@@ -3,8 +3,20 @@
     "ask": [
       "Bash(python -m eda.review mark*)",
       "Bash(python3 -m eda.review mark*)",
-      "Bash(python -m eda.lc promote*)",
-      "Bash(python3 -m eda.lc promote*)"
+      "Bash(*eda.review mark*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_review.py\""
+          }
+        ]
+      }
     ]
   }
 }
