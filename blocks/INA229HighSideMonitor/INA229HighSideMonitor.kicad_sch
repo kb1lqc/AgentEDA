@@ -2099,7 +2099,51 @@
 				)
 			)
 		)
-		(property "Path" "INA.C_VS.GCM188"
+		(property "Role" "C_VS"
+			(at 52.07 114.3 180)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "GCM188R71H104KA57D"
+			(at 52.07 114.3 180)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Murata"
+			(at 52.07 114.3 180)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "PartRev" "1"
+			(at 52.07 114.3 180)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Lifecycle" "Draft"
 			(at 52.07 114.3 180)
 			(hide yes)
 			(show_name no)
@@ -2117,9 +2161,19 @@
 			(uuid "9d8b72d1-3ffb-55fe-a3bc-72bce4be552d")
 		)
 		(instances
-			(project "INA229HighSideMonitor_bench"
-				(path "/513d9cc1-d27a-514d-a37c-2f1ca04dddfa/8749cfd6-e66f-59fa-961a-8aa97d408460"
+			(project "INA229HighSideMonitor"
+				(path "/d0fa57a1-839b-58b0-9cd5-04863d710060"
 					(reference "C1")
+					(unit 1)
+				)
+			)
+			(project "DemoMonitor"
+				(path "/76fad1dc-cee6-5ddd-ab6a-22a0f01c4119/a359f6f9-d17b-5962-8a3b-ce617d0d5029"
+					(reference "C101")
+					(unit 1)
+				)
+				(path "/76fad1dc-cee6-5ddd-ab6a-22a0f01c4119/a6991b4d-0dbe-5683-8790-ad3b9ad76b21"
+					(reference "C201")
 					(unit 1)
 				)
 			)
@@ -2191,7 +2245,51 @@
 				)
 			)
 		)
-		(property "Path" "INA.U.INA229AIDGS"
+		(property "Role" "U"
+			(at 90.17 99.06 180)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "INA229AIDGSR"
+			(at 90.17 99.06 180)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
+			(at 90.17 99.06 180)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "PartRev" "1"
+			(at 90.17 99.06 180)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Lifecycle" "Draft"
 			(at 90.17 99.06 180)
 			(hide yes)
 			(show_name no)
@@ -2233,9 +2331,19 @@
 			(uuid "3f326d13-dbf1-5d1e-ac96-0102c9d7642d")
 		)
 		(instances
-			(project "INA229HighSideMonitor_bench"
-				(path "/513d9cc1-d27a-514d-a37c-2f1ca04dddfa/8749cfd6-e66f-59fa-961a-8aa97d408460"
+			(project "INA229HighSideMonitor"
+				(path "/d0fa57a1-839b-58b0-9cd5-04863d710060"
 					(reference "U1")
+					(unit 1)
+				)
+			)
+			(project "DemoMonitor"
+				(path "/76fad1dc-cee6-5ddd-ab6a-22a0f01c4119/a359f6f9-d17b-5962-8a3b-ce617d0d5029"
+					(reference "U101")
+					(unit 1)
+				)
+				(path "/76fad1dc-cee6-5ddd-ab6a-22a0f01c4119/a6991b4d-0dbe-5683-8790-ad3b9ad76b21"
+					(reference "U201")
 					(unit 1)
 				)
 			)
@@ -2311,7 +2419,51 @@
 				)
 			)
 		)
-		(property "Path" "INA.SHUNT.WSK2512"
+		(property "Role" "SHUNT"
+			(at 76.2 38.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "WSK2512R0100DEA"
+			(at 76.2 38.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Vishay Dale"
+			(at 76.2 38.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "PartRev" "1"
+			(at 76.2 38.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Lifecycle" "Draft"
 			(at 76.2 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -2335,9 +2487,19 @@
 			(uuid "bb003482-738c-537d-82fc-4e771d651e8e")
 		)
 		(instances
-			(project "INA229HighSideMonitor_bench"
-				(path "/513d9cc1-d27a-514d-a37c-2f1ca04dddfa/8749cfd6-e66f-59fa-961a-8aa97d408460"
+			(project "INA229HighSideMonitor"
+				(path "/d0fa57a1-839b-58b0-9cd5-04863d710060"
 					(reference "R3")
+					(unit 1)
+				)
+			)
+			(project "DemoMonitor"
+				(path "/76fad1dc-cee6-5ddd-ab6a-22a0f01c4119/a359f6f9-d17b-5962-8a3b-ce617d0d5029"
+					(reference "R103")
+					(unit 1)
+				)
+				(path "/76fad1dc-cee6-5ddd-ab6a-22a0f01c4119/a6991b4d-0dbe-5683-8790-ad3b9ad76b21"
+					(reference "R203")
 					(unit 1)
 				)
 			)
@@ -2413,7 +2575,51 @@
 				)
 			)
 		)
-		(property "Path" "INA.R_ALERT.ERJ-3EKF"
+		(property "Role" "R_ALERT"
+			(at 193.04 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "ERJ3EKF1002V"
+			(at 193.04 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Panasonic"
+			(at 193.04 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "PartRev" "1"
+			(at 193.04 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Lifecycle" "Draft"
 			(at 193.04 140.97 0)
 			(hide yes)
 			(show_name no)
@@ -2431,9 +2637,19 @@
 			(uuid "b547f5d1-3a8e-5da9-8476-b91941fddccf")
 		)
 		(instances
-			(project "INA229HighSideMonitor_bench"
-				(path "/513d9cc1-d27a-514d-a37c-2f1ca04dddfa/8749cfd6-e66f-59fa-961a-8aa97d408460"
+			(project "INA229HighSideMonitor"
+				(path "/d0fa57a1-839b-58b0-9cd5-04863d710060"
 					(reference "R1")
+					(unit 1)
+				)
+			)
+			(project "DemoMonitor"
+				(path "/76fad1dc-cee6-5ddd-ab6a-22a0f01c4119/a359f6f9-d17b-5962-8a3b-ce617d0d5029"
+					(reference "R101")
+					(unit 1)
+				)
+				(path "/76fad1dc-cee6-5ddd-ab6a-22a0f01c4119/a6991b4d-0dbe-5683-8790-ad3b9ad76b21"
+					(reference "R201")
 					(unit 1)
 				)
 			)
@@ -2508,7 +2724,51 @@
 				)
 			)
 		)
-		(property "Path" "INA.R_MISO.ERJ-3EKF"
+		(property "Role" "R_MISO"
+			(at 138.43 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "ERJ3EKF33R0V"
+			(at 138.43 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Panasonic"
+			(at 138.43 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "PartRev" "1"
+			(at 138.43 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Lifecycle" "Draft"
 			(at 138.43 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -2526,9 +2786,19 @@
 			(uuid "46ed317d-d723-5e28-b3fd-6cba4763eac4")
 		)
 		(instances
-			(project "INA229HighSideMonitor_bench"
-				(path "/513d9cc1-d27a-514d-a37c-2f1ca04dddfa/8749cfd6-e66f-59fa-961a-8aa97d408460"
+			(project "INA229HighSideMonitor"
+				(path "/d0fa57a1-839b-58b0-9cd5-04863d710060"
 					(reference "R2")
+					(unit 1)
+				)
+			)
+			(project "DemoMonitor"
+				(path "/76fad1dc-cee6-5ddd-ab6a-22a0f01c4119/a359f6f9-d17b-5962-8a3b-ce617d0d5029"
+					(reference "R102")
+					(unit 1)
+				)
+				(path "/76fad1dc-cee6-5ddd-ab6a-22a0f01c4119/a6991b4d-0dbe-5683-8790-ad3b9ad76b21"
+					(reference "R202")
 					(unit 1)
 				)
 			)

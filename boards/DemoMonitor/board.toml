@@ -1,0 +1,5 @@
+# DemoMonitor: a fixture board, two instances of the INA229HighSideMonitor block (DemoMonitor.kicad_sch).
+# DemoMonitor.net: kicad-cli sch export netlist --format kicadsexpr; parts.lock: python -m eda.netcheck --lock.
+
+[[block]]
+name = "INA229HighSideMonitor"
