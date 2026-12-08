@@ -28,7 +28,10 @@ Example: a Texas Instruments INA821 in the VSSOP-8 package.
 The `/import-part TexasInstruments INA821IDGK https://www.ti.com/lit/ds/symlink/ina821.pdf` steps, in order:
 
 **a. Get the files.** The engineer saves the vendor symbol, footprint and STEP in `~/Downloads` (or tells Claude
-where they are); copy them to `docs/vendor/INA821IDGK/` and download the PDF to `docs/datasheets/`. Rules for the folder: one
+where they are); copy them to `docs/vendor/INA821IDGK/`. The datasheet PDF is usually dragged into the prompt, which
+gives a file path (any location, spaces and parentheses allowed): pass it as `--datasheet-pdf` and `newpart` copies it
+into `docs/datasheets/`. With only a URL, download the PDF first. A PDF with no usable path (an inline attachment)
+cannot be used by the scripts: ask for the path or the URL. Rules for the vendor folder: one
 `.kicad_sym`; one `.kicad_mod` (among several, the one whose name ends `-N`); zero or one `.step`.
 
 **b. Create the template, indexing the datasheet and checking the pins against it.**
@@ -46,6 +49,12 @@ step | UNSURE | no STEP: step = "none", open item
 symbol | OK | docs/vendor/GOOD1/GOOD1.kicad_sym -> GOOD1.kicad_sym
 PASS: newpart Acme/GOOD1, 0 FAIL
 ```
+`--datasheet-url` and `--datasheet-pdf` are each optional but at least one is required; without a URL `datasheet_url`
+stays empty (an open item in `eda.check`). A PDF dropped from outside the repo, such as
+`~/Downloads/INA 821 (rev D).pdf`, is copied to `docs/datasheets/INA_821__rev_D_.pdf` (characters outside
+`A-Za-z0-9_.+-` become `_`), and the output line reads `datasheet | OK | copied and indexed docs/datasheets/...`. An
+existing file of that name with different content is a FAIL.
+
 With `--datasheet-pdf` the script indexes the PDF into `out/ds/<Value>/`, checks every pin name and number against the
 datasheet's Pin Functions table (a pin that matches is `OK`, the rest `UNSURE` for Claude to check by eye) and writes
 `datasheet_file = "docs/datasheets/good.pdf"` into the template. Without the option the pins are all `UNSURE`
@@ -162,8 +171,20 @@ one line per part and a count:
 INA821IDGK | missing (file missing) | docs/datasheets/ina821.pdf | https://www.ti.com/lit/ds/symlink/ina821.pdf
 1 parts, 1 datasheets missing
 ```
-`missing` means `show` has no page evidence for that part; `/review` downloads the PDF from the URL printed to the path
-printed before it shows anything. (`present` replaces `missing (...)` once the file is there and is a readable PDF.)
+`missing` means `show` has no page evidence for that part. (`present` replaces `missing (...)` once the file is there
+and is a readable PDF.) To fix it, file a PDF the engineer dragged into the prompt (you get its path) with `attach`:
+```
+.venv/bin/python -m eda.review attach ERJ-3EKF "/Users/me/Downloads/AOA0000C304 resistors.pdf"
+```
+```
+PASS: ERJ-3EKF datasheet at docs/datasheets/AOA0000C304.pdf
+```
+`attach` copies the file to the part's `datasheet_file` (the name `pdfs` prints), whatever the source was called. It
+fails, writing nothing, when the file is not a PDF (`FAIL: <path>: not a PDF (no %PDF header)`), when `datasheet_file`
+is not `docs/datasheets/<name>.pdf`, or when a different file of that name exists (`FAIL: docs/datasheets/<name>.pdf
+already exists with different content`). The same file again passes. With no dropped PDF, try the URL `pdfs` printed:
+download to a temporary path, then `attach`. If that fails too, ask the engineer to drag the PDF in; a PDF with no
+usable path cannot be used.
 
 `.venv/bin/python -m eda.review list` prints `<rank> | <Value>:<key> | <state> | <score> | <cite>`; rank 0 is pins and
 footprints, 1 rows an analysis uses, 2 the rest. `--all` also lists reviewed rows:
@@ -296,8 +317,9 @@ the engineer's stamp: if it does not appear, stop and tell the engineer, and do 
 | `directory FAIL: ... already exists` | The part exists. Edit it, or pick another `<Value>`. |
 | `symbol FAIL: ambiguous: a.kicad_sym, b.kicad_sym` | Keep one file of each kind in the vendor folder. |
 | `pin 1: missing 'function'` from `eda.check` | The template is not filled yet; fill from the pin table. |
-| `datasheet: ... not on this machine (file missing)` | Download the PDF to the path in `datasheet_file` (`eda.review pdfs <Value>` prints path and URL); review has no evidence without it. |
-| `datasheet FAIL: <pdf>: file missing` from `newpart` | The `--datasheet-pdf` path is wrong or the download failed. |
+| `datasheet: ... not on this machine (file missing)` | File the PDF with `eda.review attach <Value> <pdf>` (a dragged-in file or a download; `eda.review pdfs <Value>` prints the path and URL); review has no evidence without it. |
+| `datasheet FAIL: <pdf>: file missing` from `newpart` | The `--datasheet-pdf` path is wrong, the download failed, or the file is not a PDF. |
+| `datasheet FAIL: docs/datasheets/<name> already exists with different content` | A different PDF of that name is already there. Ask the engineer which is right; rename or remove one. |
 | `no series in parts/ makes this part number` | Wrong or incomplete number (capacitors need the package letter), or the series is not in the library. |
 | a `stale` row | The row changed after review. Review it again; never edit a reviewed row to pass a test. |
 | `FAIL: give --who <login>` | Add `--who <login>` or set `AGENTEDA_WHO`. |

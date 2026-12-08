@@ -5,9 +5,13 @@ argument-hint: [<Value> | <Value>:<key> ...]
 
 Prepare a review session for: $ARGUMENTS
 
-0. Run `.venv/bin/python -m eda.review pdfs <Value>` for the part(s) first. For any `missing` datasheet, download the
-   PDF from the URL it prints to the path it prints (`docs/datasheets/`), then continue; without the PDF `show` has no
-   page evidence. If the download fails, say so and stop for that part.
+0. Run `.venv/bin/python -m eda.review pdfs <Value>` for the part(s) first. Without the PDF `show` has no page
+   evidence. For any `missing` datasheet:
+   - If the engineer dropped a PDF into the prompt (you have its file path), run
+     `.venv/bin/python -m eda.review attach <Value> <pdf-path>`; it files the PDF where the part expects it.
+   - Otherwise try the URL it prints: download the PDF to a temporary path, then `attach` it.
+   - If neither works, ask the engineer to drag the datasheet PDF into the prompt, and stop for that part until
+     they do. A PDF that arrived with no usable path cannot be used: ask for its path or a URL.
 1. No argument: run `.venv/bin/python -m eda.review list` and propose the first part, pins and footprint rows first.
    A bare `<Value>`: list its rows with `eda.review list` and take that part's.
 2. Run `.venv/bin/python -m eda.review show <Ref> ...` for the rows (a few at a time) and read the crops it writes

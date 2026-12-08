@@ -6,6 +6,9 @@
     python -m eda.review pdfs [<Value> ...]
         Which parts have their datasheet PDF on this machine (datasheet_file in [part]), and the URL to get it from:
         `show` has no page evidence without it. One line per part: `<Value> | present|missing (why) | <file> | <url>`.
+    python -m eda.review attach <Value> <pdf>
+        Copy a datasheet PDF from any path (e.g. one dragged into Claude Code) to the part's datasheet_file, so `show`
+        has page evidence. FAIL when the file is not a PDF or a different file of that name exists.
     python -m eda.review show <Ref> [<Ref> ...]
         Per row: the TOML table as written, its review state, the cited page resolved in the local datasheet
         (docs/datasheets/, never committed), the eda.extract.table_xcheck verdict, the text-layer lines holding the
@@ -125,6 +128,32 @@ def cmd_pdfs(names):
     return 0
 
 
+def cmd_attach(args):
+    """Copy a datasheet PDF (any path, e.g. one dragged into Claude Code) to the part's datasheet_file."""
+    if len(args) != 2:
+        print("usage: python -m eda.review attach <Value> <pdf>")
+        return 2
+    folder, _ = find(args[0])
+    file = read_toml(folder / "component.toml")["part"].get("datasheet_file", "")
+    src = Path(args[1]).expanduser()
+    if not re.fullmatch(r"docs/datasheets/[A-Za-z0-9_.+-]+\.pdf", file):
+        print(f"FAIL: {folder.name} has no usable datasheet_file ({file!r}); set it to docs/datasheets/<name>.pdf")
+        return 1
+    why = D.check_file(str(src))
+    if why:
+        print(f"FAIL: {src}: {why}")
+        return 1
+    dest = ROOT / file
+    if dest.exists() and dest.read_bytes() != src.read_bytes():
+        print(f"FAIL: {file} already exists with different content")
+        return 1
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if not dest.exists():
+        dest.write_bytes(src.read_bytes())
+    print(f"PASS: {folder.name} datasheet at {file}")
+    return 0
+
+
 # ---------------------------------------------------------------- show
 
 def table_text(folder, key):
@@ -230,7 +259,7 @@ def cmd_mark(args):
 
 def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
-    cmds = {"list": cmd_list, "pdfs": cmd_pdfs, "show": cmd_show, "mark": cmd_mark}
+    cmds = {"list": cmd_list, "pdfs": cmd_pdfs, "attach": cmd_attach, "show": cmd_show, "mark": cmd_mark}
     if not args or args[0] not in cmds or (args[0] not in ("list", "pdfs") and len(args) < 2):
         print(__doc__)
         return 2

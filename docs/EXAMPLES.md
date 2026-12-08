@@ -20,7 +20,7 @@ commands. The first time:
 Python 3.14 found (3.12 or newer needed): ok.
 .venv created, pytest installed. docs/vendor and docs/datasheets created.
 pdftotext and pdftoppm: found.
-PASS: 34 parts, 0 errors, 19 without datasheet_url (open items). pytest: 76 passed.
+PASS: 34 parts, 0 errors, 19 without datasheet_url (open items). pytest: 80 passed.
 Next: /status, /import-part, /review.
 ```
 If `pdftotext` or `pdftoppm` are missing, Claude says so and asks before installing poppler with `brew`; you approve
@@ -31,7 +31,7 @@ at the permission prompt.
 ```
 > /status
 
-PASS: 34 parts, 0 errors, 19 without datasheet_url (open items). pytest: 76 passed.
+PASS: 34 parts, 0 errors, 19 without datasheet_url (open items). pytest: 80 passed.
 - 3948 rows unreviewed: 59 pins/footprint rows, 0 used by an analysis, 3889 other.
 - 34 of 34 datasheets are missing on this machine, so review shows no page evidence until they are downloaded.
 Next: /review <Value> for a part you plan to use.
@@ -40,12 +40,14 @@ You can also just ask: "which parts have no datasheet URL?", "what is left to re
 
 ## 3. Add a part
 
-You download the vendor symbol, footprint and STEP in your browser (the vendor sites need your login), then:
+You download the vendor symbol, footprint and STEP in your browser (the vendor sites need your login). Then drag the
+datasheet PDF into the prompt (in most terminals that pastes its file path; a URL works too, and is optional if you
+drop the PDF):
 
 ```
-> /import-part TexasInstruments INA821IDGK https://www.ti.com/lit/ds/symlink/ina821.pdf
+> /import-part TexasInstruments INA821IDGK  [PDF dragged here: '/Users/you/Downloads/INA821 datasheet.pdf']
 
-Found INA821IDGK.zip in ~/Downloads; unzipping to docs/vendor/INA821IDGK/. Downloading the datasheet PDF.
+Found INA821IDGK.zip in ~/Downloads; unzipping to docs/vendor/INA821IDGK/. Copying the datasheet into docs/datasheets/.
 PASS: eda.check INA821IDGK. The part is unreviewed.
 - Pins filled from the Pin Functions table; the script confirmed <n> of <n> against the datasheet.
 - <n> parameter rows filled; the cross-check agreed on <n>. <n> disagreed, I checked each against the page image:
@@ -54,7 +56,8 @@ PASS: eda.check INA821IDGK. The part is unreviewed.
 - The table prints a pin type that disagrees with the symbol on pins 2 and 3; I kept the symbol's and noted why.
 Next: /review INA821IDGK
 ```
-(`<n>` stands for the counts Claude reports on a real import.) You can say it in words
+(`<n>` stands for the counts Claude reports on a real import.) If your client attaches the PDF without giving Claude
+a file path, Claude says so and asks for the path or a URL, because the scripts read the file from disk. You can say it in words
 instead: "import the INA821IDGK, datasheet at <url>, files are in Downloads". If the files are not where Claude
 looks, it asks you for the location. If a number is not in the datasheet, the row stays empty and is listed as an
 open item; Claude does not estimate.
@@ -85,8 +88,24 @@ Rules that always hold:
   nothing, nothing is stamped.
 - A row is `reviewed` only while it is unchanged. If it is edited later it becomes `stale` and Claude says so; review
   it again.
-- If a datasheet PDF is missing, Claude downloads it first. If it cannot, it says it has no page evidence and does not
-  ask you to review that part from memory.
+- If a datasheet PDF is missing, Claude tries the recorded URL, and if that fails asks you to drag the PDF into the
+  prompt (see below). Without the PDF it says it has no page evidence and does not ask you to review that part from
+  memory.
+
+Dropping in a missing datasheet:
+
+```
+> /review ERJ-3EKF
+
+ERJ-3EKF: the datasheet PDF is not on this machine, and the recorded URL did not download. Drag the datasheet PDF
+into the prompt and I will file it and show the page evidence.
+
+> [PDF dragged here: '/Users/you/Downloads/AOA0000C304 resistors.pdf']
+
+PASS: ERJ-3EKF datasheet at docs/datasheets/AOA0000C304.pdf. Showing the pin table and the footprint first...
+```
+Where the file came from and what it was called does not matter; Claude files it under the name the part expects. If a
+different PDF is already filed under that name, Claude stops and asks which one is right.
 
 Ask in words: "what is stale?", "what is left to review that my block depends on?", "show me the evidence for
 ERJ-3EKF:p70". For that last one Claude replies with the row, its state and the cited page:
@@ -142,7 +161,9 @@ Claude reports failures in plain words with what it tried. Common ones:
 | "I need the vendor files for <Value>" | Download the symbol, footprint and STEP, then tell Claude where they are. |
 | "The part already exists" | Edit it, or pick another name. |
 | "More than one symbol or footprint in the vendor folder" | Tell Claude which to use. |
-| "No page evidence: datasheet missing" | Claude could not download the PDF. Give it the file or a working URL. |
+| "No page evidence: datasheet missing" | Claude could not download the PDF. Drag the datasheet PDF into the prompt, or give a working URL. |
+| "I got the PDF but no file path" | Your client attached the PDF without a path, and the scripts read files from disk. Give Claude the path (for example `~/Downloads/<file>.pdf`) or a URL. |
+| "A different PDF is already filed under that name" | Tell Claude which one is right; it will not overwrite one datasheet with another. |
 | "<row> is stale" | The row changed after you reviewed it; review it again. |
 | "The cross-check disagrees on <row>" | Claude compares the page image and fixes the row or reports the page to you. |
 | "That part number does not decode" | Wrong number, no package letter on a capacitor, or the series is not in the library. |

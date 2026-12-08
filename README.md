@@ -23,8 +23,19 @@ step repeats), and you spend your time on judgement: reviewing the few numbers t
 |---|---|
 | `/setup` | Python 3.12+ environment, working folders, poppler check, runs the tests |
 | `/status` | Test and check results, parts with no datasheet URL, rows waiting for review |
-| `/import-part <Mfr> <Value> <datasheet-url>` | Imports a part from the vendor files and its datasheet; it ends `unreviewed` |
-| `/review [<Value>]` | Shows each row with its cited datasheet page and crop; stamps the rows you approve |
+| `/import-part <Mfr> <Value> [<datasheet-url>]` | Imports a part from the vendor files and its datasheet; it ends `unreviewed` |
+| `/review [<Value>]` | Shows each row with its cited datasheet page and crop (asks for the PDF if it is missing); stamps the rows you approve |
+
+### Drag and drop
+
+Drag a datasheet PDF into the Claude Code prompt (in most terminals this pastes its file path) when you:
+- **import a part**: `/import-part TexasInstruments INA821IDGK`, then drop the PDF. The URL is optional.
+- **review a part whose datasheet is missing**: Claude asks for the PDF and files it where the part expects it. You
+  can also just say "here is the datasheet for the ERJ-3EKF" and drop it.
+
+Claude copies the PDF into the git-ignored `docs/datasheets/` itself; where the PDF came from does not matter. If your
+client attaches the PDF without a file path, Claude tells you and asks for the path or a URL, because the scripts read
+the file from disk. Excel files are not supported yet; export a catalog as CSV.
 
 Worked conversations for each of these: **[docs/EXAMPLES.md](docs/EXAMPLES.md)**.
 
@@ -33,7 +44,7 @@ Worked conversations for each of these: **[docs/EXAMPLES.md](docs/EXAMPLES.md)**
 | You | Claude |
 |---|---|
 | Say what part or analysis you want | Runs the scripts, reads the datasheet pages, fills the rows, reports a verdict line and at most five findings |
-| Download vendor symbol, footprint and STEP in your browser (vendor sites need your login) and say where they are | Copies them in, downloads the datasheet PDF |
+| Download the vendor symbol, footprint and STEP in your browser (vendor sites need your login) and say where they are; drag the datasheet PDF into the prompt, or give its URL | Copies them into place, indexes the datasheet, checks every pin against it |
 | Decide which rows are OK, in chat | Shows the evidence; stamps only the rows you name, after your approval at the permission prompt |
 | Decide trade-offs and release | Never stamps on its own, never guesses a number: a missing number is an open item |
 

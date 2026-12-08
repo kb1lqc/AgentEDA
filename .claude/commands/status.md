@@ -9,5 +9,8 @@ Run `.venv/bin/python -m pytest` and `.venv/bin/python -m eda.check`, then
 - the closing line of `eda.review list` (rows by group: pins/footprint, used by an analysis, other);
 - the parts with the most unreviewed pin and footprint rows.
 
+Also run `.venv/bin/python -m eda.review pdfs` and report its closing line; datasheets missing on this machine mean
+`/review` has no page evidence, and the engineer can drag the PDFs into the prompt.
+
 Label rows only with the states `eda.review` prints (`reviewed`, `stale`, `unreviewed`). Do not call anything final or
 verified. Suggest `/review <Value>` for the next part.

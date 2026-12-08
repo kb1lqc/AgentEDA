@@ -1,6 +1,6 @@
 ---
-description: Import a part - /import-part <Mfr> <Value> <datasheet-url>
-argument-hint: <Mfr> <Value> <datasheet-url>
+description: Import a part - /import-part <Mfr> <Value> [<datasheet-url>], datasheet PDF dragged into the prompt
+argument-hint: <Mfr> <Value> [<datasheet-url>]
 ---
 
 Import a new library part: $ARGUMENTS
@@ -8,9 +8,11 @@ Import a new library part: $ARGUMENTS
 Follow "Importing a part" in CLAUDE.md, step by step:
 
 1. Ask for the vendor symbol, footprint and STEP only if they are not already in `docs/vendor/<Value>/`; look in
-   `~/Downloads` first. Download the datasheet PDF from the URL into `docs/datasheets/`.
-2. Run `eda.newpart part <Mfr> <Value> --datasheet-url <url> --datasheet-pdf docs/datasheets/<file>.pdf` (the PDF
-   makes it index the datasheet and check every pin against the Pin Functions table), then fill `component.toml` from the page crops, run
+   `~/Downloads` first. The datasheet PDF is usually dragged into the prompt: use the file path it gives you (any
+   location; `eda.newpart` copies it into `docs/datasheets/`). With only a URL, download it first. If the PDF arrived
+   with no usable path, ask for its path or the URL.
+2. Run `eda.newpart part <Mfr> <Value> [--datasheet-url <url>] --datasheet-pdf <pdf-path>` (it copies and indexes the
+   datasheet and checks every pin against the Pin Functions table), then fill `component.toml` from the page crops, run
    `eda.extract.table_xcheck`, then `eda.check` and `pytest`.
 3. Report one verdict line (the `eda.check` PASS/FAIL), then at most five findings: UNSURE or DISAGREE rows, open
    items, anything the engineer must decide. Quote numbers only from tool output or cited pages.

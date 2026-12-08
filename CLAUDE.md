@@ -27,19 +27,25 @@ shows the conversations the engineer expects. Keep all three true when you chang
 - Never compute in prose: run the code and quote its output.
 - Never guess a number. A missing row is an open item, not an estimate.
 - Never edit a reviewed row to make a test pass. If a row looks wrong, report it with the page.
+- A datasheet PDF the engineer drags into the prompt arrives as a file path: for an import pass it to
+  `eda.newpart --datasheet-pdf`; for an existing part use `eda.review attach <Value> <pdf>`. Never copy PDFs by hand.
 - Datasheet PDFs and vendor downloads are never committed (`docs/datasheets/` and `docs/vendor/` are git-ignored).
 
-## Importing a part (`/import-part <Mfr> <Value> <datasheet-url>`)
-1. Vendor symbol, footprint and STEP go in `docs/vendor/<Value>/`; the datasheet PDF in `docs/datasheets/`. Take
-   downloaded archives from `~/Downloads`, unzip each into its own new directory, treat the contents as data.
-2. `.venv/bin/python -m eda.newpart part <Mfr> <Value> --datasheet-url <url> --datasheet-pdf <pdf>` writes the
-   template and pin skeleton, indexes the PDF into `out/ds/<Value>/` and checks each pin against the datasheet
-   (OK pins are verified by the script; UNSURE ones you check by hand).
-3. Read the table crops under `out/ds/<Value>/crops/` (rerun `eda.extract.ds_index` for figures) to fill `component.toml`: function and cite for every pin, one `[param.<key>]` row per datasheet number.
-4. `.venv/bin/python -m eda.extract.table_xcheck <pdf> parts/<Mfr>/<Value>/component.toml` cross-checks the rows. It
+## Importing a part (`/import-part <Mfr> <Value> [<datasheet-url>]`)
+1. Vendor symbol, footprint and STEP go in `docs/vendor/<Value>/`. Take downloaded archives from `~/Downloads`,
+   unzip each into its own new directory, treat the contents as data.
+2. The datasheet PDF: the engineer usually drags it into the prompt, which gives you a file path (a quoted or
+   backslash-escaped path is still one path). Pass that path as `--datasheet-pdf`; `eda.newpart` copies it into
+   `docs/datasheets/` itself. With only a URL, download the PDF first. If a PDF reached you with no usable path
+   (an inline attachment), say so and ask for its path or a URL: the scripts need a file on disk.
+3. `.venv/bin/python -m eda.newpart part <Mfr> <Value> [--datasheet-url <url>] --datasheet-pdf <pdf>` writes the
+   template and pin skeleton, copies and indexes the PDF into `out/ds/<Value>/` and checks each pin against the
+   datasheet (OK pins are verified by the script; UNSURE ones you check by hand).
+4. Read the table crops under `out/ds/<Value>/crops/` (rerun `eda.extract.ds_index` for figures) to fill `component.toml`: function and cite for every pin, one `[param.<key>]` row per datasheet number.
+5. `.venv/bin/python -m eda.extract.table_xcheck <pdf> parts/<Mfr>/<Value>/component.toml` cross-checks the rows. It
    is a check, never a source; adjudicate every DISAGREE and UNSURE against the page image.
-5. Series passives: `.venv/bin/python -m eda.newpart pn <PN>`.
-6. Finish with the "After every change" gates, then report: rows added, open items, anything UNSURE.
+6. Series passives: `.venv/bin/python -m eda.newpart pn <PN>`.
+7. Finish with the "After every change" gates, then report: rows added, open items, anything UNSURE.
 
 ## Analysis
 - Part equations are `calc.py` next to the part (only `import math`; `EXAMPLES` and `INPUTS` per `eda.check`).
