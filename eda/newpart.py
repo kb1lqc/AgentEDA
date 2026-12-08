@@ -1,0 +1,141 @@
+"""Start a new part, or record a series part number.
+
+    python -m eda.newpart part <Mfr> <Value> --datasheet-url <url>
+        Creates parts/<Mfr>/<Value>/ from the vendor files in docs/vendor/<Value>/ (exactly one .kicad_sym; one
+        .kicad_mod, or the one ending -N among several; zero or one .step). component.toml is a template with empty
+        values and the [[pin]] skeleton read from the symbol (eda.extract.pins_from_sym: number, name, vendor type;
+        function and cite left empty), so `python -m eda.check` rejects it until it is filled from the datasheet.
+    python -m eda.newpart pn <PN> [<PN> ...]
+        Decodes each orderable PN of a series in the library (eda.series.decode) and adds it to
+        parts/series_used.toml, the list the KiCad library builds one derived symbol for.
+
+Output: one `item | status | reason` line each, then a summary; exit 1 on any FAIL (then nothing is written).
+"""
+
+import re
+import shutil
+import sys
+
+from . import series
+from .extract import pins_from_sym
+from .part import ROOT, read_toml
+
+TEMPLATE = '''# {value}: every value below is EMPTY until filled from the datasheet page images. Never guess a number.
+
+[part]
+value           = "{value}"
+mpn             = ""   # exact orderable number
+manufacturer    = ""   # as printed in the datasheet
+description     = ""   # one line
+category        = ""   # snake_case part kind
+package         = ""   # package name and drawing code as printed
+datasheet_url   = "{url}"   # recorded, not fetched
+datasheet_file  = "docs/datasheets/<file>.pdf"   # git-ignored; replace <file>
+datasheet_rev   = ""   # document number / revision as printed
+datasheet_date  = ""   # YYYY-MM as printed
+kicad_symbol    = "{value}.kicad_sym"
+kicad_footprint = "{value}.kicad_mod"
+step            = "{step}"
+
+# One [[pin]] per package pin, matching the symbol; fill function and cite from the DS pin table.
+{pins}
+# One [param.<key>] table per datasheet row: name, kind (abs_max|rec_op|electrical|thermal|mechanical),
+# scope (25C|full|partial|na), unit, conditions, cite ("DS p.<n>, <table>, <row>"), and min/typ/max or text.
+'''
+USED = ROOT / "parts" / "series_used.toml"
+
+
+def new_part(mfr, value, url, root=ROOT):
+    """(exit code, lines). Copies the vendor files and writes the template; writes nothing on any FAIL."""
+    items, copies = [], []
+    if not url or not re.match(r"^https?://\S+$", url) or '"' in url:
+        items.append(("datasheet_url", "FAIL", "missing or not http(s)"))
+    if any(not re.match(r"^[A-Za-z0-9][A-Za-z0-9_.+-]*$", n) for n in (mfr, value)):
+        items.append(("name", "FAIL", f"not plain directory names: {mfr!r}, {value!r}"))
+    dest, vend = root / "parts" / mfr / value, root / "docs" / "vendor" / value
+    if dest.exists():
+        items.append(("directory", "FAIL", f"{dest.relative_to(root)} already exists"))
+    if not vend.is_dir():
+        items.append(("vendor", "FAIL", f"missing: docs/vendor/{value}/"))
+    files = [] if items else sorted(p for p in vend.rglob("*") if p.is_file())
+    for kind, suffixes, dst in (("symbol", (".kicad_sym",), ".kicad_sym"), ("footprint", (".kicad_mod",), ".kicad_mod"),
+                                ("step", (".step", ".stp"), ".step")) if files else ():
+        found = [p for p in files if p.suffix.lower() in suffixes]
+        if kind == "footprint" and len(found) > 1:
+            found = [p for p in found if p.stem.endswith("-N")] or found
+        if len(found) == 1:
+            items.append((kind, "OK", f"{found[0].relative_to(root)} -> {value}{dst}"))
+            copies.append((found[0], value + dst))
+        elif not found and kind == "step":
+            items.append((kind, "UNSURE", 'no STEP: step = "none", open item'))
+        else:
+            items.append((kind, "FAIL", "ambiguous: " + ", ".join(p.name for p in found) if found else "missing"))
+    if vend.is_dir() and not files and not items:
+        items.append(("vendor", "FAIL", f"docs/vendor/{value}/ is empty"))
+    pins = ""
+    sym = next((src for src, dst in copies if dst.endswith(".kicad_sym")), None)
+    if sym and not any(s == "FAIL" for _, s, _ in items):
+        found, head, fatal = pins_from_sym.run(str(sym))
+        pins, c = pins_from_sym.render(found, head, fatal)
+        status = "FAIL" if c.get("FAIL") else "UNSURE" if c.get("UNSURE") else "OK"
+        items.append(("pins", status, f"{c.get('OK', 0)} OK, {c.get('UNSURE', 0)} UNSURE, {c.get('FAIL', 0)} FAIL "
+                                      "from the symbol; fill function and cite from the DS pin table"))
+    if not any(s == "FAIL" for _, s, _ in items):
+        dest.mkdir(parents=True)
+        step = f"{value}.step" if any(d.endswith(".step") for _, d in copies) else "none"
+        (dest / "component.toml").write_text(TEMPLATE.format(value=value, url=url, step=step, pins=pins))
+        for src, name in copies:
+            shutil.copyfile(src, dest / name)
+        items.append(("component.toml", "OK", "template written; eda.check rejects it until filled"))
+    fails = sum(s == "FAIL" for _, s, _ in items)
+    lines = [f"{i} | {s} | {r}" for i, s, r in sorted(items)]
+    return int(bool(fails)), lines + [f"{'FAIL' if fails else 'PASS'}: newpart {mfr}/{value}, {fails} FAIL"]
+
+
+def read_used(path=USED):
+    """{pn: "<Mfr>/<Series>"} from parts/series_used.toml."""
+    return {e["pn"]: e["series"] for e in read_toml(path).get("part", [])} if path.exists() else {}
+
+
+def write_used(used, path=USED):
+    body = "".join(f'\n[[part]]\npn = "{pn}"\nseries = "{s}"\n' for pn, s in sorted(used.items()))
+    path.write_text("# Series part numbers used in designs; the KiCad library builds one derived symbol each.\n"
+                    "# Written by `python -m eda.newpart pn <PN>`.\n" + body)
+
+
+def add_pns(pns, root=ROOT):
+    """(exit code, lines): decode every PN, then add them all (none on any FAIL)."""
+    used, lines, fails = read_used(root / "parts" / "series_used.toml"), [], 0
+    for pn in pns:
+        try:
+            d = series.decode(pn, root)
+        except ValueError as e:
+            lines.append(f"{pn} | FAIL | {e}")
+            fails += 1
+            continue
+        if d.row is None:
+            what = f"{d.value:g} ohm" + (f", tolerance code {d.code}" if d.code else "")
+        else:
+            what = f"{d.row.capacitance} {d.row.tolerance} {d.row.rated_voltage} {d.row.dielectric}"
+        lines.append(f"{d.pn} | OK | {d.folder.parent.name}/{d.series}: {what}")
+        used[d.pn] = f"{d.folder.parent.name}/{d.series}"
+    if not fails:
+        write_used(used, root / "parts" / "series_used.toml")
+    return int(bool(fails)), lines + [f"{'FAIL' if fails else 'PASS'}: {len(pns)} part numbers, {fails} FAIL"]
+
+
+def main(argv=None):
+    args = sys.argv[1:] if argv is None else argv
+    if args[:1] == ["pn"] and len(args) > 1:
+        rc, lines = add_pns(args[1:])
+    elif args[:1] == ["part"] and len(args) == 5 and args[3] == "--datasheet-url":
+        rc, lines = new_part(args[1], args[2], args[4])
+    else:
+        print(__doc__)
+        return 2
+    print("\n".join(lines))
+    return rc
+
+
+if __name__ == "__main__":
+    sys.exit(main())

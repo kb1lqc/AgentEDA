@@ -15,3 +15,4 @@ packages = ["eda"]
 [tool.pytest.ini_options]
 testpaths = ["tests", "blocks"]
 addopts = "-q"
+pythonpath = ["."]
