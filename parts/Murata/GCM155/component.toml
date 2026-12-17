@@ -24,8 +24,7 @@
 #   - AC voltage characteristic: text only. Self-heating (< 20 degC) and the AC peak rule are stored (self_heating, ac_peak).
 #   - Aging (capacitance decrease with time): DS p.15, section 6, figure "Example of Change Over Time" only; no rate printed.
 #   - Operating temperature range is a single row (-55 to 125 degC); no derating curve is printed.
-# Product URL: the reference sheet prints no product page address; the only URL printed in the PDF is
-# No datasheet URL is printed (only a contact form); datasheet_url says so and datasheet_file is the source (open item).
+# Product URL: the reference sheet prints none; datasheet_url is where Murata serves the sheet (eda.fetch downloads it).
 
 [part]
 value           = "GCM155"                    # series: the catalog values are rows of catalog.csv
@@ -36,7 +35,7 @@ package         = "1005M (0402)"
 kicad_symbol    = "GCM155.kicad_sym"
 kicad_footprint = "GCM155.kicad_mod"
 step            = "GCM155.step"
-datasheet_url   = ""  # open item: the reference sheet prints no datasheet URL (only a contact form); use datasheet_file
+datasheet_url   = "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM155R71H104KE02-01A-EN_PDF_CERAMICCAPACITORSMD"   # download location (eda.fetch)
 datasheet_file  = "docs/datasheets/GCM155R71H104KE02-01A-EN.pdf"  # reference sheet of GCM155R71H104KE02; the per-part rows come from it
 datasheet_rev   = "01A"
 datasheet_date  = "2026-04"                   # DS p.2 "product specifications are as of Apr.6,2026"
@@ -931,3 +930,7 @@ unit       = "%"
 conditions = "Specifications and Test Methods No.16 (a) test conditions"
 cite       = "DS p.5 (GCM1555C1H101FA16-01A-EN.pdf), Specifications and Test Methods, No.16 Solderability (a)"
 note       = "Assembly acceptance criterion, not a circuit limit."
+
+# Second sheets the cites name in parentheses: where eda.fetch downloads them.
+[sources]
+"GCM1555C1H101FA16-01A-EN.pdf" = { url = "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM1555C1H101FA16-01A-EN_PDF_CERAMICCAPACITORSMD", sha256 = "cd97b208daae0aea15da8da90690e3e12f9a5bd7875dc0f67513f9ab967f413a" }

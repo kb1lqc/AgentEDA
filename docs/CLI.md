@@ -17,7 +17,7 @@ through the permission prompt), runs the gates.
 The `/status` command runs pytest, `eda.check` and `eda.review list`. The check prints one closing line:
 
 ```
-PASS: 34 parts, 0 errors, 19 without datasheet_url (open items)
+PASS: 34 parts, 0 errors, 5 without datasheet_url (open items)
 ```
 `FAIL` lines name the part and the problem (`parts/<Mfr>/<Value>: pin 1: missing 'cite'`). One part only:
 `.venv/bin/python -m eda.check INA821IDGK`.
@@ -217,7 +217,36 @@ In Python: `eda.series.decode("ERJ3EKF1002V")` returns an object with `.pn`, `.s
 
 The `/review INA821IDGK` steps: list the part's rows, show the evidence, wait for the engineer's verdict in chat.
 
-**First, are the datasheets here?** `.venv/bin/python -m eda.review pdfs INA821IDGK` (no argument: every part) prints
+**First, get the datasheets.** PDFs are never committed: a part records where each one is downloaded from, and any
+machine (a cloud session too) fetches them. `.venv/bin/python -m eda.fetch INA821IDGK GCM32D` (no argument: every part)
+downloads each missing PDF the part cites into `docs/datasheets/`: the main datasheet (`datasheet_file` from
+`datasheet_url`) and every second sheet a cite names in parentheses (`DS p.5 (GCM32D5C2J123FX01-00B-EN.pdf), ...`),
+whose URL is in the part's `[sources]` table:
+```
+[sources]
+"GCM32D5C2J123FX01-00B-EN.pdf" = { url = "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM32D5C2J123FX01-00B-EN_PDF_CERAMICCAPACITORSMD", sha256 = "ca5ccfb6..." }
+```
+One line per PDF and a count:
+```
+INA821IDGK | docs/datasheets/ina821.pdf | fetched | https://www.ti.com/lit/ds/symlink/ina821.pdf
+GCM32D | docs/datasheets/GCM32D5C3A682GX01-00B-EN.pdf | present | https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM32D5C3A682GX01-00B-EN_PDF_CERAMICCAPACITORSMD
+...
+LTC4364MS | docs/datasheets/ltc4364.pdf | NEEDS UPLOAD vendor refused the download: no download (Remote end closed connection without response) | https://www.analog.com/media/en/technical-documentation/data-sheets/ltc4364-1-4364-2.pdf
+ERA-2AEB | docs/datasheets/panasonic-fixed-resistors-catalog-2026-05.pdf | NEEDS UPLOAD no URL recorded | -
+6 NEEDS UPLOAD, 49 present
+```
+Each file is checked against the sha256 recorded for it (the main datasheet's in `lifecycle.toml` through `eda.lc
+dscheck`, a second sheet's in `[sources]`). A download that differs prints `FAIL downloaded sha256 <new> differs from
+recorded <old> (kept in out/fetch/<Value>/<file>)`, keeps nothing in `docs/datasheets/` and exits 1: the vendor changed
+the datasheet, so tell the engineer and run the datasheet-change check (section 12) on that copy. `NEEDS UPLOAD`
+means no URL is recorded, the vendor refused an automated download (some, such as analog.com, refuse cloud machines;
+never work around a refusal) or the URL gave a page instead of a PDF: ask the engineer for that PDF and `attach` it
+(below). A dropped connection is retried twice. `--dry-run` downloads nothing.
+After you checked the rows against newly downloaded PDFs, `.venv/bin/python -m eda.fetch --record` records the sha256
+of every present PDF that has none recorded (`PASS: GCM32D GCM32ER71C226ME19-01A-EN.pdf: sha256 recorded
+(7276cd9d7e54)`; the main datasheet's line is `eda.lc dscheck`'s). It never replaces a recorded sha256.
+
+**Are the datasheets here?** `.venv/bin/python -m eda.review pdfs INA821IDGK` (no argument: every part) prints
 one line per part and a count:
 ```
 INA821IDGK | missing (file missing) | docs/datasheets/ina821.pdf | https://www.ti.com/lit/ds/symlink/ina821.pdf
@@ -234,9 +263,10 @@ PASS: ERJ-3EKF datasheet at docs/datasheets/AOA0000C304.pdf
 `attach` copies the file to the part's `datasheet_file` (the name `pdfs` prints), whatever the source was called. It
 fails, writing nothing, when the file is not a PDF (`FAIL: <path>: not a PDF (no %PDF header)`), when `datasheet_file`
 is not `docs/datasheets/<name>.pdf`, or when a different file of that name exists (`FAIL: docs/datasheets/<name>.pdf
-already exists with different content`). The same file again passes. With no dropped PDF, try the URL `pdfs` printed:
-download to a temporary path, then `attach`. If that fails too, ask the engineer to drag the PDF in; a PDF with no
-usable path cannot be used.
+already exists with different content`). The same file again passes. With no dropped PDF, run `eda.fetch` first; only
+for its `NEEDS UPLOAD` lines ask the engineer for the PDF (dragged in locally, uploaded in a cloud session); a PDF with
+no usable path cannot be used. An uploaded PDF lives only in that session: when the vendor refuses cloud downloads,
+record a URL that serves the same file (a distributor's copy whose sha256 matches) so later sessions can fetch it.
 
 `.venv/bin/python -m eda.review list` prints the rows due for release, `<rank> | <Value>:<key> | <state> | <score> |
 <cite>`: rank 0 is pins and footprints, 1 rows a block analysis reads (largest sensitivity first). Rows no analysis

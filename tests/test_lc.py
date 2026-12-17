@@ -78,6 +78,8 @@ def test_dscheck(root, tmp_path):
     pdf = tmp_path / "ds.pdf"
     pdf.write_bytes(b"%PDF-1 one")
     it = lc.item("ERJ-3EKF", root)
+    lcf = it.folder / "lifecycle.toml"  # start from a part with no datasheet recorded yet
+    lcf.write_text("\n".join(ln for ln in lcf.read_text().split("\n") if not ln.startswith("datasheet_sha256")))
     assert "recorded" in lc.dscheck(it, pdf)
     assert "unchanged" in lc.dscheck(it, pdf)
     release(root, "ERJ-3EKF")

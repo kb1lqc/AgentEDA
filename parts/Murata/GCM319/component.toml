@@ -26,7 +26,7 @@
 #   - Land pattern: the sheet's own land table (p.27) agrees with the 1206 X7R sheet (p.28); not confirmed against a -00B sheet
 #     (no -00B 0.85 mm sheet exists).
 #   - STEP: docs/vendor/GCM319/CAP_GCM_3p35x1p75x0p95_MUR.step (KiCad agent). The footprint and STEP are not checked here.
-#   - Product URL: the reference sheet prints no product page address; datasheet_url says so (open item).
+#   - Product URL: the reference sheet prints none; datasheet_url is where Murata serves the sheet (eda.fetch downloads it).
 
 [part]
 value           = "GCM319"                    # series: the catalog values are rows of catalog.csv
@@ -37,7 +37,7 @@ package         = "3216M (1206)"
 kicad_symbol    = "GCM319.kicad_sym"
 kicad_footprint = "GCM319.kicad_mod"
 step            = "GCM319.step"
-datasheet_url   = ""  # open item: the reference sheet prints no datasheet URL (only a contact form); use datasheet_file
+datasheet_url   = "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM3195C1H273FA16-01A-EN_PDF_CERAMICCAPACITORSMD"   # download location (eda.fetch)
 datasheet_file  = "docs/datasheets/GCM3195C1H273FA16-01A-EN.pdf"
 datasheet_rev   = "01A"
 datasheet_date  = "2026-04"
@@ -577,3 +577,6 @@ conditions = "Temperature characteristics test, less than 1.0 Vrms; capacitance 
 cite       = "DS p.6 (GCM3195C1H273FA16-01A-EN.pdf), Specifications and Test Methods, No. 25 Temperature Characteristics, Capacitance Drift"
 note       = "Text row: the limit is the larger of a percentage and an absolute value. Not stored as numbers."
 
+# Second sheets the cites name in parentheses: where eda.fetch downloads them.
+[sources]
+"GCM31CR71E475KA55-01A-EN.pdf" = { url = "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM31CR71E475KA55-01A-EN_PDF_CERAMICCAPACITORSMD", sha256 = "87ece5c944c1c8178de10ba9fd8104632693922446e6828f68a54aa5844e87aa" }

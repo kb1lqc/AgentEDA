@@ -42,8 +42,7 @@
 #   - Qualification rows not stored (as GCM21A): visual, dimensions, solvents, mechanical shock, vibration, soldering heat,
 #     ESD (DS p.3-5 No. 9-15), DPA (No. 5), voltage proof (No. 21), board-flex Q/IR (No. 22), terminal strength (No. 23).
 #     Rows that differ from the GCM21A C0G sheet are listed in the judgement notes below.
-# Product URL: the reference sheet prints no product page address other than a site reference; datasheet_url is empty
-# (open item); datasheet_file is the source.
+# Product URL: the reference sheet prints none; datasheet_url is where Murata serves the sheet (eda.fetch downloads it).
 
 [part]
 value           = "GCM219"                    # series: the catalog values are rows of catalog.csv
@@ -54,7 +53,7 @@ package         = "2012M (0805)"
 kicad_symbol    = "GCM219.kicad_sym"
 kicad_footprint = "GCM219.kicad_mod"
 step            = "GCM219.step"
-datasheet_url   = ""  # open item: the reference sheet prints no datasheet URL; use datasheet_file
+datasheet_url   = "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM2195C1H123FA16-01A-EN_PDF_CERAMICCAPACITORSMD"   # download location (eda.fetch)
 datasheet_file  = "docs/datasheets/GCM2195C1H123FA16-01A-EN.pdf"  # C0G reference sheet of GCM2195C1H123FA16; the per-part rows come from it
 datasheet_rev   = "01A"
 datasheet_date  = "2026-04"                   # DS p.2 "product specifications in this catalog are as of Apr.8,2026"
@@ -642,3 +641,7 @@ check_ambient = true
 note       = "Read from the X7R reference sheet of GCM21BR72A104KA37. lib.catalog refuses an export row whose Operating Temperature is not -55 to 125 degC, so every X7R catalog row uses it."
 
 # Open item: qualification-test rows not stored (as for GCM21A). See the header.
+
+# Second sheets the cites name in parentheses: where eda.fetch downloads them.
+[sources]
+"GCM21BR72A104KA37-01A-EN.pdf" = { url = "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM21BR72A104KA37-01A-EN_PDF_CERAMICCAPACITORSMD", sha256 = "c066a74bf78261e704b54d05baee57e4397ac891b2c446e7554b8f6aca0c9d1b" }

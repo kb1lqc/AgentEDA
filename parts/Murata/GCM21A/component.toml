@@ -38,8 +38,7 @@
 #     (a 1.0-1.2, b 0.6-0.7, c 0.8-1.1), not used (open item).
 #   - L/W tolerance class of the export: 1.0 mm X7R rows and 1.25 mm rows exist in both classes; the C0G sheet is +/-0.2,
 #     the X7R sheet is +/-0.15. The per-part size rows apply to the reference part only.
-# Product URL: the reference sheet prints no product page address; the only URL printed is a contact form; datasheet_url
-# says so and datasheet_file is the source (open item).
+# Product URL: the reference sheet prints none; datasheet_url is where Murata serves the sheet (eda.fetch downloads it).
 
 [part]
 value           = "GCM21A"                    # series: the catalog values are rows of catalog.csv
@@ -50,7 +49,7 @@ package         = "2012M (0805)"
 kicad_symbol    = "GCM21A.kicad_sym"
 kicad_footprint = "GCM21A.kicad_mod"
 step            = "GCM21A.step"
-datasheet_url   = ""  # open item: the reference sheet prints no datasheet URL (only a contact form); use datasheet_file
+datasheet_url   = "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM21A5C2E101FX01-00B-EN_PDF_CERAMICCAPACITORSMD"   # download location (eda.fetch)
 datasheet_file  = "docs/datasheets/GCM21A5C2E101FX01-00B-EN.pdf"  # C0G reference sheet of GCM21A5C2E101FX01; the per-part rows come from it
 datasheet_rev   = "00B"
 datasheet_date  = "2026-04"                   # DS p.2 "product specifications in this catalog are as of Apr.8,2026"
@@ -640,3 +639,7 @@ note       = "Read from the X7R reference sheet of GCM21BR72A104KA37. lib.catalo
 # Open item: qualification-test rows not stored (as for GCM188): visual, dimensions, solvents, mechanical shock, vibration,
 # soldering heat, ESD (C0G DS p.3-5 No. 9-15), DPA (No. 5), voltage proof (No. 21), board-flex Q/IR (No. 22),
 # terminal strength (No. 23), mounting method, rating section (DS p.12 onward).
+
+# Second sheets the cites name in parentheses: where eda.fetch downloads them.
+[sources]
+"GCM21BR72A104KA37-01A-EN.pdf" = { url = "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM21BR72A104KA37-01A-EN_PDF_CERAMICCAPACITORSMD", sha256 = "c066a74bf78261e704b54d05baee57e4397ac891b2c446e7554b8f6aca0c9d1b" }
