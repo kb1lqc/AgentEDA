@@ -14,3 +14,13 @@ Check the KiCad netlist(s) for: $ARGUMENTS (no argument: every block sheet and b
 3. Report each PASS/FAIL line (components, block instances, problems). On FAIL list the problems as printed: a part
    not in the library, a stale PartRev, a missing or extra role, a connection that does not hold. Do not edit the
    schematic or `parts.lock` to make it pass; say what differs and ask.
+4. Stress check (docs/CLI.md section 15). A board's operating conditions are `boards/<Board>/stress.toml`, a block's
+   `blocks/<Block>/stress.toml`. If there is none, propose one in chat: ambient, derating policy and a rail for each
+   net, each number with its basis (the block's `[design]` values and `[basis]`, or ask), using named-net bounds for
+   nets that move together (a shunt's two sides, a gate on its source, a logic line under its supply). Write it only
+   after the engineer approves it. Then run `.venv/bin/python -m eda.stress out/net/<name>.net <stress.toml> --md
+   out/stress/<name>.md`.
+5. Report the stress verdict line, every FAIL (part, check, applied, limit, margin, the row's cite and page), the
+   OPEN count with what they are (a pin no row covers, a net with no rail), and the not-reviewed rows the board relies
+   on (offer `/review` for them). Never change a rail, derating factor or ambient to make a FAIL pass; a FAIL is a
+   finding for the engineer.

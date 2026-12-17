@@ -33,6 +33,14 @@ step            = "INA241DGK.step"
 #   power_in (set by the coordinator, matching the symbol). The pin is named NC, so the Zener wrapper treats it as a net.
 # No exposed pad on DGK (DS p.2 figure, 8 pins; DS p.37-38 DGK land pattern has no thermal pad).
 
+# Symbol fields (eda.ratings): field -> the cited row (or row.column) it shows, with that row's review state.
+[ratings]
+Supply = "vs_rec"
+"Supply abs max" = "vs_abs"
+"Common mode" = "vcm_rec"
+Temperature = "ta_rec"
+Tj = "tj_abs"
+
 [[pin]]
 number   = "1"
 name     = "IN-"

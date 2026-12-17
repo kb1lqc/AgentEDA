@@ -1,0 +1,23 @@
+# Operating conditions of the fixture board (two INA229HighSideMonitor instances), for eda.stress.
+# From blocks/INA229HighSideMonitor/topology.toml [design]: bus 12 to 40 V, logic 3.3 V +/-3 %, ambient 0 to 70 degC,
+# 6 A full scale through 10 mohm (+0.5 %): 61 mV across the shunt at most.
+ambient = [0, 70]
+
+[derating]
+resistor_power = 0.5
+resistor_voltage = 0.8
+capacitor_voltage = 0.8
+
+[rails]
+"*/GND" = 0
+"*/V3V3" = [3.201, 3.399]
+"*/BUS_IN" = [12, 40]
+"*/BUS_OUT" = { min = "BUS_IN - 0.061", max = "BUS_IN + 0.061" }
+"*/INA.SENSE_P" = { min = "BUS_IN", max = "BUS_IN" }
+"*/INA.SENSE_N" = { min = "BUS_OUT", max = "BUS_OUT" }
+"*/SPI.*" = { min = 0, max = "V3V3" }
+"*/INA.MISO_SRC" = { min = 0, max = "V3V3" }
+"*/ALERT_N" = { min = 0, max = "V3V3" }
+# MISO: the INA229 drives MISO_SRC; R_MISO (33 ohm) feeds the host's high-impedance input, so both ends sit within
+# 0.1 V of each other (an assumption of this fixture, stated here).
+"*/SPI.MISO" = { min = "INA.MISO_SRC - 0.1", max = "INA.MISO_SRC + 0.1" }

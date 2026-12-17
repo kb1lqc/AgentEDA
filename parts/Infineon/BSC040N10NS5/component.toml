@@ -22,6 +22,15 @@ kicad_footprint = "BSC040N10NS5.kicad_mod"
 step            = "none"                      # no STEP supplied (open item)
 # Lead finish: "Pb-free lead plating; RoHS compliant" (DS p.1 Features). MSL: not printed in the DS (open item).
 
+# Symbol fields (eda.ratings): field -> the cited row (or row.column) it shows, with that row's review state.
+[ratings]
+VDS = "vds_rating"
+VGS = "vgs"
+ID = "id_tc25"
+"RDS(on)" = "rds_on_10v.max"
+Qg = "qg"
+Tj = "tj_tstg"
+
 # Pins: DS p.1 pin diagram (SuperSO8 / PG-TDSON-8). Pins 1-3 source, pin 4 gate, pins 5-8 drain. The figure prints no
 # exposed-pad number (the drain pad under the package is not shown in the pin diagram), so there is no pin for it.
 # Discrete transistor: S, D and G are passive terminals (function text states it).

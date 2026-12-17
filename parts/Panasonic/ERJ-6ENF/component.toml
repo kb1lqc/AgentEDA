@@ -37,6 +37,14 @@ kicad_footprint = "ERJ-6ENF.kicad_mod"       # vendor N footprint, pads from DMM
 step            = "ERJ-6ENF.step"            # Panasonic model via Ultra Librarian (generic 0.711 mm height: visual only)
 # Land pattern: not in the catalog; from DMM0000COL17 (land_a/b/c rows); footprint pads 1.15 x 1.15 mm at +/-1.175 mm.
 
+# Symbol fields (eda.ratings): field -> the cited row (or row.column) it shows, with that row's review state.
+[ratings]
+Power = "p70"
+Voltage = "v_limit"
+Temperature = "category_temp"
+AEC-Q200 = "aec_grade"
+TCR = "tcr_10r_2m2"
+
 [[pin]]
 number   = "1"
 name     = "1"

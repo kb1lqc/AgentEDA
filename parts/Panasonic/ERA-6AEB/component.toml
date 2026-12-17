@@ -42,6 +42,14 @@ kicad_symbol    = "ERA-6AEB.kicad_sym"          # vendor (Ultra Librarian) symbo
 kicad_footprint = "ERA-6AEB.kicad_mod"          # vendor N footprint, pads from DMM0000COL17 (middle of each land range)
 step            = "ERA-6AEB.step"               # Panasonic model via Ultra Librarian (generic 0.711 mm height vs DS T 0.50 +/-0.10: visual only)
 
+# Symbol fields (eda.ratings): field -> the cited row (or row.column) it shows, with that row's review state.
+[ratings]
+Power = "p85"
+Voltage = "v_limit"
+Temperature = "category_temp"
+AEC-Q200 = "aec_grade"
+TCR = "tcr_25"
+
 [[pin]]
 number   = "1"
 name     = "1"

@@ -41,6 +41,14 @@ step            = "ERJ-8ENF.step"            # Panasonic model via Ultra Librari
 # Land pattern: not in the catalog; from DMM0000COL17 (land_a/b/c rows); footprint pads 1.25 x 1.5 mm at +/-1.725 mm.
 # OPEN ITEM: NRFND (see LIFECYCLE above). Confirm availability and whether a successor is preferred before use in a new design.
 
+# Symbol fields (eda.ratings): field -> the cited row (or row.column) it shows, with that row's review state.
+[ratings]
+Power = "p70"
+Voltage = "v_limit"
+Temperature = "category_temp"
+AEC-Q200 = "aec_grade"
+TCR = "tcr_10r_2m2"
+
 [[pin]]
 number   = "1"
 name     = "1"

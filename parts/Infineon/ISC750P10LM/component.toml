@@ -25,6 +25,15 @@ kicad_footprint = "ISC750P10LM.kicad_mod"
 step            = "none"                      # no STEP supplied (open item)
 # Lead finish: "Pb-free lead plating; RoHS compliant" (DS p.1 Features). MSL: not printed in the DS (open item).
 
+# Symbol fields (eda.ratings): field -> the cited row (or row.column) it shows, with that row's review state.
+[ratings]
+VDS = "vds_rating"
+VGS = "vgs"
+ID = "id_tc25"
+"RDS(on)" = "rds_on_10v.max"
+Qg = "qg_10v"
+Tj = "tj_tstg"
+
 # Pins: DS p.1 pin diagram (SuperSO8 / PG-TDSON-8). Pins 1-3 source, pin 4 gate, pins 5-8 drain. The diagram prints the drain
 # label as "Drain Pin 5-8": the drain pad under the package has NO printed number, so there is no pin for it (open item).
 # Discrete transistor: S, D and G are passive terminals (function text states it).

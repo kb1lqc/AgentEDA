@@ -32,7 +32,7 @@ reviewing the few numbers that move a margin, releasing, and designing.
 | `/build-library` | Builds the KiCad library, loads it in KiCad's own tools to check it, and (if you say yes) installs it into your KiCad |
 | `/lifecycle [<request>]` | Lifecycle status, where a part is used, revising, releasing (promotion only on your word) |
 | `/block-report <Block>` | Worst-case margin of every requirement of a block, the inputs that move them, and what is unreviewed |
-| `/check-board [<Block or Board>]` | Exports the schematic netlist with KiCad and checks it against the library and the block definitions |
+| `/check-board [<Block or Board>]` | Exports the schematic netlist with KiCad, checks it against the library and the block definitions, and stress-checks every part against its datasheet ratings at your board's voltages and ambient |
 
 Worked conversations for each of these: **[docs/EXAMPLES.md](docs/EXAMPLES.md)**.
 
@@ -70,7 +70,10 @@ calls anything verified or final unless the tool's own state says so.
 - **Review**: which rows need your eye (pins and footprints first, then rows an analysis reads, largest sensitivity
   first), the evidence for each row, and the stamp. Rows no analysis reads are not needed for release and are shown
   as one count per part; when you want them reviewed anyway, review a whole datasheet table at a time.
-- **KiCad library**: symbols with `MPN`, `Manufacturer`, `Datasheet`, `PartRev`, `Lifecycle` fields, footprints with 3D
+- **KiCad library**: symbols with `MPN`, `Manufacturer`, `Datasheet`, `PartRev`, `Lifecycle` fields and the part's
+  key ratings as fields (tolerance, power, voltage, TCR, temperature for a resistor; capacitance, voltage, dielectric
+  for a capacitor; VDS, RDS(on), Qg for a MOSFET; supply ranges and Tj for an IC), each from a cited datasheet row and
+  marked `(unreviewed)` until you review that row, footprints with 3D
   models, one symbol per family variant and per orderable part number (no series symbols; the standard set is every E96 resistor in 0402 and 0603 and E12 C0G/X7R capacitors, added with `eda.newpart std`), checked to load in KiCad 10; installed on request.
 - **Footprint land check**: the footprint's pads against the datasheet's land-pattern numbers, where the part maps them.
 - **Lifecycle**: Draft, InReview, Released, Deprecated, Obsolete for parts and blocks, a frozen-content check,
@@ -79,6 +82,11 @@ calls anything verified or final unless the tool's own state says so.
   of what moves each margin.
 - **Netlist check**: a drawn sheet or board against the library (MPN and revision) and the block definitions (roles,
   connections, repeated instances), with a parts lock for a board.
+- **Board stress check**: every part on a board against its datasheet ratings at the board's net voltages and ambient:
+  each IC and MOSFET pin against its absolute maximum and operating rows, capacitor voltage against its rating,
+  resistor power (derated to your ambient) and voltage, operating temperature ranges. Each line cites the datasheet
+  row and its review state, so you see which rows the board actually relies on. You state the operating conditions
+  once (Claude proposes them from the block design values; you approve), including your derating policy.
 - **Datasheet help**: a table index from the PDF, a row-by-row cross-check (it also reads ST's grid tables cell by cell,
   classic and newer template, merged rows and Value columns included), a pin cross-check; all of them checks, never a source of numbers.
 
@@ -87,7 +95,8 @@ calls anything verified or final unless the tool's own state says so.
 Say `/build-library`. After a yes, KiCad's symbol libraries include `AgentEDA_ICs`, `AgentEDA_MOSFETs`, `AgentEDA_Resistors`, `AgentEDA_Capacitors`,
 `AgentEDA_Inductors`, `AgentEDA_Connectors`, `AgentEDA_Diodes` and `AgentEDA_Misc` (a part goes to its group by its
 category), the footprint library is `AgentEDA`, and the path variable
-`AGENTEDA_KICAD` points at the built folder. Restart KiCad once. Rebuild after parts change; the output is the same
+`AGENTEDA_KICAD` points at the built folder. Restart KiCad once. In the symbol chooser you can search by value and
+rating (`10k 0603 1%`, `100n X7R 50V`); the ratings show in the symbol's fields, the Symbol Fields Table and any BOM you export with them. Rebuild after parts change; the output is the same
 every time for the same parts. The built files live in `out/kicad/` (git-ignored).
 
 ## Review marks

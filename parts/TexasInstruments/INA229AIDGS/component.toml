@@ -37,6 +37,14 @@ step            = "INA229AIDGS.step"
 #   DS Figure 5-1 shows ten pins.
 # Pin 1 marker: DS p.3 Figure 5-1 shows a dot at pin 1 (top-left).
 
+# Symbol fields (eda.ratings): field -> the cited row (or row.column) it shows, with that row's review state.
+[ratings]
+Supply = "vs_rec"
+"Supply abs max" = "vs_abs"
+"Common mode" = "vcm_rec"
+Temperature = "ta_rec"
+Tj = "tj_abs"
+
 [[pin]]
 number   = "1"
 name     = "CS"

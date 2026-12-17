@@ -414,6 +414,29 @@ def set_props(sym, values):
             sym.insert(last, _prop(name, value))
 
 
+def _prop_value(sym, name):
+    hit = next((c for c in sym if isinstance(c, list) and c[:1] == ["property"] and c[1] == name), None)
+    return hit[2] if hit else ""
+
+
+def _set_ratings(sym, found, words, shown, orig=None):
+    """The ratings fields (eda.ratings) on a symbol, a ratings line at the head of its Description, and its MPN and
+    value aliases in its keywords, so the symbol chooser finds '10k 0603 1%'."""
+    from . import ratings
+    values = ratings.field_values(found)
+    desc, keys = orig or (str(_prop_value(sym, "Description")), str(_prop_value(sym, "ki_keywords")))
+    line = ratings.summary(found)
+    if line:
+        values["Description"] = f"{shown}: {line}. {desc}".strip() if desc else f"{shown}: {line}"
+    keys = keys.split()
+    compact = [t.replace(" ", "") for _, t, _, _ in found if " to " not in t and "," not in t and len(t) <= 12]
+    compact += [t[1:] for t in compact if t.startswith("±")]
+    extra = [w for w in words.split() + compact if w not in keys]
+    if extra:
+        values["ki_keywords"] = " ".join(dict.fromkeys(keys + extra))
+    set_props(sym, values)
+
+
 def _lifecycle(folder):
     """(PartRev, Lifecycle) of a part: the latest revision in its lifecycle.toml, ("", "") without one."""
     from .part import read_toml
@@ -456,7 +479,7 @@ def _standalone(base, value, name):
 
 def build(out=None, root=None):
     """Build the library into out (default out/kicad). Returns (problems, counts); writes nothing on a problem."""
-    from . import series
+    from . import ratings, series
     from .newpart import read_used
     from .part import ROOT, merge_variant, part_dirs, read_toml, variants_of
     from .units import eng
@@ -483,18 +506,26 @@ def build(out=None, root=None):
         group = group_of(info.get("category", ""))
         if not is_series:
             symbols.append((group, base))
-        derived = [(v, merge_variant(data, variants_of(folder), v)["part"].get("mpn", ""), v)
-                   for v in sorted(variants_of(folder))]
+        package = " ".join(re.sub(r"[(),]", " ", info.get("package", "")).split())
+        orig = (str(_prop_value(base, "Description")) or info.get("description", ""),
+                " ".join(w for w in (str(_prop_value(base, "ki_keywords")), package) if w))
+        if not is_series:
+            _set_ratings(base, ratings.fields(folder), info.get("mpn", ""), value)
+        derived = [(v, merge_variant(data, variants_of(folder), v)["part"].get("mpn", ""), v,
+                    ratings.fields(folder, variant=v), "") for v in sorted(variants_of(folder))]
         for pn in sorted(by_series.get(value, [])):
             d = series.decode(pn, root)
-            derived.append((pn, pn, eng(d.value, "ohm") if d.row is None else f"{d.row.capacitance} {d.row.dielectric}"))
-        for name, mpn, shown in derived:
+            shown = eng(d.value, "ohm") if d.row is None else f"{d.row.capacitance} {d.row.dielectric}"
+            alias = ratings.keywords(d.value, "ohm") if d.row is None else ratings.keywords(d.row.c, "F")
+            derived.append((pn, pn, shown, ratings.fields(folder, d), alias))
+        for name, mpn, shown, found, alias in derived:
             props = [c for c in base if isinstance(c, list) and c[:1] == ["property"]]
             if is_series:
                 sym = _standalone(base, value, name)
             else:
                 sym = ["symbol", Q(name), ["extends", Q(value)], *[list(p) for p in props]]
             set_props(sym, {"Value": shown, "MPN": mpn, **common})
+            _set_ratings(sym, found, " ".join(w for w in (mpn, alias) if w), shown, orig)
             symbols.append((group, sym))
         footprints[value] = _footprint_text(folder, info)
         if info.get("step", "none") not in ("none", "embedded"):

@@ -31,6 +31,12 @@ step            = "VNF1248F.step"
 # (DS p.70 Table 65). Not DS-dimensioned: do not use it for height or clearance checks.
 
 
+# Symbol fields (eda.ratings): field -> the cited row (or row.column) it shows, with that row's review state.
+[ratings]
+Supply = "vs_op"
+"Supply abs max" = "abs_vs"
+Tj = "tj_abs"
+
 # Pins: DS p.4 Table 1 (pin 1 to 31 plus the TAB row) and DS p.3 Figure 2 (top view). Figure 2 and Table 1 agree on every
 # pin number and name. Names are the DS names; N.C. pins are named "N.C" as Table 1 prints them, type no_connect. The exposed pad (TAB) is a pin named GND per the library rule for an exposed pad
 # that must connect to ground.
