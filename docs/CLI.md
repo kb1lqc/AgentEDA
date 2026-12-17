@@ -202,14 +202,23 @@ already exists with different content`). The same file again passes. With no dro
 download to a temporary path, then `attach`. If that fails too, ask the engineer to drag the PDF in; a PDF with no
 usable path cannot be used.
 
-`.venv/bin/python -m eda.review list` prints `<rank> | <Value>:<key> | <state> | <score> | <cite>`; rank 0 is pins and
-footprints, 1 rows an analysis uses, 2 the rest. `--all` also lists reviewed rows:
+`.venv/bin/python -m eda.review list` prints the rows due for release, `<rank> | <Value>:<key> | <state> | <score> |
+<cite>`: rank 0 is pins and footprints, 1 rows a block analysis reads (largest sensitivity first). Rows no analysis
+reads are not needed to release a part (`eda.lc` asks only for the pins, the footprint and the rows an analysis uses,
+section 12), so they are one rank-2 summary line per part, largest first:
 ```
-0 | BSC040N10NS5:footprint | unreviewed | - | BSC040N10NS5.kicad_mod
-0 | BSC040N10NS5:pins | unreviewed | - | [[pin]] table
+0 | ERJ-3EKF:footprint | unreviewed | 1 | ERJ-3EKF.kicad_mod
 ...
-4159 rows: 68 pins/footprint, 0 used by an analysis, 4091 other
+1 | ISC035N10NM5LF2:vbr_dss | unreviewed | inf | DS p.5, Table 4 Static characteristics, Drain-source breakdown voltage V(BR)DSS
+...
+2 | STM32H723ZET6 | 2092 rows | - | not used by any analysis: not needed for release
+2 | VNF1248F | 297 rows | - | not used by any analysis: not needed for release
+...
+118 rows due for release: 59 pins/footprint, 59 used by an analysis; 3830 other rows, not used by any analysis, not needed for release
 ```
+`--unused` lists the rank-2 rows one by one instead of the summary lines; `--all` lists every row, reviewed ones too,
+and closes with `<n> rows: <n> pins/footprint, <n> used by an analysis, <n> other`. Never tell the engineer the
+rank-2 rows are "due": they matter only once an analysis reads them, and then they move to rank 1.
 `--block <Block>` and `--board <Board>` limit the list to the parts that block or board uses (section 13); a name with no
 directory fails with `FAIL: no blocks/<name> in this repository.` and exit 2.
 
@@ -238,6 +247,52 @@ the engineer's approval at the permission prompt is the stamp (the guard in sect
 It writes `reviewed = "your-login <today> <hash12>"` into each table and prints `MARKED <Ref> = "..."` per row, then
 `PASS: <n> marks written`. Every Ref is checked first, so one typo marks nothing. `--who` can be replaced by the
 environment variable `AGENTEDA_WHO`.
+
+**Table review: one decision per datasheet table.** A large part (the STM32H723ZET6 has 2092 rows in 66 tables)
+is reviewed a table at a time. `.venv/bin/python -m eda.review tables STM32H723ZET6` groups the part's rows by the
+table their cite names (`DS p.<n>, <table title>, <row>`; a `(continued)` page joins its table) and prints one line
+per table and a total. Needs the datasheet on this machine (`pdfs`, `attach`):
+```
+STM32H723ZET6 | Table 29. Peripheral current consumption in Run mode | 568 rows | reviewed 0 stale 0 unreviewed 568 | used 0 | xcheck AGREE 0 DISAGREE 0 UNSURE 568 | table mark covers 568 | hash b88627aeafec
+STM32H723ZET6 | Table 97. Operational amplifier characteristics | 46 rows | reviewed 0 stale 0 unreviewed 46 | used 0 | xcheck AGREE 1 DISAGREE 0 UNSURE 45 | table mark covers 46 | hash fa8d228537a5
+...
+STM32H723ZET6: 66 tables, 2092 rows; table marks would cover 2066 rows
+```
+A table mark leaves out, for row-by-row review: rows already reviewed, rows a block analysis uses (they move a margin),
+rows `table_xcheck` DISAGREEs with, and rows whose cited page is not found once in the PDF (no page evidence). UNSURE
+rows are in: the script could not read them, so the evidence is the page image, as in a row-by-row review. Without the
+PDF the line reads `xcheck -` and `table mark covers 0`.
+
+`.venv/bin/python -m eda.review show STM32H723ZET6 --table "Table 29"` (the title as `tables` prints it, or a unique
+start of it that ends at a word boundary) prints the table hash, one line per row (rows a table mark would skip first,
+with the reason) and one crop per cited page:
+```
+== STM32H723ZET6 table "Table 29. Peripheral current consumption in Run mode"  568 rows  hash b88627aeafec  table mark covers 568
+key | state | symbol | conditions | min / typ / max unit | table_xcheck | table mark
+idd_run_periph_ahb3_mdma_vos0 | unreviewed | IDD(Typ) | TA = 25 degC; VDD = 3.3 V; VOS0; typical, per MHz of fCK (DS p.104 conditions) | - / 3.7 / - uA/MHz | UNSURE | MARK
+...
+page p.104 (PDF p.104): crop: out/review/STM32H723ZET6/table-29-peripheral-current-consumption-in-run-mode-p104.png (table 'Table 29. Peripheral current consumption in Run mode')
+page p.105 (PDF p.105): crop: out/review/STM32H723ZET6/table-29-peripheral-current-consumption-in-run-mode-p105.png (full page (cited table title not found once))
+...
+```
+Read every crop and compare every MARK row's numbers, unit and conditions with the page yourself: the cross-check
+cannot read most vendor table layouts, so this comparison is the evidence. Report to the engineer: the row count, the
+table_xcheck counts, every row where your reading differs from the stored row (with the page), and every SKIP row with
+its reason. Do not offer a table for a table mark while any of your readings differ; fix the row first (a mismatch is a
+finding, never something to stamp).
+
+When the engineer names the table as OK in chat, restate the part, the table title, the number of rows it marks and
+the hash, then run one plain command (the guard asks first, section 9):
+```
+.venv/bin/python -m eda.review mark STM32H723ZET6 --table "Table 29" --hash b88627aeafec --who <login>
+```
+It writes each row's own mark (`reviewed = "<login> <today> <row hash12>"`, the same as a row mark, so an edit later
+makes only that row stale) and prints `MARKED <Ref> = "..."` or `SKIPPED <Ref>: <reason>` per row, then
+`PASS: <n> marks written for table "<title>"; <n> rows left for row-by-row review, <n> already reviewed`. It fails,
+writing nothing, with `FAIL: table "<title>" is now hash <h>, not <h>: it changed since it was shown. ...` when any
+row of the table changed, was added or was removed since `show` (show it again and re-present), and with
+`FAIL: <Value>: datasheet ... not on this machine ...; a table mark needs the page evidence. Nothing marked` without
+the PDF. A mark command, row or table, writes each file once: every Ref is checked first, so one typo marks nothing.
 
 **States.** `reviewed`: the mark's hash equals the row's hash today. `stale`: the row was edited after the mark;
 review it again. `unreviewed`: no mark. A part's `eda.part.load(...).review_state("pins")` returns the state in code.
@@ -320,9 +375,9 @@ Catalog rows are always `unreviewed`: no mark covers them.
 ## 9. Stamp guard
 
 `.claude/hooks/guard_review.py` makes any command or edit that records an engineer's decision ask first: `eda.review
-mark` or `eda.lc promote` in any spelling (venv path, `cd ... &&`, an environment prefix), a `sed` or `tee` that writes
+mark` (row or `--table`) or `eda.lc promote` in any spelling (venv path, `cd ... &&`, an environment prefix), a `sed` or `tee` that writes
 `reviewed = ` into a `component.toml` or `variants.toml` or `state = ` into a `lifecycle.toml`, and an Edit or Write
-that adds a `reviewed` key to the first two or a `state` key to the third. Reading commands (`eda.review list`, `show`,
+that adds a `reviewed` key to the first two or a `state` key to the third. Reading commands (`eda.review list`, `tables`, `show`,
 `pdfs`, `eda.lc status`, `where-used`, `board`) and `eda.lc revise` never ask. It is wired in `.claude/settings.json` as a `PreToolUse` hook on Bash, Edit, Write and MultiEdit, together with
 the permission rule `Bash(*eda.review mark*)`; `tests/test_guard.py` tests the hook. The approval prompt it forces is
 the engineer's stamp: if it does not appear, stop and tell the engineer, and do not run the command another way.
@@ -340,6 +395,8 @@ the engineer's stamp: if it does not appear, stop and tell the engineer, and do 
 | `datasheet FAIL: docs/datasheets/<name> already exists with different content` | A different PDF of that name is already there. Ask the engineer which is right; rename or remove one. |
 | `no series in parts/ makes this part number` | Wrong or incomplete number (capacitors need the package letter), or the series is not in the library. |
 | a `stale` row | The row changed after review. Review it again; never edit a reviewed row to pass a test. |
+| `FAIL: table "<title>" is now hash ..., not ...` | A row of the table changed since `show --table`. Show it again, re-present the evidence, and ask again; nothing was marked. |
+| `KeyError: <Value>: table '<name>': ...` | The table name matched no table or several. Use the title as `eda.review tables <Value>` prints it. |
 | `FAIL: give --who <login>` | Add `--who <login>` or set `AGENTEDA_WHO`. |
 | `FAIL: no blocks/X in this repository.` | `--block`/`--board` name a directory that does not exist; `ls blocks boards`. |
 
@@ -449,12 +506,14 @@ PASS: INA229HighSideMonitor 8 of 8 requirements met; <repo>/out/report/INA229Hig
 ```
 `out/report/<Block>.md` has a table of limits, worst margins and results, then per requirement the inputs ranked by
 how far they move the margin, each with its library row and review state (`reviewed` / `unreviewed`). `eda.review list
---block INA229HighSideMonitor` lists the unreviewed rows of the parts that block uses, the rows its analysis reads
-first (largest sensitivity first):
+--block INA229HighSideMonitor` lists the rows due for release among the parts that block uses, the rows its analysis
+reads first (largest sensitivity first), and one summary line per part for the rest:
 ```
 0 | ERJ-3EKF:footprint | unreviewed | 1 | ERJ-3EKF.kicad_mod
-2 | ERJ-3EKF:aec_grade | unreviewed | - | DS PDF p.3, Ratings <+/-1 %>, AEC-Q200 Grade, ERJ3EK row
-132 rows: 4 pins/footprint, 0 used by an analysis, 128 other
+...
+2 | GCM188 | 62 rows | - | not used by any analysis: not needed for release
+...
+4 rows due for release: 4 pins/footprint, 0 used by an analysis; 128 other rows, not used by any analysis, not needed for release
 ```
 
 ## 14. Netlist check and boards

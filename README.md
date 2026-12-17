@@ -28,6 +28,7 @@ reviewing the few numbers that move a margin, releasing, and designing.
 | `/status` | Test and check results, lifecycle, datasheets missing, rows waiting for review |
 | `/import-part <Mfr> <Value> [<datasheet-url>]` | Imports a part from the vendor files and its datasheet (drag the PDF in); it ends `unreviewed` |
 | `/review [<Value>]` | Shows each row with its cited datasheet page and crop (asks for the PDF if it is missing); stamps the rows you approve |
+| `/review <Value> tables` | Groups a part's rows by datasheet table, so you approve a whole table at once (e.g. 568 STM32 rows of Table 29 in one decision) |
 | `/build-library` | Builds the KiCad library, loads it in KiCad's own tools to check it, and (if you say yes) installs it into your KiCad |
 | `/lifecycle [<request>]` | Lifecycle status, where a part is used, revising, releasing (promotion only on your word) |
 | `/block-report <Block>` | Worst-case margin of every requirement of a block, the inputs that move them, and what is unreviewed |
@@ -67,7 +68,8 @@ calls anything verified or final unless the tool's own state says so.
 - **Series passives and families**: resistor and capacitor series decode a full part number (`ERJ3EKF1002V`,
   `GCM1885C1H101JA16D`) into values; families (several orderables sharing rows) load by variant.
 - **Review**: which rows need your eye (pins and footprints first, then rows an analysis reads, largest sensitivity
-  first), the evidence for each row, and the stamp.
+  first), the evidence for each row, and the stamp. Rows no analysis reads are not needed for release and are shown
+  as one count per part; when you want them reviewed anyway, review a whole datasheet table at a time.
 - **KiCad library**: symbols with `MPN`, `Manufacturer`, `Datasheet`, `PartRev`, `Lifecycle` fields, footprints with 3D
   models, one symbol per family variant and per orderable part number (no series symbols; the standard set is every E96 resistor in 0402 and 0603 and E12 C0G/X7R capacitors, added with `eda.newpart std`), checked to load in KiCad 10; installed on request.
 - **Footprint land check**: the footprint's pads against the datasheet's land-pattern numbers, where the part maps them.
@@ -97,6 +99,18 @@ file). Three states:
 - `reviewed`: the hash matches today's row.
 - `stale`: the row was edited after review. Review it again.
 - `unreviewed`: no mark.
+
+**What you have to review.** To release a part you review its pin table, its footprint and the rows a block analysis
+reads; nothing else. A large part can carry thousands of rows (the STM32H723ZET6 has 2092) that no analysis uses yet:
+they are not needed for release, `/status` counts them separately, and a row joins the list only when an analysis
+starts reading it. That is the moment its number matters.
+
+**Whole-table review.** When you do want such rows reviewed, `/review <Value> tables` lists the part's datasheet tables
+and `/review <Value> table <title>` (or "review Table 29 of the STM32") shows one: Claude compares every row with the
+page image, reports any row that differs, and shows you the table. Saying the table is OK stamps its rows in one
+command: each row still gets its own mark, so a later edit makes only that row stale. Rows the cross-check disagrees
+with, rows an analysis uses and rows with no page evidence are left out, for row-by-row review. The stamp is bound to
+the table as you saw it: if any row changed since, nothing is stamped and Claude shows it again.
 
 "Reviewed" is the one word for a parameter row, the pin table, the footprint, a part and a component. A part is fully
 reviewed when none of its rows is left unreviewed or stale. You can confirm in your own words ("OK", "verified",

@@ -377,47 +377,80 @@ def set_mark(folder, key, mark):
     """Write `reviewed = "<mark>"` into the table `key` covers ([param.<key>], [pins], [footprint], or a family's
     [variant.<V>.param.<key>] in variants.toml), replacing an earlier mark. The file is edited as text, so comments
     and layout stay; the result is re-read and must differ only in that one mark."""
-    folder = Path(folder)
+    return set_marks(folder, {key: mark})
+
+
+def _mark_target(folder, key):
+    """(file, header line, path of keys in the parsed TOML) of the table a mark for `key` goes into."""
     if key.startswith("variant."):
         _, v, k = key.split(".", 2)
-        file, header, path = folder / "variants.toml", f"[variant.{v}.param.{k}]", ("variant", v, "param", k)
-    else:
-        file = folder / "component.toml"
-        header = f"[{key}]" if key in ("pins", "footprint") else f"[param.{key}]"
-        path = (key,) if key in ("pins", "footprint") else ("param", key)
-    before = read_toml(file)
-    lines = file.read_text(encoding="utf-8").split("\n")
-    heads = [i for i, ln in enumerate(lines) if ln.strip() == header]
-    if len(heads) > 1:
-        raise ValueError(f"{file}: {header} appears {len(heads)} times")
-    line = f'reviewed = "{mark}"'
-    if not heads:
-        if key not in ("pins", "footprint"):
-            raise KeyError(f"{file}: no {header} table")
-        lines[-1:] = [lines[-1], "", header, line, ""] if lines[-1] else ["", header, line, ""]
-    else:
-        end = next((j for j in range(heads[0] + 1, len(lines)) if lines[j].startswith("[")), len(lines))
-        old = [j for j in range(heads[0] + 1, end) if re.match(r"\s*reviewed\s*=", lines[j])]
-        if old:
-            lines[old[0]] = line
-        else:
-            lines.insert(heads[0] + 1, line)
-    text = "\n".join(lines)
-    after = tomllib.loads(text)
+        return folder / "variants.toml", f"[variant.{v}.param.{k}]", ("variant", v, "param", k)
+    if key in ("pins", "footprint"):
+        return folder / "component.toml", f"[{key}]", (key,)
+    return folder / "component.toml", f"[param.{key}]", ("param", key)
 
-    def strip(d, p):
-        for k in p[:-1]:
-            d = d[k]
-        d[p[-1]].pop("reviewed", None)
-        return d
 
-    expect = read_toml(file)
-    if key in ("pins", "footprint") and key not in before:
-        expect[key] = {}
-    strip(expect, path)
-    got = tomllib.loads(text)
-    strip(got, path)
-    if got != expect:
-        raise ValueError(f"{file}: writing the mark for {key} would change more than the mark")
-    file.write_text(text, encoding="utf-8")
-    return after
+def set_marks(folder, marks):
+    """set_mark for several keys at once ({key: mark}): each file is edited once in memory, re-read, checked to
+    differ only in those marks, then written. Any problem raises before a file is written (component.toml is checked
+    before variants.toml is written, so a failure leaves both files as they were). Returns the parsed
+    component.toml."""
+    folder = Path(folder)
+    by_file = {}
+    for key, mark in marks.items():
+        file, header, path = _mark_target(folder, key)
+        by_file.setdefault(file, []).append((key, header, path, mark))
+    texts = {}
+    for file, items in by_file.items():
+        before = read_toml(file)
+        lines = file.read_text(encoding="utf-8").split("\n")
+        heads = {}
+        for i, ln in enumerate(lines):
+            if ln.lstrip().startswith("["):
+                heads.setdefault(ln.strip(), []).append(i)
+        inserts, appends = {}, []
+        for key, header, path, mark in items:
+            line = f'reviewed = "{mark}"'
+            at = heads.get(header, [])
+            if len(at) > 1:
+                raise ValueError(f"{file}: {header} appears {len(at)} times")
+            if not at:
+                if key not in ("pins", "footprint"):
+                    raise KeyError(f"{file}: no {header} table")
+                appends += ["", header, line]
+                continue
+            end = next((j for j in range(at[0] + 1, len(lines)) if lines[j].startswith("[")), len(lines))
+            old = [j for j in range(at[0] + 1, end) if re.match(r"\s*reviewed\s*=", lines[j])]
+            if old:
+                lines[old[0]] = line
+            else:
+                inserts[at[0]] = line
+        out = []
+        for i, ln in enumerate(lines):
+            out.append(ln)
+            if i in inserts:
+                out.append(inserts[i])
+        if appends:
+            while out and out[-1] == "":
+                out.pop()
+            out += appends + [""]
+        text = "\n".join(out)
+
+        def strip(d, p):
+            for k in p[:-1]:
+                d = d[k]
+            d[p[-1]].pop("reviewed", None)
+
+        expect, got = before, tomllib.loads(text)
+        for key, header, path, mark in items:
+            if key in ("pins", "footprint") and key not in expect:
+                expect[key] = {}
+            strip(expect, path)
+            strip(got, path)
+        if got != expect:
+            raise ValueError(f"{file}: writing the marks for {', '.join(k for k, *_ in items)} would change more "
+                             "than the marks")
+        texts[file] = text
+    for file in sorted(texts, key=lambda f: f.name != "component.toml"):
+        file.write_text(texts[file], encoding="utf-8")
+    return read_toml(folder / "component.toml")

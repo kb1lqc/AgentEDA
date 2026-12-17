@@ -78,3 +78,19 @@ def test_capacitor_pn_and_select():
 def test_unknown_pn():
     with pytest.raises(ValueError, match="no series"):
         decode("NOTAPART123")
+
+
+def test_set_marks_writes_all_or_nothing(tmp_path):
+    from eda.part import set_marks
+    d = tmp_path / "INA229AIDGS"
+    shutil.copytree(INA, d)
+    rows = review_rows(d)
+    before = (d / "component.toml").read_text()
+    with pytest.raises(KeyError):
+        set_marks(d, {"vs_abs": f"t 2026-12-17 {rows['vs_abs']['hash'][:12]}", "no_such_row": "t 2026-12-17 0"})
+    assert (d / "component.toml").read_text() == before
+    keys = [k for k, r in rows.items() if r["kind"] == "row" and r["state"] != "reviewed"][:5]
+    set_marks(d, {k: f"t 2026-12-17 {rows[k]['hash'][:12]}" for k in keys})
+    after = review_rows(d)
+    assert all(after[k]["state"] == "reviewed" for k in keys)
+    assert all(after[k]["state"] == r["state"] for k, r in rows.items() if k not in keys)

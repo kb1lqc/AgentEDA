@@ -48,3 +48,10 @@ def test_ordinary_work_does_not_ask():
     assert not guard.needs_ask("Edit", {"file_path": "/r/parts/M/V/component.toml", "new_string": "min = 1.0"})
     assert not guard.needs_ask("Edit", {"file_path": "/r/eda/review.py", "new_string": 'reviewed = "x"'})
     assert not guard.needs_ask("Read", {"file_path": "component.toml"})
+
+
+def test_table_mark_asks():
+    assert bash('.venv/bin/python -m eda.review mark STM32H723ZET6 --table "Table 29" --hash b88627aeafec --who a')
+    for cmd in ('.venv/bin/python -m eda.review tables STM32H723ZET6',
+                '.venv/bin/python -m eda.review show STM32H723ZET6 --table "Table 29"'):
+        assert not bash(cmd), cmd

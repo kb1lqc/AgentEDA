@@ -33,7 +33,8 @@ at the permission prompt.
 > /status
 
 PASS: 34 parts, 0 errors, 19 without datasheet_url (open items). pytest: 80 passed.
-- 3948 rows unreviewed: 59 pins/footprint rows, 0 used by an analysis, 3889 other.
+- 118 rows due for release: 59 pins/footprint, 59 used by an analysis. 3830 other rows are not used by any
+  analysis and not needed for release (2092 of them are the STM32H723ZET6's).
 - Lifecycle: PASS, 36 items, 0 frozen revisions changed; every part and block is still Draft.
 - 34 of 34 datasheets are missing on this machine, so review shows no page evidence until they are downloaded.
 Next: /review <Value> for a part you plan to use.
@@ -108,6 +109,42 @@ PASS: ERJ-3EKF datasheet at docs/datasheets/AOA0000C304.pdf. Showing the pin tab
 ```
 Where the file came from and what it was called does not matter; Claude files it under the name the part expects. If a
 different PDF is already filed under that name, Claude stops and asks which one is right.
+
+### Big parts: a whole table at once
+
+You don't have to review rows no analysis uses: they are not needed to release the part. If you want them reviewed
+anyway (say, the STM32's peripheral currents before you budget power), review a datasheet table at a time:
+
+```
+> /review STM32H723ZET6 tables
+
+STM32H723ZET6: 66 tables, 2092 rows; table marks would cover 2066 rows. Largest first:
+- Table 29. Peripheral current consumption in Run mode: 568 rows, a table mark covers 568 (cross-check UNSURE on all:
+  it cannot read ST's per-VOS column layout, so the page image is the evidence).
+- Table 84. Minimum sampling time vs RAIN (12-bit ADC): 156 rows, covers <n>.
+- Table 81. Minimum sampling time vs RAIN (16-bit ADC): 126 rows, covers <n>.
+...
+Start with Table 29?
+
+> yes
+
+Table 29 (DS p.104-109), 568 rows, hash b88627aeafec. I compared every row with the six page crops: all 568 match the
+page (value, unit, VOS column, bus). No row is skipped. Here is p.104: [crop]
+Is Table 29 OK?
+
+> table 29 is ok
+
+Stamping table "Table 29. Peripheral current consumption in Run mode" of STM32H723ZET6: 568 rows, hash b88627aeafec,
+by <your login>.
+[permission prompt: run the stamp command?]   <- your approval here is the stamp
+PASS: 568 marks written for table "Table 29. Peripheral current consumption in Run mode"; 0 rows left for row-by-row
+review, 0 already reviewed
+Next: Table 84 (156 rows)?
+```
+If Claude's reading of the page differs from a stored row, it reports the row and page and does not offer the table
+until the row is fixed. Rows the cross-check disagrees with, rows an analysis uses and rows whose page cannot be found
+are left out of a table stamp and listed for row-by-row review. If a row of the table changes between the evidence and
+your OK, nothing is stamped and Claude shows the table again. ("<n>" stands for counts Claude reports on a real run.)
 
 Ask in words: "what is stale?", "what is left to review that my block depends on?", "show me the evidence for
 ERJ-3EKF:p70". For that last one Claude replies with the row, its state and the cited page:
