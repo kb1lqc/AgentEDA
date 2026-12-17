@@ -72,8 +72,8 @@ calls anything verified or final unless the tool's own state says so.
   as one count per part; when you want them reviewed anyway, review a whole datasheet table at a time.
 - **KiCad library**: symbols with `MPN`, `Manufacturer`, `Datasheet`, `PartRev`, `Lifecycle` fields and the part's
   key ratings as fields (tolerance, power, voltage, TCR, temperature for a resistor; capacitance, voltage, dielectric
-  for a capacitor; VDS, RDS(on), Qg for a MOSFET; supply ranges and Tj for an IC), each from a cited datasheet row and
-  marked `(unreviewed)` until you review that row, footprints with 3D
+  for a capacitor; VDS, RDS(on), Qg for a MOSFET; supply ranges and Tj for an IC), each from a cited datasheet row (the
+  symbol's `Lifecycle` field says how far the part is; a Draft part's rows may be unreviewed), footprints with 3D
   models, one symbol per family variant and per orderable part number (no series symbols; the standard set is every E96 resistor in 0402 and 0603 and E12 C0G/X7R capacitors, added with `eda.newpart std`), checked to load in KiCad 10; installed on request.
 - **Footprint land check**: the footprint's pads against the datasheet's land-pattern numbers, where the part maps them.
 - **Lifecycle**: Draft, InReview, Released, Deprecated, Obsolete for parts and blocks, a frozen-content check,

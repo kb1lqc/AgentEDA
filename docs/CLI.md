@@ -453,12 +453,13 @@ symbols per library: AgentEDA_ICs 23, AgentEDA_MOSFETs 3, AgentEDA_Resistors 964
   one standalone symbol per orderable part number in `parts/series_used.toml` (add with section 3). A series (ERJ,
   ERA, WSK, GCM) has no symbol of its own: only real orderable part numbers appear in the library. Fields: `MPN`, `Manufacturer`, `Datasheet`, `PartRev`,
   `Lifecycle`, `Footprint` = `AgentEDA:<Value>`, and an empty `Role`. A derived resistor reads `Value` `10 kohm`.
-- **Ratings fields** (`eda.ratings`): each symbol also carries the rows its part's `[ratings]` table names, as printed,
-  with the row's review state when it is not reviewed, and a hidden `Ratings source` field with each cite. A series
+- **Ratings fields** (`eda.ratings`): each symbol also carries the rows its part's `[ratings]` table names, as printed
+  (no per-field review state: the `Lifecycle` field says how far the part is), and a hidden `Ratings source` field
+  with each cite. A series
   orderable adds its own: a resistor's tolerance (its code) and TCR (the row whose range holds its value), a
   capacitor's capacitance, tolerance, rated voltage and dielectric (its catalog.csv row: unreviewed, no mark covers
   catalog rows) and TC (`tc_param`). `ERJ3EKF1002V` gets `Tolerance` `±1 %`, `Power` `0.1 W`, `Voltage` `75 V`,
-  `Temperature` `-55 to 155 °C`, `AEC-Q200` `Grade 0 (unreviewed)`, `TCR` `±100 ppm/°C`; its Description starts
+  `Temperature` `-55 to 155 °C`, `AEC-Q200` `Grade 0`, `TCR` `±100 ppm/°C`; its Description starts
   `10 kohm: Tolerance ±1 %, Power 0.1 W, ...` and its keywords add `ERJ3EKF1002V 10k 10kohm 10kΩ ±1% 0.1W 75V 0603`
   (tested in `tests/test_ratings.py`). The usual `[ratings]` per kind:
 

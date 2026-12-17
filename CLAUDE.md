@@ -68,8 +68,8 @@ documented.
   Resistors, Capacitors, Inductors, Connectors, Diodes, Misc, chosen by a part's `category`; each holds every
   non-series part's symbol, a derived symbol per family variant, and one standalone symbol per orderable part number
   in `parts/series_used.toml`; a series has no symbol of its own), `AgentEDA.pretty/`, `AgentEDA.3dshapes/` and the library
-  tables. Every symbol carries its `[ratings]` rows as fields (a row that is not reviewed shows its state, e.g.
-  `75 V (unreviewed)`), a ratings line at the head of its Description, and value aliases (`10k`, `100n`) and package
+  tables. Every symbol carries its `[ratings]` rows as fields, as printed (no per-field review state: the
+  `Lifecycle` field says how far the part is; row states stay in `eda.review`), a ratings line at the head of its Description, and value aliases (`10k`, `100n`) and package
   words in its keywords, so KiCad's chooser finds parts by rating. It fails, writing nothing, when a part's symbol, footprint and `[[pin]]` numbers disagree.
 - After a build, when `kicad-cli` exists, load it: `kicad-cli sym export svg` and `fp export svg` on the output (see
   docs/CLI.md). Report the counts.
