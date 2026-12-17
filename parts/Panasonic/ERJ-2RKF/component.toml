@@ -37,6 +37,14 @@ step            = "ERJ-2RKF.step"            # Panasonic model via Ultra Librari
 # OPEN ITEM: the STEP is 0.711 mm tall vs DS thickness T 0.35 mm (DS p.4 Dimensions); length and width match.
 # Use it for visual checks only, not for height or clearance checks.
 
+# Symbol fields (eda.ratings): field -> the cited row (or row.column) it shows, with that row's review state.
+[ratings]
+Power = "p70"
+Voltage = "v_limit"
+Temperature = "category_temp"
+AEC-Q200 = "aec_grade"
+TCR = "tcr_10r_1m"
+
 [[pin]]
 number   = "1"
 name     = "1"

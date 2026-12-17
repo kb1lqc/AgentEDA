@@ -62,6 +62,10 @@ tc_param        = { X7R = "tc_x7r", C0G = "tc_c0g" }  # dielectric -> the row ho
 package_default    = "L"                      # DS p.2 Package table (C0G sheet, 2.0 mm): L = phi180 reel, plastic tape
 package_alternates = ["K"]                    # DS p.2 Package table: K = phi330 reel, plastic tape (packaging only)
 
+# Symbol fields (eda.ratings): field -> the cited row (or row.column) it shows, with that row's review state.
+[ratings]
+Temperature = { X7R = "op_temp_x7r", C0G = "op_temp_c0g" }
+
 # Pins: DS p.2 Type & Dimension figure. Non-polarized two-terminal chip capacitor; pin names are the terminal numbers.
 
 [[pin]]

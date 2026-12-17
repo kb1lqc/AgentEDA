@@ -277,6 +277,32 @@ each block instance has exactly its roles and connections, and that repeated ins
 lists the problems as printed (for example a part that is not in the library) and does not edit the schematic to make
 it pass.
 
+Then the stress check: every part against its datasheet ratings at the board's voltages. The first time, Claude
+proposes the operating conditions and waits:
+```
+> /check-board Fixture
+
+Netlist: PASS, 10 components, 2 block instances.
+There is no stress.toml for this board yet. From INA229HighSideMonitor [design] I propose:
+- ambient 0 to 70 degC (ta_min_c, ta_max_c)
+- bus 12 to 40 V (vbus_lo_v, vbus_hi_v); the shunt's far side within 61 mV of the near side (6 A x 10 mohm +0.5 %)
+- logic 3.3 V +/-3 % (vs_nom_v, vs_tol); SPI and ALERT lines between GND and that rail
+- derating: resistors 50 % power and 80 % voltage, capacitors 80 % voltage (your policy: change any of these)
+- assumption: R_MISO's two ends within 0.1 V (it feeds a high-impedance input)
+OK to write it?
+
+> yes, use that
+
+Stress: PASS, 48 checks, 0 FAIL, 4 OPEN, 44 PASS.
+- Shunt R103: 374 mW of 500 mW allowed (1 W at 70 degC x 0.5) and 61 mV of 80 mV allowed, both rows reviewed.
+- INA229 VIO pins: 300 mV inside abs max (DS p.3), reviewed.
+- OPEN: CS and MISO on both INA229s: no datasheet row limits them (the part notes the DS omission).
+- The board relies on 15 rows; 1 is not reviewed: GCM188R71H104KA57's rated voltage (catalog row).
+Report: out/stress/Fixture.md. Want to review that capacitor row?
+```
+A FAIL comes with the part, the applied voltage or power, the limit, the margin and the datasheet row with its page.
+Claude never changes a rail or a derating factor to make a FAIL pass; those are yours.
+
 ## 12. When something goes wrong
 
 Claude reports failures in plain words with what it tried. Common ones:

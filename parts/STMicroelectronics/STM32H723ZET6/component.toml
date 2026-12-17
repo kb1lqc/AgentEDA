@@ -55,6 +55,13 @@ step            = "STM32H723ZET6.step"
 # MSL not printed in the DS; lifecycle status not printed in the DS ('not checked, no web access').
 
 # ---------------------------------------------------------------------------------------------------------------
+# Symbol fields (eda.ratings): field -> the cited row (or row.column) it shows, with that row's review state.
+[ratings]
+Supply = "vdd_op"
+"Supply abs max" = "abs_vddx_vss"
+Temperature = "ta_range6_max_power"
+Tj = "abs_tj_range6"
+
 # Pins: DS Table 7 'Pin and ball descriptions', LQFP144 column (DS p.57-71). Names are the 'Pin name (function after reset)'
 # column minus the after-reset parenthetical. Types per the coordinator's rule: GPIO = bidirectional; supplies = power_in;
 # VCAP = passive; BOOT0 = input; PDR_ON = input; NRST = bidirectional; Pxy_C (PC2_C, PC3_C) = bidirectional.

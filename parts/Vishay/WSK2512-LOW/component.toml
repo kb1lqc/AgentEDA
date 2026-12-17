@@ -30,6 +30,12 @@ step            = "none"                     # no STEP in docs/vendor (open item
 # No Absolute Maximum Ratings table exists in this datasheet. Ratings are Standard Electrical Specifications (DS p.1)
 # and Technical Specifications (DS p.2).
 
+# Symbol fields (eda.ratings): field -> the cited row (or row.column) it shows, with that row's review state.
+[ratings]
+Power = "p70"
+Voltage = "max_working_voltage"
+Temperature = "t_oper"
+
 [[pin]]
 number   = "1"
 name     = "I2"                            # matches WSK2512R0250D.kicad_sym pin 1 exactly

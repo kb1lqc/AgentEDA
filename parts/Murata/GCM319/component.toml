@@ -48,6 +48,10 @@ tc_param        = { C0G = "tc_c0g" }  # dielectric -> the row holding its temper
 package_default    = "D"
 package_alternates = ["J"]
 
+# Symbol fields (eda.ratings): field -> the cited row (or row.column) it shows, with that row's review state.
+[ratings]
+Temperature = { C0G = "op_temp_c0g" }
+
 # Pins: DS p.2 Type & Dimension figure. Non-polarized two-terminal chip capacitor; pin names are the terminal numbers.
 
 [[pin]]

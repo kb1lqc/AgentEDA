@@ -50,7 +50,12 @@ documented.
    map when the datasheet prints a land pattern (see `eda.kicad.land_check`). Set `category` to a snake_case kind
    containing a library group word (ICs: amplifier, controller, driver, monitor, regulator...; mosfet; resistor;
    capacitor; inductor; connector; diode; or `misc_<kind>`): it picks the part's `AgentEDA_<Group>` library, and
-   `eda.check` fails a category that names none. Say which library the part lands in when you report.
+   `eda.check` fails a category that names none. Say which library the part lands in when you report. Add a
+   `[ratings]` table naming the rows the symbol shows as fields (field -> row key, `key.column`, or by dielectric;
+   the usual fields per kind are in docs/CLI.md section 11); it names rows only, never numbers. For each abs max or
+   operating row that limits a pin voltage, list its pins in `check_pins` (with `min_ref` / `max_ref` for a row
+   stated against another pin) and set `check_ambient = true` on the operating temperature row: `eda.stress` reads
+   them.
 5. `.venv/bin/python -m eda.extract.table_xcheck <pdf> parts/<Mfr>/<Value>/component.toml` cross-checks the rows
    (the PDF is the part's `datasheet_file`). It is a check, never a source; adjudicate every DISAGREE and UNSURE
    against the page image.
@@ -63,7 +68,9 @@ documented.
   Resistors, Capacitors, Inductors, Connectors, Diodes, Misc, chosen by a part's `category`; each holds every
   non-series part's symbol, a derived symbol per family variant, and one standalone symbol per orderable part number
   in `parts/series_used.toml`; a series has no symbol of its own), `AgentEDA.pretty/`, `AgentEDA.3dshapes/` and the library
-  tables. It fails, writing nothing, when a part's symbol, footprint and `[[pin]]` numbers disagree.
+  tables. Every symbol carries its `[ratings]` rows as fields (a row that is not reviewed shows its state, e.g.
+  `75 V (unreviewed)`), a ratings line at the head of its Description, and value aliases (`10k`, `100n`) and package
+  words in its keywords, so KiCad's chooser finds parts by rating. It fails, writing nothing, when a part's symbol, footprint and `[[pin]]` numbers disagree.
 - After a build, when `kicad-cli` exists, load it: `kicad-cli sym export svg` and `fp export svg` on the output (see
   docs/CLI.md). Report the counts.
 - `eda.kicad install` changes the engineer's own KiCad config (library tables and the `AGENTEDA_KICAD` path
@@ -85,6 +92,12 @@ documented.
   `calc.py` next to the part (only `import math`; `EXAMPLES` and `INPUTS` per `eda.check`).
 - `eda.report <Block>` writes the margin report; `eda.netcheck` checks a KiCad netlist against the library and the
   block topologies (netlists come from `kicad-cli sch export netlist --format kicadsexpr`).
+- `eda.stress <netlist> <stress.toml>` checks every part on the netlist against its cited ratings at the board's
+  operating conditions (pin voltages against `check_pins` rows, ambient against `check_ambient` rows, resistor power
+  and voltage through the part's `calc.py`, capacitor voltage against the catalog). `stress.toml` (ambient, derating,
+  net rails) is the engineer's statement of operating conditions: propose it, with each number's basis (a block's
+  `[design]` values), and wait for approval before writing it, as for requirements. Never loosen a rail, a derating
+  factor or an ambient to turn a FAIL into a PASS: report the FAIL with its row and page.
 
 ## Review marks
 - The engineer works only through you. A mark is their review decision. Run `eda.review mark` only for the exact rows

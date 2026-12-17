@@ -453,6 +453,23 @@ symbols per library: AgentEDA_ICs 23, AgentEDA_MOSFETs 3, AgentEDA_Resistors 964
   one standalone symbol per orderable part number in `parts/series_used.toml` (add with section 3). A series (ERJ,
   ERA, WSK, GCM) has no symbol of its own: only real orderable part numbers appear in the library. Fields: `MPN`, `Manufacturer`, `Datasheet`, `PartRev`,
   `Lifecycle`, `Footprint` = `AgentEDA:<Value>`, and an empty `Role`. A derived resistor reads `Value` `10 kohm`.
+- **Ratings fields** (`eda.ratings`): each symbol also carries the rows its part's `[ratings]` table names, as printed,
+  with the row's review state when it is not reviewed, and a hidden `Ratings source` field with each cite. A series
+  orderable adds its own: a resistor's tolerance (its code) and TCR (the row whose range holds its value), a
+  capacitor's capacitance, tolerance, rated voltage and dielectric (its catalog.csv row: unreviewed, no mark covers
+  catalog rows) and TC (`tc_param`). `ERJ3EKF1002V` gets `Tolerance` `±1 %`, `Power` `0.1 W`, `Voltage` `75 V`,
+  `Temperature` `-55 to 155 °C`, `AEC-Q200` `Grade 0 (unreviewed)`, `TCR` `±100 ppm/°C`; its Description starts
+  `10 kohm: Tolerance ±1 %, Power 0.1 W, ...` and its keywords add `ERJ3EKF1002V 10k 10kohm 10kΩ ±1% 0.1W 75V 0603`
+  (tested in `tests/test_ratings.py`). The usual `[ratings]` per kind:
+
+  | kind | fields |
+  |---|---|
+  | resistor | `Power`, `Voltage`, `Temperature`, `AEC-Q200`, `TCR` (+ `Tolerance` on a plain part) |
+  | capacitor series | `Temperature = { X7R = "op_temp_x7r", C0G = "op_temp_c0g" }` (the rest come from the catalog) |
+  | MOSFET | `VDS`, `VGS`, `ID`, `RDS(on)` (`rds_on_10v.max`), `Qg`, `Tj` |
+  | IC | `Supply`, `Supply abs max`, `Common mode` (an amplifier), `Temperature`, `Tj` |
+
+  `eda.check` fails a `[ratings]` entry naming a row the part does not have, or a column the row does not print.
 - `AgentEDA.pretty/`: the footprints, with the 3D model pointed at `${AGENTEDA_KICAD}/AgentEDA.3dshapes/<Value>.step`.
 - `AgentEDA.3dshapes/`, `sym-lib-table` and `fp-lib-table` (snippets that use `${AGENTEDA_KICAD}`).
 - The build is byte-identical between runs. It writes nothing and exits 1 when a part's symbol pin numbers, footprint
@@ -576,3 +593,57 @@ PASS: tests/fixtures/netlist/Fixture.net: 10 components, 2 block instances, 0 pr
 diff tests/fixtures/netlist/parts.lock out/net/Fixture.lock      (no output: identical)
 ```
 On FAIL it prints one problem per line and writes nothing.
+
+## 15. Board stress check
+
+`eda.stress` checks every part on a netlist against its cited ratings at the board's operating conditions. The netlist
+holds no voltages, so the engineer states them once in a `stress.toml` (Claude proposes it from the blocks' `[design]`
+values with each number's basis and waits for approval): the ambient range, the derating policy, and a rail per net.
+A rail is a number, `[lo, hi]`, or `{ min, max }` whose sides may name another net plus or minus volts, so nets that
+move together stay together (a shunt's far side within 61 mV of its near side, a logic line never above its supply):
+```
+ambient = [0, 70]
+[derating]
+resistor_power = 0.5
+resistor_voltage = 0.8
+capacitor_voltage = 0.8
+[rails]
+"*/GND" = 0
+"*/V3V3" = [3.201, 3.399]
+"*/BUS_IN" = [12, 40]
+"*/BUS_OUT" = { min = "BUS_IN - 0.061", max = "BUS_IN + 0.061" }
+"*/SPI.*" = { min = 0, max = "V3V3" }
+```
+Patterns are globs on the netlist's net names; the most specific one wins, and two equally specific patterns that
+disagree are a problem. A named net is looked up on the same sheet first. The checks, each against one cited row:
+
+- **pins**: every row with `check_pins`: each listed pin's voltage to board ground, or to its `min_ref` / `max_ref`
+  pin, within the row's min and max (abs max and operating rows alike, no derating);
+- **ambient**: every row with `check_ambient` holds the board's ambient range;
+- **resistors**: V^2 / Rmin against `calc.rated_power` at the ambient maximum x `resistor_power`, and the voltage
+  against `calc.rated_voltage` (or `calc.max_working_voltage`) x `resistor_voltage`, across `series_pins` for a
+  four-terminal shunt;
+- **capacitors**: the voltage across against the catalog rated voltage x `capacitor_voltage`.
+
+A pin on a net with no rail, or a pin that no row covers, is OPEN: listed, with the part's `unchecked` note when it
+has one, and not a failure. The fixture board (two INA229HighSideMonitor instances, `tests/fixtures/netlist/`):
+```
+.venv/bin/python -m eda.stress tests/fixtures/netlist/Fixture.net tests/fixtures/netlist/stress.toml --md out/stress/Fixture.md
+```
+```
+OPEN | /INA1/U101 INA229AIDGSR | pin CS | no row checks this pin |  | margin - |  | note: MISO not checked: push-pull output driven by the part; owner: module. CS: not listed in the DS VIO row (DS omission); no
+...
+PASS | /INA1/U101 INA229AIDGSR | vbus_abs VBUS | 11.94 V to 40.06 V | abs_max min -300 mV, max 85 V | margin 12.24 V | reviewed | DS p.3, 6.1 Absolute Maximum Ratings, VBUS
+PASS | /INA1/U101 INA229AIDGSR | vio_abs MOSI | -3.399 V to 0 V to VS; 0 V to 3.399 V to GND | abs_max min -300 mV to GND, max 300 mV to VS | margin 300 mV | reviewed | DS p.3, 6.1 Absolute Maximum Ratings, VIO, MOSI, MISO, SCLK, ALERT
+PASS | /INA1/R103 WSK2512R0100DEA | resistor power | 374 mW (61 mV, V^2 / Rmin) | 1 W at 70 degC x 0.5 | margin 126 mW | reviewed | DS p.1, Standard Electrical Specifications, POWER RATING P70 degC, W, 1.0
+PASS | /INA1/C101 GCM188R71H104KA57D | capacitor voltage | 3.399 V | 50Vdc x 0.8 | margin 36.6 V | unreviewed | catalog.csv GCM188R71H104KA57
+...
+rows the board relies on: 15, reviewed 14, not reviewed 1
+not reviewed: GCM188[GCM188R71H104KA57]
+PASS: tests/fixtures/netlist/Fixture.net: 48 checks, 0 FAIL, 4 OPEN, 44 PASS
+```
+FAIL lines come first, then OPEN, then PASS. `--md` also writes the table as Markdown. Exit 1 on any FAIL or problem
+(a rail naming no net, patterns that disagree, an MPN not in the library). The last lines list the rows the board
+relies on that are not reviewed: those are the rows worth reviewing for this board. Tested in `tests/test_stress.py`
+(the fixture, a 90 V bus failing the INA229 inputs, a hot ambient and a tighter derating failing, a missing rail
+giving OPEN, and a MOSFET whose gate rides on its source).

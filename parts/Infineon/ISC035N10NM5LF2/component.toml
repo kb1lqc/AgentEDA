@@ -24,6 +24,15 @@ kicad_footprint = "ISC035N10NM5LF2.kicad_mod"
 step            = "ISC035N10NM5LF2.step"
 # Lead finish: "Pb-free lead plating; RoHS compliant" (DS p.1 Features). MSL: not printed in the DS (open item).
 
+# Symbol fields (eda.ratings): field -> the cited row (or row.column) it shows, with that row's review state.
+[ratings]
+VDS = "vds_rating"
+VGS = "vgs"
+ID = "id_tc25"
+"RDS(on)" = "rds_on_10v.max"
+Qg = "qg"
+Tj = "tj_tstg"
+
 # Pins: DS p.1 pin diagram (PG-TDSON-8). Pins 1-3 source, pin 4 gate, pins 5-8 drain. The diagram prints the drain
 # label as "Pin 5-8, tab": the tab (exposed drain pad) has NO printed number, so there is no pin for it (open item).
 # Discrete transistor: S, D and G are passive terminals (function text states it).

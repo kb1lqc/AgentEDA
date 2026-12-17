@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-from . import kicad, series
+from . import kicad, ratings, series
 from .part import (MARK_RE, ROOT, load_calc, merge_variant, part_dirs, read_toml, variants_of)
 from .units import to_si
 
@@ -244,7 +244,7 @@ def check_folder(folder):
         mark = data.get(table, {}).get("reviewed")
         if mark is not None and not MARK_RE.match(str(mark)):
             out.append(f"[{table}] reviewed mark '{mark}' is not '<who> <YYYY-MM-DD> <hash12>'")
-    out += check_kicad(pins, info, folder) + check_land(data.get("land"), params)
+    out += check_kicad(pins, info, folder) + check_land(data.get("land"), params) + ratings.check(folder)
     if info.get("series"):
         out += check_series(info, pins, params, folder)
     out += check_calc(folder, params, check_inputs=not variants)

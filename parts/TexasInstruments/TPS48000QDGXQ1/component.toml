@@ -35,6 +35,13 @@ kicad_footprint = "TPS48000QDGXQ1.kicad_mod"
 step            = "TPS48000QDGXQ1.step"
 
 # ---------------------------------------------------------------------------------------------------------------
+# Symbol fields (eda.ratings): field -> the cited row (or row.column) it shows, with that row's review state.
+[ratings]
+Supply = "vs_op"
+"Supply abs max" = "abs_vs_cs_gnd"
+Temperature = "ta_grade_1"
+Tj = "tj_abs"
+
 # Pins: DS p.3 Figure 4-1 (DGX top view) and DS p.3-4 Table 4-1 "Pin Functions". Names as printed in Table 4-1.
 # Type from the Table 4-1 function text (see notes per pin). Pin 16 has no entry in the DS table and no position
 # in Figure 4-1 (DGX is a 19-pin package and the DS numbers its pins 1-15 and 17-20).

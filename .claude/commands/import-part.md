@@ -16,7 +16,11 @@ Follow "Importing a part" in CLAUDE.md, step by step:
    `eda.extract.table_xcheck`, then `eda.check` and `pytest`. Set `category` to a snake_case kind that names the
    KiCad library group the part goes into (ICs, MOSFETs, Resistors, Capacitors, Inductors, Connectors, Diodes, Misc:
    e.g. `current_sense_amplifier`, `mosfet`, `inductor_power`, `connector_header`, `tvs_diode`, `misc_crystal`);
-   `eda.check` fails a category that names none, and the report says which library the part lands in.
+   `eda.check` fails a category that names none, and the report says which library the part lands in. Add the
+   `[ratings]` table (the rows the KiCad symbol shows as fields; docs/CLI.md section 11) and, for an IC or MOSFET,
+   `check_pins` on each abs max or operating row that limits pin voltages (with `min_ref` / `max_ref` when the row is
+   stated against another pin) and `check_ambient = true` on the operating temperature row, so `/check-board` can
+   stress-check the part.
 3. Report one verdict line (the `eda.check` PASS/FAIL), then at most five findings: UNSURE or DISAGREE rows, open
    items, anything the engineer must decide. Quote numbers only from tool output or cited pages.
 4. The part is `unreviewed`. Offer `/review <Value>` next; never mark anything.

@@ -12,6 +12,8 @@ Build and check the KiCad library, then offer to wire it into the engineer's KiC
    footprints built against SVGs produced. If not found, say the library was not loaded in KiCad.
 3. Report: the PASS line, the load result, how many symbols are derived (variants) or orderable passives (part numbers in
    `parts/series_used.toml`; series have no symbol of their own, add part numbers by asking or with `/import-part`).
+   Each symbol carries its ratings fields (docs/CLI.md section 11); mention that a field marked `(unreviewed)` comes
+   from a row not yet reviewed, and that the symbol chooser finds parts by value and rating (`10k 0603 1%`).
 4. Ask the engineer whether to install it into their KiCad (library tables and the `AGENTEDA_KICAD` path variable;
    each config file is backed up; KiCad should be closed). Only on a yes, run
    `.venv/bin/python -m eda.kicad install` and report its PASS line. Tell them to restart KiCad and that the

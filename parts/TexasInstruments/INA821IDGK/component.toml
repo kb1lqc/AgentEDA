@@ -30,6 +30,13 @@ step            = "embedded"
 # DS p.4, 6 Pin Functions (pin numbers and names). Types match the symbol INA821IDGK.kicad_sym exactly.
 # Pin 4 +IN: the DS I/O column prints "O"; the function text says positive (noninverting) input. The function text
 #   and the pin diagram agree on input, so the symbol type "input" is kept. DS error, open item.
+# Symbol fields (eda.ratings): field -> the cited row (or row.column) it shows, with that row's review state.
+[ratings]
+Supply = "vs_rec_single"
+"Supply abs max" = "vs_abs"
+Temperature = "ta_rec"
+Tj = "tj_abs"
+
 # Pins 2 and 3 RG: the DS I/O column prints "I"; the symbol type is "passive" (external gain resistor, SPEC rule).
 # No thermal pad on the DGK package: DS p.4, 6 Pin Functions pin diagram (D and DGK packages, 8 pins, no pad) and
 # DS PDF p.41, DGK0008A EXAMPLE BOARD LAYOUT, LAND PATTERN EXAMPLE (8 signal pads, no center pad). The "Thermal pad"

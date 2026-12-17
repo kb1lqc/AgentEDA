@@ -19,6 +19,12 @@ kicad_symbol    = "LTC4364MS.kicad_sym"
 kicad_footprint = "LTC4364MS.kicad_mod"
 step            = "embedded"                  # kicad-embed://LTC4364HMS-1.step in the footprint (embedded name kept from the first import; same MS model for every variant)
 
+# Symbol fields (eda.ratings): field -> the cited row (or row.column) it shows, with that row's review state.
+[ratings]
+Supply = "vcc_op"
+"Supply abs max" = "abs_vcc"
+Tj = "tj_max"
+
 # Pins: MS package, DS p.2 Pin Configuration and p.8-9 Pin Functions (MS column). Names and types match the
 # symbol LTC4364MS.kicad_sym exactly. No exposed pad in the MS package (DS p.9: pin 15 EP is DE package only).
 
