@@ -1,0 +1,4246 @@
+# Series part numbers used in designs; the KiCad library builds one derived symbol each.
+# Written by `python -m eda.newpart pn <PN>`.
+
+[[part]]
+pn = "ERJ2RKF1000X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1001X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1002X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1003X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1004X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1020X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1021X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1022X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1023X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1050X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1051X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1052X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1053X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1070X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1071X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1072X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1073X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF10R0X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF10R2X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF10R5X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF10R7X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1100X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1101X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1102X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1103X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1130X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1131X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1132X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1133X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1150X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1151X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1152X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1153X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1180X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1181X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1182X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1183X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF11R0X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF11R3X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF11R5X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF11R8X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1210X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1211X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1212X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1213X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1240X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1241X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1242X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1243X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1270X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1271X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1272X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1273X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF12R1X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF12R4X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF12R7X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1300X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1301X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1302X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1303X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1330X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1331X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1332X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1333X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1370X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1371X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1372X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1373X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF13R0X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF13R3X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF13R7X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1400X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1401X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1402X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1403X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1430X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1431X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1432X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1433X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1470X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1471X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1472X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1473X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF14R0X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF14R3X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF14R7X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1500X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1501X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1502X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1503X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1540X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1541X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1542X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1543X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1580X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1581X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1582X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1583X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF15R0X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF15R4X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF15R8X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1620X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1621X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1622X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1623X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1650X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1651X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1652X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1653X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1690X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1691X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1692X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1693X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF16R2X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF16R5X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF16R9X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1740X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1741X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1742X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1743X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1780X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1781X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1782X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1783X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF17R4X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF17R8X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1820X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1821X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1822X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1823X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1870X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1871X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1872X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1873X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF18R2X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF18R7X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1910X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1911X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1912X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1913X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1960X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1961X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1962X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF1963X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF19R1X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF19R6X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2000X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2001X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2002X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2003X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2050X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2051X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2052X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2053X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF20R0X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF20R5X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2100X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2101X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2102X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2103X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2150X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2151X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2152X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2153X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF21R0X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF21R5X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2210X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2211X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2212X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2213X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2260X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2261X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2262X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2263X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF22R1X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF22R6X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2320X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2321X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2322X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2323X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2370X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2371X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2372X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2373X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF23R2X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF23R7X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2430X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2431X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2432X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2433X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2490X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2491X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2492X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2493X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF24R3X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF24R9X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2550X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2551X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2552X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2553X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF25R5X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2610X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2611X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2612X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2613X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2670X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2671X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2672X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2673X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF26R1X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF26R7X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2740X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2741X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2742X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2743X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF27R4X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2800X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2801X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2802X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2803X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2870X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2871X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2872X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2873X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF28R0X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF28R7X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2940X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2941X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2942X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF2943X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF29R4X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3010X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3011X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3012X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3013X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3090X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3091X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3092X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3093X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF30R1X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF30R9X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3160X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3161X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3162X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3163X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF31R6X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3240X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3241X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3242X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3243X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF32R4X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3320X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3321X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3322X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3323X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF33R2X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3400X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3401X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3402X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3403X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3480X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3481X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3482X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3483X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF34R0X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF34R8X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3570X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3571X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3572X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3573X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF35R7X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3650X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3651X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3652X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3653X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF36R5X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3740X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3741X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3742X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3743X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF37R4X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3830X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3831X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3832X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3833X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF38R3X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3920X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3921X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3922X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF3923X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF39R2X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4020X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4021X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4022X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4023X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF40R2X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4120X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4121X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4122X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4123X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF41R2X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4220X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4221X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4222X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4223X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF42R2X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4320X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4321X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4322X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4323X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF43R2X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4420X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4421X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4422X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4423X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF44R2X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4530X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4531X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4532X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4533X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF45R3X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4640X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4641X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4642X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4643X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF46R4X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4750X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4751X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4752X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4753X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF47R5X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4870X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4871X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4872X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4873X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF48R7X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4990X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4991X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4992X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF4993X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF49R9X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF5110X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF5111X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF5112X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF5113X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF51R1X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF5230X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF5231X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF5232X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF5233X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF52R3X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF5360X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF5361X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF5362X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF5363X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF53R6X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF5490X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF5491X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF5492X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF5493X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF54R9X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF5620X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF5621X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF5622X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF5623X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF56R2X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF5760X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF5761X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF5762X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF5763X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF57R6X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF5900X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF5901X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF5902X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF5903X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF59R0X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF6040X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF6041X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF6042X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF6043X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF60R4X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF6190X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF6191X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF6192X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF6193X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF61R9X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF6340X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF6341X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF6342X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF6343X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF63R4X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF6490X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF6491X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF6492X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF6493X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF64R9X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF6650X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF6651X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF6652X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF6653X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF66R5X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF6810X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF6811X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF6812X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF6813X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF68R1X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF6980X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF6981X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF6982X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF6983X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF69R8X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF7150X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF7151X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF7152X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF7153X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF71R5X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF7320X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF7321X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF7322X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF7323X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF73R2X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF7500X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF7501X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF7502X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF7503X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF75R0X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF7680X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF7681X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF7682X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF7683X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF76R8X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF7870X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF7871X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF7872X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF7873X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF78R7X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF8060X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF8061X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF8062X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF8063X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF80R6X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF8250X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF8251X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF8252X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF8253X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF82R5X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF8450X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF8451X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF8452X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF8453X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF84R5X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF8660X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF8661X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF8662X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF8663X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF86R6X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF8870X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF8871X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF8872X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF8873X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF88R7X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF9090X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF9091X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF9092X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF9093X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF90R9X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF9310X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF9311X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF9312X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF9313X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF93R1X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF9530X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF9531X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF9532X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF9533X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF95R3X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF9760X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF9761X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF9762X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF9763X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ2RKF97R6X"
+series = "Panasonic/ERJ-2RKF"
+
+[[part]]
+pn = "ERJ3EKF1000V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1001V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1002V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1003V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1004V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1020V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1021V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1022V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1023V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1050V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1051V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1052V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1053V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1070V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1071V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1072V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1073V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF10R0V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF10R2V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF10R5V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF10R7V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1100V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1101V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1102V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1103V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1130V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1131V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1132V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1133V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1150V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1151V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1152V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1153V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1180V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1181V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1182V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1183V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF11R0V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF11R3V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF11R5V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF11R8V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1210V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1211V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1212V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1213V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1240V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1241V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1242V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1243V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1270V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1271V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1272V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1273V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF12R1V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF12R4V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF12R7V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1300V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1301V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1302V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1303V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1330V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1331V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1332V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1333V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1370V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1371V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1372V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1373V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF13R0V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF13R3V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF13R7V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1400V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1401V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1402V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1403V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1430V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1431V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1432V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1433V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1470V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1471V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1472V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1473V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF14R0V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF14R3V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF14R7V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1500V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1501V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1502V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1503V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1540V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1541V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1542V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1543V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1580V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1581V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1582V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1583V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF15R0V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF15R4V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF15R8V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1620V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1621V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1622V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1623V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1650V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1651V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1652V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1653V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1690V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1691V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1692V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1693V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF16R2V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF16R5V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF16R9V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1740V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1741V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1742V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1743V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1780V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1781V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1782V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1783V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF17R4V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF17R8V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1820V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1821V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1822V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1823V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1870V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1871V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1872V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1873V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF18R2V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF18R7V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1910V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1911V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1912V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1913V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1960V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1961V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1962V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF1963V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF19R1V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF19R6V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2000V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2001V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2002V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2003V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2050V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2051V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2052V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2053V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF20R0V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF20R5V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2100V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2101V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2102V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2103V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2150V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2151V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2152V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2153V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF21R0V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF21R5V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2210V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2211V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2212V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2213V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2260V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2261V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2262V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2263V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF22R1V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF22R6V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2320V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2321V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2322V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2323V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2370V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2371V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2372V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2373V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF23R2V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF23R7V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2430V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2431V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2432V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2433V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2490V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2491V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2492V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2493V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF24R3V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF24R9V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2550V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2551V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2552V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2553V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF25R5V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2610V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2611V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2612V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2613V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2670V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2671V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2672V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2673V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF26R1V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF26R7V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2740V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2741V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2742V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2743V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF27R4V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2800V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2801V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2802V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2803V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2870V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2871V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2872V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2873V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF28R0V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF28R7V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2940V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2941V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2942V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF2943V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF29R4V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3010V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3011V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3012V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3013V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3090V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3091V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3092V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3093V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF30R1V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF30R9V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3160V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3161V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3162V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3163V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF31R6V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3240V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3241V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3242V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3243V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF32R4V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3320V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3321V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3322V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3323V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF33R0V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF33R2V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3400V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3401V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3402V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3403V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3480V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3481V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3482V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3483V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF34R0V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF34R8V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3570V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3571V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3572V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3573V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF35R7V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3650V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3651V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3652V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3653V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF36R5V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3740V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3741V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3742V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3743V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF37R4V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3830V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3831V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3832V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3833V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF38R3V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3920V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3921V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3922V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF3923V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF39R2V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4020V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4021V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4022V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4023V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF40R2V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4120V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4121V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4122V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4123V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF41R2V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4220V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4221V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4222V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4223V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF42R2V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4320V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4321V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4322V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4323V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF43R2V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4420V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4421V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4422V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4423V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF44R2V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4530V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4531V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4532V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4533V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF45R3V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4640V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4641V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4642V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4643V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF46R4V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4750V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4751V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4752V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4753V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF47R5V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4870V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4871V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4872V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4873V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF48R7V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4990V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4991V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4992V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF4993V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF49R9V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF5110V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF5111V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF5112V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF5113V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF51R1V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF5230V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF5231V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF5232V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF5233V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF52R3V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF5360V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF5361V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF5362V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF5363V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF53R6V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF5490V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF5491V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF5492V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF5493V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF54R9V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF5620V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF5621V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF5622V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF5623V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF56R2V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF5760V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF5761V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF5762V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF5763V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF57R6V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF5900V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF5901V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF5902V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF5903V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF59R0V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF6040V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF6041V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF6042V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF6043V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF60R4V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF6190V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF6191V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF6192V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF6193V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF61R9V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF6340V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF6341V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF6342V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF6343V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF63R4V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF6490V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF6491V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF6492V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF6493V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF64R9V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF6650V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF6651V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF6652V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF6653V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF66R5V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF6810V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF6811V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF6812V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF6813V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF68R1V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF6980V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF6981V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF6982V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF6983V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF69R8V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF7150V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF7151V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF7152V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF7153V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF71R5V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF7320V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF7321V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF7322V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF7323V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF73R2V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF7500V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF7501V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF7502V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF7503V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF75R0V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF7680V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF7681V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF7682V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF7683V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF76R8V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF7870V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF7871V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF7872V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF7873V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF78R7V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF8060V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF8061V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF8062V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF8063V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF80R6V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF8250V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF8251V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF8252V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF8253V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF82R5V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF8450V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF8451V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF8452V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF8453V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF84R5V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF8660V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF8661V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF8662V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF8663V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF86R6V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF8870V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF8871V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF8872V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF8873V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF88R7V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF9090V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF9091V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF9092V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF9093V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF90R9V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF9310V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF9311V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF9312V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF9313V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF93R1V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF9530V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF9531V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF9532V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF9533V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF95R3V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF9760V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF9761V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF9762V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF9763V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "ERJ3EKF97R6V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
+pn = "GCM1555C1H100JA16D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM1555C1H101JA16D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM1555C1H102JA16D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM1555C1H120JA16D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM1555C1H121JA16D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM1555C1H150JA16D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM1555C1H151JA16D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM1555C1H180JA16D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM1555C1H181JA16D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM1555C1H1R0JA16D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM1555C1H1R5JA16D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM1555C1H220JA16D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM1555C1H221JA16D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM1555C1H270JA16D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM1555C1H271JA16D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM1555C1H330JA16D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM1555C1H331JA16D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM1555C1H390JA16D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM1555C1H391JA16D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM1555C1H470JA16D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM1555C1H471JA16D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM1555C1H560JA16D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM1555C1H561JA16D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM1555C1H680JA16D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM1555C1H681JA16D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM1555C1H820JA16D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM1555C1H821JA16D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM155R71H102KA37D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM155R71H103KA55D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM155R71H104KE02D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM155R71H122KA37D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM155R71H123KA55D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM155R71H152KA37D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM155R71H153KA55D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM155R71H182KA37D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM155R71H183KA55D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM155R71H221KA37D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM155R71H222KA37D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM155R71H223KA55D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM155R71H271KA37D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM155R71H272KA37D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM155R71H331KA37D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM155R71H332KA37D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM155R71H333KE02D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM155R71H391KA37D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM155R71H392KA37D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM155R71H471KA37D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM155R71H472KA37D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM155R71H473KE02D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM155R71H561KA37D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM155R71H562KA55D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM155R71H681KA37D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM155R71H682KA55D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM155R71H683KE02D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM155R71H821KA37D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM155R71H822KA55D"
+series = "Murata/GCM155"
+
+[[part]]
+pn = "GCM1885C1H101JA16D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM1885C1H102JA16D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM1885C1H103JA16D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM1885C1H121JA16D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM1885C1H122JA16D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM1885C1H151JA16D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM1885C1H152JA16D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM1885C1H181JA16D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM1885C1H182JA16D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM1885C1H221JA16D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM1885C1H222JA16D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM1885C1H271JA16D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM1885C1H272JA16D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM1885C1H331JA16D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM1885C1H332JA16D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM1885C1H391JA16D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM1885C1H392JA16D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM1885C1H471JA16D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM1885C1H472JA16D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM1885C1H561JA16D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM1885C1H562JA16D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM1885C1H681JA16D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM1885C1H682JA16D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM1885C1H821JA16D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM1885C1H822JA16D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM1885C2A682JE02D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM188R71H102KA37D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM188R71H103KA37D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM188R71H104KA57D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM188R71H152KA37D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM188R71H153KA37D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM188R71H154KA64D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM188R71H222KA37D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM188R71H223KA37D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM188R71H224KA64D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM188R71H332KA37D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM188R71H333KA55D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM188R71H472KA37D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM188R71H473KA55D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM188R71H682KA37D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM188R71H683KA57D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM21BR71H474KA55L"
+series = "Murata/GCM21B"

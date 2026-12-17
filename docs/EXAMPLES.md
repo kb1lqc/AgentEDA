@@ -163,18 +163,18 @@ PASS: out/kicad/ 50 symbols, 34 footprints, 26 3d models.
 KiCad loaded all of it: 50 symbols (52 SVGs, one per unit) and 34 footprints (34 SVGs).
 Derived symbols: one per variant of a family. No series part numbers are listed yet (parts/series_used.toml does not
 exist), so no resistor or capacitor has its own symbol; tell me the part numbers, for example "add ERJ3EKF1002V".
-Install it into your KiCad? That adds the AgentEDA symbol and footprint libraries and sets the AGENTEDA_KICAD path
+Install it into your KiCad? That adds the eight AgentEDA_<Group> symbol libraries and the AgentEDA footprint library and sets the AGENTEDA_KICAD path
 variable, after backing up your KiCad config files. Close KiCad first.
 
 > yes
 
 [permission prompt: run the install?]
-sym-lib-table | OK | AgentEDA -> ${AGENTEDA_KICAD}/AgentEDA.kicad_sym
-fp-lib-table | OK | AgentEDA -> ${AGENTEDA_KICAD}/AgentEDA.pretty
+sym-lib-table | OK | AgentEDA_ICs, AgentEDA_MOSFETs, AgentEDA_Resistors, AgentEDA_Capacitors, AgentEDA_Inductors, AgentEDA_Connectors, AgentEDA_Diodes, AgentEDA_Misc added
+fp-lib-table | OK | AgentEDA added
 kicad_common.json | OK | AGENTEDA_KICAD = <repo>/out/kicad
 PASS: AgentEDA installed in <KiCad config dir>; restart KiCad to load it.
 ```
-In KiCad the `AgentEDA` library then shows up in the symbol chooser and in the footprint library list, every symbol
+In KiCad the `AgentEDA_<Group>` libraries then show up in the symbol chooser and `AgentEDA` in the footprint library list, every symbol
 already points at its footprint (`AgentEDA:<Value>`), and each symbol carries the MPN, manufacturer, datasheet link, the
 part revision and its lifecycle state as fields. Rebuild after parts change (`/build-library` again; the same parts give
 the same output). If a part's symbol, footprint and pin table disagree, nothing is built and Claude tells you which
@@ -185,8 +185,7 @@ part and which pin numbers differ. To take the library out again, ask: "remove A
 ```
 > /lifecycle where is INA229AIDGS used?
 
-INA229AIDGS is used by 3 places: the block INA229HighSideMonitor and, on the board DemoMonitor, U101 (/INA1/) and
-U201 (/INA2/), both INA229AIDGSR at revision 1.
+INA229AIDGS is used by 1 place: the block INA229HighSideMonitor.
 
 > /lifecycle status
 
@@ -232,10 +231,9 @@ changes only when you change it; the engineer's review mark on a requirement goe
 ## 11. Check a schematic or board
 
 ```
-> /check-board DemoMonitor
+> /check-board INA229HighSideMonitor
 
-PASS: DemoMonitor netlist: 10 components, 2 block instances, 0 problems. The parts lock is identical to
-boards/DemoMonitor/parts.lock.
+PASS: INA229HighSideMonitor netlist: 5 components, 1 block instances, 0 problems.
 ```
 Claude has KiCad export the sheet's netlist and checks every component's MPN and revision against the library, that
 each block instance has exactly its roles and connections, and that repeated instances are identical. On a failure it

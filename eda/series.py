@@ -26,9 +26,10 @@ E96 = [1.00, 1.02, 1.05, 1.07, 1.10, 1.13, 1.15, 1.18, 1.21, 1.24, 1.27, 1.30, 1
        3.65, 3.74, 3.83, 3.92, 4.02, 4.12, 4.22, 4.32, 4.42, 4.53, 4.64, 4.75, 4.87, 4.99, 5.11, 5.23, 5.36, 5.49,
        5.62, 5.76, 5.90, 6.04, 6.19, 6.34, 6.49, 6.65, 6.81, 6.98, 7.15, 7.32, 7.50, 7.68, 7.87, 8.06, 8.25, 8.45,
        8.66, 8.87, 9.09, 9.31, 9.53, 9.76]
+E12 = [1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2]
 # Vishay Dale "Standard resistance decade values" (document 30117): every two-digit value 10..99 per decade.
 DECADE = [n / 10 for n in range(10, 100)]
-E_SERIES = {"E24": E24, "E96": E96, "VISHAY-DECADE": DECADE}
+E_SERIES = {"E12": E12, "E24": E24, "E96": E96, "VISHAY-DECADE": DECADE}
 CATALOG_COLUMNS = ["value", "dielectric", "capacitance", "tolerance", "rated_voltage", "thickness", "source"]
 
 
@@ -243,22 +244,86 @@ class Decoded:
     row: CatalogRow = None  # capacitor series
 
 
+_TABLES = {}
+_SERIES_DIRS = {}
+
+
+def _series_dirs(root):
+    """[(directory, [part] table)] of the resistor and capacitor series under root, cached until a toml changes."""
+    from .part import part_dirs, read_toml
+    dirs = part_dirs(root)
+    key = (str(root), tuple((str(d), d.joinpath("component.toml").stat().st_mtime_ns) for d in dirs))
+    if key not in _SERIES_DIRS:
+        _SERIES_DIRS.clear()
+        infos = [(d, read_toml(d / "component.toml").get("part", {})) for d in dirs]
+        _SERIES_DIRS[key] = [(d, i) for d, i in infos if i.get("series") in ("resistor", "capacitor")]
+    return _SERIES_DIRS[key]
+
+
+def _lookup(d, info):
+    """{PN upper: Decoded fields} of one series directory, cached while its files are unchanged."""
+    files = [d / "component.toml", d / "calc.py", d / info.get("catalog", "component.toml")]
+    key = (str(d), tuple(f.stat().st_mtime_ns for f in files if f.exists()))
+    if key not in _TABLES:
+        from .part import load
+        found = {}
+        if info.get("series") == "resistor":
+            part = load(d)
+            if part.calc is not None:
+                for value, code, mpn in mpn_table(part.calc, part.pairs())[0]:
+                    found.setdefault(mpn.upper(), {"value": value, "code": code})
+        else:
+            for row in read_catalog(d / info["catalog"]):
+                for x in [info["package_default"], *info["package_alternates"]]:
+                    found.setdefault((row.value + x).upper(), {"row": row})
+        _TABLES[key] = found
+    return _TABLES[key]
+
+
 def decode(pn, root=None):
     """Decoded for an orderable PN of a series in the library; ValueError if no series makes it."""
-    from .part import load, part_dirs, read_toml
     want = pn.strip().upper()
-    for d in part_dirs(root):
-        info = read_toml(d / "component.toml").get("part", {})
-        kind = info.get("series")
-        if kind == "resistor":
-            part = load(d)
-            if part.calc is None:
-                continue
-            for value, code, mpn in mpn_table(part.calc, part.pairs())[0]:
-                if mpn.upper() == want:
-                    return Decoded(want, d, d.name, value=value, code=code)
-        elif kind == "capacitor":
-            for row in read_catalog(d / info["catalog"]):
-                if want in {(row.value + x).upper() for x in [info["package_default"], *info["package_alternates"]]}:
-                    return Decoded(want, d, d.name, row=row)
+    for d, info in _series_dirs(root):
+        hit = _lookup(d, info).get(want)
+        if hit:
+            return Decoded(want, d, d.name, **hit)
     raise ValueError(f"{pn}: no series in parts/ makes this part number")
+
+
+# ---------------------------------------------------------------- the standard set
+
+STD_CAP_VOLTAGE = 50.0
+STD_CAP_KINDS = (("C0G", 0.05), ("X7R", 0.10))  # (dielectric, relative tolerance): the standard capacitor orderables
+
+
+def _on_series(value, mantissas):
+    """True when value is a mantissa x 10^n of the list (1e-9 relative slack)."""
+    if value <= 0:
+        return False
+    exp = math.floor(round(math.log10(value), 9))
+    m = value / 10 ** exp
+    return any(abs(m - x) <= 1e-9 * x for x in mantissas)
+
+
+def standard_pns(folder, info):
+    """Orderable PNs of the standard set for one series directory, sorted by value.
+
+    Resistor series: every E96 value in the series' resistance range (one PN each; the series' own part-number rule
+    builds it). Capacitor series: every E12 capacitance that has a catalog row for each of C0G +/-5 % and X7R +/-10 %
+    at 50 Vdc (the first row by PN when the catalog lists several thicknesses). Other series: ValueError."""
+    from .part import load
+    kind = info.get("series")
+    if kind == "resistor":
+        part = load(folder)
+        table = mpn_table(part.calc, part.pairs())[0]
+        return [mpn for value, _, mpn in sorted(table) if _on_series(value, E96)]
+    if kind == "capacitor":
+        chosen = {}
+        for row in read_catalog(folder / info["catalog"]):
+            for diel, tol in STD_CAP_KINDS:
+                if (row.dielectric == diel and row.tol_kind == "rel" and abs(row.tol - tol) < 1e-9
+                        and row.v == STD_CAP_VOLTAGE and _on_series(row.c, E12)):
+                    chosen.setdefault((diel, row.c), []).append(row)
+        return [min(rows, key=lambda r: r.value).value + info["package_default"]
+                for _, rows in sorted(chosen.items(), key=lambda kv: (kv[0][0], kv[0][1]))]
+    raise ValueError(f"{folder.name}: not a resistor or capacitor series")

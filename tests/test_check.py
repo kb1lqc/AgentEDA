@@ -33,3 +33,13 @@ def test_malformed_mark(tmp_path):
 def test_pin_type_mismatch_with_symbol(tmp_path):
     found = _copy(tmp_path, lambda s: s.replace('type     = "passive"', 'type     = "input"', 1))
     assert any("symbol" in f for f in found)
+
+
+def test_category_must_name_a_library_group(tmp_path):
+    for n in "abc":
+        (tmp_path / n).mkdir()
+    found = _copy(tmp_path / "a", lambda s: s.replace('category       = "resistor_thick_film"', 'category       = "gizmo"', 1))
+    assert any("category 'gizmo' names no library group" in f for f in found)
+    found = _copy(tmp_path / "b", lambda s: s.replace('category       = "resistor_thick_film"', 'category       = ""', 1))
+    assert any("category ''" in f for f in found)
+    assert not any("category" in f for f in _copy(tmp_path / "c", lambda s: s))

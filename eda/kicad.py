@@ -1,19 +1,22 @@
 """KiCad files: S-expression reader and writer, symbol pins, footprint pads, and the library build.
 
     python -m eda.kicad build
-        Writes out/kicad/: AgentEDA.kicad_sym (every symbol, plus one derived symbol per variant of a family and per
-        series part number in parts/series_used.toml), AgentEDA.pretty/, AgentEDA.3dshapes/, and sym-lib-table /
-        fp-lib-table snippets pointing at ${AGENTEDA_KICAD} (set it to the out/kicad directory).
+        Writes out/kicad/: eight symbol libraries AgentEDA_<Group>.kicad_sym (ICs, MOSFETs, Resistors, Capacitors,
+        Inductors, Connectors, Diodes, Misc; the group comes from the part's category; every non-series part, one
+        derived symbol per variant of a family and one standalone symbol per orderable in parts/series_used.toml),
+        AgentEDA.pretty/, AgentEDA.3dshapes/, and sym-lib-table / fp-lib-table snippets pointing at ${AGENTEDA_KICAD}
+        (set it to the out/kicad directory).
         Fails, writing nothing, when a part's symbol pin numbers, footprint pad numbers and [[pin]] table disagree.
         Output is byte-identical between runs.
     python -m eda.kicad install [--out <built dir>] [--config <KiCad 10 config dir>]
     python -m eda.kicad uninstall [--config <KiCad 10 config dir>]
-        Adds (removes) the AgentEDA entry in the user's KiCad sym-lib-table and fp-lib-table and sets the path variable
+        Adds (removes) the AgentEDA_<Group> entries in the user's KiCad sym-lib-table, the AgentEDA entry in fp-lib-table and sets the path variable
         AGENTEDA_KICAD to the built directory in kicad_common.json, after a timestamped backup of each file. Close KiCad
         first and restart it after. The config directory defaults to ~/Library/Preferences/kicad/10.0 (macOS) or
         ~/.config/kicad/10.0.
 """
 
+import copy
 import re
 import shutil
 import statistics
@@ -360,7 +363,34 @@ def land_check(folder, data):
 
 # ---------------------------------------------------------------- library build
 
-LIB = "AgentEDA"
+LIB = "AgentEDA"  # the footprint library (and the 3D models); symbols are split into the AgentEDA_<Group> libraries
+GROUPS = ("ICs", "MOSFETs", "Resistors", "Capacitors", "Inductors", "Connectors", "Diodes", "Misc")
+_KEYWORDS = (  # first match wins; a category that matches nothing goes to Misc
+    ("MOSFETs", ("mosfet", "fet")), ("Resistors", ("resistor", "shunt")), ("Capacitors", ("capacitor", "mlcc")),
+    ("Inductors", ("inductor", "ferrite", "choke")), ("Connectors", ("connector", "header", "socket")),
+    ("Diodes", ("diode", "tvs", "zener", "rectifier", "led")),
+    ("ICs", ("amplifier", "controller", "driver", "microcontroller", "monitor", "stopper", "regulator", "converter",
+             "adc", "dac", "reference", "sensor", "switch", "transceiver", "supervisor", "ic")))
+
+
+def symlib(group):
+    """The symbol library name of a group, e.g. AgentEDA_Resistors."""
+    return f"{LIB}_{group}"
+
+
+def known_group(category):
+    """The library group a part's [part] category names, or None when it names none (misc_<kind> names Misc)."""
+    text = str(category).lower().replace("-", "_")
+    words = text.split("_")
+    for group, keys in _KEYWORDS:
+        if any(k in text if len(k) > 3 else k in words for k in keys):
+            return group
+    return "Misc" if "misc" in words else None
+
+
+def group_of(category):
+    """The library group of a part's category; Misc when it names none (eda.check rejects such a category)."""
+    return known_group(category) or "Misc"
 FIELDS = ("MPN", "Manufacturer", "Datasheet", "PartRev", "Lifecycle", "Footprint", "Role")
 DROP = ("Manufacturer_Part_Number", "Manufacturer_Name")  # vendor fields MPN and Manufacturer replace
 
@@ -414,6 +444,16 @@ def _footprint_text(folder, info):
     return f"{head}\n  (model {path} (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))\n)\n"
 
 
+def _standalone(base, value, name):
+    """A copy of the series symbol under the orderable's name (units renamed to match), with no `extends`."""
+    sym = copy.deepcopy(base)
+    sym[1] = Q(name)
+    for unit in sym:
+        if isinstance(unit, list) and unit[:1] == ["symbol"] and str(unit[1]).startswith(value + "_"):
+            unit[1] = Q(name + str(unit[1])[len(value):])
+    return sym
+
+
 def build(out=None, root=None):
     """Build the library into out (default out/kicad). Returns (problems, counts); writes nothing on a problem."""
     from . import series
@@ -439,7 +479,10 @@ def build(out=None, root=None):
         common = {"Manufacturer": info.get("manufacturer", ""), "Datasheet": info.get("datasheet_url", ""),
                   "PartRev": rev, "Lifecycle": state, "Footprint": f"{LIB}:{value}", "Role": ""}
         set_props(base, {"MPN": info.get("mpn", ""), **common})
-        symbols.append(base)
+        is_series = bool(info.get("series"))  # a series has no value of its own: only its orderables get symbols
+        group = group_of(info.get("category", ""))
+        if not is_series:
+            symbols.append((group, base))
         derived = [(v, merge_variant(data, variants_of(folder), v)["part"].get("mpn", ""), v)
                    for v in sorted(variants_of(folder))]
         for pn in sorted(by_series.get(value, [])):
@@ -447,9 +490,12 @@ def build(out=None, root=None):
             derived.append((pn, pn, eng(d.value, "ohm") if d.row is None else f"{d.row.capacitance} {d.row.dielectric}"))
         for name, mpn, shown in derived:
             props = [c for c in base if isinstance(c, list) and c[:1] == ["property"]]
-            sym = ["symbol", Q(name), ["extends", Q(value)], *[list(p) for p in props]]
+            if is_series:
+                sym = _standalone(base, value, name)
+            else:
+                sym = ["symbol", Q(name), ["extends", Q(value)], *[list(p) for p in props]]
             set_props(sym, {"Value": shown, "MPN": mpn, **common})
-            symbols.append(sym)
+            symbols.append((group, sym))
         footprints[value] = _footprint_text(folder, info)
         if info.get("step", "none") not in ("none", "embedded"):
             steps[value] = folder / info["step"]
@@ -459,24 +505,29 @@ def build(out=None, root=None):
         shutil.rmtree(out)
     (out / f"{LIB}.pretty").mkdir(parents=True)
     (out / f"{LIB}.3dshapes").mkdir()
-    lib = ["kicad_symbol_lib", ["version", "20251024"], ["generator", Q("agenteda")], ["generator_version", Q("10.0")],
-           *symbols]
-    (out / f"{LIB}.kicad_sym").write_text(dump(lib) + "\n", encoding="utf-8")
+    per_lib = {}
+    for group in GROUPS:  # every group gets a file, empty or not, so the installed library tables never change
+        mine = [sym for g, sym in symbols if g == group]
+        per_lib[group] = len(mine)
+        lib = ["kicad_symbol_lib", ["version", "20251024"], ["generator", Q("agenteda")],
+               ["generator_version", Q("10.0")], *mine]
+        (out / f"{symlib(group)}.kicad_sym").write_text(dump(lib) + "\n", encoding="utf-8")
     for value, text in sorted(footprints.items()):
         (out / f"{LIB}.pretty" / f"{value}.kicad_mod").write_text(text, encoding="utf-8")
     for value, src in sorted(steps.items()):
         shutil.copyfile(src, out / f"{LIB}.3dshapes" / f"{value}.step")
-    for kind, uri in (("sym", f"{LIB}.kicad_sym"), ("fp", f"{LIB}.pretty")):
-        (out / f"{kind}-lib-table").write_text(
-            f'({kind}_lib_table\n\t(version 7)\n\t(lib (name "{LIB}") (type "KiCad") (uri "${{AGENTEDA_KICAD}}/{uri}") '
-            f'(options "") (descr "AgentEDA parts library"))\n)\n', encoding="utf-8")
-    return [], {"symbols": len(symbols), "footprints": len(footprints), "3d models": len(steps)}
+    for kind, entries in (("sym", [(symlib(g), f"{symlib(g)}.kicad_sym") for g in GROUPS]), ("fp", [(LIB, f"{LIB}.pretty")])):
+        rows = "".join(f'\t(lib (name "{n}") (type "KiCad") (uri "${{AGENTEDA_KICAD}}/{u}") (options "") '
+                       f'(descr "AgentEDA parts library"))\n' for n, u in entries)
+        (out / f"{kind}-lib-table").write_text(f"({kind}_lib_table\n\t(version 7)\n{rows})\n", encoding="utf-8")
+    return [], {"symbols": len(symbols), "footprints": len(footprints), "3d models": len(steps), "libraries": per_lib}
 
 
 VAR = "AGENTEDA_KICAD"
-TABLES = {"sym-lib-table": ("sym_lib_table", f"${{{VAR}}}/{LIB}.kicad_sym"),
-          "fp-lib-table": ("fp_lib_table", f"${{{VAR}}}/{LIB}.pretty")}
-_ENTRY = re.compile(r'[ \t]*\(lib \(name "' + LIB + r'"\)[^\n]*\n?')
+TABLES = {"sym-lib-table": ("sym_lib_table", [(symlib(g), f"${{{VAR}}}/{symlib(g)}.kicad_sym") for g in GROUPS]),
+          "fp-lib-table": ("fp_lib_table", [(LIB, f"${{{VAR}}}/{LIB}.pretty")])}
+# every entry this tool owns: AgentEDA (the footprints, and the symbols of an older install) and AgentEDA_<Group>
+_ENTRY = re.compile(r'[ \t]*\(lib \(name "' + LIB + r'(?:_[A-Za-z]+)?"\)[^\n]*\n?')
 
 
 def kicad_config_dir():
@@ -485,11 +536,12 @@ def kicad_config_dir():
     return next((d for d in (home / "Library/Preferences/kicad/10.0", home / ".config/kicad/10.0") if d.is_dir()), None)
 
 
-def _table_with(text, header, uri):
-    """Library table text with exactly one AgentEDA entry (replaced if present, appended otherwise)."""
+def _table_with(text, header, entries):
+    """Library table text with exactly this tool's entries (older AgentEDA entries replaced, others kept)."""
     text = _ENTRY.sub("", text) if text.strip() else f"({header}\n\t(version 7)\n)\n"
     end = text.rstrip().rfind(")")
-    entry = f'\t(lib (name "{LIB}") (type "KiCad") (uri "{uri}") (options "") (descr "AgentEDA parts library"))\n'
+    entry = "".join(f'\t(lib (name "{n}") (type "KiCad") (uri "{u}") (options "") (descr "AgentEDA parts library"))\n'
+                    for n, u in entries)
     return text[:end].rstrip("\n") + "\n" + entry + text[end:].lstrip("\n")
 
 
@@ -505,20 +557,21 @@ def install(out=None, config=None, remove=False):
     lines = []
     if config is None or not Path(config).is_dir():
         return 1, ["FAIL: no KiCad 10 config directory found; pass --config <dir> (the one holding sym-lib-table)"]
-    if not remove and not ((out / f"{LIB}.kicad_sym").is_file() and (out / f"{LIB}.pretty").is_dir()):
+    if not remove and not (all((out / f"{symlib(g)}.kicad_sym").is_file() for g in GROUPS)
+                           and (out / f"{LIB}.pretty").is_dir()):
         return 1, [f"FAIL: {out} holds no built library; run `python -m eda.kicad build` first"]
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     common = config / "kicad_common.json"
     for name in (*TABLES, "kicad_common.json"):
         if (config / name).exists():
             shutil.copyfile(config / name, config / f"{name}.bak-{stamp}")
-    for name, (header, uri) in TABLES.items():
+    for name, (header, entries) in TABLES.items():
         f = config / name
         text = f.read_text(encoding="utf-8") if f.exists() else ""
-        new = _ENTRY.sub("", text) if remove else _table_with(text, header, uri)
+        new = _ENTRY.sub("", text) if remove else _table_with(text, header, entries)
         if text.strip() or not remove:
             f.write_text(new, encoding="utf-8")
-        lines.append(f"{name} | OK | {LIB} {'removed' if remove else '-> ' + uri}")
+        lines.append(f"{name} | OK | {', '.join(n for n, _ in entries)} {'removed' if remove else 'added'}")
     data = json.loads(common.read_text(encoding="utf-8")) if common.exists() else {}
     variables = (data.setdefault("environment", {}).get("vars") or {})
     if remove:
@@ -549,7 +602,9 @@ def main(argv=None):
     if problems:
         print(f"FAIL: {len(problems)} parts whose symbol, footprint and [[pin]] numbers disagree; nothing written")
         return 1
+    libs = counts.pop("libraries")
     print("PASS: out/kicad/ " + ", ".join(f"{n} {k}" for k, n in counts.items()))
+    print("symbols per library: " + ", ".join(f"{symlib(g)} {n}" for g, n in libs.items()))
     return 0
 
 

@@ -13,7 +13,10 @@ Follow "Importing a part" in CLAUDE.md, step by step:
    with no usable path, ask for its path or the URL.
 2. Run `eda.newpart part <Mfr> <Value> [--datasheet-url <url>] --datasheet-pdf <pdf-path>` (it copies and indexes the
    datasheet and checks every pin against the Pin Functions table), then fill `component.toml` from the page crops, run
-   `eda.extract.table_xcheck`, then `eda.check` and `pytest`.
+   `eda.extract.table_xcheck`, then `eda.check` and `pytest`. Set `category` to a snake_case kind that names the
+   KiCad library group the part goes into (ICs, MOSFETs, Resistors, Capacitors, Inductors, Connectors, Diodes, Misc:
+   e.g. `current_sense_amplifier`, `mosfet`, `inductor_power`, `connector_header`, `tvs_diode`, `misc_crystal`);
+   `eda.check` fails a category that names none, and the report says which library the part lands in.
 3. Report one verdict line (the `eda.check` PASS/FAIL), then at most five findings: UNSURE or DISAGREE rows, open
    items, anything the engineer must decide. Quote numbers only from tool output or cited pages.
 4. The part is `unreviewed`. Offer `/review <Value>` next; never mark anything.

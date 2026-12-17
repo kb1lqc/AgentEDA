@@ -38,7 +38,7 @@ Worked conversations for each of these: **[docs/EXAMPLES.md](docs/EXAMPLES.md)**
 ### Drag and drop
 
 Drag a datasheet PDF into the Claude Code prompt (in most terminals this pastes its file path) when you:
-- **import a part**: `/import-part TexasInstruments INA821IDGK`, then drop the PDF. The URL is optional.
+- **import a part**: `/import-part TexasInstruments INA821IDGK`, then drop the PDF. The URL is optional. Claude sets the part's `category`, which decides its KiCad library (ICs, MOSFETs, Resistors, Capacitors, Inductors, Connectors, Diodes or Misc), and tells you which one.
 - **review a part whose datasheet is missing**: Claude asks for the PDF and files it where the part expects it. You
   can also just say "here is the datasheet for the ERJ-3EKF" and drop it.
 
@@ -69,7 +69,7 @@ calls anything verified or final unless the tool's own state says so.
 - **Review**: which rows need your eye (pins and footprints first, then rows an analysis reads, largest sensitivity
   first), the evidence for each row, and the stamp.
 - **KiCad library**: symbols with `MPN`, `Manufacturer`, `Datasheet`, `PartRev`, `Lifecycle` fields, footprints with 3D
-  models, derived symbols per variant and per series part number, checked to load in KiCad 10; installed on request.
+  models, one symbol per family variant and per orderable part number (no series symbols; the standard set is every E96 resistor in 0402 and 0603 and E12 C0G/X7R capacitors, added with `eda.newpart std`), checked to load in KiCad 10; installed on request.
 - **Footprint land check**: the footprint's pads against the datasheet's land-pattern numbers, where the part maps them.
 - **Lifecycle**: Draft, InReview, Released, Deprecated, Obsolete for parts and blocks, a frozen-content check,
   where-used, board roll-up, a datasheet-change check.
@@ -82,7 +82,9 @@ calls anything verified or final unless the tool's own state says so.
 
 ## Using the library in KiCad
 
-Say `/build-library`. After a yes, KiCad's symbol and footprint libraries include `AgentEDA`, and the path variable
+Say `/build-library`. After a yes, KiCad's symbol libraries include `AgentEDA_ICs`, `AgentEDA_MOSFETs`, `AgentEDA_Resistors`, `AgentEDA_Capacitors`,
+`AgentEDA_Inductors`, `AgentEDA_Connectors`, `AgentEDA_Diodes` and `AgentEDA_Misc` (a part goes to its group by its
+category), the footprint library is `AgentEDA`, and the path variable
 `AGENTEDA_KICAD` points at the built folder. Restart KiCad once. Rebuild after parts change; the output is the same
 every time for the same parts. The built files live in `out/kicad/` (git-ignored).
 
@@ -121,8 +123,7 @@ CLAUDE.md                the rules Claude follows here
 `component.toml` holds `[part]`, `[[pin]]`, `[param.<key>]` rows (`min`/`typ`/`max`, `unit`, `conditions`, `cite`)
 and optionally `[land]`. Series passives (ERJ, ERA, WSK resistors; GCM capacitors) are one directory per series; a part
 with `calc.py` carries its datasheet equations; a family directory with `variants.toml` holds several orderable
-values. `blocks/` holds the two ported reference blocks (INA229HighSideMonitor, TPS48000HighSideSwitch) and `boards/` a
-fixture board (DemoMonitor); the tools read whatever blocks are in `blocks/`.
+values. `blocks/` holds the two ported reference blocks (INA229HighSideMonitor, TPS48000HighSideSwitch); no board ships; the tools read whatever blocks and boards you add. `tests/fixtures/` holds a netlist for the tests.
 
 The command-line tools exist for Claude to run, and [docs/CLI.md](docs/CLI.md) documents them for Claude. You do not
 need them.

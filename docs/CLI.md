@@ -159,6 +159,21 @@ They are appended to `parts/series_used.toml` (created on first use). A capacito
 GCM1885C1H101JA16 | FAIL | GCM1885C1H101JA16: no series in parts/ makes this part number
 FAIL: 2 part numbers, 1 FAIL
 ```
+The standard set of a series (so the library has the usual values without asking one by one): every E96 value of a
+resistor series, and for a capacitor series each E12 capacitance with a C0G ±5 % and an X7R ±10 % row at 50 Vdc in its
+`catalog.csv` (the first row by part number when several thicknesses exist):
+```
+.venv/bin/python -m eda.newpart std ERJ-2RKF ERJ-3EKF GCM155 GCM188
+```
+```
+ERJ-2RKF | OK | 481 part numbers
+ERJ-3EKF | OK | 481 part numbers
+GCM155 | OK | 56 part numbers
+GCM188 | OK | 40 part numbers
+PASS: std 4 series, 1050 part numbers added, 8 already listed
+```
+A name that is not a resistor or capacitor series is a FAIL and nothing is written.
+
 In Python: `eda.series.decode("ERJ3EKF1002V")` returns an object with `.pn`, `.series` (`ERJ-3EKF`), `.value`
 (`10000.0` ohm), `.code` and `.folder`.
 
@@ -332,10 +347,17 @@ the engineer's stamp: if it does not appear, stop and tell the engineer, and do 
 
 `.venv/bin/python -m eda.kicad build` turns the parts into a KiCad 10 library under `out/kicad/` (git-ignored):
 ```
-PASS: out/kicad/ 50 symbols, 34 footprints, 26 3d models
+PASS: out/kicad/ 1088 symbols, 34 footprints, 26 3d models
+symbols per library: AgentEDA_ICs 23, AgentEDA_MOSFETs 3, AgentEDA_Resistors 964, AgentEDA_Capacitors 98, AgentEDA_Inductors 0, AgentEDA_Connectors 0, AgentEDA_Diodes 0, AgentEDA_Misc 0
 ```
-- `AgentEDA.kicad_sym`: every part's symbol plus derived symbols (`extends`) for each variant of a family and each
-  part number in `parts/series_used.toml` (add with section 3). Fields: `MPN`, `Manufacturer`, `Datasheet`, `PartRev`,
+- `AgentEDA_<Group>.kicad_sym`, one per group: ICs, MOSFETs, Resistors, Capacitors, Inductors, Connectors, Diodes, Misc
+  (all eight are always written, empty or not, so the installed library tables never change). A part goes to its
+  group by the `category` in its `[part]` table (`eda.kicad.group_of`: `mosfet` to MOSFETs, anything with `resistor`
+  to Resistors, `capacitor_mlcc` to Capacitors, amplifiers, controllers, drivers, monitors and the like to ICs, and
+  a category that matches nothing to Misc; a test fails when a library part lands in Misc). A derived symbol stays
+  in its parent's library. Each holds every non-series part's symbol, a derived symbol (`extends`) for each variant of a family, and
+  one standalone symbol per orderable part number in `parts/series_used.toml` (add with section 3). A series (ERJ,
+  ERA, WSK, GCM) has no symbol of its own: only real orderable part numbers appear in the library. Fields: `MPN`, `Manufacturer`, `Datasheet`, `PartRev`,
   `Lifecycle`, `Footprint` = `AgentEDA:<Value>`, and an empty `Role`. A derived resistor reads `Value` `10 kohm`.
 - `AgentEDA.pretty/`: the footprints, with the 3D model pointed at `${AGENTEDA_KICAD}/AgentEDA.3dshapes/<Value>.step`.
 - `AgentEDA.3dshapes/`, `sym-lib-table` and `fp-lib-table` (snippets that use `${AGENTEDA_KICAD}`).
@@ -346,10 +368,10 @@ PASS: out/kicad/ 50 symbols, 34 footprints, 26 3d models
 ```
 K=/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli
 mkdir -p out/svg/sym out/svg/fp
-$K sym export svg out/kicad/AgentEDA.kicad_sym -o out/svg/sym
+for f in out/kicad/AgentEDA_*.kicad_sym; do $K sym export svg $f -o out/svg/sym; done
 $K fp export svg out/kicad/AgentEDA.pretty -o out/svg/fp
 ```
-Each export prints `Done.` on success. Here: 50 symbols gave 52 SVGs (a multi-unit symbol is one SVG per unit) and 34
+Each export prints `Done.` on success. Here: 1088 symbols gave 1090 SVGs (a multi-unit symbol is one SVG per unit) and 34
 footprints gave 34. CI runs the same check (`kicad10` job); fewer SVGs than symbols or footprints is a failure.
 
 **Install into the engineer's KiCad** (only after they say yes in chat; close KiCad first):
@@ -391,17 +413,9 @@ are frozen: a changed hash fails `status` (CI runs it) and the way out is `revis
 ```
 .venv/bin/python -m eda.lc where-used INA229AIDGS
 block INA229HighSideMonitor
-board DemoMonitor /INA1/ U101 (INA229AIDGSR@1)
-board DemoMonitor /INA2/ U201 (INA229AIDGSR@1)
-3 uses of INA229AIDGS
+1 uses of INA229AIDGS
 
-.venv/bin/python -m eda.lc board DemoMonitor
-  ERJ-3EKF: Draft
-  GCM188: Draft
-  INA229AIDGS: Draft
-  INA229HighSideMonitor: Draft
-  WSK2512: Draft
-PASS: board DemoMonitor effective state Draft
+.venv/bin/python -m eda.lc board <Board>      (a board is boards/<Board>/ with board.toml and parts.lock; none ships)
 ```
 Not run here, because they change state:
 - `eda.lc revise <item> [--who <login>] [--reason <text>]` opens revision N+1 in Draft.
@@ -456,13 +470,13 @@ $K sch export netlist --format kicadsexpr blocks/INA229HighSideMonitor/INA229Hig
 .venv/bin/python -m eda.netcheck out/net/INA229HighSideMonitor.net
 PASS: out/net/INA229HighSideMonitor.net: 5 components, 1 block instances, 0 problems
 ```
-(`kicad-cli` may print Fontconfig warnings first; they are harmless.) A board is `boards/<Board>/`: a `board.toml`
+(`kicad-cli` may print Fontconfig warnings first; they are harmless.) A board is `boards/<Board>/` (none ships; the netlist
+test uses `tests/fixtures/netlist/`): a `board.toml`
 naming its `[[block]]`s, the sheet, and `parts.lock` (`<MPN>@<PartRev> <sheet path> <reference>` lines). `--lock` writes
 the lock from the netlist, and it must equal the committed one:
 ```
-$K sch export netlist --format kicadsexpr boards/DemoMonitor/DemoMonitor.kicad_sch -o out/net/DemoMonitor.net
-.venv/bin/python -m eda.netcheck out/net/DemoMonitor.net --lock out/net/DemoMonitor.lock
-PASS: out/net/DemoMonitor.net: 10 components, 2 block instances, 0 problems; wrote out/net/DemoMonitor.lock
-diff boards/DemoMonitor/parts.lock out/net/DemoMonitor.lock      (no output: identical)
+.venv/bin/python -m eda.netcheck tests/fixtures/netlist/Fixture.net --lock out/net/Fixture.lock
+PASS: tests/fixtures/netlist/Fixture.net: 10 components, 2 block instances, 0 problems; wrote out/net/Fixture.lock
+diff tests/fixtures/netlist/parts.lock out/net/Fixture.lock      (no output: identical)
 ```
 On FAIL it prints one problem per line and writes nothing.

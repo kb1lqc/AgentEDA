@@ -69,6 +69,7 @@ def test_show_evidence_from_synthetic_datasheet(tmp_path):
 
 def test_newpart_pn_appends_series_used(tmp_path):
     shutil.copytree(ROOT / "parts", tmp_path / "parts")
+    (tmp_path / "parts" / "series_used.toml").unlink(missing_ok=True)  # start from an empty list
     rc, lines = newpart.add_pns(["ERJ3EKF1002V", "GCM188R71H104KA57D"], tmp_path)
     assert rc == 0, lines
     assert newpart.read_used(tmp_path / "parts" / "series_used.toml") == {
@@ -87,3 +88,18 @@ def test_newpart_part_from_vendor_files(tmp_path):
     assert 'step            = "none"' in text and "[[pin]]" in text
     assert newpart.new_part("Acme", "NEW1", "https://example.com/ds.pdf", tmp_path)[0] == 1  # exists
     assert newpart.new_part("Acme", "NEW2", "ftp://x", tmp_path)[0] == 1
+
+
+def test_newpart_std_adds_e96_resistors_and_e12_capacitors(tmp_path):
+    shutil.copytree(ROOT / "parts", tmp_path / "parts")
+    (tmp_path / "parts" / "series_used.toml").unlink(missing_ok=True)
+    rc, lines = newpart.std_pns(["ERJ-2RKF", "GCM188"], tmp_path)
+    assert rc == 0, lines
+    used = newpart.read_used(tmp_path / "parts" / "series_used.toml")
+    res = [pn for pn, s in used.items() if s.endswith("ERJ-2RKF")]
+    assert len(res) == 481 and "ERJ2RKF10R0X" in res and "ERJ2RKF1004X" in res
+    assert "ERJ2RKF1002X" in res  # 10 kohm
+    caps = [pn for pn, s in used.items() if s.endswith("GCM188")]
+    assert caps and all(pn.startswith("GCM188") and pn.endswith("D") for pn in caps)
+    assert newpart.std_pns(["ERJ-2RKF"], tmp_path)[1][-1].endswith("0 part numbers added, 481 already listed")
+    assert newpart.std_pns(["INA229AIDGS"], tmp_path)[0] == 1
