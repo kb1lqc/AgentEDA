@@ -140,10 +140,11 @@ def printed_pages(pages):
         c = set()
         for ln in pg["lines"]:
             for w in ln["words"]:
-                if w[1] < pg["h"] * 0.09 or w[1] > pg["h"] * 0.90:
-                    m = re.match(r"^(\d{1,4})(?:/\d{1,4})?$", w[4])
-                    if m:
-                        c.add(int(m.group(1)))
+                # a bare number counts in the outer 9 % / 10 %; an "N/M" folio (ST prints "106/236" at 88 % of the
+                # page height) is distinctive enough to count in the bottom 15 % too
+                m = re.match(r"^(\d{1,4})(/\d{1,4})?$", w[4])
+                if m and (w[1] < pg["h"] * 0.09 or w[1] > pg["h"] * (0.85 if m.group(2) else 0.90)):
+                    c.add(int(m.group(1)))
         cands[i] = c
     votes = {}
     for i, c in cands.items():

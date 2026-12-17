@@ -96,9 +96,15 @@ documented.
   (or a whole part) or refers to the list you just showed ("all of those"). A bare "correct" stamps nothing: ask which
   rows. Restate the exact `<Value>:<key>` rows before you run the command; "all of those" covers only the rows in your
   latest list.
+- A table mark (`eda.review mark <Value> --table "<title>" --hash <h>`) is the engineer's decision on one datasheet
+  table. Run it only after `eda.review show <Value> --table` and your row-by-row comparison of every MARK row with the
+  page crops, with no difference left open, and only when the engineer names that table as OK. Restate part, title,
+  row count and hash first. It marks only the rows the tool allows; the SKIPPED rows go row by row.
+- Rows no block analysis reads are not needed for release (`eda.review list` summarizes them per part). Never call
+  them due or tell the engineer they must be reviewed; offer a table review if the engineer wants them reviewed.
 - `reviewed` is the one state word, for a parameter row, the pin table, the footprint, a part and a component alike.
-  A part is fully reviewed only when `eda.review list` shows no row for it (`unreviewed` and `stale` rows both
-  appear): every parameter row, the pins and the footprint carry a current mark. Never say "verified" for it.
+  A part is fully reviewed only when `eda.review list --unused` shows no row for it (`unreviewed` and `stale` rows
+  both appear): every parameter row, the pins and the footprint carry a current mark. Never say "verified" for it.
 - Say a row is reviewed only when `eda.review list --all` shows it `reviewed`. A `stale` mark means the row changed
   after review.
 

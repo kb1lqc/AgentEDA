@@ -1,6 +1,6 @@
 ---
-description: Show the evidence for rows waiting for review - /review [<Value> | <Value>:<key> ...]
-argument-hint: [<Value> | <Value>:<key> ...]
+description: Show the evidence for rows waiting for review - /review [<Value> | <Value>:<key> ... | <Value> tables | <Value> table <title>]
+argument-hint: [<Value> | <Value>:<key> ... | <Value> tables | <Value> table <title>]
 ---
 
 Prepare a review session for: $ARGUMENTS
@@ -12,8 +12,11 @@ Prepare a review session for: $ARGUMENTS
    - Otherwise try the URL it prints: download the PDF to a temporary path, then `attach` it.
    - If neither works, ask the engineer to drag the datasheet PDF into the prompt, and stop for that part until
      they do. A PDF that arrived with no usable path cannot be used: ask for its path or a URL.
-1. No argument: run `.venv/bin/python -m eda.review list` and propose the first part, pins and footprint rows first.
-   A bare `<Value>`: list its rows with `eda.review list` and take that part's.
+1. No argument: run `.venv/bin/python -m eda.review list` and propose the first part, pins and footprint rows first,
+   then rows an analysis uses. The `2 | <Value> | <n> rows | ...` lines are rows no analysis uses: say they are not
+   needed for release, and offer a table review (step 6) only if the engineer wants them reviewed anyway.
+   A bare `<Value>`: run `eda.review list --unused` and take that part's rows, rank 0 and 1 first. If it has more than
+   a few dozen rank-2 rows, offer a table review (step 6) for them instead of row by row.
 2. Run `.venv/bin/python -m eda.review show <Ref> ...` for the rows (a few at a time) and read the crops it writes
    under `out/review/`.
 3. For each row give: the row as written, the cited page, the `table_xcheck` verdict, and your read of the crop. Flag
@@ -25,3 +28,19 @@ Prepare a review session for: $ARGUMENTS
    login; never guess it. The permission prompt that appears is their approval: do not work around it. If they
    decline, nothing is stamped.
 5. Run `eda.review list` again and report the remaining count, and anything the engineer did not name.
+
+Table review (`<Value> tables`, `<Value> table <title>`, or words such as "review Table 29 of the STM32"):
+
+6. `.venv/bin/python -m eda.review tables <Value>`: show the engineer the tables, largest `table mark covers` first,
+   as a short list (title, rows, how many a table mark covers, the xcheck counts). Propose one table at a time.
+7. `.venv/bin/python -m eda.review show <Value> --table "<title>"`. Read every crop it writes and compare every MARK
+   row's numbers, unit and conditions with the page. The cross-check is a second reader (for ST grids its AGREE
+   names the cell it read), not the review: compare every row, not a sample. Report: the table title, the row count, the hash,
+   the xcheck counts, each row where your reading differs from the stored row (with the page; these are findings to
+   fix, and the table is not offered for a mark until they are), and the SKIP rows with their reasons (they go row by
+   row, steps 2 to 4). Show one crop (the first page) so the engineer sees the table.
+8. Ask whether the table is OK. It counts only when the engineer names the table (or says "that table" right after
+   you showed it). Restate: part, table title, the number of rows it marks, the hash. Then run one plain command:
+   `.venv/bin/python -m eda.review mark <Value> --table "<title>" --hash <hash> --who <login>`. The permission prompt
+   is their approval. A `FAIL: ... changed since it was shown` means a row changed: go back to step 7.
+9. Report the PASS line (marked, left for row-by-row review, already reviewed) and the next table.

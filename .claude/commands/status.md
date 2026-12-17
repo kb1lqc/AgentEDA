@@ -6,7 +6,8 @@ Run `.venv/bin/python -m pytest` and `.venv/bin/python -m eda.check`, then
 `.venv/bin/python -m eda.review list`. Report, quoting the tools' own lines and numbers only:
 
 - the pytest result and the `eda.check` PASS/FAIL line (it counts parts and parts without a datasheet URL);
-- the closing line of `eda.review list` (rows by group: pins/footprint, used by an analysis, other);
+- the closing line of `eda.review list` (rows due for release: pins/footprint and rows an analysis uses; the other
+  rows are not used by any analysis and not needed for release: never call them due);
 - the parts with the most unreviewed pin and footprint rows.
 
 Also run `.venv/bin/python -m eda.lc status` and report its PASS/FAIL line and any item that is not Draft or that

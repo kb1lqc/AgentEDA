@@ -103,3 +103,140 @@ def test_newpart_std_adds_e96_resistors_and_e12_capacitors(tmp_path):
     assert caps and all(pn.startswith("GCM188") and pn.endswith("D") for pn in caps)
     assert newpart.std_pns(["ERJ-2RKF"], tmp_path)[1][-1].endswith("0 part numbers added, 481 already listed")
     assert newpart.std_pns(["INA229AIDGS"], tmp_path)[0] == 1
+
+
+# ---------------------------------------------------------------- list summary, table review
+
+TABLE_PART = '''[part]
+value = "TBL1"
+manufacturer = "Texas Instruments"
+datasheet_file = "docs/datasheets/ds.pdf"
+kicad_footprint = "TBL1.kicad_mod"
+{rows}'''
+
+
+def _row(key, sym, cite, unit, **vals):
+    nums = "".join(f"{k} = {v}\n" for k, v in vals.items())
+    return (f'\n[param.{key}]\nname = "n"\nsymbol = "{sym}"\nkind = "electrical"\nscope = "25C"\nunit = "{unit}"\n'
+            f'conditions = ""\ncite = "{cite}"\n{nums}')
+
+
+EC = "DS p.2, 6.5 Electrical Characteristics"
+
+
+@pytest.fixture
+def tbl(tmp_path, monkeypatch):
+    """A part whose rows cite a synthetic datasheet: vos AGREEs, ib DISAGREEs, iq is UNSURE (two IQ lines), vn
+    cites the '(continued)' page, gone cites a page the PDF lacks, aol is read by an analysis, vs is another table."""
+    pdf = tmp_path / "docs" / "datasheets" / "ds.pdf"
+    pdf.parent.mkdir(parents=True)
+    pdf.write_bytes(fx.build_pdf(fx.datasheet_pages()))
+    d = tmp_path / "parts" / "TexasInstruments" / "TBL1"
+    d.mkdir(parents=True)
+    rows = (_row("vos", "VOS", f"{EC}, VOS", "uV", typ=10, max=35)
+            + _row("ib", "IB", f"{EC}, IB", "nA", typ=0.1, max=0.9)
+            + _row("iq", "IQ", f"{EC}, IQ", "mA", typ=1.2, max=2)
+            + _row("vn", "VN", "DS p.3, 6.5 Electrical Characteristics (continued), VN", "nV/rtHz", typ=5)
+            + _row("gone", "X", f"DS p.9, 6.5 Electrical Characteristics, X", "V", max=1)
+            + _row("aol", "AOL", f"{EC}, AOL", "dB", min=100)
+            + _row("vs", "VS", "DS p.1, 6.1 Absolute Maximum Ratings, VS", "V", max=6))
+    (d / "component.toml").write_text(TABLE_PART.format(rows=rows))
+    (d / "TBL1.kicad_mod").write_text("(footprint x)")
+    monkeypatch.setattr(review, "ROOT", tmp_path)
+    monkeypatch.setattr(review, "find", lambda name: (d, None))
+    monkeypatch.setattr(review, "part_dirs", lambda: [d])
+    monkeypatch.setattr(review, "used_scores", lambda blocks=None: {"TBL1:aol": 0.5})
+    return d
+
+
+def test_table_title_joins_continued_pages_and_keeps_other_pdfs_apart():
+    assert review.table_title("DS p.106, Table 29. Peripheral  current, MDMA") == "Table 29. Peripheral current"
+    assert review.table_title("DS p.3, 6.5 Electrical Characteristics (continued), VN") == \
+        "6.5 Electrical Characteristics"
+    assert review.table_title("DS PDF p.3 (other.pdf), Ratings <+/-1 %>, P70") == "Ratings <+/-1 %> (other.pdf)"
+    assert review.table_title("DS p.8, Table 5. SPI logic inputs (CSN, SCK, and SDI) specification, IIL (CSN)") == \
+        "Table 5. SPI logic inputs (CSN, SCK, and SDI) specification"
+    assert review.table_title("[[pin]] table") is None
+
+
+def test_pick_table_by_title_start_at_a_word_boundary(tbl):
+    title, keys = review.pick_table(tbl, "6.5")
+    assert title == "6.5 Electrical Characteristics" and set(keys) == {"vos", "ib", "iq", "vn", "gone", "aol"}
+    with pytest.raises(KeyError, match="no such table"):
+        review.pick_table(tbl, "6.")  # not a word boundary: '6.5' and '6.1' both start with it, neither ends there
+    with pytest.raises(KeyError, match="no such table"):
+        review.pick_table(tbl, "Table 9")
+
+
+def test_list_collapses_rows_no_analysis_uses(tbl, capsys):
+    assert review.cmd_list([]) == 0
+    out = capsys.readouterr().out.strip().split("\n")
+    assert "1 | TBL1:aol | unreviewed | 0.5 | DS p.2, 6.5 Electrical Characteristics, AOL" in out
+    assert "2 | TBL1 | 6 rows | - | not used by any analysis: not needed for release" in out
+    assert out[-1] == ("3 rows due for release: 2 pins/footprint, 1 used by an analysis; "
+                       "6 other rows, not used by any analysis, not needed for release")
+    assert review.cmd_list(["--unused"]) == 0
+    out = capsys.readouterr().out
+    assert "2 | TBL1:vos | unreviewed" in out and "| 6 rows |" not in out
+
+
+def test_tables_counts_and_what_a_table_mark_covers(tbl, capsys):
+    assert review.cmd_tables(["TBL1"]) == 0
+    out = capsys.readouterr().out.strip().split("\n")
+    ec = next(ln for ln in out if "| 6.5 Electrical Characteristics |" in ln)
+    assert "| 6 rows | reviewed 0 stale 0 unreviewed 6 | used 1 |" in ec
+    assert "xcheck AGREE 1 DISAGREE 1 UNSURE 4 | table mark covers 3 | hash " in ec
+    assert out[-1] == "TBL1: 2 tables, 7 rows; table marks would cover 4 rows"
+
+
+def test_show_table_lists_rows_skips_first_and_crops_each_page(tbl, capsys):
+    assert review.cmd_show(["TBL1", "--table", "6.5"]) == 0
+    out = capsys.readouterr().out
+    rows = review.review_rows(tbl)
+    keys = review.tables_of(tbl)["6.5 Electrical Characteristics"]
+    assert f'table "6.5 Electrical Characteristics"  6 rows  hash {review.table_hash(keys, rows)}' in out
+    lines = [ln for ln in out.split("\n") if ln.split(" | ")[0] in keys]
+    assert [ln.endswith("| MARK") for ln in lines] == [False] * 3 + [True] * 3  # skipped rows first
+    assert "ib | unreviewed | IB |  | - / 0.1 / 0.9 nA | DISAGREE | SKIP: table_xcheck DISAGREE" in out
+    assert "aol | unreviewed | AOL |  | 100 / - / - dB | UNSURE | SKIP: used by a block analysis" in out
+    assert "gone | unreviewed | X |  | - / - / 1 V | UNSURE | SKIP: cited page not found once" in out
+    for p in (2, 3):
+        assert (tbl.parents[2] / "out" / "review" / "TBL1" / f"table-6-5-electrical-characteristics-p{p}.png").exists()
+
+
+def test_table_mark_needs_the_shown_hash_and_marks_only_the_rows_it_may(tbl, capsys):
+    rows = review.review_rows(tbl)
+    h = review.table_hash(review.tables_of(tbl)["6.5 Electrical Characteristics"], rows)
+    before = (tbl / "component.toml").read_text()
+    assert review.cmd_mark(["TBL1", "--table", "6.5", "--hash", "000000000000", "--who", "tester"]) == 1
+    assert "it changed since it was shown" in capsys.readouterr().out
+    assert (tbl / "component.toml").read_text() == before
+    assert review.cmd_mark(["TBL1", "--table", "6.5", "--hash", h]) == 2  # no --who
+    assert review.cmd_mark(["TBL1", "--table", "6.5", "--hash", h, "--who", "tester"]) == 0
+    out = capsys.readouterr().out
+    states = {k: r["state"] for k, r in review.review_rows(tbl).items()}
+    assert {k for k, s in states.items() if s == "reviewed"} == {"vos", "iq", "vn"}
+    assert "SKIPPED TBL1:ib: table_xcheck DISAGREE" in out and "SKIPPED TBL1:aol: used by a block analysis" in out
+    assert out.strip().split("\n")[-1] == ('PASS: 3 marks written for table "6.5 Electrical Characteristics"; '
+                                           "3 rows left for row-by-row review, 0 already reviewed")
+    h2 = review.table_hash(review.tables_of(tbl)["6.5 Electrical Characteristics"], review.review_rows(tbl))
+    assert h2 == h  # marks are not part of a row's hash
+    assert review.cmd_mark(["TBL1", "--table", "6.5", "--hash", h, "--who", "tester"]) == 0
+    assert capsys.readouterr().out.strip().endswith("0 marks written for table \"6.5 Electrical Characteristics\"; "
+                                                    "3 rows left for row-by-row review, 3 already reviewed")
+
+
+def test_table_mark_without_the_datasheet_writes_nothing(tbl, capsys):
+    (tbl.parents[2] / "docs" / "datasheets" / "ds.pdf").unlink()
+    rows = review.review_rows(tbl)
+    h = review.table_hash(review.tables_of(tbl)["6.5 Electrical Characteristics"], rows)
+    assert review.cmd_mark(["TBL1", "--table", "6.5", "--hash", h, "--who", "tester"]) == 1
+    assert "needs the page evidence. Nothing marked" in capsys.readouterr().out
+    assert all(r["state"] == "unreviewed" for r in review.review_rows(tbl).values())
+
+
+def test_mark_several_rows_writes_each_file_once(ina, capsys):
+    assert review.cmd_mark(["INA229AIDGS:footprint", "INA229AIDGS:vs_abs", "--who", "tester"]) == 0
+    rows = review_rows(ina)
+    assert rows["footprint"]["state"] == rows["vs_abs"]["state"] == "reviewed"
+    assert capsys.readouterr().out.strip().endswith("PASS: 2 marks written")

@@ -1,8 +1,14 @@
 """What needs review, the evidence for one row, and the engineer's review marks.
 
-    python -m eda.review list [--block <Block> | --board <Board>] [--all]
-        Rows without a current mark, ranked: each part's pins and footprint first, then the rows a block analysis
-        uses (largest sensitivity first), then the rest. --block / --board limit it to the parts those use.
+    python -m eda.review list [--block <Block> | --board <Board>] [--unused] [--all]
+        Rows due for release (no current mark), ranked: each part's pins and footprint first, then the rows a block
+        analysis uses (largest sensitivity first). Rows no analysis uses are not needed for release: one summary line
+        per part (rank 2); --unused lists them row by row. --all lists every row, reviewed ones too.
+        --block / --board limit it to the parts those use.
+    python -m eda.review tables <Value> [<Value> ...]
+        A part's parameter rows grouped by the datasheet table their cite names (a "(continued)" page joins its
+        table): rows, review states, rows an analysis uses, the table_xcheck counts, how many rows a table mark
+        would cover, and the table hash a table mark needs. Needs the datasheet on this machine for the counts.
     python -m eda.review pdfs [<Value> ...]
         Which parts have their datasheet PDF on this machine (datasheet_file in [part]), and the URL to get it from:
         `show` has no page evidence without it. One line per part: `<Value> | present|missing (why) | <file> | <url>`.
@@ -13,15 +19,27 @@
         Per row: the TOML table as written, its review state, the cited page resolved in the local datasheet
         (docs/datasheets/, never committed), the eda.extract.table_xcheck verdict, the text-layer lines holding the
         row's symbol, and a PNG crop of the cited table (out/review/<Dir>/<key>.png).
+    python -m eda.review show <Value> --table <title>
+        One datasheet table at once: its hash, one line per row (key, state, symbol, conditions, min/typ/max unit,
+        table_xcheck verdict; rows a table mark would leave out first, with the reason) and one crop per cited page
+        (out/review/<Dir>/table-<slug>-p<n>.png, e.g. table-29-peripheral-...-p104.png). <title> is the title `tables` prints, or a unique start of it
+        ("Table 29").
     python -m eda.review mark <Ref> [<Ref> ...] [--who <login>]
         The engineer's decision: run only for rows they named OK in chat (the permission prompt is their approval). Writes `reviewed = "<who> <YYYY-MM-DD> <hash12>"` over each row's current content.
         who: --who, else $AGENTEDA_WHO.
+    python -m eda.review mark <Value> --table <title> --hash <hash12> [--who <login>]
+        The engineer's decision on a whole table they named OK in chat, after `show --table`: marks each row of it,
+        with that row's own hash (an edit still makes only that row stale), except rows already reviewed, rows a
+        block analysis uses, rows table_xcheck DISAGREEs with and rows whose cited page is not found once; those
+        are listed SKIPPED, for row-by-row review. FAIL, writing nothing, when the table hash differs from --hash
+        (the table changed since `show`) or the datasheet is not on this machine.
 
 A Ref is "<Dir>:<key>": the part directory name (or a family's variant Value), and a [param] key, `pins` or
 `footprint` (a variant's own row: "<Variant>:<key>" or "<Dir>:variant.<Variant>.<key>").
 """
 
 import datetime
+import hashlib
 import os
 import re
 import subprocess
@@ -30,7 +48,7 @@ from pathlib import Path
 
 from .extract import ds_index as D
 from .extract import table_xcheck as T
-from .part import ROOT, find, part_dirs, read_toml, review_rows, set_mark, variants_of
+from .part import ROOT, find, part_dirs, read_toml, review_rows, set_marks, variants_of
 
 CITE_RE = re.compile(r"^DS (PDF )?p\.(\d+)(?:-\d+)? ?(?:\(([^()]+\.pdf)\))?,")
 
@@ -110,11 +128,175 @@ def cmd_list(args):
                   "List all rows by leaving out --block and --board.")
             return 2
     blocks = [ROOT / "blocks" / block] if block else None
-    rows = ranked(parts_used_by(block, board), used_scores(blocks), "--all" in args)
+    everything = "--all" in args
+    unused = everything or "--unused" in args
+    rows = ranked(parts_used_by(block, board), used_scores(blocks), everything)
+    per_part = {}
     for rank, ref, state, cite, score in rows:
-        print(f"{rank} | {ref} | {state} | {'-' if score is None else f'{score:.3g}'} | {cite}")
+        if rank < 2 or unused:
+            print(f"{rank} | {ref} | {state} | {'-' if score is None else f'{score:.3g}'} | {cite}")
+        else:
+            name = ref.split(":")[0]
+            per_part[name] = per_part.get(name, 0) + 1
+    for name, k in sorted(per_part.items(), key=lambda x: (-x[1], x[0])):
+        print(f"2 | {name} | {k} row{"s" if k != 1 else ""} | - | not used by any analysis: not needed for release")
     n = [sum(r[0] == k for r in rows) for k in range(3)]
-    print(f"{len(rows)} rows: {n[0]} pins/footprint, {n[1]} used by an analysis, {n[2]} other")
+    if everything:
+        print(f"{len(rows)} rows: {n[0]} pins/footprint, {n[1]} used by an analysis, {n[2]} other")
+    else:
+        print(f"{n[0] + n[1]} rows due for release: {n[0]} pins/footprint, {n[1]} used by an analysis; "
+              f"{n[2]} other rows, not used by any analysis, not needed for release")
+    return 0
+
+
+# ---------------------------------------------------------------- tables
+
+TITLE_RE = re.compile(r"^DS (?:PDF )?p\.\d+(?:-\d+)? ?(?:\(([^()]+\.pdf)\))?, ((?:[^,(]|\([^()]*\))+)")
+
+
+def table_title(cite):
+    """The datasheet table a cite names ('DS p.106, Table 29. Peripheral ..., <row>' -> 'Table 29. Peripheral ...'),
+    without a trailing '(continued)'; a cite into another PDF keeps that file name in brackets. None: no table."""
+    m = TITLE_RE.match(cite or "")
+    if not m:
+        return None
+    title = re.sub(r"\s*\(continued\)$", "", " ".join(m[2].split()), flags=re.I)
+    return f"{title} ({m[1]})" if m[1] else title
+
+
+def tables_of(folder, rows=None):
+    """{title: [key, ...]} of a part's parameter rows (variant rows too) by the table their cite names, in file
+    order. Rows whose cite names no table are not in any."""
+    out = {}
+    for key, r in (rows or review_rows(folder)).items():
+        title = table_title(r["cite"]) if r["kind"] == "row" else None
+        if title:
+            out.setdefault(title, []).append(key)
+    return out
+
+
+def table_hash(keys, rows):
+    """12 hex digits over the table's row keys and each row's own hash: any edit, added or removed row changes it."""
+    text = "\n".join(f"{k} {rows[k]['hash']}" for k in sorted(keys))
+    return hashlib.sha256(text.encode()).hexdigest()[:12]
+
+
+def pick_table(folder, name, rows=None):
+    """(title, keys) of the table named exactly, or by a unique start of its title that ends at a word boundary
+    ('Table 29' finds 'Table 29. ...' but not 'Table 290 ...'). KeyError otherwise."""
+    tables = tables_of(folder, rows)
+    want = " ".join(name.split())
+    if want in tables:
+        return want, tables[want]
+    hits = [t for t in tables if t.lower().startswith(want.lower()) and not t[len(want)].isalnum()]
+    if len(hits) == 1:
+        return hits[0], tables[hits[0]]
+    why = f"{len(hits)} tables start with it: " + "; ".join(hits) if hits else "no such table"
+    raise KeyError(f"{folder.name}: table {name!r}: {why} (see eda.review tables {folder.name})")
+
+
+def table_context(folder):
+    """What a table review needs from the part's datasheet, read once: {"checks": {key: (status, why)} from one
+    table_xcheck run, "pdf", "pages", "printed": {pdf page: printed page}, "why": None, or why there is no
+    evidence}."""
+    ctx = {"checks": {}, "pdf": None, "pages": [], "printed": {}, "why": None}
+    file = read_toml(folder / "component.toml")["part"].get("datasheet_file", "")
+    why = D.check_file(str(ROOT / file)) if file else "no datasheet_file"
+    if why:
+        ctx["why"] = f"datasheet {file or '-'} not on this machine ({why})"
+        return ctx
+    ctx["pdf"] = ROOT / file
+    rc, xhtml, _ = D.run(["pdftotext", "-bbox-layout", str(ctx["pdf"]), "-"])
+    if rc != 0:
+        ctx["why"] = "pdftotext failed"
+        return ctx
+    ctx["pages"] = D.parse_bbox(xhtml)
+    ctx["printed"], _ = D.printed_pages(ctx["pages"])
+    rows, fatal = T.check_rows(str(ctx["pdf"]), str(folder / "component.toml"))
+    ctx["checks"] = {k: (st, w) for k, st, w in rows}
+    if fatal:
+        ctx["checks"] = {}
+        ctx["xcheck_why"] = fatal
+    return ctx
+
+
+def cited_page(cite, ctx):
+    """(PDF page, printed page text) of a cite in the part's own datasheet, or None when it does not resolve to
+    one page (or names another PDF)."""
+    m = CITE_RE.match(cite or "")
+    if not m or m[3]:
+        return None
+    hits = [int(m[2])] if m[1] else [p for p, n in ctx["printed"].items() if n == int(m[2])]
+    return (hits[0], m[2]) if len(hits) == 1 and 1 <= hits[0] <= len(ctx["pages"]) else None
+
+
+def verdict_of(key, ctx):
+    if key.startswith("variant."):
+        return "UNSURE", "family variant row: table_xcheck does not read variants.toml"
+    if "xcheck_why" in ctx:
+        return "UNSURE", f"table_xcheck did not run: {ctx['xcheck_why']}"
+    return ctx["checks"].get(key, ("UNSURE", "not checked"))
+
+
+def used_keys(folder, scores):
+    """Keys of this part's rows a block analysis reads (scores from used_scores)."""
+    out = set()
+    for ref in scores:
+        name, _, key = ref.partition(":")
+        try:
+            if find(name.split("[")[0])[0] == folder:
+                out.add(key)
+        except (KeyError, LookupError, ValueError):
+            continue
+    return out
+
+
+def table_plan(keys, rows, ctx, used):
+    """[(key, why or None)]: why a table mark leaves a row out (None: it would mark the row). Left out: rows
+    already reviewed, rows a block analysis uses (they move a margin: row by row), rows table_xcheck DISAGREEs with,
+    and rows whose cited page is not found once in the datasheet (no page evidence). UNSURE rows are in: the
+    script could not read them, the engineer reads the page."""
+    out = []
+    for key in keys:
+        status, why = verdict_of(key, ctx)
+        if rows[key]["state"] == "reviewed":
+            out.append((key, "already reviewed"))
+        elif key in used:
+            out.append((key, "used by a block analysis: review it row by row"))
+        elif status == "DISAGREE":
+            out.append((key, f"table_xcheck DISAGREE: {why}"))
+        elif ctx["why"] or not cited_page(rows[key]["cite"], ctx):
+            out.append((key, "cited page not found once in the datasheet: no page evidence"))
+        else:
+            out.append((key, None))
+    return out
+
+
+def cmd_tables(names):
+    scores = used_scores()
+    for name in names:
+        folder, _ = find(name)
+        rows = review_rows(folder)
+        ctx = table_context(folder)
+        used = used_keys(folder, scores)
+        tables = tables_of(folder, rows)
+        total = 0
+        for title, keys in tables.items():
+            states = [rows[k]["state"] for k in keys]
+            verdicts = [verdict_of(k, ctx)[0] for k in keys]
+            plan = table_plan(keys, rows, ctx, used)
+            n = sum(w is None for _, w in plan)
+            total += n
+            xc = "-" if ctx["why"] else (f"AGREE {verdicts.count('AGREE')} DISAGREE {verdicts.count('DISAGREE')} "
+                                         f"UNSURE {verdicts.count('UNSURE')}")
+            print(f"{folder.name} | {title} | {len(keys)} rows | reviewed {states.count('reviewed')} stale "
+                  f"{states.count('stale')} unreviewed {states.count('unreviewed')} | used {len(used & set(keys))} | "
+                  f"xcheck {xc} | table mark covers {n} | hash {table_hash(keys, rows)}")
+        loose = sum(1 for k, r in rows.items() if r["kind"] == "row" and not table_title(r["cite"]))
+        print(f"{folder.name}: {len(tables)} tables, {sum(map(len, tables.values()))} rows"
+              + (f", {loose} rows whose cite names no table" if loose else "")
+              + f"; table marks would cover {total} rows"
+              + (f" ({ctx['why']}: no page evidence, so no table mark)" if ctx["why"] else ""))
     return 0
 
 
@@ -209,23 +391,81 @@ def evidence(folder, key, row, out_dir):
     out += [f"  | {t}" for t in lines[:5]]
     out_dir.mkdir(parents=True, exist_ok=True)
     doc, _ = D.build(str(pdf), str(out_dir), False, False)
-    want = re.sub(r"\s+", " ", row.get("cite", "").lower())
+    out.append(crop(pdf, pages, doc, pn, row.get("cite", ""), out_dir / f"{key}.png"))
+    return out
+
+
+def crop(pdf, pages, doc, pn, cite, png):
+    """Render the table the cite names on PDF page pn (the full page when its title is not found once) to png;
+    returns the `crop: ...` evidence line. doc is the ds_index build of the PDF."""
+    want = re.sub(r"\s+", " ", cite.lower())
     boxes = [h for it in doc.get("items", []) for h in it["hits"]
              if h["pdf_page"] == pn and re.sub(r"\s+", " ", h["title"].lower()) in want]
     pg = pages[pn - 1]
     box, dpi = (boxes[0]["table_bbox"], boxes[0]["dpi"]) if len(boxes) == 1 else ([0, 0, pg["w"], pg["h"]], 150)
-    png = out_dir / f"{key}.png"
     s = dpi / 72
+    png.unlink(missing_ok=True)
     subprocess.run(["pdftoppm", "-r", str(dpi), "-f", str(pn), "-l", str(pn), "-x", str(int(box[0] * s)),
                     "-y", str(int(box[1] * s)), "-W", str(int((box[2] - box[0]) * s) + 1),
                     "-H", str(int((box[3] - box[1]) * s) + 1), "-png", "-singlefile", str(pdf), str(png)[:-4]],
                    capture_output=True)
     shown = f"table '{boxes[0]['title']}'" if len(boxes) == 1 else "full page (cited table title not found once)"
-    out.append(f"crop: {png.relative_to(ROOT)} ({shown})" if png.exists() else "crop: pdftoppm failed")
-    return out
+    return f"crop: {png.relative_to(ROOT)} ({shown})" if png.exists() else "crop: pdftoppm failed"
+
+
+def slug(text):
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:60]
+
+
+def fmt_values(t):
+    vals = " / ".join("-" if t.get(k) is None else str(t[k]) for k in ("min", "typ", "max"))
+    return f"{vals} {t.get('unit', '')}".strip()
+
+
+def cmd_show_table(name, title):
+    folder, _ = find(name)
+    rows = review_rows(folder)
+    title, keys = pick_table(folder, title, rows)
+    ctx = table_context(folder)
+    plan = dict(table_plan(keys, rows, ctx, used_keys(folder, used_scores())))
+    data = read_toml(folder / "component.toml")
+    print(f"== {folder.name} table \"{title}\"  {len(keys)} rows  hash {table_hash(keys, rows)}  "
+          f"table mark covers {sum(w is None for w in plan.values())}")
+    if ctx["why"]:
+        print(f"datasheet: {ctx['why']}; no page evidence, so no table mark")
+    print("key | state | symbol | conditions | min / typ / max unit | table_xcheck | table mark")
+    for key in sorted(keys, key=lambda k: plan[k] is None):
+        if key.startswith("variant."):
+            _, v, k = key.split(".", 2)
+            t = variants_of(folder)[v]["param"][k]
+        else:
+            t = data["param"][key]
+        print(f"{key} | {rows[key]['state']} | {t.get('symbol', '')} | {t.get('conditions', '')} | "
+              f"{fmt_values(t)} | {'-' if ctx['why'] else verdict_of(key, ctx)[0]} | "
+              f"{'MARK' if plan[key] is None else 'SKIP: ' + plan[key]}")
+    if ctx["why"]:
+        return 0
+    out_dir = ROOT / "out" / "review" / folder.name
+    out_dir.mkdir(parents=True, exist_ok=True)
+    doc, _ = D.build(str(ctx["pdf"]), str(out_dir), False, False)
+    done = set()
+    for key in keys:
+        page = cited_page(rows[key]["cite"], ctx)
+        if page and page[0] not in done:
+            done.add(page[0])
+            png = out_dir / f"table-{slug(re.sub(r'^table\s+', '', title, flags=re.I))}-p{page[1]}.png"
+            print(f"page p.{page[1]} (PDF p.{page[0]}): "
+                  + crop(ctx["pdf"], ctx["pages"], doc, page[0], rows[key]["cite"], png))
+    return 0
 
 
 def cmd_show(refs):
+    if "--table" in refs:
+        i = refs.index("--table")
+        if i != 1 or len(refs) != 3:
+            print('usage: python -m eda.review show <Value> --table "<title>"')
+            return 2
+        return cmd_show_table(refs[0], refs[2])
     for ref in refs:
         folder, key = resolve(ref)
         r = review_rows(folder)[key]
@@ -244,28 +484,67 @@ def cmd_show(refs):
 
 # ---------------------------------------------------------------- mark
 
+def option(args, flag):
+    return args[args.index(flag) + 1] if flag in args and args.index(flag) + 1 < len(args) else None
+
+
 def cmd_mark(args):
-    who = args[args.index("--who") + 1] if "--who" in args else os.environ.get("AGENTEDA_WHO", "")
-    refs = [a for i, a in enumerate(args) if a != "--who" and (i == 0 or args[i - 1] != "--who")]
+    who = option(args, "--who") or os.environ.get("AGENTEDA_WHO", "")
+    flags = ("--who", "--table", "--hash")
+    refs = [a for i, a in enumerate(args) if a not in flags and (i == 0 or args[i - 1] not in flags)]
     if not re.fullmatch(r"\S+", who or ""):
         print("FAIL: give --who <login> (or set AGENTEDA_WHO)")
         return 2
-    targets = [resolve(ref) for ref in refs]  # every Ref must exist before any mark is written
     today = datetime.date.today().isoformat()
+    if "--table" in args:
+        return mark_table(refs, option(args, "--table"), option(args, "--hash"), who, today)
+    targets = [resolve(ref) for ref in refs]  # every Ref must exist before any mark is written
     for folder, key in targets:
         h = review_rows(folder)[key]["hash"]
         if not h:
             print(f"FAIL: {folder.name}:{key} has nothing to hash (missing file)")
             return 1
-        set_mark(folder, key, f"{who} {today} {h[:12]}")
-        print(f"MARKED {folder.name}:{key} = \"{who} {today} {h[:12]}\"")
+    for folder in dict.fromkeys(f for f, _ in targets):
+        rows = review_rows(folder)
+        set_marks(folder, {k: f"{who} {today} {rows[k]['hash'][:12]}" for f, k in targets if f == folder})
+    for folder, key in targets:
+        print(f"MARKED {folder.name}:{key} = \"{review_rows(folder)[key]['mark']}\"")
     print(f"PASS: {len(targets)} marks written")
+    return 0
+
+
+def mark_table(names, title, want_hash, who, today):
+    if len(names) != 1 or not title or not want_hash:
+        print('usage: python -m eda.review mark <Value> --table "<title>" --hash <hash12> --who <login>')
+        return 2
+    folder, _ = find(names[0])
+    rows = review_rows(folder)
+    title, keys = pick_table(folder, title, rows)
+    now = table_hash(keys, rows)
+    if now != want_hash:
+        print(f"FAIL: table \"{title}\" is now hash {now}, not {want_hash}: it changed since it was shown. "
+              f"Show it again (eda.review show {folder.name} --table ...); nothing marked")
+        return 1
+    ctx = table_context(folder)
+    if ctx["why"]:
+        print(f"FAIL: {folder.name}: {ctx['why']}; a table mark needs the page evidence. Nothing marked")
+        return 1
+    plan = table_plan(keys, rows, ctx, used_keys(folder, used_scores()))
+    marks = {k: f"{who} {today} {rows[k]['hash'][:12]}" for k, w in plan if w is None}
+    if marks:
+        set_marks(folder, marks)
+    for key, w in plan:
+        print(f"MARKED {folder.name}:{key} = \"{marks[key]}\"" if w is None else f"SKIPPED {folder.name}:{key}: {w}")
+    left = sum(1 for _, w in plan if w and w != "already reviewed")
+    print(f"PASS: {len(marks)} marks written for table \"{title}\"; {left} rows left for row-by-row review, "
+          f"{len(plan) - len(marks) - left} already reviewed")
     return 0
 
 
 def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
-    cmds = {"list": cmd_list, "pdfs": cmd_pdfs, "attach": cmd_attach, "show": cmd_show, "mark": cmd_mark}
+    cmds = {"list": cmd_list, "pdfs": cmd_pdfs, "attach": cmd_attach, "show": cmd_show, "mark": cmd_mark,
+            "tables": cmd_tables}
     if not args or args[0] not in cmds or (args[0] not in ("list", "pdfs") and len(args) < 2):
         print(__doc__)
         return 2
