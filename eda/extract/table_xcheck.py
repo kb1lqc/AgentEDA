@@ -18,6 +18,10 @@ Row status:
             not compare, a printed page that is not numbered, a rotated page, or a vendor not yet in TESTED_VENDORS.
   FAIL      (whole run) missing/truncated/scanned PDF, missing or empty toml, no MIN/TYP/MAX header in the PDF.
 Exit code: 1 on FAIL, 2 on any DISAGREE (and no FAIL), else 0. Summary line counts AGREE/DISAGREE/UNSURE/FAIL.
+
+For GRID_VENDORS (STMicroelectronics) a row the line reader leaves UNSURE goes to eda.extract.grid, which reads ruled
+grid tables cell by cell (merged label cells, Typ / Max TJ column groups, no MIN/TYP/MAX line); its reasons start
+"grid:", an AGREE names the cell it read, and its own UNSURE reason is added to the line reader's.
 """
 import os
 import re
@@ -25,9 +29,13 @@ import sys
 import tomllib
 
 from . import ds_index as D
+from . import grid as G
 
 # Vendors whose datasheets were run through the golden set with zero wrong AGREE (AgentEDA-Parts golden set, tools/TRUST.md).
 TESTED_VENDORS = ("Texas Instruments", "Analog Devices", "STMicroelectronics", "Infineon")  # name prefixes
+# Vendors whose ruled grid tables eda.extract.grid reads when the line reader is UNSURE (checked against the STM32H723
+# datasheet, tests/test_grid.py).
+GRID_VENDORS = ("STMicroelectronics",)
 
 NUM = re.compile(r"^[-+]?(?:\d+\.?\d*|\.\d+)$")
 UNIT_MAP = [("µ", "u"), ("μ", "u"), ("Ω", "ohm"), ("Ω", "ohm"), ("°C", "degC"),
@@ -172,7 +180,7 @@ def check_rows(pdf, toml_path):
     heads = {i: find_headers(p) for i, p in enumerate(pages, 1)}
     if not any(heads.values()):
         return [], "no MIN/TYP/MAX table header found in the PDF (no clean text-layer table to check)"
-    ylines = {}
+    ylines, rules = {}, {}
     rows = []
     for key in sorted(params):
         row = params[key]
@@ -198,13 +206,27 @@ def check_rows(pdf, toml_path):
         if not sym:
             rows.append((key, "UNSURE", "row has no symbol to locate it"))
             continue
-        if not heads[pg]:
-            rows.append((key, "UNSURE", "no MIN/TYP/MAX header on the cited page"))
-            continue
-        if pg not in ylines:
-            ylines[pg] = y_lines(pages[pg - 1])
-        rows.append((key,) + one_row(row, sym, ylines[pg], heads[pg]))
+        if heads[pg]:
+            if pg not in ylines:
+                ylines[pg] = y_lines(pages[pg - 1])
+            verdict = one_row(row, sym, ylines[pg], heads[pg])
+        else:
+            verdict = ("UNSURE", "no MIN/TYP/MAX header on the cited page")
+        if verdict[0] == "UNSURE" and vendor.startswith(GRID_VENDORS):
+            verdict = grid_verdict(verdict, row, pdf, pg, pages[pg - 1], rules)
+        rows.append((key,) + verdict)
     return rows, None
+
+
+def grid_verdict(line_verdict, row, pdf, pg, page, rules):
+    """The grid reader's verdict when it reaches one, else the line reader's UNSURE with the grid's reason added."""
+    if pg not in rules:
+        rules[pg] = G.page_rules(pdf, pg)
+    if rules[pg] is None:
+        return line_verdict
+    words = [w for ln in page["lines"] for w in ln["words"]]
+    st, why = G.check(row, words, page["lines"], rules[pg])
+    return (st, why) if st != "UNSURE" else (line_verdict[0], "%s; %s" % (line_verdict[1], why))
 
 
 def head_for(h_list, y):

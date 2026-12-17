@@ -119,8 +119,8 @@ anyway (say, the STM32's peripheral currents before you budget power), review a 
 > /review STM32H723ZET6 tables
 
 STM32H723ZET6: 66 tables, 2092 rows; table marks would cover 2066 rows. Largest first:
-- Table 29. Peripheral current consumption in Run mode: 568 rows, a table mark covers 568 (cross-check UNSURE on all:
-  it cannot read ST's per-VOS column layout, so the page image is the evidence).
+- Table 29. Peripheral current consumption in Run mode: 568 rows, a table mark covers 568 (the cross-check matched
+  548 of them cell by cell; 20 are UNSURE, I read those on the page).
 - Table 84. Minimum sampling time vs RAIN (12-bit ADC): 156 rows, covers <n>.
 - Table 81. Minimum sampling time vs RAIN (16-bit ADC): 126 rows, covers <n>.
 ...
@@ -128,8 +128,8 @@ Start with Table 29?
 
 > yes
 
-Table 29 (DS p.104-109), 568 rows, hash b88627aeafec. I compared every row with the six page crops: all 568 match the
-page (value, unit, VOS column, bus). No row is skipped. Here is p.104: [crop]
+Table 29 (DS p.104-109), 568 rows, hash b88627aeafec. The cross-check agreed on 548 rows. I compared every row with
+the six page crops: all 568 match the page (value, unit, VOS column, bus). No row is skipped. Here is p.104: [crop]
 Is Table 29 OK?
 
 > table 29 is ok

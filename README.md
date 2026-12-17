@@ -79,8 +79,8 @@ calls anything verified or final unless the tool's own state says so.
   of what moves each margin.
 - **Netlist check**: a drawn sheet or board against the library (MPN and revision) and the block definitions (roles,
   connections, repeated instances), with a parts lock for a board.
-- **Datasheet help**: a table index from the PDF, a row-by-row cross-check, a pin cross-check; all of them checks, never
-  a source of numbers.
+- **Datasheet help**: a table index from the PDF, a row-by-row cross-check (it also reads ST's ruled grid tables cell by
+  cell, merged rows included), a pin cross-check; all of them checks, never a source of numbers.
 
 ## Using the library in KiCad
 

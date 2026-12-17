@@ -34,8 +34,8 @@ Table review (`<Value> tables`, `<Value> table <title>`, or words such as "revie
 6. `.venv/bin/python -m eda.review tables <Value>`: show the engineer the tables, largest `table mark covers` first,
    as a short list (title, rows, how many a table mark covers, the xcheck counts). Propose one table at a time.
 7. `.venv/bin/python -m eda.review show <Value> --table "<title>"`. Read every crop it writes and compare every MARK
-   row's numbers, unit and conditions with the page. The cross-check is UNSURE on most vendor layouts, so your
-   comparison is the evidence: do it for every row, not a sample. Report: the table title, the row count, the hash,
+   row's numbers, unit and conditions with the page. The cross-check is a second reader (for ST grids its AGREE
+   names the cell it read), not the review: compare every row, not a sample. Report: the table title, the row count, the hash,
    the xcheck counts, each row where your reading differs from the stored row (with the page; these are findings to
    fix, and the table is not offered for a mark until they are), and the SKIP rows with their reasons (they go row by
    row, steps 2 to 4). Show one crop (the first page) so the engineer sees the table.

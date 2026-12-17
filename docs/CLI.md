@@ -124,6 +124,27 @@ vos: DISAGREE column MAX differs: table prints 35, committed 36 (CHECK ONLY, adj
 It never gives values to copy. Claude checks every DISAGREE and UNSURE row against the page image and fixes the row or
 reports the page.
 
+For STMicroelectronics parts, a row the line reader is UNSURE about also goes to the grid reader (`eda.extract.grid`):
+ST prints most characteristics as ruled grids (a value at a row label x column label, merged label cells over several
+rows, `Typ` / `Max TJ = 25 degC` column groups, no MIN/TYP/MAX header line). It renders the cited page with `pdftoppm`,
+finds the table rules, rebuilds the cells, and finds the one value cell whose labels and headers hold every word of the
+cite after the table title (and whose label numbers, such as `2.3 V` or a `550` MHz row, the row's cite, conditions or
+name all mention). Its verdicts start `grid:`; an AGREE names the cell it read:
+```
+.venv/bin/python -m eda.extract.table_xcheck docs/datasheets/stm32h723ze.pdf parts/STMicroelectronics/STM32H723ZET6/component.toml
+```
+```
+adc12_tsrain_r12_47_dir: AGREE grid: one cell per stored column; number and unit equal: MIN cell [Minimum sampling time (s) | (3) Direct channels | 12 bits | Resolution | 47 | R (Ω ) AIN]
+idd_run_itcm_pdis_vos0b_520mhz_typ: UNSURE no MIN/TYP/MAX header on the cited page; grid: 2 TYP cells match the cite
+idd_run_periph_ahb3_mdma_vos0: AGREE grid: one cell per stored column; number and unit equal: TYP cell [I DD(Typ) | VOS0 | AHB3 | Peripheral | MDMA | Peripheral | µA/MHz | Unit]
+...
+summary: AGREE=1414 DISAGREE=0 UNSURE=678 FAIL=0
+```
+Several matching cells (the cite names `vos0b`, which the table prints as `VOS0` with a footnote, so two VOS0 groups
+match), no matching cell, no unit, or a cell this row does not store (grid tables often keep each Max column as its own
+row) stay UNSURE. ST's newer template (light horizontal rules only, no vertical rules: the VNF1248F) has no cells to
+rebuild, so the grid reader adds nothing there. Other vendors keep the line reader alone (`GRID_VENDORS`).
+
 **f. Gates.** `.venv/bin/python -m eda.check INA821IDGK` and `.venv/bin/python -m pytest`; Claude then reports the
 verdict line and at most five findings. The part is `unreviewed` until the engineer reviews it (section 4).
 
@@ -253,8 +274,8 @@ is reviewed a table at a time. `.venv/bin/python -m eda.review tables STM32H723Z
 table their cite names (`DS p.<n>, <table title>, <row>`; a `(continued)` page joins its table) and prints one line
 per table and a total. Needs the datasheet on this machine (`pdfs`, `attach`):
 ```
-STM32H723ZET6 | Table 29. Peripheral current consumption in Run mode | 568 rows | reviewed 0 stale 0 unreviewed 568 | used 0 | xcheck AGREE 0 DISAGREE 0 UNSURE 568 | table mark covers 568 | hash b88627aeafec
-STM32H723ZET6 | Table 97. Operational amplifier characteristics | 46 rows | reviewed 0 stale 0 unreviewed 46 | used 0 | xcheck AGREE 1 DISAGREE 0 UNSURE 45 | table mark covers 46 | hash fa8d228537a5
+STM32H723ZET6 | Table 29. Peripheral current consumption in Run mode | 568 rows | reviewed 0 stale 0 unreviewed 568 | used 0 | xcheck AGREE 548 DISAGREE 0 UNSURE 20 | table mark covers 568 | hash b88627aeafec
+STM32H723ZET6 | Table 84. Minimum sampling time vs RAIN (12-bit ADC) | 156 rows | reviewed 0 stale 0 unreviewed 156 | used 0 | xcheck AGREE 156 DISAGREE 0 UNSURE 0 | table mark covers 156 | hash a8e2ce6312db
 ...
 STM32H723ZET6: 66 tables, 2092 rows; table marks would cover 2066 rows
 ```
@@ -269,14 +290,15 @@ with the reason) and one crop per cited page:
 ```
 == STM32H723ZET6 table "Table 29. Peripheral current consumption in Run mode"  568 rows  hash b88627aeafec  table mark covers 568
 key | state | symbol | conditions | min / typ / max unit | table_xcheck | table mark
-idd_run_periph_ahb3_mdma_vos0 | unreviewed | IDD(Typ) | TA = 25 degC; VDD = 3.3 V; VOS0; typical, per MHz of fCK (DS p.104 conditions) | - / 3.7 / - uA/MHz | UNSURE | MARK
+idd_run_periph_ahb3_mdma_vos0 | unreviewed | IDD(Typ) | TA = 25 degC; VDD = 3.3 V; VOS0; typical, per MHz of fCK (DS p.104 conditions) | - / 3.7 / - uA/MHz | AGREE | MARK
 ...
 page p.104 (PDF p.104): crop: out/review/STM32H723ZET6/table-29-peripheral-current-consumption-in-run-mode-p104.png (table 'Table 29. Peripheral current consumption in Run mode')
 page p.105 (PDF p.105): crop: out/review/STM32H723ZET6/table-29-peripheral-current-consumption-in-run-mode-p105.png (full page (cited table title not found once))
 ...
 ```
-Read every crop and compare every MARK row's numbers, unit and conditions with the page yourself: the cross-check
-cannot read most vendor table layouts, so this comparison is the evidence. Report to the engineer: the row count, the
+Read every crop and compare every MARK row's numbers, unit and conditions with the page yourself. The cross-check is
+a second reader, not the review: it is UNSURE on many layouts (all of ST's newer template, merged rows it cannot tell
+apart), and an AGREE row still gets your reading. Report to the engineer: the row count, the
 table_xcheck counts, every row where your reading differs from the stored row (with the page), and every SKIP row with
 its reason. Do not offer a table for a table mark while any of your readings differ; fix the row first (a mismatch is a
 finding, never something to stamp).
