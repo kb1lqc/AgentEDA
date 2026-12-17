@@ -7,10 +7,13 @@ merged label cells spanning several rows, no MIN/TYP/MAX header line). Standard 
    table rules. Rules that touch form one table; the cited table is the one under its "Table <n>" caption (or the only
    table on the page).
 2. Cells: each word belongs to the cell bounded by the nearest rules around it, so a merged cell (a "VOS0" label over
-   four rows) covers exactly the rows its rules enclose. Header cells sit above the first numeric cell.
+   four rows) covers exactly the rows its rules enclose. ST's newer template draws no header rules: each header cell
+   is filled dark with white text, and the filled block's edges are its rules. A page whose first table has no
+   caption above it continues the table the previous page's caption names.
 3. Columns: a cell is a value cell of kind min, typ or max when the header cells above it name exactly one of
-   Min/Minimum, Typ/Typical, Max/Maximum ("IDD(Typ)", "Max(2) / TJ = 25 degC", "Minimum sampling time (s)"). Other
-   cells are labels.
+   Min/Minimum, Typ/Typical, Max/Maximum ("IDD(Typ)", "Max(2) / TJ = 25 degC", "Minimum sampling time (s)"), or of
+   kind value under a bare "Value" header (absolute maximum ratings: "-0.3 to 70" is a min and a max, "200" the row's
+   one number). Other cells are labels. Header cells sit above the first numeric, dash or Value cell.
 4. Context of a value cell: its own headers, and every label cell its row band crosses with that label's headers.
 5. The row: words of the cite after the table title (the cite's words the page caption prints; parenthesised notes
    and the words row/column dropped). A word the table never prints is not used. A number must be a whole number in
@@ -56,10 +59,24 @@ def squash(t):
 
 
 def numbers_in(t):
-    """Whole numbers in a text: '2.7 v<=vdd<=3.6' -> {2.7, 3.6}; the digits of 'vos0' or 'ahb3' are not numbers."""
+    """Whole numbers in a text: '2.7 v<=vdd<=3.6' -> {2.7, 3.6}; the digits of identifiers ('vos0', 'ahb3',
+    'vntc_thr_10', 'cr#3', '0x1') are not numbers."""
     t = FOOT.sub(" ", norm(t))
     return {float(m.group()) for m in
-            re.finditer(r"(?<![a-z0-9.])[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?(?![0-9.a-z])", t)}
+            re.finditer(r"(?<![a-z0-9._#])[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?(?![0-9.a-z_])", t)}
+
+
+def holds(text_sq, word):
+    """A squashed text holds a cite word: the word occurs and is not followed by a digit or '_' (so 'vntc_thr_1' is
+    not in 'vntc_thr_10', 'mdma' not in 'mdma2'); a following letter is allowed ('dir' in 'direct')."""
+    w = squash(word)
+    i = text_sq.find(w)
+    while i >= 0:
+        nxt = text_sq[i + len(w):i + len(w) + 1]
+        if not (nxt.isdigit() or nxt == "_"):
+            return True
+        i = text_sq.find(w, i + 1)
+    return False
 
 
 def as_number(t):
@@ -72,9 +89,21 @@ def is_dash(t):
     return squash(t) in ("-", "--")
 
 
+def value_of(t):
+    """A Value cell: '-0.3 to 70' -> {'min': -0.3, 'max': 70.0}; '200' -> {'one': 200.0}; anything else (a formula,
+    'Internally limited') -> None."""
+    s = squash(t)
+    m = re.fullmatch(r"(%s)to(%s)" % (NUMBER.pattern, NUMBER.pattern), s)
+    if m:
+        return {"min": float(m[1]), "max": float(m[2])}
+    return {"one": float(s)} if NUMBER.fullmatch(s) else None
+
+
 def _words(text):
     nums, words = set(), []
-    for w in re.split(r"[\s,;]+", norm(re.sub(r"\([^()]*\)", " ", text))):
+    text = re.sub(r"\((?:\d{1,2}|(?:foot)?notes?\b[^()]*|ds\b[^()]*|see\b[^()]*)\)", " ", text, flags=re.I)
+    text = re.sub(r"\b(?:rows?|columns?|cols?)\s+\d+\b", " ", text, flags=re.I)  # 'row 1' is an ordinal, not a value
+    for w in re.split(r"[\s,;()]+", norm(text)):
         w = w.strip(".:;'\"")
         if not re.search(r"[a-z0-9]", w) or w in SKIP_WORDS:
             continue
@@ -128,24 +157,54 @@ def page_rules(pdf, pn, tmp=None):
     s = 72.0 / DPI
     hrun = [(y, a, b) for y in range(h) for a, b in _runs(data[y * w:(y + 1) * w], int(MIN_H / s))]
     vrun = [(x, a, b) for x in range(w) for a, b in _runs(data[x::w], int(MIN_V / s))]
-    return [(y * s, a * s, b * s) for y, a, b in _merge(hrun)], [(x * s, a * s, b * s) for x, a, b in _merge(vrun)]
+    hr, hb = _merge(hrun)
+    vr, _ = _merge(vrun)
+    # ST's newer template fills each header cell dark, cells apart by white gaps, with white text: the band above and
+    # below the text are blocks of the cell's width. Joined, a block is the cell; its edges are its rules, and the
+    # slivers of ink between its letters are not rules.
+    blocks = _join(hb, gap=int(10 / s))
+    blocks = [b for b in blocks if not any(o != b and o[0] - 2 <= b[0] and b[1] <= o[1] + 2 and o[2] - 2 <= b[2]
+                                           and b[3] <= o[3] + 2 for o in blocks)]  # pieces beside the letters
+    hr = [(y, a, b) for y, a, b in hr
+          if not any(y0 - 2 <= y <= y1 + 2 and a >= x0 - 2 and b <= x1 + 2 for y0, y1, x0, x1 in blocks)]
+    vr = [(x, a, b) for x, a, b in vr
+          if not any(x0 - 2 <= x <= x1 + 2 and a >= y0 - 2 and b <= y1 + 2 for y0, y1, x0, x1 in blocks)]
+    for y0, y1, x0, x1 in blocks:
+        hr += [(y0, x0, x1), (y1, x0, x1)]
+        vr += [(x0, y0, y1), (x1, y0, y1)]
+    return [(y * s, a * s, b * s) for y, a, b in hr], [(x * s, a * s, b * s) for x, a, b in vr]
+
+
+def _join(blocks, gap):
+    """Blocks of the same width (+-3 px) one above the other, at most `gap` pixels apart, are one block."""
+    out = []
+    for y0, y1, x0, x1 in sorted(blocks):
+        hit = next((o for o in out if abs(o[2] - x0) <= 3 and abs(o[3] - x1) <= 3 and 0 <= y0 - o[1] <= gap), None)
+        if hit:
+            hit[1], hit[2], hit[3] = max(hit[1], y1), min(hit[2], x0), max(hit[3], x1)
+        else:
+            out.append([y0, y1, x0, x1])
+    return [tuple(o) for o in out]
 
 
 def _merge(runs, thick=4):
-    """Runs on neighbouring pixel lines that overlap are one rule; its position is their middle. Anything thicker than
-    `thick` pixels (a filled block, a logo) is not a rule."""
+    """(rules, blocks): runs on neighbouring pixel lines with the same extent (+-2 px) are one object. Up to `thick`
+    pixels thick it is a rule (position = its middle line); thicker it is a filled block (a header band, a logo):
+    [(p0, p1, a, b)]."""
     done, active = [], []
     for p, a, b in sorted(runs):
         still = []
         for o in active:
             (still if p - o[1] <= 1 else done).append(o)
         active = still
-        hit = next((o for o in active if a < o[3] and b > o[2]), None)
+        hit = next((o for o in active if o[1] < p and abs(a - o[2]) <= 2 and abs(b - o[3]) <= 2), None)
         if hit:
             hit[1], hit[2], hit[3] = p, min(hit[2], a), max(hit[3], b)
         else:
             active.append([p, p, a, b])
-    return [((f + last) / 2, a, b) for f, last, a, b in done + active if last - f < thick]
+    objs = done + active
+    return ([((f + last) / 2, a, b) for f, last, a, b in objs if last - f < thick],
+            [(f, last, a, b) for f, last, a, b in objs if last - f >= thick])
 
 
 # ---------------------------------------------------------------- tables and cells
@@ -176,9 +235,9 @@ def tables(words, hs, vs, tol=2.0):
     for g in groups.values():
         h = [r for k, r in g if k == "h"]
         v = [r for k, r in g if k == "v"]
-        if len(h) >= 2 and len(v) >= 2:
-            out.append({"bbox": (min(r[1] for r in h), min(r[0] for r in h), max(r[2] for r in h), max(r[0] for r in h)),
-                        "h": h, "v": v})
+        box = (min(r[1] for r in h), min(r[0] for r in h), max(r[2] for r in h), max(r[0] for r in h)) if h else None
+        if len(h) >= 2 and len(v) >= 2 and box[3] - box[1] >= 12 and box[2] - box[0] >= 40:  # not a logo or a rule
+            out.append({"bbox": box, "h": h, "v": v})
     return sorted(out, key=lambda t: t["bbox"][1])
 
 
@@ -201,14 +260,25 @@ def cells(table, words, tol=1.0):
     return out
 
 
-def pick(tabs, lines, cite):
-    """(table, caption text) of the table under the caption 'Table <n>' the cite names, on this page; with no
-    'Table <n>' in the cite (or no such caption on the page), the only table on the page. (None, "") if neither."""
+def _captions(lines, n=r"\d+"):
+    return [ln for ln in lines if re.match(r"\s*Table\s+%s\b(?!\.\d)" % n, " ".join(w[4] for w in ln["words"]))]
+
+
+def pick(tabs, lines, cite, prev_lines=None):
+    """(table, caption text) of the table under the caption 'Table <n>' the cite names, on this page. A page without
+    that caption continues it when the previous page has it and this page's first table sits above every caption
+    on the page (ST's newer template prints no '(continued)' caption). With no 'Table <n>' in the cite, the only
+    table on the page. (None, "") if none of these."""
     m = re.search(r"\bTable\s+(\d+)\b", cite or "")
     if m:
-        caps = [ln for ln in lines if re.match(r"\s*Table\s+%s\b(?!\.\d)" % m[1], " ".join(w[4] for w in ln["words"]))]
+        caps = _captions(lines, m[1])
         if len(caps) > 1:
             return None, ""
+        prev = _captions(prev_lines or [], m[1])
+        if not caps and len(prev) == 1 and tabs:
+            first = tabs[0]["bbox"][1]
+            if not any(min(w[1] for w in ln["words"]) < first for ln in _captions(lines)):
+                return tabs[0], " ".join(w[4] for w in prev[0]["words"])
         if caps:
             y0 = min(w[1] for w in caps[0]["words"])
             below = [t for t in tabs if t["bbox"][1] >= y0]
@@ -225,10 +295,10 @@ def pick(tabs, lines, cite):
 
 def grid(cs):
     """Annotate cells: header flag, kind (min/typ/max/None) and the header chain above each cell."""
-    nums = [c for c in cs if as_number(c["text"]) is not None]
-    if not nums:
+    data = [c for c in cs if as_number(c["text"]) is not None or is_dash(c["text"]) or value_of(c["text"])]
+    if not data:
         return None
-    top = min(c["box"][1] for c in nums)
+    top = min(c["box"][1] for c in data)
     heads = [c for c in cs if c["box"][3] <= top + 1]
     for c in cs:
         c["header"] = c in heads
@@ -237,6 +307,8 @@ def grid(cs):
         kinds = {KINDS[w] for h in c["heads"] for w in re.findall(r"[a-z]+", FOOT.sub(" ", norm(h["text"])))
                  if w in KINDS}
         c["kind"] = kinds.pop() if len(kinds) == 1 else None
+        if not kinds and c["kind"] is None and any(re.fullmatch(r"values?", squash(h["text"])) for h in c["heads"]):
+            c["kind"] = "value"  # a single Value column (absolute maximum ratings): '-0.3 to 70' or '200'
         c["unit_col"] = any(re.fullmatch(r"units?", squash(h["text"])) for h in c["heads"])
     return cs
 
@@ -263,14 +335,15 @@ def matches(ctx, nums, words, table_text):
     tn = numbers_in(table_text)
     tsq = squash(table_text)
     return (all(n in cn for n in nums if n in tn)
-            and all(squash(w) in sq for w in words if squash(w) in tsq))
+            and all(holds(sq, w) for w in words if holds(tsq, w)))
 
 
-def check(row, page_words, lines, rules):
-    """(status, why) of one [param] row against the cited table on its page; rules from page_rules."""
+def check(row, page_words, lines, rules, prev_lines=None):
+    """(status, why) of one [param] row against the cited table on its page; rules from page_rules; prev_lines, the
+    previous page's lines, for a table continued from there."""
     hs, vs = rules
     tabs = tables(page_words, hs, vs)
-    t, caption = pick(tabs, lines, row.get("cite", ""))
+    t, caption = pick(tabs, lines, row.get("cite", ""), prev_lines)
     if t is None:
         return "UNSURE", "grid: cited table not found once among %d ruled tables on the page" % len(tabs)
     l, tp, r, b = t["bbox"]
@@ -284,10 +357,11 @@ def check(row, page_words, lines, rules):
         return "UNSURE", "grid: the cite names no row or column after the table title"
     table_text = " | ".join(c["text"] for c in cs)
     found = {}
-    for k in ("min", "typ", "max"):
+    for k in ("min", "typ", "max", "value"):
         cands = []
         for v in cs:
-            if v["header"] or v["kind"] != k or not (as_number(v["text"]) is not None or is_dash(v["text"])):
+            ok = value_of(v["text"]) if k == "value" else (as_number(v["text"]) is not None or is_dash(v["text"]))
+            if v["header"] or v["kind"] != k or not ok:
                 continue
             ctx, labels = context(v, cs)
             if matches(ctx, nums, words, table_text) and numbers_in(ctx) <= said:
@@ -296,6 +370,8 @@ def check(row, page_words, lines, rules):
     stored = {k: float(row[k]) for k in ("min", "typ", "max") if k in row}
     if not stored:
         return "UNSURE", "grid: row has no min/typ/max number"
+    if not any(found[k] for k in stored) and found["value"]:
+        return value_check(row, stored, found["value"], cs)
     for k, val in stored.items():
         c = found[k]
         if len(c) != 1:
@@ -318,6 +394,32 @@ def check(row, page_words, lines, rules):
                               "may hold it)" % (k.upper(), "%.6g" % as_number(found[k][0][0]["text"])))
     where = "; ".join("%s cell [%s]" % (k.upper(), clip(context(found[k][0][0], cs)[0])) for k in stored)
     return "AGREE", "grid: one cell per stored column; number and unit equal: " + where
+
+
+def value_check(row, stored, cands, cs):
+    """A row against a Value column cell: 'a to b' must equal the stored min and max (and nothing else stored); a
+    single number the row's one stored number."""
+    if len(cands) != 1:
+        return "UNSURE", "grid: %d Value cells match the cite" % len(cands)
+    v, labels = cands[0]
+    printed = value_of(v["text"])
+    unit = unit_of(v, labels)
+    if unit is None:
+        return "UNSURE", "grid: no unit cell for the Value cell"
+    if squash(unit) != squash(row.get("unit", "")):
+        return "UNSURE", "grid: printed unit %r differs from the stored unit" % unit
+    if "one" in printed:
+        if len(stored) != 1:
+            return "UNSURE", "grid: the Value cell prints one number, the row stores %d" % len(stored)
+        printed = {next(iter(stored)): printed["one"]}
+    elif set(stored) != {"min", "max"}:
+        return "UNSURE", "grid: the Value cell prints a range, the row stores %s" % "/".join(sorted(stored))
+    for k, val in stored.items():
+        p = printed[k]
+        if abs(p - val) > 1e-9 * max(abs(p), abs(val)):
+            return "DISAGREE", "grid: Value cell prints %s for %s, committed %s (CHECK ONLY, adjudicate on the page " \
+                               "image)" % ("%.6g" % p, k.upper(), "%.6g" % val)
+    return "AGREE", "grid: one Value cell; number(s) and unit equal: Value cell [%s]" % clip(context(v, cs)[0])
 
 
 def clip(text, n=110):

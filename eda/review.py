@@ -151,7 +151,7 @@ def cmd_list(args):
 
 # ---------------------------------------------------------------- tables
 
-TITLE_RE = re.compile(r"^DS (?:PDF )?p\.\d+(?:-\d+)? ?(?:\(([^()]+\.pdf)\))?, ([^,]+)")
+TITLE_RE = re.compile(r"^DS (?:PDF )?p\.\d+(?:-\d+)? ?(?:\(([^()]+\.pdf)\))?, ((?:[^,(]|\([^()]*\))+)")
 
 
 def table_title(cite):

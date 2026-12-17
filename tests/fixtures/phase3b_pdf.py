@@ -5,11 +5,12 @@ def _esc(s):
     return s.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
 
 
-def build_pdf(pages, scanned=(), rotate=(), rules=(), vrules=()):
-    """pages: list of lists of (x, y_from_top, size, text). Text is latin-1 (WinAnsi); y measured from the top of a
-    612x792 page. scanned: 1-based page numbers that are an image only (no text layer) instead of the text.
-    rules: (page, x0, y_from_top, x1, gray) horizontal 0.8 pt table rules (gray 0 = black, 0.75 = light).
-    vrules: (page, x, y0_from_top, y1_from_top, gray) vertical 0.8 pt table rules."""
+def build_pdf(pages, scanned=(), rotate=(), rules=(), vrules=(), fills=()):
+    """pages: list of lists of (x, y_from_top, size, text[, gray]). Text is latin-1 (WinAnsi); y measured from the top
+    of a 612x792 page; gray 1 is white text. scanned: 1-based page numbers that are an image only (no text layer)
+    instead of the text. rules: (page, x0, y_from_top, x1, gray) horizontal 0.8 pt table rules (gray 0 = black,
+    0.75 = light). vrules: (page, x, y0_from_top, y1_from_top, gray) vertical 0.8 pt table rules.
+    fills: (page, x0, y0_from_top, x1, y1_from_top, gray) filled rectangles, drawn first (a dark header cell)."""
     objs = []  # bytes bodies, object number = index + 1
 
     def add(b):
@@ -27,8 +28,11 @@ def build_pdf(pages, scanned=(), rotate=(), rules=(), vrules=()):
             content = b"q 612 0 0 792 0 0 cm /Im0 Do Q"
         else:
             parts = []
-            for x, y, size, text in items:
-                parts.append("BT /F1 %g Tf %g %g Td (%s) Tj ET" % (size, x, 792 - y, _esc(text)))
+            for pg, x0, y0, x1, y1, gray in fills:
+                if pg == n:
+                    parts.append("%g g %g %g %g %g re f 0 g" % (gray, x0, 792 - y1, x1 - x0, y1 - y0))
+            for x, y, size, text, *gray in items:
+                parts.append("%g g BT /F1 %g Tf %g %g Td (%s) Tj ET 0 g" % ((gray or [0])[0], size, x, 792 - y, _esc(text)))
             for pg, x0, y, x1, gray in rules:
                 if pg == n:
                     parts.append("%g g %g %g %g 0.8 re f 0 g" % (gray, x0, 792 - y - 0.4, x1 - x0))

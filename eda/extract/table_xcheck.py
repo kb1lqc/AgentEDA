@@ -213,19 +213,20 @@ def check_rows(pdf, toml_path):
         else:
             verdict = ("UNSURE", "no MIN/TYP/MAX header on the cited page")
         if verdict[0] == "UNSURE" and vendor.startswith(GRID_VENDORS):
-            verdict = grid_verdict(verdict, row, pdf, pg, pages[pg - 1], rules)
+            verdict = grid_verdict(verdict, row, pdf, pg, pages, rules)
         rows.append((key,) + verdict)
     return rows, None
 
 
-def grid_verdict(line_verdict, row, pdf, pg, page, rules):
+def grid_verdict(line_verdict, row, pdf, pg, pages, rules):
     """The grid reader's verdict when it reaches one, else the line reader's UNSURE with the grid's reason added."""
     if pg not in rules:
         rules[pg] = G.page_rules(pdf, pg)
     if rules[pg] is None:
         return line_verdict
+    page = pages[pg - 1]
     words = [w for ln in page["lines"] for w in ln["words"]]
-    st, why = G.check(row, words, page["lines"], rules[pg])
+    st, why = G.check(row, words, page["lines"], rules[pg], pages[pg - 2]["lines"] if pg > 1 else None)
     return (st, why) if st != "UNSURE" else (line_verdict[0], "%s; %s" % (line_verdict[1], why))
 
 

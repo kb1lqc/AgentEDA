@@ -138,12 +138,27 @@ adc12_tsrain_r12_47_dir: AGREE grid: one cell per stored column; number and unit
 idd_run_itcm_pdis_vos0b_520mhz_typ: UNSURE no MIN/TYP/MAX header on the cited page; grid: 2 TYP cells match the cite
 idd_run_periph_ahb3_mdma_vos0: AGREE grid: one cell per stored column; number and unit equal: TYP cell [I DD(Typ) | VOS0 | AHB3 | Peripheral | MDMA | Peripheral | µA/MHz | Unit]
 ...
-summary: AGREE=1414 DISAGREE=0 UNSURE=678 FAIL=0
+summary: AGREE=1476 DISAGREE=0 UNSURE=616 FAIL=0
 ```
 Several matching cells (the cite names `vos0b`, which the table prints as `VOS0` with a footnote, so two VOS0 groups
 match), no matching cell, no unit, or a cell this row does not store (grid tables often keep each Max column as its own
-row) stay UNSURE. ST's newer template (light horizontal rules only, no vertical rules: the VNF1248F) has no cells to
-rebuild, so the grid reader adds nothing there. Other vendors keep the line reader alone (`GRID_VENDORS`).
+row) stay UNSURE.
+
+ST's newer template (the VNF1248F: dark filled header cells with white text, light rules) reads the same way: the
+filled header blocks count as cell edges. Its `Value` column (absolute maximum ratings) holds `a to b` for a stored
+min / max, or one number for a row that stores one; continuation pages (no caption, the table runs on from the page
+before) are read too:
+```
+.venv/bin/python -m eda.extract.table_xcheck docs/datasheets/DS_vnf1248f.pdf parts/STMicroelectronics/VNF1248F/component.toml
+```
+```
+abs_ignd: AGREE grid: one Value cell; number(s) and unit equal: Value cell [Value | mA | Unit | -I GND | Symbol | GND pin reverse DC current | Parameter]
+...
+summary: AGREE=195 DISAGREE=0 UNSURE=102 FAIL=0
+```
+Its UNSURE rows are mostly convention rows the table does not print (tolerances, `_ref` values), formulas, ESD
+ratings and unit spellings the reader does not equate (kSample/s against kHz). Other vendors keep the line reader
+alone (`GRID_VENDORS`).
 
 **f. Gates.** `.venv/bin/python -m eda.check INA821IDGK` and `.venv/bin/python -m pytest`; Claude then reports the
 verdict line and at most five findings. The part is `unreviewed` until the engineer reviews it (section 4).
@@ -274,7 +289,7 @@ is reviewed a table at a time. `.venv/bin/python -m eda.review tables STM32H723Z
 table their cite names (`DS p.<n>, <table title>, <row>`; a `(continued)` page joins its table) and prints one line
 per table and a total. Needs the datasheet on this machine (`pdfs`, `attach`):
 ```
-STM32H723ZET6 | Table 29. Peripheral current consumption in Run mode | 568 rows | reviewed 0 stale 0 unreviewed 568 | used 0 | xcheck AGREE 548 DISAGREE 0 UNSURE 20 | table mark covers 568 | hash b88627aeafec
+STM32H723ZET6 | Table 29. Peripheral current consumption in Run mode | 568 rows | reviewed 0 stale 0 unreviewed 568 | used 0 | xcheck AGREE 564 DISAGREE 0 UNSURE 4 | table mark covers 568 | hash b88627aeafec
 STM32H723ZET6 | Table 84. Minimum sampling time vs RAIN (12-bit ADC) | 156 rows | reviewed 0 stale 0 unreviewed 156 | used 0 | xcheck AGREE 156 DISAGREE 0 UNSURE 0 | table mark covers 156 | hash a8e2ce6312db
 ...
 STM32H723ZET6: 66 tables, 2092 rows; table marks would cover 2066 rows
@@ -297,8 +312,8 @@ page p.105 (PDF p.105): crop: out/review/STM32H723ZET6/table-29-peripheral-curre
 ...
 ```
 Read every crop and compare every MARK row's numbers, unit and conditions with the page yourself. The cross-check is
-a second reader, not the review: it is UNSURE on many layouts (all of ST's newer template, merged rows it cannot tell
-apart), and an AGREE row still gets your reading. Report to the engineer: the row count, the
+a second reader, not the review: it is UNSURE on many layouts (merged rows it cannot tell apart, formulas, rows the table
+does not print), and an AGREE row still gets your reading. Report to the engineer: the row count, the
 table_xcheck counts, every row where your reading differs from the stored row (with the page), and every SKIP row with
 its reason. Do not offer a table for a table mark while any of your readings differ; fix the row first (a mismatch is a
 finding, never something to stamp).

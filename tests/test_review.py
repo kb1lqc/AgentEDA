@@ -154,6 +154,8 @@ def test_table_title_joins_continued_pages_and_keeps_other_pdfs_apart():
     assert review.table_title("DS p.3, 6.5 Electrical Characteristics (continued), VN") == \
         "6.5 Electrical Characteristics"
     assert review.table_title("DS PDF p.3 (other.pdf), Ratings <+/-1 %>, P70") == "Ratings <+/-1 %> (other.pdf)"
+    assert review.table_title("DS p.8, Table 5. SPI logic inputs (CSN, SCK, and SDI) specification, IIL (CSN)") == \
+        "Table 5. SPI logic inputs (CSN, SCK, and SDI) specification"
     assert review.table_title("[[pin]] table") is None
 
 

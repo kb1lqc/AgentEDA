@@ -125,3 +125,129 @@ def test_other_vendors_keep_the_line_reader(tmp_path):
     toml.write_text('[part]\nmanufacturer = "Texas Instruments"\n' + ROWS["typ_vos0_300"][0])
     rows, _ = T.check_rows(str(pdf), str(toml))
     assert rows[0][1] == "UNSURE" and "grid" not in rows[0][2]
+
+
+# ---------------------------------------------------------------- ST's newer template (VNF1248F)
+# Header cells filled dark with white text and 1 pt white gaps, light gray body rules, no '(continued)' caption.
+
+def band(page, y, cols, gray=0.1):
+    """Filled header cells over [x0, x1) column edges with 1 pt gaps, and their white labels."""
+    fills = [(page, a + 0.5, y, b - 0.5, y + 16, gray) for (a, b, _t) in cols]
+    text = [(a + 4, y + 11, 8, t, 1) for (a, b, t) in cols]
+    return fills, text
+
+
+def body(page, edges, top, rows_y, extra_h=()):
+    """Light rules: a horizontal at every row edge in rows_y (full width unless given in extra_h) and verticals."""
+    h = [(page, edges[0], y, edges[-1], 0.75) for y in rows_y if y not in dict(extra_h)]
+    h += [(page, x0, y, x1, 0.75) for y, (x0, x1) in extra_h]
+    v = [(page, x, top, rows_y[-1], 0.75) for x in edges]
+    return h, v
+
+
+T2 = [(60, 120, "Symbol"), (120, 300, "Parameter"), (300, 420, "Value"), (420, 470, "Unit")]
+T3 = [(60, 120, "Symbol"), (120, 240, "Parameter"), (240, 330, "Test conditions"), (330, 370, "Min."),
+      (370, 410, "Typ."), (410, 450, "Max."), (450, 490, "Unit")]
+E3 = [60, 120, 240, 330, 370, 410, 450, 490]
+
+
+def new_template_pdf():
+    f1, t1 = band(1, 100, T2)
+    h1, v1 = body(1, [60, 120, 300, 420, 470], 116, [132, 148, 164])
+    t1 += [(150, 90, 10, "Table 2. Absolute maximum ratings"),
+           (65, 127, 8, "VS"), (125, 127, 8, "Supply voltage"), (305, 127, 8, "-0.3 to 70"), (425, 127, 8, "V"),
+           (65, 143, 8, "-IGND"), (125, 143, 8, "GND reverse current"), (305, 143, 8, "200"), (425, 143, 8, "mA"),
+           (65, 159, 8, "VDIAG"), (125, 159, 8, "DIAG voltage"), (305, 159, 8, "-0.3 to V3V3 + 0.3"),
+           (425, 159, 8, "V")]
+    f3, t3 = band(1, 200, T3)
+    # IIH merged over the CSN and SCK rows; the mV unit merged over the VTHR rows
+    h3, v3 = body(1, E3, 216, [232, 248, 264, 280], extra_h=[(232, (120, 490)), (264, (60, 450))])
+    t3 += [(150, 190, 10, "Table 3. Thresholds"), (65, 245, 8, "IIH"),
+           (125, 227, 8, "High level input current (CSN)"), (245, 227, 8, "VIH = 2.1 V"), (335, 227, 8, "-18"),
+           (375, 227, 8, "-"), (415, 227, 8, "-10"), (455, 227, 8, "\xb5A"),
+           (125, 243, 8, "High level input current (SCK)"), (245, 243, 8, "VIH = 2.1 V"), (335, 243, 8, "-13"),
+           (375, 243, 8, "-"), (415, 243, 8, "-3"), (455, 243, 8, "\xb5A"),
+           (65, 259, 8, "VTHR_1"), (125, 259, 8, "Threshold"), (245, 259, 8, "THR = 0x1"), (335, 259, 8, "-"),
+           (375, 259, 8, "98.76"), (415, 259, 8, "-"), (455, 268, 8, "mV"),
+           (65, 275, 8, "VTHR_10"), (125, 275, 8, "Threshold"), (245, 275, 8, "THR = 0xA"), (335, 275, 8, "-"),
+           (375, 275, 8, "37.5"), (415, 275, 8, "-"), fx.footer(1)]
+    # page 2: a logo, Table 3 continued (header band again, no caption), then a captioned Table 4
+    f4, t4 = band(2, 80, T3)
+    h4, v4 = body(2, E3, 96, [112])
+    f5, t5 = band(2, 160, T3)
+    h5, v5 = body(2, E3, 176, [192])
+    t4 += [(65, 107, 8, "VTHR_2"), (125, 107, 8, "Threshold"), (245, 107, 8, "THR = 0x2"), (335, 107, 8, "-"),
+           (375, 107, 8, "50"), (415, 107, 8, "-"), (455, 107, 8, "mV")]
+    t5 += [(150, 150, 10, "Table 4. Other"), (65, 187, 8, "VTHR_2"), (125, 187, 8, "Other"), (335, 187, 8, "1"),
+           (375, 187, 8, "2"), (415, 187, 8, "3"), (455, 187, 8, "mV"), fx.footer(2)]
+    logo = [(2, 50, 40, 80, 52, 0)]
+    return fx.build_pdf([t1 + t3, t4 + t5], rules=h1 + h3 + h4 + h5, vrules=v1 + v3 + v4 + v5,
+                        fills=f1 + f3 + f4 + f5 + logo)
+
+
+def vrow(key, cite, unit, conditions="", **vals):
+    nums = "".join(f"{k} = {v}\n" for k, v in vals.items())
+    return (f'\n[param.{key}]\nname = "n"\nsymbol = "S"\nkind = "electrical"\nscope = "25C"\nunit = "{unit}"\n'
+            f'conditions = "{conditions}"\ncite = "{cite}"\n{nums}')
+
+
+C2, C3 = "DS p.1, Table 2. Absolute maximum ratings", "DS p.1, Table 3. Thresholds"
+NEW = {
+    "vs": (vrow("vs", f"{C2}, VS", "V", min=-0.3, max=70), "AGREE", "grid: one Value cell"),
+    "ignd": (vrow("ignd", f"{C2}, -IGND", "mA", max=200), "AGREE", "grid: one Value cell"),
+    "ignd_wrong": (vrow("ignd_wrong", f"{C2}, -IGND", "mA", max=250), "DISAGREE", "grid: Value cell prints 200"),
+    "vdiag_formula": (vrow("vdiag_formula", f"{C2}, VDIAG", "V", min=-0.3, max=4.6), "UNSURE", "grid: 0 MIN cells"),
+    "iih_csn": (vrow("iih_csn", f"{C3}, IIH (CSN)", "uA", "VIH = 2.1 V", min=-18, max=-10), "AGREE", "grid: one cell"),
+    "iih_sck": (vrow("iih_sck", f"{C3}, IIH (SCK)", "uA", "VIH = 2.1 V", min=-13, max=-3), "AGREE", "grid: one cell"),
+    "vthr_1": (vrow("vthr_1", f"{C3}, VTHR_1", "mV", "THR = 0x1", typ=98.76), "AGREE", "TYP cell [Typ. | VTHR_1 |"),
+    "vthr_10_ordinal": (vrow("vthr_10_ordinal", f"{C3}, VTHR_10 row 2", "mV", "THR = 0xA", typ=37.5), "AGREE",
+                        "TYP cell [Typ. | VTHR_10 |"),
+    "vthr_2_continued": (vrow("vthr_2_continued", "DS p.2, Table 3. Thresholds, VTHR_2", "mV", "THR = 0x2", typ=50),
+                         "AGREE", ""),
+}
+
+
+@pytest.fixture
+def new_checked(tmp_path):
+    pdf = tmp_path / "new.pdf"
+    pdf.write_bytes(new_template_pdf())
+    toml = tmp_path / "component.toml"
+    toml.write_text('[part]\nmanufacturer = "STMicroelectronics"\n' + "".join(r for r, _, _ in NEW.values()))
+    rows, fatal = T.check_rows(str(pdf), str(toml))
+    assert fatal is None
+    return {k: (s, why) for k, s, why in rows}
+
+
+@pytest.mark.parametrize("key", sorted(NEW))
+def test_new_template_rows(new_checked, key):
+    status, why = new_checked[key]
+    assert status == NEW[key][1] and NEW[key][2] in why, why
+
+
+def test_new_template_header_cells_are_the_filled_blocks(tmp_path):
+    pdf = tmp_path / "new.pdf"
+    pdf.write_bytes(new_template_pdf())
+    from eda.extract import ds_index as D
+    rc, xhtml, _ = D.run(["pdftotext", "-bbox-layout", str(pdf), "-"])
+    pages = D.parse_bbox(xhtml)
+    near = lambda a, b: all(abs(x - y) <= 1.5 for x, y in zip(a, b))
+    words = [w for ln in pages[0]["lines"] for w in ln["words"]]
+    t, _ = G.pick(G.tables(words, *G.page_rules(str(pdf), 1)), pages[0]["lines"], f"{C3}, VTHR_1")
+    cells = {c["text"]: c["box"] for c in G.cells(t, words)}
+    assert near(cells["Min."], (330, 200, 370, 216)) and near(cells["IIH"], (60, 216, 120, 248))
+    # page 2: the logo is no table; with no caption above it, the first table continues Table 3 from page 1
+    words2 = [w for ln in pages[1]["lines"] for w in ln["words"]]
+    tabs = G.tables(words2, *G.page_rules(str(pdf), 2))
+    assert len(tabs) == 2
+    t, cap = G.pick(tabs, pages[1]["lines"], "DS p.2, Table 3. Thresholds, VTHR_2", pages[0]["lines"])
+    assert t is tabs[0] and cap.startswith("Table 3. Thresholds")
+    assert G.pick(tabs, pages[1]["lines"], "DS p.2, Table 3. Thresholds, VTHR_2") == (None, "")  # no previous page
+    assert G.pick(tabs, pages[1]["lines"], "DS p.2, Table 4. Other, VTHR_2")[0] is tabs[1]
+
+
+def test_identifier_digits_are_not_numbers_and_a_word_ends_before_a_digit():
+    assert G.numbers_in("V NTC_THR_10 | field of CR#3 | THR = 0xA | 2.1 V") == {2.1}
+    assert not G.holds(G.squash("V NTC_THR_10"), "vntc_thr_1") and G.holds(G.squash("V NTC_THR_1"), "vntc_thr_1")
+    assert G.holds(G.squash("(3) Direct channels"), "dir") and not G.holds(G.squash("MDMA2"), "mdma")
+    assert G.cite_words("DS p.7, Table 4. Supply, IOUT_ON row 1 (note 2)", "Table 4. Supply") == (set(), ["iout_on"])
+    assert G.cite_words("DS p.8, Table 5. SPI, IIH (CSN)", "Table 5. SPI") == (set(), ["iih", "csn"])
