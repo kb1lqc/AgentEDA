@@ -11,6 +11,10 @@
         against the datasheet's Pin Functions table so a pin can be OK instead of UNSURE; datasheet_file records the
         copy. A PDF that is missing or not a PDF is a FAIL; one with no usable text layer is UNSURE (pins unchecked).
         Without --datasheet-url, datasheet_url stays empty (an open item for eda.check).
+    python -m eda.newpart std <Series> [<Series> ...]
+        Adds the standard set of each series to parts/series_used.toml: every E96 value of a resistor series, and
+        for a capacitor series each E12 capacitance that has a C0G +/-5 % and an X7R +/-10 % row at 50 Vdc in its
+        catalog.csv. A name that is no such series is a FAIL and nothing is written.
     python -m eda.newpart pn <PN> [<PN> ...]
         Decodes each orderable PN of a series in the library (eda.series.decode) and adds it to
         parts/series_used.toml, the list the KiCad library builds one derived symbol for.
@@ -36,7 +40,7 @@ value           = "{value}"
 mpn             = ""   # exact orderable number
 manufacturer    = ""   # as printed in the datasheet
 description     = ""   # one line
-category        = ""   # snake_case part kind
+category        = ""   # snake_case kind; must contain a library group word: ic kinds (amplifier, controller, driver, monitor, regulator, ...), mosfet, resistor, capacitor, inductor, connector, diode, or misc_<kind>
 package         = ""   # package name and drawing code as printed
 datasheet_url   = "{url}"   # recorded, not fetched
 datasheet_file  = "{pdf}"   # git-ignored PDF
@@ -173,10 +177,41 @@ def add_pns(pns, root=ROOT):
     return int(bool(fails)), lines + [f"{'FAIL' if fails else 'PASS'}: {len(pns)} part numbers, {fails} FAIL"]
 
 
+def std_pns(series_names, root=ROOT):
+    """(exit code, lines): the standard set of each named series (E96 resistors; E12 C0G and X7R capacitors) added to
+    parts/series_used.toml. A name that is not a resistor or capacitor series is a FAIL and nothing is written."""
+    from .part import part_dirs
+    dirs = {d.name: d for d in part_dirs(root)}
+    new, lines, fails = {}, [], 0
+    for name in series_names:
+        d = dirs.get(name)
+        info = read_toml(d / "component.toml").get("part", {}) if d else {}
+        try:
+            pns = series.standard_pns(d, info) if d else None
+            if pns is None:
+                raise ValueError(f"{name}: no such series in parts/")
+        except ValueError as e:
+            lines.append(f"{name} | FAIL | {e}")
+            fails += 1
+            continue
+        for pn in pns:
+            new[pn] = f"{d.parent.name}/{d.name}"
+        lines.append(f"{name} | OK | {len(pns)} part numbers")
+    path = root / "parts" / "series_used.toml"
+    used = read_used(path)
+    added = sum(pn not in used for pn in new)
+    if not fails:
+        write_used({**used, **new}, path)
+    return int(bool(fails)), lines + [f"{'FAIL' if fails else 'PASS'}: std {len(series_names)} series, "
+                                      f"{added} part numbers added, {len(new) - added} already listed"]
+
+
 def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
     if args[:1] == ["pn"] and len(args) > 1:
         rc, lines = add_pns(args[1:])
+    elif args[:1] == ["std"] and len(args) > 1:
+        rc, lines = std_pns(args[1:])
     elif args[:1] == ["part"] and len(args) >= 5 and len(args) % 2 == 1 and all(
             args[i] in ("--datasheet-url", "--datasheet-pdf") for i in range(3, len(args), 2)) and len(
             {args[i] for i in range(3, len(args), 2)}) == (len(args) - 3) // 2:

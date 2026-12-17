@@ -47,16 +47,22 @@ documented.
    datasheet (OK pins are verified by the script; UNSURE ones you check by hand).
 4. Read the table crops under `out/ds/<Value>/crops/` (rerun `eda.extract.ds_index` for figures) to fill
    `component.toml`: function and cite for every pin, one `[param.<key>]` row per datasheet number. Add a `[land]`
-   map when the datasheet prints a land pattern (see `eda.kicad.land_check`).
+   map when the datasheet prints a land pattern (see `eda.kicad.land_check`). Set `category` to a snake_case kind
+   containing a library group word (ICs: amplifier, controller, driver, monitor, regulator...; mosfet; resistor;
+   capacitor; inductor; connector; diode; or `misc_<kind>`): it picks the part's `AgentEDA_<Group>` library, and
+   `eda.check` fails a category that names none. Say which library the part lands in when you report.
 5. `.venv/bin/python -m eda.extract.table_xcheck <pdf> parts/<Mfr>/<Value>/component.toml` cross-checks the rows
    (the PDF is the part's `datasheet_file`). It is a check, never a source; adjudicate every DISAGREE and UNSURE
    against the page image.
-6. Series passives: `.venv/bin/python -m eda.newpart pn <PN>`.
+6. Series passives: `.venv/bin/python -m eda.newpart pn <PN>` for one orderable, `eda.newpart std <Series>...` for the
+   standard set (every E96 resistor value; E12 C0G and X7R capacitors).
 7. Finish with the "After every change" gates, then report: rows added, open items, anything UNSURE.
 
 ## The KiCad library (`/build-library`)
-- `eda.kicad build` writes `out/kicad/`: `AgentEDA.kicad_sym` (every symbol, plus a derived symbol per family variant
-  and per series part number in `parts/series_used.toml`), `AgentEDA.pretty/`, `AgentEDA.3dshapes/` and the library
+- `eda.kicad build` writes `out/kicad/`: eight symbol libraries `AgentEDA_<Group>.kicad_sym` (ICs, MOSFETs,
+  Resistors, Capacitors, Inductors, Connectors, Diodes, Misc, chosen by a part's `category`; each holds every
+  non-series part's symbol, a derived symbol per family variant, and one standalone symbol per orderable part number
+  in `parts/series_used.toml`; a series has no symbol of its own), `AgentEDA.pretty/`, `AgentEDA.3dshapes/` and the library
   tables. It fails, writing nothing, when a part's symbol, footprint and `[[pin]]` numbers disagree.
 - After a build, when `kicad-cli` exists, load it: `kicad-cli sym export svg` and `fp export svg` on the output (see
   docs/CLI.md). Report the counts.

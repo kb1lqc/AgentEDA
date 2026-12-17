@@ -34,16 +34,20 @@ jobs:
       - run: |
           export AGENTEDA_KICAD="$PWD/out/kicad"
           mkdir -p out/svg/sym out/svg/fp
-          kicad-cli sym export svg out/kicad/AgentEDA.kicad_sym -o out/svg/sym
+          syms=0
+          for f in out/kicad/AgentEDA_*.kicad_sym; do
+            kicad-cli sym export svg "$f" -o out/svg/sym
+            syms=$((syms + $(grep -c '^	(symbol "' "$f" || true)))
+          done
           kicad-cli fp export svg out/kicad/AgentEDA.pretty -o out/svg/fp
-          syms=$(grep -c '^	(symbol "' out/kicad/AgentEDA.kicad_sym)
           fps=$(ls out/kicad/AgentEDA.pretty | wc -l)
           echo "symbols $syms, svg $(ls out/svg/sym | wc -l); footprints $fps, svg $(ls out/svg/fp | wc -l)"
           test "$(ls out/svg/fp | wc -l)" -ge "$fps"
           test "$(ls out/svg/sym | wc -l)" -ge "$syms"
       - run: |
-          # Each block sheet's real netlist, and the fixture board's, checked against the library and topology.toml.
+          # Each block sheet's (and each board's, when one exists) real netlist, checked against the library and topology.toml.
           mkdir -p out/net
+          shopt -s nullglob
           for s in blocks/*/*.kicad_sch boards/*/*.kicad_sch; do
             n="out/net/$(basename "$s" .kicad_sch).net"
             kicad-cli sch export netlist --format kicadsexpr "$s" -o "$n"

@@ -1,4 +1,4 @@
-"""eda.netcheck on the DemoMonitor fixture board (a real kicad-cli export), and on broken copies of it."""
+"""eda.netcheck on a fixture netlist (a real kicad-cli export of a two-block board), and on broken copies of it."""
 
 from pathlib import Path
 
@@ -7,8 +7,8 @@ import pytest
 from eda import kicad, netcheck
 from eda.part import ROOT
 
-BOARD = Path(ROOT) / "boards" / "DemoMonitor"
-NET = BOARD / "DemoMonitor.net"
+BOARD = Path(ROOT) / "tests" / "fixtures" / "netlist"
+NET = BOARD / "Fixture.net"
 
 
 def test_fixture_board_passes_and_lock_is_current(tmp_path):

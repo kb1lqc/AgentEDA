@@ -31,6 +31,12 @@ def check_part(info, folder, family=False):
     """[part]: required fields, value == directory, files exist, datasheet URL form."""
     out = [f"[part] missing '{f}'" for f in PART_FIELDS
            if f not in info and f != "datasheet_url" and not (f == "mpn" and (family or info.get("series")))]
+    if "category" in info:
+        from .kicad import GROUPS, known_group
+        if known_group(info["category"]) is None:
+            out.append(f"[part] category '{info['category']}' names no library group; use a snake_case kind that "
+                       f"contains a group word ({', '.join(GROUPS)}; e.g. mosfet, resistor_thin_film, "
+                       "capacitor_mlcc, inductor_power, current_sense_amplifier, misc_<kind>)")
     if info.get("value", folder.name) != folder.name:
         out.append(f"[part] value '{info['value']}' differs from directory '{folder.name}'")
     for f in ("kicad_symbol", "kicad_footprint"):
