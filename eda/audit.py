@@ -418,7 +418,8 @@ def stored_canon(row):
     # A negative quantity (P-channel MOSFET) printed MIN -1, MAX -2 is stored in numeric order (min = -2, max = -1);
     # a lone printed MAX -1 bound is stored as min = -1. The mirror form reads the stored row back in printed order.
     nums = [v for k, (v, ref) in raw.items() if k in FIELDS and not ref]
-    if nums and all(v <= 0 for v in nums) and ("min" in raw or "max" in raw) and not row.get("sym"):
+    if nums and all(v <= 0 for v in nums) and ("min" in raw or "max" in raw) and not row.get("sym") \
+            and "numeric order" in row.get("note", ""):
         mirror = {k: v for k, v in raw.items() if k not in ("min", "max")}
         if "min" in raw:
             mirror["max"] = raw["min"]

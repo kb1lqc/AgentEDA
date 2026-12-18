@@ -129,10 +129,10 @@ def test_check_read_format():
 
 
 def test_negative_bounds_in_numeric_order_and_siemens():
-    vth = {"min": -2, "typ": -1.6, "max": -1, "unit": "V"}
+    vth = {"min": -2, "typ": -1.6, "max": -1, "unit": "V", "note": "Stored in numeric order"}
     assert A.compare(vth, cand(min="-1", typ="-1.6", max="-2"))[0] == "match"
     assert A.compare(vth, cand(min="-2", typ="-1.6", max="-1"))[0] == "match"
     assert A.compare(vth, cand(min="-1", typ="-1.7", max="-2"))[0] == "differ"
-    idss = {"min": -1, "typ": -0.1, "unit": "uA"}
+    idss = {"min": -1, "typ": -0.1, "unit": "uA", "note": "numeric order (the bound)"}
     assert A.compare(idss, cand(unit="\u00b5A", typ="-0.1", max="-1"))[0] == "match"
     assert A.compare({"min": 50, "typ": 100, "unit": "S"}, cand(unit="S", min="50", typ="100"))[0] == "match"
