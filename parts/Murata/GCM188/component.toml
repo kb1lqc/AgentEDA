@@ -114,6 +114,12 @@ conditions = "Reflow soldering, chip 1.6x0.8 (+/-0.10), chip code 18"
 cite       = "DS p.27, 2. Land Dimensions, Table 2 Reflow Soldering Method, 1.6x0.8 (+/-0.10), c"
 note       = "Letter label only in the DS figure; neutral name. Inferred meaning: land width across the chip (not printed)."
 
+[land]
+# DS figure "2. Land Dimensions": a = gap between the two lands, b = land length along the row, c = land width across it.
+pad_gap = "land_a"
+pad_w   = "land_b"
+pad_l   = "land_c"
+
 # Per-part rows (GCM188R71H104KA57, from its reference sheet) and X7R rows
 
 # Rated value (DS p.2, Rated Value)

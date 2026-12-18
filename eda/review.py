@@ -715,7 +715,7 @@ def sheet_footprint(folder):
     imgs, how = [S.footprint_image(pads)], f"drawing of {len(pads)} pads"
     land = kicad.land_map(data)
     if land:
-        first = data["param"].get(next(iter(land.values())), {})
+        first = data["param"].get(next(iter(land.values()))[0], {})
         pdf, pn, _ = row_page(folder, first)
         if pdf is not None:
             img, where = region_crop(pdf, pn, "", height=0)  # the land drawing: the whole page

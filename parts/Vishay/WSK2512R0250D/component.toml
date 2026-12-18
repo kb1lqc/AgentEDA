@@ -437,6 +437,30 @@ conditions = ""
 cite       = "DS p.2, SOLDER PAD DIMENSIONS (mm in brackets), row 0.005 to 0.2 ohm, column l"
 note       = "Printed 0.145 in (3.68 mm). INFERRED feature, not printed: a gap in the X direction (arrow l runs from the a-arrow end to the far pad edge). Not confirmed as the gap between current pads."
 
+# Kelvin land pattern for the [land] map (DS p.2, SOLDER PAD DIMENSIONS, row 0.005 to 0.2; typ only, printed in inches with mm in brackets).
+# Letter meanings as in WSK2512 (same drawing, rows reviewed there): a = current pad length, l = gap between the current
+# pads, e and c = sense pad length and width, d = current-to-sense gap, b = overall span across.
+
+[param.land_pad_count]
+name       = "Land pattern pad count"
+symbol     = "N"
+kind       = "mechanical"
+scope      = "na"
+typ        = 4
+unit       = ""
+conditions = "Solder pad dimensions, row 0.005 to 0.2: two force pads and two sense pads"
+cite       = "DS p.2, SOLDER PAD DIMENSIONS drawing, pads counted on the figure (two force, two sense)"
+note       = "Count of land pads in the drawing (two force, two sense), not a printed value. Unitless."
+
+[land]
+pad_count = "land_pad_count"
+force_len = "pad_a"
+force_gap = "pad_l"
+sense_len = "pad_e"
+sense_wid = "pad_c"
+fs_gap    = "pad_d"
+end_span  = "pad_b"
+
 [param.weight]
 name       = "Weight"
 kind       = "mechanical"

@@ -122,6 +122,12 @@ conditions = "Reflow soldering, chip 3.2x2.5, code 32"
 cite       = "DS p.28 (GCM32ER71C226ME19-01A-EN.pdf), 2. Land Dimensions, Table 2 Reflow Soldering Method, 3.2x2.5, c"
 note       = "Letter label only in the DS figure; neutral name. Inferred meaning: land width across the chip (not printed)."
 
+[land]
+# DS figure "2. Land Dimensions": a = gap between the two lands, b = land length along the row, c = land width across it.
+pad_gap = "land_a"
+pad_w   = "land_b"
+pad_l   = "land_c"
+
 # C0G per-part rows: GCM32E5C2J223FX03 (22000 pF, DC 630 V, +/-1 %), from its C0G reference sheet
 # (docs/datasheets/GCM32E5C2J223FX03-00B-EN.pdf). Keys end in _c0g; the C0G suffix marks the dielectric.
 

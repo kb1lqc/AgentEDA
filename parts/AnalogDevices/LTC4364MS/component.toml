@@ -1170,5 +1170,80 @@ unit       = "us"
 conditions = "dVSD steps from 0.1V to -1V"
 cite       = "DS p.5, Electrical Characteristics, Ideal Diode, tOFF(DGATE)"
 
+# Land pattern (DS p.26, MS Package, RECOMMENDED SOLDER PAD LAYOUT, LTC DWG 05-08-1669 Rev A). mm, inches in brackets.
+
+[param.land_pad_count]
+name       = "Land pattern pad count"
+symbol     = "N"
+kind       = "mechanical"
+scope      = "na"
+typ        = 16
+unit       = ""
+conditions = "Recommended solder pad layout, MS package (LTC DWG 05-08-1669 Rev A)"
+cite       = "DS p.26, MS Package 16-Lead Plastic MSOP, Recommended Solder Pad Layout, pads counted on the drawing (8 per row)"
+note       = "Count of pads on the drawing, eight per row; not a printed value. Unitless."
+
+[param.land_pad_w]
+name       = "Land pad width (side along the row)"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.267
+typ        = 0.305
+max        = 0.343
+unit       = "mm"
+conditions = "Recommended solder pad layout, MS package (LTC DWG 05-08-1669 Rev A)"
+cite       = "DS p.26, MS Package 16-Lead Plastic MSOP, Recommended Solder Pad Layout, 0.305 +/-0.038 TYP"
+note       = "Printed 0.305 +/-0.038 (.0120 +/-.0015) TYP, arrow across one pad along the row. min/max = nominal -/+ 0.038."
+
+[param.land_pad_l]
+name       = "Land pad length (side across the row)"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.762
+typ        = 0.889
+max        = 1.016
+unit       = "mm"
+conditions = "Recommended solder pad layout, MS package (LTC DWG 05-08-1669 Rev A)"
+cite       = "DS p.26, MS Package 16-Lead Plastic MSOP, Recommended Solder Pad Layout, 0.889 +/-0.127"
+note       = "Printed 0.889 +/-0.127 (.035 +/-.005), arrow along the top-row pad's long side. min/max = nominal -/+ 0.127."
+
+[param.land_pitch]
+name       = "Land pad pitch"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.5
+unit       = "mm"
+conditions = "Recommended solder pad layout, MS package (LTC DWG 05-08-1669 Rev A)"
+cite       = "DS p.26, MS Package 16-Lead Plastic MSOP, Recommended Solder Pad Layout, 0.50 BSC"
+note       = "Printed 0.50 (.0197) BSC."
+
+[param.land_row_gap]
+name       = "Land row gap (inner pad edge to inner pad edge)"
+kind       = "mechanical"
+scope      = "na"
+min        = 3.2
+max        = 3.45
+unit       = "mm"
+conditions = "Recommended solder pad layout, MS package (LTC DWG 05-08-1669 Rev A)"
+cite       = "DS p.26, MS Package 16-Lead Plastic MSOP, Recommended Solder Pad Layout, 3.20 - 3.45"
+note       = "Printed 3.20 - 3.45 (.126 - .136), arrow from the top row's inner edge to the bottom row's inner edge."
+
+[param.land_row_outer]
+name       = "Land pattern outer span, minimum"
+kind       = "mechanical"
+scope      = "na"
+min        = 5.1
+unit       = "mm"
+conditions = "Recommended solder pad layout, MS package (LTC DWG 05-08-1669 Rev A)"
+cite       = "DS p.26, MS Package 16-Lead Plastic MSOP, Recommended Solder Pad Layout, 5.10 MIN"
+note       = "Printed 5.10 (.201) MIN, outer edge to outer edge of the two rows. Minimum only, so it is not in the [land] map (the check needs typ or min and max); the footprint's row_outer is 5.1."
+
+[land]
+pad_count = "land_pad_count"
+pad_w     = "land_pad_w"
+pad_l     = "land_pad_l"
+pitch     = "land_pitch"
+row_gap   = "land_row_gap"
+
 [pins]
 reviewed = "kb1lqc 2026-11-23 baf54f43b03c"

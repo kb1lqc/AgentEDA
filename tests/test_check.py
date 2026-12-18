@@ -43,3 +43,14 @@ def test_category_must_name_a_library_group(tmp_path):
     found = _copy(tmp_path / "b", lambda s: s.replace('category       = "resistor_thick_film"', 'category       = ""', 1))
     assert any("category ''" in f for f in found)
     assert not any("category" in f for f in _copy(tmp_path / "c", lambda s: s))
+
+
+def test_land_map_entries():
+    """[land] names one row or a non-empty list of rows; each must exist with an mm unit and numbers."""
+    from eda.check import check_land
+    params = {"a": {"unit": "mm", "min": 0.6, "max": 0.8}, "b": {"unit": "mm", "typ": 0.7}, "n": {"unit": "", "typ": 2}}
+    assert check_land({"pad_gap": "a", "pad_w": ["a", "b"], "pad_count": "n", "tol": 0.01}, params) == []
+    assert check_land({"pad_w": []}, params) == ["[land] pad_w: must name a row or a non-empty list of rows"]
+    assert check_land({"pad_w": ["a", "x"]}, params) == ['[land] pad_w = "x": no [param.x]']
+    assert check_land({"pad_count": ["a"]}, params) == [
+        '[land] pad_count = "a": the row needs unit "" and typ or min and max']

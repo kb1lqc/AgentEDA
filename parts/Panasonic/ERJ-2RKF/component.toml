@@ -353,4 +353,53 @@ conditions = "Reference value, per part"
 cite       = "DS PDF p.4, Dimensions (mm) table, row ERJ2R (0402), Mass (Weight) (Reference) (g/1000 pcs) = 0.8"
 note       = "0.8 g per 1000 pcs = 0.8 mg per part (per-part value in mg keeps the printed digits). Reference only, not a bound."
 
-# No land pattern is printed in this datasheet. The footprint is supplied by the owner (open item).
+# No land pattern is printed in this datasheet. The land rows come from Panasonic's land-pattern document
+# DMM0000COL17, p.1 'Recommended land pattern', rectangular type (its key lists 'General purpose type (ERJ)'), row
+# 1005 (0402). Drawing letters: a = gap between the inner land edges, b = outer land edge to outer land edge (along the
+# row), c = land width across the row. Ranges as printed, mm.
+
+[param.land_a]
+name       = "Land pattern dimension a (DS land pattern table, rectangular type)"
+symbol     = "a"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.5
+max        = 0.6
+unit       = "mm"
+conditions = "Recommended land pattern, rectangular type, 1005 (0402)"
+cite       = "DS p.1 (DMM0000COL17.pdf), Recommended land pattern, rectangular type, 'General purpose type (ERJ)' key, row 1005 (0402), column a"
+note       = "Printed 0.5 to 0.6. Drawing letter a: gap between the inner edges of the two lands. Maps to pad_gap."
+
+[param.land_b]
+name       = "Land pattern dimension b (DS land pattern table, rectangular type)"
+symbol     = "b"
+kind       = "mechanical"
+scope      = "na"
+min        = 1.4
+max        = 1.6
+unit       = "mm"
+conditions = "Recommended land pattern, rectangular type, 1005 (0402)"
+cite       = "DS p.1 (DMM0000COL17.pdf), Recommended land pattern, rectangular type, 'General purpose type (ERJ)' key, row 1005 (0402), column b"
+note       = "Printed 1.4 to 1.6. Drawing letter b: outer edge of one land to outer edge of the other. Maps to outer_len."
+
+[param.land_c]
+name       = "Land pattern dimension c (DS land pattern table, rectangular type)"
+symbol     = "c"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.4
+max        = 0.6
+unit       = "mm"
+conditions = "Recommended land pattern, rectangular type, 1005 (0402)"
+cite       = "DS p.1 (DMM0000COL17.pdf), Recommended land pattern, rectangular type, 'General purpose type (ERJ)' key, row 1005 (0402), column c"
+note       = "Printed 0.4 to 0.6. Drawing letter c: land width across the row line. Maps to pad_l."
+
+[land]
+# Two pads: pad_gap and outer_len fix the land width, which the sheet does not print.
+pad_gap   = "land_a"
+outer_len = "land_b"
+pad_l     = "land_c"
+
+# Second sheets the cites name in parentheses: where eda.fetch downloads them.
+[sources]
+"DMM0000COL17.pdf" = { url = "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/DMM0000COL17.pdf", sha256 = "fc707b230cce91d464bc3aaf1ed614fa5b412f40cbe7df7cab1541d2c164a882" }

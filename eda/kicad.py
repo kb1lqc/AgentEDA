@@ -296,8 +296,10 @@ def measure(path, tol=DEFAULT_TOL_MM):
 
 
 def land_map(data):
-    """{quantity: param key} from component.toml's [land] table (tol is not a quantity)."""
-    return {q: k for q, k in (data.get("land") or {}).items() if q in QUANTITIES}
+    """{quantity: [param key, ...]} from component.toml's [land] table (tol is not a quantity). A quantity names one row
+    or a list of rows; with a list the footprint must pass every row (a datasheet that prints one land row per chip
+    tolerance, and a footprint drawn to fit them all)."""
+    return {q: ([k] if isinstance(k, str) else list(k)) for q, k in (data.get("land") or {}).items() if q in QUANTITIES}
 
 
 def _passes(t, got, tol):
@@ -320,9 +322,9 @@ def land_check(folder, data):
     mapping = land_map(data)
     if not mapping:
         return UNCHECKED, ["no [land] map to datasheet land rows"]
-    bad = sorted(q for q, k in mapping.items() if not isinstance(params.get(k), dict))
+    bad = sorted((q, k) for q, ks in mapping.items() for k in ks if not isinstance(params.get(k), dict))
     if bad:
-        return UNCHECKED, ["[land] names a missing row: " + ", ".join(f"{q} = {mapping[q]}" for q in bad)]
+        return UNCHECKED, ["[land] names a missing row: " + ", ".join(f"{q} = {k}" for q, k in bad)]
     tol = float((data.get("land") or {}).get("tol", DEFAULT_TOL_MM))
     dims, problems = measure(fp, tol)
     if problems:
@@ -331,7 +333,7 @@ def land_check(folder, data):
         wrong = sorted(q for q in mapping if q not in KELVIN_QUANTITIES)
         if wrong:
             return UNCHECKED, ["[land] map error: not measured for a Kelvin footprint: "
-                               + ", ".join(f"{q} = {mapping[q]}" for q in wrong)]
+                               + ", ".join(f"{q} = {', '.join(mapping[q])}" for q in wrong)]
         missing = [q for q in KELVIN_QUANTITIES if q not in mapping]
         if missing:
             return UNCHECKED, ["[land] map incomplete: " + ", ".join(missing)]
@@ -350,14 +352,15 @@ def land_check(folder, data):
     if missing:
         return UNCHECKED, ["[land] map incomplete: " + ", ".join(missing)]
     diffs = []
-    for q, k in sorted(mapping.items()):
+    for q, ks in sorted(mapping.items()):
         got = dims.get(q)
         if got is None:
-            diffs.append(f"{q} ({k}): the footprint has none")
+            diffs.append(f"{q} ({', '.join(ks)}): the footprint has none")
             continue
-        ok, want = _passes(params[k], got, 0 if q == "pad_count" else tol)
-        if not ok:
-            diffs.append(f"{q} ({k}): datasheet {want}, footprint {got:g}")
+        for k in ks:
+            ok, want = _passes(params[k], got, 0 if q == "pad_count" else tol)
+            if not ok:
+                diffs.append(f"{q} ({k}): datasheet {want}, footprint {got:g}")
     return (DIFF, diffs) if diffs else (VERIFIED, [])
 
 

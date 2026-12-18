@@ -36,7 +36,8 @@ def part_dir(root, fp_text, land_map=None, rows="", part_extra=""):
     d = Path(root) / "parts" / "Acme" / "T1"
     d.mkdir(parents=True, exist_ok=True)
     (d / "T1.kicad_mod").write_text(fp_text)
-    lm = "" if land_map is None else "[land]\n" + "".join(f'{q} = "{k}"\n' for q, k in land_map.items())
+    fmt = lambda k: f'"{k}"' if isinstance(k, str) else "[" + ", ".join(f'"{x}"' for x in k) + "]"
+    lm = "" if land_map is None else "[land]\n" + "".join(f"{q} = {fmt(k)}\n" for q, k in land_map.items())
     (d / "component.toml").write_text(f'[part]\nvalue = "T1"\nkicad_footprint = "T1.kicad_mod"\n{part_extra}\n{lm}\n{rows}')
     return d
 
@@ -136,6 +137,20 @@ class TestLandCheck(unittest.TestCase):
         st, why = self.state(land_map={**SOIC_MAP, "pad_count": "n"}, rows=rows)
         self.assertEqual(st, land.DIFF)
         self.assertIn("pad_count (n): datasheet 10 +/- 0, footprint 8", why)
+
+    def test_list_must_pass_every_row(self):
+        """A quantity naming several rows (one land row per chip tolerance) passes only when every row passes."""
+        rows = SOIC_ROWS + row("lp_w2", min=0.55, max=0.65) + row("lp_w3", min=0.62, max=0.7)
+        self.assertEqual(self.state(land_map={**SOIC_MAP, "pad_w": ["lp_w", "lp_w2"]}, rows=rows),
+                         (land.VERIFIED, []))
+        st, why = self.state(land_map={**SOIC_MAP, "pad_w": ["lp_w", "lp_w3"]}, rows=rows)
+        self.assertEqual(st, land.DIFF)
+        self.assertEqual(why, ["pad_w (lp_w3): datasheet 0.62 to 0.7, footprint 0.6"])
+
+    def test_list_names_a_missing_row(self):
+        st, why = self.state(land_map={**SOIC_MAP, "pad_w": ["lp_w", "nope"]}, rows=SOIC_ROWS)
+        self.assertEqual(st, land.UNCHECKED)
+        self.assertIn("pad_w = nope", why[0])
 
     def test_real_mlcc_rows_with_a_map(self):
         """GCM155's own land rows (min/max, DS letters a, b, c) against its own footprint, through a [land] map."""
