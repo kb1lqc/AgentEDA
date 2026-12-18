@@ -44,7 +44,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "panasonic-fixed-resistors-catalog-2026-05.pdf"
+		(property "Datasheet" "panasonic-fixed-resistors-catalog-2026-12.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

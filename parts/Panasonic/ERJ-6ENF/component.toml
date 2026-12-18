@@ -1,5 +1,5 @@
 # Series component: the resistance VALUE is a design input (10 ohm to 2.2 Mohm, E24/E96), not fixed.
-# Source: Panasonic "Fixed Resistors" products catalog, 2026.5 (docs/datasheets/panasonic-fixed-resistors-catalog-2026-05.pdf),
+# Source: Panasonic "Fixed Resistors" products catalog, 2026.12 (docs/datasheets/panasonic-fixed-resistors-catalog-2026-12.pdf),
 # "Precision Thick Film Chip Resistors", printed pp.9-11 (PDF pp.11-13). Ratings are the ERJ6EN row of the
 # "Ratings <+/-1 %>" table (printed p.10). The catalog has NO Absolute Maximum Ratings table. Its ratings are the Ratings
 # table (rec_op) and the Performance test limits (electrical). Rating rows are value-dependent and checked per series wrapper.
@@ -27,9 +27,9 @@ manufacturer   = "Panasonic"                 # printed on every catalog page hea
 description    = "0805 (2012 metric) 0.125 W +/-1 % thick film chip resistor, ERJ-6ENF series (10 ohm to 2.2 Mohm, E24/E96)"
 category       = "resistor_thick_film"
 package        = "0805 (2012 metric)"
-datasheet_url  = ""                         # open item: Panasonic now serves only the 2026.12 catalog (RDM0000/DMM0000COL9.pdf); these rows were read from 2026.5
-datasheet_file = "docs/datasheets/panasonic-fixed-resistors-catalog-2026-05.pdf"
-datasheet_rev  = "Products catalog 2026.5; page footers dated 29-May-25 (printed pp.8-11)"
+datasheet_url  = "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/DMM0000COL9.pdf"   # download location (eda.fetch): the Products Catalog (Fixed Resistors)
+datasheet_file = "docs/datasheets/panasonic-fixed-resistors-catalog-2026-12.pdf"
+datasheet_rev  = "Products catalog 2026.12; page footers dated 29-May-25 (printed pp.8-11)"
 datasheet_date = "2025-05-29"
 temp_grade     = "-55 to 155 degC"           # informational; the number lives in param category_temp (catalog p.10, Ratings)
 kicad_symbol    = "ERJ-6ENF.kicad_sym"       # vendor (Ultra Librarian) symbol, fixed up

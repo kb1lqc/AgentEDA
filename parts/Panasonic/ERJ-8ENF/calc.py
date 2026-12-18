@@ -1,4 +1,4 @@
-"""ERJ-8ENF (1206, +/-1 %) datasheet equations. DS: Panasonic "Fixed Resistors" products catalog, 2026.5,
+"""ERJ-8ENF (1206, +/-1 %) datasheet equations. DS: Panasonic "Fixed Resistors" products catalog, 2026.12,
 "Precision Thick Film Chip Resistors" (printed pp.9-11; page footers 29-May-25). Arguments and return values are floats in
 SI units (ohm, W, V, degC) and fractions for tolerance and TCR (1/degC). Only math is imported.
 

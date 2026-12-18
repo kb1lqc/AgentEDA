@@ -1,5 +1,5 @@
 # Series component: the resistance VALUE is a design input (47 to 330 k ohm, E24/E96), not fixed.
-# Source: Panasonic Fixed Resistors catalog 2026.5 (docs/datasheets/panasonic-fixed-resistors-catalog-2026-05.pdf),
+# Source: Panasonic Fixed Resistors catalog 2026.12 (docs/datasheets/panasonic-fixed-resistors-catalog-2026-12.pdf),
 # "Metal Film (Thin Film) Chip Resistors, High Reliability Type", ERA A type, EB grade (+/-0.1 %, T.C.R. +/-25 ppm/degC).
 # The catalog prints no Absolute Maximum Ratings table for this type. Its ratings are the Ratings table (rec_op,
 # printed p.20) and the Performance table (electrical, printed p.21). Rating rows are value-dependent and checked per series wrapper.
@@ -33,10 +33,10 @@ manufacturer    = "Panasonic"                 # printed on every catalog page he
 description    = "0603 (1608 metric) 0.1 W +/-0.1 % +/-25 ppm/degC thin film chip resistor, ERA-3AEB (47 to 330 k ohm, E24/E96)"
 category       = "resistor_thin_film"
 package        = "0603 (1608 metric)"
-datasheet_url  = ""                         # open item: Panasonic now serves only the 2026.12 catalog (RDM0000/DMM0000COL9.pdf); these rows were read from 2026.5
-datasheet_file = "docs/datasheets/panasonic-fixed-resistors-catalog-2026-05.pdf"
-datasheet_rev  = "Catalog 2026.5 (ERA A pages: footer 24-Apr-24, printed pp.19-21)"
-datasheet_date = "2026-05"                 # from the catalog file name; no date is printed on the pages
+datasheet_url  = "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/DMM0000COL9.pdf"   # download location (eda.fetch): the Products Catalog (Fixed Resistors)
+datasheet_file = "docs/datasheets/panasonic-fixed-resistors-catalog-2026-12.pdf"
+datasheet_rev  = "Catalog 2026.12 (ERA A pages: footer 24-Apr-24, printed pp.19-21)"
+datasheet_date = "2026-12"                 # the catalog edition (cover "2026.12"); the ERA A page footers are dated 24-Apr-24
 temp_grade     = "-55 to 155 degC"           # informational; the number lives in param category_temp (DS p.20)
 kicad_symbol    = "ERA-3AEB.kicad_sym"          # vendor (Ultra Librarian) symbol, fixed up
 kicad_footprint = "ERA-3AEB.kicad_mod"          # vendor N footprint, pads from DMM0000COL17 (middle of each land range)
