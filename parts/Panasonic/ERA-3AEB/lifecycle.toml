@@ -4,6 +4,7 @@
 n = 1
 hash = "96a0c28f4fb7c7e3a6ba883e430b4e3dd00afce8f34231fb18de8d5f8d0d253e"
 state = "Draft"
+datasheet_sha256 = "f78d2987a834c5675c24c2dbde299a443e79b77221cc947ba5a47e1d49ec319a"
 
 [[rev.history]]
 from = ""

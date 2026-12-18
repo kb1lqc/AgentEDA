@@ -1,5 +1,5 @@
-"""ERA-3AEB (0603 (1608 metric), +/-0.1 %, +/-25 ppm/degC) datasheet equations. Source: Panasonic Fixed Resistors catalog 2026.5
-(docs/datasheets/panasonic-fixed-resistors-catalog-2026-05.pdf), Metal Film (Thin Film) Chip Resistors, High Reliability Type,
+"""ERA-3AEB (0603 (1608 metric), +/-0.1 %, +/-25 ppm/degC) datasheet equations. Source: Panasonic Fixed Resistors catalog 2026.12
+(docs/datasheets/panasonic-fixed-resistors-catalog-2026-12.pdf), Metal Film (Thin Film) Chip Resistors, High Reliability Type,
 ERA A type: DS p.19 (part numbers), p.20 (ratings and derating), p.21 (performance). Arguments and return values are floats
 in SI units (ohm, W, V, degC) and fractions for tolerance and TCR (1/degC). Only math is imported.
 """
