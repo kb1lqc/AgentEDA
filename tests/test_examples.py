@@ -167,3 +167,31 @@ def test_worst_case_section6():
     assert list(s) == ["vin", "r1", "r2"] and round(s["vin"], 3) == 0.1
     pts = sweep(vout, "vin", [4.5, 5, 5.5], r1=r1, r2=r2)
     assert [round(q.max, 3) for _, q in pts] == [2.272, 2.525, 2.777]
+
+
+def test_review_attach_source_files_a_second_sheet(tmp_path, monkeypatch, capsys):
+    """--source files a second sheet under its [sources] name; the name must be listed and a recorded sha256 match."""
+    import hashlib
+    from eda import review
+    monkeypatch.setattr(review, "ROOT", tmp_path)
+    dropped = tmp_path / "up" / "fp.pdf"
+    _fixture_pdf(dropped)
+    real = review.read_toml
+
+    def with_source(path, sha=""):
+        data = real(path)
+        if path.name == "component.toml":
+            data = {**data, "sources": {**data.get("sources", {}), "fp-sheet.pdf": {"url": "https://e.com/fp.pdf", "sha256": sha}}}
+        return data
+    monkeypatch.setattr(review, "read_toml", with_source)
+    assert review.main(["attach", "ISC750P10LM", str(dropped), "--source", "fp-sheet.pdf"]) == 0
+    assert capsys.readouterr().out.strip() == "PASS: ISC750P10LM second sheet at docs/datasheets/fp-sheet.pdf"
+    assert (tmp_path / "docs/datasheets/fp-sheet.pdf").read_bytes() == dropped.read_bytes()
+    assert review.main(["attach", "ISC750P10LM", str(dropped), "--source", "other.pdf"]) == 1
+    assert "no [sources] line for 'other.pdf'" in capsys.readouterr().out
+    monkeypatch.setattr(review, "read_toml", lambda path: with_source(path, "0" * 64))
+    assert review.main(["attach", "ISC750P10LM", str(dropped), "--source", "fp-sheet.pdf"]) == 1
+    assert "differs from the one recorded" in capsys.readouterr().out
+    monkeypatch.setattr(review, "read_toml", lambda path: with_source(path, hashlib.sha256(dropped.read_bytes()).hexdigest()))
+    assert review.main(["attach", "ISC750P10LM", str(dropped), "--source", "fp-sheet.pdf"]) == 0
+    assert review.main(["attach", "ISC750P10LM", str(dropped), "--source"]) == 2

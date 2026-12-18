@@ -284,7 +284,15 @@ PASS: ERJ-3EKF datasheet at docs/datasheets/AOA0000C304.pdf
 `attach` copies the file to the part's `datasheet_file` (the name `pdfs` prints), whatever the source was called. It
 fails, writing nothing, when the file is not a PDF (`FAIL: <path>: not a PDF (no %PDF header)`), when `datasheet_file`
 is not `docs/datasheets/<name>.pdf`, or when a different file of that name exists (`FAIL: docs/datasheets/<name>.pdf
-already exists with different content`). The same file again passes. With no dropped PDF, run `eda.fetch` first; only
+already exists with different content`). The same file again passes. A second sheet (a cite's `(<file>.pdf)`) is filed
+with `--source <file>.pdf` after its URL is in the part's `[sources]` table (a recorded sha256 must match; record it
+afterwards with `eda.fetch --record`):
+```
+.venv/bin/python -m eda.review attach ISC750P10LM "/root/uploads/infineon-pg-tdson-8-58-fpd-pdf-footprint-en.pdf" --source infineon-pg-tdson-8-58-fpd-pdf-footprint-en.pdf
+```
+```
+PASS: ISC750P10LM second sheet at docs/datasheets/infineon-pg-tdson-8-58-fpd-pdf-footprint-en.pdf
+``` With no dropped PDF, run `eda.fetch` first; only
 for its `NEEDS UPLOAD` lines ask the engineer for the PDF (dragged in locally, uploaded in a cloud session); a PDF with
 no usable path cannot be used. An uploaded PDF lives only in that session: when the vendor refuses cloud downloads,
 record a URL that serves the same file (a distributor's copy whose sha256 matches) so later sessions can fetch it.
@@ -588,10 +596,12 @@ land row per chip tolerance and a footprint drawn to fit them all. `eda.kicad.la
 `VERIFIED` (every mapped row matches the footprint within 0.01 mm), `DIFF` (it lists each difference) or `UNCHECKED`
 (no map, an incomplete map, or a footprint shape it cannot measure). Measured: custom-shape pads as their bounding box,
 two square pads as one row, and a row gap of a whole number of pitches as a position without a pad (`positions` counts
-it, `pad_count` does not; `VERIFIED` then carries a `note:` naming the pads either side). `eda.check` validates the
-table; `eda.lc promote <part> InReview` refuses a `DIFF`. Here: 31 parts `VERIFIED`, 3 `UNCHECKED` (BSC040N10NS5 and
-ISC035N10NM5LF2: drain tab with lead fingers and fused leads, shapes it does not measure; ISC750P10LM: its datasheet
-prints no land pattern).
+it, `pad_count` does not; `VERIFIED` then carries a `note:` naming the pads either side). A two-row power package with
+a drain tab measures `row1_pos` (origin to the pad-1 row centre line) and `ep_far` (origin to the tab edge away from
+pin 1): the drawing dimensions both from its crosshair, the footprint's origin; when the other row's pads lie inside the
+tab, those two stand in for a row dimension. `eda.check` validates the
+table; `eda.lc promote <part> InReview` refuses a `DIFF`. Here: 32 parts `VERIFIED`, 2 `UNCHECKED` (BSC040N10NS5: drain
+fingers outside a smaller tab, two pad sizes; ISC035N10NM5LF2: fused leads).
 
 ## 12. Lifecycle
 

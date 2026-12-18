@@ -130,6 +130,12 @@ def symbol_version(path):
 #   row_gap     inner edge-to-edge of opposite rows (row_span - pad_l)
 #   row_outer   outer edge-to-edge of opposite rows (row_span + pad_l)
 #   ep_w, ep_l  exposed pad size along x and y of the footprint
+# Two rows and an exposed pad, distances from the footprint origin (a power package's drawing dimensions everything
+# from one crosshair, and the footprint's origin is that crosshair):
+#   row1_pos    origin to the centre line of the row holding pad 1
+#   ep_far      origin to the exposed pad's edge on the side away from the pad-1 row
+# When every pad of the other row lies inside the exposed pad (drain pads on a solid drain tab, which the drawing does
+# not dimension as a row), row1_pos and ep_far together stand in for row_span / row_gap / row_outer.
 # Kelvin (4-terminal current-sense) footprints only; "along" is the axis the two force pads differ most on:
 #   force_len   force pad size along
 #   force_gap   inner edge to inner edge of the two force pads along
@@ -152,7 +158,7 @@ def symbol_version(path):
 # span, plus the Kelvin case (4 pads: two large force pads and two small sense pads, point symmetric, each sense pad
 # flush with the force pad outer edge of its end); anything else is reported as not supported by v1 and leaves the state UNCHECKED.
 
-QUANTITIES = ("pad_count", "positions", "pitch", "pad_gap", "pad_w", "pad_l", "outer_len", "row_span", "row_gap", "row_outer",
+QUANTITIES = ("pad_count", "positions", "row1_pos", "ep_far", "pitch", "pad_gap", "pad_w", "pad_l", "outer_len", "row_span", "row_gap", "row_outer",
               "ep_w", "ep_l", "force_len", "force_gap", "sense_len", "sense_wid", "fs_gap", "end_span")
 KELVIN_QUANTITIES = ("pad_count", "force_len", "force_gap", "sense_len", "sense_wid", "fs_gap", "end_span")
 # DESIGN CHOICE: 0.01 mm, the resolution a datasheet land drawing prints and vendor files round to.
@@ -343,6 +349,20 @@ def measure(path, tol=DEFAULT_TOL_MM):
     span = {round(max(v) - min(v), 4) for v in spans.values() if len(v) > 1}
     if len(span) > 1:
         return dims, [f"row spans differ by side: {sorted(span)}"]
+    if ep and len(rows) == 2 and rows[0][0] == rows[1][0] and any(m[0] == "1" for _, _, ms in rows for m in ms):
+        d = rows[0][0]
+        i = 2 if d == "h" else 1  # the across-row coordinate: y for horizontal rows, x for vertical ones
+        size = ep[4] if d == "h" else ep[3]
+        one = next(r for r in rows if any(m[0] == "1" for m in r[2]))
+        far = next(r for r in rows if r is not one)
+        away = 1 if one[1] < ep[i] else -1  # direction from the pad-1 row towards the exposed pad
+        dims["row1_pos"] = round(abs(one[1]), 4)
+        dims["ep_far"] = round(away * (ep[i] + away * size / 2), 4)
+        lo = (ep[1] - ep[3] / 2, ep[2] - ep[4] / 2)
+        hi = (ep[1] + ep[3] / 2, ep[2] + ep[4] / 2)
+        dims["far_row_in_ep"] = all(lo[0] - _EPS <= m[1] - m[3] / 2 and m[1] + m[3] / 2 <= hi[0] + _EPS
+                                    and lo[1] - _EPS <= m[2] - m[4] / 2 and m[2] + m[4] / 2 <= hi[1] + _EPS
+                                    for m in far[2])
     if span:
         dims["row_span"] = span.pop()
         dims["row_gap"] = round(dims["row_span"] - dims["pad_l"], 4)
@@ -405,7 +425,7 @@ def land_check(folder, data):
         need.remove(("pad_l",))  # DESIGN CHOICE: the inner and outer spans fix pad_l (row_outer - row_gap = 2 pad_l)
     if not two and missing is None:
         need.insert(0, ("pad_w",))
-    if "row_span" in dims:
+    if "row_span" in dims and not (dims.get("far_row_in_ep") and "row1_pos" in mapping and "ep_far" in mapping):
         need.append(("row_span", "row_gap", "row_outer"))
     if "ep_w" in dims:
         need += [("ep_w",), ("ep_l",)]

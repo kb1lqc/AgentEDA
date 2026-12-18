@@ -371,3 +371,43 @@ class TestKelvin(unittest.TestCase):
         st, why = land_check(d, data(d))
         self.assertEqual(st, land.UNCHECKED)
         self.assertIn("incomplete: fs_gap", why[0])
+
+
+class TestDrainTab(unittest.TestCase):
+    """A power package: pin-1 row, solid drain tab (exposed pad) holding the other row's pads, origin at the crosshair."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def fp(self, drain_x=2.88):
+        ps = [pad(i + 1, -2.88, round((i - 1.5) * 1.27, 4), 0.815, 0.5) for i in range(4)]
+        ps += [pad(8 - i, drain_x, round((i - 1.5) * 1.27, 4), 0.815, 0.5) for i in range(4)]
+        ps.append(pad(5, 1.08, 0, 4.42, 4.31))
+        return "(footprint \"P\"\n" + "\n".join(ps) + "\n)\n"
+
+    ROWS = (row("w", typ=0.5) + row("l", typ=0.815) + row("p", typ=1.27) + row("r1", typ=2.88) + row("far", typ=3.29)
+            + row("ex", typ=4.42) + row("ey", typ=4.31))
+    MAP = {"pad_w": "w", "pad_l": "l", "pitch": "p", "row1_pos": "r1", "ep_far": "far", "ep_w": "ex", "ep_l": "ey"}
+
+    def test_measured(self):
+        f = self.root / "p.kicad_mod"
+        f.write_text(self.fp())
+        dims, problems = land.measure(f)
+        self.assertEqual(problems, [])
+        self.assertEqual((dims["row1_pos"], dims["ep_far"], dims["far_row_in_ep"]), (2.88, 3.29, True))
+
+    def test_tab_stands_in_for_row_span(self):
+        d = part_dir(self.root, self.fp(), land_map=self.MAP, rows=self.ROWS)
+        self.assertEqual(land_check(d, data(d)), (land.VERIFIED, []))
+        d = part_dir(self.root, self.fp(), land_map=self.MAP, rows=self.ROWS.replace("typ = 3.29", "typ = 3.2"))
+        self.assertEqual(land_check(d, data(d)), (land.DIFF, ["ep_far (far): datasheet 3.2 +/- 0.01, footprint 3.29"]))
+
+    def test_drain_pads_outside_the_tab_need_a_row_dimension(self):
+        d = part_dir(self.root, self.fp(drain_x=3.0), land_map=self.MAP, rows=self.ROWS)
+        st, why = land_check(d, data(d))
+        self.assertEqual(st, land.UNCHECKED)
+        self.assertIn("row_span or row_gap or row_outer", why[0])
