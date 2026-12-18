@@ -599,9 +599,9 @@ two square pads as one row, and a row gap of a whole number of pitches as a posi
 it, `pad_count` does not; `VERIFIED` then carries a `note:` naming the pads either side). A two-row power package with
 a drain tab measures `row1_pos` (origin to the pad-1 row centre line) and `ep_far` (origin to the tab edge away from
 pin 1): the drawing dimensions both from its crosshair, the footprint's origin; when the other row's pads lie inside the
-tab, those two stand in for a row dimension. `eda.check` validates the
-table; `eda.lc promote <part> InReview` refuses a `DIFF`. Here: 32 parts `VERIFIED`, 2 `UNCHECKED` (BSC040N10NS5: drain
-fingers outside a smaller tab, two pad sizes; ISC035N10NM5LF2: fused leads).
+tab, those two stand in for a row dimension, and that row's pad size counts as tab copper, not a second signal size. `eda.check` validates the
+table; `eda.lc promote <part> InReview` refuses a `DIFF`. Here: 33 parts `VERIFIED`, 1 `UNCHECKED` (ISC035N10NM5LF2:
+fused leads, a shape it does not measure).
 
 ## 12. Lifecycle
 

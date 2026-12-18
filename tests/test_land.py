@@ -406,6 +406,21 @@ class TestDrainTab(unittest.TestCase):
         d = part_dir(self.root, self.fp(), land_map=self.MAP, rows=self.ROWS.replace("typ = 3.29", "typ = 3.2"))
         self.assertEqual(land_check(d, data(d)), (land.DIFF, ["ep_far (far): datasheet 3.2 +/- 0.01, footprint 3.29"]))
 
+    def test_tab_row_pad_size_is_not_a_signal_size(self):
+        """BSC040N10NS5: drain lead pads 0.8 x 0.6 inside the tab, source pads 0.925 x 0.5: one signal size."""
+        def bsc(drain_x):
+            ps = [pad(i + 1, -2.863, round((i - 1.5) * 1.27, 4), 0.925, 0.5) for i in range(4)]
+            ps += [pad(8 - i, drain_x, round((i - 1.5) * 1.27, 4), 0.8, 0.6) for i in range(4)]
+            ps.append(pad(5, 1.0975, 0, 4.455, 4.41))
+            return "(footprint \"B\"\n" + "\n".join(ps) + "\n)\n"
+        f = self.root / "b.kicad_mod"
+        f.write_text(bsc(2.925))
+        dims, problems = land.measure(f)
+        self.assertEqual(problems, [])
+        self.assertEqual((dims["pad_w"], dims["pad_l"], dims["row1_pos"], dims["ep_far"]), (0.5, 0.925, 2.863, 3.325))
+        f.write_text(bsc(3.0))  # the drain pads now stick out of the tab: two signal sizes again
+        self.assertIn("signal pad sizes", land.measure(f)[1][0])
+
     def test_drain_pads_outside_the_tab_need_a_row_dimension(self):
         d = part_dir(self.root, self.fp(drain_x=3.0), land_map=self.MAP, rows=self.ROWS)
         st, why = land_check(d, data(d))

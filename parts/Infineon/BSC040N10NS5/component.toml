@@ -661,3 +661,88 @@ unit       = "nC"
 conditions = "VR = 50 V, IF = 50 A, diF/dt = 100 A/us"
 cite       = "DS p.5, Table 7 Reverse diode, Reverse recovery charge Qrr"
 note       = "Defined by design. Not subject to production test (footnote 1)."
+
+# Land pattern (DS p.11, Figure 2 Outline Boardpads (TDSON-8), 'PG-TDSON-8: Recommended Boardpads & Apertures', copper
+# drawing on the left; the right drawing is the stencil, drawn in the footprint as F.Paste rectangles, not stored here).
+# Dimensions from the crosshair, the footprint origin. The drain copper is one solid tab; the notched outlines on it
+# are the package's drain leads, and the footprint's drain pads 5-8 (0.6 x 0.8, the lead outlines) lie inside it. The
+# drawing has the rows horizontal; the footprint has them vertical, so the tab's 4.455 (across the rows) is ep_w.
+
+[param.land_pad_w]
+name       = "Land pad width (side along the row)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.5
+unit       = "mm"
+conditions = "Recommended board pads, PG-TDSON-8, copper"
+cite       = "DS p.11, Figure 2 Outline Boardpads (TDSON-8), copper drawing (left), 0.5 (bottom row)"
+note       = "Printed 0.5 under the pin-1 (source/gate) row: one pad's width along the row."
+
+[param.land_pad_l]
+name       = "Land pad length (side across the row)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.925
+unit       = "mm"
+conditions = "Recommended board pads, PG-TDSON-8, copper"
+cite       = "DS p.11, Figure 2 Outline Boardpads (TDSON-8), copper drawing (left), 0.925"
+note       = "Printed 0.925 right of the pin-1 row: the pad length across the row."
+
+[param.land_pitch]
+name       = "Land pad pitch"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.27
+unit       = "mm"
+conditions = "Recommended board pads, PG-TDSON-8, copper"
+cite       = "DS p.11, Figure 2 Outline Boardpads (TDSON-8), copper drawing (left), 3x 1.27"
+note       = "Printed 1.27 with 3x, under the pin-1 row and over the drain leads."
+
+[param.land_row1_pos]
+name       = "Crosshair to the pin-1 row centre line"
+kind       = "mechanical"
+scope      = "na"
+typ        = 2.863
+unit       = "mm"
+conditions = "Recommended board pads, PG-TDSON-8, copper"
+cite       = "DS p.11, Figure 2 Outline Boardpads (TDSON-8), copper drawing (left), 2.863 (left, lower)"
+note       = "Printed 2.863 on the left, from the crosshair's horizontal line to the pin-1 row's centre line (the extension line meets the pads at mid-length, 300 dpi render)."
+
+[param.land_ep_far]
+name       = "Crosshair to the drain copper's far edge"
+kind       = "mechanical"
+scope      = "na"
+typ        = 3.325
+unit       = "mm"
+conditions = "Recommended board pads, PG-TDSON-8, copper"
+cite       = "DS p.11, Figure 2 Outline Boardpads (TDSON-8), copper drawing (left), 3.325 (left, upper)"
+note       = "Printed 3.325 on the left, from the crosshair's horizontal line to the drain copper's top edge (away from pin 1)."
+
+[param.land_tab_across]
+name       = "Drain copper, across the rows"
+kind       = "mechanical"
+scope      = "na"
+typ        = 4.455
+unit       = "mm"
+conditions = "Recommended board pads, PG-TDSON-8, copper"
+cite       = "DS p.11, Figure 2 Outline Boardpads (TDSON-8), copper drawing (left), 4.455 (right)"
+note       = "Printed 4.455 on the right, from the drain copper's top edge to its bottom edge (across the rows). Maps to the footprint's ep_w (rows vertical there)."
+
+[param.land_tab_along]
+name       = "Drain copper, along the rows, derived 2 x (1.905 + 0.6 / 2)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 4.41
+unit       = "mm"
+conditions = "Recommended board pads, PG-TDSON-8, copper"
+cite       = "DS p.11, Figure 2 Outline Boardpads (TDSON-8), copper drawing (left), 1.905 (top) and 0.6 (top right)"
+note       = "DERIVED, not printed: the drawing prints no tab width along the rows. Its side edges are flush with the outer edges of the outermost drain leads (the 0.6 dimension's right extension line runs down the copper's right edge, 300 dpi render), so width = 2 x (1.905 + 0.6 / 2). Maps to ep_l. Review the flush reading against the page."
+
+[land]
+pad_w    = "land_pad_w"
+pad_l    = "land_pad_l"
+pitch    = "land_pitch"
+row1_pos = "land_row1_pos"
+ep_far   = "land_ep_far"
+ep_w     = "land_tab_across"
+ep_l     = "land_tab_along"

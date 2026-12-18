@@ -135,7 +135,8 @@ def symbol_version(path):
 #   row1_pos    origin to the centre line of the row holding pad 1
 #   ep_far      origin to the exposed pad's edge on the side away from the pad-1 row
 # When every pad of the other row lies inside the exposed pad (drain pads on a solid drain tab, which the drawing does
-# not dimension as a row), row1_pos and ep_far together stand in for row_span / row_gap / row_outer.
+# not dimension as a row), row1_pos and ep_far together stand in for row_span / row_gap / row_outer, and that row's pad
+# size is tab copper, not a signal pad size (pad_w and pad_l come from the pad-1 row).
 # Kelvin (4-terminal current-sense) footprints only; "along" is the axis the two force pads differ most on:
 #   force_len   force pad size along
 #   force_gap   inner edge to inner edge of the two force pads along
@@ -317,7 +318,24 @@ def measure(path, tol=DEFAULT_TOL_MM):
     rows = _rows(sig)
     if rows is None:
         return dims, ["square signal pads; v1 cannot tell the row direction"]
-    sizes = {(round(min(w, h), 4), round(max(w, h), 4)) for _, _, _, w, h in sig}
+    tab_pads = []  # a row lying wholly inside the exposed pad is drain-tab copper: its pad size is not a signal size
+    if ep and len(rows) == 2 and rows[0][0] == rows[1][0] and any(m[0] == "1" for _, _, ms in rows for m in ms):
+        d = rows[0][0]
+        i = 2 if d == "h" else 1  # the across-row coordinate: y for horizontal rows, x for vertical ones
+        size = ep[4] if d == "h" else ep[3]
+        one = next(r for r in rows if any(m[0] == "1" for m in r[2]))
+        far = next(r for r in rows if r is not one)
+        away = 1 if one[1] < ep[i] else -1  # direction from the pad-1 row towards the exposed pad
+        dims["row1_pos"] = round(abs(one[1]), 4)
+        dims["ep_far"] = round(away * (ep[i] + away * size / 2), 4)
+        lo = (ep[1] - ep[3] / 2, ep[2] - ep[4] / 2)
+        hi = (ep[1] + ep[3] / 2, ep[2] + ep[4] / 2)
+        dims["far_row_in_ep"] = all(lo[0] - _EPS <= m[1] - m[3] / 2 and m[1] + m[3] / 2 <= hi[0] + _EPS
+                                    and lo[1] - _EPS <= m[2] - m[4] / 2 and m[2] + m[4] / 2 <= hi[1] + _EPS
+                                    for m in far[2])
+        if dims["far_row_in_ep"]:
+            tab_pads = far[2]
+    sizes = {(round(min(q[3], q[4]), 4), round(max(q[3], q[4]), 4)) for q in sig if not any(q is t for t in tab_pads)}
     if len(sizes) != 1:
         return dims, [f"{len(sizes)} signal pad sizes; v1 needs one"]
     dims["pad_w"], dims["pad_l"] = next(iter(sizes))
@@ -349,20 +367,6 @@ def measure(path, tol=DEFAULT_TOL_MM):
     span = {round(max(v) - min(v), 4) for v in spans.values() if len(v) > 1}
     if len(span) > 1:
         return dims, [f"row spans differ by side: {sorted(span)}"]
-    if ep and len(rows) == 2 and rows[0][0] == rows[1][0] and any(m[0] == "1" for _, _, ms in rows for m in ms):
-        d = rows[0][0]
-        i = 2 if d == "h" else 1  # the across-row coordinate: y for horizontal rows, x for vertical ones
-        size = ep[4] if d == "h" else ep[3]
-        one = next(r for r in rows if any(m[0] == "1" for m in r[2]))
-        far = next(r for r in rows if r is not one)
-        away = 1 if one[1] < ep[i] else -1  # direction from the pad-1 row towards the exposed pad
-        dims["row1_pos"] = round(abs(one[1]), 4)
-        dims["ep_far"] = round(away * (ep[i] + away * size / 2), 4)
-        lo = (ep[1] - ep[3] / 2, ep[2] - ep[4] / 2)
-        hi = (ep[1] + ep[3] / 2, ep[2] + ep[4] / 2)
-        dims["far_row_in_ep"] = all(lo[0] - _EPS <= m[1] - m[3] / 2 and m[1] + m[3] / 2 <= hi[0] + _EPS
-                                    and lo[1] - _EPS <= m[2] - m[4] / 2 and m[2] + m[4] / 2 <= hi[1] + _EPS
-                                    for m in far[2])
     if span:
         dims["row_span"] = span.pop()
         dims["row_gap"] = round(dims["row_span"] - dims["pad_l"], 4)
