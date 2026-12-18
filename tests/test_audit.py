@@ -136,3 +136,8 @@ def test_negative_bounds_in_numeric_order_and_siemens():
     idss = {"min": -1, "typ": -0.1, "unit": "uA", "note": "numeric order (the bound)"}
     assert A.compare(idss, cand(unit="\u00b5A", typ="-0.1", max="-1"))[0] == "match"
     assert A.compare({"min": 50, "typ": 100, "unit": "S"}, cand(unit="S", min="50", typ="100"))[0] == "match"
+
+
+def test_numbers_split_chip_sizes():
+    assert A.numbers("chip 3.2x2.5, code 32") == {3.2, 2.5, 32.0}
+    assert A.numbers("Chip(L\u00d7W) 3.2\u00d72.5") == {3.2, 2.5}

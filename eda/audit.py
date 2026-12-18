@@ -563,6 +563,7 @@ def numbers(s):
     """Set of absolute numbers in a text (floats)."""
     s = norm_text(s)
     s = re.sub(r"(?i)footnote\s*\*?\(?\d+\)?|\*\d+|\(\d\)", " ", s)
+    s = re.sub(r"(?<=\d)\s*[xX\u00d7]\s*(?=\d)", " ", s)  # 3.2x2.5 (a chip size): two numbers
     return {abs(float(x)) for x in re.findall(r"(?<![A-Za-z])\d+(?:\.\d+)?", s)}
 
 
