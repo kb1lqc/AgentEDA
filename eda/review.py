@@ -24,6 +24,16 @@
         table_xcheck verdict; rows a table mark would leave out first, with the reason) and one crop per cited page
         (out/review/<Dir>/table-<slug>-p<n>.png, e.g. table-29-peripheral-...-p104.png). <title> is the title `tables` prints, or a unique start of it
         ("Table 29").
+    python -m eda.review sheet <Ref> [<Ref> ...] [--name <name>]
+        One labelled picture of several rows for the engineer to look at (in a cloud session Claude shows it inline):
+        per row a label (number, Ref, state, the stored min / typ / max unit and conditions, the cite and the
+        table_xcheck verdict) over a tight crop of the cited page: the table's column header and the row's own line,
+        outlined in red. The row's line is found from its symbol and stored numbers; when no line is found once, the
+        label says so and the crop is the whole cited table (or page). Rows go 6 to a picture:
+        out/review/sheet-<name>-<n>.png (name: the first Ref's part). One line per row: `<n> | <Ref> | <how found> |
+        <cite>`, then the picture paths. `<Value>:pins` shows the stored pins over the cited pin table page(s);
+        `<Value>:footprint` a drawing of the footprint's pads (numbered, 1 mm scale bar), the land check and, with a
+        [land] map, the cited land-pattern page.
     python -m eda.review mark <Ref> [<Ref> ...] [--who <login>]
         The engineer's decision: run only for rows they named OK in chat (the permission prompt is their approval). Writes `reviewed = "<who> <YYYY-MM-DD> <hash12>"` over each row's current content.
         who: --who, else $AGENTEDA_WHO.
@@ -467,7 +477,11 @@ def cmd_show(refs):
             return 2
         return cmd_show_table(refs[0], refs[2])
     for ref in refs:
-        folder, key = resolve(ref)
+        try:
+            folder, key = resolve(ref)
+        except KeyError as e:
+            print(f"FAIL: {e.args[0]}")
+            return 2
         r = review_rows(folder)[key]
         print(f"== {folder.name}:{key}  {r['state']}  hash {r['hash'][:12]}  mark {r['mark'] or '-'}")
         print(table_text(folder, key))
@@ -479,6 +493,275 @@ def cmd_show(refs):
                 row = variants_of(folder)[v]["param"][k]
             print("\n".join(evidence(folder, key, row, ROOT / "out" / "review" / folder.name)))
         print()
+    return 0
+
+
+# ---------------------------------------------------------------- sheet
+
+PER_SHEET = 6
+_PDFS = {}  # pdf path -> {"pages", "printed", "doc"}, read once per process
+_CHECKS = {}  # (pdf, toml) -> {key: (status, why)}
+
+
+def pdf_info(pdf):
+    if pdf not in _PDFS:
+        rc, xhtml, _ = D.run(["pdftotext", "-bbox-layout", str(pdf), "-"])
+        pages = D.parse_bbox(xhtml) if rc == 0 else []
+        out_dir = ROOT / "out" / "review" / "_index" / Path(pdf).stem
+        out_dir.mkdir(parents=True, exist_ok=True)
+        _PDFS[pdf] = {"pages": pages, "printed": D.printed_pages(pages)[0] if pages else {},
+                      "doc": D.build(str(pdf), str(out_dir), False, False)[0] if pages else {}}
+    return _PDFS[pdf]
+
+
+def row_page(folder, row):
+    """(pdf, PDF page number, printed page or None) of a row's cite, or (None, None, why)."""
+    info = read_toml(folder / "component.toml")["part"]
+    m = CITE_RE.match(row.get("cite", ""))
+    if not m:
+        return None, None, "cite is not 'DS p.<n>, ...'"
+    pdf = ROOT / "docs" / "datasheets" / m[3] if m[3] else ROOT / info.get("datasheet_file", "docs/datasheets/-")
+    if D.check_file(str(pdf)):
+        return None, None, f"datasheet {pdf.relative_to(ROOT)} not on this machine (run eda.fetch)"
+    pi = pdf_info(pdf)
+    if m[1]:
+        pn = int(m[2])
+    else:
+        hits = [p for p, n in pi["printed"].items() if n == int(m[2])]
+        pn = hits[0] if len(hits) == 1 else None
+        if not pi["printed"]:  # a sheet that prints no page numbers: its page n is PDF page n
+            pn = int(m[2])
+    if not pn or not 1 <= pn <= len(pi["pages"]):
+        return None, None, f"cited p.{m[2]} not found once in {pdf.name}"
+    return pdf, pn, pi["printed"].get(pn)
+
+
+def _num_tokens(v):
+    """Ways a stored number can be printed."""
+    if not isinstance(v, (int, float)) or isinstance(v, bool):
+        return set()
+    out = {f"{v:g}", str(v), f"{abs(v):g}", f"\u00b1{abs(v):g}", f"+/-{abs(v):g}"}
+    if float(v).is_integer():
+        out.add(str(int(v)))
+    for s in list(out):
+        if s.startswith("0."):
+            out.add(s[1:])
+    return out
+
+
+def find_row_lines(lines, row):
+    """The visual lines (T.y_lines of a page) that hold a row: [(index, line)] of the best score (ties kept), []
+    when none scores enough. A line scores 3 for the row's symbol (2 for the row's name instead) and 2 for each
+    stored number it prints; it needs 3, or 2 with two words of the cite's last part or the row's name."""
+    sym = re.sub(r"\s+", "", T.norm_minus(row.get("symbol", ""))).lower()
+    nums = set().union(*(_num_tokens(row.get(k)) for k in ("min", "typ", "max")))
+    name = re.sub(r"\s+", " ", row.get("name", "").lower())
+    hint = {x for x in re.split(r"[\s,()]+", (row.get("cite", "").split(",")[-1] + " " + name).lower()) if len(x) > 2}
+    scored = []
+    for i, ln in enumerate(lines):
+        toks = [T.norm_minus(w[4].replace("\u2010", "-").replace("\u2011", "-")).strip(",;:") for w in ln["words"]]
+        joined = "".join(toks).lower()
+        s = 0
+        if len(sym) >= 2 and (sym in (t.lower() for t in toks) or joined.startswith(sym) or (len(sym) >= 4 and sym in joined)):
+            s += 3
+        elif name and len(name) >= 8 and name.split(",")[0] in " ".join(toks).lower():
+            s += 2
+        s += 2 * len({t for t in toks if t in nums or t.lstrip("+-") in nums})
+        common = len({x.lower() for x in toks} & hint)
+        if s >= 3 or (s >= 2 and common >= 2):  # words of the cite's last part and the row's name break ties
+            s = max(s, 3) + 0.1 * min(5, common)
+            scored.append((s, i, ln))
+    if not scored:
+        return []
+    best = max(s for s, _, _ in scored)
+    return [(i, ln) for s, i, ln in scored if s == best]
+
+
+HEADER_WORDS = {"min", "min.", "typ", "typ.", "max", "max.", "unit", "units", "symbol", "parameter", "parameters",
+                "value", "values", "conditions", "condition", "rating", "ratings", "char.", "item", "test"}
+
+
+def header_line(lines, i):
+    """Index of the nearest line above line i that reads as a table's column header (two header words), or None."""
+    for j in range(i - 1, max(-1, i - 40), -1):
+        if len({w[4].lower().strip(":") for w in lines[j]["words"]} & HEADER_WORDS) >= 2:
+            return j
+    return None
+
+
+def row_crop(pdf, pn, row):
+    """(image, how) for one row: header strip and the row's line outlined, or the whole table / page."""
+    from . import sheet as S
+    pi = pdf_info(pdf)
+    page = pi["pages"][pn - 1]
+    want = re.sub(r"\s+", " ", row.get("cite", "").lower())
+    boxes = [h for it in pi["doc"].get("items", []) for h in it["hits"]
+             if h["pdf_page"] == pn and re.sub(r"\s+", " ", h["title"].lower()) in want]
+    table = boxes[0]["table_bbox"] if len(boxes) == 1 else None
+    xs = [ln["x0"] for ln in page["lines"]], [ln["x1"] for ln in page["lines"]]
+    x0, x1 = (table[0], table[2]) if table else (max(0, min(xs[0]) - 6), min(page["w"], max(xs[1]) + 6))
+    lines = T.y_lines(page)
+    hits = find_row_lines(lines, row)
+    if not hits or len(hits) > 3:
+        box = [x0, table[1], x1, min(page["h"], table[1] + 420)] if table else [0, 0, page["w"], page["h"]]
+        img = S.render(pdf, pn, box, dpi=150 if table else 130)
+        why = "row line not found" if not hits else f"{len(hits)} lines match equally"
+        return img, f"{why}; {'the table' if table else 'the whole page'} shown"
+    ids = [i for i, _ in hits]
+    lh = max(ln["y1"] - ln["y0"] for _, ln in hits)
+    # one whole visual line of context above and below, never a line cut in half
+    ry0 = lines[min(ids) - 1]["y0"] - 2 if min(ids) > 0 else hits[0][1]["y0"] - lh
+    ry1 = lines[max(ids) + 1]["y1"] + 2 if max(ids) + 1 < len(lines) else hits[-1][1]["y1"] + lh
+    head = T.head_for(T.find_headers(page), hits[0][1]["ymid"])
+    word_head = header_line(lines, min(ids))
+    if head:
+        hy0, hy1 = head["y0"] - 1.4 * lh, head["y1"] + 0.3 * lh
+    elif word_head is not None:
+        hy0 = lines[max(0, word_head - 1)]["y0"] - 2
+        hy1 = lines[word_head]["y1"] + 2
+    elif table:
+        hy0, hy1 = table[1], table[1] + 4 * lh
+    else:
+        hy0 = hy1 = None
+    dpi, s = 150, 150 / 72
+    parts = []
+    if hy0 is not None and ry0 - hy1 <= 6 * lh:  # header close above: one continuous crop
+        ry0 = min(ry0, hy0)
+    elif hy0 is not None and hy1 < ry0:
+        parts.append(S.render(pdf, pn, (x0, hy0, x1, hy1), dpi))
+    img = S.render(pdf, pn, (x0, ry0, x1, ry1), dpi)
+    if img:
+        for _, ln in hits:
+            S.outline(img, ((ln["words"][0][0] - x0 - 3) * s, (ln["y0"] - ry0 - 2) * s,
+                            (max(w[2] for w in ln["words"]) - x0 + 3) * s, (ln["y1"] - ry0 + 2) * s))
+    parts.append(img)
+    text = " ".join(w[4] for w in hits[0][1]["words"])
+    how = f"line found: '{text[:70]}'" + (f" (and {len(hits) - 1} more)" if len(hits) > 1 else "")
+    return S.stack(parts, gap=3), how
+
+
+def region_crop(pdf, pn, cite, height=650):
+    """The cited table of a page from its title down (height points), or the whole page; (image, how)."""
+    from . import sheet as S
+    pi = pdf_info(pdf)
+    page = pi["pages"][pn - 1]
+    want = re.sub(r"\s+", " ", cite.lower())
+    boxes = [h for it in pi["doc"].get("items", []) for h in it["hits"]
+             if h["pdf_page"] == pn and re.sub(r"\s+", " ", h["title"].lower()) in want]
+    if len(boxes) == 1:
+        b = boxes[0]["table_bbox"]
+        return S.render(pdf, pn, (b[0], b[1], b[2], min(page["h"], b[1] + height)), 150), "table"
+    return S.render(pdf, pn, (0, 0, page["w"], page["h"]), 130), "whole page"
+
+
+def sheet_row(folder, key):
+    """(label lines, image, how) of one [param] row."""
+    data = read_toml(folder / "component.toml")
+    row = data.get("param", {}).get(key) or {}
+    if key.startswith("variant."):
+        _, v, k = key.split(".", 2)
+        row = variants_of(folder)[v]["param"][k]
+    pdf, pn, extra = row_page(folder, row)
+    if pdf is None:
+        img, how, verdict = None, extra, "-"
+    else:
+        img, how = row_crop(pdf, pn, row)
+        ck = (pdf, folder / "component.toml")
+        if ck not in _CHECKS:
+            _CHECKS[ck] = {} if CITE_RE.match(row.get("cite", ""))[3] else \
+                {k: (s, w) for k, s, w in T.check_rows(str(pdf), str(folder / "component.toml"))[0]}
+        verdict = _CHECKS[ck].get(key, ("UNSURE", "not checked"))[0]
+    label = [f"{folder.name}:{key}   {review_rows(folder)[key]['state']}   {row.get('name', '')}",
+             f"stored: {fmt_values(row)}" + (f"   conditions: {row['conditions']}" if row.get("conditions") else ""),
+             f"{row.get('cite', '')}   xcheck: {verdict}"]
+    if not how.startswith("line found") or "more)" in how:
+        label.append(("NO CROP: " if not img else "NOTE: ") + how)
+    return label, img, how
+
+
+def sheet_pins(folder):
+    """(label lines, image, how) of the pin table: the stored pins over the cited pin table page(s)."""
+    from . import sheet as S
+    pins = read_toml(folder / "component.toml").get("pin", [])
+    cells = [f"{p['number']} {p['name']} ({p['type']})" for p in pins]
+    label = [f"{folder.name}:pins   {review_rows(folder)['pins']['state']}   {len(pins)} pins as stored:"]
+    label += ["   ".join(cells[i:i + 6]) for i in range(0, len(cells), 6)]
+    pages, imgs, hows = [], [], []
+    for p in pins:
+        cite = p.get("cite", "").split(";")[0]
+        pdf, pn, _ = row_page(folder, {"cite": cite})
+        if pdf is not None and (pdf, pn) not in pages and len(pages) < 2:
+            pages.append((pdf, pn))
+            img, how = region_crop(pdf, pn, cite)
+            imgs.append(img)
+            hows.append(f"p.{pn} {how}")
+    how = "pin table: " + ", ".join(hows) if hows else "no cited pin table page on this machine"
+    if not hows:
+        label.append("NO CROP: " + how)
+    return label, S.stack(imgs, gap=3) if imgs else None, how
+
+
+def sheet_footprint(folder):
+    """(label lines, image, how) of the footprint: a drawing of its pads, the land check, the land rows' page."""
+    from . import kicad, sheet as S
+    data = read_toml(folder / "component.toml")
+    fp = folder / data["part"].get("kicad_footprint", "-")
+    pads = kicad.pads(fp) if fp.is_file() else []
+    state, findings = kicad.land_check(folder, data)
+    sizes = sorted({(w, h) for _, _, _, w, h in pads})
+    label = [f"{folder.name}:footprint   {review_rows(folder)['footprint']['state']}   {fp.name}: {len(pads)} pads",
+             "pad sizes (mm): " + ", ".join(f"{w:g} x {h:g}" for w, h in sizes[:6]),
+             f"land check: {state}" + (f" ({'; '.join(findings)[:160]})" if findings else "")]
+    imgs, how = [S.footprint_image(pads)], f"drawing of {len(pads)} pads"
+    land = kicad.land_map(data)
+    if land:
+        first = data["param"].get(next(iter(land.values())), {})
+        pdf, pn, _ = row_page(folder, first)
+        if pdf is not None:
+            img, where = region_crop(pdf, pn, "", height=0)  # the land drawing: the whole page
+            imgs.append(img)
+            how += f"; land rows' page p.{pn} ({where})"
+            label.append(f"land rows cite: {first.get('cite', '')}")
+    else:
+        label.append("no [land] map: compare the pads with the datasheet's land pattern by eye")
+    return label, S.stack(imgs, gap=3), how
+
+
+def cmd_sheet(args):
+    from . import sheet as S
+    name = option(args, "--name")
+    refs = [a for i, a in enumerate(args) if a != "--name" and (i == 0 or args[i - 1] != "--name")]
+    items = []
+    for ref in refs:
+        try:
+            folder, key = resolve(ref)
+        except KeyError as e:
+            print(f"FAIL: {e.args[0]}")
+            return 2
+        items.append((ref, folder, key))
+    if not items:
+        print("usage: python -m eda.review sheet <Ref> [<Ref> ...] [--name <name>]")
+        return 2
+    name = slug(name or items[0][1].name)
+    out_paths, n = [], 0
+    for start in range(0, len(items), PER_SHEET):
+        blocks = []
+        for ref, folder, key in items[start:start + PER_SHEET]:
+            n += 1
+            make = {"pins": lambda: sheet_pins(folder), "footprint": lambda: sheet_footprint(folder)}.get(
+                key, lambda: sheet_row(folder, key))
+            label, img, how = make()
+            label[0] = f"{n}  {label[0]}"
+            blocks.append(S.text_image(label, max(img[0] if img else 0, 1200)))
+            blocks.append(img)
+            cite = review_rows(folder)[key]["cite"]
+            print(f"{n} | {ref} | {how} | {cite}")
+        out = ROOT / "out" / "review" / f"sheet-{name}-{start // PER_SHEET + 1}.png"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        S.write_png(out, S.stack(blocks, gap=6, gap_color=(90, 90, 90)))
+        out_paths.append(out)
+    for out in out_paths:
+        print(f"sheet: {out.relative_to(ROOT)}")
     return 0
 
 
@@ -544,7 +827,7 @@ def mark_table(names, title, want_hash, who, today):
 def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
     cmds = {"list": cmd_list, "pdfs": cmd_pdfs, "attach": cmd_attach, "show": cmd_show, "mark": cmd_mark,
-            "tables": cmd_tables}
+            "tables": cmd_tables, "sheet": cmd_sheet}
     if not args or args[0] not in cmds or (args[0] not in ("list", "pdfs") and len(args) < 2):
         print(__doc__)
         return 2

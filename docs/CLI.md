@@ -304,6 +304,32 @@ row's symbol, and writes a crop to `out/review/<Value>/<key>.png` for Claude to 
 get the PDF first. Pass `<Value>:pins` and `<Value>:footprint` for the pin table and the `.kicad_mod`; a family
 variant's own row is `<Variant>:<key>`.
 
+**The review sheet: what the engineer looks at.** `show` writes crops for you to read; the engineer should see the
+page too, not only your reading of it. `.venv/bin/python -m eda.review sheet TPS48000QDGXQ1:v_g_good
+TPS48000QDGXQ1:v_scp_r10k5 ISC035N10NM5LF2:vbr_dss VNF1248F:pins INA229AIDGS:footprint` writes one picture per six
+refs: per row a label (number, Ref, state, name, the stored `min / typ / max unit` and conditions, the cite and the
+`table_xcheck` verdict) over a tight crop of the cited page, the table's column header and the row's line with one line
+of context above and below, the row's line outlined in red:
+```
+1 | TPS48000QDGXQ1:v_g_good | line found: 'V (G_GOOD) VGS good threshold 5.32 7 8.48 V' | DS p.7, 5.5 Electrical Characteristics, Gate Driver Outputs, V(G_GOOD)
+2 | TPS48000QDGXQ1:v_scp_r10k5 | line found: 'V (SCP) SCP threshold R (ISCP) = 10.5 kΩ 31.1 40 48.9 mV' | DS p.7, 5.5 Electrical Characteristics, Short Circuit Protection, V(SCP), R(ISCP) = 10.5 kohm
+3 | ISC035N10NM5LF2:vbr_dss | line found: 'Drain‑source breakdown voltage V 100 ‑ ‑ V V =0 V, I =1 mA' | DS p.5, Table 4 Static characteristics, Drain-source breakdown voltage V(BR)DSS
+4 | VNF1248F:pins | pin table: p.4 whole page | [[pin]] table
+5 | INA229AIDGS:footprint | drawing of 10 pads; land rows' page p.45 (whole page) | INA229AIDGS.kicad_mod
+sheet: out/review/sheet-tps48000qdgxq1-1.png
+```
+The row's line is the one that prints its symbol (or its name) and the most of its stored numbers, with words of the
+cite's last part breaking ties. `(and 1 more)` means two lines match equally (both are outlined, and the label says
+so: the engineer picks); `row line not found` shows the cited table or the whole page instead, and the label says
+that too. `<Value>:pins` lists the stored pins over the cited pin table page(s); `<Value>:footprint` draws the
+footprint's pads (numbered, with a 1 mm scale bar) with the land check and, with a `[land]` map, the land-pattern page.
+`--name <name>` names the picture (default: the first ref's part). An unknown ref fails with `FAIL: <ref>: no such
+row` and exit 2 (as `show` does).
+
+Show the picture to the engineer: in a cloud session send the PNG with the file-sending tool, displayed inline
+(`display: render`); in a local terminal, which cannot draw images, give its path for them to open. Then list the same
+rows in text (Ref, stored values, verdict, anything you saw differ) and ask which are OK.
+
 **Stamping.** Only for rows the engineer named as OK in chat, and only the rows they named. Run one plain command;
 the engineer's approval at the permission prompt is the stamp (the guard in section 9 forces that prompt). Pass
 `--who` with the engineer's login (ask once per session), never a guess:

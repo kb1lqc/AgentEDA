@@ -5,22 +5,29 @@ argument-hint: [<Value> | <Value>:<key> ... | <Value> tables | <Value> table <ti
 
 Prepare a review session for: $ARGUMENTS
 
-0. Run `.venv/bin/python -m eda.review pdfs <Value>` for the part(s) first. Without the PDF `show` has no page
-   evidence. For any `missing` datasheet:
-   - If the engineer dropped a PDF into the prompt (you have its file path), run
+0. Run `.venv/bin/python -m eda.fetch <Value>` for the part(s) first: it downloads every PDF the part cites from its
+   recorded URL and checks each against its recorded sha256 (a cloud session starts with none). Without the PDF
+   there is no page evidence. A `FAIL` line means the vendor changed the datasheet: tell the engineer, review nothing
+   on it, and offer the datasheet-change check. For each `NEEDS UPLOAD` line:
+   - If the engineer dropped or uploaded a PDF (you have its file path), run
      `.venv/bin/python -m eda.review attach <Value> <pdf-path>`; it files the PDF where the part expects it.
-   - Otherwise try the URL it prints: download the PDF to a temporary path, then `attach` it.
-   - If neither works, ask the engineer to drag the datasheet PDF into the prompt, and stop for that part until
-     they do. A PDF that arrived with no usable path cannot be used: ask for its path or a URL.
+   - Otherwise ask the engineer for that PDF (dragged in locally, uploaded in a cloud session), and stop for that
+     part until they give it. A PDF that arrived with no usable path cannot be used: ask for its path or a URL.
 1. No argument: run `.venv/bin/python -m eda.review list` and propose the first part, pins and footprint rows first,
    then rows an analysis uses. The `2 | <Value> | <n> rows | ...` lines are rows no analysis uses: say they are not
    needed for release, and offer a table review (step 6) only if the engineer wants them reviewed anyway.
    A bare `<Value>`: run `eda.review list --unused` and take that part's rows, rank 0 and 1 first. If it has more than
    a few dozen rank-2 rows, offer a table review (step 6) for them instead of row by row.
-2. Run `.venv/bin/python -m eda.review show <Ref> ...` for the rows (a few at a time) and read the crops it writes
-   under `out/review/`.
-3. For each row give: the row as written, the cited page, the `table_xcheck` verdict, and your read of the crop. Flag
-   every row that is UNSURE, DISAGREE or missing its datasheet file. Do not mark anything yet.
+2. Take the rows up to six at a time. Run `.venv/bin/python -m eda.review show <Ref> ...` and read the crops it writes
+   under `out/review/`, then `.venv/bin/python -m eda.review sheet <Ref> ...` for the same refs: one picture with each
+   row's stored values over its datasheet line, outlined in red (pins: the stored pins over the pin table;
+   footprint: a drawing of the pads, the land check, the land-pattern page). Look at the picture yourself first.
+3. Show the engineer the picture: if you have a tool that sends files to the user (a cloud session does), send the
+   `out/review/sheet-...png` it printed, displayed inline; otherwise (a local terminal cannot draw images) give its
+   path. Under it, one line per row: the number on the picture, the Ref, the stored values, the `table_xcheck`
+   verdict and your read of the page. Flag every row that is UNSURE, DISAGREE, `(and 1 more)`, `row line not found`
+   or missing its datasheet file, and every place your reading differs from the stored row. Do not mark anything
+   yet.
 4. Ask which rows are OK. "OK", "verified", "correct" or "approved" count only when they name rows or say "all of
    those" about the list you just showed; a bare "correct" stamps nothing, so ask which rows. Restate the exact rows,
    then for exactly those rows, and no others, run one plain command (no
@@ -38,7 +45,7 @@ Table review (`<Value> tables`, `<Value> table <title>`, or words such as "revie
    names the cell it read), not the review: compare every row, not a sample. Report: the table title, the row count, the hash,
    the xcheck counts, each row where your reading differs from the stored row (with the page; these are findings to
    fix, and the table is not offered for a mark until they are), and the SKIP rows with their reasons (they go row by
-   row, steps 2 to 4). Show one crop (the first page) so the engineer sees the table.
+   row, steps 2 to 4). Show the engineer one crop (the first page) the same way as a sheet (sent inline where you can, else its path) so they see the table.
 8. Ask whether the table is OK. It counts only when the engineer names the table (or says "that table" right after
    you showed it). Restate: part, table title, the number of rows it marks, the hash. Then run one plain command:
    `.venv/bin/python -m eda.review mark <Value> --table "<title>" --hash <hash> --who <login>`. The permission prompt
