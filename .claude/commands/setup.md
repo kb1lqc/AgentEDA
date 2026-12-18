@@ -8,7 +8,10 @@ Set up the AgentEDA workspace from this directory. Do each step, report the resu
    install.
 2. If `.venv` is missing: `<python> -m venv .venv`, then `.venv/bin/pip install pytest`.
 3. `mkdir -p docs/vendor docs/datasheets` (git-ignored folders for vendor downloads and datasheet PDFs).
-4. Check `pdftotext` and `pdftoppm` exist (`command -v`). If not, ask the engineer in chat whether to run
-   `brew install poppler`; run it only after they say yes.
-5. Run `.venv/bin/python -m pytest` and `.venv/bin/python -m eda.check`; quote the PASS/FAIL lines.
-6. Tell the engineer the next steps: `/status`, `/import-part`, `/review`.
+4. Check `pdftotext` and `pdftoppm` exist (`command -v`). If not: in a cloud session (a Linux container) run
+   `apt-get install -y poppler-utils`; on the engineer's computer ask in chat whether to run `brew install poppler`
+   and run it only after they say yes.
+5. `.venv/bin/python -m eda.fetch` downloads the datasheet PDFs the parts cite (a fresh checkout has none); report its
+   closing line and list the `NEEDS UPLOAD` PDFs as the ones the engineer would have to drop or upload.
+6. Run `.venv/bin/python -m pytest` and `.venv/bin/python -m eda.check`; quote the PASS/FAIL lines.
+7. Tell the engineer the next steps: `/status`, `/import-part`, `/review`.

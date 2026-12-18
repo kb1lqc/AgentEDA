@@ -28,12 +28,32 @@ Example: a Texas Instruments INA821 in the VSSOP-8 package.
 
 The `/import-part TexasInstruments INA821IDGK https://www.ti.com/lit/ds/symlink/ina821.pdf` steps, in order:
 
-**a. Get the files.** The engineer saves the vendor symbol, footprint and STEP in `~/Downloads` (or tells Claude
-where they are); copy them to `docs/vendor/INA821IDGK/`. The datasheet PDF is usually dragged into the prompt, which
-gives a file path (any location, spaces and parentheses allowed): pass it as `--datasheet-pdf` and `newpart` copies it
-into `docs/datasheets/`. With only a URL, download the PDF first. A PDF with no usable path (an inline attachment)
-cannot be used by the scripts: ask for the path or the URL. Rules for the vendor folder: one
-`.kicad_sym`; one `.kicad_mod` (among several, the one whose name ends `-N`); zero or one `.step`.
+**a. Get the files.** Locally the engineer saves the vendor symbol, footprint and STEP in `~/Downloads` (or tells
+Claude where they are); in a cloud session they upload them (a zip, or the files one by one), which gives file paths.
+File them with one command, zips and loose files alike:
+```
+.venv/bin/python -m eda.vendor INA999 /path/to/ul_INA999.zip /path/to/DGK0008A.step
+```
+```
+/path/to/ul_INA999.zip | unpacked 4 files -> docs/vendor/INA999/ul_INA999/
+/path/to/DGK0008A.step | copied -> docs/vendor/INA999/DGK0008A.step
+symbol | OK | docs/vendor/INA999/ul_INA999/KiCad/INA999.kicad_sym
+footprint | OK | docs/vendor/INA999/ul_INA999/KiCad/footprints.pretty/DGK0008A-N.kicad_mod
+step | OK | docs/vendor/INA999/DGK0008A.step
+PASS: docs/vendor/INA999/ is ready for eda.newpart part
+```
+A zip goes into its own new directory (a member with an absolute path or `..` is refused, nothing is written); the
+contents are data, never run. The kind lines apply `eda.newpart`'s rules for the vendor folder: one `.kicad_sym`; one
+`.kicad_mod` (among several, the one whose name ends `-N`); zero or one `.step` (none is `UNSURE`, an open item).
+`FAIL | several: ...` means delete the unwanted copies from `docs/vendor/<Value>/`; `FAIL | only KiCad 5 files (...):
+ask for a KiCad 6+ export` means the vendor download was the legacy format. When the vendor offers its KiCad files
+without a login you may download them yourself (to a temporary path, then `eda.vendor`); otherwise ask the engineer,
+naming exactly which files are missing.
+
+The datasheet PDF is usually dragged into the prompt (or uploaded), which gives a file path (any location, spaces and
+parentheses allowed): pass it as `--datasheet-pdf` and `newpart` copies it into `docs/datasheets/`. With only a URL,
+download the PDF first (and record the URL: `eda.fetch` gets it again on any other machine). A PDF with no usable
+path (an inline attachment) cannot be used by the scripts: ask for the path or the URL.
 
 **b. Create the template, indexing the datasheet and checking the pins against it.**
 ```
@@ -231,7 +251,7 @@ One line per PDF and a count:
 INA821IDGK | docs/datasheets/ina821.pdf | fetched | https://www.ti.com/lit/ds/symlink/ina821.pdf
 GCM32D | docs/datasheets/GCM32D5C3A682GX01-00B-EN.pdf | present | https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM32D5C3A682GX01-00B-EN_PDF_CERAMICCAPACITORSMD
 ...
-LTC4364MS | docs/datasheets/ltc4364.pdf | NEEDS UPLOAD vendor refused the download: no download (Remote end closed connection without response) | https://www.analog.com/media/en/technical-documentation/data-sheets/ltc4364-1-4364-2.pdf
+LTC4364MS | docs/datasheets/ltc4364.pdf | NEEDS UPLOAD download refused: no download (Remote end closed connection without response) (by the vendor, or by this session's network allowlist) | https://www.analog.com/media/en/technical-documentation/data-sheets/ltc4364-1-4364-2.pdf
 ERA-2AEB | docs/datasheets/panasonic-fixed-resistors-catalog-2026-05.pdf | NEEDS UPLOAD no URL recorded | -
 6 NEEDS UPLOAD, 49 present
 ```
@@ -239,9 +259,10 @@ Each file is checked against the sha256 recorded for it (the main datasheet's in
 dscheck`, a second sheet's in `[sources]`). A download that differs prints `FAIL downloaded sha256 <new> differs from
 recorded <old> (kept in out/fetch/<Value>/<file>)`, keeps nothing in `docs/datasheets/` and exits 1: the vendor changed
 the datasheet, so tell the engineer and run the datasheet-change check (section 12) on that copy. `NEEDS UPLOAD`
-means no URL is recorded, the vendor refused an automated download (some, such as analog.com, refuse cloud machines;
-never work around a refusal) or the URL gave a page instead of a PDF: ask the engineer for that PDF and `attach` it
-(below). A dropped connection is retried twice. `--dry-run` downloads nothing.
+means no URL is recorded, the download was refused or the URL gave a page instead of a PDF. A refusal comes from the
+vendor (some, such as analog.com, refuse cloud machines; never work around one) or from a cloud environment whose
+network allowlist does not name the vendor's host (www.ti.com, www.st.com, pim.murata.com, www.infineon.com,
+industrial.panasonic.com, www.vishay.com): tell the engineer which, ask for that PDF and `attach` it (below). A dropped connection is retried twice. `--dry-run` downloads nothing.
 After you checked the rows against newly downloaded PDFs, `.venv/bin/python -m eda.fetch --record` records the sha256
 of every present PDF that has none recorded (`PASS: GCM32D GCM32ER71C226ME19-01A-EN.pdf: sha256 recorded
 (7276cd9d7e54)`; the main datasheet's line is `eda.lc dscheck`'s). It never replaces a recorded sha256.

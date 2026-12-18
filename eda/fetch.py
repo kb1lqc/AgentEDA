@@ -11,8 +11,9 @@ prints FAIL and leaves the downloaded copy in out/fetch/ for a look: the vendor 
 need a datasheet-change check. With nothing recorded the line says `sha256 not recorded`.
 
 One line per PDF: `<Value> | <file> | present|fetched|FAIL <why>|NEEDS UPLOAD <why> | <url>`, then a count.
-NEEDS UPLOAD means no URL is recorded, or the vendor refuses automated downloads (the reason is shown): the
-engineer gets that PDF and gives its path to `eda.review attach`. --dry-run downloads nothing. Exit 1 on any FAIL.
+NEEDS UPLOAD means no URL is recorded, or the download was refused (the reason is shown: the vendor refuses
+automated downloads, or a cloud environment's network allowlist does not name the vendor's host): the engineer gets
+that PDF and gives its path to `eda.review attach`, or allows the host. --dry-run downloads nothing. Exit 1 on any FAIL.
 
 --record, after the rows were checked against the PDFs on this machine: records the sha256 of each PDF present
 whose sha256 is not recorded yet (the main datasheet through `eda.lc dscheck`, a second sheet into [sources]).
@@ -106,7 +107,7 @@ def fetch_one(value, file, url, want, dry_run, root=ROOT):
     why = download(url, tmp)
     if why:
         tmp.unlink(missing_ok=True)
-        return "NEEDS UPLOAD", f"vendor refused the download: {why}"
+        return "NEEDS UPLOAD", f"download refused: {why} (by the vendor, or by this session's network allowlist)"
     bad = D.check_file(str(tmp))
     if bad:
         return "NEEDS UPLOAD", f"the URL did not give a PDF ({bad})"

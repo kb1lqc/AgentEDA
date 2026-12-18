@@ -80,7 +80,7 @@ def test_no_url_or_a_refusal_asks_for_an_upload(tmp_path, capsys, monkeypatch):
     make_part(tmp_path, (tmp_path / "web" / "gone.pdf").as_uri())
     assert fetch.main(["GCM155"], root=tmp_path) == 0
     out = capsys.readouterr().out
-    assert "GCM155R71H104KE02-01A-EN.pdf | NEEDS UPLOAD vendor refused the download" in out
+    assert "GCM155R71H104KE02-01A-EN.pdf | NEEDS UPLOAD download refused" in out
     assert "GCM1555C1H101FA16-01A-EN.pdf | NEEDS UPLOAD no URL recorded | -" in out
 
 
