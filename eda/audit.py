@@ -39,7 +39,8 @@ A row is CORROBORATED when:
     6 lines of its value on the cited page's text, and every number it did copy is in the stored conditions (a
     reader that did not copy all of a test-method column),
   - and eda.extract.table_xcheck does not DISAGREE with the row.
-MISMATCH: a channel read the row and it differs (numbers, columns, unit, or a condition number it copied).
+MISMATCH: a channel read the row and it differs (numbers, columns, unit, or a stored condition number printed
+nowhere on the cited page).
 UNSURE: anything else (a stored condition number the reader left out, a
 channel did not find the row, a printed cell the script cannot parse, several candidates equal the row). A
 corroboration is no review mark: `reviewed` stays the engineer's. Rows no block analysis reads are accepted for the
@@ -346,7 +347,11 @@ def norm_unit(u):
     u = u.replace(" ", "").replace("·", "*").replace("√Hz", "rtHz").replace("sqrt(Hz)", "rtHz")
     if u in ("V/V", "A/A"):  # a gain: dimensionless
         return ""
-    u = {"Bits": "bits", "bit": "bits", "Bit": "bits", "LSBs": "LSB"}.get(u, u)
+    u = {"Bits": "bits", "bit": "bits", "Bit": "bits", "LSBs": "LSB", "g/1000pcs": "mg", "g/1000pieces": "mg",
+         "×10-6/K": "ppm/degC", "x10-6/K": "ppm/degC", "×10-6/degC": "ppm/degC"}.get(u, u)
+    if re.search(r"(?i)(sample/s|sps)$", u):
+        u = re.sub(r"^K", "k", re.sub(r"(?i)sample/s$|sps$", "Hz", u))
+    u = re.sub(r"PP$", "pp", u) if re.match(r"^[munpf]?[VA]PP$", u) else u
     return {"degC/W": "degC/W", "K/W": "degC/W", "Vrms": "V", "V(rms)": "V", "ppm/K": "ppm/degC"}.get(u, u)
 
 
@@ -369,6 +374,8 @@ def clean_cell(s):
     s = re.sub(r"\((?:\d{1,2}|[a-z])\)", " ", s)  # (1) footnote markers
     s = re.sub(r"\*\d+", " ", s)                   # *1 footnote markers
     s = s.replace("≦", "≤").replace("≧", "≥")
+    s = re.sub(r"^[A-Za-z][A-Za-z .]*:\s*(?=\S)", "", s.strip())      # Capacitance Change:Within ±5
+    s = re.sub(r"(?<=\S)\s+\([A-Za-z][^()]*\)$", "", s)               # 47 to 1 M (E24,E96)
     s = re.sub(r"^[A-Za-z][A-Za-z.]*\s*(?=[≤≥<>])", "", s.strip())  # DF≦0.025: the symbol before the bound
     s = re.sub(r"^(?:DC|AC)\s+(?=[\d.])", "", s)                    # DC 50: the voltage kind, not a number
     s = re.sub(r"(?i)^(within|more than|less than|over|under|below|above|at least|max\.?|min\.?|typ\.?|approx\.?)\s+", r"\1 ", s)
@@ -399,6 +406,8 @@ def parse_cell(s):
         s, unit = m[1].strip(), m[2].strip()
         if unit.lower() in ("max", "max.", "min", "min.", "typ", "typ."):
             s, unit = f"{s} {unit}", ""
+    if unit in ("k", "M", "G") and re.search(r"\bto\b|~", s):
+        raise ValueError(f"cell {s!r}: prefix {unit!r} printed on one end of a range")
     low = s.lower()
     num = re.compile(rf"^{NUM}$")
     f = lambda x: float(x.replace(" ", ""))  # noqa: E731
@@ -432,19 +441,41 @@ def parse_cell(s):
         re.match(rf"^({NUM})\s*min\.?$", low)
     if m:
         return ("min", f(m[1])), unit
+    m = re.match(rf"^\(([^()]+)\)\s*(?:([+-])\s*({NUM}))?$", s)  # (V+) - 2, (V+): a pin name in brackets
+    if m and re.match(r"^[+-]?[A-Za-z]", m[1]) and not num.match(m[1].replace(" ", "")):
+        return ("ref", refname(m[1]), f(m[3]) * (1 if m[2] == "+" else -1) if m[3] else 0.0), unit
+    m = re.match(r"^(.+?)\s+to\s+(.+)$", s)  # VS - 0.3 to VS + 20: ends against a pin
+    if m and re.search(r"[A-Za-z]", m[1] + m[2]):
+        try:
+            a, ua = parse_cell(m[1])
+            b, ub = parse_cell(m[2])
+        except ValueError:
+            a = b = None
+            ua = ub = ""
+        ends_unit = {norm_unit(u) for u in (ua, ub, unit) if u}
+        if a and b and {a[0], b[0]} <= {"num", "ref"} and len(ends_unit) <= 1:
+            return ("rrange", a, b), unit or ua or ub
     m = re.match(rf"^([A-Za-z][A-Za-z0-9_()+\-]*?)\s*([+-])\s*({NUM})$", s)
     if m and not num.match(m[1]):
         return ("ref", refname(m[1]), f(m[3]) * (1 if m[2] == "+" else -1)), unit
     m = re.match(r"^([A-Za-z][A-Za-z0-9_()]*)$", s)
     if m:
         return ("ref", refname(m[1]), 0.0), unit
+    one = re.findall(rf"(?<![\w.]){NUM}(?![\w.])\s*(%|[A-Za-zµμΩ°℃]+\b)?", s)
+    if len(s.split()) >= 4 and len(one) == 1 and not re.search(r"[±<>≤≥]", s):  # 95% of the terminations ...
+        x = re.search(rf"(?<![\w.])({NUM})(?![\w.])", s)[1]
+        return ("num", f(x)), (one[0] if one[0] in ("%",) else unit)
     raise ValueError(f"cell {s!r} not parsed")
 
 
 def ground(ref):
     """A reference pin name, None for none or GND (a bound relative to GND is an absolute voltage)."""
     name = refname(ref) if ref else None
-    return None if name == "GND" else name
+    if name is None or name == "GND":
+        return None
+    # one pin, several spellings: -VS / VS- / V- ; +VS / VS+ / V+ ; VOUT / OUT ; VISNSP / ISNSP
+    name = {"-VS": "V-", "VS-": "V-", "+VS": "V+", "VS+": "V+"}.get(name, name)
+    return name[1:] if len(name) > 2 and name[0] == "V" and name[1].isalnum() else name
 
 
 def refname(s):
@@ -515,6 +546,10 @@ def printed_canon(cand):
             if u:
                 units.append(u)
     unit = cand.get("unit", "") or (units[0] if units else "")
+    if units and unit and all(u in ("k", "M", "G", "m") for u in units) and len(set(units)) == 1 \
+            and not norm_unit(unit)[:1] in ("k", "M", "G", "m"):  # 47 k with the column unit Ω
+        unit = units[0] + unit
+        units = [unit]
     if units and any(norm_unit(u) != norm_unit(unit) for u in units if not u.endswith("%") or unit.endswith("%")):
         raise ValueError(f"cells print units {sorted(set(units))} against unit {unit!r}")
     scale, base = unit_scale(unit)
@@ -561,6 +596,9 @@ def printed_canon(cand):
             elif kind == "range":
                 put("min", min(it[1], it[2]))
                 put("max", max(it[1], it[2]))
+            elif kind == "rrange":
+                for fld, end in (("min", it[1]), ("max", it[2])):
+                    put(fld, end[1]) if end[0] == "num" else put(fld, end[2], end[1])
             elif kind in ("max", "min"):
                 put(kind, it[1])
             elif kind == "ref":
@@ -659,13 +697,54 @@ def compare_text(row, cand):
     return "match", ""
 
 
+def cand_numbers(cand):
+    """Numbers printed with a candidate: its row and table conditions and its cells (a stored condition may quote
+    the printed value, as '63.6 g per 1000 pieces' for a weight stored in mg)."""
+    return numbers(cand.get("conditions", "")) | numbers(cand.get("table_conditions", "")) | \
+        numbers(" ".join(cand["cells"].values()))
+
+
 def conditions_ok(row, cand):
     """None when every number in the stored conditions is printed with the candidate (its row or table
     conditions, or its row label), else why not."""
     want = numbers(row.get("conditions", ""))
-    have = numbers(cand.get("conditions", "")) | numbers(cand.get("table_conditions", ""))
-    missing = sorted(want - have)
+    missing = sorted(want - cand_numbers(cand))
     return None if not missing else f"conditions: stored numbers {', '.join(f'{x:g}' for x in missing)} not printed"
+
+
+def expand(cands):
+    """One candidate per term of a compound value cell: '± 0.5 % + 0.0005 Ω' (two limits added) and '100 || 7'
+    with unit 'GΩ || pF' (an impedance printed as R || C). Other candidates pass unchanged."""
+    out = []
+    for c in cands:
+        v = norm_text(c["cells"].get("value", "")) if set(c["cells"]) == {"value"} else ""
+        m = re.match(rf"^±\s*\(?\s*({NUM})\s*%\s*\+\s*({NUM})\s*([A-Za-zΩµμ]*)\s*\)?$", v)
+        if m:
+            cond = f"{c.get('conditions', '')}; printed as {v}"
+            out += [{**c, "cells": {"value": f"±{m[1]}"}, "unit": "%", "conditions": cond},
+                    {**c, "cells": {"value": f"±{m[2]}"}, "unit": m[3] or c.get("unit", ""), "conditions": cond}]
+            continue
+        m = re.match(rf"^(.+?)\s+to\s+(.+?),\s*(?:<|≤)\s*({NUM})$", v)  # -0.3 to V3V3 + 0.3, < 4.6: two maxima
+        if m:
+            cond = f"{c.get('conditions', '')}; printed as {v}"
+            out += [{**c, "cells": {"value": f"{m[1]} to {m[2]}"}, "conditions": cond},
+                    {**c, "cells": {"value": f"{m[1]} to {m[3]}"}, "conditions": cond},
+                    {**c, "cells": {"max": m[2]}, "conditions": cond},
+                    {**c, "cells": {"max": m[3]}, "conditions": cond}]
+            continue
+        units = (c.get("unit") or "").split("||")
+        parts = v.split("||")
+        if len(parts) == 2 and len(units) == 2:
+            out += [{**c, "cells": {"value": parts[i].strip()}, "unit": units[i].strip()} for i in (0, 1)]
+            continue
+        cells = {k: x for k, x in c["cells"].items()}
+        if any("||" in x for x in cells.values()) and len(units) == 2:
+            for i in (0, 1):
+                out.append({**c, "cells": {k: x.split("||")[i].strip() if "||" in x else x for k, x in cells.items()},
+                            "unit": units[i].strip()})
+            continue
+        out.append(c)
+    return out
 
 
 def page_key(pdf, page):
@@ -700,7 +779,7 @@ def channel_verdict(row, read, page_nums=None):
     numbers must be printed near the value (near_value)."""
     if read["status"] != "found":
         return "unsure", f"reader: {read['status']}" + (f" ({read['note']})" if read.get("note") else "")
-    results = [(compare(row, c), c) for c in read["candidates"]]
+    results = [(compare(row, c), c) for c in expand(read["candidates"])]
     hits = [c for (v, _w), c in results if v == "match"]
     if not hits:
         unsure = [w for (v, w), _c in results if v == "unsure"]
@@ -712,11 +791,15 @@ def channel_verdict(row, read, page_nums=None):
         return "match", ""
     if not ok and len(hits) == 1 and page_nums is not None:
         want = numbers(row.get("conditions", ""))
-        have = numbers(hits[0].get("conditions", "")) | numbers(hits[0].get("table_conditions", ""))
+        have = cand_numbers(hits[0])
         if subset_copied(row, hits[0]) and (want - have) <= near_value(page_nums, hits[0]):
             return "match", ""
     if not ok and len(hits) == 1 and subset_copied(row, hits[0]):
         return "unsure", conditions_ok(row, hits[0]) + " (the reader copied only part of them)"
+    if not ok and len(hits) == 1 and page_nums is not None:
+        missing = numbers(row.get("conditions", "")) - cand_numbers(hits[0])
+        if missing <= {x for line in page_nums for x in line}:
+            return "unsure", conditions_ok(row, hits[0]) + " with the line (printed elsewhere on the page)"
     if not ok:
         return "differ", conditions_ok(row, hits[0])
     return "unsure", f"{len(ok)} printed lines equal the stored row (conditions do not single one out)"

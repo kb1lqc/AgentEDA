@@ -168,7 +168,8 @@ def test_conditions_left_out_by_the_reader_are_checked_on_the_page():
     two = {"status": "found", "candidates": read["candidates"] * 2}
     assert A.channel_verdict(row, two, page)[0] != "match"               # the page cannot single one out
     row151 = {**row, "conditions": row["conditions"].replace("150", "151")}
-    assert A.channel_verdict(row151, read, page + [[151.0]])[0] == "differ"  # the reader copied 150: not stored
+    assert A.channel_verdict(row151, read, page + [[151.0]])[0] == "unsure"  # 151 printed far away: not this line
+    assert A.channel_verdict(row151, read, page)[0] == "differ"              # 151 printed nowhere on the page
 
 
 def test_ground_reference_and_bidirectional_rating():
@@ -186,3 +187,24 @@ def test_left_out_conditions_are_unsure_and_changed_ones_differ():
     changed = {"status": "found", "candidates": [cand(cond="VS = 12 V", typ="1")]}
     assert A.channel_verdict(row, left_out)[0] == "unsure"
     assert A.channel_verdict(row, changed)[0] == "differ"
+
+
+def test_pin_spellings_compound_cells_and_prose():
+    assert A.ground("-VS") == A.ground("V-") and A.ground("VOUT") == A.ground("OUT")
+    assert A.ground("VISNS_P") == A.ground("ISNSP") and A.ground("GND") is None
+    row = {"min": -0.3, "max": 0.3, "max_ref": "V3V3", "unit": "V"}
+    cell = {"status": "found", "candidates": [cand(value="-0.3 to V3V3 + 0.3, < 4.6")]}
+    assert A.channel_verdict(row, cell)[0] == "match"
+    assert A.channel_verdict({"min": -0.3, "max": 4.6, "unit": "V"}, cell)[0] == "match"
+    wsk = {"status": "found", "candidates": [cand(unit="", value="\u00b1 0.5 % + 0.0005 \u03a9")]}
+    assert A.channel_verdict({"min": -0.5, "max": 0.5, "unit": "%"}, wsk)[0] == "match"
+    assert A.channel_verdict({"min": -0.0005, "max": 0.0005, "unit": "ohm"}, wsk)[0] == "match"
+    zic = {"status": "found", "candidates": [cand(unit="G\u03a9 || pF", typ="100 || 7")]}
+    assert A.channel_verdict({"typ": 7, "unit": "pF"}, zic)[0] == "match"
+    assert A.parse_cell("95% of the terminations is to be soldered evenly.")[0] == ("num", 95.0)
+    assert A.parse_cell("Capacitance Change:Within \u00b15")[0] == ("pm", 5.0)
+    assert A.parse_cell("VS - 0.3 to VS + 20")[0] == ("rrange", ("ref", "VS", -0.3), ("ref", "VS", 20.0))
+    with pytest.raises(ValueError):
+        A.parse_cell("47 to 1 M")                       # the M belongs to one end only
+    assert A.norm_unit("g/1000pcs") == "mg" and A.norm_unit("\u00d710-6/K") == "ppm/degC"
+    assert A.norm_unit("KSample/s") == "kHz" and A.norm_unit("uVPP") == "uVpp"

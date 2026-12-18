@@ -775,13 +775,16 @@ Steps for a part:
    ```
    CORROBORATED: in both channels exactly one printed line equals the row (same numbers in the same MIN/TYP/MAX
    columns in SI; stored conventions sym, typ_pm, tol_pct, `*_ref` and the numeric-order storage of negative bounds
-   honoured; a bound relative to GND is absolute; a rating stored as min = -max against one pin may be printed as its
-   magnitude, `DC 50`; an unlabeled value column may hold any one stored field), every number in the stored conditions is
+   honoured; a bound relative to GND is absolute; pin spellings `-VS`/`V-` and `VOUT`/`OUT` are one pin; a rating
+   stored as min = -max against one pin may be printed as its magnitude, `DC 50`; a compound cell such as
+   `± 0.5 % + 0.0005 Ω`, `100 || 7` (GΩ || pF) or `-0.3 to V3V3 + 0.3, < 4.6` is compared term by term; an
+   unlabeled value column may hold any one stored field), every number in the stored conditions is
    printed with that line or its table (or, when the one line that equals the row leaves some out, as a reader
    does with a test-method column, those numbers are printed within 6 lines of its value in the cited page's text
    and every number it did copy is in the stored conditions), and `table_xcheck` does not
-   DISAGREE. MISMATCH: a channel read the row and it differs (a condition number
-   the reader left out, with none it copied changed, is UNSURE). UNSURE: anything else. Every MISMATCH and UNSURE is
+   DISAGREE. MISMATCH: a channel read the row and it differs (a stored condition
+   number the reader left out is UNSURE when none it copied changed, or when the number is printed elsewhere on the
+   cited page; printed nowhere on the page, it is MISMATCH). UNSURE: anything else. Every MISMATCH and UNSURE is
    adjudicated against the page image, like a table_xcheck DISAGREE. Exit 2 on any MISMATCH.
 5. `.venv/bin/python -m eda.audit plant [<Value> ...]` measures the comparison: it plants transcription errors in a
    copy of every corroborated row (a digit, x1000 / /1000 prefix, decimal shift, sign, swapped or moved column,
