@@ -741,3 +741,71 @@ FAIL lines come first, then OPEN, then PASS. `--md` also writes the table as Mar
 relies on that are not reviewed: those are the rows worth reviewing for this board. Tested in `tests/test_stress.py`
 (the fixture, a 90 V bus failing the INA229 inputs, a hot ambient and a tighter derating failing, a missing rail
 giving OPEN, and a MOSFET whose gate rides on its source).
+
+## 16. Corroboration audit (eda.audit)
+
+Status (2026-12-18): shelved. 30 of the 33 non-STM32 parts have both reads (GCM155, GCM31C and ERA-3AEB have one,
+STM32 none): 1405 rows corroborated, 123 MISMATCH, 213 UNSURE. Checking the 10 likeliest MISMATCH rows against the
+page found no library error: each was already an open item in the row's note, a derived value, or a reader or
+comparison quirk. Blind reads cost about 100k tokens per reader agent; run new ones only when the engineer asks.
+The committed `audit.json` evidence and `eda.audit check` stay in use.
+
+Two blind readings of every cited row, compared with the stored row by a script. One reader sees only the page
+images, the other only the PDF text layer (`pdftotext -layout`); neither sees `component.toml`. Readers follow
+`docs/AUDIT_READER.md` (Claude subagents, one per part and channel). A corroboration is **not a review mark**: the
+`reviewed` state stays the engineer's. The engineer's policy (2026-12-18): a row no block analysis reads is accepted
+for the library when it is reviewed **or corroborated**; rows an analysis reads, pins and footprints still need the
+engineer's review.
+
+Steps for a part:
+1. `.venv/bin/python -m eda.audit tasks INA229AIDGS` writes the blind tasks (`out/audit/<Value>/tasks.json`: key,
+   page, the cite's table and row words, symbol, name; never the stored numbers, unit or conditions), the cited pages
+   as PNG (`img/`) and as text (`txt/`). Curve rows are not tasks (no text layer to corroborate a reading by eye).
+   ```
+   INA229AIDGS | 80 tasks on 6 pages | 0 not audited | 0 without a page | out/audit/INA229AIDGS/tasks.json
+   ```
+2. One image reader and one text reader write `out/audit/<Value>/reads-image.json` and `reads-text.json` and
+   check the format with `eda.audit record <Value> <channel> <file> --dry-run`.
+3. `.venv/bin/python -m eda.audit record INA229AIDGS image out/audit/INA229AIDGS/reads-image.json` (and `text`)
+   files the reads into `parts/<Mfr>/<Value>/audit.json` (committed evidence, one read per line). Each read keeps the
+   task's ident (a hash of key, PDF, page, cite words, symbol, name) and the datasheet sha256: a row whose cite,
+   symbol or name changes, or a changed datasheet, makes its reads STALE. It also stores the numbers printed on
+   each line of each cited page (from the task's `pdftotext` page), so `check` needs no PDF; `eda.audit pages [<Value> ...]`
+   stores them for reads recorded before.
+4. `.venv/bin/python -m eda.audit check [<Value> ...] [--rows]` compares:
+   ```
+   INA229AIDGS | 80 rows | CORROBORATED 74 | MISMATCH 1 | UNSURE 5 | STALE 0 | NO READ 0 | NOT AUDITED 0
+     INA229AIDGS:shunt_tempco_lsb | UNSURE | image: printed: unknown unit 'ppm/degC/LSB'; text: printed: unknown unit 'ppm/degC/LSB'
+     INA229AIDGS:shunt_tempco_fs | MISMATCH | image: printed one number, stored ['max', 'min']; ...
+   total | CORROBORATED 74 | MISMATCH 1 | UNSURE 5 | STALE 0 | NO READ 0 | NOT AUDITED 0
+   ```
+   CORROBORATED: in both channels exactly one printed line equals the row (same numbers in the same MIN/TYP/MAX
+   columns in SI; stored conventions sym, typ_pm, tol_pct, `*_ref` and the numeric-order storage of negative bounds
+   honoured; a bound relative to GND is absolute; pin spellings `-VS`/`V-` and `VOUT`/`OUT` are one pin; a rating
+   stored as min = -max against one pin may be printed as its magnitude, `DC 50`; a compound cell such as
+   `± 0.5 % + 0.0005 Ω`, `100 || 7` (GΩ || pF) or `-0.3 to V3V3 + 0.3, < 4.6` is compared term by term; an
+   unlabeled value column may hold any one stored field), every number in the stored conditions is
+   printed with that line or its table (or, when the one line that equals the row leaves some out, as a reader
+   does with a test-method column, those numbers are printed within 6 lines of its value in the cited page's text
+   and every number it did copy is in the stored conditions), and `table_xcheck` does not
+   DISAGREE. MISMATCH: a channel read the row and it differs (a stored condition
+   number the reader left out is UNSURE when none it copied changed, or when the number is printed elsewhere on the
+   cited page; printed nowhere on the page, it is MISMATCH). UNSURE: anything else. Every MISMATCH and UNSURE is
+   adjudicated against the page image, like a table_xcheck DISAGREE. Exit 2 on any MISMATCH.
+5. `.venv/bin/python -m eda.audit plant [<Value> ...]` measures the comparison: it plants transcription errors in a
+   copy of every corroborated row (a digit, x1000 / /1000 prefix, decimal shift, sign, swapped or moved column,
+   dropped bound, the neighbour row's numbers, a condition number) and counts how many still pass:
+   ```
+   digit | 127 planted | 127 caught | 0 missed | 100.0 %
+   ...
+   total | 953 planted | 951 caught | 2 missed | 99.8 %
+     missed: INA229AIDGS:lsb_vshunt_adcr0_25c condition number
+   ```
+6. `.venv/bin/python -m eda.audit sample --n 60 --seed 1` picks corroborated unused rows across parts and kinds for
+   the engineer's spot check (show them with `eda.review sheet`). 0 errors in n rows bounds the corroborated error
+   rate below 3/n at 95 % confidence; the closing line says so.
+
+`eda.review list` counts corroborated rows among the rows no analysis reads (`...; 70 corroborated` per part, and
+in the closing line) and shows a corroborated unreviewed row as `unreviewed (corroborated)`. It never needs the PDFs:
+it compares the committed reads with the rows (`eda.audit check` adds the table_xcheck veto when the PDF is here).
+Tested in `tests/test_audit.py`.

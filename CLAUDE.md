@@ -129,6 +129,9 @@ documented.
   row count and hash first. It marks only the rows the tool allows; the SKIPPED rows go row by row.
 - Rows no block analysis reads are not needed for release (`eda.review list` summarizes them per part). Never call
   them due or tell the engineer they must be reviewed; offer a table review if the engineer wants them reviewed.
+- An unused row that `eda.audit` corroborates is accepted for the library without review (the engineer's policy,
+  docs/CLI.md section 16). Corroboration is not a mark: never call such a row reviewed, and it never covers pins,
+  footprints or rows an analysis reads. The audit is shelved: run no new blind reads unless the engineer asks.
 - `reviewed` is the one state word, for a parameter row, the pin table, the footprint, a part and a component alike.
   A part is fully reviewed only when `eda.review list --unused` shows no row for it (`unreviewed` and `stale` rows
   both appear): every parameter row, the pins and the footprint carry a current mark. Never say "verified" for it.
