@@ -119,6 +119,8 @@ def symbol_version(path):
 #
 # Quantities (mm, measured from the footprint; "row" = a line of signal pads at one pitch):
 #   pad_count   numbered copper pads, the exposed pad included (a unitless row)
+#   positions   signal pad positions in the rows, a position left without a pad included (a unitless row; a datasheet's
+#               "20X" on a package with pin 16 removed is 20 positions, 19 pads)
 #   pitch       centre-to-centre of adjacent pads in a row (a 2-pad part: its two pads)
 #   pad_gap     edge-to-edge of adjacent pads in a row (pitch - pad_w)
 #   pad_w       signal pad size along the row (the short side)
@@ -137,17 +139,20 @@ def symbol_version(path):
 #   end_span    across extent of one end's force + sense pads, outer edge to outer edge
 # A row with min and max passes when the measured value is inside [min, max]; a typ-only row when it is within the
 # tolerance ([land] tol, default DEFAULT_TOL_MM). VERIFIED needs pad_w, pad_l, pitch or pad_gap, and (with two or more
-# rows) one of row_span, row_gap or row_outer, plus ep_w and ep_l when the footprint has an exposed pad. A Kelvin footprint needs pad_count and all six Kelvin quantities
+# rows) one of row_span, row_gap or row_outer (row_gap and row_outer together stand in for pad_l, as a drawing that
+# prints only the inner and outer spans fixes the pad length), plus ep_w and ep_l when the footprint has an exposed pad. A Kelvin footprint needs pad_count and all six Kelvin quantities
 # instead (none of pitch, pad_w, pad_l, row_*). On a two-pad
 # footprint pad_gap and outer_len together stand in for pad_w (chip parts print a, b and c, not the pad width).
 #
 # Footprint measurement (deterministic): pads from the .kicad_mod (rotation 90/270 swaps the size); the exposed pad is a
-# single pad whose area is at least EP_AREA_RATIO times the median pad area; signal pads are the rest. A signal pad's long
-# side points across its row. v1 supports footprints whose signal pads share one non-square size, one pitch and one row
+# single pad whose area is at least EP_AREA_RATIO times the median pad area; signal pads are the rest. A custom-shape pad
+# counts as its bounding box (anchor and primitives). A signal pad's long side points across its row; two square pads
+# form one row along the line through their centres. Supported: footprints whose signal pads share one size, one pitch
+# (a gap of a whole number of pitches is a position left without a pad: reported as a note, never a DIFF) and one row
 # span, plus the Kelvin case (4 pads: two large force pads and two small sense pads, point symmetric, each sense pad
 # flush with the force pad outer edge of its end); anything else is reported as not supported by v1 and leaves the state UNCHECKED.
 
-QUANTITIES = ("pad_count", "pitch", "pad_gap", "pad_w", "pad_l", "outer_len", "row_span", "row_gap", "row_outer",
+QUANTITIES = ("pad_count", "positions", "pitch", "pad_gap", "pad_w", "pad_l", "outer_len", "row_span", "row_gap", "row_outer",
               "ep_w", "ep_l", "force_len", "force_gap", "sense_len", "sense_wid", "fs_gap", "end_span")
 KELVIN_QUANTITIES = ("pad_count", "force_len", "force_gap", "sense_len", "sense_wid", "fs_gap", "end_span")
 # DESIGN CHOICE: 0.01 mm, the resolution a datasheet land drawing prints and vendor files round to.
@@ -157,10 +162,33 @@ EP_AREA_RATIO = 4.0
 _EPS = 1e-6
 
 VERIFIED, DIFF, UNCHECKED = "VERIFIED", "DIFF", "UNCHECKED"
+UNITLESS = ("pad_count", "positions")
+
+
+def _custom_points(pad, w, h):
+    """Pad-local points bounding a custom pad: its anchor rectangle and every primitive's outline."""
+    pts = [(-w / 2, -h / 2), (w / 2, h / 2)]
+    prims = next((c for c in pad if isinstance(c, list) and c and c[0] == "primitives"), None) or []
+    for g in prims:
+        if not isinstance(g, list) or not g:
+            continue
+        width = next((float(c[1]) for c in g if isinstance(c, list) and c and c[0] == "width"), 0.0) / 2
+        xy = [(float(c[1]), float(c[2])) for c in find_all(g, "xy") + find_all(g, "start") + find_all(g, "end")
+              + find_all(g, "mid") + find_all(g, "center")]
+        if g[0] == "gr_circle":
+            c = next((c for c in g if isinstance(c, list) and c and c[0] == "center"), None)
+            e = next((c for c in g if isinstance(c, list) and c and c[0] == "end"), None)
+            if c and e:
+                r = ((float(e[1]) - float(c[1])) ** 2 + (float(e[2]) - float(c[2])) ** 2) ** 0.5
+                xy = [(float(c[1]) - r, float(c[2]) - r), (float(c[1]) + r, float(c[2]) + r)]
+        for px, py in xy:
+            pts += [(px - width, py - width), (px + width, py + width)]
+    return pts
 
 
 def pads(path):
-    """[(number, x, y, w, h)] for every numbered pad (w along x and h along y after rotation), in file order."""
+    """[(number, x, y, w, h)] for every numbered pad (w along x and h along y after rotation), in file order. A custom
+    pad is its bounding box: (x, y) is the box centre."""
     out = []
     for pad in find_all(read(path), "pad"):
         if len(pad) < 2 or pad[1] == "":
@@ -170,8 +198,18 @@ def pads(path):
         if not at or not size or len(at) < 3 or len(size) < 3:
             continue
         x, y = float(at[1]), float(at[2])
-        rot = float(at[3]) % 180 if len(at) > 3 else 0.0
+        angle = float(at[3]) if len(at) > 3 else 0.0
+        rot = angle % 180
         w, h = float(size[1]), float(size[2])
+        if len(pad) > 3 and pad[3] == "custom":
+            # KiCad rotates pad-local points by the pad angle (degrees, counter-clockwise on screen, y down)
+            q = round(angle / 90) % 4
+            turn = {0: lambda a, b: (a, b), 1: lambda a, b: (b, -a), 2: lambda a, b: (-a, -b), 3: lambda a, b: (-b, a)}[q]
+            pts = [turn(a, b) for a, b in _custom_points(pad, w, h)]
+            xs, ys = [a for a, _ in pts], [b for _, b in pts]
+            out.append((pad[1], round(x + (min(xs) + max(xs)) / 2, 6), round(y + (min(ys) + max(ys)) / 2, 6),
+                        round(max(xs) - min(xs), 6), round(max(ys) - min(ys), 6)))
+            continue
         if abs(rot - 90) < 1:
             w, h = h, w
         out.append((pad[1], x, y, w, h))
@@ -182,6 +220,14 @@ def _rows(sig):
     """[(direction, coordinate, pads)]: a pad longer in y than in x sits in a horizontal row (grouped by y), one longer in
     x in a vertical row (grouped by x). Square pads cannot be placed (v1)."""
     rows = {}
+    if len(sig) == 2 and all(abs(p[3] - p[4]) < _EPS for p in sig):
+        # DESIGN CHOICE: two square pads (a chip resistor's 0805 land) form one row along the line through their centres
+        (_, x0, y0, _, _), (_, x1, y1, _, _) = sig
+        if abs(y0 - y1) < _EPS:
+            return [("h", round(y0, 4), list(sig))]
+        if abs(x0 - x1) < _EPS:
+            return [("v", round(x0, 4), list(sig))]
+        return None
     for p in sig:
         _, x, y, w, h = p
         if abs(w - h) < _EPS:
@@ -269,15 +315,28 @@ def measure(path, tol=DEFAULT_TOL_MM):
     if len(sizes) != 1:
         return dims, [f"{len(sizes)} signal pad sizes; v1 needs one"]
     dims["pad_w"], dims["pad_l"] = next(iter(sizes))
-    pitches = set()
+    steps = []  # (interval, pad before, pad after) along each row
     for d, _, members in rows:
-        coords = sorted(m[1] if d == "h" else m[2] for m in members)
-        pitches |= {round(b - a, 4) for a, b in zip(coords, coords[1:])}
-    if len(pitches) > 1:
-        return dims, [f"signal pad pitch not uniform: {sorted(pitches)}"]
-    if pitches:
-        dims["pitch"] = pitches.pop()
+        ms = sorted(members, key=lambda m: m[1] if d == "h" else m[2])
+        coords = [m[1] if d == "h" else m[2] for m in ms]
+        steps += [(round(b - a, 4), ms[i][0], ms[i + 1][0]) for i, (a, b) in enumerate(zip(coords, coords[1:]))]
+    positions = len(sig)
+    if steps:
+        pitch = min(s for s, _, _ in steps)
+        # DESIGN CHOICE: a gap of a whole number of pitches (within tol) is a position left without a pad (TI's DGX0019A:
+        # pin 16 removed for creepage); any other step is a non-uniform pitch, not supported.
+        odd = sorted({s for s, _, _ in steps if abs(s / pitch - round(s / pitch)) * pitch > tol + _EPS})
+        if odd:
+            return dims, [f"signal pad pitch not uniform: {sorted({pitch, *odd})}"]
+        for s, a, b in steps:
+            n = round(s / pitch)
+            if n > 1:
+                positions += n - 1
+                lo, hi = sorted((a, b), key=lambda t: (len(t), t))
+                dims.setdefault("empty", []).append(f"{n - 1} between pads {lo} and {hi}")
+        dims["pitch"] = pitch
         dims["pad_gap"] = round(dims["pitch"] - dims["pad_w"], 4)
+    dims["positions"] = positions
     spans = {}
     for d, k, _ in rows:
         spans.setdefault(d, []).append(k)
@@ -342,6 +401,8 @@ def land_check(folder, data):
     # DESIGN CHOICE: two pads fix pad_w from pad_gap + outer_len (outer_len = pitch + pad_w), so pad_w need not be printed.
     two = "force_len" not in dims and dims["pad_count"] - ("ep_w" in dims) == 2 and "outer_len" in dims and "pad_gap" in mapping and "outer_len" in mapping
     need = [] if missing is not None else [("pad_l",), ("pitch", "pad_gap")]
+    if "row_span" in dims and "row_gap" in mapping and "row_outer" in mapping and need:
+        need.remove(("pad_l",))  # DESIGN CHOICE: the inner and outer spans fix pad_l (row_outer - row_gap = 2 pad_l)
     if not two and missing is None:
         need.insert(0, ("pad_w",))
     if "row_span" in dims:
@@ -358,10 +419,12 @@ def land_check(folder, data):
             diffs.append(f"{q} ({', '.join(ks)}): the footprint has none")
             continue
         for k in ks:
-            ok, want = _passes(params[k], got, 0 if q == "pad_count" else tol)
+            ok, want = _passes(params[k], got, 0 if q in UNITLESS else tol)
             if not ok:
                 diffs.append(f"{q} ({k}): datasheet {want}, footprint {got:g}")
-    return (DIFF, diffs) if diffs else (VERIFIED, [])
+    if diffs:
+        return DIFF, diffs
+    return VERIFIED, [f"note: position without a pad, {e}" for e in dims.get("empty", [])]
 
 
 # ---------------------------------------------------------------- library build

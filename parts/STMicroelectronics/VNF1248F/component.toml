@@ -3555,3 +3555,77 @@ tol_pct   = [-5, 5]
 conditions = "CS_UV_RETRY_T = 11b"
 cite       = "DS p.41, Table 33. Current sense undervoltage thresholds, tCS_UV_RETRY_TIME, CS_UV_RETRY_T = 11b"
 note       = "Min -5 % / Max +5 % printed as offsets: stored as tol_pct."
+
+# Land pattern (DS PDF p.70, page 70/84, Figure 23. Suggested footprint, QFN32L Epad 5.0x5.0 mm; copper lands, mm).
+# The pad length is not printed: row_gap (4) and row_outer (5.5) together fix it. The 1.3 and 0.4 dimensions are the
+# exposed pad's four stencil openings, not copper, and are not stored here.
+
+[param.land_positions]
+name       = "Land pattern signal pad positions"
+symbol     = "N"
+kind       = "mechanical"
+scope      = "na"
+typ        = 32
+unit       = ""
+conditions = "Suggested footprint, QFN32L Epad 5x5 mm"
+cite       = "DS PDF p.70, Figure 23. Suggested footprint, lead lands counted (8 per side), pins 1, 2, 3, 32 labelled"
+note       = "Count of lead lands on the drawing, eight per side; the exposed pad is not counted. Not a printed value. Unitless."
+
+[param.land_pad_w]
+name       = "Land pad width (side along the row)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.25
+unit       = "mm"
+conditions = "Suggested footprint, QFN32L Epad 5x5 mm"
+cite       = "DS PDF p.70, Figure 23. Suggested footprint, 0.25"
+note       = "Printed 0.25 twice (right side, vertical; bottom, horizontal): the width of one lead land along its row."
+
+[param.land_pitch]
+name       = "Land pad pitch"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.5
+unit       = "mm"
+conditions = "Suggested footprint, QFN32L Epad 5x5 mm"
+cite       = "DS PDF p.70, Figure 23. Suggested footprint, 0.5"
+note       = "Printed 0.5 between adjacent lead lands of the right row."
+
+[param.land_row_gap]
+name       = "Land row gap (inner pad edge to inner pad edge)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 4.0
+unit       = "mm"
+conditions = "Suggested footprint, QFN32L Epad 5x5 mm"
+cite       = "DS PDF p.70, Figure 23. Suggested footprint, 4"
+note       = "Printed 4 twice (horizontal and vertical), between the inner edges of opposite lead rows."
+
+[param.land_row_outer]
+name       = "Land pattern outer span (outer pad edge to outer pad edge)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 5.5
+unit       = "mm"
+conditions = "Suggested footprint, QFN32L Epad 5x5 mm"
+cite       = "DS PDF p.70, Figure 23. Suggested footprint, 5.5"
+note       = "Printed 5.5 twice (horizontal and vertical), between the outer edges of opposite lead rows."
+
+[param.land_ep]
+name       = "Exposed pad copper land side"
+kind       = "mechanical"
+scope      = "na"
+typ        = 3.4
+unit       = "mm"
+conditions = "Suggested footprint, QFN32L Epad 5x5 mm"
+cite       = "DS PDF p.70, Figure 23. Suggested footprint, 3.4"
+note       = "Printed 3.4 twice (horizontal and vertical) across the exposed pad's copper land: a square land, so the one row maps to ep_w and ep_l."
+
+[land]
+positions = "land_positions"
+pad_w     = "land_pad_w"
+pitch     = "land_pitch"
+row_gap   = "land_row_gap"
+row_outer = "land_row_outer"
+ep_w      = "land_ep"
+ep_l      = "land_ep"

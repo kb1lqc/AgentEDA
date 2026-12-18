@@ -146,9 +146,9 @@ def check_land(land, params):
         for k in keys:
             if not isinstance(params.get(k), dict):
                 out.append(f'[land] {q} = "{k}": no [param.{k}]')
-            elif params[k].get("unit", "") != ("" if q == "pad_count" else "mm") or not (
+            elif params[k].get("unit", "") != ("" if q in kicad.UNITLESS else "mm") or not (
                     "typ" in params[k] or {"min", "max"} <= set(params[k])):
-                out.append(f'[land] {q} = "{k}": the row needs unit "{"" if q == "pad_count" else "mm"}" and typ or min and max')
+                out.append(f'[land] {q} = "{k}": the row needs unit "{"" if q in kicad.UNITLESS else "mm"}" and typ or min and max')
     return out
 
 

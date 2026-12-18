@@ -581,14 +581,17 @@ python -m eda.kicad build first`) or no config directory is found. The values ab
 copy of the real config.
 
 **Land pattern check.** A part may carry a `[land]` table mapping measured footprint quantities (`pad_w`, `pad_l`,
-`pitch`, `pad_gap`, `row_span`, ... listed in `eda.kicad`) to `[param.<key>]` rows with the datasheet's land numbers
-(unit `mm`). A quantity names one row or a list of rows (`pad_w = ["land_b_015", "land_b_020"]`): with a list the
-footprint must pass every row, for a datasheet that prints one land row per chip tolerance and a footprint drawn to fit
-them all. `eda.kicad.land_check(folder, data)` returns `VERIFIED` (every mapped row matches the footprint within
-0.01 mm), `DIFF` (it lists each difference) or `UNCHECKED` (no map, an incomplete map, or a footprint shape it cannot
-measure). `eda.check` validates the table; `eda.lc promote <part> InReview` refuses a `DIFF`. Here: 27 parts
-`VERIFIED`, 7 `UNCHECKED` (ERA-6AEB, ERJ-6ENF, VNF1248F, BSC040N10NS5, ISC035N10NM5LF2 and TPS48000QDGXQ1: footprint
-shapes v1 cannot measure; ISC750P10LM: its datasheet prints no land pattern).
+`pitch`, `pad_gap`, `row_span`, `positions`, ... listed in `eda.kicad`) to `[param.<key>]` rows with the datasheet's land
+numbers (unit `mm`; `pad_count` and `positions` unitless). A quantity names one row or a list of rows
+(`pad_w = ["land_b_015", "land_b_020"]`): with a list the footprint must pass every row, for a datasheet that prints one
+land row per chip tolerance and a footprint drawn to fit them all. `eda.kicad.land_check(folder, data)` returns
+`VERIFIED` (every mapped row matches the footprint within 0.01 mm), `DIFF` (it lists each difference) or `UNCHECKED`
+(no map, an incomplete map, or a footprint shape it cannot measure). Measured: custom-shape pads as their bounding box,
+two square pads as one row, and a row gap of a whole number of pitches as a position without a pad (`positions` counts
+it, `pad_count` does not; `VERIFIED` then carries a `note:` naming the pads either side). `eda.check` validates the
+table; `eda.lc promote <part> InReview` refuses a `DIFF`. Here: 31 parts `VERIFIED`, 3 `UNCHECKED` (BSC040N10NS5 and
+ISC035N10NM5LF2: drain tab with lead fingers and fused leads, shapes it does not measure; ISC750P10LM: its datasheet
+prints no land pattern).
 
 ## 12. Lifecycle
 

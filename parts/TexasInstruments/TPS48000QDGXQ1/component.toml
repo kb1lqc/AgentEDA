@@ -1398,5 +1398,67 @@ conditions = "Stated in the text of the CTMR equation section"
 cite       = "DS p.18, 7.3.3.1 Short-Circuit Protection With Auto-Retry, 'ITMR is internal pull-up current of 80 uA' (text under eq. 6)"
 note       = "Typ-only value from the text, not an Electrical Characteristics row; the table gives I(TMR_SRC_CB) 87 uA typ (DS p.7). Eq. 6 uses 80 uA as printed; design eq. 11 uses 87 uA. Conflict is recorded in the decision log. Stored as typ (never a bound). The DS states no temperature for it (scope na). Not used by INPUTS."
 
+# Land pattern (DS PDF p.36, EXAMPLE BOARD LAYOUT DGX0019A, LAND PATTERN EXAMPLE 4226944/A 07/2021; reference dimensions in parentheses, mm).
+# The example draws 20 pad positions (20X), position 16 included. The footprint leaves position 16 without a pad (the
+# package has no pin 16; DS note 9: pad size may vary for creepage), so positions is mapped, not pad_count.
+
+[param.land_positions]
+name       = "Land pattern pad positions"
+symbol     = "N"
+kind       = "mechanical"
+scope      = "na"
+typ        = 20
+unit       = ""
+conditions = "Example board layout, DGX0019A, land pattern example"
+cite       = "DS PDF p.36, Example Board Layout DGX0019A, Land Pattern Example, 20X multiplier, pins 1, 10, 11, 20 labelled"
+note       = "Printed 20X on the pad dimensions; ten positions per row, rows numbered 1-10 and 11-20. Unitless."
+
+[param.land_pad_w]
+name       = "Land pad width (side along the row)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.3
+unit       = "mm"
+conditions = "Example board layout, DGX0019A, land pattern example"
+cite       = "DS PDF p.36, Example Board Layout DGX0019A, Land Pattern Example, 20X (0.3) dimension"
+note       = "Printed 20X (0.3), arrow along the row (vertical on the drawing). Reference dimension, typ only."
+
+[param.land_pad_l]
+name       = "Land pad length (side across the row)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.45
+unit       = "mm"
+conditions = "Example board layout, DGX0019A, land pattern example"
+cite       = "DS PDF p.36, Example Board Layout DGX0019A, Land Pattern Example, 20X (1.45) dimension"
+note       = "Printed 20X (1.45), arrow across the row (horizontal on the drawing). Reference dimension, typ only."
+
+[param.land_pitch]
+name       = "Land pad pitch"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.5
+unit       = "mm"
+conditions = "Example board layout, DGX0019A, land pattern example"
+cite       = "DS PDF p.36, Example Board Layout DGX0019A, Land Pattern Example, 18X (0.5) dimension"
+note       = "Printed 18X (0.5): the 18 pitch intervals of the 20 positions (nine per row). Reference dimension, typ only."
+
+[param.land_row_span]
+name       = "Land row span (centre to centre of opposite rows)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 4.4
+unit       = "mm"
+conditions = "Example board layout, DGX0019A, land pattern example"
+cite       = "DS PDF p.36, Example Board Layout DGX0019A, Land Pattern Example, (4.4) dimension"
+note       = "Printed (4.4) between the two pad-row centre lines. Reference dimension, typ only."
+
+[land]
+positions = "land_positions"
+pad_w     = "land_pad_w"
+pad_l     = "land_pad_l"
+pitch     = "land_pitch"
+row_span  = "land_row_span"
+
 [pins]
 reviewed = "kb1lqc 2026-11-26 285bf2bbd55a"
