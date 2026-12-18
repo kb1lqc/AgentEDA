@@ -744,6 +744,12 @@ giving OPEN, and a MOSFET whose gate rides on its source).
 
 ## 16. Corroboration audit (eda.audit)
 
+Status (2026-12-18): shelved. 30 of the 33 non-STM32 parts have both reads (GCM155, GCM31C and ERA-3AEB have one,
+STM32 none): 1405 rows corroborated, 123 MISMATCH, 213 UNSURE. Checking the 10 likeliest MISMATCH rows against the
+page found no library error: each was already an open item in the row's note, a derived value, or a reader or
+comparison quirk. Blind reads cost about 100k tokens per reader agent; run new ones only when the engineer asks.
+The committed `audit.json` evidence and `eda.audit check` stay in use.
+
 Two blind readings of every cited row, compared with the stored row by a script. One reader sees only the page
 images, the other only the PDF text layer (`pdftotext -layout`); neither sees `component.toml`. Readers follow
 `docs/AUDIT_READER.md` (Claude subagents, one per part and channel). A corroboration is **not a review mark**: the

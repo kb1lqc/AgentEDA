@@ -129,6 +129,12 @@ reads; nothing else. A large part can carry thousands of rows (the STM32H723ZET6
 they are not needed for release, `/status` counts them separately, and a row joins the list only when an analysis
 starts reading it. That is the moment its number matters.
 
+**Corroborated rows.** Many of those unused rows are also corroborated: two blind reads of the page (one from the
+image, one from the PDF text) agree with the stored row, checked by a script (`eda.audit`, docs/CLI.md section 16).
+A corroborated unused row is accepted for the library without your review; the review list shows it as
+`unreviewed (corroborated)`. Corroboration is never a review mark, and it never stands in for your review of the pins,
+the footprint or a row an analysis reads.
+
 **Whole-table review.** When you do want such rows reviewed, `/review <Value> tables` lists the part's datasheet tables
 and `/review <Value> table <title>` (or "review Table 29 of the STM32") shows one: Claude compares every row with the
 page image, reports any row that differs, and shows you the table. Saying the table is OK stamps its rows in one
