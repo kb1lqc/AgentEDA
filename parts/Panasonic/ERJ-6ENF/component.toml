@@ -27,7 +27,7 @@ manufacturer   = "Panasonic"                 # printed on every catalog page hea
 description    = "0805 (2012 metric) 0.125 W +/-1 % thick film chip resistor, ERJ-6ENF series (10 ohm to 2.2 Mohm, E24/E96)"
 category       = "resistor_thick_film"
 package        = "0805 (2012 metric)"
-datasheet_url  = ""                         # open item: the catalog prints no datasheet URL; datasheet_file is the source
+datasheet_url  = ""                         # open item: Panasonic now serves only the 2026.12 catalog (RDM0000/DMM0000COL9.pdf); these rows were read from 2026.5
 datasheet_file = "docs/datasheets/panasonic-fixed-resistors-catalog-2026-05.pdf"
 datasheet_rev  = "Products catalog 2026.5; page footers dated 29-May-25 (printed pp.8-11)"
 datasheet_date = "2025-05-29"
@@ -388,3 +388,7 @@ unit       = "mm"
 conditions = "Recommended land pattern (not a tolerance on the body)"
 cite       = "DS p.1 (DMM0000COL17.pdf), Panasonic land-pattern document, Recommended land pattern, 'General purpose type (ERJ)' key, row 0805 (2012), column c"
 note       = "Printed as a range. Inferred meaning: land width (inferred). The footprint uses the middle of the range."
+
+# Second sheets the cites name in parentheses: where eda.fetch downloads them.
+[sources]
+"DMM0000COL17.pdf" = { url = "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/DMM0000COL17.pdf", sha256 = "fc707b230cce91d464bc3aaf1ed614fa5b412f40cbe7df7cab1541d2c164a882" }

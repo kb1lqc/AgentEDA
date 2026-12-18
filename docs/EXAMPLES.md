@@ -21,7 +21,7 @@ commands. The first time:
 Python 3.14 found (3.12 or newer needed): ok.
 .venv created, pytest installed. docs/vendor and docs/datasheets created.
 pdftotext and pdftoppm: found.
-PASS: 34 parts, 0 errors, 19 without datasheet_url (open items). pytest: 80 passed.
+PASS: 34 parts, 0 errors, 5 without datasheet_url (open items). pytest: 80 passed.
 Next: /status, /import-part, /review.
 ```
 If `pdftotext` or `pdftoppm` are missing, Claude says so and asks before installing poppler with `brew`; you approve
@@ -32,7 +32,7 @@ at the permission prompt.
 ```
 > /status
 
-PASS: 34 parts, 0 errors, 19 without datasheet_url (open items). pytest: 80 passed.
+PASS: 34 parts, 0 errors, 5 without datasheet_url (open items). pytest: 80 passed.
 - 118 rows due for release: 59 pins/footprint, 59 used by an analysis. 3830 other rows are not used by any
   analysis and not needed for release (2092 of them are the STM32H723ZET6's).
 - Lifecycle: PASS, 36 items, 0 frozen revisions changed; every part and block is still Draft.
@@ -59,6 +59,17 @@ PASS: eda.check INA821IDGK. The part is unreviewed.
 - The table prints a pin type that disagrees with the symbol on pins 2 and 3; I kept the symbol's and noted why.
 Next: /review INA821IDGK
 ```
+In a cloud session, give the datasheet URL and upload the vendor zip (or the files one by one):
+
+```
+> /import-part TexasInstruments INA821IDGK https://www.ti.com/lit/ds/symlink/ina821.pdf  [uploaded: ul_INA821IDGK.zip]
+
+Downloaded the datasheet. Filed the zip: symbol OK, footprint OK, step none (open item).
+...
+```
+If anything is missing, Claude names exactly what to get ("the KiCad 6+ footprint of the DGK0008A package"; a vendor
+zip holding only KiCad 5 `.lib` files does not do), and you upload just that.
+
 (`<n>` stands for the counts Claude reports on a real import.) If your client attaches the PDF without giving Claude
 a file path, Claude says so and asks for the path or a URL, because the scripts read the file from disk. You can say it in words
 instead: "import the INA821IDGK, datasheet at <url>, files are in Downloads". If the files are not where Claude
@@ -86,13 +97,37 @@ Stamping 2 rows as reviewed by <your login>: INA821IDGK:pins, INA821IDGK:footpri
 [permission prompt: run the stamp command?]   <- your approval here is the stamp
 MARKED INA821IDGK:pins ...   PASS: 2 marks written
 ```
+In a cloud session the evidence comes as a picture in the conversation, a batch of up to six rows at a time:
+
+```
+> /review TPS48000QDGXQ1
+
+Downloaded the datasheet (tps4800-q1.pdf, fingerprint matches). 5 rows an analysis reads, in one picture:
+[picture: each row's label (stored min / typ / max, conditions, cite) over the datasheet table line, outlined in red]
+1 TPS48000QDGXQ1:v_bst_src_on  8.24 / 10.3 / 12.46 V at V(EN/UVLO) = 2 V   page agrees
+2 TPS48000QDGXQ1:v_g_good      5.32 / 7 / 8.48 V                           page agrees (xcheck AGREE)
+3 TPS48000QDGXQ1:v_scp_r10k5   31.1 / 40 / 48.9 mV at R(ISCP) = 10.5 kohm  page agrees; the 28 k and 500 ohm lines are other rows
+...
+Which of these are OK?
+
+> 1 to 3 are OK
+
+Stamping 3 rows as reviewed by <your login>: TPS48000QDGXQ1:v_bst_src_on, TPS48000QDGXQ1:v_g_good,
+TPS48000QDGXQ1:v_scp_r10k5.
+[permission prompt]
+```
+The picture is the datasheet itself, so your OK rests on the page, not on Claude's reading of it. Pins come as the
+stored pin list over the datasheet's pin table, a footprint as a drawing of its pads (numbered, 1 mm scale) beside
+the datasheet land pattern. In a terminal, which cannot draw pictures, Claude gives you the picture's path to open.
+
 Rules that always hold:
 - Claude stamps only rows you named as OK in chat, and the permission prompt is your final approval. If you say
   nothing, nothing is stamped.
 - A row is `reviewed` only while it is unchanged. If it is edited later it becomes `stale` and Claude says so; review
   it again.
-- If a datasheet PDF is missing, Claude tries the recorded URL, and if that fails asks you to drag the PDF into the
-  prompt (see below). Without the PDF it says it has no page evidence and does not ask you to review that part from
+- If a datasheet PDF is missing, Claude downloads it from the recorded URL and checks its fingerprint; only when the
+  vendor refuses (or no URL is recorded) does it ask you to drag or upload the PDF (see below). If the vendor's file
+  changed since the part was imported, Claude tells you and reviews nothing on it. Without the PDF it says it has no page evidence and does not ask you to review that part from
   memory.
 
 Dropping in a missing datasheet:

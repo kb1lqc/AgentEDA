@@ -7,10 +7,15 @@ Import a new library part: $ARGUMENTS
 
 Follow "Importing a part" in CLAUDE.md, step by step:
 
-1. Ask for the vendor symbol, footprint and STEP only if they are not already in `docs/vendor/<Value>/`; look in
-   `~/Downloads` first. The datasheet PDF is usually dragged into the prompt: use the file path it gives you (any
-   location; `eda.newpart` copies it into `docs/datasheets/`). With only a URL, download it first. If the PDF arrived
-   with no usable path, ask for its path or the URL.
+1. Get the files, asking only for what you cannot get yourself:
+   - Datasheet: with a URL, download the PDF yourself (and pass the URL as `--datasheet-url`). A PDF the engineer
+     dragged in or uploaded comes as a file path (any location; `eda.newpart` copies it into `docs/datasheets/`).
+     If the PDF arrived with no usable path, ask for its path or the URL.
+   - Vendor symbol, footprint and STEP: if they are not already in `docs/vendor/<Value>/`, look in `~/Downloads`
+     (local) or at the files the engineer uploaded (cloud). Download them yourself only where the vendor offers its
+     KiCad files without a login. File what you have with `.venv/bin/python -m eda.vendor <Value> <zip or file> ...`
+     (zips and loose files alike); for each kind line that is not OK, ask the engineer for exactly that file (e.g.
+     "the KiCad 6+ footprint of the DGK0008A package").
 2. Run `eda.newpart part <Mfr> <Value> [--datasheet-url <url>] --datasheet-pdf <pdf-path>` (it copies and indexes the
    datasheet and checks every pin against the Pin Functions table), then fill `component.toml` from the page crops, run
    `eda.extract.table_xcheck`, then `eda.check` and `pytest`. Set `category` to a snake_case kind that names the

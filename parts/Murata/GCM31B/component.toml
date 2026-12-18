@@ -30,7 +30,7 @@
 #     That row differs from the -01A rows used here (land_*_020/030). Footprint a 1.9 does NOT fit it. Not used: open item.
 #   - Aging: not read on this sheet; not stored. Capacitance drift between -10 and 25 degC has no printed number.
 #   - Operating temperature range is a single row (-55 to 125 degC); no derating curve is printed.
-#   - Product URL: none printed (datasheet_url open item).
+#   - Product URL: the reference sheet prints none; datasheet_url is where Murata serves the sheet (eda.fetch downloads it).
 
 [part]
 value           = "GCM31B"                    # series: the catalog values are rows of catalog.csv
@@ -41,7 +41,7 @@ package         = "3216M (1206)"
 kicad_symbol    = "GCM31B.kicad_sym"
 kicad_footprint = "GCM31B.kicad_mod"
 step            = "GCM31B.step"
-datasheet_url   = ""  # open item: the reference sheet prints no datasheet URL (only a contact form); use datasheet_file
+datasheet_url   = "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM31B5C2E123FX01-00B-EN_PDF_CERAMICCAPACITORSMD"   # download location (eda.fetch)
 datasheet_file  = "docs/datasheets/GCM31B5C2E123FX01-00B-EN.pdf"
 datasheet_rev   = "00B"
 datasheet_date  = "2026-04"
@@ -610,3 +610,6 @@ cite       = "DS p.2 (GCM31CR71E475KA55-01A-EN.pdf), Rated Value, Operating Temp
 note       = "Read from the X7R 1206 reference sheet. lib.catalog refuses an export row whose Operating Temperature is not -55 to 125 degC, so every X7R catalog row uses it."
 check_ambient = true
 
+# Second sheets the cites name in parentheses: where eda.fetch downloads them.
+[sources]
+"GCM31CR71E475KA55-01A-EN.pdf" = { url = "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM31CR71E475KA55-01A-EN_PDF_CERAMICCAPACITORSMD", sha256 = "87ece5c944c1c8178de10ba9fd8104632693922446e6828f68a54aa5844e87aa" }

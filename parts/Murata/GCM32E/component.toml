@@ -37,8 +37,7 @@
 #     GCM32ER71C226ME19-01A DS p.28). a and b at midpoints; c 2.0 is inside 1.8-2.3 (midpoint 2.05).
 #     The -00B C0G sheets (GCM32E5C2J223FX03-00B DS p.29; GCM32D5C3A682GX01-00B DS p.29) print the same 3.2x2.5 row (a 2.0-2.4,
 #     b 1.0-1.2, c 1.8-2.3): no -00B vs -01A difference for the 1210 land row.
-# Product URL: the reference sheets print no product page address; the only URL printed is a contact form; datasheet_url
-# says so and datasheet_file is the source (open item).
+# Product URL: the reference sheet prints none; datasheet_url is where Murata serves the sheet (eda.fetch downloads it).
 
 # Open item: X7R qualification text rows not stored: No. 14 Resistance to Soldering Heat ('Capacitance: within the specified
 #   initial value', GCM32ER71C226ME19-01A DS p.5) and No. 23 Terminal Strength (DS p.6).
@@ -51,7 +50,7 @@ package         = "3225M (1210)"
 kicad_symbol    = "GCM32E.kicad_sym"
 kicad_footprint = "GCM32E.kicad_mod"
 step            = "GCM32E.step"
-datasheet_url   = ""  # open item: the reference sheets print no datasheet URL (only a contact form); use datasheet_file
+datasheet_url   = "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM32ER71C226ME19-01A-EN_PDF_CERAMICCAPACITORSMD"   # download location (eda.fetch)
 datasheet_file  = "docs/datasheets/GCM32ER71C226ME19-01A-EN.pdf"  # X7R reference sheet of GCM32ER71C226ME19; its per-part rows and the X7R dielectric rows come from it (the C0G per-part rows come from GCM32E5C2J223FX03-00B)
 datasheet_rev   = "01A"
 datasheet_date  = "2026-04"                   # DS p.2 "product specifications in this catalog are as of Apr.13,2026"
@@ -1005,3 +1004,7 @@ note       = "Text row: the limit is the larger of a percentage and an absolute 
 # Open item: qualification-test rows not stored (as for GCM21A): visual, dimensions, DPA (No. 5), solvents, shock,
 # vibration, solder-heat and ESD rows (text only, 'within the specified initial value'), terminal strength (No. 23),
 # mounting method, rating section (DS p.12 onward except the rows stored above).
+
+# Second sheets the cites name in parentheses: where eda.fetch downloads them.
+[sources]
+"GCM32E5C2J223FX03-00B-EN.pdf" = { url = "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM32E5C2J223FX03-00B-EN_PDF_CERAMICCAPACITORSMD", sha256 = "6c5a5dc0d71b17c9ea61674bc6a68b08a2a84140dd7be5316eab2c81098d2991" }

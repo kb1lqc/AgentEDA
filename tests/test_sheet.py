@@ -1,0 +1,100 @@
+"""eda.sheet raster helpers and eda.review sheet: one labelled picture of rows over their datasheet lines."""
+
+import shutil
+import struct
+import sys
+import zlib
+
+from eda import review, sheet as S
+from eda.part import ROOT
+
+sys.path.insert(0, str(ROOT / "tests" / "fixtures"))
+import phase3b_pdf as fx  # noqa: E402
+
+
+def read_png(path):
+    """(w, h, rgb) of a PNG this module wrote (8-bit RGB, filter 0)."""
+    data = path.read_bytes()
+    assert data[:8] == b"\x89PNG\r\n\x1a\n"
+    i, idat, w, h = 8, b"", 0, 0
+    while i < len(data):
+        n = struct.unpack(">I", data[i:i + 4])[0]
+        kind, body = data[i + 4:i + 8], data[i + 8:i + 8 + n]
+        if kind == b"IHDR":
+            w, h = struct.unpack(">II", body[:8])
+        if kind == b"IDAT":
+            idat += body
+        i += 12 + n
+    raw = zlib.decompress(idat)
+    return w, h, b"".join(raw[y * (w * 3 + 1) + 1:(y + 1) * (w * 3 + 1)] for y in range(h))
+
+
+def test_png_round_trip_stack_and_outline(tmp_path):
+    a, b = S.blank(4, 2, (10, 20, 30)), S.blank(2, 3, (0, 0, 0))
+    img = S.stack([a, b], gap=1)
+    assert img[:2] == (4, 6)
+    S.outline(img, (0, 0, 3, 5), t=1)
+    S.write_png(tmp_path / "x.png", img)
+    w, h, px = read_png(tmp_path / "x.png")
+    assert (w, h) == (4, 6) and px == bytes(img[2])
+    assert px[0:3] == bytes(S.RED)  # the outline's corner
+    assert px[(2 * 4 + 1) * 3:(2 * 4 + 1) * 3 + 3] == bytes(S.GREY)  # the gap row, inside the outline
+    assert px[(3 * 4 + 3) * 3 - 3:(3 * 4 + 3) * 3] == bytes(S.WHITE)  # right of the narrow image: white
+
+
+def test_ppm_reader_skips_comments():
+    assert S.read_ppm(b"P6\n# c\n2 1\n255\n" + bytes(6)) == (2, 1, bytearray(6))
+
+
+def test_text_and_footprint_render():
+    t = S.text_image(["1  X:vos", "stored: - / 10 / 35 uV"], 600)
+    assert t[0] == 600 and t[1] > 20 and min(t[2]) < 100  # some dark text pixels
+    fp = S.footprint_image([("1", -1.0, 0.0, 0.6, 0.9), ("2", 1.0, 0.0, 0.6, 0.9)])
+    assert fp[0] == 700 and fp[1] > 50 and S.footprint_image([]) is None
+
+
+def synthetic(tmp_path, monkeypatch):
+    pdf = tmp_path / "docs" / "datasheets" / "ds.pdf"
+    pdf.parent.mkdir(parents=True)
+    pdf.write_bytes(fx.build_pdf(fx.datasheet_pages()))
+    d = tmp_path / "parts" / "TexasInstruments" / "X"
+    d.mkdir(parents=True)
+    (d / "component.toml").write_text(
+        '[part]\nvalue = "X"\nmanufacturer = "Texas Instruments"\ndatasheet_file = "docs/datasheets/ds.pdf"\n'
+        '[param.vos]\nname = "Input offset voltage"\nsymbol = "VOS"\nkind = "electrical"\nscope = "25C"\n'
+        'unit = "uV"\nconditions = ""\ncite = "DS p.2, 6.5 Electrical Characteristics, VOS"\ntyp = 10\nmax = 35\n'
+        '[param.ghost]\nname = "Not printed anywhere"\nsymbol = "ZZQ"\nkind = "electrical"\nscope = "25C"\n'
+        'unit = "V"\nconditions = ""\ncite = "DS p.2, 6.5 Electrical Characteristics, ZZQ"\ntyp = 98765\n'
+        '[[pin]]\nnumber = "1"\nname = "OUT"\ntype = "output"\nfunction = "out"\n'
+        'cite = "DS p.4, 5 Pin Configuration and Functions, Pin Functions, OUT"\n')
+    monkeypatch.setattr(review, "ROOT", tmp_path)
+    monkeypatch.setattr(review, "find", lambda name: (d, None))
+    review._PDFS.clear()
+    review._CHECKS.clear()
+    return d
+
+
+def test_sheet_finds_the_row_line_and_writes_one_picture(tmp_path, monkeypatch, capsys):
+    synthetic(tmp_path, monkeypatch)
+    assert review.cmd_sheet(["X:vos", "X:ghost", "X:pins"]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert out[0].startswith("1 | X:vos | line found: 'VOS Input offset voltage - 10 35")
+    assert out[1].startswith("2 | X:ghost | row line not found;")
+    assert out[2].startswith("3 | X:pins | pin table: p.4")
+    assert out[3] == "sheet: out/review/sheet-x-1.png"
+    w, h, px = read_png(tmp_path / "out" / "review" / "sheet-x-1.png")
+    assert w >= 1200 and h > 300 and bytes(S.RED) in px  # the found line is outlined
+
+
+def test_sheet_of_an_unknown_row_fails_without_a_traceback(tmp_path, monkeypatch, capsys):
+    synthetic(tmp_path, monkeypatch)
+    assert review.cmd_sheet(["X:nope"]) == 2
+    assert capsys.readouterr().out.startswith("FAIL: X:nope: no such row")
+    assert review.cmd_show(["X:nope"]) == 2
+
+
+def test_rows_go_six_to_a_picture(tmp_path, monkeypatch, capsys):
+    synthetic(tmp_path, monkeypatch)
+    assert review.cmd_sheet(["X:vos"] * 7 + ["--name", "Big Batch"]) == 0
+    out = capsys.readouterr().out
+    assert "sheet: out/review/sheet-big-batch-1.png" in out and "sheet: out/review/sheet-big-batch-2.png" in out

@@ -25,8 +25,7 @@
 #   - Aging (capacitance decrease with time): DS p.14, section 6, figure "Example of Change Over Time (Aging
 #     characteristics)" only (rendered and read); no rate printed.
 #   - Operating temperature range is a single row (-55 to 125 degC); no derating curve is printed.
-# Product URL: the reference sheet prints no product page address; the only URL printed in the PDF is
-# No datasheet URL is printed (only a contact form); datasheet_url says so and datasheet_file is the source (open item).
+# Product URL: the reference sheet prints none; datasheet_url is where Murata serves the sheet (eda.fetch downloads it).
 
 [part]
 value           = "GCM188"                    # series: the catalog values are rows of catalog.csv
@@ -37,7 +36,7 @@ package         = "1608M (0603)"
 kicad_symbol    = "GCM188.kicad_sym"
 kicad_footprint = "GCM188.kicad_mod"
 step            = "GCM188.step"
-datasheet_url   = ""  # open item: the reference sheet prints no datasheet URL (only a contact form); use datasheet_file
+datasheet_url   = "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM188R71H104KA57-01A-EN_PDF_CERAMICCAPACITORSMD"   # download location (eda.fetch)
 datasheet_file  = "docs/datasheets/GCM188R71H104KA57-01A-EN.pdf"  # reference sheet of GCM188R71H104KA57; the per-part rows come from it
 datasheet_rev   = "01A"
 datasheet_date  = "2026-04"                   # DS p.2 "product specifications are as of Apr.8,2026"
@@ -1052,3 +1051,7 @@ note       = "Assembly acceptance criterion, not a circuit limit."
 
 [pins]
 reviewed = "kb1lqc 2026-11-27 b78130ca19ed"
+
+# Second sheets the cites name in parentheses: where eda.fetch downloads them.
+[sources]
+"GCM1885C1H101GA16-01A-EN.pdf" = { url = "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM1885C1H101GA16-01A-EN_PDF_CERAMICCAPACITORSMD", sha256 = "0f6e6a1b2bd8caa59b44ecbe0fe2fa027c5825c5211762b5905be76f3049b250" }

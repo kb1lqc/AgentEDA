@@ -26,7 +26,7 @@ manufacturer   = "Panasonic"                 # printed on every DS page header (
 description    = "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERJ-3EKF series (10 ohm to 1 Mohm, E24/E96)"
 category       = "resistor_thick_film"
 package        = "0603 (1608 metric)"
-datasheet_url  = "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf"   # NOT printed in the PDF: unverified, as instructed
+datasheet_url  = "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf"   # download location (eda.fetch); not printed in the PDF
 datasheet_file = "docs/datasheets/AOA0000C304.pdf"
 datasheet_rev  = "29-May-25 (page footers, pp.1-4)"    # printed footer date on each page; no separate revision letter printed
 datasheet_date = "2025-05-29"
@@ -429,3 +429,7 @@ pad_w   = "land_pad_w"   # derived (b - a) / 2, see the row note
 
 [pins]
 reviewed = "kb1lqc 2026-11-26 0b6eb34da570"
+
+# Second sheets the cites name in parentheses: where eda.fetch downloads them.
+[sources]
+"DMM0000COL17.pdf" = { url = "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/DMM0000COL17.pdf", sha256 = "fc707b230cce91d464bc3aaf1ed614fa5b412f40cbe7df7cab1541d2c164a882" }

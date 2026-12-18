@@ -15,7 +15,7 @@ manufacturer    = "Infineon Technologies"
 description     = "-100 V P-channel OptiMOS Power-Transistor, logic level, -32 A, 75 mohm max at VGS = -10 V, PG-TDSON-8 (SuperSO8)"
 category        = "mosfet"
 package         = "PG-TDSON-8 (SuperSO8)"
-datasheet_url   = "https://www.infineon.com"  # DS prints no part-specific URL (open item)
+datasheet_url   = "https://www.infineon.com/assets/row/public/documents/24/49/infineon-isc750p10lm-datasheet-en.pdf"   # download location (eda.fetch)
 datasheet_file  = "docs/datasheets/infineon/infineon-isc750p10lm-datasheet-en.pdf"
 datasheet_rev   = "Rev.2.0"
 datasheet_date  = "2022-10-13"                 # DS p.1 footer, Rev.2.0,2022-10-13

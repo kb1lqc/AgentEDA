@@ -36,8 +36,7 @@
 #   - Operating temperature range is a single row (-55 to 125 degC); no derating curve is printed.
 #   - Land pattern: footprint uses a 2.2 / b 1.1 / c 2.0 mm (inside the 3.2x2.5 row of the shared land table,
 #     GCM32ER71C226ME19-01A DS p.28). a and b at midpoints; c 2.0 is inside 1.8-2.3 (midpoint 2.05).
-#   - Product URL: the reference sheets print no product page address; the only URL printed is a contact form; datasheet_url
-#     says so and datasheet_file is the source (open item).
+#   - Product URL: the reference sheet prints none; datasheet_url is where Murata serves the sheet (eda.fetch downloads it).
 
 # Open item: X7R qualification text rows not stored: No. 14 Resistance to Soldering Heat ('Capacitance: within the specified
 #   initial value', GCM32ER71C226ME19-01A DS p.5) and No. 23 Terminal Strength (DS p.6).
@@ -50,7 +49,7 @@ package         = "3225M (1210)"
 kicad_symbol    = "GCM32Q.kicad_sym"
 kicad_footprint = "GCM32Q.kicad_mod"
 step            = "GCM32Q.step"
-datasheet_url   = ""  # open item: the reference sheets print no datasheet URL (only a contact form); use datasheet_file
+datasheet_url   = "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM32Q7U2J682JX01-00B-EN_PDF_CERAMICCAPACITORSMD"   # download location (eda.fetch)
 datasheet_file  = "docs/datasheets/GCM32Q7U2J682JX01-00B-EN.pdf"  # U2J reference sheet of GCM32Q7U2J682JX01: source of the packaging letters and the 1.5 mm thickness ONLY (no U2J values stored)
 datasheet_rev   = "00B"
 datasheet_date  = "2026-04"                   # DS p.2 "product specifications in this catalog are as of Apr.13,2026"
@@ -157,3 +156,7 @@ note       = "Read from the 1210 X7R sheet GCM32ER71C226ME19-01A. lib.catalog re
 
 [pins]
 reviewed = "kb1lqc 2026-11-22 b78130ca19ed"
+
+# Second sheets the cites name in parentheses: where eda.fetch downloads them.
+[sources]
+"GCM32ER71C226ME19-01A-EN.pdf" = { url = "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM32ER71C226ME19-01A-EN_PDF_CERAMICCAPACITORSMD", sha256 = "7276cd9d7e5409cb34fae381aa71b729ef43910e8a1fdfa8b0d8d8924c873744" }

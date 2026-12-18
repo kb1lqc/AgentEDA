@@ -12,7 +12,7 @@ manufacturer    = "Infineon Technologies"
 description     = "100 V N-channel OptiMOS 5 power MOSFET, 136 A, 4.0 mohm max at VGS=10 V, PG-TDSON-8 (SuperSO8)"
 category        = "mosfet"
 package         = "PG-TDSON-8 (SuperSO8)"
-datasheet_url   = "https://www.infineon.com"  # DS prints no part-specific URL (open item)
+datasheet_url   = "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc040n10ns5-datasheet-en.pdf"   # download location (eda.fetch)
 datasheet_file  = "docs/datasheets/infineon/infineon-bsc040n10ns5-datasheet-en.pdf"
 datasheet_rev   = "Rev.2.4"
 datasheet_date  = "2020-05-15"                # DS p.1 footer, Rev.2.4,2020-05-15

@@ -1,4 +1,4 @@
-"""A part's key ratings as KiCad symbol fields, each read from one cited row with its review state.
+"""A part's key ratings as KiCad symbol fields, each read from one cited row.
 
 A part names its rating rows in a [ratings] table of component.toml: field name -> row key ("p70"), one column of a
 row ("rds_on_10v.max"), or, in a capacitor series, a table by dielectric ({ X7R = "op_temp_x7r", C0G = "..." }).
@@ -6,9 +6,9 @@ Series orderables add their own fields: a resistor's tolerance (its tolerance co
 its value); a capacitor's capacitance, tolerance and rated voltage (its catalog.csv row: no mark covers catalog rows,
 so they are unreviewed) and dielectric with its temperature characteristic (tc_param).
 
-A field's text is the row as printed ("0.1 W", "-55 to 155 °C", "±1 %", or the row's text); a row that is not
-reviewed says so ("75 V (unreviewed)"), so the library never shows an unchecked number as a checked one. The
-"Ratings source" field gives each field's cite and state.
+A field's text is the row as printed ("0.1 W", "-55 to 155 °C", "±1 %", or the row's text), with no review state:
+the symbol's Lifecycle field says how far the part is, and the review state of each row lives in the part
+(eda.review). The "Ratings source" field gives each field's cite.
 """
 
 from pathlib import Path
@@ -105,10 +105,10 @@ def fields(folder, decoded=None, variant=None):
 
 
 def field_values(found):
-    """{field: text} with the review state on every row that is not reviewed, plus 'Ratings source'."""
-    values = {f: text if state == "reviewed" else f"{text} ({state})" for f, text, state, _ in found}
+    """{field: text} as printed, plus 'Ratings source' (each field's cite)."""
+    values = {f: text for f, text, _, _ in found}
     if found:
-        values["Ratings source"] = "; ".join(f"{f}: {cite} [{state}]" for f, _, state, cite in found)
+        values["Ratings source"] = "; ".join(f"{f}: {cite}" for f, _, _, cite in found)
     return values
 
 

@@ -37,18 +37,19 @@ def test_resistor_orderable_takes_its_tolerance_and_the_parts_rows_with_their_st
     assert found["Power"] == ("0.1 W", states["p70"]["state"])
     assert found["Voltage"][0] == "75 V" and found["TCR"][0] == "±100 ppm/°C"
     values = ratings.field_values(ratings.fields(d.folder, d))
-    assert values["AEC-Q200"].endswith("(unreviewed)") == (states["aec_grade"]["state"] == "unreviewed")
+    assert values["AEC-Q200"] == "Grade 0"  # no review state in a field: the Lifecycle field carries the part's state
     assert values["Ratings source"].startswith("Tolerance: DS PDF p.3")
 
 
-def test_an_edited_row_shows_stale_not_a_checked_number(lib):
+def test_fields_keep_the_row_state_for_tools_but_show_only_the_printed_value(lib):
     toml = lib / "parts" / "Panasonic" / "ERJ-3EKF" / "component.toml"
     text = toml.read_text()
     toml.write_text(text.replace('symbol     = "P70"', 'symbol     = "P70 "', 1))
     d = series.decode("ERJ3EKF1002V", lib)
     assert review_rows(d.folder)["p70"]["state"] != "reviewed"
-    assert ratings.field_values(ratings.fields(d.folder, d))["Power"] == \
-        f"0.1 W ({review_rows(d.folder)['p70']['state']})"
+    found = {f: state for f, _, state, _ in ratings.fields(d.folder, d)}
+    assert found["Power"] == review_rows(d.folder)["p70"]["state"]
+    assert ratings.field_values(ratings.fields(d.folder, d))["Power"] == "0.1 W"
 
 
 def test_capacitor_orderable_reads_its_catalog_row_unreviewed(lib):
@@ -81,6 +82,6 @@ def test_build_writes_fields_description_and_keywords(lib):
     assert r["Power"] == "0.1 W" and r["Tolerance"] == "±1 %" and r["Description"].startswith("10 kohm: Tolerance ±1 %")
     assert {"10k", "0603", "ERJ3EKF1002V", "±1%", "75V"} <= set(r["ki_keywords"].split())
     c = {p[1]: p[2] for p in syms["GCM188R71H104KA57D"] if isinstance(p, list) and p[0] == "property"}
-    assert c["Voltage"] == "50Vdc (unreviewed)" and {"100n", "100nF", "0603"} <= set(c["ki_keywords"].split())
+    assert c["Voltage"] == "50Vdc" and {"100n", "100nF", "0603"} <= set(c["ki_keywords"].split())
     m = {p[1]: p[2] for p in syms["ISC750P10LM"] if isinstance(p, list) and p[0] == "property"}
     assert m["RDS(on)"].startswith("75 mΩ") and m["VDS"].startswith("-100 V")

@@ -22,19 +22,34 @@ reviewing the few numbers that move a margin, releasing, and designing.
 
 ## Commands
 
-| Command | What happens |
-|---|---|
-| `/setup` | Python 3.12+ environment, working folders, poppler check, runs the tests |
-| `/status` | Test and check results, lifecycle, datasheets missing, rows waiting for review |
-| `/import-part <Mfr> <Value> [<datasheet-url>]` | Imports a part from the vendor files and its datasheet (drag the PDF in); it ends `unreviewed` |
-| `/review [<Value>]` | Shows each row with its cited datasheet page and crop (asks for the PDF if it is missing); stamps the rows you approve |
-| `/review <Value> tables` | Groups a part's rows by datasheet table, so you approve a whole table at once (e.g. 568 STM32 rows of Table 29 in one decision) |
-| `/build-library` | Builds the KiCad library, loads it in KiCad's own tools to check it, and (if you say yes) installs it into your KiCad |
-| `/lifecycle [<request>]` | Lifecycle status, where a part is used, revising, releasing (promotion only on your word) |
-| `/block-report <Block>` | Worst-case margin of every requirement of a block, the inputs that move them, and what is unreviewed |
-| `/check-board [<Block or Board>]` | Exports the schematic netlist with KiCad, checks it against the library and the block definitions, and stress-checks every part against its datasheet ratings at your board's voltages and ambient |
+| Command | What happens | Best run |
+|---|---|---|
+| `/setup` | Python 3.12+ environment, working folders, poppler check, runs the tests | either |
+| `/status` | Test and check results, lifecycle, datasheets missing, rows waiting for review | either |
+| `/import-part <Mfr> <Value> [<datasheet-url>]` | Imports a part from the vendor files and its datasheet (a URL, or drag / upload the PDF); it ends `unreviewed` | cloud or local |
+| `/review [<Value>]` | Shows a picture of each row's stored values over its datasheet line (and pins over the pin table, footprint pads over the land pattern); stamps the rows you approve | **cloud** (pictures inline) |
+| `/review <Value> tables` | Groups a part's rows by datasheet table, so you approve a whole table at once (e.g. 568 STM32 rows of Table 29 in one decision) | **cloud** |
+| `/build-library` | Builds the KiCad library, loads it in KiCad's own tools to check it, and (if you say yes) installs it into your KiCad | **local** (your KiCad) |
+| `/lifecycle [<request>]` | Lifecycle status, where a part is used, revising, releasing (promotion only on your word) | either |
+| `/block-report <Block>` | Worst-case margin of every requirement of a block, the inputs that move them, and what is unreviewed | either |
+| `/check-board [<Block or Board>]` | Exports the schematic netlist with KiCad, checks it against the library and the block definitions, and stress-checks every part against its datasheet ratings at your board's voltages and ambient | **local** (needs KiCad) |
 
 Worked conversations for each of these: **[docs/EXAMPLES.md](docs/EXAMPLES.md)**.
+
+### Cloud or local
+
+The same commands work in a cloud session (claude.ai/code, the Claude app) and in Claude Code on your computer.
+**Review in the cloud**: there Claude shows you each batch of rows as a picture, the stored numbers over the
+outlined datasheet line, right in the conversation; a terminal cannot draw pictures, so locally you get the picture's
+path instead. **Install the library and check boards locally**: those need your KiCad. Importing works in both. Review
+marks and imported parts are plain files in git, so work done in a cloud session reaches your computer when you
+merge its branch.
+
+Datasheet PDFs are never stored in the repository: each part records where its PDFs are downloaded from and a
+fingerprint of each, and any session downloads them again and checks the fingerprint (a changed datasheet is caught,
+not used). A few vendors refuse automated downloads; Claude lists exactly which PDFs those are, and you drop or
+upload them. Vendor KiCad files usually need your vendor login: download the zip, then drop or upload it (zips and
+loose files both work), and Claude files it.
 
 ### Drag and drop
 
@@ -72,8 +87,8 @@ calls anything verified or final unless the tool's own state says so.
   as one count per part; when you want them reviewed anyway, review a whole datasheet table at a time.
 - **KiCad library**: symbols with `MPN`, `Manufacturer`, `Datasheet`, `PartRev`, `Lifecycle` fields and the part's
   key ratings as fields (tolerance, power, voltage, TCR, temperature for a resistor; capacitance, voltage, dielectric
-  for a capacitor; VDS, RDS(on), Qg for a MOSFET; supply ranges and Tj for an IC), each from a cited datasheet row and
-  marked `(unreviewed)` until you review that row, footprints with 3D
+  for a capacitor; VDS, RDS(on), Qg for a MOSFET; supply ranges and Tj for an IC), each from a cited datasheet row (the
+  symbol's `Lifecycle` field says how far the part is; a Draft part's rows may be unreviewed), footprints with 3D
   models, one symbol per family variant and per orderable part number (no series symbols; the standard set is every E96 resistor in 0402 and 0603 and E12 C0G/X7R capacitors, added with `eda.newpart std`), checked to load in KiCad 10; installed on request.
 - **Footprint land check**: the footprint's pads against the datasheet's land-pattern numbers, where the part maps them.
 - **Lifecycle**: Draft, InReview, Released, Deprecated, Obsolete for parts and blocks, a frozen-content check,

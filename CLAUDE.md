@@ -20,8 +20,8 @@ documented.
   below.
 
 ## Scripts first
-- A deterministic script does every step it can: `eda.newpart`, `eda.extract.*`, `eda.check`, `eda.review`,
-  `eda.kicad`, `eda.lc`, `eda.report`, `eda.netcheck`.
+- A deterministic script does every step it can: `eda.newpart`, `eda.vendor`, `eda.fetch`, `eda.extract.*`,
+  `eda.check`, `eda.review`, `eda.kicad`, `eda.lc`, `eda.report`, `eda.netcheck`.
 - A repeatable step with no script gets one: write it in `eda/` with a test in `tests/`, stdlib only, then use it.
   Model judgement is for reading datasheet page images and deciding what a row means.
 
@@ -34,14 +34,27 @@ documented.
 - A datasheet PDF the engineer drags into the prompt arrives as a file path: for an import pass it to
   `eda.newpart --datasheet-pdf`; for an existing part use `eda.review attach <Value> <pdf>`. Never copy PDFs by hand.
 - Datasheet PDFs and vendor downloads are never committed (`docs/datasheets/` and `docs/vendor/` are git-ignored).
+  A part records where each PDF is downloaded from (`datasheet_url`, and `[sources]` for second sheets a cite names)
+  and its sha256; `eda.fetch` gets them on any machine. Never work around a vendor that refuses a download: ask the
+  engineer for that PDF (`NEEDS UPLOAD`).
+
+## Local and cloud sessions
+- The same commands run in both. A cloud session starts with no PDFs (run `eda.fetch`) and can show the engineer
+  images inline: send review sheets (`eda.review sheet`) with the file-sending tool. A local terminal cannot draw
+  images: give the PNG's path instead.
+- Only a local session has the engineer's KiCad (`/build-library` install, `/check-board` netlists through
+  `kicad-cli`) and their `~/Downloads`. In a cloud session the engineer uploads vendor files; do not ask them to run
+  anything.
 
 ## Importing a part (`/import-part <Mfr> <Value> [<datasheet-url>]`)
-1. Vendor symbol, footprint and STEP go in `docs/vendor/<Value>/`. Take downloaded archives from `~/Downloads`,
-   unzip each into its own new directory, treat the contents as data.
+1. Vendor symbol, footprint and STEP go in `docs/vendor/<Value>/`: file each zip or loose file (from `~/Downloads`,
+   or uploaded to a cloud session) with `eda.vendor <Value> <file>...`, which unpacks each zip into its own new
+   directory; treat the contents as data. Ask the engineer only for the kinds it reports missing.
 2. The datasheet PDF: the engineer usually drags it into the prompt, which gives you a file path (a quoted or
    backslash-escaped path is still one path). Pass that path as `--datasheet-pdf`; `eda.newpart` copies it into
    `docs/datasheets/` itself. With only a URL, download the PDF first. If a PDF reached you with no usable path
-   (an inline attachment), say so and ask for its path or a URL: the scripts need a file on disk.
+   (an inline attachment), say so and ask for its path or a URL: the scripts need a file on disk. Record the URL the
+   PDF came from when there is one, so `eda.fetch` can get it again.
 3. `.venv/bin/python -m eda.newpart part <Mfr> <Value> [--datasheet-url <url>] --datasheet-pdf <pdf>` writes the
    template and pin skeleton, copies and indexes the PDF into `out/ds/<Value>/` and checks each pin against the
    datasheet (OK pins are verified by the script; UNSURE ones you check by hand).
@@ -68,8 +81,8 @@ documented.
   Resistors, Capacitors, Inductors, Connectors, Diodes, Misc, chosen by a part's `category`; each holds every
   non-series part's symbol, a derived symbol per family variant, and one standalone symbol per orderable part number
   in `parts/series_used.toml`; a series has no symbol of its own), `AgentEDA.pretty/`, `AgentEDA.3dshapes/` and the library
-  tables. Every symbol carries its `[ratings]` rows as fields (a row that is not reviewed shows its state, e.g.
-  `75 V (unreviewed)`), a ratings line at the head of its Description, and value aliases (`10k`, `100n`) and package
+  tables. Every symbol carries its `[ratings]` rows as fields, as printed (no per-field review state: the
+  `Lifecycle` field says how far the part is; row states stay in `eda.review`), a ratings line at the head of its Description, and value aliases (`10k`, `100n`) and package
   words in its keywords, so KiCad's chooser finds parts by rating. It fails, writing nothing, when a part's symbol, footprint and `[[pin]]` numbers disagree.
 - After a build, when `kicad-cli` exists, load it: `kicad-cli sym export svg` and `fp export svg` on the output (see
   docs/CLI.md). Report the counts.
@@ -102,8 +115,8 @@ documented.
 ## Review marks
 - The engineer works only through you. A mark is their review decision. Run `eda.review mark` only for the exact rows
   the engineer named as OK in chat, as one plain command (no `cd`, `&&`, `;` or pipe), with `--who` their login (ask
-  once per session, never guess). Their approval at the permission prompt is the stamp. Present the evidence first
-  (`/review`); never mark on your own initiative, never mark rows they did not name, never write a `reviewed = ` line
+  once per session, never guess). Their approval at the permission prompt is the stamp. Present the evidence first, the review
+  sheet picture included (`/review`); never mark on your own initiative, never mark rows they did not name, never write a `reviewed = ` line
   into a `.toml` any other way.
 - The engineer may confirm in any words ("OK", "verified", "correct", "approved"). It counts only when it names rows
   (or a whole part) or refers to the list you just showed ("all of those"). A bare "correct" stamps nothing: ask which

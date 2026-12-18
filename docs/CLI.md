@@ -17,7 +17,7 @@ through the permission prompt), runs the gates.
 The `/status` command runs pytest, `eda.check` and `eda.review list`. The check prints one closing line:
 
 ```
-PASS: 34 parts, 0 errors, 19 without datasheet_url (open items)
+PASS: 34 parts, 0 errors, 5 without datasheet_url (open items)
 ```
 `FAIL` lines name the part and the problem (`parts/<Mfr>/<Value>: pin 1: missing 'cite'`). One part only:
 `.venv/bin/python -m eda.check INA821IDGK`.
@@ -28,12 +28,32 @@ Example: a Texas Instruments INA821 in the VSSOP-8 package.
 
 The `/import-part TexasInstruments INA821IDGK https://www.ti.com/lit/ds/symlink/ina821.pdf` steps, in order:
 
-**a. Get the files.** The engineer saves the vendor symbol, footprint and STEP in `~/Downloads` (or tells Claude
-where they are); copy them to `docs/vendor/INA821IDGK/`. The datasheet PDF is usually dragged into the prompt, which
-gives a file path (any location, spaces and parentheses allowed): pass it as `--datasheet-pdf` and `newpart` copies it
-into `docs/datasheets/`. With only a URL, download the PDF first. A PDF with no usable path (an inline attachment)
-cannot be used by the scripts: ask for the path or the URL. Rules for the vendor folder: one
-`.kicad_sym`; one `.kicad_mod` (among several, the one whose name ends `-N`); zero or one `.step`.
+**a. Get the files.** Locally the engineer saves the vendor symbol, footprint and STEP in `~/Downloads` (or tells
+Claude where they are); in a cloud session they upload them (a zip, or the files one by one), which gives file paths.
+File them with one command, zips and loose files alike:
+```
+.venv/bin/python -m eda.vendor INA999 /path/to/ul_INA999.zip /path/to/DGK0008A.step
+```
+```
+/path/to/ul_INA999.zip | unpacked 4 files -> docs/vendor/INA999/ul_INA999/
+/path/to/DGK0008A.step | copied -> docs/vendor/INA999/DGK0008A.step
+symbol | OK | docs/vendor/INA999/ul_INA999/KiCad/INA999.kicad_sym
+footprint | OK | docs/vendor/INA999/ul_INA999/KiCad/footprints.pretty/DGK0008A-N.kicad_mod
+step | OK | docs/vendor/INA999/DGK0008A.step
+PASS: docs/vendor/INA999/ is ready for eda.newpart part
+```
+A zip goes into its own new directory (a member with an absolute path or `..` is refused, nothing is written); the
+contents are data, never run. The kind lines apply `eda.newpart`'s rules for the vendor folder: one `.kicad_sym`; one
+`.kicad_mod` (among several, the one whose name ends `-N`); zero or one `.step` (none is `UNSURE`, an open item).
+`FAIL | several: ...` means delete the unwanted copies from `docs/vendor/<Value>/`; `FAIL | only KiCad 5 files (...):
+ask for a KiCad 6+ export` means the vendor download was the legacy format. When the vendor offers its KiCad files
+without a login you may download them yourself (to a temporary path, then `eda.vendor`); otherwise ask the engineer,
+naming exactly which files are missing.
+
+The datasheet PDF is usually dragged into the prompt (or uploaded), which gives a file path (any location, spaces and
+parentheses allowed): pass it as `--datasheet-pdf` and `newpart` copies it into `docs/datasheets/`. With only a URL,
+download the PDF first (and record the URL: `eda.fetch` gets it again on any other machine). A PDF with no usable
+path (an inline attachment) cannot be used by the scripts: ask for the path or the URL.
 
 **b. Create the template, indexing the datasheet and checking the pins against it.**
 ```
@@ -217,7 +237,37 @@ In Python: `eda.series.decode("ERJ3EKF1002V")` returns an object with `.pn`, `.s
 
 The `/review INA821IDGK` steps: list the part's rows, show the evidence, wait for the engineer's verdict in chat.
 
-**First, are the datasheets here?** `.venv/bin/python -m eda.review pdfs INA821IDGK` (no argument: every part) prints
+**First, get the datasheets.** PDFs are never committed: a part records where each one is downloaded from, and any
+machine (a cloud session too) fetches them. `.venv/bin/python -m eda.fetch INA821IDGK GCM32D` (no argument: every part)
+downloads each missing PDF the part cites into `docs/datasheets/`: the main datasheet (`datasheet_file` from
+`datasheet_url`) and every second sheet a cite names in parentheses (`DS p.5 (GCM32D5C2J123FX01-00B-EN.pdf), ...`),
+whose URL is in the part's `[sources]` table:
+```
+[sources]
+"GCM32D5C2J123FX01-00B-EN.pdf" = { url = "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM32D5C2J123FX01-00B-EN_PDF_CERAMICCAPACITORSMD", sha256 = "ca5ccfb6..." }
+```
+One line per PDF and a count:
+```
+INA821IDGK | docs/datasheets/ina821.pdf | fetched | https://www.ti.com/lit/ds/symlink/ina821.pdf
+GCM32D | docs/datasheets/GCM32D5C3A682GX01-00B-EN.pdf | present | https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM32D5C3A682GX01-00B-EN_PDF_CERAMICCAPACITORSMD
+...
+LTC4364MS | docs/datasheets/ltc4364.pdf | NEEDS UPLOAD download refused: no download (Remote end closed connection without response) (by the vendor, or by this session's network allowlist) | https://www.analog.com/media/en/technical-documentation/data-sheets/ltc4364-1-4364-2.pdf
+ERA-2AEB | docs/datasheets/panasonic-fixed-resistors-catalog-2026-05.pdf | NEEDS UPLOAD no URL recorded | -
+6 NEEDS UPLOAD, 49 present
+```
+Each file is checked against the sha256 recorded for it (the main datasheet's in `lifecycle.toml` through `eda.lc
+dscheck`, a second sheet's in `[sources]`). A download that differs prints `FAIL downloaded sha256 <new> differs from
+recorded <old> (kept in out/fetch/<Value>/<file>)`, keeps nothing in `docs/datasheets/` and exits 1: the vendor changed
+the datasheet, so tell the engineer and run the datasheet-change check (section 12) on that copy. `NEEDS UPLOAD`
+means no URL is recorded, the download was refused or the URL gave a page instead of a PDF. A refusal comes from the
+vendor (some, such as analog.com, refuse cloud machines; never work around one) or from a cloud environment whose
+network allowlist does not name the vendor's host (www.ti.com, www.st.com, pim.murata.com, www.infineon.com,
+industrial.panasonic.com, www.vishay.com): tell the engineer which, ask for that PDF and `attach` it (below). A dropped connection is retried twice. `--dry-run` downloads nothing.
+After you checked the rows against newly downloaded PDFs, `.venv/bin/python -m eda.fetch --record` records the sha256
+of every present PDF that has none recorded (`PASS: GCM32D GCM32ER71C226ME19-01A-EN.pdf: sha256 recorded
+(7276cd9d7e54)`; the main datasheet's line is `eda.lc dscheck`'s). It never replaces a recorded sha256.
+
+**Are the datasheets here?** `.venv/bin/python -m eda.review pdfs INA821IDGK` (no argument: every part) prints
 one line per part and a count:
 ```
 INA821IDGK | missing (file missing) | docs/datasheets/ina821.pdf | https://www.ti.com/lit/ds/symlink/ina821.pdf
@@ -234,9 +284,10 @@ PASS: ERJ-3EKF datasheet at docs/datasheets/AOA0000C304.pdf
 `attach` copies the file to the part's `datasheet_file` (the name `pdfs` prints), whatever the source was called. It
 fails, writing nothing, when the file is not a PDF (`FAIL: <path>: not a PDF (no %PDF header)`), when `datasheet_file`
 is not `docs/datasheets/<name>.pdf`, or when a different file of that name exists (`FAIL: docs/datasheets/<name>.pdf
-already exists with different content`). The same file again passes. With no dropped PDF, try the URL `pdfs` printed:
-download to a temporary path, then `attach`. If that fails too, ask the engineer to drag the PDF in; a PDF with no
-usable path cannot be used.
+already exists with different content`). The same file again passes. With no dropped PDF, run `eda.fetch` first; only
+for its `NEEDS UPLOAD` lines ask the engineer for the PDF (dragged in locally, uploaded in a cloud session); a PDF with
+no usable path cannot be used. An uploaded PDF lives only in that session: when the vendor refuses cloud downloads,
+record a URL that serves the same file (a distributor's copy whose sha256 matches) so later sessions can fetch it.
 
 `.venv/bin/python -m eda.review list` prints the rows due for release, `<rank> | <Value>:<key> | <state> | <score> |
 <cite>`: rank 0 is pins and footprints, 1 rows a block analysis reads (largest sensitivity first). Rows no analysis
@@ -273,6 +324,32 @@ With the PDF present it also prints the resolved page, the `table_xcheck` verdic
 row's symbol, and writes a crop to `out/review/<Value>/<key>.png` for Claude to read. A row with no PDF has no evidence:
 get the PDF first. Pass `<Value>:pins` and `<Value>:footprint` for the pin table and the `.kicad_mod`; a family
 variant's own row is `<Variant>:<key>`.
+
+**The review sheet: what the engineer looks at.** `show` writes crops for you to read; the engineer should see the
+page too, not only your reading of it. `.venv/bin/python -m eda.review sheet TPS48000QDGXQ1:v_g_good
+TPS48000QDGXQ1:v_scp_r10k5 ISC035N10NM5LF2:vbr_dss VNF1248F:pins INA229AIDGS:footprint` writes one picture per six
+refs: per row a label (number, Ref, state, name, the stored `min / typ / max unit` and conditions, the cite and the
+`table_xcheck` verdict) over a tight crop of the cited page, the table's column header and the row's line with one line
+of context above and below, the row's line outlined in red:
+```
+1 | TPS48000QDGXQ1:v_g_good | line found: 'V (G_GOOD) VGS good threshold 5.32 7 8.48 V' | DS p.7, 5.5 Electrical Characteristics, Gate Driver Outputs, V(G_GOOD)
+2 | TPS48000QDGXQ1:v_scp_r10k5 | line found: 'V (SCP) SCP threshold R (ISCP) = 10.5 kΩ 31.1 40 48.9 mV' | DS p.7, 5.5 Electrical Characteristics, Short Circuit Protection, V(SCP), R(ISCP) = 10.5 kohm
+3 | ISC035N10NM5LF2:vbr_dss | line found: 'Drain‑source breakdown voltage V 100 ‑ ‑ V V =0 V, I =1 mA' | DS p.5, Table 4 Static characteristics, Drain-source breakdown voltage V(BR)DSS
+4 | VNF1248F:pins | pin table: p.4 whole page | [[pin]] table
+5 | INA229AIDGS:footprint | drawing of 10 pads; land rows' page p.45 (whole page) | INA229AIDGS.kicad_mod
+sheet: out/review/sheet-tps48000qdgxq1-1.png
+```
+The row's line is the one that prints its symbol (or its name) and the most of its stored numbers, with words of the
+cite's last part breaking ties. `(and 1 more)` means two lines match equally (both are outlined, and the label says
+so: the engineer picks); `row line not found` shows the cited table or the whole page instead, and the label says
+that too. `<Value>:pins` lists the stored pins over the cited pin table page(s); `<Value>:footprint` draws the
+footprint's pads (numbered, with a 1 mm scale bar) with the land check and, with a `[land]` map, the land-pattern page.
+`--name <name>` names the picture (default: the first ref's part). An unknown ref fails with `FAIL: <ref>: no such
+row` and exit 2 (as `show` does).
+
+Show the picture to the engineer: in a cloud session send the PNG with the file-sending tool, displayed inline
+(`display: render`); in a local terminal, which cannot draw images, give its path for them to open. Then list the same
+rows in text (Ref, stored values, verdict, anything you saw differ) and ask which are OK.
 
 **Stamping.** Only for rows the engineer named as OK in chat, and only the rows they named. Run one plain command;
 the engineer's approval at the permission prompt is the stamp (the guard in section 9 forces that prompt). Pass
@@ -453,12 +530,13 @@ symbols per library: AgentEDA_ICs 23, AgentEDA_MOSFETs 3, AgentEDA_Resistors 964
   one standalone symbol per orderable part number in `parts/series_used.toml` (add with section 3). A series (ERJ,
   ERA, WSK, GCM) has no symbol of its own: only real orderable part numbers appear in the library. Fields: `MPN`, `Manufacturer`, `Datasheet`, `PartRev`,
   `Lifecycle`, `Footprint` = `AgentEDA:<Value>`, and an empty `Role`. A derived resistor reads `Value` `10 kohm`.
-- **Ratings fields** (`eda.ratings`): each symbol also carries the rows its part's `[ratings]` table names, as printed,
-  with the row's review state when it is not reviewed, and a hidden `Ratings source` field with each cite. A series
+- **Ratings fields** (`eda.ratings`): each symbol also carries the rows its part's `[ratings]` table names, as printed
+  (no per-field review state: the `Lifecycle` field says how far the part is), and a hidden `Ratings source` field
+  with each cite. A series
   orderable adds its own: a resistor's tolerance (its code) and TCR (the row whose range holds its value), a
   capacitor's capacitance, tolerance, rated voltage and dielectric (its catalog.csv row: unreviewed, no mark covers
   catalog rows) and TC (`tc_param`). `ERJ3EKF1002V` gets `Tolerance` `±1 %`, `Power` `0.1 W`, `Voltage` `75 V`,
-  `Temperature` `-55 to 155 °C`, `AEC-Q200` `Grade 0 (unreviewed)`, `TCR` `±100 ppm/°C`; its Description starts
+  `Temperature` `-55 to 155 °C`, `AEC-Q200` `Grade 0`, `TCR` `±100 ppm/°C`; its Description starts
   `10 kohm: Tolerance ±1 %, Power 0.1 W, ...` and its keywords add `ERJ3EKF1002V 10k 10kohm 10kΩ ±1% 0.1W 75V 0603`
   (tested in `tests/test_ratings.py`). The usual `[ratings]` per kind:
 
