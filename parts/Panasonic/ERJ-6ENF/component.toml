@@ -389,6 +389,13 @@ conditions = "Recommended land pattern (not a tolerance on the body)"
 cite       = "DS p.1 (DMM0000COL17.pdf), Panasonic land-pattern document, Recommended land pattern, 'General purpose type (ERJ)' key, row 0805 (2012), column c"
 note       = "Printed as a range. Inferred meaning: land width (inferred). The footprint uses the middle of the range."
 
+[land]
+# DMM0000COL17 p.1 drawing: a = gap between the inner land edges, b = outer land edge to outer land edge, c = land
+# width across the row. Two pads: pad_gap and outer_len fix the land width, which the sheet does not print.
+pad_gap   = "land_a"
+outer_len = "land_b"
+pad_l     = "land_c"
+
 # Second sheets the cites name in parentheses: where eda.fetch downloads them.
 [sources]
 "DMM0000COL17.pdf" = { url = "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/DMM0000COL17.pdf", sha256 = "fc707b230cce91d464bc3aaf1ed614fa5b412f40cbe7df7cab1541d2c164a882" }

@@ -36,7 +36,8 @@ def part_dir(root, fp_text, land_map=None, rows="", part_extra=""):
     d = Path(root) / "parts" / "Acme" / "T1"
     d.mkdir(parents=True, exist_ok=True)
     (d / "T1.kicad_mod").write_text(fp_text)
-    lm = "" if land_map is None else "[land]\n" + "".join(f'{q} = "{k}"\n' for q, k in land_map.items())
+    fmt = lambda k: f'"{k}"' if isinstance(k, str) else "[" + ", ".join(f'"{x}"' for x in k) + "]"
+    lm = "" if land_map is None else "[land]\n" + "".join(f"{q} = {fmt(k)}\n" for q, k in land_map.items())
     (d / "component.toml").write_text(f'[part]\nvalue = "T1"\nkicad_footprint = "T1.kicad_mod"\n{part_extra}\n{lm}\n{rows}')
     return d
 
@@ -67,7 +68,7 @@ class TestMeasure(unittest.TestCase):
         dims, problems = self.measure(soic8())
         self.assertEqual(problems, [])
         self.assertEqual(dims, {"pad_count": 8, "pad_w": 0.6, "pad_l": 1.55, "pitch": 1.27, "pad_gap": 0.67,
-                                "row_span": 5.4, "row_gap": 3.85, "row_outer": 6.95})
+                                "positions": 8, "row_span": 5.4, "row_gap": 3.85, "row_outer": 6.95})
 
     def test_exposed_pad(self):
         dims, problems = self.measure(soic8(ep=(2.4, 3.1)))
@@ -79,10 +80,52 @@ class TestMeasure(unittest.TestCase):
         self.assertEqual((dims["pad_w"], dims["pad_l"], dims["pitch"]), (0.8, 0.9, 1.5))
 
     def test_unsupported(self):
-        _, p = self.measure("(footprint \"S\"\n" + pad(1, 0, 0, 1, 1) + pad(2, 2, 0, 1, 1) + ")")
+        sq = lambda n, x, y: pad(n, x, y, 1, 1)
+        _, p = self.measure("(footprint \"S\"\n" + sq(1, 0, 0) + sq(2, 2, 0) + sq(3, 4, 0) + ")")
+        self.assertIn("square", p[0])
+        _, p = self.measure("(footprint \"S\"\n" + sq(1, 0, 0) + sq(2, 2, 1) + ")")
         self.assertIn("square", p[0])
         _, p = self.measure(soic8().replace("(size 0.6 1.55)", "(size 0.7 1.55)", 1))
         self.assertIn("signal pad sizes", p[0])
+        _, p = self.measure(soic8().replace("(at -0.635 2.7)", "(at -0.5 2.7)", 1))
+        self.assertIn("pitch not uniform", p[0])
+
+    def test_two_square_pads_one_row(self):
+        """An 0805 chip land: two square pads; the row runs through their centres (either axis)."""
+        dims, p = self.measure("(footprint \"S\"\n" + pad(1, -1.175, 0, 1.15, 1.15) + pad(2, 1.175, 0, 1.15, 1.15) + ")")
+        self.assertEqual(p, [])
+        self.assertEqual((dims["pitch"], dims["pad_gap"], dims["outer_len"]), (2.35, 1.2, 3.5))
+        dims, p = self.measure("(footprint \"S\"\n" + pad(1, 0, -1.175, 1.15, 1.15) + pad(2, 0, 1.175, 1.15, 1.15) + ")")
+        self.assertEqual((p, dims["outer_len"]), ([], 3.5))
+
+    def test_position_without_a_pad(self):
+        """A row with one pad removed (TI DGX0019A, pin 16): pitch stays, positions counts the empty one."""
+        text = soic8(pitch=0.5).replace(pad(6, 0.25, -2.7, 0.6, 1.55), "")
+        dims, p = self.measure(text)
+        self.assertEqual(p, [])
+        self.assertEqual((dims["pad_count"], dims["positions"], dims["pitch"]), (7, 8, 0.5))
+        self.assertEqual(dims["empty"], ["1 between pads 5 and 7"])
+
+    def test_custom_pad_bounding_box(self):
+        """A custom pad (chamfered QFN corner lead, chamfered exposed pad) measures as its bounding box."""
+        corner = ('(pad "1" smd custom (at -2.375 -1.75) (size 0.05 0.05) (layers "F.Cu") (options (anchor rect)) '
+                  '(primitives (gr_poly (pts (xy -0.375 -0.125) (xy 0.225 -0.125) (xy 0.375 0.025) (xy 0.375 0.125) '
+                  '(xy -0.375 0.125)) (width 0) (fill yes))))')
+        ep = ('(pad "33" smd custom (at 0 0) (size 0.05 0.05) (layers "F.Cu") (options (anchor rect)) (primitives '
+              '(gr_poly (pts (xy -1.35 -1.7) (xy 1.7 -1.7) (xy 1.7 1.7) (xy -1.7 1.7) (xy -1.7 -1.35)) (width 0))))')
+        f = self.root / "c.kicad_mod"
+        f.write_text("(footprint \"Q\"\n" + corner + "\n" + ep + "\n)")
+        self.assertEqual(land.pads(f), [("1", -2.375, -1.75, 0.75, 0.25), ("33", 0.0, 0.0, 3.4, 3.4)])
+        rotated = corner.replace("(at -2.375 -1.75)", "(at 0 0 90)")
+        f.write_text("(footprint \"Q\"\n" + rotated + "\n)")
+        self.assertEqual(land.pads(f)[0][3:], (0.25, 0.75))
+
+    def test_real_footprint_vnf1248f(self):
+        """ST's QFN32 with custom corner leads and a chamfered exposed pad: four rows, one size, one pitch."""
+        dims, problems = land.measure(ROOT / "parts/STMicroelectronics/VNF1248F/VNF1248F.kicad_mod")
+        self.assertEqual(problems, [])
+        self.assertEqual((dims["pad_count"], dims["pad_w"], dims["pad_l"], dims["row_outer"], dims["ep_w"]),
+                         (33, 0.25, 0.75, 5.5, 3.4))
 
     def test_real_footprint_ina229(self):
         dims, problems = land.measure(ROOT / "parts/TexasInstruments/INA229AIDGS/INA229AIDGS.kicad_mod")
@@ -131,11 +174,39 @@ class TestLandCheck(unittest.TestCase):
         self.assertEqual(st, land.UNCHECKED)
         self.assertIn("ep_w", why[0])
 
+    def test_inner_and_outer_span_stand_in_for_pad_l(self):
+        rows = row("w", typ=0.6) + row("p", typ=1.27) + row("g", typ=3.85) + row("o", typ=6.95)
+        m = {"pad_w": "w", "pitch": "p", "row_gap": "g", "row_outer": "o"}
+        self.assertEqual(self.state(land_map=m, rows=rows), (land.VERIFIED, []))
+        st, why = self.state(land_map={"pad_w": "w", "pitch": "p", "row_gap": "g"}, rows=rows)
+        self.assertEqual(st, land.UNCHECKED)
+        self.assertIn("pad_l", why[0])
+
+    def test_empty_position_is_a_note(self):
+        rows = SOIC_ROWS.replace("typ = 1.27", "typ = 0.5") + row("pos", unit="", typ=8)
+        fp = soic8(pitch=0.5).replace(pad(6, 0.25, -2.7, 0.6, 1.55), "")
+        st, why = self.state(fp=fp, land_map={**SOIC_MAP, "positions": "pos"}, rows=rows)
+        self.assertEqual((st, why), (land.VERIFIED, ["note: position without a pad, 1 between pads 5 and 7"]))
+
     def test_pad_count_exact(self):
         rows = SOIC_ROWS + row("n", unit="", typ=10)
         st, why = self.state(land_map={**SOIC_MAP, "pad_count": "n"}, rows=rows)
         self.assertEqual(st, land.DIFF)
         self.assertIn("pad_count (n): datasheet 10 +/- 0, footprint 8", why)
+
+    def test_list_must_pass_every_row(self):
+        """A quantity naming several rows (one land row per chip tolerance) passes only when every row passes."""
+        rows = SOIC_ROWS + row("lp_w2", min=0.55, max=0.65) + row("lp_w3", min=0.62, max=0.7)
+        self.assertEqual(self.state(land_map={**SOIC_MAP, "pad_w": ["lp_w", "lp_w2"]}, rows=rows),
+                         (land.VERIFIED, []))
+        st, why = self.state(land_map={**SOIC_MAP, "pad_w": ["lp_w", "lp_w3"]}, rows=rows)
+        self.assertEqual(st, land.DIFF)
+        self.assertEqual(why, ["pad_w (lp_w3): datasheet 0.62 to 0.7, footprint 0.6"])
+
+    def test_list_names_a_missing_row(self):
+        st, why = self.state(land_map={**SOIC_MAP, "pad_w": ["lp_w", "nope"]}, rows=SOIC_ROWS)
+        self.assertEqual(st, land.UNCHECKED)
+        self.assertIn("pad_w = nope", why[0])
 
     def test_real_mlcc_rows_with_a_map(self):
         """GCM155's own land rows (min/max, DS letters a, b, c) against its own footprint, through a [land] map."""
@@ -300,3 +371,58 @@ class TestKelvin(unittest.TestCase):
         st, why = land_check(d, data(d))
         self.assertEqual(st, land.UNCHECKED)
         self.assertIn("incomplete: fs_gap", why[0])
+
+
+class TestDrainTab(unittest.TestCase):
+    """A power package: pin-1 row, solid drain tab (exposed pad) holding the other row's pads, origin at the crosshair."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def fp(self, drain_x=2.88):
+        ps = [pad(i + 1, -2.88, round((i - 1.5) * 1.27, 4), 0.815, 0.5) for i in range(4)]
+        ps += [pad(8 - i, drain_x, round((i - 1.5) * 1.27, 4), 0.815, 0.5) for i in range(4)]
+        ps.append(pad(5, 1.08, 0, 4.42, 4.31))
+        return "(footprint \"P\"\n" + "\n".join(ps) + "\n)\n"
+
+    ROWS = (row("w", typ=0.5) + row("l", typ=0.815) + row("p", typ=1.27) + row("r1", typ=2.88) + row("far", typ=3.29)
+            + row("ex", typ=4.42) + row("ey", typ=4.31))
+    MAP = {"pad_w": "w", "pad_l": "l", "pitch": "p", "row1_pos": "r1", "ep_far": "far", "ep_w": "ex", "ep_l": "ey"}
+
+    def test_measured(self):
+        f = self.root / "p.kicad_mod"
+        f.write_text(self.fp())
+        dims, problems = land.measure(f)
+        self.assertEqual(problems, [])
+        self.assertEqual((dims["row1_pos"], dims["ep_far"], dims["far_row_in_ep"]), (2.88, 3.29, True))
+
+    def test_tab_stands_in_for_row_span(self):
+        d = part_dir(self.root, self.fp(), land_map=self.MAP, rows=self.ROWS)
+        self.assertEqual(land_check(d, data(d)), (land.VERIFIED, []))
+        d = part_dir(self.root, self.fp(), land_map=self.MAP, rows=self.ROWS.replace("typ = 3.29", "typ = 3.2"))
+        self.assertEqual(land_check(d, data(d)), (land.DIFF, ["ep_far (far): datasheet 3.2 +/- 0.01, footprint 3.29"]))
+
+    def test_tab_row_pad_size_is_not_a_signal_size(self):
+        """BSC040N10NS5: drain lead pads 0.8 x 0.6 inside the tab, source pads 0.925 x 0.5: one signal size."""
+        def bsc(drain_x):
+            ps = [pad(i + 1, -2.863, round((i - 1.5) * 1.27, 4), 0.925, 0.5) for i in range(4)]
+            ps += [pad(8 - i, drain_x, round((i - 1.5) * 1.27, 4), 0.8, 0.6) for i in range(4)]
+            ps.append(pad(5, 1.0975, 0, 4.455, 4.41))
+            return "(footprint \"B\"\n" + "\n".join(ps) + "\n)\n"
+        f = self.root / "b.kicad_mod"
+        f.write_text(bsc(2.925))
+        dims, problems = land.measure(f)
+        self.assertEqual(problems, [])
+        self.assertEqual((dims["pad_w"], dims["pad_l"], dims["row1_pos"], dims["ep_far"]), (0.5, 0.925, 2.863, 3.325))
+        f.write_text(bsc(3.0))  # the drain pads now stick out of the tab: two signal sizes again
+        self.assertIn("signal pad sizes", land.measure(f)[1][0])
+
+    def test_drain_pads_outside_the_tab_need_a_row_dimension(self):
+        d = part_dir(self.root, self.fp(drain_x=3.0), land_map=self.MAP, rows=self.ROWS)
+        st, why = land_check(d, data(d))
+        self.assertEqual(st, land.UNCHECKED)
+        self.assertIn("row_span or row_gap or row_outer", why[0])

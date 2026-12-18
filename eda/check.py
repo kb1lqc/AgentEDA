@@ -131,17 +131,24 @@ def check_kicad(pins, info, folder):
 def check_land(land, params):
     """[land] maps a measured quantity to the row that gives it (eda.kicad.land_check); tol is mm >= 0."""
     out = []
-    for q, k in (land or {}).items():
+    for q, v in (land or {}).items():
         if q == "tol":
-            if isinstance(k, bool) or not isinstance(k, (int, float)) or k < 0:
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0:
                 out.append("[land] tol must be a number of mm >= 0")
-        elif q not in kicad.QUANTITIES:
+            continue
+        if q not in kicad.QUANTITIES:
             out.append(f"[land] {q}: not one of {', '.join(kicad.QUANTITIES)}")
-        elif not isinstance(params.get(k), dict):
-            out.append(f'[land] {q} = "{k}": no [param.{k}]')
-        elif params[k].get("unit", "") != ("" if q == "pad_count" else "mm") or not (
-                "typ" in params[k] or {"min", "max"} <= set(params[k])):
-            out.append(f'[land] {q} = "{k}": the row needs unit "{"" if q == "pad_count" else "mm"}" and typ or min and max')
+            continue
+        keys = [v] if isinstance(v, str) else v
+        if not isinstance(keys, list) or not keys or not all(isinstance(k, str) for k in keys):
+            out.append(f"[land] {q}: must name a row or a non-empty list of rows")
+            continue
+        for k in keys:
+            if not isinstance(params.get(k), dict):
+                out.append(f'[land] {q} = "{k}": no [param.{k}]')
+            elif params[k].get("unit", "") != ("" if q in kicad.UNITLESS else "mm") or not (
+                    "typ" in params[k] or {"min", "max"} <= set(params[k])):
+                out.append(f'[land] {q} = "{k}": the row needs unit "{"" if q in kicad.UNITLESS else "mm"}" and typ or min and max')
     return out
 
 

@@ -633,3 +633,93 @@ unit       = "nC"
 conditions = "VR = -50 V, IF = -25 A, diF/dt = -100 A/us"
 cite       = "DS p.5, Table 7 Reverse diode, Reverse recovery charge Qrr (footnote 1)"
 note       = "DS ambiguity (open item): typ printed -290, max printed 580 with no minus sign (render DS p.5 checked). Stored as min = -580: the sign is inferred from typ -290 and the P-channel magnitude-order convention (printed Max -> min); the printed 580 carries no minus sign. Defined by design (footnote 1)."
+
+# Land pattern: Infineon's PG-TDSON-8-58 footprint sheet (infineon-pg-tdson-8-58-fpd-pdf-footprint-en.pdf, one page, no printed number; uploaded by the
+# engineer 2026-12-18, who identified it as this part's footprint). The part's own datasheet prints only the package
+# outline. Copper drawing (left); the right drawing is the stencil and is not stored. Dimensions from the crosshair,
+# which is the footprint origin. The drain copper is one solid tab; the notched outlines on it are the package leads,
+# and the footprint's drain pads 5-8 lie inside the tab. The drawing has the rows horizontal; the footprint has them
+# vertical, so the tab's 4.42 (across the rows) is the footprint's ep_w and 4.31 (along the rows) its ep_l.
+
+[param.land_pad_w]
+name       = "Land pad width (side along the row)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.5
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8-58, copper"
+cite       = "DS p.1 (infineon-pg-tdson-8-58-fpd-pdf-footprint-en.pdf), PG-TDSON-8-58 footprint, copper drawing (left), 4x 0.5 (bottom)"
+note       = "Printed 0.5 with 4x, under the pin-1 row: the width of one source/gate pad along the row."
+
+[param.land_pad_l]
+name       = "Land pad length (side across the row)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.815
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8-58, copper"
+cite       = "DS p.1 (infineon-pg-tdson-8-58-fpd-pdf-footprint-en.pdf), PG-TDSON-8-58 footprint, copper drawing (left), 4x 0.815"
+note       = "Printed 0.815 with 4x, right of the pin-1 row: the pad length across the row."
+
+[param.land_pitch]
+name       = "Land pad pitch"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.27
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8-58, copper"
+cite       = "DS p.1 (infineon-pg-tdson-8-58-fpd-pdf-footprint-en.pdf), PG-TDSON-8-58 footprint, copper drawing (left), 3x 1.27 (bottom)"
+note       = "Printed 1.27 with 3x under the pin-1 row (and over the drain leads)."
+
+[param.land_row1_pos]
+name       = "Crosshair to the pin-1 row centre line"
+kind       = "mechanical"
+scope      = "na"
+typ        = 2.88
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8-58, copper"
+cite       = "DS p.1 (infineon-pg-tdson-8-58-fpd-pdf-footprint-en.pdf), PG-TDSON-8-58 footprint, copper drawing (left), 2.88 (left, lower)"
+note       = "Printed 2.88 on the left, from the crosshair's horizontal line to the centre line of the pin-1 row."
+
+[param.land_ep_far]
+name       = "Crosshair to the drain tab's far edge"
+kind       = "mechanical"
+scope      = "na"
+typ        = 3.29
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8-58, copper"
+cite       = "DS p.1 (infineon-pg-tdson-8-58-fpd-pdf-footprint-en.pdf), PG-TDSON-8-58 footprint, copper drawing (left), 3.29 (left, upper)"
+note       = "Printed 3.29 on the left, from the crosshair's horizontal line to the drain copper's top edge (the side away from pin 1)."
+
+[param.land_tab_across]
+name       = "Drain tab copper, across the rows"
+kind       = "mechanical"
+scope      = "na"
+typ        = 4.42
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8-58, copper"
+cite       = "DS p.1 (infineon-pg-tdson-8-58-fpd-pdf-footprint-en.pdf), PG-TDSON-8-58 footprint, copper drawing (left), 4.42 (right)"
+note       = "Printed 4.42 on the right, the drain copper's height on the drawing (across the rows). Maps to the footprint's ep_w (rows vertical there)."
+
+[param.land_tab_along]
+name       = "Drain tab copper, along the rows"
+kind       = "mechanical"
+scope      = "na"
+typ        = 4.31
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8-58, copper"
+cite       = "DS p.1 (infineon-pg-tdson-8-58-fpd-pdf-footprint-en.pdf), PG-TDSON-8-58 footprint, copper drawing (left), 4.31 (top)"
+note       = "Printed 4.31 at the top, the drain copper's width (along the rows); 2.155 = half of it, so the tab is centred on the crosshair. Maps to ep_l."
+
+[land]
+pad_w    = "land_pad_w"
+pad_l    = "land_pad_l"
+pitch    = "land_pitch"
+row1_pos = "land_row1_pos"
+ep_far   = "land_ep_far"
+ep_w     = "land_tab_across"
+ep_l     = "land_tab_along"
+
+# Second sheets the cites name in parentheses: where eda.fetch downloads them.
+[sources]
+"infineon-pg-tdson-8-58-fpd-pdf-footprint-en.pdf" = { url = "https://www.infineon.com/assets/row/public/packages/202/footprint_download/infineon-pg-tdson-8-58-fpd-pdf-footprint-en.pdf", sha256 = "28b42669a60df989c7ca94112ebb94698b754d5b204cc993538bb8d8f96510dc" }

@@ -32,7 +32,8 @@ documented.
 - Never guess a number. A missing row is an open item, not an estimate.
 - Never edit a reviewed row to make a test pass. If a row looks wrong, report it with the page.
 - A datasheet PDF the engineer drags into the prompt arrives as a file path: for an import pass it to
-  `eda.newpart --datasheet-pdf`; for an existing part use `eda.review attach <Value> <pdf>`. Never copy PDFs by hand.
+  `eda.newpart --datasheet-pdf`; for an existing part use `eda.review attach <Value> <pdf>` (a second sheet: `--source <file>.pdf`, its URL in
+  `[sources]` first). Never copy PDFs by hand.
 - Datasheet PDFs and vendor downloads are never committed (`docs/datasheets/` and `docs/vendor/` are git-ignored).
   A part records where each PDF is downloaded from (`datasheet_url`, and `[sources]` for second sheets a cite names)
   and its sha256; `eda.fetch` gets them on any machine. Never work around a vendor that refuses a download: ask the

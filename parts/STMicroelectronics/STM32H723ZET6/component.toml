@@ -24552,3 +24552,74 @@ typ        = 0.8
 unit       = "MHz"
 conditions = "Gain = -15"
 cite       = "DS p.187, Table 97. Operational amplifier characteristics (continued), PGA BW, gain = -15"
+
+# Land pattern (DS PDF p.226, printed 225/236, Figure 69. LQFP144 - Footprint example; dimensions in mm, note 1).
+
+[param.land_pad_count]
+name       = "Land pattern pad count"
+symbol     = "N"
+kind       = "mechanical"
+scope      = "na"
+typ        = 144
+unit       = ""
+conditions = "LQFP144 footprint example"
+cite       = "DS PDF p.226, Figure 69. LQFP144 - Footprint example, pins 1, 36, 37, 72, 73, 108, 109, 144 labelled at the row ends"
+note       = "Four rows of 36, numbered at the row ends (1-36, 37-72, 73-108, 109-144). Unitless."
+
+[param.land_pad_w]
+name       = "Land pad width (side along the row)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.35
+unit       = "mm"
+conditions = "LQFP144 footprint example"
+cite       = "DS PDF p.226, Figure 69. LQFP144 - Footprint example, 0.35"
+note       = "Printed 0.35, arrow across one pad of the top row along the row."
+
+[param.land_pad_l]
+name       = "Land pad length (side across the row)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.35
+unit       = "mm"
+conditions = "LQFP144 footprint example"
+cite       = "DS PDF p.226, Figure 69. LQFP144 - Footprint example, 1.35"
+note       = "Printed 1.35, arrow along the long side of the top-right pad."
+
+[param.land_pitch]
+name       = "Land pad pitch"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.5
+unit       = "mm"
+conditions = "LQFP144 footprint example"
+cite       = "DS PDF p.226, Figure 69. LQFP144 - Footprint example, 0.50"
+note       = "Printed 0.50 between adjacent pads of the left row."
+
+[param.land_row_gap]
+name       = "Land row gap (inner pad edge to inner pad edge)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 19.9
+unit       = "mm"
+conditions = "LQFP144 footprint example"
+cite       = "DS PDF p.226, Figure 69. LQFP144 - Footprint example, 19.90"
+note       = "Printed 19.90 twice (vertical and horizontal), between the inner edges of opposite rows."
+
+[param.land_row_outer]
+name       = "Land pattern outer span (outer pad edge to outer pad edge)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 22.6
+unit       = "mm"
+conditions = "LQFP144 footprint example"
+cite       = "DS PDF p.226, Figure 69. LQFP144 - Footprint example, 22.60"
+note       = "Printed 22.60 twice (vertical and horizontal), between the outer edges of opposite rows."
+
+[land]
+pad_count = "land_pad_count"
+pad_w     = "land_pad_w"
+pad_l     = "land_pad_l"
+pitch     = "land_pitch"
+row_gap   = "land_row_gap"
+row_outer = "land_row_outer"

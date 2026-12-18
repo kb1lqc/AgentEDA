@@ -12,9 +12,11 @@
     python -m eda.review pdfs [<Value> ...]
         Which parts have their datasheet PDF on this machine (datasheet_file in [part]), and the URL to get it from:
         `show` has no page evidence without it. One line per part: `<Value> | present|missing (why) | <file> | <url>`.
-    python -m eda.review attach <Value> <pdf>
+    python -m eda.review attach <Value> <pdf> [--source <file>.pdf]
         Copy a datasheet PDF from any path (e.g. one dragged into Claude Code) to the part's datasheet_file, so `show`
-        has page evidence. FAIL when the file is not a PDF or a different file of that name exists.
+        has page evidence. FAIL when the file is not a PDF or a different file of that name exists. With --source, a
+        second sheet: <file>.pdf must have a line in the part's [sources] table (its URL), the copy goes to
+        docs/datasheets/<file>.pdf, and a recorded sha256 must match.
     python -m eda.review show <Ref> [<Ref> ...]
         Per row: the TOML table as written, its review state, the cited page resolved in the local datasheet
         (docs/datasheets/, never committed), the eda.extract.table_xcheck verdict, the text-layer lines holding the
@@ -327,20 +329,38 @@ def cmd_pdfs(names):
 
 
 def cmd_attach(args):
-    """Copy a datasheet PDF (any path, e.g. one dragged into Claude Code) to the part's datasheet_file."""
-    if len(args) != 2:
-        print("usage: python -m eda.review attach <Value> <pdf>")
+    """Copy a datasheet PDF (any path, e.g. one dragged into Claude Code) to the part's datasheet_file, or with
+    --source <file>.pdf to docs/datasheets/<file>.pdf for a second sheet named in the part's [sources] table (its URL
+    recorded first; a recorded sha256 must match)."""
+    source, flagged = option(args, "--source"), "--source" in args
+    args = [a for i, a in enumerate(args) if a != "--source" and (i == 0 or args[i - 1] != "--source")]
+    if len(args) != 2 or (flagged and not source):
+        print("usage: python -m eda.review attach <Value> <pdf> [--source <file>.pdf]")
         return 2
     folder, _ = find(args[0])
-    file = read_toml(folder / "component.toml")["part"].get("datasheet_file", "")
+    data = read_toml(folder / "component.toml")
     src = Path(args[1]).expanduser()
-    if not re.fullmatch(r"docs/datasheets/[A-Za-z0-9_.+-]+\.pdf", file):
+    if source is not None:
+        entry = (data.get("sources") or {}).get(source)
+        if entry is None:
+            print(f"FAIL: {folder.name} has no [sources] line for {source!r}; record its URL there first")
+            return 1
+        file = f"docs/datasheets/{source}"
+    else:
+        file = data["part"].get("datasheet_file", "")
+    if not re.fullmatch(r"docs/datasheets/[A-Za-z0-9_.+-]+(/[A-Za-z0-9_.+-]+)?\.pdf", file):
         print(f"FAIL: {folder.name} has no usable datasheet_file ({file!r}); set it to docs/datasheets/<name>.pdf")
         return 1
     why = D.check_file(str(src))
     if why:
         print(f"FAIL: {src}: {why}")
         return 1
+    if source is not None:
+        want = entry.get("sha256", "") if isinstance(entry, dict) else ""
+        got = hashlib.sha256(src.read_bytes()).hexdigest()
+        if want and want != got:
+            print(f"FAIL: {src}: sha256 {got[:12]} differs from the one recorded for {source} ({want[:12]})")
+            return 1
     dest = ROOT / file
     if dest.exists() and dest.read_bytes() != src.read_bytes():
         print(f"FAIL: {file} already exists with different content")
@@ -348,7 +368,7 @@ def cmd_attach(args):
     dest.parent.mkdir(parents=True, exist_ok=True)
     if not dest.exists():
         dest.write_bytes(src.read_bytes())
-    print(f"PASS: {folder.name} datasheet at {file}")
+    print(f"PASS: {folder.name} {'second sheet' if source else 'datasheet'} at {file}")
     return 0
 
 
@@ -715,7 +735,7 @@ def sheet_footprint(folder):
     imgs, how = [S.footprint_image(pads)], f"drawing of {len(pads)} pads"
     land = kicad.land_map(data)
     if land:
-        first = data["param"].get(next(iter(land.values())), {})
+        first = data["param"].get(next(iter(land.values()))[0], {})
         pdf, pn, _ = row_page(folder, first)
         if pdf is not None:
             img, where = region_crop(pdf, pn, "", height=0)  # the land drawing: the whole page

@@ -145,6 +145,13 @@ conditions = "Reflow soldering, chip 3.2x1.6 (+/-0.30), code 31"
 cite       = "DS p.28 (GCM31CR71E475KA55-01A-EN.pdf), 2. Land Dimensions, Table 2 Reflow Soldering Method, 3.2x1.6 (+/-0.30), c"
 note       = "Letter label only in the DS figure; neutral name. Inferred meaning: land width across the chip (not printed). Shared by every 1206 directory; from the -01A 1206 X7R sheet (GCM31CR71E475KA55-01A DS p.28); the same rows are printed on the GCM31M and GCM319 -01A sheets (p.27)."
 
+[land]
+# DS figure "2. Land Dimensions": a = gap between the two lands, b = land length along the row, c = land width across it.
+# The footprint is drawn to fit both chip-tolerance rows (within +/-0.20 and +/-0.30), so it is checked against each.
+pad_gap = ["land_a_020", "land_a_030"]
+pad_w   = ["land_b_020", "land_b_030"]
+pad_l   = ["land_c_020", "land_c_030"]
+
 
 # C0G per-part rows (GCM31C5C1H104FA16, from its C0G reference sheet). Keys end in _c0g.
 

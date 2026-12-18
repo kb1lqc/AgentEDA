@@ -124,6 +124,12 @@ conditions = "Reflow soldering, chip 3.2x2.5, code 32"
 cite       = "DS p.28 (GCM32ER71C226ME19-01A-EN.pdf), 2. Land Dimensions, Table 2 Reflow Soldering Method, 3.2x2.5, c"
 note       = "Letter label only in the DS figure; neutral name. Inferred meaning: land width across the chip (not printed)."
 
+[land]
+# DS figure "2. Land Dimensions": a = gap between the two lands, b = land length along the row, c = land width across it.
+pad_gap = "land_a"
+pad_w   = "land_b"
+pad_l   = "land_c"
+
 # X7R dielectric rows (dielectric X7R, Murata public code R7 / X7R (EIA)). Source: the 1210 X7R reference sheet
 # GCM32ER71C226ME19-01A (DS p.2); the same characteristic as every 1210 X7R value, used here for this thickness code.
 

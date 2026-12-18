@@ -1064,3 +1064,63 @@ unit       = "uA"
 conditions = "vs temperature, TA = -40 degC to +125 degC"
 cite       = "DS p.7, 7.5 Electrical Characteristics, POWER SUPPLY, Quiescent current, vs temperature"
 note       = "Only a MAX is printed."
+
+# Land pattern (DS PDF p.41, EXAMPLE BOARD LAYOUT DGK0008A, LAND PATTERN EXAMPLE; reference dimensions in parentheses, mm).
+
+[param.land_pad_count]
+name       = "Land pattern pad count"
+symbol     = "N"
+kind       = "mechanical"
+scope      = "na"
+typ        = 8
+unit       = ""
+conditions = "Example board layout, DGK0008A, land pattern example"
+cite       = "DS PDF p.41, Example Board Layout DGK0008A, Land Pattern Example, pins 1-8 on the drawing"
+note       = "Pads numbered 1 to 8 on the drawing; 8X multiplier on the pad dimensions. Unitless."
+
+[param.land_pad_w]
+name       = "Land pad width (side along the row)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.45
+unit       = "mm"
+conditions = "Example board layout, DGK0008A, land pattern example"
+cite       = "DS PDF p.41, Example Board Layout DGK0008A, Land Pattern Example, 8X (0.45) dimension"
+note       = "Printed 8X (0.45), arrow along the row (vertical on the drawing). Reference dimension, typ only."
+
+[param.land_pad_l]
+name       = "Land pad length (side across the row)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.4
+unit       = "mm"
+conditions = "Example board layout, DGK0008A, land pattern example"
+cite       = "DS PDF p.41, Example Board Layout DGK0008A, Land Pattern Example, 8X (1.4) dimension"
+note       = "Printed 8X (1.4), arrow across the row (horizontal on the drawing). Reference dimension, typ only."
+
+[param.land_pitch]
+name       = "Land pad pitch"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.65
+unit       = "mm"
+conditions = "Example board layout, DGK0008A, land pattern example"
+cite       = "DS PDF p.41, Example Board Layout DGK0008A, Land Pattern Example, 6X (0.65) dimension"
+note       = "Printed 6X (0.65): the six pitch intervals of the eight pads (four per row). Reference dimension, typ only."
+
+[param.land_row_span]
+name       = "Land row span (centre to centre of opposite rows)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 4.4
+unit       = "mm"
+conditions = "Example board layout, DGK0008A, land pattern example"
+cite       = "DS PDF p.41, Example Board Layout DGK0008A, Land Pattern Example, (4.4) dimension"
+note       = "Printed (4.4) between the two pad-row centre lines. Reference dimension, typ only."
+
+[land]
+pad_count = "land_pad_count"
+pad_w     = "land_pad_w"
+pad_l     = "land_pad_l"
+pitch     = "land_pitch"
+row_span  = "land_row_span"
