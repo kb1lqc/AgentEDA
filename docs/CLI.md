@@ -763,7 +763,9 @@ Steps for a part:
 3. `.venv/bin/python -m eda.audit record INA229AIDGS image out/audit/INA229AIDGS/reads-image.json` (and `text`)
    files the reads into `parts/<Mfr>/<Value>/audit.json` (committed evidence, one read per line). Each read keeps the
    task's ident (a hash of key, PDF, page, cite words, symbol, name) and the datasheet sha256: a row whose cite,
-   symbol or name changes, or a changed datasheet, makes its reads STALE.
+   symbol or name changes, or a changed datasheet, makes its reads STALE. It also stores the numbers printed on
+   each line of each cited page (from the task's `pdftotext` page), so `check` needs no PDF; `eda.audit pages [<Value> ...]`
+   stores them for reads recorded before.
 4. `.venv/bin/python -m eda.audit check [<Value> ...] [--rows]` compares:
    ```
    INA229AIDGS | 80 rows | CORROBORATED 74 | MISMATCH 1 | UNSURE 5 | STALE 0 | NO READ 0 | NOT AUDITED 0
@@ -773,10 +775,14 @@ Steps for a part:
    ```
    CORROBORATED: in both channels exactly one printed line equals the row (same numbers in the same MIN/TYP/MAX
    columns in SI; stored conventions sym, typ_pm, tol_pct, `*_ref` and the numeric-order storage of negative bounds
-   honoured; an unlabeled value column may hold any one stored field), every number in the stored conditions is
-   printed with that line or its table, and `table_xcheck` does not DISAGREE. MISMATCH: a channel read the row and
-   it differs. UNSURE: anything else. Every MISMATCH and UNSURE is adjudicated against the page image, like a
-   table_xcheck DISAGREE. Exit 2 on any MISMATCH.
+   honoured; a bound relative to GND is absolute; a rating stored as min = -max against one pin may be printed as its
+   magnitude, `DC 50`; an unlabeled value column may hold any one stored field), every number in the stored conditions is
+   printed with that line or its table (or, when the one line that equals the row leaves some out, as a reader
+   does with a test-method column, those numbers are printed within 6 lines of its value in the cited page's text
+   and every number it did copy is in the stored conditions), and `table_xcheck` does not
+   DISAGREE. MISMATCH: a channel read the row and it differs (a condition number
+   the reader left out, with none it copied changed, is UNSURE). UNSURE: anything else. Every MISMATCH and UNSURE is
+   adjudicated against the page image, like a table_xcheck DISAGREE. Exit 2 on any MISMATCH.
 5. `.venv/bin/python -m eda.audit plant [<Value> ...]` measures the comparison: it plants transcription errors in a
    copy of every corroborated row (a digit, x1000 / /1000 prefix, decimal shift, sign, swapped or moved column,
    dropped bound, the neighbour row's numbers, a condition number) and counts how many still pass:

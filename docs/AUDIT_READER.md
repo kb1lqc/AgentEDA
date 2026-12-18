@@ -50,6 +50,8 @@ unclear to read, `"unreadable"`. Never guess a value; never fill a blank cell.
 - `conditions`: everything else printed on this line or in cells spanning it (merged cells count): parameter name,
   symbol, test conditions, the row's own label words (`1.6x0.8 (±0.10)`, `ERJ6EN`), device variant, footnote
   markers and the footnote text they point to when it is on the page.
+  In a test table (a Specification column beside a Test Method column), copy the whole test-method text for
+  the line, every number in it (temperatures, times, cycles, recovery hours), not a summary.
 - `table_conditions`: the table title, the column header over the value, and any table-wide note such as
   "TA = 25°C, VS = 48 V (unless otherwise noted)".
 

@@ -26,6 +26,13 @@ def cand(unit="V", cond="", table="", **cells):
     ("(0.3)", ("num", 0.3)),
     ("10X", ("num", 10.0)),
     ("4.5 (1)", ("num", 4.5)),
+    ("DF\u22660.025", ("max", 0.025)),
+    ("DC 50", ("num", 50.0)),
+    ("below 20", ("max", 20.0)),
+    ("-40V to 100", ("range", -40.0, 100.0)),
+    ("3.20 - 3.45", ("range", 3.2, 3.45)),
+    ("8X (1.4)", ("num", 1.4)),
+    ("-55 to \uff0b155", ("range", -55.0, 155.0)),
 ])
 def test_parse_cell(cell, item):
     assert A.parse_cell(cell)[0] == item
@@ -57,7 +64,8 @@ def test_compare_conventions():
     assert A.compare(pm, cand(unit="\u00b5V", typ="5", max="\u00b150"))[0] == "differ"  # typ_pm needs a +/- TYP
     ref = {"min": -0.3, "min_ref": "GND", "max": 0.3, "max_ref": "VS", "unit": "V"}
     assert A.compare(ref, cand(min="GND - 0.3", max="VS + 0.3"))[0] == "match"
-    assert A.compare(ref, cand(min="-0.3", max="VS + 0.3"))[0] == "differ"
+    assert A.compare(ref, cand(min="-0.3", max="VS + 0.3"))[0] == "match"   # GND-relative is absolute
+    assert A.compare(ref, cand(min="GND - 0.3", max="0.3"))[0] == "differ"   # VS-relative is not
     diff = {"min": -40, "max": 40, "min_ref": "IN-", "max_ref": "IN-", "unit": "V"}
     assert A.compare(diff, cand(cond="Differential (VIN+) \u2013 (VIN\u2013)", min="\u201340", max="40"))[0] == "match"
     tol = {"typ": 50, "tol_pct": [-10, 10], "unit": "ms"}
@@ -141,3 +149,40 @@ def test_negative_bounds_in_numeric_order_and_siemens():
 def test_numbers_split_chip_sizes():
     assert A.numbers("chip 3.2x2.5, code 32") == {3.2, 2.5, 32.0}
     assert A.numbers("Chip(L\u00d7W) 3.2\u00d72.5") == {3.2, 2.5}
+
+
+def test_parse_cell_refuses_doubtful_ranges():
+    with pytest.raises(ValueError):
+        A.parse_cell("-1 - 2")
+    assert A.norm_unit("nV/\u221aHz") == "nV/rtHz" and A.norm_unit("V/V") == ""
+
+
+def test_conditions_left_out_by_the_reader_are_checked_on_the_page():
+    row = {"min": -10, "max": 10, "unit": "%", "conditions": "150 degC, 1000 h; after 24 h at room temperature"}
+    read = {"status": "found", "candidates": [cand(unit="%", cond="150+/-3\u2103, 1000+/-12h", value="Within \u00b110%")]}
+    assert A.channel_verdict(row, read)[0] == "unsure"                    # no page: 24 left out, nothing changed
+    page = [[3.0], [10.0], [150.0, 3.0], [1000.0, 12.0], [24.0]] + [[]] * 10 + [[48.0]]
+    assert A.channel_verdict(row, read, page)[0] == "match"              # 24 printed near the 10 % line
+    row48 = {**row, "conditions": row["conditions"].replace("24", "48")}
+    assert A.channel_verdict(row48, read, page)[0] == "unsure"           # 48 is printed, but far from it
+    two = {"status": "found", "candidates": read["candidates"] * 2}
+    assert A.channel_verdict(row, two, page)[0] != "match"               # the page cannot single one out
+    row151 = {**row, "conditions": row["conditions"].replace("150", "151")}
+    assert A.channel_verdict(row151, read, page + [[151.0]])[0] == "differ"  # the reader copied 150: not stored
+
+
+def test_ground_reference_and_bidirectional_rating():
+    abs_row = {"min": -40, "max": 100, "unit": "V", "min_ref": "GND", "max_ref": "GND"}
+    assert A.compare(abs_row, cand(min="-40", max="100"))[0] == "match"
+    cap = {"min": -50, "max": 50, "unit": "V", "min_ref": "2", "max_ref": "2"}
+    assert A.compare(cap, cand(value="DC 50"))[0] == "match"
+    assert A.compare(cap, cand(value="DC 25"))[0] == "differ"
+    assert A.compare({"min": -50, "max": 40, "unit": "V"}, cand(value="50"))[0] != "match"
+
+
+def test_left_out_conditions_are_unsure_and_changed_ones_differ():
+    row = {"typ": 1, "unit": "V", "conditions": "VS = 48 V, 1000 h"}
+    left_out = {"status": "found", "candidates": [cand(cond="VS = 48 V", typ="1")]}
+    changed = {"status": "found", "candidates": [cand(cond="VS = 12 V", typ="1")]}
+    assert A.channel_verdict(row, left_out)[0] == "unsure"
+    assert A.channel_verdict(row, changed)[0] == "differ"

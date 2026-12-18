@@ -11,6 +11,10 @@ compared with the stored row by a script. A CHECK, never a source of values for 
         channel's earlier reads. Every read must name a task of the current tasks.json; each is stored with the
         task's ident, so a row whose cite, symbol or name changes needs a new read. FAIL, writing nothing, on an
         unknown key or a malformed read. --dry-run only validates (what a reader runs on its own file).
+    python -m eda.audit pages [<Value> ...]
+        Store the numbers printed on each read's cited page (from out/audit/<Value>/txt/, `pdftotext` of the PDF)
+        in audit.json, so the conditions fallback below works in a clone without the PDFs. `record` does this
+        too; `pages` fills it in for reads recorded before. Writes nothing else.
     python -m eda.audit check [<Value> ...] [--rows]
         Compare both channels with each stored row. Per part one line: `<Value> | <n> rows | CORROBORATED <a> |
         MISMATCH <b> | UNSURE <c> | NO READ <d>`; --rows adds one line per row that is not CORROBORATED:
@@ -30,9 +34,13 @@ A row is CORROBORATED when:
   - in each channel exactly one printed candidate line equals the stored row: the same numbers in the same columns
     after unit conversion to SI (stored conventions sym, typ_pm, tol_pct, min_ref / max_ref / typ_ref honoured),
     or, for a text row, the same numbers and words,
-  - every number in the stored conditions appears in that candidate's row or table conditions,
+  - every number in the stored conditions appears in that candidate's row or table conditions; or, when no
+    candidate meets that, exactly one candidate equals the row and the numbers it leaves out are printed within
+    6 lines of its value on the cited page's text, and every number it did copy is in the stored conditions (a
+    reader that did not copy all of a test-method column),
   - and eda.extract.table_xcheck does not DISAGREE with the row.
-MISMATCH: a channel read the row and it differs (numbers, columns, unit or conditions). UNSURE: anything else (a
+MISMATCH: a channel read the row and it differs (numbers, columns, unit, or a condition number it copied).
+UNSURE: anything else (a stored condition number the reader left out, a
 channel did not find the row, a printed cell the script cannot parse, several candidates equal the row). A
 corroboration is no review mark: `reviewed` stays the engineer's. Rows no block analysis reads are accepted for the
 library when reviewed or corroborated (docs/CLI.md, eda.audit).
@@ -244,11 +252,44 @@ def cmd_record(args):
               "status": r["status"], "candidates": [norm_candidate(c) for c in r.get("candidates", [])],
               **({"note": r["note"]} if r.get("note") else {})}
         for key, r in sorted(reads.items())}}
+    add_pages(folder, audit)
     write_audit(folder, audit)
     print(f"{folder.name} | {args[1]} | {len(reads)} reads recorded | {len(missing)} tasks without a read | "
           f"{audit_file(folder).relative_to(ROOT)}")
     for k in missing:
         print(f"  no read: {k}")
+    return 0
+
+
+def add_pages(folder, audit):
+    """Store the numbers printed on every page a read cites (from the task's pdftotext page); how many pages
+    lacked their text."""
+    out = out_dir(folder) / "txt"
+    pages, missing = {}, 0
+    for ch in CHANNELS:
+        for r in audit.get(ch, {}).get("reads", {}).values():
+            k = page_key(r["pdf"], r["page"])
+            if k in pages:
+                continue
+            f = out / (page_stem(r["pdf"], r["page"]) + ".txt")
+            if f.exists():
+                pages[k] = [sorted(numbers(line)) for line in
+                            f.read_text(encoding="utf-8", errors="replace").splitlines()]
+            elif k in audit.get("pages", {}):
+                pages[k] = audit["pages"][k]
+            else:
+                missing += 1
+    audit["pages"] = pages
+    return missing
+
+
+def cmd_pages(names):
+    for folder in folders_of(names):
+        audit = load_audit(folder)
+        missing = add_pages(folder, audit)
+        write_audit(folder, audit)
+        print(f"{folder.name} | {len(audit['pages'])} pages stored | {missing} pages without text "
+              f"(run eda.audit tasks {folder.name})")
     return 0
 
 
@@ -263,6 +304,13 @@ def norm_candidate(c):
 def write_audit(folder, audit):
     """One read per line, so a diff shows which rows were read again."""
     lines = ["{", f' "datasheets": {json.dumps(audit.get("datasheets", {}), sort_keys=True)}']
+    if audit.get("pages"):
+        lines[-1] += ","
+        lines.append(' "pages": {')
+        items = sorted(audit["pages"].items())
+        for i, (k, v) in enumerate(items):
+            lines.append(f"  {json.dumps(k)}: {json.dumps(v)}" + ("," if i < len(items) - 1 else ""))
+        lines.append(" }")
     for ch in CHANNELS:
         if ch not in audit:
             continue
@@ -282,7 +330,7 @@ def write_audit(folder, audit):
 UNIT_WORDS = [("µ", "u"), ("μ", "u"), ("Ω", "ohm"), ("Ω", "ohm"), ("°C", "degC"), ("℃", "degC"), ("°", "deg"),
               ("Ohm", "ohm"), ("ohms", "ohm"), ("OHM", "ohm")]
 NUM = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)"
-DASHES = str.maketrans({"\u2013": "-", "\u2014": "-", "\u2212": "-", "\u2010": "-", "\u2011": "-", "\uff5e": "~",
+DASHES = str.maketrans({"\u2013": "-", "\u2014": "-", "\u2212": "-", "\u2010": "-", "\u2011": "-", "\uff5e": "~", "\uff0b": "+",
                         "\u00a0": " ", "\u2009": " ", "\u202f": " "})
 
 
@@ -295,7 +343,9 @@ def norm_unit(u):
     u = norm_text(u).strip("() ")
     for a, b in UNIT_WORDS:
         u = u.replace(a, b)
-    u = u.replace(" ", "").replace("·", "*")
+    u = u.replace(" ", "").replace("·", "*").replace("√Hz", "rtHz").replace("sqrt(Hz)", "rtHz")
+    if u in ("V/V", "A/A"):  # a gain: dimensionless
+        return ""
     u = {"Bits": "bits", "bit": "bits", "Bit": "bits", "LSBs": "LSB"}.get(u, u)
     return {"degC/W": "degC/W", "K/W": "degC/W", "Vrms": "V", "V(rms)": "V", "ppm/K": "ppm/degC"}.get(u, u)
 
@@ -318,7 +368,10 @@ def clean_cell(s):
     s = norm_text(s)
     s = re.sub(r"\((?:\d{1,2}|[a-z])\)", " ", s)  # (1) footnote markers
     s = re.sub(r"\*\d+", " ", s)                   # *1 footnote markers
-    s = re.sub(r"(?i)^(within|more than|less than|over|under|at least|max\.?|min\.?|typ\.?|approx\.?)\s+", r"\1 ", s)
+    s = s.replace("≦", "≤").replace("≧", "≥")
+    s = re.sub(r"^[A-Za-z][A-Za-z.]*\s*(?=[≤≥<>])", "", s.strip())  # DF≦0.025: the symbol before the bound
+    s = re.sub(r"^(?:DC|AC)\s+(?=[\d.])", "", s)                    # DC 50: the voltage kind, not a number
+    s = re.sub(r"(?i)^(within|more than|less than|over|under|below|above|at least|max\.?|min\.?|typ\.?|approx\.?)\s+", r"\1 ", s)
     return " ".join(s.split())
 
 
@@ -329,6 +382,9 @@ def parse_cell(s):
     found inside the cell (or '')."""
     s = clean_cell(s)
     m = re.match(rf"^\(\s*({NUM})\s*\)$", s)  # a reference dimension printed in brackets: (0.3)
+    if m:
+        s = m[1]
+    m = re.match(rf"^\d+\s*[xX×]\s*\(\s*({NUM})\s*\)$", s)  # 8X (1.4): a count of a reference dimension
     if m:
         s = m[1]
     m = re.match(r"^(\d+)\s*[xX×]$", s)       # a count printed as 10X
@@ -363,10 +419,16 @@ def parse_cell(s):
     m = re.match(rf"^({NUM})\s*(?:to|~|\.\.\.|…)\s*({NUM})$", low)
     if m:
         return ("range", f(m[1]), f(m[2])), unit
-    m = re.match(rf"^(?:≤|<=|<|less than|max\.?|under)\s*({NUM})$", low) or re.match(rf"^({NUM})\s*max\.?$", low)
+    m = re.match(rf"^({NUM})\s*([A-Za-zµμΩ°℃]+)\s*(?:to|~)\s*({NUM})$", s)  # -40V to 100 (unit V)
+    if m and (not unit or norm_unit(m[2]) == norm_unit(unit)):
+        return ("range", f(m[1]), f(m[3])), unit or m[2]
+    m = re.match(rf"^({NUM})\s+-\s+({NUM})$", s)  # 3.20 - 3.45: a dash between spaces, rising
+    if m and 0 <= f(m[1]) < f(m[2]) and not m[1].startswith("-"):
+        return ("range", f(m[1]), f(m[2])), unit
+    m = re.match(rf"^(?:≤|<=|<|less than|max\.?|under|below)\s*({NUM})$", low) or re.match(rf"^({NUM})\s*max\.?$", low)
     if m:
         return ("max", f(m[1])), unit
-    m = re.match(rf"^(?:≥|>=|>|more than|min\.?|over|at least)\s*({NUM})$", low) or \
+    m = re.match(rf"^(?:≥|>=|>|more than|min\.?|over|above|at least)\s*({NUM})$", low) or \
         re.match(rf"^({NUM})\s*min\.?$", low)
     if m:
         return ("min", f(m[1])), unit
@@ -377,6 +439,12 @@ def parse_cell(s):
     if m:
         return ("ref", refname(m[1]), 0.0), unit
     raise ValueError(f"cell {s!r} not parsed")
+
+
+def ground(ref):
+    """A reference pin name, None for none or GND (a bound relative to GND is an absolute voltage)."""
+    name = refname(ref) if ref else None
+    return None if name == "GND" else name
 
 
 def refname(s):
@@ -399,7 +467,7 @@ def stored_canon(row):
     for fld in FIELDS:
         if fld in row:
             ref = row.get(f"{fld}_ref")
-            raw[fld] = (row[fld] * scale, refname(ref) if ref else None)
+            raw[fld] = (row[fld] * scale, ground(ref))
     if "tol_pct" in row:
         lo, hi = row["tol_pct"]
         raw["minpct"], raw["maxpct"] = (float(lo), None), (float(hi), None)
@@ -415,6 +483,11 @@ def stored_canon(row):
             if row.get("typ_pm"):
                 continue
         forms.append(f)
+    # A bidirectional rating stored as min = -max (a non-polar capacitor's rated voltage, both bounds against the
+    # same pin: the voltage across the part) may be printed as the one magnitude: 'DC 50'.
+    if not row.get("sym") and "typ" not in raw and "min" in raw and "max" in raw and raw["max"][0] > 0 \
+            and close(raw["min"][0], -raw["max"][0]) and raw["min"][1] == raw["max"][1]:
+        forms.append({**{k: v for k, v in raw.items() if k != "min"}, "max": (raw["max"][0], None)})
     # A negative quantity (P-channel MOSFET) printed MIN -1, MAX -2 is stored in numeric order (min = -2, max = -1);
     # a lone printed MAX -1 bound is stored as min = -1. The mirror form reads the stored row back in printed order.
     nums = [v for k, (v, ref) in raw.items() if k in FIELDS and not ref]
@@ -450,7 +523,7 @@ def printed_canon(cand):
     def put(fld, x, ref=None):
         if fld in out:
             raise ValueError(f"two printed values for {fld}")
-        out[fld] = (x * scale, ref)
+        out[fld] = (x * scale, ground(ref))
 
     for k, it in items.items():
         kind = it[0]
@@ -595,8 +668,36 @@ def conditions_ok(row, cand):
     return None if not missing else f"conditions: stored numbers {', '.join(f'{x:g}' for x in missing)} not printed"
 
 
-def channel_verdict(row, read):
-    """('match'|'differ'|'unsure', why) of one channel's read against the stored row."""
+def page_key(pdf, page):
+    return f"{pdf} p{page}"
+
+
+NEAR = 6  # page lines either side of the printed value that the conditions fallback reads
+
+
+def near_value(lines, cand):
+    """The numbers printed within NEAR lines of the page line that prints the candidate's value (every number of
+    its cells on one line); empty when no line, or more than two lines, print them."""
+    want = numbers(" ".join(cand["cells"].values()))
+    at = [i for i, line in enumerate(lines) if want and want <= set(line)]
+    if not at or len(at) > 2:
+        return set()
+    return {x for i in at for line in lines[max(0, i - NEAR):i + NEAR + 1] for x in line}
+
+
+def subset_copied(row, cand):
+    """True when every number the reader copied into the line's conditions is in the stored conditions (beside
+    tolerances '±3' and item numbers 'No.6' / circled digits): the reader left numbers out but changed none."""
+    text = norm_text(cand.get("conditions", ""))
+    text = re.sub(rf"±\s*{NUM}", " ", text)
+    text = re.sub(r"(?i)\bNo\.?\s*\d+|[\u2460-\u2473]", " ", text)
+    return numbers(text) <= numbers(row.get("conditions", ""))
+
+
+def channel_verdict(row, read, page_nums=None):
+    """('match'|'differ'|'unsure', why) of one channel's read against the stored row. page_nums: the numbers on each
+    line of the cited page, for a candidate that equals the row but did not copy every condition number: those
+    numbers must be printed near the value (near_value)."""
     if read["status"] != "found":
         return "unsure", f"reader: {read['status']}" + (f" ({read['note']})" if read.get("note") else "")
     results = [(compare(row, c), c) for c in read["candidates"]]
@@ -609,6 +710,13 @@ def channel_verdict(row, read):
     ok = [c for c in hits if conditions_ok(row, c) is None]
     if len(ok) == 1:
         return "match", ""
+    if not ok and len(hits) == 1 and page_nums is not None:
+        want = numbers(row.get("conditions", ""))
+        have = numbers(hits[0].get("conditions", "")) | numbers(hits[0].get("table_conditions", ""))
+        if subset_copied(row, hits[0]) and (want - have) <= near_value(page_nums, hits[0]):
+            return "match", ""
+    if not ok and len(hits) == 1 and subset_copied(row, hits[0]):
+        return "unsure", conditions_ok(row, hits[0]) + " (the reader copied only part of them)"
     if not ok:
         return "differ", conditions_ok(row, hits[0])
     return "unsure", f"{len(ok)} printed lines equal the stored row (conditions do not single one out)"
@@ -643,7 +751,8 @@ def verdicts(folder, rows=None, xcheck=True):
             elif audit.get("datasheets", {}).get(read["pdf"]) not in (None, "", shas.get(read["pdf"], "")):
                 per[ch] = ("stale", f"{read['pdf']} changed since the read")
             else:
-                per[ch] = channel_verdict(row, read)
+                nums = audit.get("pages", {}).get(page_key(read["pdf"], read["page"]))
+                per[ch] = channel_verdict(row, read, nums)
         out[key] = combine(per, xc.get(key))
     return out
 
@@ -864,6 +973,8 @@ def main(argv=None):
         return cmd_record(args)
     if cmd == "check":
         return cmd_check(args)
+    if cmd == "pages":
+        return cmd_pages(args)
     if cmd == "plant":
         return cmd_plant(args)
     if cmd == "sample":
