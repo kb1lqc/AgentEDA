@@ -142,23 +142,37 @@ def cmd_list(args):
     blocks = [ROOT / "blocks" / block] if block else None
     everything = "--all" in args
     unused = everything or "--unused" in args
-    rows = ranked(parts_used_by(block, board), used_scores(blocks), everything)
-    per_part = {}
+    folders = parts_used_by(block, board)
+    rows = ranked(folders, used_scores(blocks), everything)
+    corr = corroborated_refs(folders)
+    per_part, per_corr = {}, {}
     for rank, ref, state, cite, score in rows:
+        shown = f"{state} (corroborated)" if ref in corr and state != "reviewed" else state
         if rank < 2 or unused:
-            print(f"{rank} | {ref} | {state} | {'-' if score is None else f'{score:.3g}'} | {cite}")
+            print(f"{rank} | {ref} | {shown} | {'-' if score is None else f'{score:.3g}'} | {cite}")
         else:
             name = ref.split(":")[0]
             per_part[name] = per_part.get(name, 0) + 1
+            per_corr[name] = per_corr.get(name, 0) + (ref in corr)
     for name, k in sorted(per_part.items(), key=lambda x: (-x[1], x[0])):
-        print(f"2 | {name} | {k} row{"s" if k != 1 else ""} | - | not used by any analysis: not needed for release")
+        c = f"; {per_corr[name]} corroborated" if per_corr[name] else ""
+        print(f"2 | {name} | {k} row{"s" if k != 1 else ""} | - | not used by any analysis: not needed for release{c}")
     n = [sum(r[0] == k for r in rows) for k in range(3)]
+    c2 = sum(1 for r in rows if r[0] == 2 and r[1] in corr and r[2] != "reviewed")
+    tail = f"; {c2} of them corroborated" if c2 else ""
     if everything:
-        print(f"{len(rows)} rows: {n[0]} pins/footprint, {n[1]} used by an analysis, {n[2]} other")
+        print(f"{len(rows)} rows: {n[0]} pins/footprint, {n[1]} used by an analysis, {n[2]} other{tail}")
     else:
         print(f"{n[0] + n[1]} rows due for release: {n[0]} pins/footprint, {n[1]} used by an analysis; "
-              f"{n[2]} other rows, not used by any analysis, not needed for release")
+              f"{n[2]} other rows, not used by any analysis, not needed for release{tail}")
     return 0
+
+
+def corroborated_refs(folders):
+    """Refs of rows eda.audit corroborates (blind image and text reads equal the row): accepted for the library
+    when no analysis reads them; never a review mark."""
+    from .audit import corroborated
+    return {f"{d.name}:{k}" for d in folders for k in corroborated(d)}
 
 
 # ---------------------------------------------------------------- tables
