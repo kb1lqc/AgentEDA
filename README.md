@@ -32,6 +32,8 @@ reviewing the few numbers that move a margin, releasing, and designing.
 | `/build-library` | Builds the KiCad library, loads it in KiCad's own tools to check it, and (if you say yes) installs it into your KiCad | **local** (your KiCad) |
 | `/lifecycle [<request>]` | Lifecycle status, where a part is used, revising, releasing (promotion only on your word) | either |
 | `/block-report <Block>` | Worst-case margin of every requirement of a block, the inputs that move them, and what is unreviewed | either |
+| `/grill-block <Block> [what it does]` | Interviews you about a new block, in rounds of numbered questions each with a recommended answer: its boundary and what it will not do, the operating envelope, which numbers are parameters so other boards can reuse it, each part's failure modes (e.g. MOSFET SOA in a soft start), and supply and manufacturing risks (single-source parts, lifecycle, lead time, assembly and test); ends with proposed requirements, written only on your approval | either |
+| `/grill-block-review <Block>` | Interviews you about an existing block: requirements that no longer make sense, unbounded inputs, missing failure modes, scope creep, board-specific values and supply or manufacturing risks; ends with an agreed list of changes, made only on your approval | either |
 | `/check-board [<Block or Board>]` | Exports the schematic netlist with KiCad, checks it against the library and the block definitions, and stress-checks every part against its datasheet ratings at your board's voltages and ambient | **local** (needs KiCad) |
 
 Worked conversations for each of these: **[docs/EXAMPLES.md](docs/EXAMPLES.md)**.
@@ -95,6 +97,9 @@ calls anything verified or final unless the tool's own state says so.
   where-used, board roll-up, a datasheet-change check.
 - **Blocks and analysis**: requirements, worst-case margin per requirement over every min/max corner, a ranked report
   of what moves each margin.
+- **Rating coverage**: every absolute maximum, operating and SOA row of a block's parts, and what checks it (a
+  requirement, the analysis, the board stress check, or an exclusion you agreed to, with its reason). Rows nothing
+  checks are open questions; `/grill-block` and `/grill-block-review` start from them.
 - **Netlist check**: a drawn sheet or board against the library (MPN and revision) and the block definitions (roles,
   connections, repeated instances), with a parts lock for a board.
 - **Board stress check**: every part on a board against its datasheet ratings at the board's net voltages and ambient:

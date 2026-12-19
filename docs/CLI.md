@@ -690,6 +690,55 @@ reads first (largest sensitivity first), and one summary line per part for the r
 4 rows due for release: 4 pins/footprint, 0 used by an analysis; 128 other rows, not used by any analysis, not needed for release
 ```
 
+### What-if on another board (eda.report --design)
+
+`eda.report <Block> --design <key>=<value> ...` reruns every requirement on a temporary copy of the block with those
+`topology.toml [design]` values replaced (TOML values: `48.0`, `[5.0, 85.0]`) and writes nothing. It is how the grill
+commands test a block on a second board. An unknown key or a value that is not TOML fails.
+```
+.venv/bin/python -m eda.report TPS48000HighSideSwitch --design vbus_hi_v=48.0
+  ...
+  FAIL TURNON-SOA: margin -0.08104
+  FAIL TURNON-VMAX: margin -3 V
+  ...
+FAIL: TPS48000HighSideSwitch what-if (vbus_hi_v = 48.0): 22 of 26 requirements met; nothing written
+```
+At 40 V TURNON-SOA has 0.1433 of margin; at 48 V the turn-on breaks the FET's SOA (AVALANCHE-CLAMP and GATE-OVERLAP
+fail at 40 V too). So the block as designed does not carry to a 48 V board.
+
+### Rating coverage (eda.coverage)
+
+`eda.coverage <folder>` takes a draft folder holding only a `topology.toml` (no requirements or analysis yet): every
+row then starts OPEN or `stress`, which is the list a new block's grill works through.
+
+Every limiting row of every part a block's topology names (abs_max and rec_op rows that apply to the role's
+orderable, and SOA curve families), and what checks it: `limit <ID>` (a requirement's limit), `read` (the analysis
+reads it: an input, or a rating it checks; confirm which), `stress` (left to `eda.stress` on a board: `check_pins`,
+`check_ambient`, a resistor's power and voltage, a capacitor series' rated voltage), `excluded` (named in
+`topology.toml [coverage]` with the reason and owner) or `OPEN` (nothing checks it). An OPEN row prints the row's own
+`unchecked` note. The grill commands turn each OPEN line into a question: add a requirement, or an exclusion.
+```
+.venv/bin/python -m eda.coverage TPS48000HighSideSwitch
+TPS48000QDGXQ1 (U)
+  limit AVALANCHE-CLAMP | abs_vs_cs_gnd | abs_max | VS, CS+, CS- voltage to GND | reviewed
+  read | abs_src_gnd | abs_max | SRC voltage to GND | reviewed
+  ...
+ISC035N10NM5LF2 (Q1)
+  OPEN | ptot_tc25 | abs_max | Power dissipation, TC = 25 degC | reviewed | unchecked: not a voltage; owner: module
+  limit FAULT-TJ,FET-TJ,SOFT-FET-TJ,TURNON-TJ | tj_tstg | abs_max | Operating and storage temperature Tj, Tstg | reviewed
+  OPEN | soa_tc25_* | curve | Drain current limit (19 curve rows) | 0/19 reviewed | unchecked: curve read off Diagram 3 (DS p.7, TC = 25 degC, D = 0), not a voltage; owner: module
+  read | soa_tc125_* | curve | Drain current limit (31 curve rows) | 0/31 reviewed
+  ...
+FAIL: TPS48000HighSideSwitch 56 limiting rows: 10 a requirement limit, 16 read by the analysis, 10 left to the board stress check, 0 excluded, 20 OPEN
+```
+An exclusion is the engineer's decision, written only after they agree in chat (a grill round):
+```
+[coverage]   # topology.toml: "<Value>:<key>" or "<Value>:<family>_*" = "why; owner"
+"ISC035N10NM5LF2:soa_tc25_*" = "TC 125 degC curves (soa_tc125_*) are the worst case for this block; owner: this block"
+```
+Exit 1 on any OPEN line or a `[coverage]` key that names no limiting row. Reads are recorded per block, not per
+requirement (analysis helpers may cache), so only a requirement's limit names its ID.
+
 ## 14. Netlist check and boards
 
 `eda.netcheck` checks a KiCad netlist against the library and the block topologies: every component's MPN is in the
