@@ -311,6 +311,27 @@ section 12), so they are one rank-2 summary line per part, largest first:
 ...
 118 rows due for release: 59 pins/footprint, 59 used by an analysis; 3830 other rows, not used by any analysis, not needed for release
 ```
+A block's requirements come first, as `R | <Block>:<REQ-ID> | <state> | - | requirement: <statement>` lines (all blocks,
+or the one `--block` names; none with `--board`), and the closing line then counts them (`<n> block requirements, `):
+releasing a block needs every requirement reviewed (section 12). A requirement Ref works like a row's in `show`,
+`sheet` and `mark`: `show` prints the `[[req]]` row as written, its limit resolved (the library row and its review
+state, the `[design]` value and its basis, or the number written), the worst margin from the block's analysis
+(`eda.report`), each input with its min / typ / max, its span of the margin, library row and review state, and the
+library rows the analysis reads that are not reviewed. `sheet` puts the same lines in the picture (no datasheet page);
+`mark` writes `reviewed = "<who> <date> <hash12>"` into that `[[req]]` row of `requirements.toml` (a text edit:
+comments stay; the file must re-read differing only in the mark), and any edit to the row makes the mark stale.
+```
+.venv/bin/python -m eda.review show INA229HighSideMonitor:DIFF-SHORT
+== INA229HighSideMonitor:DIFF-SHORT  unreviewed  hash d678ad155d05  mark -
+[[req]]
+id = "DIFF-SHORT"
+...
+limit: library row INA229AIDGS:vin_diff_abs.max (reviewed); cite: DS p.3, 6.1 Absolute Maximum Ratings, ...
+limit value: 40 V   worst margin: 0 V (best 28 V)   PASS   analysis: req_diff_short() in analysis.py
+inputs by sensitivity (input | its min / typ / max | span of the margin | library row | review):
+  vbus | 12 V / - / 40 V | 28 V | design value | -
+library rows this block's analysis reads that are not reviewed: none
+```
 `--unused` lists the rank-2 rows one by one instead of the summary lines; `--all` lists every row, reviewed ones too,
 and closes with `<n> rows: <n> pins/footprint, <n> used by an analysis, <n> other`. Never tell the engineer the
 rank-2 rows are "due": they matter only once an analysis reads them, and then they move to rank 1.

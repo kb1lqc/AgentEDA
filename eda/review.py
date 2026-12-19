@@ -4,7 +4,8 @@
         Rows due for release (no current mark), ranked: each part's pins and footprint first, then the rows a block
         analysis uses (largest sensitivity first). Rows no analysis uses are not needed for release: one summary line
         per part (rank 2); --unused lists them row by row. --all lists every row, reviewed ones too.
-        --block / --board limit it to the parts those use.
+        --block / --board limit it to the parts those use. A block's requirements come first
+        (`R | <Block>:<REQ-ID> | <state> | - | requirement: <statement>`): releasing a block needs each reviewed.
     python -m eda.review tables <Value> [<Value> ...]
         A part's parameter rows grouped by the datasheet table their cite names (a "(continued)" page joins its
         table): rows, review states, rows an analysis uses, the table_xcheck counts, how many rows a table mark
@@ -48,7 +49,9 @@
         (the table changed since `show`) or the datasheet is not on this machine.
 
 A Ref is "<Dir>:<key>": the part directory name (or a family's variant Value), and a [param] key, `pins` or
-`footprint` (a variant's own row: "<Variant>:<key>" or "<Dir>:variant.<Variant>.<key>").
+`footprint` (a variant's own row: "<Variant>:<key>" or "<Dir>:variant.<Variant>.<key>"). "<Block>:<REQ-ID>" is a
+block requirement: `show` and `sheet` give the row, its limit resolved and its worst margin from the block's analysis;
+`mark` writes the mark into that [[req]] row of blocks/<Block>/requirements.toml.
 """
 
 import datetime
@@ -145,6 +148,9 @@ def cmd_list(args):
     unused = everything or "--unused" in args
     folders = parts_used_by(block, board)
     rows = ranked(folders, used_scores(blocks), everything)
+    reqs = [] if board else req_list_rows(block, everything)
+    for ref, state, statement in reqs:
+        print(f"R | {ref} | {state} | - | requirement: {statement}")
     corr = corroborated_refs(folders)
     per_part, per_corr = {}, {}
     for rank, ref, state, cite, score in rows:
@@ -161,10 +167,12 @@ def cmd_list(args):
     n = [sum(r[0] == k for r in rows) for k in range(3)]
     c2 = sum(1 for r in rows if r[0] == 2 and r[1] in corr and r[2] != "reviewed")
     tail = f"; {c2} of them corroborated" if c2 else ""
+    nr = len(reqs)
+    rq = f"{nr} block requirements, " if nr else ""
     if everything:
-        print(f"{len(rows)} rows: {n[0]} pins/footprint, {n[1]} used by an analysis, {n[2]} other{tail}")
+        print(f"{len(rows) + nr} rows: {rq}{n[0]} pins/footprint, {n[1]} used by an analysis, {n[2]} other{tail}")
     else:
-        print(f"{n[0] + n[1]} rows due for release: {n[0]} pins/footprint, {n[1]} used by an analysis; "
+        print(f"{nr + n[0] + n[1]} rows due for release: {rq}{n[0]} pins/footprint, {n[1]} used by an analysis; "
               f"{n[2]} other rows, not used by any analysis, not needed for release{tail}")
     return 0
 
@@ -174,6 +182,161 @@ def corroborated_refs(folders):
     when no analysis reads them; never a review mark."""
     from .audit import corroborated
     return {f"{d.name}:{k}" for d in folders for k in corroborated(d)}
+
+
+# ---------------------------------------------------------------- block requirements
+
+def block_dirs():
+    """blocks/<Block>/ directories that hold a requirements.toml."""
+    return sorted(p.parent for p in (ROOT / "blocks").glob("*/requirements.toml"))
+
+
+def req_rows(block_dir):
+    """{id: {"state", "mark", "hash", "row"}} for a block's [[req]] rows; the hash is eda.part.row_hash of the row
+    as written (what eda.lc checks before a block is Released)."""
+    from .part import mark_state, row_hash
+    out = {}
+    for r in read_toml(Path(block_dir) / "requirements.toml").get("req", []):
+        h = row_hash(r)
+        out[r["id"]] = {"state": mark_state(r.get("reviewed"), h), "mark": r.get("reviewed"), "hash": h, "row": r}
+    return out
+
+
+def req_ref(ref):
+    """(block dir, requirement id) when ref is "<Block>:<REQ-ID>" naming a block's requirement, else None. KeyError
+    for a block that has no such requirement."""
+    name, _, rid = ref.partition(":")
+    d = ROOT / "blocks" / name
+    if not name or not (d / "requirements.toml").is_file():
+        return None
+    if rid not in req_rows(d):
+        raise KeyError(f"{ref}: no such requirement (ids: {', '.join(req_rows(d))})")
+    return d, rid
+
+
+_EVAL = {}  # block dir -> eda.report.evaluate results, once per process
+
+
+def req_evidence(block_dir, rid):
+    """Lines of evidence for one requirement: the limit resolved (its library row and that row's review state, or
+    the [design] value and its basis), the worst margin from the block's analysis, the inputs ranked by
+    sensitivity with their review states, and the library rows the analysis reads that are not reviewed."""
+    from . import report
+    block_dir = Path(block_dir)
+    r = req_rows(block_dir)[rid]["row"]
+    lines = []
+    lim = r["limit"]
+    if isinstance(lim, str) and lim.startswith("design:"):
+        key = lim[7:]
+        topo = read_toml(block_dir / "topology.toml")
+        basis = topo.get("basis", {}).get(key, "no basis recorded")
+        lines.append(f"limit: design value {key} = {topo.get('design', {}).get(key)} (topology.toml [design]); "
+                     f"basis: {basis}")
+    elif isinstance(lim, str):
+        value, rest = lim.split(":", 1)
+        key = rest.rsplit(".", 1)[0]
+        try:
+            folder, rkey = resolve(f"{value}:{key}")
+            row = review_rows(folder)[rkey]
+            lines.append(f"limit: library row {lim} ({row['state']}); cite: {row['cite']}")
+        except KeyError as e:
+            lines.append(f"limit: library row {lim}: {e.args[0]}")
+    else:
+        lines.append(f"limit: {lim} {r.get('unit', '')} (a number written in requirements.toml)")
+    if not (block_dir / "analysis.py").is_file():
+        return lines + ["analysis: no analysis.py: no margin"]
+    if block_dir not in _EVAL:
+        try:
+            _EVAL[block_dir] = report.evaluate(block_dir)
+        except Exception as e:  # an analysis that cannot run is evidence too
+            _EVAL[block_dir] = e
+    res = _EVAL[block_dir]
+    if isinstance(res, Exception):
+        return lines + [f"analysis: FAILS to run: {type(res).__name__}: {res}"]
+    x = next((q for q in res if q["id"] == rid), None)
+    if x is None:
+        return lines + [f"analysis: no {report.fn_name(rid)}() result"]
+    m = x["margin"]
+    lines.append(f"limit value: {report.show(x, x['limit_si'])}   worst margin: {report.show(x, m.min)} "
+                 f"(best {report.show(x, m.max)})   {'PASS' if m.min >= 0 else 'FAIL'}   "
+                 f"analysis: {report.fn_name(rid)}() in analysis.py")
+    if x["inputs"]:
+        lines.append("inputs by sensitivity (input | its min / typ / max | span of the margin | library row | review):")
+        ins = m.inputs or {}
+
+        def rng(name):
+            q = ins.get(name)
+            return " / ".join(q.fmt(f) for f in ("min", "typ", "max")) if hasattr(q, "fmt") else repr(q)
+        lines += [f"  {i['name']} | {rng(i['name'])} | {report.show(x, i['span'])} | {i['ref'] or 'design value'} | "
+                  f"{i['review'] or '-'}" for i in sorted(x["inputs"], key=lambda i: -i["span"])[:12]]
+    open_rows = sorted(k for k, st in x["reads"].items() if st != "reviewed")
+    lines.append(f"library rows this block's analysis reads that are not reviewed: "
+                 f"{', '.join(open_rows) if open_rows else 'none'}")
+    return lines
+
+
+def req_text(block_dir, rid):
+    """The [[req]] row as written, as TOML lines."""
+    r = req_rows(block_dir)[rid]["row"]
+    return "\n".join(["[[req]]"] + [f"{k} = {_toml_value(v)}" for k, v in r.items()])
+
+
+def _toml_value(v):
+    if isinstance(v, str):
+        return '"' + v.replace("\\", "\\\\").replace('"', '\\"') + '"'
+    return repr(v) if not isinstance(v, bool) else str(v).lower()
+
+
+def set_req_marks(block_dir, marks):
+    """Write `reviewed = "<mark>"` into each named [[req]] row of requirements.toml ({id: mark}), replacing an
+    earlier mark, as a text edit (comments and layout stay). The result is re-read and must differ only in those
+    marks, else nothing is written."""
+    f = Path(block_dir) / "requirements.toml"
+    before = read_toml(f).get("req", [])
+    lines = f.read_text(encoding="utf-8").split("\n")
+    starts = [i for i, ln in enumerate(lines) if ln.strip() == "[[req]]"]
+    bounds = list(zip(starts, starts[1:] + [len(lines)]))
+    edits = {}
+    for rid, mark in marks.items():
+        seg = [(a, b) for a, b in bounds
+               if any(re.fullmatch(r'\s*id\s*=\s*"' + re.escape(rid) + r'"\s*', lines[j]) for j in range(a, b))]
+        if len(seg) != 1:
+            raise KeyError(f"{f}: [[req]] id {rid!r} found {len(seg)} times")
+        a, b = seg[0]
+        # a row ends at the next table header, even one that is not [[req]]
+        b = next((j for j in range(a + 1, b) if lines[j].lstrip().startswith("[")), b)
+        old = [j for j in range(a + 1, b) if re.match(r"\s*reviewed\s*=", lines[j])]
+        idl = next(j for j in range(a + 1, b) if re.match(r"\s*id\s*=", lines[j]))
+        edits[old[0] if old else idl] = (bool(old), f'reviewed = "{mark}"')
+    out = []
+    for i, ln in enumerate(lines):
+        replace, text = edits.get(i, (None, None))
+        if replace:
+            out.append(text)
+            continue
+        out.append(ln)
+        if replace is False:
+            out.append(text)
+    text = "\n".join(out)
+    import tomllib
+    after = tomllib.loads(text).get("req", [])
+    strip = lambda rows: [{k: v for k, v in r.items() if not (k == "reviewed" and r["id"] in marks)} for r in rows]
+    if strip(after) != strip(before):
+        raise ValueError(f"{f}: writing the marks for {', '.join(marks)} would change more than the marks")
+    f.write_text(text, encoding="utf-8")
+
+
+def req_list_rows(block=None, everything=False):
+    """[(ref, state, statement)] of block requirements (one block, or all); reviewed ones only with everything."""
+    dirs = [ROOT / "blocks" / block] if block else block_dirs()
+    out = []
+    for d in dirs:
+        if not (d / "requirements.toml").is_file():
+            continue
+        for rid, r in req_rows(d).items():
+            if r["state"] != "reviewed" or everything:
+                out.append((f"{d.name}:{rid}", r["state"], r["row"].get("statement", "")))
+    return out
 
 
 # ---------------------------------------------------------------- tables
@@ -513,6 +676,15 @@ def cmd_show(refs):
         return cmd_show_table(refs[0], refs[2])
     for ref in refs:
         try:
+            rq = req_ref(ref)
+            if rq:
+                d, rid = rq
+                r = req_rows(d)[rid]
+                print(f"== {d.name}:{rid}  {r['state']}  hash {r['hash'][:12]}  mark {r['mark'] or '-'}")
+                print(req_text(d, rid))
+                print("\n".join(req_evidence(d, rid)))
+                print()
+                continue
             folder, key = resolve(ref)
         except KeyError as e:
             print(f"FAIL: {e.args[0]}")
@@ -770,6 +942,20 @@ def sheet_footprint(folder):
     return label, S.stack(imgs, gap=3), how
 
 
+def sheet_req(block_dir, rid):
+    """(label lines, None, how) of a block requirement: no datasheet page, the evidence is the row and its margin."""
+    r = req_rows(block_dir)[rid]
+    row = r["row"]
+    label = [f"{block_dir.name}:{rid}   {r['state']}   requirement",
+             f"statement: {row.get('statement', '')}",
+             f"limit as written: {row.get('limit')}   unit: {row.get('unit', '')}"]
+    label += req_evidence(block_dir, rid)
+    import textwrap  # the sheet is 1200 px wide: wrap long lines rather than cut them off
+    label = [label[0]] + [w for ln in label[1:]
+                          for w in textwrap.wrap(ln, 120, subsequent_indent="      ", break_on_hyphens=False) or [""]]
+    return label, None, "requirement: row, limit and margin"
+
+
 def cmd_sheet(args):
     from . import sheet as S
     name = option(args, "--name")
@@ -777,11 +963,12 @@ def cmd_sheet(args):
     items = []
     for ref in refs:
         try:
-            folder, key = resolve(ref)
+            rq = req_ref(ref)
+            folder, key = rq if rq else resolve(ref)
         except KeyError as e:
             print(f"FAIL: {e.args[0]}")
             return 2
-        items.append((ref, folder, key))
+        items.append((ref, folder, ("req", key) if rq else key))
     if not items:
         print("usage: python -m eda.review sheet <Ref> [<Ref> ...] [--name <name>]")
         return 2
@@ -791,13 +978,17 @@ def cmd_sheet(args):
         blocks = []
         for ref, folder, key in items[start:start + PER_SHEET]:
             n += 1
-            make = {"pins": lambda: sheet_pins(folder), "footprint": lambda: sheet_footprint(folder)}.get(
-                key, lambda: sheet_row(folder, key))
-            label, img, how = make()
+            if isinstance(key, tuple):
+                label, img, how = sheet_req(folder, key[1])
+                cite = "requirements.toml"
+            else:
+                make = {"pins": lambda: sheet_pins(folder), "footprint": lambda: sheet_footprint(folder)}.get(
+                    key, lambda: sheet_row(folder, key))
+                label, img, how = make()
+                cite = review_rows(folder)[key]["cite"]
             label[0] = f"{n}  {label[0]}"
             blocks.append(S.text_image(label, max(img[0] if img else 0, 1200)))
             blocks.append(img)
-            cite = review_rows(folder)[key]["cite"]
             print(f"{n} | {ref} | {how} | {cite}")
         out = ROOT / "out" / "review" / f"sheet-{name}-{start // PER_SHEET + 1}.png"
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -824,7 +1015,9 @@ def cmd_mark(args):
     today = datetime.date.today().isoformat()
     if "--table" in args:
         return mark_table(refs, option(args, "--table"), option(args, "--hash"), who, today)
-    targets = [resolve(ref) for ref in refs]  # every Ref must exist before any mark is written
+    reqs = [(ref, req_ref(ref)) for ref in refs]
+    targets = [resolve(ref) for ref, rq in reqs if not rq]  # every Ref must exist before any mark is written
+    reqs = [rq for _, rq in reqs if rq]
     for folder, key in targets:
         h = review_rows(folder)[key]["hash"]
         if not h:
@@ -833,9 +1026,14 @@ def cmd_mark(args):
     for folder in dict.fromkeys(f for f, _ in targets):
         rows = review_rows(folder)
         set_marks(folder, {k: f"{who} {today} {rows[k]['hash'][:12]}" for f, k in targets if f == folder})
+    for d in dict.fromkeys(d for d, _ in reqs):
+        rows = req_rows(d)
+        set_req_marks(d, {rid: f"{who} {today} {rows[rid]['hash'][:12]}" for b, rid in reqs if b == d})
     for folder, key in targets:
         print(f"MARKED {folder.name}:{key} = \"{review_rows(folder)[key]['mark']}\"")
-    print(f"PASS: {len(targets)} marks written")
+    for d, rid in reqs:
+        print(f"MARKED {d.name}:{rid} = \"{req_rows(d)[rid]['mark']}\"")
+    print(f"PASS: {len(targets) + len(reqs)} marks written")
     return 0
 
 

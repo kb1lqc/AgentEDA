@@ -26,8 +26,11 @@ def ina(tmp_path, monkeypatch):
 def test_ranked_pins_footprint_then_used_then_rest(ina):
     first_row = next(k for k, r in review_rows(ina).items() if r["kind"] == "row" and r["state"] != "reviewed")
     rows = review.ranked([ina], {f"INA229AIDGS:{first_row}": 0.5})
-    assert [r[1] for r in rows[:2]] == ["INA229AIDGS:footprint", f"INA229AIDGS:{first_row}"]  # pins already reviewed
-    assert rows[1][0] == 1 and all(r[0] == 2 for r in rows[2:])
+    # pins and footprint first (whichever are not reviewed yet in the live part), then the used row, then the rest
+    due0 = [f"INA229AIDGS:{k}" for k in ("pins", "footprint") if review_rows(ina)[k]["state"] != "reviewed"]
+    n = len(due0)
+    assert [r[1] for r in rows[:n + 1]] == sorted(due0) + [f"INA229AIDGS:{first_row}"]
+    assert rows[n][0] == 1 and all(r[0] == 2 for r in rows[n + 1:])
     assert all(r[2] != "reviewed" for r in rows)
 
 
@@ -240,3 +243,73 @@ def test_mark_several_rows_writes_each_file_once(ina, capsys):
     rows = review_rows(ina)
     assert rows["footprint"]["state"] == rows["vs_abs"]["state"] == "reviewed"
     assert capsys.readouterr().out.strip().endswith("PASS: 2 marks written")
+
+
+REQS = '''# A block's requirements: a comment that must survive a mark.
+
+[[req]]
+id = "R-ONE"
+statement = "First"
+limit = 1.0
+unit = "V"
+
+[[req]]
+id = "R-TWO"
+statement = "Second"
+limit = "design:vmax"
+unit = "V"
+reviewed = "someone 2026-01-01 000000000000"
+'''
+
+
+@pytest.fixture
+def blk(tmp_path, monkeypatch):
+    """A block with two requirements (one with a stale mark) and no analysis."""
+    d = tmp_path / "blocks" / "B1"
+    d.mkdir(parents=True)
+    (d / "requirements.toml").write_text(REQS)
+    (d / "topology.toml").write_text('[design]\nvmax = 5.0\n[basis]\nvmax = "rail max, DESIGN CHOICE"\n')
+    monkeypatch.setattr(review, "ROOT", tmp_path)
+    monkeypatch.setattr(review, "part_dirs", lambda: [])
+    monkeypatch.setattr(review, "used_scores", lambda blocks=None: {})
+    return d
+
+
+def test_requirements_are_listed_due_for_release(blk, capsys):
+    assert review.cmd_list([]) == 0
+    out = capsys.readouterr().out.strip().split("\n")
+    assert "R | B1:R-ONE | unreviewed | - | requirement: First" in out
+    assert "R | B1:R-TWO | stale | - | requirement: Second" in out
+    assert out[-1].startswith("2 rows due for release: 2 block requirements, 0 pins/footprint")
+
+
+def test_show_requirement_resolves_its_limit(blk, capsys):
+    assert review.cmd_show(["B1:R-TWO"]) == 0
+    out = capsys.readouterr().out
+    assert "== B1:R-TWO  stale" in out
+    assert "limit: design value vmax = 5.0 (topology.toml [design]); basis: rail max, DESIGN CHOICE" in out
+    assert "analysis: no analysis.py: no margin" in out
+    assert review.cmd_show(["B1:R-NONE"]) == 2
+    assert "no such requirement" in capsys.readouterr().out
+
+
+def test_mark_requirement_writes_only_its_mark(blk, capsys):
+    from eda.part import mark_state, read_toml, row_hash
+    before = (blk / "requirements.toml").read_text()
+    assert review.cmd_mark(["B1:R-ONE", "B1:R-TWO", "--who", "eng"]) == 0
+    assert "PASS: 2 marks written" in capsys.readouterr().out
+    text = (blk / "requirements.toml").read_text()
+    assert text.startswith("# A block's requirements: a comment that must survive a mark.")
+    rows = read_toml(blk / "requirements.toml")["req"]
+    assert all(mark_state(r["reviewed"], row_hash(r)) == "reviewed" for r in rows)  # what eda.lc checks
+    assert text.count("reviewed =") == 2 and len(text.split("\n")) == len(before.split("\n")) + 1
+    # an edit to the row makes its mark stale
+    (blk / "requirements.toml").write_text(text.replace('statement = "First"', 'statement = "First, edited"'))
+    assert review.req_rows(blk)["R-ONE"]["state"] == "stale"
+
+
+def test_sheet_of_a_requirement_is_text_only(blk, capsys):
+    assert review.cmd_sheet(["B1:R-ONE"]) == 0
+    out = capsys.readouterr().out
+    assert "1 | B1:R-ONE | requirement: row, limit and margin | requirements.toml" in out
+    assert (blk.parent.parent / "out" / "review" / "sheet-b1-1.png").is_file()

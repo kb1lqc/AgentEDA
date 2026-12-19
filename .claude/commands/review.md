@@ -14,7 +14,9 @@ Prepare a review session for: $ARGUMENTS
    - Otherwise ask the engineer for that PDF (dragged in locally, uploaded in a cloud session), and stop for that
      part until they give it. A PDF that arrived with no usable path cannot be used: ask for its path or a URL.
 1. No argument: run `.venv/bin/python -m eda.review list` and propose the first part, pins and footprint rows first,
-   then rows an analysis uses. The `2 | <Value> | <n> rows | ...` lines are rows no analysis uses: say they are not
+   then rows an analysis uses. `R | <Block>:<REQ-ID> | ...` lines are a block's requirements: releasing the block
+   needs each reviewed; review them as rows (steps 2 to 4: the sheet shows the requirement, its limit and source,
+   the worst margin and its inputs, and no datasheet page). The `2 | <Value> | <n> rows | ...` lines are rows no analysis uses: say they are not
    needed for release, and offer a table review (step 6) only if the engineer wants them reviewed anyway.
    A bare `<Value>`: run `eda.review list --unused` and take that part's rows, rank 0 and 1 first. If it has more than
    a few dozen rank-2 rows, offer a table review (step 6) for them instead of row by row.
