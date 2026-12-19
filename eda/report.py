@@ -2,7 +2,9 @@
 
     python -m eda.report <Block>     writes out/report/<Block>.md; one line per requirement, then PASS or FAIL
 
-blocks/<Block>/requirements.toml holds [[req]] rows: id, statement, limit, unit and the engineer's `reviewed` mark.
+blocks/<Block>/requirements.toml holds [[req]] rows: id, statement, limit, unit and the engineer's `reviewed` mark,
+plus `ambient = ["design:<min key>", "design:<max key>"]` on every requirement whose margin depends on the block's
+operating ambient (the range lives once, in topology.toml [design], with its basis).
 `limit` is a number in `unit`, a library row "<Value>:<key>.<min|typ|max>" (then `unit` is the row's SI unit and the
 number lives only in the part), or "design:<key>", a value of the block's topology.toml [design] in SI. blocks/<Block>/analysis.py has one function per requirement, named req_<id> (id lower
 case, "-" -> "_"), that returns the margin as a Param from eda.wca: min is the worst margin, >= 0 passes.
@@ -35,8 +37,59 @@ def requirements(block_dir, root=ROOT):
             lim, unit = _row_limit(r["limit"], root)
         else:
             lim, unit = to_si(r["limit"], r["unit"])
-        out.append({**r, "limit_si": lim, "unit_si": unit})
+        out.append({**r, "limit_si": lim, "unit_si": unit, "ambient_c": ambient(block_dir, r)})
     return out
+
+
+def ambient(block_dir, r):
+    """(min, max, [(key, value, basis)]) of a requirement's `ambient` field, a pair of [design] refs
+    ["design:<min key>", "design:<max key>"] naming the block's operating ambient in degC; None without the field.
+    ValueError when a ref does not name a [design] value."""
+    refs = r.get("ambient")
+    if refs is None:
+        return None
+    topo = read_toml(Path(block_dir) / "topology.toml")
+    design, basis = topo.get("design", {}), topo.get("basis", {})
+    if not (isinstance(refs, list) and len(refs) == 2 and all(isinstance(x, str) and x.startswith("design:")
+                                                              for x in refs)):
+        raise ValueError(f"{r.get('id')}: ambient must be [\"design:<min key>\", \"design:<max key>\"], not {refs!r}")
+    out = []
+    for ref in refs:
+        key = ref[7:]
+        if not isinstance(design.get(key), (int, float)):
+            raise ValueError(f"{r.get('id')}: ambient {ref} names no numeric [design] value")
+        out.append((key, float(design[key]), basis.get(key, "no basis recorded")))
+    return out[0][1], out[1][1], out
+
+
+def ambient_dependent(block_dir, keys=None, root=ROOT):
+    """Ids of the requirements whose worst margin moves when the block's ambient moves: the analysis is run again on a
+    scratch copy of the block with each ambient [design] value pushed 1 degC outward (min down, max up). keys: the
+    [design] keys of the ambient, default those the requirements' `ambient` fields name, else ta_min_c and
+    ta_max_c. This is how a requirement that silently depends on ambient is found (tests/test_ambient.py)."""
+    import re
+    import shutil
+    import tempfile
+    block_dir = Path(block_dir)
+    if keys is None:
+        keys = sorted({x[7:] for r in requirements(block_dir, root) for x in (r.get("ambient") or [])}) \
+            or ["ta_min_c", "ta_max_c"]
+    base = {r["id"]: (r["margin"].min, r["margin"].max) for r in evaluate(block_dir, root)}
+    with tempfile.TemporaryDirectory() as tmp:
+        d = Path(tmp) / block_dir.name
+        shutil.copytree(block_dir, d, ignore=shutil.ignore_patterns("__pycache__"))
+        topo = d / "topology.toml"
+        text = topo.read_text(encoding="utf-8")
+        lo = {r.get("ambient", [None])[0] for r in requirements(block_dir, root) if r.get("ambient")}
+        for k in keys:
+            step = -1.0 if f"design:{k}" in lo or k.endswith("min_c") else 1.0
+            text, n = re.subn(rf"^({re.escape(k)}\s*=\s*)(-?[\d.]+)", lambda m: f"{m[1]}{float(m[2]) + step}", text,
+                              count=1, flags=re.M)
+            if not n:
+                raise ValueError(f"{block_dir.name}: no [design] {k} to move")
+        topo.write_text(text, encoding="utf-8")
+        moved = {r["id"]: (r["margin"].min, r["margin"].max) for r in evaluate(d, root)}
+    return {rid for rid in base if base[rid] != moved[rid]}
 
 
 def limit(block_dir, rid, root=ROOT):
@@ -102,8 +155,12 @@ def markdown(block, results):
         lines.append(f"| {r['id']}: {r['statement']} | {show(r, r['limit_si'])} | "
                      f"{show(r, r['margin'].min)} | {_status(r['margin'])} | {rev} |")
     for r in results:
-        lines += ["", f"## {r['id']}", "", r["statement"], "",
-                  f"Margin {show(r, r['margin'].min)} (worst) to {show(r, r['margin'].max)}.", "",
+        amb = r.get("ambient_c")
+        lines += ["", f"## {r['id']}", "", r["statement"], ""]
+        if amb:
+            lines += [f"Ambient {amb[0]:g} to {amb[1]:g} degC ("
+                      + "; ".join(f"{k}: {b}" for k, _, b in amb[2]) + ").", ""]
+        lines += [f"Margin {show(r, r['margin'].min)} (worst) to {show(r, r['margin'].max)}.", "",
                   "| Input | Span of the margin | Library row | Review |", "|---|---|---|---|"]
         lines += [f"| {i['name']} | {show(r, i['span'])} | {i['ref'] or 'design value'} | "
                   f"{i['review'] or '-'} |" for i in r["inputs"]]
@@ -115,7 +172,7 @@ def markdown(block, results):
 
 def r_row(r):
     """The requirement row as written (without the computed keys), for its review hash."""
-    return {k: v for k, v in r.items() if k not in ("limit_si", "unit_si", "margin", "inputs", "reads")}
+    return {k: v for k, v in r.items() if k not in ("limit_si", "unit_si", "ambient_c", "margin", "inputs", "reads")}
 
 
 def main(argv=None):

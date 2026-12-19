@@ -7,90 +7,105 @@ id = "UVLO-RISE"
 statement = "UVLO rising trip, worst corner (thresholds, ERJ-3EKF tolerance, TCR and solder-heat shift, pin leakage), at or below the 10.8 V minimum bus less 0.2 V margin: turn-on guaranteed"
 limit = 10.6
 unit = "V"
+ambient = ["design:ta_min_c", "design:ta_max_c"]
 
 [[req]]
 id = "OV-RISE"
 statement = "OV rising trip, worst corner, at or above 13.2 V (12 V +10 %): OV never trips in normal use"
 limit = 13.2
 unit = "V"
+ambient = ["design:ta_min_c", "design:ta_max_c"]
 
 [[req]]
 id = "DIV-I-MAX"
 statement = "Divider current at the 12 V bench bus, worst ERJ-3EKF corner, at or below 20 uA"
 limit = 20.0
 unit = "uA"
+ambient = ["design:ta_min_c", "design:ta_max_c"]
 
 [[req]]
 id = "DIV-I-MIN"
 statement = "Divider current at the 12 V bench bus, worst ERJ-3EKF corner, at or above 10 uA"
 limit = 10.0
 unit = "uA"
+ambient = ["design:ta_min_c", "design:ta_max_c"]
 
 [[req]]
 id = "EN-PIN-40V"
 statement = "EN/UVLO pin at the 40 V bus, worst corner, within its recommended range"
 limit = "TPS48000QDGXQ1:rec_en_inp_cs_sel.max"
 unit = "V"
+ambient = ["design:ta_min_c", "design:ta_max_c"]
 
 [[req]]
 id = "OV-PIN-40V"
 statement = "OV pin at the 40 V bus, worst corner, within the input absolute maximum (no OV recommended row)"
 limit = "TPS48000QDGXQ1:abs_input_vs_pos.max"
 unit = "V"
+ambient = ["design:ta_min_c", "design:ta_max_c"]
 
 [[req]]
 id = "SC-TRIP-MIN"
 statement = "Short-circuit trip minimum (V(SCP) min with the RISCP error, highest shunt R self-heated, ESTIMATE) above the design current"
 limit = "design:i_design_a"
 unit = "A"
+ambient = ["design:ta_min_c", "design:ta_max_c"]
 
 [[req]]
 id = "SOFT-SHUNT-P"
-statement = "Soft short: shunt power at the highest non-tripping current, 40 degC, highest R self-heated (ESTIMATE), at or below p70 x derate"
+statement = "Soft short: shunt power at the highest non-tripping current, highest operating ambient, highest R self-heated (ESTIMATE), at or below p70 x derate"
 limit = "WSK2512-LOW:p70.max"
 unit = "W"
+ambient = ["design:ta_min_c", "design:ta_max_c"]
 
 [[req]]
 id = "SOFT-FET-TJ"
-statement = "Soft short: FET Tj at the highest non-tripping current, 40 degC (ESTIMATE: Rds(on) below VGS 10 V and thermal from typical curves)"
+statement = "Soft short: FET Tj at the highest non-tripping current, highest operating ambient (ESTIMATE: Rds(on) below VGS 10 V and thermal from typical curves)"
 limit = "ISC035N10NM5LF2:tj_tstg.max"
 unit = "degC"
+ambient = ["design:ta_min_c", "design:ta_max_c"]
 
 [[req]]
 id = "FET-TJ"
-statement = "FET Tj at the design current, 40 degC (ESTIMATE, typical curves; RthJA needs 6 cm2 of copper)"
+statement = "FET Tj at the design current, highest operating ambient (ESTIMATE, typical curves; RthJA needs 6 cm2 of copper)"
 limit = "ISC035N10NM5LF2:tj_tstg.max"
 unit = "degC"
+ambient = ["design:ta_min_c", "design:ta_max_c"]
 
 [[req]]
 id = "SHUNT-P"
-statement = "Shunt power at the design current, 40 degC, highest R self-heated (ESTIMATE), at or below p70 x derate"
+statement = "Shunt power at the design current, highest operating ambient, highest R self-heated (ESTIMATE), at or below p70 x derate"
 limit = "WSK2512-LOW:p70.max"
 unit = "W"
+ambient = ["design:ta_min_c", "design:ta_max_c"]
 
 [[req]]
 id = "SHUNT-ELEM-T"
-statement = "Shunt element temperature at the design current, 40 degC (ESTIMATE), at or below the derating curve's zero-power point taken as the element limit (ASSUMPTION)"
+statement = "Shunt element temperature at the design current, highest operating ambient (ESTIMATE), at or below the derating curve's zero-power point taken as the element limit (ASSUMPTION)"
 limit = "WSK2512-LOW:derate_zero.typ"
 unit = "degC"
+ambient = ["design:ta_min_c", "design:ta_max_c"]
 
 [[req]]
 id = "TPS-TJ"
-statement = "TPS48000 Tj at 40 degC (ESTIMATE, rth_ja typical): ground current at 40 V plus the FLT and FLT_GD sink"
+statement = "TPS48000 Tj at the highest operating ambient (ESTIMATE, rth_ja typical): ground current at 40 V plus the FLT and FLT_GD sink"
 limit = "TPS48000QDGXQ1:tj_abs.max"
 unit = "degC"
+ambient = ["design:ta_min_c", "design:ta_max_c"]
 
 [[req]]
 id = "TURNON-TJ"
 statement = "FET Tj peak during turn-on into 200 uF, 12 and 40 V, constant-current and resistive loads, slow and fast ramp corners (ESTIMATE: Zth and SOA curve rows, typical)"
 limit = "ISC035N10NM5LF2:tj_tstg.max"
 unit = "degC"
+ambient = ["design:ta_min_c", "design:ta_max_c"]
 
 [[req]]
 id = "TURNON-SOA"
 statement = "Turn-on equivalent current over the TC 125 degC SOA limit at the ramp time, worst of the same cases, at or below 1 (ESTIMATE)"
 limit = 1.0
 unit = ""
+ambient = ["design:ta_min_c", "design:ta_max_c"]
 
 [[req]]
 id = "TURNON-VMAX"
@@ -103,12 +118,14 @@ id = "FAULT-TJ"
 statement = "FET Tj after the fault current for the longest latch-off time (eq. 8 with V(TMR_SC) max, plus t_sc_hard), from the soft-short state (ESTIMATE)"
 limit = "ISC035N10NM5LF2:tj_tstg.max"
 unit = "degC"
+ambient = ["design:ta_min_c", "design:ta_max_c"]
 
 [[req]]
 id = "FAULT-I-LIMIT"
 statement = "Fault current that brings the FET to its Tj limit in the same fault, at or above the 100 A system fault-current limit (ESTIMATE)"
 limit = "design:i_fault_a"
 unit = "A"
+ambient = ["design:ta_min_c", "design:ta_max_c"]
 
 [[req]]
 id = "FAULT-ID-PULSE"
@@ -118,15 +135,17 @@ unit = "A"
 
 [[req]]
 id = "FAULT-CS"
-statement = "CS+ to CS- at the fault current through the highest shunt R at 40 degC, within its absolute maximum"
+statement = "CS+ to CS- at the fault current through the highest shunt R at the highest operating ambient, within its absolute maximum"
 limit = "TPS48000QDGXQ1:abs_cs_pair.max"
 unit = "V"
+ambient = ["design:ta_min_c", "design:ta_max_c"]
 
 [[req]]
 id = "AVALANCHE-E"
 statement = "Avalanche energy at turn-off, worst of the lead-inductance sweep, fault and highest non-tripping current, 12 and 40 V, at or below eas (ESTIMATE: eas is printed at 50 A only, OI-AVALANCHE)"
 limit = "ISC035N10NM5LF2:eas.max"
 unit = "J"
+ambient = ["design:ta_min_c", "design:ta_max_c"]
 
 [[req]]
 id = "AVALANCHE-CLAMP"

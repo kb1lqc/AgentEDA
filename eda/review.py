@@ -244,6 +244,13 @@ def req_evidence(block_dir, rid):
     else:
         lines.append(f"limit: {lim} {r.get('unit', '')} (a number written in requirements.toml)")
     if not (block_dir / "analysis.py").is_file():
+        try:
+            amb = report.ambient(block_dir, r)
+        except ValueError as e:
+            amb, lines = None, lines + [f"ambient: {e}"]
+        if amb:
+            lines.append(f"ambient: {amb[0]:g} to {amb[1]:g} degC ("
+                         + "; ".join(f"{k}: {b}" for k, _, b in amb[2]) + ")")
         return lines + ["analysis: no analysis.py: no margin"]
     if block_dir not in _EVAL:
         try:
@@ -257,6 +264,16 @@ def req_evidence(block_dir, rid):
     if x is None:
         return lines + [f"analysis: no {report.fn_name(rid)}() result"]
     m = x["margin"]
+    amb = x.get("ambient_c")
+    if amb:
+        lines.append(f"ambient: {amb[0]:g} to {amb[1]:g} degC ("
+                     + "; ".join(f"{k}: {b}" for k, _, b in amb[2]) + ")")
+    else:
+        lines.append("ambient: none stated (this margin does not depend on the block's ambient, tests/test_ambient.py)")
+    if x["unit_si"] == "degC" and m.min is not None:
+        t = x["limit_si"] - m.min
+        rise = f"; rise over the highest ambient {amb[1]:g} degC: {t - amb[1]:.4g} degC" if amb else ""
+        lines.append(f"worst-case temperature (limit - worst margin): {t:.4g} degC{rise}")
     lines.append(f"limit value: {report.show(x, x['limit_si'])}   worst margin: {report.show(x, m.min)} "
                  f"(best {report.show(x, m.max)})   {'PASS' if m.min >= 0 else 'FAIL'}   "
                  f"analysis: {report.fn_name(rid)}() in analysis.py")
@@ -282,6 +299,8 @@ def req_text(block_dir, rid):
 
 
 def _toml_value(v):
+    if isinstance(v, list):
+        return "[" + ", ".join(_toml_value(x) for x in v) + "]"
     if isinstance(v, str):
         return '"' + v.replace("\\", "\\\\").replace('"', '\\"') + '"'
     return repr(v) if not isinstance(v, bool) else str(v).lower()

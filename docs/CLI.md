@@ -317,7 +317,10 @@ releasing a block needs every requirement reviewed (section 12). A requirement R
 `sheet` and `mark`: `show` prints the `[[req]]` row as written, its limit resolved (the library row and its review
 state, the `[design]` value and its basis, or the number written), the worst margin from the block's analysis
 (`eda.report`), each input with its min / typ / max, its span of the margin, library row and review state, and the
-library rows the analysis reads that are not reviewed. `sheet` puts the same lines in the picture (no datasheet page);
+library rows the analysis reads that are not reviewed. A requirement with an `ambient` field also shows the range and each
+value's basis (`ambient: 0 to 70 degC (ta_min_c: ...; ta_max_c: ...)`), and one in degC its worst-case temperature
+and the rise over the highest ambient (`worst-case temperature (limit - worst margin): 71.04 degC; rise over the
+highest ambient 70 degC: 1.044 degC`). `sheet` puts the same lines in the picture (no datasheet page);
 `mark` writes `reviewed = "<who> <date> <hash12>"` into that `[[req]]` row of `requirements.toml` (a text edit:
 comments stay; the file must re-read differing only in the mark), and any edit to the row makes the mark stale.
 ```
@@ -327,6 +330,7 @@ comments stay; the file must re-read differing only in the mark), and any edit t
 id = "DIFF-SHORT"
 ...
 limit: library row INA229AIDGS:vin_diff_abs.max (reviewed); cite: DS p.3, 6.1 Absolute Maximum Ratings, ...
+ambient: none stated (this margin does not depend on the block's ambient, tests/test_ambient.py)
 limit value: 40 V   worst margin: 0 V (best 28 V)   PASS   analysis: req_diff_short() in analysis.py
 inputs by sensitivity (input | its min / typ / max | span of the margin | library row | review):
   vbus | 12 V / - / 40 V | 28 V | design value | -
@@ -663,6 +667,11 @@ A block is `blocks/<Block>/`:
 - `topology.toml`: `[role.<name>]` (library `part` and orderable `mpn` at that position), `[[connect]]` groups (role
   pins that share one net, `exact` meaning nothing else), and `[design]` (every non-datasheet number with its basis).
 - `requirements.toml`: `[[req]]` rows with `id`, `statement`, `limit` and `unit`, plus the engineer's `reviewed` mark.
+  A requirement whose margin depends on the block's operating ambient names it: `ambient = ["design:ta_min_c",
+  "design:ta_max_c"]` (the numbers live once, in `[design]`, each with its `[basis]`; statements say "highest
+  operating ambient", never the number). `tests/test_ambient.py` reruns each analysis with the ambient pushed 1 degC
+  outward (`eda.report.ambient_dependent`) and fails when a requirement whose margin moves lacks the field, or one
+  that does not move has it.
   `limit` is a number in `unit`, a library row `"<Value>:<key>.<min|typ|max>"`, or `"design:<key>"`.
 - `analysis.py`: one function `req_<id>` per requirement (id lower case, `-` becomes `_`) returning the margin as a
   `Param` from `eda.wca` (`min` is the worst margin; `>= 0` passes). `test_<Block>.py` checks every margin.
