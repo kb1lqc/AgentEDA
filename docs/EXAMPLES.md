@@ -301,6 +301,29 @@ A new block starts in chat: you describe the circuit, Claude proposes the requir
 waits for your approval, then writes the analysis and its tests, runs them, and shows the margins. A requirement
 changes only when you change it; the engineer's review mark on a requirement goes stale the same way a row's does.
 
+### Grilling a block
+
+Before requirements are written, `/grill-block` interviews you in rounds; each question carries Claude's
+recommendation, and "yes" accepts it. Facts (library rows, other blocks) Claude looks up itself.
+```
+> /grill-block SoftStartSwitch 12-48 V load switch with inrush limiting
+
+❓ Q1 - Boundary: ports are VIN, VOUT, EN and GND; the load capacitance is outside the block but sets the inrush.
+Reverse polarity and connector ESD are out of scope (owned by the board's input block)?
+➡ Yes: they serve a different function; keep this block to switching and inrush.
+
+❓ Q2 - Reuse: load capacitance as a [design] range (10-470 uF) rather than one board's 220 uF?
+➡ Yes: the block is then proven for any board in that range.
+
+❓ Q3 - The FET runs in its linear region for the whole ramp. Add a requirement on SOA at the ramp time,
+derated from the TC 25 degC curve, at 48 V into 470 uF and into a short?
+➡ Yes: without it the soft start is the most likely way to lose the FET.
+```
+It ends with the boundary, the out-of-scope list, the `[design]` table and the proposed requirements; files are
+written only when you approve. `/grill-block-review <Block>` does the same for a block that exists: Claude runs the
+report and reads the topology first, then asks about FAILs, near-zero margins, open items, inputs without a range,
+hazards with no requirement, and values that tie the block to one board. Neither marks anything reviewed.
+
 ## 11. Check a schematic or board
 
 ```

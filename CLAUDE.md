@@ -102,7 +102,9 @@ documented.
 - A block is `blocks/<Block>/`: `topology.toml` (roles, connections, `[design]` values with their basis),
   `requirements.toml` (`[[req]]`: id, statement, limit, unit), `analysis.py` (one function per requirement, named
   `req_<id>`, returning a margin `Param` from `eda.wca`), `test_<Block>.py` and the schematic sheet.
-- Propose `requirements.toml` and wait for the engineer's approval before writing an analysis. Part equations are
+- Propose `requirements.toml` and wait for the engineer's approval before writing an analysis. `/grill-block` (new block) and
+  `/grill-block-review` (existing block) are the structured way to reach that approval: interview in rounds, write
+  nothing until the engineer agrees. Part equations are
   `calc.py` next to the part (only `import math`; `EXAMPLES` and `INPUTS` per `eda.check`).
 - `eda.report <Block>` writes the margin report; `eda.netcheck` checks a KiCad netlist against the library and the
   block topologies (netlists come from `kicad-cli sch export netlist --format kicadsexpr`).
