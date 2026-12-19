@@ -679,6 +679,7 @@ cite       = "DS p.7 (GCM1885C1H101GA16-01A-EN.pdf), Table A Capacitance Change 
 note       = "Printed Max 0.4, Min -0.17: stored as min -0.17, max 0.4 (printed columns). Covers only the -30 degC point."
 
 [param.capdrift_m10_c0g]
+reviewed = "kb1lqc 2026-12-19 600a95140e68"
 dielectric = "C0G"
 name       = "Capacitance change at -10 degC vs 25 degC (Table A)"
 symbol     = "dC"
@@ -1061,3 +1062,6 @@ reviewed = "kb1lqc 2026-11-27 b78130ca19ed"
 # Second sheets the cites name in parentheses: where eda.fetch downloads them.
 [sources]
 "GCM1885C1H101GA16-01A-EN.pdf" = { url = "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM1885C1H101GA16-01A-EN_PDF_CERAMICCAPACITORSMD", sha256 = "0f6e6a1b2bd8caa59b44ecbe0fe2fa027c5825c5211762b5905be76f3049b250" }
+
+[footprint]
+reviewed = "kb1lqc 2026-12-19 bcb958503972"
