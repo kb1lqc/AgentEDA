@@ -12,7 +12,9 @@ board). The output is an agreed list of changes; nothing is edited until the eng
 
 ## Facts first (yours, not the engineer's)
 
-Before the first round, read and run, one at a time (do not fan out subagents):
+Finding facts is your job, never the engineer's. Before the first round, dispatch a subagent with a fresh context
+window to read and run these and return the findings below (later rounds dispatch a fresh one for each new fact a
+frontier question needs):
 - `blocks/<Block>/topology.toml`, `requirements.toml`, `analysis.py` and `test_<Block>.py`.
 - `.venv/bin/python -m eda.report <Block>` and `out/report/<Block>.md`: margins, the inputs that move them.
 - `.venv/bin/python -m eda.review list --block <Block>`: unreviewed requirements and rows.
@@ -37,8 +39,9 @@ From these, build the findings list the rounds work through:
 ## How to grill
 
 Work the findings as a **design tree** in **rounds**. The **frontier** is every decision whose prerequisites are
-settled; ask it in one round, at most about six questions, most consequential first (a FAIL, a missing hazard, an
-unbounded input before wording). Number each and give your recommended answer, worded so "yes" accepts it:
+settled: the questions you can ask now without guessing at answers you have not heard. Ask the whole frontier in one
+round, most consequential first (a FAIL, a missing hazard, an unbounded input before wording). Number each and give
+your recommended answer, worded so "yes" accepts it. Then wait for the answers before the next round:
 
 ```
 ❓ **Q1** - **<title>**: <the finding, with its evidence: req id, `<Value>:<key>` row and page, margin as printed>
@@ -47,7 +50,8 @@ unbounded input before wording). Number each and give your recommended answer, w
 ```
 
 Quote margins and numbers only as `eda.report` printed them; never compute in prose. A question whose answer
-depends on another open question waits for a later round. Recompute the frontier after each answer.
+depends on another question still open this round belongs to a later round. Each round of answers reshapes the
+tree: recompute the frontier and ask the next round.
 
 Questions to ask of every requirement (group them; do not ask one round per requirement):
 - Does it still serve the block's function, or is it a leftover of one board or an old design choice?

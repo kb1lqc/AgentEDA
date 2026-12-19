@@ -304,7 +304,7 @@ changes only when you change it; the engineer's review mark on a requirement goe
 ### Grilling a block
 
 Before requirements are written, `/grill-block` interviews you in rounds; each question carries Claude's
-recommendation, and "yes" accepts it. Facts (library rows, other blocks) Claude looks up itself.
+recommendation, and "yes" accepts it. Facts (library rows, other blocks) Claude looks up itself, never asking you.
 ```
 > /grill-block SoftStartSwitch 12-48 V load switch with inrush limiting
 

@@ -15,8 +15,9 @@ approves it (CLAUDE.md, Analysis).
 
 Interview the engineer until you share one understanding. Map it as a **design tree**: each decision branches into
 the decisions that hang off it. Work in **rounds**. The **frontier** is every decision whose prerequisites are
-settled. Ask the whole frontier in one round, at most about six questions; number each and give your recommended
-answer, worded so "yes" accepts it:
+settled: the questions you can ask now without guessing at answers you have not heard. Ask the whole frontier in one
+round; number each question and give your recommended answer, worded so "yes" accepts it. Then wait for the
+answers before the next round:
 
 ```
 ❓ **Q1** - **<title>**: <question, with the choices and what each costs>
@@ -24,18 +25,21 @@ answer, worded so "yes" accepts it:
 ➡ <your recommendation, and why>
 ```
 
-A question that depends on another question still open this round belongs to a later round. Recompute the frontier
-after each answer.
+Each round of answers reshapes the tree: settled decisions push the frontier outward and unblock the questions that
+hung off them. A question that depends on another question still open this round belongs to a later round, not
+this one. Recompute the frontier and ask the next round.
 
 **Facts are yours; decisions are the engineer's.** Never ask the engineer something the repository answers: which
 parts are in the library (`parts/`), which rows a part has and with what conditions (`component.toml`), what other
-blocks already do (`blocks/*/`), what `eda.review list` or `eda.lc status` says. Look these up yourself, one lookup
-at a time (do not fan out subagents). Quote rows as `<Value>:<key>` with their page. A number the datasheet does
+blocks already do (`blocks/*/`), what `eda.review list` or `eda.lc status` says. When a frontier question needs such a fact,
+dispatch a subagent with a fresh context window to find it, and give the engineer its answer. Quote rows as `<Value>:<key>` with their page. A number the datasheet does
 not give is an open item, never an estimate you make up.
 
 ## The tree to cover
 
-Take the branches roughly in this order; skip a branch only when an earlier answer closes it, and say so.
+These are the branches of the tree. The numbering shows what usually hangs off what (the envelope before reuse,
+the parts before their failure modes), but the frontier is whatever is unblocked, not this list's order. Skip a
+branch only when an answer closes it, and say so.
 
 1. **Function and boundary.** What the block does in one sentence. Its ports: each net that crosses the boundary
    (power in, power out, signals, ground), with direction. What sits outside it: the source, the load, the
