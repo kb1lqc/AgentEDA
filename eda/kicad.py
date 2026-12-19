@@ -223,6 +223,29 @@ def pads(path):
     return out
 
 
+def pad_radii(path):
+    """[corner radius in mm] for the pads of pads(path), in the same order: roundrect = roundrect_rratio x the shorter
+    side (KiCad's default ratio 0.25 when the file gives none), circle and oval = half the shorter side, else 0."""
+    out = []
+    for pad in find_all(read(path), "pad"):
+        if len(pad) < 2 or pad[1] == "":
+            continue
+        at = next((c for c in pad if isinstance(c, list) and c and c[0] == "at"), None)
+        size = next((c for c in pad if isinstance(c, list) and c and c[0] == "size"), None)
+        if not at or not size or len(at) < 3 or len(size) < 3:
+            continue
+        shape = pad[3] if len(pad) > 3 else ""
+        short = min(float(size[1]), float(size[2]))
+        if shape == "roundrect":
+            ratio = next((float(c[1]) for c in pad if isinstance(c, list) and c and c[0] == "roundrect_rratio"), 0.25)
+            out.append(round(ratio * short, 6))
+        elif shape in ("circle", "oval"):
+            out.append(short / 2)
+        else:
+            out.append(0.0)
+    return out
+
+
 def _rows(sig):
     """[(direction, coordinate, pads)]: a pad longer in y than in x sits in a horizontal row (grouped by y), one longer in
     x in a vertical row (grouped by x). Square pads cannot be placed (v1)."""
@@ -392,6 +415,41 @@ def _passes(t, got, tol):
         return lo - _EPS <= got <= hi + _EPS, f"{lo:g} to {hi:g}"
     want = float(t["typ"])
     return abs(want - got) <= tol + _EPS, f"{want:g} +/- {tol:g}"
+
+
+def land_table(folder, data):
+    """[(quantity, row keys, datasheet text, footprint value or None, verdict)]: every quantity the footprint measures
+    or [land] maps, the footprint's value beside the mapped datasheet row's, for the engineer to read side by side.
+    verdict is OK, DIFF or '-' (no row mapped: nothing to compare)."""
+    part, params = data.get("part") or {}, data.get("param") or {}
+    fp = Path(folder) / part.get("kicad_footprint", "")
+    if not part.get("kicad_footprint") or not fp.is_file():
+        return []
+    tol = float((data.get("land") or {}).get("tol", DEFAULT_TOL_MM))
+    dims, _ = measure(fp, tol)
+    mapping = land_map(data)
+    out = []
+    for q in QUANTITIES:
+        got = dims.get(q)
+        if not isinstance(got, (int, float)) or isinstance(got, bool):
+            got = None
+        keys = mapping.get(q, [])
+        if got is None and not keys:
+            continue
+        wants, ok = [], True
+        for k in keys:
+            t = params.get(k)
+            if not isinstance(t, dict) or not ({"typ"} <= t.keys() or {"min", "max"} <= t.keys()):
+                wants.append(f"{k}: no value")
+                ok = False
+                continue
+            good, want = _passes(t, got, 0 if q in UNITLESS else tol) if got is not None else (False, None)
+            if want is None:
+                want = f"{t['min']:g} to {t['max']:g}" if "min" in t and "max" in t else f"{float(t['typ']):g}"
+            wants.append(want)
+            ok = ok and good
+        out.append((q, keys, "; ".join(wants) or "-", got, ("OK" if ok else "DIFF") if keys else "-"))
+    return out
 
 
 def land_check(folder, data):

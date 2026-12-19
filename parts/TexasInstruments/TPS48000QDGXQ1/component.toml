@@ -758,6 +758,7 @@ cite       = "DS p.6, 5.5 Electrical Characteristics, Enable, V(ENF)"
 note       = "Printed MIN only."
 
 [param.i_en]
+reviewed = "kb1lqc 2026-12-19 846804f4674a"
 name       = "Enable input leakage current, EN/UVLO"
 symbol     = "I(EN/UVLO)"
 kind       = "electrical"
@@ -832,6 +833,7 @@ conditions = ""
 cite       = "DS p.6, 5.5 Electrical Characteristics, Overvoltage Protection, V(OVF)"
 
 [param.i_ov]
+reviewed = "kb1lqc 2026-12-19 d2fe5f2b7cd6"
 name       = "OV input leakage current"
 symbol     = "I(OV)"
 kind       = "electrical"
@@ -886,6 +888,7 @@ conditions = "V(EN/UVLO) = 2 V"
 cite       = "DS p.6, 5.5 Electrical Characteristics, Charge Pump, V(BST_UVLOF)"
 
 [param.v_bst_src_on]
+reviewed = "kb1lqc 2026-12-19 b1ecda79a649"
 name       = "Charge pump turn ON voltage"
 symbol     = "V(BST-SRC_ON)"
 kind       = "electrical"
@@ -947,6 +950,7 @@ cite       = "DS p.7, 5.5 Electrical Characteristics, Gate Driver Outputs (G1PU,
 note       = "Printed TYP 2 A only. Features bullet (DS p.1) says '2A sink'."
 
 [param.v_g_good]
+reviewed = "kb1lqc 2026-12-19 1919544fc511"
 name       = "VGS good threshold"
 symbol     = "V(G_GOOD)"
 kind       = "electrical"
@@ -999,6 +1003,7 @@ conditions = "R(ISCP) = 28 kohm"
 cite       = "DS p.7, 5.5 Electrical Characteristics, Short Circuit Protection, V(SCP), R(ISCP) = 28 kohm"
 
 [param.v_scp_r10k5]
+reviewed = "kb1lqc 2026-12-19 5105ba7da0ef"
 name       = "SCP threshold, R(ISCP) = 10.5 kohm"
 symbol     = "V(SCP)"
 kind       = "electrical"

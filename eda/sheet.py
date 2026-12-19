@@ -81,27 +81,176 @@ def _raster(pdf_bytes, dpi=150):
         return read_ppm(f.read_bytes()) if r.returncode == 0 and f.exists() else None
 
 
-def footprint_image(pads, width_px=700, dpi=150):
-    """A plan view of footprint pads [(number, x, y, w, h)] in mm (KiCad: y down), each pad filled and numbered,
-    with a 1 mm scale bar; None when there are no pads."""
+KAPPA = 0.5523  # Bezier control-point ratio of a quarter circle
+DIM_RGB = "0.75 0.1 0.1"  # dimension lines and their text: dark red
+DIM_PT = 7.5  # dimension text size (points)
+
+
+def _rrect(x, y, w, h, r):
+    """PDF path ops of a rectangle (x, y its lower-left corner, in points) with corner radius r."""
+    r = max(0.0, min(r, w / 2, h / 2))
+    if r < 0.05:
+        return f"{x:.2f} {y:.2f} {w:.2f} {h:.2f} re"
+    c = r * (1 - KAPPA)
+    x1, y1 = x + w, y + h
+    return (f"{x + r:.2f} {y:.2f} m {x1 - r:.2f} {y:.2f} l {x1 - c:.2f} {y:.2f} {x1:.2f} {y + c:.2f} {x1:.2f} {y + r:.2f} c "
+            f"{x1:.2f} {y1 - r:.2f} l {x1:.2f} {y1 - c:.2f} {x1 - c:.2f} {y1:.2f} {x1 - r:.2f} {y1:.2f} c "
+            f"{x + r:.2f} {y1:.2f} l {x + c:.2f} {y1:.2f} {x:.2f} {y1 - c:.2f} {x:.2f} {y1 - r:.2f} c "
+            f"{x:.2f} {y + r:.2f} l {x:.2f} {y + c:.2f} {x + c:.2f} {y:.2f} {x + r:.2f} {y:.2f} c h")
+
+
+def _same(a, b):
+    return abs(a - b) < 1e-4
+
+
+def _text_w(label, size=DIM_PT):
+    return size * 0.52 * len(label)  # Helvetica, a generous average advance
+
+
+def _label(x, y, label):
+    """PDF ops of dimension text at (x, y) on a white box, so extension lines never run through it."""
+    w = _text_w(label)
+    return (f"1 1 1 rg {x - 1:.2f} {y - 2:.2f} {w + 2:.2f} {DIM_PT + 2:.2f} re f "
+            f"{DIM_RGB} rg BT /F1 {DIM_PT} Tf {x:.2f} {y:.2f} Td ({_pdf_escape(label)}) Tj ET")
+
+
+def footprint_dims(pads):
+    """[(kind, (x0, y0), (x1, y1), label)] in mm (KiCad axes): the dimensions a land drawing prints, measured from the
+    pads alone. The pad numbered 1 (or the first pad) is the reference: its width and height with the count of pads
+    that size on any side ("10X 0.3"); its pitch to the nearest same-size pad in its line of pads, with the count of equal steps;
+    the centre-to-centre span to the farthest same-size pad across that line (two same-size pads: their
+    centre-to-centre distance and the gap between their inner edges); the overall copper extent in x and y. kind 'h' runs along x, 'v' along y."""
+    if not pads:
+        return []
+    ref = next((p for p in pads if p[0] == "1"), pads[0])
+    _, x, y, w, h = ref
+    same = [p for p in pads if _same(p[3], w) and _same(p[4], h)]  # same size, same orientation as the reference
+    turned = [p for p in pads if _same(p[3], h) and _same(p[4], w) and not _same(w, h)]  # same size, turned 90 degrees
+    count = len(same) + len(turned)  # a land drawing counts a pad size on every side ("144X 0.3")
+    n = f"{count}X " if count > 1 else ""
+    out = [("h", (x - w / 2, y - h / 2), (x + w / 2, y - h / 2), f"{n}{w:g}"),
+           ("v", (x - w / 2, y - h / 2), (x - w / 2, y + h / 2), f"{n}{h:g}")]
+    others = [p for p in same if p is not ref]
+    if len(same) == 2:
+        o = others[0]
+        kind = "h" if abs(o[1] - x) >= abs(o[2] - y) else "v"
+        out.append((kind, (x, y), (o[1], o[2]), f"{abs((o[1] - x) if kind == 'h' else (o[2] - y)):g} c-c"))
+        # the gap between the two pads' inner edges, the "a" or "G" a chip part's land drawing prints
+        i, size = (1, w) if kind == "h" else (2, h)
+        lo, hi = sorted((ref, o), key=lambda p: p[i])
+        gap = round(hi[i] - lo[i] - size, 6)
+        if gap > 0:
+            a, b = lo[i] + size / 2, hi[i] - size / 2
+            out.append((kind, (a, y) if kind == "h" else (x, a), (b, y) if kind == "h" else (x, b), f"{gap:g} gap"))
+    else:
+        col = [p for p in others if _same(p[1], x)]  # same x: a line of pads along y
+        row = [p for p in others if _same(p[2], y)]  # same y: a line of pads along x
+        near = lambda ps, i, c: min((abs(p[i] - c) for p in ps), default=None)
+        dc, dr = near(col, 2, y), near(row, 1, x)
+        if dc is not None and (dr is None or dc <= dr):
+            along, pitch, line, across, i, c = "v", dc, col, row, 2, y
+        elif dr is not None:
+            along, pitch, line, across, i, c = "h", dr, row, col, 1, x
+        else:
+            along = None
+        if along:
+            # equal steps counted over every parallel line of same-size pads, as a land drawing's "8X (0.5)" does
+            j = 1 if along == "v" else 2  # the coordinate that names a line
+            lines = {}
+            for p in same:
+                lines.setdefault(("same", round(p[j], 4)), []).append(p[i])
+            for p in turned:  # a turned pad's line runs the other way
+                lines.setdefault(("turned", round(p[i], 4)), []).append(p[j])
+            steps = sum(1 for cs in lines.values() for a, b in zip(sorted(cs), sorted(cs)[1:]) if _same(b - a, pitch))
+            nb = min(line, key=lambda p: abs(p[i] - c))
+            out.append((along, (x, y), (nb[1], nb[2]), f"{steps}X {pitch:g}" if steps > 1 else f"{pitch:g}"))
+            if across:
+                far = max(across, key=lambda p: abs(p[1] - x) + abs(p[2] - y))
+                out.append(("h" if along == "v" else "v", (x, y), (far[1], far[2]),
+                            f"{abs((far[1] - x) if along == 'v' else (far[2] - y)):g} c-c"))
+    xs = [v for _, px, _, pw, _ in pads for v in (px - pw / 2, px + pw / 2)]
+    ys = [v for _, _, py, _, ph in pads for v in (py - ph / 2, py + ph / 2)]
+    out.append(("h", (min(xs), max(ys)), (max(xs), max(ys)), f"{max(xs) - min(xs):g} overall"))
+    out.append(("v", (max(xs), min(ys)), (max(xs), max(ys)), f"{max(ys) - min(ys):g} overall"))
+    return out
+
+
+def footprint_image(pads, width_px=1000, dpi=150, radii=None):
+    """A plan view of footprint pads [(number, x, y, w, h)] in mm (KiCad: y down), each pad filled, numbered and drawn
+    with its corner radius (radii: mm per pad, same order; square corners when None), dimensioned in mm like a
+    datasheet land drawing (footprint_dims: pad size, pitch, centre-to-centre span above and left of the copper, the
+    overall extent below and right, each with grey extension lines to the features it measures), with a 1 mm scale
+    bar; None when there are no pads."""
     if not pads:
         return None
+    radii = radii or [0.0] * len(pads)
+    dims = footprint_dims(pads)
     xs = [v for _, x, _, w, _ in pads for v in (x - w / 2, x + w / 2)]
     ys = [v for _, _, y, _, h in pads for v in (y - h / 2, y + h / 2)]
     span_x, span_y = max(xs) - min(xs), max(ys) - min(ys)
     width_pt = width_px * 72 / dpi
-    k = min((width_pt - 40) / max(span_x, 0.1), 300 / max(span_y, 0.1))  # points per mm
-    h = span_y * k + 50
-    ox, oy = 20 - min(xs) * k, h - 30 + min(ys) * k  # PDF y up: flip KiCad's y
+    # dimension lanes: 'h' dims stack above the copper (overall below), 'v' dims stack left (overall right)
+    top = [d for d in dims if d[0] == "h" and not d[3].endswith("overall")]
+    left = [d for d in dims if d[0] == "v" and not d[3].endswith("overall")]
+    right_w = max((_text_w(d[3]) for d in dims if d[0] == "v" and d[3].endswith("overall")), default=0)
+    lane_h = 16
+    lane_w = [max(_text_w(d[3]) + 14, 30) for d in left]
+    m_left, m_right = 20 + sum(lane_w), 30 + right_w
+    m_top, m_bot = 14 + lane_h * len(top), 46
+    k = min((width_pt - m_left - m_right) / max(span_x, 0.1), 360 / max(span_y, 0.1))  # points per mm
+    hgt = span_y * k + m_top + m_bot
+    ox, oy = m_left - min(xs) * k, hgt - m_top + min(ys) * k  # PDF y up: flip KiCad's y
+    X, Y = (lambda v: ox + v * k), (lambda v: oy - v * k)
     ops = []
-    for num, x, y, w, hh in pads:
-        ops.append(f"0.55 0.75 0.95 rg 0.1 0.2 0.5 RG 0.8 w {ox + (x - w / 2) * k:.2f} {oy - (y + hh / 2) * k:.2f} "
-                   f"{w * k:.2f} {hh * k:.2f} re B")
+    for (num, x, y, w, hh), r in zip(pads, radii):
+        ops.append(f"0.55 0.75 0.95 rg 0.1 0.2 0.5 RG 0.8 w {_rrect(X(x - w / 2), Y(y + hh / 2), w * k, hh * k, r * k)} B")
         size = max(6, min(12, min(w, hh) * k * 0.5))
-        ops.append(f"0 0 0 rg BT /F2 {size:.1f} Tf {ox + x * k - size * 0.3 * len(str(num)):.2f} "
-                   f"{oy - y * k - size * 0.35:.2f} Td ({_pdf_escape(str(num))}) Tj ET")
-    ops.append(f"0 0 0 RG 1.5 w 20 12 m {20 + k:.2f} 12 l S BT /F1 8 Tf {24 + k:.2f} 9 Td (1 mm) Tj ET")
-    return _raster(_pdf(width_pt, h, "\n".join(ops).encode("latin-1")), dpi)
+        ops.append(f"0 0 0 rg BT /F2 {size:.1f} Tf {X(x) - size * 0.3 * len(str(num)):.2f} "
+                   f"{Y(y) - size * 0.35:.2f} Td ({_pdf_escape(str(num))}) Tj ET")
+    copper = (X(min(xs)), Y(max(ys)), X(max(xs)), Y(min(ys)))  # left, bottom, right, top in points
+    ref = next((p for p in pads if p[0] == "1"), pads[0])
+    # a point on the reference pad's centre line is carried to its top (h dims) or left (v dims) edge first;
+    # a point already on that edge (the pad-size dims) moves no further
+    half_w, half_h = ref[3] * k / 2, ref[4] * k / 2
+
+    def ext(x0, y0, x1, y1):
+        return f"0.6 0.6 0.6 RG 0.4 w [2 2] 0 d {x0:.2f} {y0:.2f} m {x1:.2f} {y1:.2f} l S [] 0 d"
+
+    labels = []  # drawn after every line, so no extension line crosses a label
+    for kind, (x0, y0), (x1, y1), label in dims:
+        if kind == "h":
+            a, b = sorted((X(x0), X(x1)))
+            if label.endswith("overall"):
+                at = copper[1] - 16
+                ops.append(ext(a, copper[1], a, at - 3) + " " + ext(b, copper[1], b, at - 3))
+                ty = at - 3 - DIM_PT
+            else:
+                edge_y = half_h if _same(y0, ref[2]) else 0
+                at = copper[3] + 10 + lane_h * top.index((kind, (x0, y0), (x1, y1), label))
+                ops.append(ext(a, Y(y0) + edge_y, a, at + 3) + " " + ext(b, Y(y1) + edge_y, b, at + 3))
+                ty = at + 3
+            ops.append(f"{DIM_RGB} RG {DIM_RGB} rg 0.7 w {a:.2f} {at:.2f} m {b:.2f} {at:.2f} l S "
+                       f"{a:.2f} {at - 3:.2f} m {a:.2f} {at + 3:.2f} l S {b:.2f} {at - 3:.2f} m {b:.2f} {at + 3:.2f} l S")
+            labels.append(_label((a + b) / 2 - _text_w(label) / 2, ty, label))
+        else:
+            a, b = sorted((Y(y0), Y(y1)))
+            if label.endswith("overall"):
+                at = copper[2] + 10
+                ops.append(ext(copper[2], a, at + 3, a) + " " + ext(copper[2], b, at + 3, b))
+                tx = at + 5
+            else:
+                i = left.index((kind, (x0, y0), (x1, y1), label))
+                edge_x = half_w if _same(x0, ref[1]) else 0
+                at = copper[0] - 10 - sum(lane_w[:i])
+                ops.append(ext(X(x0) - edge_x, a, at - 3, a) + " " + ext(X(x1) - edge_x, b, at - 3, b))
+                tx = at - 4 - _text_w(label)
+            ops.append(f"{DIM_RGB} RG {DIM_RGB} rg 0.7 w {at:.2f} {a:.2f} m {at:.2f} {b:.2f} l S "
+                       f"{at - 3:.2f} {a:.2f} m {at + 3:.2f} {a:.2f} l S {at - 3:.2f} {b:.2f} m {at + 3:.2f} {b:.2f} l S")
+            labels.append(_label(tx, (a + b) / 2 - DIM_PT * 0.35, label))
+    ops += labels
+    ops.append(f"0 0 0 RG 0 0 0 rg 1.5 w 20 12 m {20 + k:.2f} 12 l S BT /F1 8 Tf {24 + k:.2f} 9 Td (1 mm) Tj ET")
+    ops.append(f"0.4 0.4 0.4 rg BT /F1 7 Tf {width_pt - 150:.2f} 4 Td (dimensions in mm, from the footprint file) Tj ET")
+    return _raster(_pdf(width_pt, hgt, "\n".join(ops).encode("latin-1")), dpi)
 
 
 def text_pdf(lines, width_pt, size=9):

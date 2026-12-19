@@ -1,5 +1,6 @@
 """eda.check catches broken parts and passes the library."""
 
+import re
 import shutil
 
 from eda.check import check_folder, main
@@ -26,7 +27,10 @@ def test_bad_cite_and_order(tmp_path):
 
 
 def test_malformed_mark(tmp_path):
-    found = _copy(tmp_path, lambda s: s + '\n[footprint]\nreviewed = "me today"\n')
+    # replace the live part's footprint mark if it has one, else add the table
+    bad = lambda s: (re.sub(r'(\[footprint\]\nreviewed = )"[^"]*"', r'\1"me today"', s) if "\n[footprint]\n" in s
+                     else s + '\n[footprint]\nreviewed = "me today"\n')
+    found = _copy(tmp_path, bad)
     assert any("[footprint] reviewed mark" in f for f in found)
 
 

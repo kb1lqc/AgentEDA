@@ -206,6 +206,7 @@ cite       = "DS PDF p.4, Performance, ERJ XGN...2RK...3EK...series +/-1 % (F), 
 note       = "Printed +/-2 %."
 
 [param.perf_soldering_heat]
+reviewed = "kb1lqc 2026-12-19 40ba56d3e4b0"
 name       = "Resistance change, resistance to soldering heat"
 kind       = "electrical"
 scope      = "na"
@@ -433,3 +434,6 @@ reviewed = "kb1lqc 2026-11-26 0b6eb34da570"
 # Second sheets the cites name in parentheses: where eda.fetch downloads them.
 [sources]
 "DMM0000COL17.pdf" = { url = "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/DMM0000COL17.pdf", sha256 = "fc707b230cce91d464bc3aaf1ed614fa5b412f40cbe7df7cab1541d2c164a882" }
+
+[footprint]
+reviewed = "kb1lqc 2026-12-19 ba8e6aa1a449"

@@ -14,14 +14,16 @@ Prepare a review session for: $ARGUMENTS
    - Otherwise ask the engineer for that PDF (dragged in locally, uploaded in a cloud session), and stop for that
      part until they give it. A PDF that arrived with no usable path cannot be used: ask for its path or a URL.
 1. No argument: run `.venv/bin/python -m eda.review list` and propose the first part, pins and footprint rows first,
-   then rows an analysis uses. The `2 | <Value> | <n> rows | ...` lines are rows no analysis uses: say they are not
+   then rows an analysis uses. `R | <Block>:<REQ-ID> | ...` lines are a block's requirements: releasing the block
+   needs each reviewed; review them as rows (steps 2 to 4: the sheet shows the requirement, its limit and source,
+   the worst margin and its inputs, and no datasheet page). The `2 | <Value> | <n> rows | ...` lines are rows no analysis uses: say they are not
    needed for release, and offer a table review (step 6) only if the engineer wants them reviewed anyway.
    A bare `<Value>`: run `eda.review list --unused` and take that part's rows, rank 0 and 1 first. If it has more than
    a few dozen rank-2 rows, offer a table review (step 6) for them instead of row by row.
 2. Take the rows up to six at a time. Run `.venv/bin/python -m eda.review show <Ref> ...` and read the crops it writes
    under `out/review/`, then `.venv/bin/python -m eda.review sheet <Ref> ...` for the same refs: one picture with each
    row's stored values over its datasheet line, outlined in red (pins: the stored pins over the pin table;
-   footprint: a drawing of the pads, the land check, the land-pattern page). Look at the picture yourself first.
+   footprint: a dimensioned drawing of the pads, each dimension beside its datasheet row, the land check, the land-pattern page). Look at the picture yourself first.
 3. Show the engineer the picture: if you have a tool that sends files to the user (a cloud session does), send the
    `out/review/sheet-...png` it printed, displayed inline; otherwise (a local terminal cannot draw images) give its
    path. Under it, one line per row: the number on the picture, the Ref, the stored values, the `table_xcheck`

@@ -50,7 +50,7 @@ def test_text_and_footprint_render():
     t = S.text_image(["1  X:vos", "stored: - / 10 / 35 uV"], 600)
     assert t[0] == 600 and t[1] > 20 and min(t[2]) < 100  # some dark text pixels
     fp = S.footprint_image([("1", -1.0, 0.0, 0.6, 0.9), ("2", 1.0, 0.0, 0.6, 0.9)])
-    assert fp[0] == 700 and fp[1] > 50 and S.footprint_image([]) is None
+    assert fp[0] == 1000 and fp[1] > 50 and S.footprint_image([]) is None
 
 
 def synthetic(tmp_path, monkeypatch):

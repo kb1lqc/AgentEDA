@@ -1554,6 +1554,7 @@ unchecked  = "curve read off Diagram 5, not a voltage; owner: module"
 # ---------------------------------------------------------------------------------------------------------------
 
 [param.vbr_dss]
+reviewed = "kb1lqc 2026-12-19 7a0f6bf30496"
 name       = "Drain-source breakdown voltage"
 symbol     = "V(BR)DSS"
 kind       = "electrical"

@@ -1,5 +1,6 @@
 """eda.lc: transitions, guards, frozen releases, revise, dscheck, rollup, where-used and a fixture board."""
 
+import re
 import shutil
 
 import pytest
@@ -38,6 +39,8 @@ def test_transition_table_and_who(root):
 
 def test_release_needs_pins_and_footprint_reviewed(root):
     it = lc.item("INA229AIDGS", root)
+    toml = it.folder / "component.toml"  # take the live footprint mark off the copy: this test starts without it
+    toml.write_text(re.sub(r'\n\[footprint\]\nreviewed = "[^"]*"\n', "\n", toml.read_text()))
     assert lc.move(it, "InReview", "tester", "", root) == []
     problems = lc.move(it, "Released", "tester", "", root)
     assert problems == ["footprint not reviewed (unreviewed)"]  # pins carry a migrated mark

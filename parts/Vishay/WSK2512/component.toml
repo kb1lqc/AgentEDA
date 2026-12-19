@@ -569,3 +569,6 @@ note       = "Per part: 63.6 g per 1000 pieces = 63.6 mg per part. Typical only.
 
 [pins]
 reviewed = "kb1lqc 2026-11-26 9ac15ff224f5"
+
+[footprint]
+reviewed = "kb1lqc 2026-12-19 ba6ce6eef24e"
