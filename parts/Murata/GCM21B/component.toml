@@ -611,6 +611,7 @@ note       = "Assembly acceptance criterion, not a circuit limit."
 # X7R dielectric rows (dielectric X7R, Murata public code R7 / X7R (EIA)). Source: the X7R reference sheet (DS p.2, p.12, p.13).
 
 [param.tc_x7r]
+reviewed = "kb1lqc 2026-12-19 9242b36a1388"
 dielectric = "X7R"
 name       = "Temperature characteristic, R7 (X7R)"
 symbol     = "TC"
@@ -764,3 +765,6 @@ reviewed = "kb1lqc 2026-11-24 b78130ca19ed"
 # Second sheets the cites name in parentheses: where eda.fetch downloads them.
 [sources]
 "GCM21A5C2E101FX01-00B-EN.pdf" = { url = "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM21A5C2E101FX01-00B-EN_PDF_CERAMICCAPACITORSMD", sha256 = "3d70643598e13efc9091495a9990c1304a7b4b0e014cca8112bd50c3d2fcc403" }
+
+[footprint]
+reviewed = "kb1lqc 2026-12-19 ac663c7babc2"
