@@ -97,6 +97,9 @@ calls anything verified or final unless the tool's own state says so.
   where-used, board roll-up, a datasheet-change check.
 - **Blocks and analysis**: requirements, worst-case margin per requirement over every min/max corner, a ranked report
   of what moves each margin.
+- **Rating coverage**: every absolute maximum, operating and SOA row of a block's parts, and what checks it (a
+  requirement, the analysis, the board stress check, or an exclusion you agreed to, with its reason). Rows nothing
+  checks are open questions; `/grill-block` and `/grill-block-review` start from them.
 - **Netlist check**: a drawn sheet or board against the library (MPN and revision) and the block definitions (roles,
   connections, repeated instances), with a parts lock for a board.
 - **Board stress check**: every part on a board against its datasheet ratings at the board's net voltages and ambient:

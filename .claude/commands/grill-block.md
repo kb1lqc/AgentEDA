@@ -35,6 +35,28 @@ blocks already do (`blocks/*/`), what `eda.review list` or `eda.lc status` says.
 dispatch a subagent with a fresh context window to find it, and give the engineer its answer. Quote rows as `<Value>:<key>` with their page. A number the datasheet does
 not give is an open item, never an estimate you make up.
 
+## Let the numbers answer
+
+A circuit can be checked before it is built: every part has cited ratings, and the worst-case code runs on a draft.
+Use that instead of opinion. Each of these is a fact a subagent finds and brings back; the decision stays with the
+engineer.
+
+- **Rating coverage.** As soon as the parts are known, write a draft `topology.toml` (just the `[role.*]` tables) in
+  the scratchpad and run `.venv/bin/python -m eda.coverage <that folder>`. It lists every absolute maximum, operating
+  and SOA row of those parts; at the start every one is `OPEN` or left to the board `stress` check. Each OPEN line is
+  a question for branch 5: a requirement that reads it, or an exclusion with its reason and owner (it goes in
+  `topology.toml [coverage]` once agreed). A row's printed `unchecked` note says what the library already thinks.
+- **Numbers behind each recommendation.** When a recommendation rests on a number (a ramp time against SOA, a
+  dissipation against Tj, a divider against pin leakage), have the subagent compute it with `eda.wca` and the parts'
+  rows and `calc.py`, and quote its printed output under the ➡. Say ESTIMATE when it reads typical curves. Saying
+  "yes" then accepts a checked number.
+- **Second board.** Once the envelope and parameters are settled, propose a second, different use of the block
+  (another bus voltage, load, ambient or cable) and ask whether the block should cover it. What it should cover
+  becomes the `[design]` range; once the analysis exists, `eda.report <Block> --design <key>=<value>` runs it there.
+- **Part failure walk.** For each role: what happens with the part open, shorted, and at each end of its tolerance?
+  Each outcome is a requirement, an accepted risk, or someone else's (a fuse upstream, the board's input block).
+  This catches what a ratings list does not: the circuit's own failure paths.
+
 ## The tree to cover
 
 These are the branches of the tree. The numbering shows what usually hangs off what (the envelope before reuse,
@@ -56,9 +78,10 @@ branch only when an answer closes it, and say so.
    (`vbus_lo_v`..`vbus_hi_v`, a lead-inductance sweep) to proving it at one board's point. Flag every value that
    would make the block useful to only one board, and every requirement whose limit is a board's number rather than a
    part's rating (`<Value>:<key>.max`) or a named `design:` key.
-5. **Parts and their failure modes.** For each part the block will use (in the library or to import), walk the
-   checklist below for the way the circuit uses it, and for each hit agree: a requirement, an accepted risk (named,
-   with why), or out of scope (with who owns it). This is where unexpected limits are caught.
+5. **Parts and their failure modes.** For each part the block will use (in the library or to import): every OPEN
+   line of the coverage run, the part failure walk, and the checklist below for the way the circuit uses it. For each
+   hit agree: a requirement, an accepted risk (named, with why), or out of scope (with who owns it). This is where
+   unexpected limits are caught.
 6. **Requirements.** For each: id, statement naming the corner it is checked at, limit (a number, a library row, or
    `design:<key>`), unit, and which rows the analysis will read. Mark every one that needs an ESTIMATE (typical
    curves, an assumed thermal path) or an ASSUMPTION, and every row that is missing (an open item `OI-<name>`).
@@ -97,9 +120,11 @@ assumed. Then show, in this order:
 1. The one-sentence function, the ports, and the out-of-scope list (each with its owner).
 2. The `[design]` table: key, value or range, basis; parameters marked as such.
 3. The proposed `requirements.toml` rows (id, statement, limit, unit), with ESTIMATE / ASSUMPTION flags.
-4. Open items (`OI-<name>`: missing rows, parts to import) and accepted risks.
+4. The `[coverage]` exclusions (each rating row nothing will check, with why and who owns it).
+5. Open items (`OI-<name>`: missing rows, parts to import) and accepted risks.
 
 Ask whether this is the shared understanding. Only on the engineer's approval write `blocks/<Block>/requirements.toml`
-(the scope and out-of-scope list as its header comment) and `topology.toml` (`[role.*]`, `[design]`, `[basis]`);
-`analysis.py`, its test and the schematic sheet come after, then the "After every change" gates. Nothing said in a
+(the scope and out-of-scope list as its header comment) and `topology.toml` (`[role.*]`, `[design]`, `[basis]`,
+`[coverage]`); `analysis.py`, its test and the schematic sheet come after, then `eda.coverage <Block>` (no OPEN line
+left) and the "After every change" gates. Nothing said in a
 grill is a review mark: requirements end `unreviewed`, and `/review` stamps them.

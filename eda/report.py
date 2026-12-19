@@ -1,6 +1,12 @@
 """Block requirements, their margins and a markdown report that ranks each margin's inputs by sensitivity.
 
     python -m eda.report <Block>     writes out/report/<Block>.md; one line per requirement, then PASS or FAIL
+    python -m eda.report <Block> --design <key>=<value> ...
+                                     what-if: the same margins with topology.toml [design] values replaced (TOML
+                                     values: 48.0, [5.0, 85.0]) in a temporary copy of the block; writes nothing
+
+The what-if run is how a block is tried on another board: the analysis reads [design] from its own folder, so the copy
+is evaluated exactly as the block would be with those values. A key that is not in [design] is an error.
 
 blocks/<Block>/requirements.toml holds [[req]] rows: id, statement, limit, unit and the engineer's `reviewed` mark.
 `limit` is a number in `unit`, a library row "<Value>:<key>.<min|typ|max>" (then `unit` is the row's SI unit and the
@@ -9,7 +15,11 @@ case, "-" -> "_"), that returns the margin as a Param from eda.wca: min is the w
 """
 
 import importlib.util
+import re
+import shutil
 import sys
+import tempfile
+import tomllib
 from pathlib import Path
 
 from . import part
@@ -118,12 +128,57 @@ def r_row(r):
     return {k: v for k, v in r.items() if k not in ("limit_si", "unit_si", "margin", "inputs", "reads")}
 
 
+def with_design(text, changes):
+    """topology.toml text with [design] values replaced: {key: TOML value text}. KeyError for a key not in [design],
+    ValueError for a value that is not TOML."""
+    start = re.search(r"(?m)^\[design\]\s*$", text)
+    if not start:
+        raise KeyError("topology.toml has no [design] table")
+    nxt = re.search(r"(?m)^\[", text[start.end():])
+    end = start.end() + nxt.start() if nxt else len(text)
+    body = text[start.end():end]
+    for key, value in changes.items():
+        try:
+            tomllib.loads(f"x = {value}")
+        except tomllib.TOMLDecodeError:
+            raise ValueError(f"{key}: {value} is not a TOML value") from None
+        body, n = re.subn(rf"(?m)^{re.escape(key)}\s*=.*$", lambda m: f"{key} = {value}", body, count=1)
+        if not n:
+            raise KeyError(f"{key} is not in topology.toml [design]")
+    return text[:start.end()] + body + text[end:]
+
+
+def what_if(block_dir, changes, root=ROOT):
+    """evaluate() on a temporary copy of the block whose [design] has `changes` applied."""
+    with tempfile.TemporaryDirectory() as tmp:
+        copy = Path(tmp) / Path(block_dir).name
+        shutil.copytree(block_dir, copy, ignore=shutil.ignore_patterns("__pycache__"))
+        topo = copy / "topology.toml"
+        topo.write_text(with_design(topo.read_text(), changes))
+        return evaluate(copy, root)
+
+
 def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
-    if len(args) != 1 or not (ROOT / "blocks" / args[0] / "analysis.py").exists():
+    if not args or not (ROOT / "blocks" / args[0] / "analysis.py").exists() or \
+            (len(args) > 1 and (args[1] != "--design" or len(args) < 3 or any("=" not in a for a in args[2:]))):
         print(__doc__)
         return 2
     block = args[0]
+    if len(args) > 1:
+        changes = dict(a.split("=", 1) for a in args[2:])
+        try:
+            results = what_if(ROOT / "blocks" / block, changes)
+        except (KeyError, ValueError) as e:
+            print(f"FAIL: {e.args[0]}")
+            return 1
+        for r in results:
+            print(f"  {_status(r['margin'])} {r['id']}: margin {show(r, r['margin'].min)}")
+        fails = [r["id"] for r in results if r["margin"].min < 0]
+        what = ", ".join(f"{k} = {v}" for k, v in changes.items())
+        print(f"{'FAIL' if fails else 'PASS'}: {block} what-if ({what}): {len(results) - len(fails)} of "
+              f"{len(results)} requirements met; nothing written")
+        return 1 if fails else 0
     results = evaluate(ROOT / "blocks" / block)
     out = ROOT / "out" / "report" / f"{block}.md"
     out.parent.mkdir(parents=True, exist_ok=True)
