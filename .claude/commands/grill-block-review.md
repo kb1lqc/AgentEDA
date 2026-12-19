@@ -7,8 +7,8 @@ Grill the engineer about an existing block: $ARGUMENTS
 
 `/review` checks that each stored row matches its source. This checks that the **block** is right: its requirements
 still make sense, it is scoped (a clear boundary, nothing creeping in), bounded (every input has a range, every
-requirement a stated worst corner), complete (no failure mode of its parts left out) and reusable (not tied to one
-board). The output is an agreed list of changes; nothing is edited until the engineer approves it.
+requirement a stated worst corner), complete (no failure mode of its parts left out), reusable (not tied to one
+board) and buildable (parts that can be bought for the product's life, assembled and tested). The output is an agreed list of changes; nothing is edited until the engineer approves it.
 
 ## Facts first (yours, not the engineer's)
 
@@ -20,6 +20,9 @@ frontier question needs):
 - `.venv/bin/python -m eda.review list --block <Block>`: unreviewed requirements and rows.
 - `.venv/bin/python -m eda.lc status` and `eda.lc where-used` for the block's parts (what a change would touch).
 - `.venv/bin/python -m eda.coverage <Block>`: every rating row of the block's parts and what checks it.
+- Supply and manufacturing facts per role: manufacturer, package and temperature grade from `[part]`, `eda.lc
+  where-used`, and the manufacturer's lifecycle status with distributor stock and lead time (a dated snapshot with
+  its source; quoted, never stored as a row).
 - A second board: pick the `[design]` values another user of this block would plausibly have (the other end of each
   range, a higher bus, a hotter ambient, a longer cable) and run `.venv/bin/python -m eda.report <Block> --design
   <key>=<value> ...` for each. It runs on a temporary copy and writes nothing.
@@ -42,6 +45,12 @@ From these, build the findings list the rounds work through:
   either the block's stated envelope should exclude that board (say so in the requirement), or the design should
   change to cover it. Also what the analysis would silently not prove on another board (a constant in `analysis.py`,
   a statement that names one board).
+
+- **Supply and manufacturing**: walk the supply and manufacturing checklist in `/grill-block` for each role:
+  single-source parts with no alternate (and which requirements an alternate would need re-proved), NRND or
+  last-time-buy parts, long lead times, grade below what the envelope needs, assembly risks (exposed-pad voiding
+  against the thermal copper assumption, MLCC flex cracking, residue leakage on high-impedance nodes) and how each
+  requirement is tested in production.
 
 ## How to grill
 
@@ -73,6 +82,7 @@ The session is done when the frontier is empty. Then show the agreed changes as 
 - requirements to add, change (old and new statement / limit), drop or move out of scope;
 - `[design]` values to turn into ranges or parameters, with their basis;
 - `[coverage]` exclusions to add (rating row, why, owner);
+- supply and manufacturing changes: alternates to import, parts to replace, assembly or test notes;
 - accepted risks and open items (`OI-<name>`), each with its owner;
 - what each change does to review and lifecycle: an edited requirement or row loses its mark (`stale`), and a
   frozen block needs `eda.lc revise` first.

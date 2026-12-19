@@ -7,7 +7,8 @@ Grill the engineer about a new block: $ARGUMENTS
 
 The goal is a block that is **scoped** (a stated boundary, and a stated list of what it does not do), **bounded**
 (every input has a min and a max, every requirement names its worst corner), **reusable** (board-specific numbers
-are parameters, not baked in) and **complete** (no failure mode of the parts it uses is left silently out). The
+are parameters, not baked in), **complete** (no failure mode of the parts it uses is left silently out) and
+**buildable** (its parts can be bought for the life of the product and assembled and tested without surprises). The
 output is a proposal for `requirements.toml` and `topology.toml [design]`; nothing is written until the engineer
 approves it (CLAUDE.md, Analysis).
 
@@ -86,7 +87,11 @@ branch only when an answer closes it, and say so.
    `design:<key>`), unit, and which rows the analysis will read. Mark every one that needs an ESTIMATE (typical
    curves, an assumed thermal path) or an ASSUMPTION, and every row that is missing (an open item `OI-<name>`).
    One requirement per limit; no requirement that cannot fail.
-7. **What review will need.** Which part rows each requirement reads, which are not yet reviewed (`eda.review list
+7. **Supply chain and manufacturing.** For each role, walk the supply and manufacturing checklist below. A risk
+   that moves a number becomes a `[design]` value a requirement reads (board leakage from flux residue on a divider,
+   thermal-pad voiding on RthJA), so it is checked like any other; the rest is a decision (a second source, a
+   package change) or an accepted risk with an owner.
+8. **What review will need.** Which part rows each requirement reads, which are not yet reviewed (`eda.review list
    --block` once the block exists; until then `eda.review list --all` for the parts), and which parts must be
    imported first (`/import-part`).
 
@@ -112,6 +117,37 @@ branch only when an answer closes it, and say so.
 - **Start-up, shut-down and loss of power**: undefined states, back-feed from the load, slew limits.
 - **Digital and interface pins**: logic thresholds across supply tolerance, drive strength into the load, rise time.
 
+### Supply and manufacturing checklist (by role)
+
+Facts here come from the library (`[part]` manufacturer, package, temp_grade, datasheet date; `eda.lc where-used`
+for parts other blocks already use) and, through a subagent, from the manufacturer's product page and distributors.
+Status, stock and lead time are a dated snapshot with their source: quote them in the round, never store them as a
+datasheet row.
+
+- **Sourcing**: single source (a unique pinout, a special part such as a linear-mode FET) or commodity (1 % 0603
+  resistors, C0G capacitors). For a single-source part: is there a pin-compatible alternate, and which requirements
+  would need re-proof with it (those reading part-specific curves: SOA, Zth, thresholds)? An alternate is a part
+  import and an analysis run, not a note.
+- **Lifecycle**: the manufacturer's status (active, NRND, last-time buy, obsolete), the datasheet's age, and whether
+  the part family is new (first-revision errata) or old (EOL risk).
+- **Availability**: stock and lead time at the main distributors, reel and minimum order quantity against the
+  expected volume.
+- **Grade**: automotive (AEC-Q100 / Q200) or industrial grade where the block's envelope or market needs it; the
+  part's temperature grade against the block's ambient range.
+- **Reuse across the library**: a part already in the library (and Released) or a value another block uses, over a
+  new line on the BOM.
+- **Package and assembly**: leadless parts with an exposed pad (DFN, QFN, TDSON) need X-ray for voids, and voiding
+  raises RthJA (tie it to the thermal requirements' copper assumption); fine pitch; 0201 and smaller; tall or heavy
+  parts; anything through-hole.
+- **Soldering**: MSL and bake, the reflow peak against the part's soldering rows, solder-heat shift (resistors:
+  `perf_soldering_heat`), tombstoning on small passives, stencil design for exposed pads.
+- **Mechanical stress**: MLCC flex cracking (1206 and larger, near board edges, connectors or screw holes: soft
+  termination or placement), heavy parts and vibration.
+- **Cleanliness and coating**: high-impedance nodes (large dividers, sense lines) against flux residue and humidity
+  leakage; whether conformal coating is assumed.
+- **Test and inspection**: how each requirement is verified in production (test points, ICT or flying probe access,
+  a functional test), and orientation marking for polarized parts.
+
 ## Ending
 
 The session is done when the frontier is empty: every branch visited, every fact looked up, nothing silently
@@ -121,10 +157,12 @@ assumed. Then show, in this order:
 2. The `[design]` table: key, value or range, basis; parameters marked as such.
 3. The proposed `requirements.toml` rows (id, statement, limit, unit), with ESTIMATE / ASSUMPTION flags.
 4. The `[coverage]` exclusions (each rating row nothing will check, with why and who owns it).
-5. Open items (`OI-<name>`: missing rows, parts to import) and accepted risks.
+5. Supply and manufacturing: per role, single or multiple source, alternates to import, lifecycle and availability
+   snapshot (dated, with source), assembly and test notes.
+6. Open items (`OI-<name>`: missing rows, parts to import) and accepted risks.
 
 Ask whether this is the shared understanding. Only on the engineer's approval write `blocks/<Block>/requirements.toml`
-(the scope and out-of-scope list as its header comment) and `topology.toml` (`[role.*]`, `[design]`, `[basis]`,
+(the scope, out-of-scope list and the supply and manufacturing decisions as its header comment) and `topology.toml` (`[role.*]`, `[design]`, `[basis]`,
 `[coverage]`); `analysis.py`, its test and the schematic sheet come after, then `eda.coverage <Block>` (no OPEN line
 left) and the "After every change" gates. Nothing said in a
 grill is a review mark: requirements end `unreviewed`, and `/review` stamps them.

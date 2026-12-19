@@ -318,6 +318,10 @@ Reverse polarity and connector ESD are out of scope (owned by the board's input 
 ❓ Q3 - The FET runs in its linear region for the whole ramp. Add a requirement on SOA at the ramp time,
 derated from the TC 25 degC curve, at 48 V into 470 uF and into a short?
 ➡ Yes: without it the soft start is the most likely way to lose the FET.
+
+❓ Q4 - Sourcing: the linear-mode FET is single source with no pin-compatible alternate in the library, and the
+SOA requirement reads its own curves. Import one alternate now and prove the block with both?
+➡ Yes: a second source found after release means re-running every SOA and Tj requirement anyway.
 ```
 It ends with the boundary, the out-of-scope list, the `[design]` table and the proposed requirements; files are
 written only when you approve. `/grill-block-review <Block>` does the same for a block that exists: Claude runs the
