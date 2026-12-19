@@ -351,7 +351,12 @@ The row's line is the one that prints its symbol (or its name) and the most of i
 cite's last part breaking ties. `(and 1 more)` means two lines match equally (both are outlined, and the label says
 so: the engineer picks); `row line not found` shows the cited table or the whole page instead, and the label says
 that too. `<Value>:pins` lists the stored pins over the cited pin table page(s); `<Value>:footprint` draws the
-footprint's pads (numbered, with a 1 mm scale bar) with the land check and, with a `[land]` map, the land-pattern page.
+footprint's pads (numbered, corners rounded as the file gives them, with a 1 mm scale bar) dimensioned in mm the way a
+land drawing is: the size of pad 1 with the count of pads that size ("10X 0.3"), its pitch with the count of equal
+steps ("8X 0.5"), the centre-to-centre span across the rows (two pads: centre-to-centre and the gap), and the overall
+extent. Every number on the drawing is measured from the footprint file, never read from the datasheet. Above it a
+table sets each measured quantity beside the `[land]` row it is checked against (`quantity | datasheet row | datasheet
+| footprint | check`), then the land check and, with a `[land]` map, the land-pattern page.
 `--name <name>` names the picture (default: the first ref's part). An unknown ref fails with `FAIL: <ref>: no such
 row` and exit 2 (as `show` does).
 

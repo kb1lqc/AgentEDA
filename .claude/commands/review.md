@@ -21,7 +21,7 @@ Prepare a review session for: $ARGUMENTS
 2. Take the rows up to six at a time. Run `.venv/bin/python -m eda.review show <Ref> ...` and read the crops it writes
    under `out/review/`, then `.venv/bin/python -m eda.review sheet <Ref> ...` for the same refs: one picture with each
    row's stored values over its datasheet line, outlined in red (pins: the stored pins over the pin table;
-   footprint: a drawing of the pads, the land check, the land-pattern page). Look at the picture yourself first.
+   footprint: a dimensioned drawing of the pads, each dimension beside its datasheet row, the land check, the land-pattern page). Look at the picture yourself first.
 3. Show the engineer the picture: if you have a tool that sends files to the user (a cloud session does), send the
    `out/review/sheet-...png` it printed, displayed inline; otherwise (a local terminal cannot draw images) give its
    path. Under it, one line per row: the number on the picture, the Ref, the stored values, the `table_xcheck`

@@ -34,8 +34,9 @@
         label says so and the crop is the whole cited table (or page). Rows go 6 to a picture:
         out/review/sheet-<name>-<n>.png (name: the first Ref's part). One line per row: `<n> | <Ref> | <how found> |
         <cite>`, then the picture paths. `<Value>:pins` shows the stored pins over the cited pin table page(s);
-        `<Value>:footprint` a drawing of the footprint's pads (numbered, 1 mm scale bar), the land check and, with a
-        [land] map, the cited land-pattern page.
+        `<Value>:footprint` a drawing of the footprint's pads (numbered, rounded corners, 1 mm scale bar) dimensioned
+        in mm from the file (pad size, pitch, span, gap, overall), a table of each measured quantity beside its [land]
+        row, the land check and, with a [land] map, the cited land-pattern page.
     python -m eda.review mark <Ref> [<Ref> ...] [--who <login>]
         The engineer's decision: run only for rows they named OK in chat (the permission prompt is their approval). Writes `reviewed = "<who> <YYYY-MM-DD> <hash12>"` over each row's current content.
         who: --who, else $AGENTEDA_WHO.
@@ -746,7 +747,15 @@ def sheet_footprint(folder):
     label = [f"{folder.name}:footprint   {review_rows(folder)['footprint']['state']}   {fp.name}: {len(pads)} pads",
              "pad sizes (mm): " + ", ".join(f"{w:g} x {h:g}" for w, h in sizes[:6]),
              f"land check: {state}" + (f" ({'; '.join(findings)[:160]})" if findings else "")]
-    imgs, how = [S.footprint_image(pads)], f"drawing of {len(pads)} pads"
+    table = kicad.land_table(folder, data)
+    if table:
+        label.append("quantity | datasheet row | datasheet | footprint | check")
+        label += [f"{q} | {', '.join(ks) or '-'} | {want} | {'-' if got is None else f'{got:g}'} | {v}"
+                  for q, ks, want, got, v in table]
+    radii = kicad.pad_radii(fp) if fp.is_file() else None
+    if radii:
+        label[1] += "   corner radius (mm): " + ", ".join(f"{r:.3g}" for r in sorted(set(radii))[:6])
+    imgs, how = [S.footprint_image(pads, radii=radii)], f"drawing of {len(pads)} pads, dimensioned"
     land = kicad.land_map(data)
     if land:
         first = data["param"].get(next(iter(land.values()))[0], {})

@@ -426,3 +426,62 @@ class TestDrainTab(unittest.TestCase):
         st, why = land_check(d, data(d))
         self.assertEqual(st, land.UNCHECKED)
         self.assertIn("row_span or row_gap or row_outer", why[0])
+
+
+class TestReviewDrawing(unittest.TestCase):
+    """The footprint review sheet: dimensions measured from the pads, the land table, the corner radii."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_soic_dimensions_read_like_a_land_drawing(self):
+        from eda import sheet as S
+        f = self.root / "f.kicad_mod"
+        f.write_text(soic8())
+        labels = [d[3] for d in S.footprint_dims(land.pads(f))]
+        # pad 1 sits in a horizontal row: 3 equal steps per row, 2 rows
+        self.assertEqual(labels, ["8X 0.6", "8X 1.55", "6X 1.27", "5.4 c-c", "4.41 overall", "6.95 overall"])
+
+    def test_two_pad_part_gets_centre_distance_and_gap(self):
+        from eda import sheet as S
+        ps = [("1", -0.725, 0, 0.65, 0.9), ("2", 0.725, 0, 0.65, 0.9)]
+        self.assertEqual([d[3] for d in S.footprint_dims(ps)],
+                         ["2X 0.65", "2X 0.9", "1.45 c-c", "0.8 gap", "2.1 overall", "0.9 overall"])
+
+    def test_pads_turned_on_other_sides_count_once_each(self):
+        """A quad package: pads on the left/right columns and turned pads on the top/bottom rows are one size."""
+        from eda import sheet as S
+        ps = [(str(i + 1), -3, i * 0.5, 1.2, 0.3) for i in range(3)]
+        ps += [(str(i + 4), 1 + i * 0.5, 3, 0.3, 1.2) for i in range(3)]
+        dims = [d[3] for d in S.footprint_dims(ps)]
+        self.assertEqual(dims[:3], ["6X 1.2", "6X 0.3", "4X 0.5"])
+
+    def test_image_has_dimension_ink(self):
+        from eda import sheet as S
+        img = S.footprint_image([("1", -1.0, 0.0, 0.6, 0.9), ("2", 1.0, 0.0, 0.6, 0.9)], radii=[0.1, 0.1])
+        w, h, px = img
+        reds = sum(1 for i in range(0, len(px), 3) if px[i] > 150 and px[i + 1] < 80 and px[i + 2] < 80)
+        self.assertGreater(reds, 50)
+
+    def test_pad_radii_follow_the_shape(self):
+        f = self.root / "r.kicad_mod"
+        f.write_text('(footprint "R"\n'
+                     '(pad "1" smd roundrect (at 0 0) (size 1.45 0.3) (layers "F.Cu") (roundrect_rratio 0.166667))\n'
+                     '(pad "2" smd roundrect (at 0 1) (size 1 0.4) (layers "F.Cu"))\n'
+                     '(pad "3" smd oval (at 0 2) (size 1 0.6) (layers "F.Cu"))\n'
+                     '(pad "4" smd rect (at 0 3) (size 1 0.6) (layers "F.Cu"))\n)\n')
+        r = land.pad_radii(f)
+        self.assertEqual(len(r), len(land.pads(f)))
+        self.assertAlmostEqual(r[0], 0.05, places=4)
+        self.assertEqual(r[1:], [0.1, 0.3, 0.0])
+
+    def test_land_table_sets_each_dimension_beside_its_row(self):
+        d = part_dir(self.root, soic8(), land_map=SOIC_MAP, rows=SOIC_ROWS.replace("typ = 1.27", "typ = 1.3"))
+        table = {q: (ks, want, got, v) for q, ks, want, got, v in land.land_table(d, data(d))}
+        self.assertEqual(table["pad_w"], (["lp_w"], "0.6 +/- 0.01", 0.6, "OK"))
+        self.assertEqual(table["pitch"], (["lp_pitch"], "1.3 +/- 0.01", 1.27, "DIFF"))
+        self.assertEqual(table["pad_gap"], ([], "-", 0.67, "-"))  # measured, no row mapped: nothing to compare
