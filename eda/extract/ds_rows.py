@@ -11,7 +11,8 @@
         3 join: the row_id is looked up in the stage 1 rows. No row_id, or one that does not exist: not_found.
 
 A found target carries symbol_match / unit_match: false means the model chose a row whose printed symbol or unit is
-not the target's, to be checked on the page image. Problems go to stderr: LEFT OUT (a value line whose cells cannot be
+not the target's, to be checked on the page image. `also` lists the other rows with the found row's symbol and unit
+(supply rising / falling), which those two flags cannot tell apart; it is left out when there are none. Problems go to stderr: LEFT OUT (a value line whose cells cannot be
 placed for certain; its row is not in the output) and CHECK (the row's numbers are placed, its wrapped text or symbol is
 a best reading). The result is an aid for reading, not a source: component.toml rows are still read from the page.
 Exit code: 0, or 1 on FAIL (no table, server down, a reply that is not JSON).
@@ -340,9 +341,12 @@ def join_rows(rows, targets, matched):
         if r is None:
             out.append({"target_id": tid, "status": "not_found"})
             continue
+        also = [o["row_id"] for o in rows if o["row_id"] != r["row_id"]
+                and plain(o["symbol"]) == plain(r["symbol"]) and same_unit(o["unit"], r["unit"])]
         out.append({"target_id": tid, "status": "found",
                     "symbol_match": not t.get("symbol") or plain(t["symbol"]) == plain(r["symbol"]),
-                    "unit_match": not t.get("unit") or same_unit(t["unit"], r["unit"]), **r})
+                    "unit_match": not t.get("unit") or same_unit(t["unit"], r["unit"]),
+                    **({"also": also} if also else {}), **r})
     return out
 
 

@@ -202,6 +202,23 @@ def test_wrong_symbol_or_unit_is_flagged(monkeypatch, rows):
     assert (got[1]["symbol_match"], got[1]["unit_match"]) == (False, False)
 
 
+def test_also_lists_rows_with_the_same_symbol_and_unit(monkeypatch, rows):
+    rising, falling = [r["row_id"] for r in rows if r["symbol"] == "VGVDDUV"]
+    got, seen = run(monkeypatch, rows, [{"target_id": 1, "row_id": rising}, {"target_id": 2, "row_id": falling},
+                                        {"target_id": 3, "row_id": row(rows, "VBSTUV_HYS")["row_id"]}])
+    assert (got[0]["row_id"], got[0]["also"]) == (rising, [falling])
+    assert (got[1]["row_id"], got[1]["also"]) == (falling, [rising])
+    assert "also" not in got[2]  # no other row has its symbol and unit
+    assert "also" not in seen["user"] + json.dumps(seen["schema"])  # the script's work, never the model's
+
+
+def test_also_needs_both_symbol_and_unit():
+    rows = [{"row_id": i, "symbol": s, "unit": u} for i, (s, u) in enumerate(
+        [("IQ", "µA"), ("IQ", "mA"), ("I_Q", "μA"), ("IB", "µA")], 1)]
+    got = X.join_rows(rows, [{"target_id": 1}, {"target_id": 2}], {1: 1, 2: 2})
+    assert got[0]["also"] == [3] and "also" not in got[1]
+
+
 def test_reply_that_is_not_json_raises(monkeypatch, rows):
     for reply in ("I cannot do that", '[{"target_id": 1, "row_id": 2}, {"tar]'):
         with pytest.raises(ValueError, match="not a JSON array"):

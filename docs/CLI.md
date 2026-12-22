@@ -951,9 +951,10 @@ the label may be a paraphrase. `rows` needs no model. A run on DRV8351-SEP pages
 1. `rows <pdf> --pages <a>-<b>`: the parse alone, no model. Read stderr first.
 2. Review every `CHECK` and `LEFT OUT` line against the page image. A row left out cannot be matched: read it by hand.
 3. Write `targets.json`. Give the printed symbol and unit, and put what tells similar rows apart in the label ("supply
-   falling", "at 100 mA"): rows that share a symbol and unit can be confused, and no flag shows it.
+   falling", "at 100 mA"): rows that share a symbol and unit can be confused.
 4. `match <pdf> --pages <a>-<b> --targets targets.json`, on the same pages. Review each `symbol_match: false`,
-   `unit_match: false` and unexpected `not_found`, then confirm the chosen row on the page image before using a value.
+   `unit_match: false` and unexpected `not_found`. Where `also` lists other rows, compare their conditions with the
+   chosen row's. Then confirm the chosen row on the page image before using a value.
 
 `min`/`typ`/`max` stay with the parser because the 9B model, asked to copy them, moved or dropped them: on DRV8351-SEP
 table 6.5 it put 2 of 43 rows in the wrong column and returned 8 with no values. Picking a `row_id` cannot change a
@@ -967,6 +968,9 @@ pages reuses llama-server's prompt cache.
   An id in quotes is accepted; `null`, a missing id, one that is not a row, or two answers for one target is
   `not_found`. A reply that is not JSON is a FAIL, never a list of `not_found`.
 - `symbol_match` / `unit_match` false: the model chose a row whose symbol or unit is not the target's. Check it.
+- `also`: the `row_id`s of the other rows with the found row's symbol and unit, for example `"also": [37]` on the
+  supply rising row of VGVDDUV, whose falling row is 37. The script works it out in the join, not the model; the field
+  is absent when there are none. In a table without symbols it lists every other row without one in that unit.
 - `LEFT OUT` (stderr): a value line whose cells cannot be placed for certain, or with no unit on its own line (a unit
   merged over several rows). The row is not in the output, so a target that means it comes back `not_found`.
 - `CHECK` (stderr): the numbers are placed, but the wrapped text or the symbol is a best reading.

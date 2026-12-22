@@ -53,12 +53,13 @@ documented.
   never on datasheet numbers, review marks or anything a script cannot gate. It never writes or rewrites a datasheet
   value (`min`, `typ`, `max`, `unit`). Run it in the background, read only its summary lines, review each kept diff
   before a commit. Details in docs/CLI.md section 17.
-- The one exception on datasheet text: `eda.extract.ds_rows match` may send parsed row metadata (`row_id`, label,
-  symbol, unit, and `conditions`, which can hold numbers such as `VGVDD = 12V`; never `min`/`typ`/`max`) to
-  `eda.local`, strictly to get back `{"target_id", "row_id"}` under a JSON schema. The script supplies every value.
+- Exception: `eda.extract.ds_rows` may send row labels, symbols, units and conditions (never `min`/`typ`/`max`) to the
+  local model, which returns only a `row_id`. Its output is a reading aid, never a source for `component.toml`; confirm
+  the chosen row on the page image. (Conditions can hold numbers such as `VGVDD = 12V`; the reply is held to a JSON
+  schema of `{"target_id", "row_id"}`, and the script supplies every value.)
 - `eda.extract.ds_rows` output never goes directly into `parts/`. Before a value is used in `component.toml`, confirm
   the chosen row and its numbers on the page image, first any `CHECK`, `symbol_match: false` or `unit_match: false`.
-  No flag is not proof: rows that share a symbol and unit (supply rising / falling) can be confused without one.
+  No flag is not proof: rows that share a symbol and unit (supply rising / falling) can be confused; `also` lists them.
   Details in docs/CLI.md section 18.
 
 ## Importing a part (`/import-part <Mfr> <Value> [<datasheet-url>]`)
