@@ -7,7 +7,8 @@ reruns the ones marked (tested), so they cannot silently go stale.
 
 Contents: 1 Setup and status, 2 Import a part, 3 Series part numbers, 4 Review, 5 Use a part, 6 Worst-case analysis,
 7 Part equations, 8 Families and capacitor series, 9 Stamp guard, 10 When something fails, 11 The KiCad library,
-12 Lifecycle, 13 Blocks and analysis, 14 Netlist check and boards.
+12 Lifecycle, 13 Blocks and analysis, 14 Netlist check and boards, 15 Board stress check, 16 Corroboration audit,
+17 Local model, 18 Datasheet rows by description.
 
 ## 1. Setup and status
 
@@ -884,3 +885,91 @@ Steps for a part:
 in the closing line) and shows a corroborated unreviewed row as `unreviewed (corroborated)`. It never needs the PDFs:
 it compares the committed reads with the rows (`eda.audit check` adds the table_xcheck veto when the PDF is here).
 Tested in `tests/test_audit.py`.
+
+## 17. Local model (eda.local)
+
+Grunt work on a local llama-server model (the engineer's Qwen3.5-9B on `127.0.0.1:8080`) instead of cloud tokens.
+The script calls llama-server directly, never the cloud-fallback router on 8090, so a down server fails loudly instead
+of billing the cloud. Each request has thinking off (25x faster than thinking on for the same answer on a small
+refactor: 1.3 s against 33.5 s), a fixed system prompt first so llama-server reuses the prompt cache, and one small
+job. No Claude Code subagent: its harness prompt alone is about 20k of the model's 65k context. Claude runs one
+command and reads only its summary lines.
+
+```
+.venv/bin/python -m eda.local status
+UP | http://127.0.0.1:8080 | Qwen3.5-9B-Q4_K_M.gguf | ctx 65536 | gen 18.3 tok/s | prompt 53.7 tok/s | thinking off
+.venv/bin/python -m eda.local hotspots --top 3
+ 180 | eda/extract/ds_index.py:build | 140 lines | depth 7 | 0 duplicates
+ 146 | eda/audit.py:printed_canon | 76 lines | depth 10 | 0 duplicates
+ 121 | eda/stress.py:check | 101 lines | depth 5 | 0 duplicates
+```
+
+`hotspots` scores each function: lines + 10 per nesting level past 3 + 15 per other function with the same body
+shape (names erased). `refactor` sends each target function, its module's imports and up to six call sites to the
+model and keeps the reply only when: it parses; the name, parameters and docstring are unchanged; it is shorter; the
+file still parses; and `pytest -x` and `eda.check` pass (about 35 s). Anything else restores the file. One retry
+feeds the rejection reason back. One line per target and a total:
+
+```
+.venv/bin/python -m eda.local refactor --top 10
+kept     | eda/coverage.py:coverage | 37->31 lines | 48.2s |
+rejected | eda/audit.py:printed_canon | 76->76 lines | 61.0s | gate: FAILED tests/test_audit.py::test_canon
+total | 10 tried | 1 kept | 6 lines removed | log out/local/refactor.jsonl
+```
+
+`--target <path>:<qualname>` (for example `eda/part.py:set_marks`, `eda/param.py:Param.fmt`) tries one function.
+Claude reviews every kept diff (`git diff`) before a commit: the gate proves the tests still pass, not that the code
+is clearer. Tested in `tests/test_local.py` (no model needed).
+
+## 18. Datasheet rows by description (eda.extract.ds_rows)
+
+Finds the MIN/TYP/MAX table row a description means ("bootstrap diode drop at 100 mA") and prints it as JSON. The
+numbers never pass through a model: a script reads them from the `pdftotext -layout` text by column position, the local
+model (section 17) only picks a `row_id`, and a script looks that row up again. It writes nothing to `parts/` and
+refuses an `--out` there. An aid for reading, not a source: `component.toml` rows are still read from the page image.
+
+```
+.venv/bin/python -m eda.extract.ds_rows rows <datasheet.pdf> --pages 7-8
+.venv/bin/python -m eda.extract.ds_rows match <datasheet.pdf> --pages 7-8 --targets targets.json [--out <file>] [--url <u>]
+```
+
+`--pages` counts PDF pages. `targets.json` is an array of `{"target_id": 1, "label": ..., "symbol": ..., "unit": ...}`;
+the label may be a paraphrase. `rows` needs no model. A run on DRV8351-SEP pages 7-8:
+
+```
+.venv/bin/python -m eda.extract.ds_rows match drv8351-sep.pdf --pages 7-8 --targets targets.json
+[
+{"target_id": 1, "status": "found", "symbol_match": true, "unit_match": true, "row_id": 7, "raw_label": "Input logic low voltage", "symbol": "VIL", "conditions": "INLx, INHx pins", "min": null, "typ": null, "max": "0.8", "unit": "V"},
+{"target_id": 2, "status": "not_found"},
+{"target_id": 3, "status": "found", "symbol_match": true, "unit_match": true, "row_id": 42, "raw_label": "Bootstrap UV hysteresis", "symbol": "VBSTUV_HYS", "conditions": "Rising to falling threshold", "min": null, "typ": "200", "max": null, "unit": "mV"}
+]
+43 rows, 2 problems | 3 targets, 2 found, 1 not_found | symbol or unit differs: none
+```
+
+**Recommended 9B workflow** (Qwen3.5-9B on llama-server):
+
+1. `rows <pdf> --pages <a>-<b>`: the parse alone, no model. Read stderr first.
+2. Review every `CHECK` and `LEFT OUT` line against the page image. A row left out cannot be matched: read it by hand.
+3. Write `targets.json`. Give the printed symbol and unit, and put what tells similar rows apart in the label ("supply
+   falling", "at 100 mA"): rows that share a symbol and unit can be confused, and no flag shows it.
+4. `match <pdf> --pages <a>-<b> --targets targets.json`, on the same pages. Review each `symbol_match: false`,
+   `unit_match: false` and unexpected `not_found`, then confirm the chosen row on the page image before using a value.
+
+`min`/`typ`/`max` stay with the parser because the 9B model, asked to copy them, moved or dropped them: on DRV8351-SEP
+table 6.5 it put 2 of 43 rows in the wrong column and returned 8 with no values. Picking a `row_id` cannot change a
+number. `match` always runs at `temperature=0.0` with a strict JSON schema that allows only `target_id` and `row_id`
+(integer or null). Its system prompt is fixed and the rows come before the targets, so another `match` on the same
+pages reuses llama-server's prompt cache.
+
+- Row fields: `row_id`, `raw_label`, `symbol`, `conditions`, `min`, `typ`, `max`, `unit`. Cells are the printed text
+  (`±4`, `VGVDD+0.3`); an empty cell, a lone dash or `blank` is `null`.
+- The model sees `row_id`, `raw_label`, `symbol`, `unit` and `conditions` (temperature 0, reply held to a JSON schema).
+  An id in quotes is accepted; `null`, a missing id, one that is not a row, or two answers for one target is
+  `not_found`. A reply that is not JSON is a FAIL, never a list of `not_found`.
+- `symbol_match` / `unit_match` false: the model chose a row whose symbol or unit is not the target's. Check it.
+- `LEFT OUT` (stderr): a value line whose cells cannot be placed for certain, or with no unit on its own line (a unit
+  merged over several rows). The row is not in the output, so a target that means it comes back `not_found`.
+- `CHECK` (stderr): the numbers are placed, but the wrapped text or the symbol is a best reading.
+- Only tables whose header line has MIN, MAX and UNIT (TYP or NOM optional), symbols leftmost. Tried on TI sheets only.
+
+Tested in `tests/test_ds_rows.py` (no model or PDF needed).

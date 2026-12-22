@@ -47,6 +47,20 @@ documented.
   `kicad-cli`) and their `~/Downloads`. In a cloud session the engineer uploads vendor files; do not ask them to run
   anything.
 
+## Local model (`eda.local`)
+- Mechanical work a script can check (refactoring one function, reformatting, first drafts) goes to the local model
+  through `eda.local` when `eda.local status` says UP: never through `qwen-worker` or any other Claude Code subagent,
+  never on datasheet numbers, review marks or anything a script cannot gate. It never writes or rewrites a datasheet
+  value (`min`, `typ`, `max`, `unit`). Run it in the background, read only its summary lines, review each kept diff
+  before a commit. Details in docs/CLI.md section 17.
+- The one exception on datasheet text: `eda.extract.ds_rows match` may send parsed row metadata (`row_id`, label,
+  symbol, unit, and `conditions`, which can hold numbers such as `VGVDD = 12V`; never `min`/`typ`/`max`) to
+  `eda.local`, strictly to get back `{"target_id", "row_id"}` under a JSON schema. The script supplies every value.
+- `eda.extract.ds_rows` output never goes directly into `parts/`. Before a value is used in `component.toml`, confirm
+  the chosen row and its numbers on the page image, first any `CHECK`, `symbol_match: false` or `unit_match: false`.
+  No flag is not proof: rows that share a symbol and unit (supply rising / falling) can be confused without one.
+  Details in docs/CLI.md section 18.
+
 ## Importing a part (`/import-part <Mfr> <Value> [<datasheet-url>]`)
 1. Vendor symbol, footprint and STEP go in `docs/vendor/<Value>/`: file each zip or loose file (from `~/Downloads`,
    or uploaded to a cloud session) with `eda.vendor <Value> <file>...`, which unpacks each zip into its own new
