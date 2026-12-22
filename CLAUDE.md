@@ -117,6 +117,15 @@ documented.
   `[design]` values), and wait for approval before writing it, as for requirements. Never loosen a rail, a derating
   factor or an ambient to turn a FAIL into a PASS: report the FAIL with its row and page.
 
+## Electronics design skills (`.claude/skills/`)
+- For circuit, board, schematic or library-part work load `agent-roles` first (always, including discussion-only
+  turns): who does what, who verifies, how to brief subagents. Give each subagent the skill paths it needs.
+- Then `ee-design` (design rules), `schematic-style` (any schematic) and `reusable-blocks` (blocks) as the work needs.
+  Where a skill and this file differ, this file wins.
+- A schematic is not done until it carries engineering notes and titled group boxes, with numbers only from the
+  block's `requirements.toml`, its `[design]` values and the `eda.report` margin report.
+- No PCB layout until the engineer says layout has started.
+
 ## Review marks
 - The engineer works only through you. A mark is their review decision. Run `eda.review mark` only for the exact rows
   the engineer named as OK in chat, as one plain command (no `cd`, `&&`, `;` or pipe), with `--who` their login (ask
