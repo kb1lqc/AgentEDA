@@ -15,10 +15,10 @@ Contents: 1 Setup and status, 2 Import a part, 3 Series part numbers, 4 Review, 
 The `/setup` command's steps. It creates `.venv` (Python 3.12 or newer), `docs/vendor/`, `docs/datasheets/`, checks `pdftotext` and `pdftoppm` (if missing, ask the engineer in chat, then `brew install poppler`
 through the permission prompt), runs the gates.
 
-The `/status` command runs pytest, `eda.check` and `eda.review list`. The check prints one closing line:
+The `/status` command runs `eda.gates` (section 18) and `eda.review list`. `eda.check` prints one closing line:
 
 ```
-PASS: 34 parts, 2 blocks, 0 errors, 5 without datasheet_url (open items)
+PASS: 34 parts, 2 blocks, 0 errors, 0 without datasheet_url (open items)
 ```
 `FAIL` lines name the part and the problem (`parts/<Mfr>/<Value>: pin 1: missing 'cite'`). One part only:
 `.venv/bin/python -m eda.check INA821IDGK`.
@@ -181,7 +181,7 @@ Its UNSURE rows are mostly convention rows the table does not print (tolerances,
 ratings and unit spellings the reader does not equate (kSample/s against kHz). Other vendors keep the line reader
 alone (`GRID_VENDORS`).
 
-**f. Gates.** `.venv/bin/python -m eda.check INA821IDGK` and `.venv/bin/python -m pytest`; Claude then reports the
+**f. Gates.** `.venv/bin/python -m eda.check INA821IDGK` and `.venv/bin/python -m eda.gates`; Claude then reports the
 verdict line and at most five findings. The part is `unreviewed` until the engineer reviews it (section 4).
 
 Pin skeleton alone, from any symbol (vendor names unchecked, so a pin cannot be OK without `--datasheet-index`):
@@ -303,14 +303,14 @@ record a URL that serves the same file (a distributor's copy whose sha256 matche
 reads are not needed to release a part (`eda.lc` asks only for the pins, the footprint and the rows an analysis uses,
 section 12), so they are one rank-2 summary line per part, largest first:
 ```
-0 | ERJ-3EKF:footprint | unreviewed | 1 | ERJ-3EKF.kicad_mod
+0 | ISC035N10NM5LF2:footprint | unreviewed | 1 | ISC035N10NM5LF2.kicad_mod
 ...
-1 | ISC035N10NM5LF2:vbr_dss | unreviewed | inf | DS p.5, Table 4 Static characteristics, Drain-source breakdown voltage V(BR)DSS
+1 | ISC035N10NM5LF2:norm_rds_100c | unreviewed | 0 | DS p.9, Diagram 10 figure Normalized drain-source on resistance, RDS(on)=f(Tj), ID = 50 A, VGS = 10 V, read at Tj = 100 degC
 ...
-2 | STM32H723ZET6 | 2092 rows | - | not used by any analysis: not needed for release
-2 | VNF1248F | 297 rows | - | not used by any analysis: not needed for release
+2 | STM32H723ZET6 | 2379 rows | - | not used by any analysis: not needed for release
+2 | VNF1248F | 303 rows | - | not used by any analysis: not needed for release; 290 corroborated
 ...
-118 rows due for release: 59 pins/footprint, 59 used by an analysis; 3830 other rows, not used by any analysis, not needed for release
+137 rows due for release: 34 block requirements, 53 pins/footprint, 50 used by an analysis; 4180 other rows, not used by any analysis, not needed for release; 1228 of them corroborated
 ```
 A block's requirements come first, as `R | <Block>:<REQ-ID> | <state> | - | requirement: <statement>` lines (all blocks,
 or the one `--block` names; none with `--board`), and the closing line then counts them (`<n> block requirements, `):
@@ -396,7 +396,7 @@ It writes `reviewed = "your-login <today> <hash12>"` into each table and prints 
 `PASS: <n> marks written`. Every Ref is checked first, so one typo marks nothing. `--who` can be replaced by the
 environment variable `AGENTEDA_WHO`.
 
-**Table review: one decision per datasheet table.** A large part (the STM32H723ZET6 has 2092 rows in 66 tables)
+**Table review: one decision per datasheet table.** A large part (the STM32H723ZET6 has 2379 rows in 106 tables)
 is reviewed a table at a time. `.venv/bin/python -m eda.review tables STM32H723ZET6` groups the part's rows by the
 table their cite names (`DS p.<n>, <table title>, <row>`; a `(continued)` page joins its table) and prints one line
 per table and a total. Needs the datasheet on this machine (`pdfs`, `attach`):
@@ -404,7 +404,7 @@ per table and a total. Needs the datasheet on this machine (`pdfs`, `attach`):
 STM32H723ZET6 | Table 29. Peripheral current consumption in Run mode | 568 rows | reviewed 0 stale 0 unreviewed 568 | used 0 | xcheck AGREE 564 DISAGREE 0 UNSURE 4 | table mark covers 568 | hash b88627aeafec
 STM32H723ZET6 | Table 84. Minimum sampling time vs RAIN (12-bit ADC) | 156 rows | reviewed 0 stale 0 unreviewed 156 | used 0 | xcheck AGREE 156 DISAGREE 0 UNSURE 0 | table mark covers 156 | hash a8e2ce6312db
 ...
-STM32H723ZET6: 66 tables, 2092 rows; table marks would cover 2066 rows
+STM32H723ZET6: 106 tables, 2379 rows; table marks would cover 2353 rows
 ```
 A table mark leaves out, for row-by-row review: rows already reviewed, rows a block analysis uses (they move a margin),
 rows `table_xcheck` DISAGREEs with, and rows whose cited page is not found once in the PDF (no page evidence). UNSURE
