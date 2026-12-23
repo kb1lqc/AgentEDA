@@ -13,10 +13,7 @@ jobs:
           python-version: "3.12"
       - run: sudo apt-get install -y poppler-utils
       - run: pip install pytest
-      - run: python -m pytest
-      - run: python -m eda.check
-      - run: python -m eda.lc status
-      - run: python -m eda.kicad build
+      - run: python -m eda.gates  # every test file, eda.check, eda.lc status, eda.kicad build
   kicad10:
     # The built library must load in KiCad 10: every symbol and footprint is exported to SVG by kicad-cli.
     runs-on: ubuntu-24.04

@@ -17,8 +17,11 @@ Follow "Importing a part" in CLAUDE.md, step by step:
      (zips and loose files alike); for each kind line that is not OK, ask the engineer for exactly that file (e.g.
      "the KiCad 6+ footprint of the DGK0008A package").
 2. Run `eda.newpart part <Mfr> <Value> [--datasheet-url <url>] --datasheet-pdf <pdf-path>` (it copies and indexes the
-   datasheet and checks every pin against the Pin Functions table), then fill `component.toml` from the page crops, run
-   `eda.extract.table_xcheck`, then `eda.check` and `pytest`. Set `category` to a snake_case kind that names the
+   datasheet and checks every pin against the Pin Functions table). Fill `category`, `package` and `description`, then run
+   `eda.intake fill <Value>`: scripts write the rows, pin functions and land map and print a short question list. Answer
+   the questions from the page crops (docs/CLI.md section 17: a rule where the answer will come back, a hand-written row
+   otherwise), and run it again until only questions for the engineer are left. Then run `eda.extract.table_xcheck` for the rows
+   you wrote yourself, `eda.step <Value>`, and `eda.gates`. Set `category` to a snake_case kind that names the
    KiCad library group the part goes into (ICs, MOSFETs, Resistors, Capacitors, Inductors, Connectors, Diodes, Misc:
    e.g. `current_sense_amplifier`, `mosfet`, `inductor_power`, `connector_header`, `tvs_diode`, `misc_crystal`);
    `eda.check` fails a category that names none, and the report says which library the part lands in. Add the

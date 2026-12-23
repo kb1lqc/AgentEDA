@@ -82,6 +82,14 @@ calls anything verified or final unless the tool's own state says so.
 
 - **Import parts** from vendor files and a datasheet: template, pin check against the datasheet, a table cross-check
   of every row, structural checks (cites, units, ranges, pins against symbol and footprint pads, equation examples).
+- **Rows by script**: on an import, scripts read the datasheet's tables, pin functions and land pattern and write each
+  row whose number reads the same in the PDF's text and in the picture of the page; Claude handles only the short list
+  of questions left. An answer is kept as a rule for that manufacturer, so it is not asked again. These rows are marked
+  as written by a script and stay `unreviewed` until you review them.
+- **New sizes of a series**: a new resistor or capacitor size takes its rows from the sizes already in the library,
+  where the new sheet prints the same thing.
+- **Graphs**: values read from the drawn lines of a datasheet graph, not estimated by eye.
+- **3D model check**: each STEP model's size, height and position on the board against the datasheet and the pads.
 - **Series passives and families**: resistor and capacitor series decode a full part number (`ERJ3EKF1002V`,
   `GCM1885C1H101JA16D`) into values; families (several orderables sharing rows) load by variant.
 - **Review**: which rows need your eye (pins and footprints first, then rows an analysis reads, largest sensitivity
@@ -162,7 +170,9 @@ blocks/<Block>/          topology.toml, requirements.toml, analysis.py, tests, t
 boards/<Board>/          board.toml, parts.lock, the sheet and its netlist
 eda/                     the scripts Claude runs (parts, import, review, KiCad library, lifecycle, analysis, netlist check)
 tests/                   pytest, including the documented examples and a check that every command is documented
+rules/<Manufacturer>.toml  answers about how a manufacturer prints things (created when first needed)
 docs/EXAMPLES.md         conversations showing every feature
+docs/IMPROVEMENTS.md     improvements and defects found along the way, waiting for your decision
 docs/CLI.md             script and API reference, for Claude
 docs/vendor/, docs/datasheets/, out/    vendor downloads, datasheet PDFs, generated output: git-ignored
 .claude/                 settings, the guard hook and the slash commands above

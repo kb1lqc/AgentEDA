@@ -21,7 +21,8 @@ documented.
 
 ## Scripts first
 - A deterministic script does every step it can: `eda.newpart`, `eda.vendor`, `eda.fetch`, `eda.extract.*`,
-  `eda.check`, `eda.review`, `eda.kicad`, `eda.lc`, `eda.report`, `eda.coverage`, `eda.netcheck`.
+  `eda.intake`, `eda.step`, `eda.check`, `eda.review`, `eda.kicad`, `eda.lc`, `eda.report`, `eda.coverage`,
+  `eda.netcheck`, `eda.gates`.
 - A repeatable step with no script gets one: write it in `eda/` with a test in `tests/`, stdlib only, then use it.
   Model judgement is for reading datasheet page images and deciding what a row means.
 
@@ -30,6 +31,11 @@ documented.
   (`DS p.<n>, <table>, <row>`). A number lives in one place: analysis code reads it through `eda.part`.
 - Never compute in prose: run the code and quote its output.
 - Never guess a number. A missing row is an open item, not an estimate.
+- A script may write a row (`eda.intake`) only when two readers agree on its numbers, the PDF text and the rendered
+  page image, or when a sister part's row is proven on the new sheet. Such a row carries `origin = "script"`, no mark,
+  and is unreviewed until the engineer marks it. Never add `origin` by hand, and remove it when you rewrite the row.
+- What a script could not settle is a question, never a guess. Answer one that will come back as a rule
+  (`eda.intake rule`), from the page and not from memory; use `--this-part` when it depends on this datasheet.
 - Never edit a reviewed row to make a test pass. If a row looks wrong, report it with the page.
 - A datasheet PDF the engineer drags into the prompt arrives as a file path: for an import pass it to
   `eda.newpart --datasheet-pdf`; for an existing part use `eda.review attach <Value> <pdf>` (a second sheet: `--source <file>.pdf`, its URL in
@@ -59,7 +65,10 @@ documented.
 3. `.venv/bin/python -m eda.newpart part <Mfr> <Value> [--datasheet-url <url>] --datasheet-pdf <pdf>` writes the
    template and pin skeleton, copies and indexes the PDF into `out/ds/<Value>/` and checks each pin against the
    datasheet (OK pins are verified by the script; UNSURE ones you check by hand).
-4. Read the table crops under `out/ds/<Value>/crops/` (rerun `eda.extract.ds_index` for figures) to fill
+4. Set `category`, `package` and `description`, then run `.venv/bin/python -m eda.intake fill <Value>`: it writes the
+   rows, pin functions, land map and model check that scripts can settle and lists the rest as questions (docs/CLI.md
+   section 17). Work through that list only: do not reread rows it wrote. For what is left, read the table crops under
+   `out/ds/<Value>/crops/` (rerun `eda.extract.ds_index` for figures; `eda.extract.curves` reads values off a graph) to fill
    `component.toml`: function and cite for every pin, one `[param.<key>]` row per datasheet number. Add a `[land]`
    map when the datasheet prints a land pattern (see `eda.kicad.land_check`). Set `category` to a snake_case kind
    containing a library group word (ICs: amplifier, controller, driver, monitor, regulator...; mosfet; resistor;
@@ -143,5 +152,6 @@ documented.
   after review.
 
 ## After every change
-- Run `.venv/bin/python -m pytest` and `.venv/bin/python -m eda.check`. Both must pass before a commit. For library
-  work also `.venv/bin/python -m eda.lc status` and `.venv/bin/python -m eda.kicad build`.
+- Run `.venv/bin/python -m eda.gates`: every test, `eda.check`, `eda.lc status` and `eda.kicad build`, side by side. All
+  must pass before a commit.
+- An improvement you notice but were not asked for goes in `docs/IMPROVEMENTS.md`, and you ask the engineer.

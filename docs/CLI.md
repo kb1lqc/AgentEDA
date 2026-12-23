@@ -7,7 +7,8 @@ reruns the ones marked (tested), so they cannot silently go stale.
 
 Contents: 1 Setup and status, 2 Import a part, 3 Series part numbers, 4 Review, 5 Use a part, 6 Worst-case analysis,
 7 Part equations, 8 Families and capacitor series, 9 Stamp guard, 10 When something fails, 11 The KiCad library,
-12 Lifecycle, 13 Blocks and analysis, 14 Netlist check and boards.
+12 Lifecycle, 13 Blocks and analysis, 14 Netlist check and boards, 15 Board stress check, 16 Corroboration audit,
+17 Intake: rows, pins, land, models and graphs by script, 18 All gates at once.
 
 ## 1. Setup and status
 
@@ -884,3 +885,80 @@ Steps for a part:
 in the closing line) and shows a corroborated unreviewed row as `unreviewed (corroborated)`. It never needs the PDFs:
 it compares the committed reads with the rows (`eda.audit check` adds the table_xcheck veto when the PDF is here).
 Tested in `tests/test_audit.py`.
+
+## 17. Intake: rows, pins, land, models and graphs by script
+
+After `eda.newpart part`, one command fills what scripts can settle and lists the rest as questions:
+```
+.venv/bin/python -m eda.intake fill INA229AIDGS
+```
+Output of a fresh import of that part (into a copy of the repository, `category`, `package` and `description` filled
+first), about 4 s:
+```
+rows | 69 new | 85 printed rows read, 15 need judgement
+pins | 10 filled | 0 need judgement
+land | 5 rows | map written
+step | DIFF | seated: lowest point at z = -2.46 mm, not on the board; lies flat with rotate (xyz 90 0 90) ...
+14 x 6.6 Timing Requirements (SPI) | at what temperature do the limits of this table hold?
+    983a65 p.7 | SPI bit frequency, fSPI | - / - / 10 MHz
+    ...
+1 x component.toml | which pins does each of these rows limit?
+19 open questions, 6 different
+```
+Fill `category` before the first run: it decides whether the part has sister parts (below). `fill --dry-run` writes
+nothing. A row, pin field or land map that exists is never touched, so it can be run again after every answer.
+
+Rows it writes carry `origin = "script"` and no mark: they are `unreviewed`. The text layer and the rendered page
+(read by shape, `eda.extract.ink`) agree on their numbers. `eda.extract.table_xcheck` answers `UNSURE | not
+independent` for them, because it reads the same text layer. They need the same review as any other row.
+
+The questions are the only part that needs you. Answer each kind once:
+
+| Question | What to do |
+|---|---|
+| `at what temperature do the limits of this table hold?` | Read the page. `eda.intake rule <Value> scope "<table title>" 25C\|full\|partial\|na`; one statement for the whole datasheet: `rule <Value> scope "*" full --this-part` |
+| `what kind of table is this?` | `eda.intake rule <Value> kind "<table title>" abs_max\|rec_op\|electrical\|thermal\|mechanical\|skip` |
+| `unknown unit '..'` | `eda.intake rule <Value> unit "<printed>" <unit>` |
+| `the page image reads .. where the text says ..`, `several lines`, `between two columns`, `same labels` | Read the crop and write that row by hand (no `origin`); it leaves the list at the next fill |
+| `which pins does each of these rows limit?` and the other `component.toml` ones | Fill `check_pins`, `check_ambient`, `[ratings]` or the `[part]` fields |
+| a row that needs no entry (text of a figure, a duplicate) | `eda.intake drop <Value> <id> ... --why "<reason>"` |
+
+A rule is saved in `rules/<Manufacturer>.toml` with the part it was read on and answers the same question on every
+later part of that maker (titles are matched without their number). `--this-part` keeps it to this part: use it when
+the answer depends on this datasheet. `eda.intake questions <Value> --all` prints the open list again.
+`tests/test_intake.py` checks every saved rule.
+
+The readers can be run alone; none of these write anything:
+
+- `.venv/bin/python -m eda.extract.rows <pdf> [--pages a-b] [--package text] [--out json]`: every parameter table row with
+  its cells, unit, conditions and state, `READY` or `ASK` with the reasons.
+- `.venv/bin/python -m eda.extract.ink <pdf> <page> <x0> <y0> <x1> <y1>`: what the picture of one box reads as.
+- `.venv/bin/python -m eda.extract.pins <Value>`: function and cite per pin, from the row that holds its number and name.
+- `.venv/bin/python -m eda.extract.land <Value>`: land rows from a Texas Instruments land pattern drawing. The footprint
+  is not looked at, so `eda.kicad.land_check` stays an independent check.
+- `.venv/bin/python -m eda.extract.sibling <Value>`: rows of a new size of a series from its sister parts (same maker
+  and `category`, `series` set). A row is taken only when the new sheet prints the same block word for word or the
+  cell under the same heading, and the sisters agree. `eda.intake fill` uses it in place of the row reader for such parts.
+
+**Graphs.** `.venv/bin/python -m eda.extract.curves <pdf> <page>` lists the graphs of a page that are drawn as lines, with their
+axes and curves; add a graph number and x values to read every curve there:
+```
+.venv/bin/python -m eda.extract.curves docs/datasheets/infineon/infineon-isc035n10nm5lf2-datasheet-en.pdf 7 3 --x 12,20,40
+```
+Which curve is which is your judgement: compare the order of the curves with their labels on the page image, then
+write the rows with `curve = true`. `NOT READ` gives the reason; a graph stored as a picture is not listed.
+
+**3D models.** `.venv/bin/python -m eda.step [<Value> ...]` reads each STEP file (units, assembly positions, body box after the
+footprint's own turn and offset) and compares it with the part's body rows and pads:
+```
+GCM188 | OK | 1.60 x 0.81 x 0.89 mm | ...
+ERJ-2RKF | DIFF | 1.05 x 0.50 x 0.71 mm | height: model 0.71 mm, datasheet 0.3 to 0.4 mm (dim_t)
+```
+`OK`, `DIFF` with what is wrong (too tall, on its edge, not on the board), or `UNCHECKED` (no model, or no rows). Exit 1
+on any DIFF. Changing a footprint's model line makes a reviewed footprint `stale`: ask the engineer first.
+
+## 18. All gates at once
+
+`.venv/bin/python -m eda.gates` runs every test file, `eda.check`, `eda.lc status` and `eda.kicad build`, up to four at a time, one
+line each, and prints the output of any that fails. It runs the same tests as `pytest`; use it before every commit.
+Its closing line is `PASS: <n> gates, 0 failed, <n> s`.

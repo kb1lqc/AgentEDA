@@ -13,5 +13,5 @@ Set up the AgentEDA workspace from this directory. Do each step, report the resu
    and run it only after they say yes.
 5. `.venv/bin/python -m eda.fetch` downloads the datasheet PDFs the parts cite (a fresh checkout has none); report its
    closing line and list the `NEEDS UPLOAD` PDFs as the ones the engineer would have to drop or upload.
-6. Run `.venv/bin/python -m pytest` and `.venv/bin/python -m eda.check`; quote the PASS/FAIL lines.
+6. Run `.venv/bin/python -m eda.gates` (every test and check at once); quote its closing line and any FAIL.
 7. Tell the engineer the next steps: `/status`, `/import-part`, `/review`.

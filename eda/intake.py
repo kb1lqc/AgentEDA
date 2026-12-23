@@ -1,0 +1,523 @@
+"""Fill a new part from its datasheet: scripts write what two readers agree on, the model answers a short list.
+
+    python -m eda.intake fill <Value> [--dry-run]
+        Reads the part's datasheet (its datasheet_file) and writes what is missing from component.toml: [param] rows
+        (eda.extract.rows), pin functions and cites (eda.extract.pins) and a [land] map (eda.extract.land). A row, pin
+        field or land map that is already there is never touched. Checks the 3D model (eda.step). Everything that needs
+        judgement goes on the question list, out/intake/<Value>.json, printed grouped by reason.
+    python -m eda.intake questions <Value> [--all]
+        Prints the open questions again: one line per question, grouped; --all prints every row of a group.
+    python -m eda.intake rule <Value> unit "<printed>" <unit>
+    python -m eda.intake rule <Value> kind "<table title>" abs_max|rec_op|electrical|thermal|mechanical|skip
+    python -m eda.intake rule <Value> scope "<table title>" 25C|full|partial|na
+    python -m eda.intake rule <Value> scope "*" full --this-part
+        --this-part: the answer holds for this part only (kept with its questions, not in rules/); "*" is every table
+        that says nothing about temperature itself.
+        Without it a rule answers a question for good: the answer is written to rules/<Manufacturer>.toml with where it was read, applied
+        to this part at once (a fill), and used for every later part of that manufacturer. tests/test_intake.py checks
+        every saved rule.
+    python -m eda.intake drop <Value> <id> ... --why "<reason>"
+        Takes questions off the list that need no row (a duplicate, a figure's text). A question a hand-written row
+        answers goes away by itself at the next fill.
+
+Rows written here carry origin = "script" (text layer and page image agree, see eda.extract.rows) and no review mark:
+they are unreviewed like any new row. eda.extract.table_xcheck does not call them AGREE: it reads the same text layer.
+"""
+
+import argparse
+import json
+import re
+import sys
+import tomllib
+
+from . import audit as A
+from .extract import rows as R
+from .part import ROOT, find, read_toml
+
+ORIGIN = "script"
+KINDS = [("abs_max", r"(?i)absolute max|maximum ratings?\b|\besd\b"),
+         ("rec_op", r"(?i)recommended operating|^(?:table \d+\W+)?(?:general )?operating conditions"),
+         ("thermal", r"(?i)thermal (?:info|char|data|resist)|package thermal"),
+         ("mechanical", r"(?i)mechanical data|^(?:\d[\d.]*\s+)?package\b|package outline|dimensions"),
+         ("electrical", r"(?i)character|switching|timing|gate charge|reverse diode|consumption|accuracy|specification|requirements")]
+ASCII = [("\u00b0", "deg"), ("\u2103", "degC"), ("\u00b1", "+/-"), ("\u00b5", "u"), ("\u03bc", "u"), ("\u03a9", "ohm"),
+         ("\u2264", "<="), ("\u2265", ">="), ("\u221a", "sqrt "), ("\u03b8", "theta"), ("\u0398", "Theta"),
+         ("\u03a8", "Psi"), ("\u03c8", "Psi"), ("\u0394", "d"), ("\u2191", " rising"), ("\u2193", " falling"),
+         ("\u2013", "-"), ("\u2212", "-"), ("\u2010", "-"), ("\u2011", "-"), ("\u2014", "-"), ("\u00d7", "x"), ("\u201c", "'"), ("\u201d", "'"), ("\u2019", "'"), ('"', "'"), ("\\", "/")]
+TEMP = re.compile(r"T([AJC]|amb|case)?\s*=\s*([-+]?\d+)\s*(?:degC)?\s*(?:to|\.\.\.?)\s*([-+]?\d+)\s*degC", re.I)
+TEMP2 = re.compile(r"([-+]?\d+)\s*(?:degC)?\s*<=?\s*T([AJC]|amb)?\s*<=?\s*([-+]?\d+)\s*degC", re.I)
+AT25 = re.compile(r"T(?:[AJC]|amb|case|pcb)?\s*=\s*\+?25\s*degC", re.I)
+ALONE = re.compile(r"T([AJC]|amb|case)?\s*=\s*([-+]?\d+)\s*degC(?!\s*to)", re.I)
+
+
+TEMPERATURE = "at what temperature do the limits of this table hold?"
+
+
+def plain(t):
+    for a, b in ASCII:
+        t = t.replace(a, b)
+    return " ".join(t.encode("ascii", "ignore").decode().split())
+
+
+def rules_file(maker, root=ROOT):
+    return root / "rules" / (re.sub(r"[^A-Za-z0-9]+", "", maker) + ".toml")
+
+
+def load_rules(maker, root=ROOT):
+    """{"unit": {printed: unit}, "kind": {masked title: kind}, "scope": {masked title: scope}} of a manufacturer."""
+    f = rules_file(maker, root)
+    out = {"unit": {}, "kind": {}, "scope": {}}
+    for r in (read_toml(f).get("rule") or []) if f.is_file() else []:
+        out[r["about"]][r["printed"]] = r["answer"]
+    return out
+
+
+def mask(title):
+    """A table title without its number, so a rule fits the maker's next datasheet: 'Table 4 Static characteristics'
+    and '7.5 Electrical Characteristics' -> 'static characteristics', 'electrical characteristics'."""
+    t = re.sub(r"^(?:Table\s+)?\d+(?:[.-]\d+)*\s*[.:]?\s*", "", plain(title), flags=re.I)
+    return re.sub(r"\s*\(continued\)|\s*\(.*unless otherwise.*$", "", t, flags=re.I).strip(" .:").lower()
+
+
+def kind_of(row, rules):
+    t = mask(row["table"])
+    if t in rules["kind"]:
+        return rules["kind"][t]
+    if A.norm_unit(row["unit"]) == "degC/W" and re.match(r"(?i)R|[\u03b8\u0398\u03a8\u03c8]|theta|psi|therm",
+                                                        row["symbol"] or row["name"]):
+        return "thermal"
+    known = next((k for k, pat in KINDS if re.search(pat, row["table"])), None)
+    if known is None and mask(row["table"]) and set(row["cells"]) <= {"min", "typ", "max"}:
+        return "electrical"  # MIN / TYP / MAX columns under a title that names no other kind of table
+    return known
+
+
+def scope_of(row, kind, rules, span):
+    """25C, full, partial or na, or None when the page does not say. span: (lowest, highest) operating temperature."""
+    if kind != "electrical":
+        return "na"
+    own, table = plain(row["conditions"]), plain(row["table_conditions"])
+    for text in (own, table):
+        m, n = TEMP.search(text), TEMP2.search(text)
+        if m or n:
+            lo, hi = (int(m[2]), int(m[3])) if m else (int(n[1]), int(n[3]))
+            if text is table and AT25.search(text) and re.search(r"(?i)typical", text) and \
+                    not {"min", "max"} & set(row["cells"]):
+                return "25C"  # 'typical values at 25 degC' of a full-range table
+            return "full" if span and lo <= span[0] and hi >= span[1] else "partial" if span else None
+        if AT25.search(text):
+            if re.search(r"(?i)typical", text) and {"min", "max"} & set(row["cells"]):
+                break  # only the typical values are said to hold at 25 degC
+            return "25C"
+        if text is own and ALONE.search(text):
+            return "partial"
+    return rules["scope"].get(mask(row["table"])) or rules["scope"].get("*")
+
+
+def span_of(rows):
+    """(lowest, highest) recommended ambient (else junction) temperature the datasheet prints, or None."""
+    found, other = {}, {}
+    for r in rows:
+        named = re.search(r"(?i)operating", r["name"]) and re.search(r"(?i)temperature", r["name"]) and \
+            not re.search(r"(?i)storage", r["name"])
+        rec = re.search(KINDS[1][1], r["table"])
+        if r["status"] == "READY" and A.norm_unit(r["unit"]) == "degC" and (named or rec):
+            try:
+                c = A.printed_canon(r)[0]
+                (found if rec else other).setdefault((r["symbol"] or r["name"])[:2].upper(), (c["min"][0], c["max"][0]))
+            except (ValueError, KeyError, TypeError):
+                pass
+    found = found or other  # an absolute maximum range only where no operating conditions table prints one
+    return found.get("TA") or found.get("TJ") or next(iter(found.values()), None)
+
+
+def number(x):
+    return int(x) if float(x).is_integer() and abs(x) < 1e15 else x
+
+
+def limits(row, pins):
+    """The min/typ/max fields of a printed row in its printed unit. ValueError when a cell needs judgement."""
+    out, cells = {}, dict(row["cells"])
+    if "value" in cells:
+        item, _ = A.parse_cell(cells["value"])
+        if item[0] == "num":
+            f = {"abs_max": "max", "rec_op": None}.get(row["kind"], "typ")
+            if f is None or (f == "max" and item[1] <= 0):
+                raise ValueError("one value: is it a minimum, a typical or a maximum?")
+            return {f: number(item[1])}
+        cells = {"max": cells["value"]} if item[0] in ("pm", "range", "max", "rrange") else {}
+        if not cells:
+            raise ValueError(f"value cell {row['cells']['value']!r}")
+
+    def ref(item, f):
+        if item[0] == "num":
+            return number(item[1])
+        if item[0] != "ref":
+            raise ValueError(f"cell {row['cells'].get(f, '')!r} needs judgement")
+        pin = sorted({p for p in pins if A.ground(p) == A.ground(item[1])})
+        if A.ground(item[1]) is None and not pin:
+            return number(item[2])
+        if len(pin) != 1:
+            raise ValueError(f"limit against {item[1]}: which pin?")
+        out[f + "_ref"] = pin[0]
+        return number(item[2])
+
+    if "typ" in cells and len(cells) > 1 and all("%" in t for f, t in cells.items() if f != "typ") and \
+            "%" not in cells["typ"]:  # MIN -10 %, TYP 50 us, MAX +10 %
+        ends = {f: A.parse_cell(t)[0] for f, t in cells.items()}
+        if set(ends) != {"min", "typ", "max"} or any(e[0] != "num" for e in ends.values()):
+            raise ValueError("a percent limit around a typical value, one side only")
+        return {"typ": number(ends["typ"][1]), "tol_pct": [number(ends["min"][1]), number(ends["max"][1])]}
+    for f, text in cells.items():
+        item, _ = A.parse_cell(text)
+        if item is None:
+            continue
+        if item[0] == "pm":
+            if f == "max" and "min" not in cells:
+                if "typ" in cells or row["kind"] == "electrical":
+                    out.update(sym=True, max=number(item[1]))
+                else:
+                    out.update(min=number(-item[1]), max=number(item[1]))
+            elif f == "typ":
+                out["typ"] = number(item[1])
+                if not cells.get("max", "").startswith("\u00b1"):
+                    out["typ_pm"] = True
+            else:
+                raise ValueError(f"+/- in the {f} cell")
+        elif item[0] in ("range", "rrange"):
+            a, b = item[1:] if item[0] == "rrange" else (("num", item[1]), ("num", item[2]))
+            out.update(min=ref(a, "min"), max=ref(b, "max"))
+        elif item[0] == "max" and f in ("max", "typ"):
+            out["max"] = number(item[1])
+        else:
+            out[f] = ref(item, f)
+    if not {"min", "typ", "max"} & out.keys():
+        raise ValueError("no limit")
+    if all(isinstance(out.get(k, 0), (int, float)) and out.get(k, 0) <= 0 for k in ("min", "typ", "max")) and \
+            "max" in out and "typ" in out and "min" not in out and out["max"] < out["typ"]:
+        out["min"] = out.pop("max")  # a P-channel part prints limits by size: -1 typ, -2 max
+    elif {"min", "max"} <= out.keys() and not {"min_ref", "max_ref"} & out.keys() and out["min"] > out["max"]:
+        if out["min"] > 0:
+            raise ValueError("min above max")
+        out["min"], out["max"] = out["max"], out["min"]
+    return out
+
+
+def label(row):
+    return ", ".join(plain(t) for t in (row["name"], row["symbol"], row["conditions"]) if t)
+
+
+def to_param(r, pins, rules, span):
+    """(param table, "") for a READY printed row, else (None, the question it raises)."""
+    row = dict(r)
+    printed = row["unit"]
+    row["unit"] = rules["unit"].get(plain(printed), printed)
+    fixable = [w for w in r["why"] if not (w.startswith("unknown unit") and plain(printed) in rules["unit"])]
+    kind = kind_of(row, rules)
+    if kind == "skip":
+        return None, ""
+    if fixable:
+        return None, "; ".join(fixable)
+    if kind is None:
+        return None, "what kind of table is this?"
+    row["kind"] = kind
+    try:
+        vals = limits(row, pins)
+        A.unit_scale(row["unit"])
+    except ValueError as e:
+        return None, str(e)
+    scope = scope_of(row, kind, rules, span)
+    if scope is None:
+        return None, TEMPERATURE
+    page = f"p.{row['printed']}" if row["printed"] else f"PDF p.{row['page']}"
+    out = {"name": plain(row["name"] or row["symbol"])}
+    if row["symbol"]:
+        out["symbol"] = plain(row["symbol"])
+    out.update(kind=kind, scope=scope, **vals, unit=A.norm_unit(row["unit"]))
+    cond = [plain(row["conditions"])]
+    if row["table_conditions"] and kind == "electrical":
+        cond.append(plain(row["table_conditions"]) + " (table header)")
+    out["conditions"] = "; ".join(c for c in cond if c)
+    out["cite"] = f"DS {page}, {plain(row['table'])}, {label(row)}"
+    out["origin"] = ORIGIN
+    back = dict(row)
+    if row["cells"].keys() >= {"max"} and "min" in out and "sym" not in out and \
+            not any(k in out for k in ("min_ref", "max_ref")) and all(out.get(k, 0) <= 0 for k in ("min", "typ", "max")):
+        c = row["cells"]  # printed by size, stored by value: compare with the ends exchanged
+        if A.parse_cell(c["max"])[0] == ("num", float(out["min"])):
+            back["cells"] = {**{k: v for k, v in c.items() if k == "typ"}, "min": c["max"], **({"max": c["min"]} if "min" in c else {})}
+    if A.compare(out, back)[0] != "match":
+        return None, "the row does not read back as printed"
+    return out, ""
+
+
+def slug(t):
+    return re.sub(r"_+", "_", re.sub(r"[^a-z0-9]+", "_", plain(t).lower())).strip("_")[:40].strip("_")
+
+
+def key_of(param, taken):
+    """A new key: symbol (else name) and what the row is; a letter-and-count suffix on a repeat."""
+    base = slug(param.get("symbol") or param["name"]) or "row"
+    base = "p_" + base if base[0].isdigit() else base
+    end = {"abs_max": "abs", "rec_op": "rec", "electrical": {"25C": "25c"}.get(param["scope"], param["scope"])}
+    key = "_".join(x for x in (base, end.get(param["kind"], "")) if x)
+    n, k = 2, key
+    while k in taken:
+        k, n = f"{key}_x{n}", n + 1
+    return k
+
+
+def toml_value(v):
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, str):
+        return json.dumps(v)
+    if isinstance(v, (list, tuple)):
+        return "[" + ", ".join(toml_value(x) for x in v) + "]"
+    return repr(v)
+
+
+def toml_table(head, t):
+    w = max(len(k) for k in t)
+    return "\n".join([f"[{head}]"] + [f"{k:<{w}} = {toml_value(v)}" for k, v in t.items()]) + "\n"
+
+
+def covered(row, params):
+    """The key of a stored row that already holds this printed row (same page, same numbers), or None."""
+    pages = {str(row["printed"]), str(row["page"])}
+    for k, p in params.items():
+        m = re.match(r"DS (?:PDF )?p\.(\d+)", p.get("cite", ""))
+        if not m or m[1] not in pages or p.get("curve"):
+            continue
+        if row["symbol"] and p.get("symbol") and slug(row["symbol"]) != slug(p["symbol"]):
+            continue
+        try:
+            if A.compare(p, row)[0] == "match":
+                return k
+        except (ValueError, KeyError, TypeError):
+            continue
+    return None
+
+
+def propose(data, printed_rows, rules):
+    """({new key: param}, [question]) for the printed rows a part does not hold yet."""
+    params, pins = dict(data.get("param") or {}), [p["name"] for p in data.get("pin", [])]
+    span, new, ask = span_of(printed_rows), {}, []
+    for r in printed_rows:
+        if covered(r, params):
+            continue
+        p, why = to_param(r, pins, rules, span)
+        if p:
+            if covered(r, new):
+                continue
+            new[key_of(p, {**params, **new})] = p
+        elif why:
+            ask.append({"about": "row", "page": r["printed"] or f"PDF {r['page']}", "table": r["table"],
+                        "label": label(r), "printed": R.shown(r), "why": why})
+    return new, ask
+
+
+def queue_file(value, root=ROOT):
+    return root / "out" / "intake" / f"{value}.json"
+
+
+def ident(q):
+    import hashlib
+    return hashlib.sha256("|".join(str(q[k]) for k in ("about", "page", "table", "label", "printed")).encode()).hexdigest()[:6]
+
+
+def load_queue(value, root=ROOT):
+    f = queue_file(value, root)
+    return json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {"open": [], "dropped": {}}
+
+
+def save_queue(value, queue, root=ROOT):
+    f = queue_file(value, root)
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps(queue, indent=1), encoding="utf-8")
+
+
+def fill(value, dry=False, root=ROOT):
+    """(lines, questions) after writing what the scripts can settle."""
+    from . import step
+    from .extract import land, pins, sibling
+    folder = find(value)[0]
+    toml = folder / "component.toml"
+    data = read_toml(toml)
+    part = data["part"]
+    pdf = root / part.get("datasheet_file", "-")
+    if not pdf.is_file():
+        return [f"datasheet | FAIL | {part.get('datasheet_file') or 'no datasheet_file'} is not here (eda.fetch)"], None
+    rules = load_rules(part.get("manufacturer") or folder.parent.name, root)
+    old = load_queue(value, root)
+    for about, shown, answer in old.get("answers", []):
+        rules[about][shown] = answer
+    sheets = {"": pdf, **{n: root / "docs/datasheets" / n for n in data.get("sources", {})}}
+    sisters = sibling.sources(folder.parent.name, value, part.get("category"), root) if part.get("category") else []
+    printed = [] if sisters else R.read_pdf(str(pdf), None, f"{part.get('package', '')} {value}")
+    if sisters:
+        new, ask = sibling.propose(value, data, {n: str(p) for n, p in sheets.items() if p.is_file()}, folder.parent.name, root)
+    else:
+        new, ask = propose(data, printed, rules)
+    text, lines = toml.read_text(encoding="utf-8"), []
+    how = f"{len(sisters)} sister parts ({', '.join(x[0] for x in sisters[:3])}{', ...' if len(sisters) > 3 else ''})" if sisters else \
+        f"{len(printed)} printed rows read"
+    lines.append(f"rows | {len(new)} new | {how}, {len(ask)} need judgement")
+    text, done, more = pins.fill(text, data, str(pdf))
+    if more and sisters:
+        text, again, more = pins.fill(text, tomllib.loads(text), str(pdf), sibling.pins(sisters, str(pdf)))
+        done += again
+    lines.append(f"pins | {done} filled | {len(more)} need judgement")
+    ask += more
+    block, keys, more = land.propose(data, str(pdf))
+    lines.append(f"land | {len(keys)} rows | {'; '.join(q['why'] for q in more) or 'map written' if keys or more else 'map already there'}")
+    ask += more
+    if new or block:
+        if not text.endswith("\n"):
+            text += "\n"
+        if new:
+            text += "\n# ---- rows written by eda.intake (origin = script): unreviewed\n"
+            text += "".join("\n" + toml_table(f"param.{k}", p) for k, p in new.items())
+        text += block
+    state, size, why = step.check(folder, data)
+    lines.append(f"step | {state} | {'; '.join(why) or 'ok'}")
+    if state == "DIFF":
+        ask.append({"about": "step", "page": "-", "table": "3D model", "label": part["step"], "printed": str(size),
+                    "why": "; ".join(why)})
+    if not dry:
+        ask += gaps({**data, "param": {**(data.get("param") or {}), **new}})
+    for q in ask:
+        q["id"] = ident(q)
+    ask = [q for q in ask if q["id"] not in old["dropped"]]
+    if not dry:
+        tomllib.loads(text)  # never write a file that does not parse
+        if text != toml.read_text(encoding="utf-8"):
+            toml.write_text(text, encoding="utf-8")
+        save_queue(value, {**old, "open": ask}, root)
+    return lines, ask
+
+
+def gaps(data):
+    """Questions about what no table prints: the part's own fields and the marks eda.stress and the symbol need."""
+    out = []
+
+    def add(label, printed, why):
+        out.append({"about": "part", "page": "-", "table": "component.toml", "label": label, "printed": printed, "why": why})
+
+    part, params = data["part"], data.get("param") or {}
+    empty = [k for k in ("description", "category", "package") if not part.get(k)]
+    if empty:
+        add("[part] " + ", ".join(empty), "-", "fill these fields")
+    if not data.get("ratings"):
+        add("[ratings]", "-", "which rows does the symbol show?")
+    limits_v = [k for k, p in params.items() if p.get("kind") in ("abs_max", "rec_op") and p.get("unit") == "V"]
+    if limits_v and not any("check_pins" in p for p in params.values()):
+        add("check_pins", ", ".join(limits_v), "which pins does each of these rows limit?")
+    temps = [k for k, p in params.items() if p.get("kind") == "rec_op" and p.get("unit") == "degC"]
+    if temps and not any(p.get("check_ambient") for p in params.values()):
+        add("check_ambient", ", ".join(temps), "which row is the operating ambient?")
+    return out
+
+
+def show(ask, every=False):
+    """The questions, grouped by reason and table so one rule can answer many; the last line counts them."""
+    groups = {}
+    for q in ask:
+        why = re.sub(r"'[^']*'", "..", q["why"]) if not q["why"].startswith("unknown unit") else q["why"].split(";")[0]
+        groups.setdefault((why, "every such table" if why == TEMPERATURE else q["table"]), []).append(q)
+    out = []
+    for (why, table), qs in sorted(groups.items(), key=lambda kv: -len(kv[1])):
+        out.append(f"{len(qs)} x {table} | {why}")
+        if len({q["table"] for q in qs}) > 1:
+            out.append("    tables: " + "; ".join(dict.fromkeys(q["table"][:60] for q in qs)))
+        for q in qs if every else qs[:3]:
+            out.append(f"    {q['id']} p.{q['page']} | {q['label'][:90]} | {q['printed']}")
+        if len(qs) > 3 and not every:
+            out.append(f"    ... {len(qs) - 3} more (--all)")
+    return out + [f"{len(ask)} open questions, {len(groups)} different"]
+
+
+ANSWERS = {"kind": {"abs_max", "rec_op", "electrical", "thermal", "mechanical", "skip"},
+           "scope": {"25C", "full", "partial", "na"}}
+
+
+def add_rule(value, about, printed, answer, root=ROOT, here=False):
+    """Append one rule to the maker's file; returns the message, raises ValueError for one that is not valid."""
+    data = read_toml(find(value)[0] / "component.toml")
+    maker = data["part"].get("manufacturer") or find(value)[0].parent.name
+    printed = plain(printed) if about == "unit" or printed == "*" else mask(printed)
+    if printed == "*" and not (here and about == "scope"):
+        raise ValueError('"*" is for scope with --this-part')
+    if about == "unit":
+        A.unit_scale(answer)
+    elif answer not in ANSWERS[about]:
+        raise ValueError(f"{answer!r} is not one of {', '.join(sorted(ANSWERS[about]))}")
+    if here:
+        q = load_queue(value, root)
+        q.setdefault("answers", []).append([about, printed, answer])
+        save_queue(value, q, root)
+        return f"{value} only: {about} {printed!r} -> {answer}"
+    if printed in load_rules(maker, root)[about]:
+        raise ValueError(f"{rules_file(maker, root).name} already answers {about} {printed!r}")
+    f = rules_file(maker, root)
+    f.parent.mkdir(exist_ok=True)
+    head = "" if f.is_file() else f"# What {maker} datasheets print that a script cannot know. Written by eda.intake rule.\n"
+    with f.open("a", encoding="utf-8") as fh:
+        fh.write(head + "\n" + toml_table("rule", {"about": about, "printed": printed, "answer": answer, "seen": value})
+                 .replace("[rule]", "[[rule]]"))
+    return f"{f.relative_to(root)}: {about} {printed!r} -> {answer}"
+
+
+def main(argv=None, root=ROOT):
+    args = sys.argv[1:] if argv is None else argv
+    ap = argparse.ArgumentParser(prog="python -m eda.intake", description="Fill a new part from its datasheet.")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("fill")
+    p.add_argument("value")
+    p.add_argument("--dry-run", action="store_true")
+    p = sub.add_parser("questions")
+    p.add_argument("value")
+    p.add_argument("--all", action="store_true")
+    p = sub.add_parser("rule")
+    p.add_argument("value")
+    p.add_argument("about", choices=("unit", "kind", "scope"))
+    p.add_argument("printed")
+    p.add_argument("answer")
+    p.add_argument("--this-part", action="store_true")
+    p = sub.add_parser("drop")
+    p.add_argument("value")
+    p.add_argument("ids", nargs="+")
+    p.add_argument("--why", required=True)
+    a = ap.parse_args(args)
+    try:
+        if a.cmd == "questions":
+            ask = load_queue(a.value, root)["open"]
+            print("\n".join(show(ask, a.all)))
+            return 0
+        if a.cmd == "drop":
+            q = load_queue(a.value, root)
+            known = {x["id"] for x in q["open"]}
+            missing = [i for i in a.ids if i not in known]
+            if missing:
+                print(f"FAIL: no open question {', '.join(missing)}")
+                return 1
+            q["dropped"].update({i: a.why for i in a.ids})
+            q["open"] = [x for x in q["open"] if x["id"] not in a.ids]
+            save_queue(a.value, q, root)
+            print(f"{len(a.ids)} dropped, {len(q['open'])} open")
+            return 0
+        if a.cmd == "rule":
+            print(add_rule(a.value, a.about, a.printed, a.answer, root, a.this_part))
+        lines, ask = fill(a.value, getattr(a, "dry_run", False), root)
+    except (ValueError, KeyError, LookupError, OSError) as e:
+        print(f"FAIL: {e}")
+        return 1
+    print("\n".join(lines))
+    if ask is None:
+        return 1
+    print("\n".join(show(ask)))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

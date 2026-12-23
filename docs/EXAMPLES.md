@@ -52,9 +52,10 @@ drop the PDF):
 
 Found INA821IDGK.zip in ~/Downloads; unzipping to docs/vendor/INA821IDGK/. Copying the datasheet into docs/datasheets/.
 PASS: eda.check INA821IDGK. The part is unreviewed.
-- Pins filled from the Pin Functions table; the script confirmed <n> of <n> against the datasheet.
-- <n> parameter rows filled; the cross-check agreed on <n>. <n> disagreed, I checked each against the page image:
-  <key>: <result>.
+- <n> parameter rows, <n> pin functions and the land pattern were written by script; the datasheet's text and the
+  picture of the page agree on every number. They are unreviewed like any new row.
+- The script asked <n> questions; I answered <n> from the page and kept <n> as a rule for Texas Instruments parts.
+- One is yours: <question>.
 - No STEP model: step = "none" (open item).
 - The table prints a pin type that disagrees with the symbol on pins 2 and 3; I kept the symbol's and noted why.
 Next: /review INA821IDGK
@@ -75,6 +76,15 @@ a file path, Claude says so and asks for the path or a URL, because the scripts 
 instead: "import the INA821IDGK, datasheet at <url>, files are in Downloads". If the files are not where Claude
 looks, it asks you for the location. If a number is not in the datasheet, the row stays empty and is listed as an
 open item; Claude does not estimate.
+
+You can also ask for a value from a graph, or about the 3D models:
+
+```
+> what does the safe operating area of the ISC035 allow at 40 V for 1 ms?
+> are any of the 3D models wrong?
+```
+Claude reads the graph from its drawn lines and shows you which curve it took, or lists the models whose height or
+position does not match the datasheet.
 
 ## 4. Review and stamp
 
