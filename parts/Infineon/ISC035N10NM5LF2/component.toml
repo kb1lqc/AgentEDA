@@ -700,12 +700,12 @@ name       = "Drain current limit, SOA, TC = 125 degC, tp = 100 ms, VDS = 12 V (
 symbol     = "ID"
 kind       = "electrical"
 scope      = "na"
-typ        = 13.7
+typ        = 14.2
 unit       = "A"
 conditions = "ID = f(VDS), TC = 125 degC, D = 0; tp = 100 ms; VDS = 12 V"
 cite       = "DS p.7, Diagram 4 Safe operating area (figure), curve"
 curve      = true
-note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the printed decade gridlines; independently re-read by a verifier within +/-2.3 %); read accuracy about +/-2 %. Not a bound."
+note       = "Read off the drawn line of the PDF (eda.extract.curves: 14.16 A), which replaces a pixel read of 13.7 A; the line falls as 1/VDS from 12 V to 20 V (14.16 A x 12 V = 8.50 A x 20 V). Read accuracy about +/-2 %. Not a bound."
 unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
 
 [param.soa_tc125_100ms_20v]
@@ -1981,3 +1981,16 @@ note       = "Defined by design. Not subject to production test (footnote 10)."
 
 [pins]
 reviewed = "kb1lqc 2026-11-26 532281e14093"
+
+# ---- rows written by eda.intake (origin = script): unreviewed
+
+[param.transconductance_25c]
+name       = "Transconductance"
+kind       = "electrical"
+scope      = "25C"
+min        = 26
+typ        = 52
+unit       = "S"
+conditions = "gfs |VDS|>=2|ID|RDS(on)max, ID=50 A; at T =25 degC, unless otherwise specified (table header)"
+cite       = "DS p.5, Table 4 Static characteristics, Transconductance, gfs |VDS|>=2|ID|RDS(on)max, ID=50 A"
+origin     = "script"

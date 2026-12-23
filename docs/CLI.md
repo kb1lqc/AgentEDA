@@ -912,6 +912,10 @@ Rows it writes carry `origin = "script"` and no mark: they are `unreviewed`. The
 (read by shape, `eda.extract.ink`) agree on their numbers. `eda.extract.table_xcheck` answers `UNSURE | not
 independent` for them, because it reads the same text layer. They need the same review as any other row.
 
+A row also carries, as printed, the test setup listed above its table and the text of the notes its cells point to. A
+printed row that the library holds in another form (another name, a limit stored against a pin, a variant's row) is not
+written again; rows of another package, and running text, are left out.
+
 The questions are the only part that needs you. Answer each kind once:
 
 | Question | What to do |
@@ -952,10 +956,11 @@ write the rows with `curve = true`. `NOT READ` gives the reason; a graph stored 
 footprint's own turn and offset) and compares it with the part's body rows and pads:
 ```
 GCM188 | OK | 1.60 x 0.81 x 0.89 mm | ...
-ERJ-2RKF | DIFF | 1.05 x 0.50 x 0.71 mm | height: model 0.71 mm, datasheet 0.3 to 0.4 mm (dim_t)
+ERJ-2RKF | OK | 1.05 x 0.50 x 0.35 mm | -
 ```
 `OK`, `DIFF` with what is wrong (too tall, on its edge, not on the board), or `UNCHECKED` (no model, or no rows). Exit 1
-on any DIFF. Changing a footprint's model line makes a reviewed footprint `stale`: ask the engineer first.
+on any DIFF. `.venv/bin/python -m eda.step fit <Value>` scales a block model drawn at a generic height (chip resistors) to
+the datasheet's nominal height; the footprint file does not change. Changing a footprint's model line makes a reviewed footprint `stale`: ask the engineer first.
 
 ## 18. All gates at once
 

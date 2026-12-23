@@ -113,7 +113,8 @@ def page_lines(page):
 
 def page_note(lines):
     """The 'at Tj = 25 °C, unless otherwise specified' line printed once above several tables of a page."""
-    said_so = lambda ln: re.search(r"(?i)unless otherwise (?:noted|specified)", ln["text"]) and len(ln["text"]) < 160  # noqa: E731
+    said_so = lambda ln: re.search(r"(?i)unless otherwise (?:noted|specified)", ln["text"]) and len(ln["text"]) < 160 \
+        and "parameters given in" not in ln["text"]  # noqa: E731  (that is the start of a paragraph: eda.intake.setups)
     at = next((i for i in range(len(lines) - 1, -1, -1) if said_so(lines[i])), None)
     if at is None:
         return ""
@@ -374,6 +375,8 @@ MARK = re.compile(r"(?:^|(?<=\s))\d{1,2}\)(?=\s|$)|(?<=[A-Za-z])\d\)$")  # Infin
 
 def tidy(row):
     """Labels without footnote markers; a symbol printed at the end of the name ('Junction Temperature, TJ')."""
+    row["marks"] = sorted({int(n) for t in (row["symbol"], row["name"], row["conditions"], *row["cells"].values())
+                           for m in FOOTREF.findall(t) for n in re.findall(r"\d+", m)})
     for k in ("symbol", "name", "conditions"):
         row[k] = " ".join(MARK.sub("", FOOTREF.sub("", row[k])).split()).strip(" ,")
         if row[k] == "-":
@@ -425,10 +428,13 @@ def grid_table_rows(page, rules):
         if not cs or sum(len(c["text"].split()) for c in cs) < 0.95 * len(inside):
             continue  # not ruled on every side: words lie outside the cells
         rows = {}
+        # headings end where the cell that says Symbol or Parameter ends: a first row of formulas is not a heading
+        ends = [c["box"][3] for c in cs if re.match(r"(?i)\W*(symbols?|parameters?|ratings?)\b", c["text"]) and c["header"]]
+        floor = max(ends, default=1e9) - 2
         for v in cs:
             if v["header"] or v["kind"] is None or not re.search(r"\w", v["text"]):
                 continue  # blank or a dash
-            other = tuple(h["text"] for h in v["heads"] if h["box"][0] > l + 5 and not re.search(r"(?i)\b(min|typ|max|value)", h["text"]))
+            other = tuple(h["text"] for h in v["heads"] if h["box"][0] > l + 5 and h["box"][1] < floor and not re.search(r"(?i)\b(min|typ|max|value)", h["text"]))
             rows.setdefault((v["box"][1], v["box"][3], other), []).append(v)
         rows = merged(rows)
         for (y0, y1, other), vs in rows.items():

@@ -723,3 +723,15 @@ ep_l     = "land_tab_along"
 # Second sheets the cites name in parentheses: where eda.fetch downloads them.
 [sources]
 "infineon-pg-tdson-8-58-fpd-pdf-footprint-en.pdf" = { url = "https://www.infineon.com/assets/row/public/packages/202/footprint_download/infineon-pg-tdson-8-58-fpd-pdf-footprint-en.pdf", sha256 = "28b42669a60df989c7ca94112ebb94698b754d5b204cc993538bb8d8f96510dc" }
+
+# ---- rows written by eda.intake (origin = script): unreviewed
+
+[param.transconductance_25c]
+name       = "Transconductance"
+kind       = "electrical"
+scope      = "25C"
+typ        = 51
+unit       = "S"
+conditions = "gfs |VDS|>=2|ID|RDS(on)max, ID=-25 A; at Tj=25 degC, unless otherwise specified (table header)"
+cite       = "DS p.4, Table 4 Static characteristics, Transconductance, gfs |VDS|>=2|ID|RDS(on)max, ID=-25 A"
+origin     = "script"

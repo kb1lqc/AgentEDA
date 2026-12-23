@@ -40,7 +40,7 @@ datasheet_date = "2026-12"                 # the catalog edition (cover "2026.12
 temp_grade     = "-55 to 155 degC"           # informational; the number lives in param category_temp (DS p.20)
 kicad_symbol    = "ERA-6AEB.kicad_sym"          # vendor (Ultra Librarian) symbol, fixed up
 kicad_footprint = "ERA-6AEB.kicad_mod"          # vendor N footprint, pads from DMM0000COL17 (middle of each land range)
-step            = "ERA-6AEB.step"               # Panasonic model via Ultra Librarian (generic 0.711 mm height vs DS T 0.50 +/-0.10: visual only)
+step            = "ERA-6AEB.step"               # Panasonic model via Ultra Librarian, height scaled from 0.711 to 0.5 mm (dim_t typ) with eda.step fit
 
 # Symbol fields (eda.ratings): field -> the cited row (or row.column) it shows, with that row's review state.
 [ratings]

@@ -5,6 +5,11 @@
         prints one line per part: `<Value> | OK|DIFF|UNCHECKED | <size x, y, z> | <findings>`, then PASS or FAIL with
         counts. Exit 1 on any DIFF.
 
+    python -m eda.step fit <Value>
+        Scales the part's own .step in z to the datasheet's nominal height and checks it again. Only for a block model
+        (flat, square faces, standing on z = 0), such as a chip resistor drawn at a generic height. The footprint, and
+        so its review mark, does not change.
+
 Checks:
   seated    the lowest point is at the board surface (SEAT_TOL_MM): a model on edge or sunk into the board fails. The
             finding names the quarter turns that lay it flat.
@@ -285,11 +290,46 @@ def check(folder, data=None):
     return ("DIFF" if bad else "OK"), size, bad + notes
 
 
+def fit(value):
+    """Scale the part's STEP model in z to the datasheet's nominal height (the typ of its height row, else the middle)."""
+    folder = find(value)[0]
+    data = read_toml(folder / "component.toml")
+    file, params = folder / data["part"]["step"], data.get("param") or {}
+    rows = [params[k] for k in size_rows(data)["height"] if isinstance(params.get(k), dict)]
+    if len(rows) != 1 or not ("typ" in rows[0] or {"min", "max"} <= rows[0].keys()):
+        raise ValueError("needs one height row with a typ, or a min and a max")
+    want = float(rows[0].get("typ", (rows[0].get("min", 0) + rows[0].get("max", 0)) / 2))
+    text = file.read_bytes().decode("utf-8")  # bytes: the file keeps its line ends
+    if re.search(r"=\s*(CYLINDRICAL|SPHERICAL|TOROIDAL|CONICAL|B_SPLINE)|=\s*(CIRCLE|ELLIPSE|ITEM_DEFINED_TRANSFORMATION|MAPPED_ITEM)", text):
+        raise ValueError(f"{file.name} is not made of flat faces only: scaling it would distort it")
+    slant = [d for d in re.findall(r"=\s*DIRECTION\s*\([^(]*\(([^)]*)\)", text) if sum(float(x) != 0 for x in d.split(",")) != 1]
+    if slant:
+        raise ValueError(f"{file.name} has slanted faces: scaling it would leave their directions wrong")
+    box = bbox(Step(text).points())
+    if abs(box[0][2]) > SEAT_TOL_MM:
+        raise ValueError(f"{file.name} does not stand on z = 0")
+    k = want / (box[1][2] - box[0][2])
+    point = re.compile(r"(=\s*CARTESIAN_POINT\s*\([^(]*\([^,()]*,[^,()]*,)([^,()]*)(\))")
+    file.write_bytes(point.sub(lambda m: f"{m[1]}{round(float(m[2]) * k, 6)!r}{m[3]}", text).encode("utf-8"))
+    return box[1][2] - box[0][2], want
+
+
 def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
     if args[:1] in (["-h"], ["--help"]):
         print(__doc__)
         return 0
+    if args[:1] == ["fit"]:
+        if len(args) != 2:
+            print("give one part: eda.step fit <Value>")
+            return 2
+        try:
+            was, now = fit(args[1])
+        except (ValueError, KeyError, OSError) as e:
+            print(f"FAIL: {args[1]}: {e}; nothing written")
+            return 1
+        print(f"{args[1]} | height {was:.3f} -> {now:.3f} mm | footprint unchanged")
+        args = args[1:]
     counts = {"OK": 0, "DIFF": 0, "UNCHECKED": 0}
     for d in [find(a)[0] for a in args] if args else part_dirs():
         state, size, why = check(d)

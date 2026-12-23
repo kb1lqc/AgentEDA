@@ -31,6 +31,7 @@ import sys
 import tomllib
 
 from . import audit as A
+from .extract import ds_index as D
 from .extract import rows as R
 from .part import ROOT, find, read_toml
 
@@ -111,7 +112,78 @@ def scope_of(row, kind, rules, span):
             return "25C"
         if text is own and ALONE.search(text):
             return "partial"
-    return rules["scope"].get(mask(row["table"])) or rules["scope"].get("*")
+    return rules["scope"].get(mask(row["table"])) or ("full" if row.get("tested_full") else rules["scope"].get("*"))
+
+
+def setups(text):
+    """{table number: (test setup, True when tested over the ambient range of the operating conditions)} from the paragraphs
+    above tables: 'the parameters given in Table 76 and Table 78 .. are derived from tests performed under the ambient
+    temperature .. summarized in Table 12: General operating conditions, with the following configuration:' and its list.
+    text: the pages as pdftotext -layout prints them, a form feed after each page."""
+    out = {}
+    for page in text.split("\f"):
+        lines = [ln.strip() for ln in page.splitlines()]
+        for i, ln in enumerate(lines):
+            if not ln or (i and lines[i - 1]):
+                continue
+            j = next((k for k in range(i, len(lines)) if not lines[k]), len(lines))
+            block = lines[i:j]
+            at = next((k for k, t in enumerate(block) if t.startswith("\u2022")), None)
+            head = plain(" ".join(block[:at]))
+            if not re.search(r"derived from tests|obtained with the following", head):
+                continue
+            named = re.sub(r"summarized in Table \d+", "", head)
+            nums = {int(n) for n in re.findall(r"Table (\d+)", named)}
+            for a, b in re.findall(r"Table (\d+) (?:to|through) Table (\d+)", named):
+                nums |= set(range(int(a), int(b) + 1))
+            items = []
+            for t in block[at:] if at is not None else []:
+                if t.startswith("\u2022"):
+                    items.append(t[1:].strip().rstrip("."))
+                else:
+                    break  # the text after the list
+            full = bool(re.search(r"ambient temperature.* summarized in Table \d+: General operating conditions", head))
+            for n in nums:
+                was = out.get(n, ("", False))
+                out[n] = ("; ".join(dict.fromkeys(x for x in (*was[0].split("; "), *map(plain, items)) if x)), was[1] or full)
+    return out
+
+
+def footnotes(text):
+    """{(PDF page, table number): {n: text}} of the numbered notes printed under a table ('6. Using PC2 .. adds 4 ns')."""
+    out = {}
+    for page, t in enumerate(text.split("\f"), 1):
+        table, last = None, None
+        for ln in t.splitlines():
+            ln = ln.strip()
+            if m := re.match(r"Table (\d+)[.:] ", ln):
+                table, last = int(m[1]), None
+            elif table and (m := re.match(r"(\d{1,2})\. +(\S.*)$", ln)):
+                last = out.setdefault((page, table), {})
+                last[int(m[1])] = m[2]
+            elif last and ln and not re.match(r"Figure |DS\d|\d+/\d+", ln):
+                last[max(last)] += " " + ln
+            else:
+                last = None
+    return {k: {n: plain(x) for n, x in v.items()} for k, v in out.items()}
+
+
+def with_notes(row, known):
+    """The row with the text of the notes its own cells point to; a mark whose note is not on the page is named."""
+    m = re.match(r"Table (\d+)", row["table"])
+    if not m or not row.get("marks"):
+        return row
+    notes = {}  # a table that runs over several pages has its notes under its last part
+    for page in range(row["page"] + 3, row["page"] - 1, -1):
+        notes.update(known.get((page, int(m[1])), {}))
+    return {**row, "notes": [f"({n}) {notes[n]}" if n in notes else f"({n}) printed on another page" for n in row["marks"]]}
+
+
+def with_setup(row, known):
+    """The row with its table's test setup: joined to its conditions, and 'tested over the full range' for scope_of."""
+    m = re.match(r"Table (\d+)", row["table"])
+    note, full = known.get(int(m[1]), ("", False)) if m else ("", False)
+    return {**row, "setup": note, "tested_full": full} if note or full else row
 
 
 def span_of(rows):
@@ -220,6 +292,9 @@ def to_param(r, pins, rules, span):
         return None, "; ".join(fixable)
     if kind is None:
         return None, "what kind of table is this?"
+    own = plain(row["conditions"])
+    if own.count("(") != own.count(")") or own.endswith(("=", "<", ">", "#")):
+        return None, "the printed conditions look cut off"
     row["kind"] = kind
     try:
         vals = limits(row, pins)
@@ -237,8 +312,12 @@ def to_param(r, pins, rules, span):
     cond = [plain(row["conditions"])]
     if row["table_conditions"] and kind == "electrical":
         cond.append(plain(row["table_conditions"]) + " (table header)")
+    if row.get("setup"):
+        cond.append(f"test setup above the table: {row['setup']}")
     out["conditions"] = "; ".join(c for c in cond if c)
     out["cite"] = f"DS {page}, {plain(row['table'])}, {label(row)}"
+    if row.get("notes"):
+        out["note"] = "Datasheet notes: " + " ".join(row["notes"])
     out["origin"] = ORIGIN
     back = dict(row)
     if row["cells"].keys() >= {"max"} and "min" in out and "sym" not in out and \
@@ -299,17 +378,77 @@ def covered(row, params):
     return None
 
 
+def _words(t):
+    return set(re.findall(r"[a-z]{2,}|\d+", re.sub(r"\bv(?=v)", "", plain(t).lower()))) - {"to", "of", "and", "the", "at", "for", "degc", "table"}
+
+
+def _sizes(unit, values):
+    """The magnitudes of a row's numbers in base units, as a set: which column or sign they stand in does not matter."""
+    k, base = A.unit_scale(unit)
+    got = frozenset(float(f"{abs(float(v)) * k:.6g}") for v in values)
+    return base, (got - {0.0}) or got  # a zero limit is often left out of a stored row
+
+
+def held(row, params, rules):
+    """The key of a stored row that holds this printed row in another form, or None: a person may have named it otherwise,
+    stored a limit against a pin, or put a single number in another column. Same numbers, a neighbouring page, and at least
+    half of the printed label's words in the stored row's name, symbol, conditions or cite."""
+    printed = _words(" ".join((row["name"], row["symbol"], row["conditions"])))
+    cells = [plain(c) for c in row["cells"].values()]
+    share = "%" in "".join(cells) and "%" not in row["unit"]  # limits printed as -5% / 41.7 / 5%: stored worked out
+    nums = [n for c in cells if not (share and "%" in c) for n in re.findall(r"\d+(?:\.\d+)?", c)]
+    if not printed or not nums:
+        return None
+    try:
+        mine = _sizes(rules["unit"].get(plain(row["unit"]), row["unit"]), nums)
+    except (ValueError, KeyError):
+        return None
+    pages = {int(x) for x in (row["printed"], row["page"]) if str(x or "").isdigit()}
+    best = (0.0, "")
+    for k, p in params.items():
+        m = re.match(r"DS (?:PDF )?p\.(\d+)(?:-(\d+))?", p.get("cite", ""))
+        if not m or p.get("curve") or not any(int(m[1]) - 1 <= n <= int(m[2] or m[1]) + 1 for n in pages):
+            continue
+        try:
+            if _sizes(p["unit"], [p[c] for c in (("typ",) if share else ("min", "typ", "max")) if c in p]) != mine:
+                continue
+        except (ValueError, KeyError, TypeError):
+            continue
+        theirs = _words(" ".join(str(p.get(c, "")) for c in ("name", "symbol", "conditions", "cite")))
+        best = max(best, (len(printed & theirs) / len(printed), k))
+    return best[1] if best[0] >= 0.5 else None
+
+
+def prose(row):
+    """True for running text or a contents line that stood where a table's columns were: a value cell of whole words."""
+    return any("...." in c or len(re.findall(r"\b[a-z]{3,}\b", c)) >= 3 for c in (*row["cells"].values(), row["unit"]))
+
+
+PACKAGE = re.compile(r"\b[A-Z]*(?:QFP|BGA|QFN|SOP|SOIC|CSP|LGA)-?\d+\b")
+
+
+def other_package(row, package):
+    """True when the row or its table names packages by lead count, LQFP100, and this part's is not one of them."""
+    mine = set(PACKAGE.findall(package))
+    for t in (row["name"] + " " + row["conditions"], row["table"]):
+        named = set(PACKAGE.findall(t))
+        if named:
+            return bool(mine) and not named & mine
+    return False
+
+
 def propose(data, printed_rows, rules):
     """({new key: param}, [question]) for the printed rows a part does not hold yet."""
     params, pins = dict(data.get("param") or {}), [p["name"] for p in data.get("pin", [])]
     span, new, ask = span_of(printed_rows), {}, []
     for r in printed_rows:
-        if covered(r, params):
+        if prose(r) or other_package(r, data["part"].get("package", "")) or covered(r, params) or held(r, params, rules):
             continue
         p, why = to_param(r, pins, rules, span)
         if p:
-            if covered(r, new):
-                continue
+            if any(all(p.get(c) == q.get(c) for c in ("cite", "min", "typ", "max", "unit"))
+                   for q in new.values()):
+                continue  # the same line printed twice
             new[key_of(p, {**params, **new})] = p
         elif why:
             ask.append({"about": "row", "page": r["printed"] or f"PDF {r['page']}", "table": r["table"],
@@ -355,10 +494,18 @@ def fill(value, dry=False, root=ROOT):
     sheets = {"": pdf, **{n: root / "docs/datasheets" / n for n in data.get("sources", {})}}
     sisters = sibling.sources(folder.parent.name, value, part.get("category"), root) if part.get("category") else []
     printed = [] if sisters else R.read_pdf(str(pdf), None, f"{part.get('package', '')} {value}")
+    if printed:
+        text = D.run(["pdftotext", "-layout", str(pdf), "-"])[1]
+        above, below = setups(text), footnotes(text)
+        printed = [with_notes(with_setup(r, above), below) for r in printed]
     if sisters:
         new, ask = sibling.propose(value, data, {n: str(p) for n, p in sheets.items() if p.is_file()}, folder.parent.name, root)
     else:
-        new, ask = propose(data, printed, rules)
+        stored = dict(data.get("param") or {})
+        if (folder / "variants.toml").is_file():  # a family keeps some rows with the orderable they belong to
+            for name, v in (read_toml(folder / "variants.toml").get("variant") or {}).items():
+                stored.update({f"{name}:{k}": r for k, r in (v.get("param") or {}).items()})
+        new, ask = propose({**data, "param": stored}, printed, rules)
     text, lines = toml.read_text(encoding="utf-8"), []
     how = f"{len(sisters)} sister parts ({', '.join(x[0] for x in sisters[:3])}{', ...' if len(sisters) > 3 else ''})" if sisters else \
         f"{len(printed)} printed rows read"

@@ -116,3 +116,63 @@ def test_a_script_row_is_not_confirmed_by_the_cross_check(tmp_path):
     ((_, state, why),), _ = table_xcheck.check_rows(str(f), str(t))
     assert state == "UNSURE" and "not independent" in why
 
+
+def test_a_row_stored_in_another_form_is_not_new():
+    rules = {"unit": {}, "kind": {}, "scope": {}}
+    stored = {"rec_vs": {"name": "VS voltage to GND, operating", "symbol": "VS", "min": 3.5, "max": 95, "min_ref": "GND",
+                         "unit": "V", "cite": "DS p.5, 5.3 Recommended Operating Conditions, Input Pins, VS to GND"}}
+    row = printed(name="VS to GND", symbol="Input Pins", cells={"min": "3.5", "max": "95"}, unit="V")
+    assert intake.held(row, stored, rules) == "rec_vs"
+    assert intake.held({**row, "cells": {"min": "3.5", "max": "96"}}, stored, rules) is None  # another number
+    assert intake.held({**row, "name": "BST to SRC", "symbol": "Output"}, stored, rules) is None  # another label
+    assert intake.held({**row, "page": 19, "printed": "17"}, stored, rules) is None
+
+
+SHEET = """
+   Unless otherwise specified, the parameters given in Table 76 and Table 78 for OCTOSPI
+   are derived from tests performed under the ambient temperature, and VDD
+   conditions summarized in Table 12: General operating conditions, with the
+   following configuration:
+   \u2022    Output speed is set to 11
+   \u2022    Capacitive load CL = 30 pF
+   Refer to Section 6 for more.
+
+   Table 77. OCTOSPI characteristics
+   tv(OUT)   Data output valid time    7(6)   ns
+   5. Delay block bypassed.
+   6. Using PC2 or PC3 I/O in the data bus adds 4 ns
+      to this timing value.
+
+   Figure 32. Timing
+"""
+
+
+def test_the_setup_above_a_table_and_the_notes_under_it_reach_the_row():
+    known = intake.setups(SHEET)
+    assert known == {76: ("Output speed is set to 11; Capacitive load CL = 30 pF", True),
+                     78: ("Output speed is set to 11; Capacitive load CL = 30 pF", True)}
+    row = intake.with_setup(printed(table="Table 78. OCTOSPI", table_conditions=""), known)
+    assert intake.scope_of(row, "electrical", {"scope": {}}, None) == "full"
+    notes = intake.footnotes(SHEET)
+    assert notes == {(1, 77): {5: "Delay block bypassed.",
+                               6: "Using PC2 or PC3 I/O in the data bus adds 4 ns to this timing value."}}
+    assert intake.with_notes(printed(table="Table 77. X", page=1, marks=[6]), notes)["notes"] == [
+        "(6) Using PC2 or PC3 I/O in the data bus adds 4 ns to this timing value."]
+    assert "another page" in intake.with_notes(printed(table="Table 77. X", page=1, marks=[2]), notes)["notes"][0]
+
+
+def test_other_packages_and_running_text_are_not_rows():
+    assert intake.other_package(printed(name="Thermal resistance LQFP100 - 14 x 14"), "LQFP144 (20 x 20 mm)")
+    assert not intake.other_package(printed(name="Thermal resistance LQFP144 - 20 x 20"), "LQFP144 (20 x 20 mm)")
+    assert not intake.other_package(printed(name="Supply voltage"), "LQFP144")
+    assert intake.prose(printed(cells={"max": "to 56 uA............ 6"}))
+    assert not intake.prose(printed(cells={"max": "VS + 0.3"}))
+
+
+def test_two_modes_with_one_number_are_two_rows():
+    rows = [printed(symbol="fSCK", name="SPI clock frequency", conditions=c, cells={"max": "68.5"}, unit="MHz",
+                    table="Table 1. Electrical characteristics", table_conditions="TA = 25 degC")
+            for c in ("Master mode", "Slave receiver mode", "Slave receiver mode", "Slave mode (SITP =")]
+    new, ask = intake.propose({"part": {}, "param": {}}, rows, {"unit": {}, "kind": {}, "scope": {}})
+    assert [p["conditions"].split(";")[0] for p in new.values()] == ["Master mode", "Slave receiver mode"]
+    assert ["cut off" in q["why"] for q in ask] == [True]
