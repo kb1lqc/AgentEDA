@@ -13,7 +13,7 @@ part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.
 | Load current | {{design.i_design_a:g}} A |
 | Load capacitance at turn-on | up to {{design.cload_f*1e6:g}} µF |
 | Short-circuit trip **(E)** | {{trip_lo:.2f}} to {{trip_hi:.2f}} A, off within {{t_off*1e6:.1f}} µs |
-| Current error at {{design.i_design_a:g}} A, after calibration | ±{{err_i:.2f}} % |
+| Current error at {{design.i_design_a:g}} A, calibrated, before noise | ±{{err_i:.2f}} % |
 | Load voltage error | ±{{err_v:.2f}} % |
 | Local board temperature | {{design.ta_min_c:g}} to {{design.ta_max_c:g}} °C |
 
@@ -62,7 +62,8 @@ the INA229 before raising `EN`.
 {{figure current-measurement | INA229 monitor U2, measuring across R10 and at BUS_OUT}}
 
 **Each board needs one gain calibration**, at {{design.cal_i_a:g}} A and {{design.cal_ta_c:g}} °C. Soldering can shift R10 by {{solder_pct:g}} % plus {{solder_mohm:g}} mΩ, and
-{{solder_mohm:g}} mΩ is {{solder_offset_share:g}} % of its value, so no tighter part avoids this. Without calibration the current error is not met.
+{{solder_mohm:g}} mΩ is {{solder_offset_share:g}} % of its value, so no tighter part avoids this. Without calibration the current error is not met. Calibrate
+at the 10 Hz setting below, where noise is lowest.
 
 **Multiply the voltage reading by {{k_vb:.5f}}.** R13 protects the U2 voltage input when `BUS_OUT` goes below ground, and
 forms a small divider with it. Voltage needs no calibration.
@@ -71,19 +72,31 @@ forms a small divider with it. Voltage needs no calibration.
 
 1. Before every turn-on, write these registers and read them back. Raise `EN` only if they match.
 
-   | Register | Setting | Meaning |
+   | Register | Value | Meaning |
    |---|---|---|
-   | CONFIG | ADCRANGE = 0 | ±{{range0_mv:g}} mV range |
-   | ADC_CONFIG | MODE = Ah, VSHCT = 0h | Continuous shunt conversion, {{t_conv_us:g}} µs |
-   | SOVL | {{sovl}} | {{design.i_alert_a:g}} A alert |
-   | DIAG_ALRT | ALATCH = 1 | Alert stays low until read |
+   | CONFIG | 0000h | Wide range. Never change it: the finer range cannot hold the {{design.i_alert_a:g}} A alert |
+   | ADC_CONFIG | A000h | Shunt only, {{t_conv_us:g}} µs, for the fastest alert |
+   | SHUNT_CAL | {{shunt_cal}} | CURRENT register in steps of {{i_lsb_ua:g}} µA |
+   | SOVL | {{sovl_hex}} | {{design.i_alert_a:g}} A alert |
+   | DIAG_ALRT | 8001h | Alert latched. Compare bits 15 to 12 only; the rest are status |
 
-2. Turn on one channel at a time.
-3. When `PGOOD_N` goes low, U1 has taken over. **Raise SOVL first**, then set ADCRANGE = 1 for full accuracy and a MODE
-   that also converts the bus voltage. The same SOVL
-   code means {{sovl_range1_a:g}} A on that range and would shut the channel off.
-4. After a trip, **take `EN` low before reading DIAG_ALRT**. The read releases the alert, and with `EN` still high Q1 turns
-   back on into the short.
+2. Turn on one channel at a time and wait for `PGOOD_N` to go low.
+3. Write ADC_CONFIG for the telemetry rate. The INA229 then converts and averages by itself. **Use 1 kHz**; go slower only
+   for less noise.
+
+   | Rate | ADC_CONFIG | Shunt / bus × averages | Current noise, typical p-p | Current **(E)** | Voltage | Power **(E)** |
+   |---|---|---|---|---|---|---|
+   | 10 Hz | {{r10_cfg}} | {{r10_sh_us:g}} / {{r10_bus_us:g}} µs × {{r10_avg}} | {{r10_noise_ma:.1f}} mA | ±{{r10_err_i:.2f}} % | ±{{err_v:.2f}} % | ±{{r10_err_p:.2f}} % |
+   | 100 Hz | {{r100_cfg}} | {{r100_sh_us:g}} / {{r100_bus_us:g}} µs × {{r100_avg}} | {{r100_noise_ma:.1f}} mA | ±{{r100_err_i:.2f}} % | ±{{err_v:.2f}} % | ±{{r100_err_p:.2f}} % |
+   | **1 kHz** | {{r1000_cfg}} | {{r1000_sh_us:g}} / {{r1000_bus_us:g}} µs × {{r1000_avg}} | {{r1000_noise_ma:.1f}} mA | ±{{r1000_err_i:.2f}} % | ±{{err_v:.2f}} % | ±{{r1000_err_p:.2f}} % |
+
+   Errors are worst case at {{design.i_design_a:g}} A after calibration, with half the current noise added. The datasheet gives no voltage noise.
+   The {{design.i_alert_a:g}} A alert stays active and is not slowed by averaging.
+4. Read CURRENT and VBUS on a timer at that rate. Multiply CURRENT by the calibration gain and VBUS by {{k_vb:.5f}}. Power is
+   the product. Reading {{design.n_ch_bus}} channels takes {{spi_us:.0f}} µs of SPI time.
+5. **Never read DIAG_ALRT while `EN` is high**, not even to poll for new data. The read releases a latched alert and Q1
+   turns back on into the short. After a trip, take `EN` low first.
+6. **Never set CNVR.** It puts "conversion ready" on the alert output, which turns Q1 off.
 
 ## Open Risks
 

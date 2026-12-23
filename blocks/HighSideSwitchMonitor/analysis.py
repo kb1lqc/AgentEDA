@@ -411,7 +411,7 @@ CUR = ina.inputs("current_error")  # vos25, vos_drift, gserr, gs_drift (DS p.5)
 GSERR, VOS_DRIFT = CUR["gserr"], CUR["vos_drift"]
 GS_DRIFT = CUR["gs_drift"].with_typ(0.0)  # bound-only row
 VOS = ina.param("vos_vcm48_25c")
-LSB = ina.calc.current_lsb(I_DES)  # DS p.30 Equation 3
+LSB = ina.param("lsb_vshunt_adcr0_25c").typ / R0  # one shunt voltage step (ADCRANGE 0); SHUNT_CAL makes it CURRENT_LSB
 
 
 def r_shunt(r0, tol, tcr, t_c):
@@ -434,7 +434,7 @@ def rise(i, r0, tol, tcr, ta):
 # ---------------------------------------------------------------- requirements
 
 def req_vsense_headroom():
-    lim = D["adc_use_max"] * limit(HERE, "VSENSE-HEADROOM")  # 90 % of the ADCRANGE 1 full-scale sense voltage
+    lim = D["adc_use_max"] * limit(HERE, "VSENSE-HEADROOM")  # 90 % of the ADCRANGE 0 full-scale sense voltage
     return wca(lambda ta: lim - I_DES * r_hi(sh_elem(I_DES, ta)), unit="V", ta=TA)  # solder-heat shift included
 
 

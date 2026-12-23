@@ -14,7 +14,7 @@ part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.
 | Load current | 6 A |
 | Load capacitance at turn-on | up to 200 µF |
 | Short-circuit trip **(E)** | 6.34 to 12.68 A, off within 14.7 µs |
-| Current error at 6 A, after calibration | ±0.48 % |
+| Current error at 6 A, calibrated, before noise | ±0.48 % |
 | Load voltage error | ±0.24 % |
 | Local board temperature | 0 to 70 °C |
 
@@ -67,7 +67,8 @@ the INA229 before raising `EN`.
 *Figure 2: INA229 monitor U2, measuring across R10 and at BUS_OUT*
 
 **Each board needs one gain calibration**, at 3 A and 25 °C. Soldering can shift R10 by 0.5 % plus 0.5 mΩ, and
-0.5 mΩ is 10 % of its value, so no tighter part avoids this. Without calibration the current error is not met.
+0.5 mΩ is 10 % of its value, so no tighter part avoids this. Without calibration the current error is not met. Calibrate
+at the 10 Hz setting below, where noise is lowest.
 
 **Multiply the voltage reading by 1.00249.** R13 protects the U2 voltage input when `BUS_OUT` goes below ground, and
 forms a small divider with it. Voltage needs no calibration.
@@ -76,19 +77,31 @@ forms a small divider with it. Voltage needs no calibration.
 
 1. Before every turn-on, write these registers and read them back. Raise `EN` only if they match.
 
-   | Register | Setting | Meaning |
+   | Register | Value | Meaning |
    |---|---|---|
-   | CONFIG | ADCRANGE = 0 | ±163.84 mV range |
-   | ADC_CONFIG | MODE = Ah, VSHCT = 0h | Continuous shunt conversion, 50 µs |
-   | SOVL | 12000 | 12 A alert |
-   | DIAG_ALRT | ALATCH = 1 | Alert stays low until read |
+   | CONFIG | 0000h | Wide range. Never change it: the finer range cannot hold the 12 A alert |
+   | ADC_CONFIG | A000h | Shunt only, 50 µs, for the fastest alert |
+   | SHUNT_CAL | 1000h | CURRENT register in steps of 62.5 µA |
+   | SOVL | 2EE0h | 12 A alert |
+   | DIAG_ALRT | 8001h | Alert latched. Compare bits 15 to 12 only; the rest are status |
 
-2. Turn on one channel at a time.
-3. When `PGOOD_N` goes low, U1 has taken over. **Raise SOVL first**, then set ADCRANGE = 1 for full accuracy and a MODE
-   that also converts the bus voltage. The same SOVL
-   code means 3 A on that range and would shut the channel off.
-4. After a trip, **take `EN` low before reading DIAG_ALRT**. The read releases the alert, and with `EN` still high Q1 turns
-   back on into the short.
+2. Turn on one channel at a time and wait for `PGOOD_N` to go low.
+3. Write ADC_CONFIG for the telemetry rate. The INA229 then converts and averages by itself. **Use 1 kHz**; go slower only
+   for less noise.
+
+   | Rate | ADC_CONFIG | Shunt / bus × averages | Current noise, typical p-p | Current **(E)** | Voltage | Power **(E)** |
+   |---|---|---|---|---|---|---|
+   | 10 Hz | B504h | 540 / 150 µs × 128 | 0.2 mA | ±0.49 % | ±0.24 % | ±0.72 % |
+   | 100 Hz | B102h | 540 / 50 µs × 16 | 0.8 mA | ±0.49 % | ±0.24 % | ±0.73 % |
+   | **1 kHz** | B700h | 540 / 280 µs × 1 | 3.5 mA | ±0.51 % | ±0.24 % | ±0.75 % |
+
+   Errors are worst case at 6 A after calibration, with half the current noise added. The datasheet gives no voltage noise.
+   The 12 A alert stays active and is not slowed by averaging.
+4. Read CURRENT and VBUS on a timer at that rate. Multiply CURRENT by the calibration gain and VBUS by 1.00249. Power is
+   the product. Reading 16 channels takes 102 µs of SPI time.
+5. **Never read DIAG_ALRT while `EN` is high**, not even to poll for new data. The read releases a latched alert and Q1
+   turns back on into the short. After a trip, take `EN` low first.
+6. **Never set CNVR.** It puts "conversion ready" on the alert output, which turns Q1 off.
 
 ## Open Risks
 

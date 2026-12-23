@@ -320,7 +320,7 @@ l_load_lo_uh = 2.0
 l_load_hi_uh = 9.0
 l_supply_hi_uh = 3.0
 r_load_lead_ohm = 0.03
-adcrange = 1
+adcrange = 0
 adc_use_max = 0.9
 cal_i_a = 3.0
 cal_ta_c = 25.0
@@ -373,7 +373,7 @@ n_ch_bus = "engineer 2026-12-21: up to 16 channels on one SPI bus, one CS_N each
 spi_hz = "engineer 2026-12-21: 10 MHz SPI clock"
 r_miso_ohm = "DESIGN CHOICE 2026-12-21: source series termination, engineer's experience; fixed"
 r_alert_ohm = "engineer 2026-12-22 (ALERT into EN accepted): series resistor from the EN port to INP, so ALERT can pull INP low"
-adcrange = "DESIGN CHOICE 2026-12-21: CONFIG ADCRANGE 1 (+/-40.96 mV)"
+adcrange = "engineer 2026-12-23: wide range only, CONFIG ADCRANGE 0 (+/-163.84 mV); the finer range gained under 0.01 % and could not hold i_alert_a"
 adc_use_max = "design input 2026-12-21: the engineer's 10 % overhead on the ADC range"
 cal_i_a = "engineer 2026-12-22 (accepted): one-point gain calibration at 3 A"
 cal_ta_c = "engineer 2026-12-22 (accepted): 25 +/-5 degC"
@@ -381,7 +381,7 @@ cal_ta_tol_c = "engineer 2026-12-22 (accepted): 25 +/-5 degC"
 cal_ref_pct = "engineer 2026-12-22 (accepted): 0.1 % reference"
 
 cbus_f = "engineer 2026-12-22: 200 uF on the 36 V bus, taken at the board input"
-i_alert_a = "Claude 2026-12-22, for review: INA229 SOVL limit during turn-on, above load plus inrush (ADCRANGE 0, as 8.19 A is full scale on ADCRANGE 1)"
+i_alert_a = "Claude 2026-12-22, for review: INA229 SOVL limit during turn-on, above load plus inrush (ADCRANGE 0)"
 t_alert_extra_s = "ASSUMPTION: conversion end to ALERT low, no datasheet number (OI-alert-time); the analysis also applies the INA229 DS 8.2 guidance of 1.5 conversions from the fault and takes the later"
 
 r_vb_ohm = "engineer 2026-12-22: 2.49 kohm (was 1 kohm, 11.8 mA in the worst short) in series with the INA229 VBUS pin; firmware multiplies the bus reading by 1 + R_VB / ZVBUS typ"

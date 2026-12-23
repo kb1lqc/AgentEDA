@@ -34,9 +34,10 @@
 #   case (closes OI-miso-short); R_ISCP 13.3 kohm. Bus 10.8 to 37.8 V; calibrate at 3 A, 25 +/-5 degC, 0.1 %;
 #   voltage read at the load side; ALERT pulls INP low (EN drives INP through R_ALERT); 200 uF on the bus; 0.1 % resistors except 10 and 33 ohm (not made in ERA-3AEB).
 #   Leads: 5 ft supply to board, 15 ft board to load.
-# FIRMWARE MUST, before every turn-on: set ADCRANGE 0, 50 us shunt-only conversions, SOVL at i_alert_a, ALATCH on; after PGOOD_N
-#   switch to ADCRANGE 1. SHORT-ON-TJ has no protection without it: read every one of these registers back and
-#   refuse to raise EN when any differs. After any ALERT or FAULT_N: drive EN low BEFORE reading DIAG_ALRT (the read
+# FIRMWARE MUST, before every turn-on: set ADCRANGE 0, 50 us shunt-only conversions, SOVL at i_alert_a, ALATCH on. SHORT-ON-TJ
+#   has no protection without it: read every one of these registers back and refuse to raise EN when any differs. After PGOOD_N
+#   change only ADC_CONFIG, to a measurement setting in README.md; ADCRANGE stays 0 and SOVL stays at i_alert_a (engineer
+#   2026-12-23: wide range only). Never set CNVR (ALERT drives INP) and never read DIAG_ALRT while EN is high. After any ALERT or FAULT_N: drive EN low BEFORE reading DIAG_ALRT (the read
 #   releases ALERT, and the INP edge resets the TPS48000 latch, so EN still high would switch the FET back into the short).
 # OUT OF SCOPE BY THE ENGINEER 2026-12-22: a dead short right at the board output (the 200 uF overheats the FET, estimate).
 # OPEN: OI-tvs-peak (the far-short peak is above the 100 A IFSM rating and the end of the VF curve: TVS-FWD-I2T, TVS-FWD-E and
@@ -46,8 +47,8 @@
 
 [[req]]
 id = "VSENSE-HEADROOM"
-statement = "Self-heated worst sense voltage at the design current (both directions, solder-heat shift included, 0 to 70 degC) stays at or below adc_use_max (0.9) of the ADCRANGE 1 input range"
-limit = "INA229AIDGS:vdiff_adcr1_full.max"
+statement = "Self-heated worst sense voltage at the design current (both directions, solder-heat shift included, 0 to 70 degC) stays at or below adc_use_max (0.9) of the ADCRANGE 0 input range"
+limit = "INA229AIDGS:vdiff_adcr0_full.max"
 unit = "V"
 
 [[req]]

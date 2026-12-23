@@ -6,7 +6,7 @@ description: Use when writing, updating or reviewing the README of a circuit blo
 # Block README
 
 What an engineer needs to use, program and trust the block, and nothing else. `blocks/HighSideSwitchMonitor/README.in.md`
-is the example, at about 1000 words for a two-circuit block; treat that as a ceiling. Engineering rules: `ee-design`.
+is the example, at about 1200 words, tables included, for a two-circuit block; treat that as a ceiling. Engineering rules: `ee-design`.
 
 ## Scripts first (docs/CLI.md, section 13)
 1. Name the circuits in `blocks/<Block>/figures/figures.toml`, then `eda.figures <Block>` draws them.
