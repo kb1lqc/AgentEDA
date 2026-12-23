@@ -86,19 +86,22 @@ forms a small divider with it. Voltage needs no calibration.
    | DIAG_ALRT | 8001h | Alert latched. Compare bits 15 to 12 only; the rest are status |
 
 2. Turn on one channel at a time and wait for `PGOOD_N` to go low.
-3. Write ADC_CONFIG for the telemetry rate. The INA229 then converts and averages by itself. **Use 1 kHz**; go slower only
-   for less noise.
+3. Write ADC_CONFIG for the telemetry rate. The INA229 then converts and averages by itself. ADCRANGE
+   stays 0. **1 kHz is the fastest rate at full accuracy, 5 kHz the fastest for 16 channels.**
 
    | Rate | ADC_CONFIG | Shunt / bus × averages | Current noise, typical p-p | Current **(E)** | Voltage | Power **(E)** |
    |---|---|---|---|---|---|---|
    | 10 Hz | B504h | 540 / 150 µs × 128 | 0.2 mA | ±0.49 % | ±0.24 % | ±0.72 % |
    | 100 Hz | B102h | 540 / 50 µs × 16 | 0.8 mA | ±0.49 % | ±0.24 % | ±0.73 % |
    | **1 kHz** | B700h | 540 / 280 µs × 1 | 3.5 mA | ±0.51 % | ±0.24 % | ±0.75 % |
+   | 5 kHz | B240h | 84 / 84 µs × 1 | 10.6 mA | ±0.57 % | ±0.24 % | ±0.81 % |
+   | 10 kHz | B000h | 50 / 50 µs × 1 | 12.1 mA | ±0.59 % | ±0.24 % | ±0.82 % |
 
    Errors are worst case at 6 A after calibration, with half the current noise added. The datasheet gives no voltage noise.
+   Above 1 kHz it gives no offset limit either; these errors assume the slower limit still holds.
    The 12 A alert stays active and is not slowed by averaging.
 4. Read CURRENT and VBUS on a timer at that rate. Multiply CURRENT by the calibration gain and VBUS by 1.00249. Power is
-   the product. Reading 16 channels takes 102 µs of SPI time.
+   the product. Reading 16 channels takes at least 102 µs of SPI time, so 10 kHz is for a few channels only.
 5. **Never read DIAG_ALRT while `EN` is high**, not even to poll for new data. The read releases a latched alert and Q1
    turns back on into the short. After a trip, take `EN` low first.
 6. **Never set CNVR.** It puts "conversion ready" on the alert output, which turns Q1 off.

@@ -4,8 +4,9 @@ computed by this block's analysis.py or a part's calc.py; units are in the names
 import itertools
 
 # Update rate: codes of VSHCT, VBUSCT and AVG (INA229 DS p.22, Table 7-6), MODE Bh. The least noise in DS Table 8-2 that keeps
-# the rate at the slowest clock, with shunt conversions over 280 us: Vos has no limit below that (DS p.5).
-RATES = {"r10": (4, 2, 4), "r100": (4, 0, 2), "r1000": (4, 3, 0)}
+# the rate at the slowest clock, with shunt conversions over 280 us up to 1 kHz: Vos has
+# no limit at or below that (DS p.5), so the faster errors assume it still holds. 10 kHz is the chip's limit, at the nominal clock.
+RATES = {"r10": (4, 2, 4), "r100": (4, 0, 2), "r1000": (4, 3, 0), "r5000": (1, 1, 0), "r10000": (0, 0, 0)}
 
 
 def values(A, results):
@@ -22,8 +23,8 @@ def values(A, results):
     for name, (sh, bus, avg) in RATES.items():
         t = [ina.param(f"tct_{k}h_25c").typ for k in (sh, bus)]
         n = 4 ** avg if avg < 4 else 2 ** (avg + 3)
-        rate = 1 / (sum(t) * n * (1 + ina.param("fosc_tol_full").max))
-        if rate < int(name[1:]):
+        rate = 1 / (sum(t) * n * (1 if name == "r10000" else 1 + ina.param("fosc_tol_full").max))
+        if round(rate, 6) < int(name[1:]):
             raise ValueError(f"{name}: updates at only {rate:.1f} Hz")
         noise = 2 * ina.param("vdiff_adcr0_full").max / 2 ** ina.param(f"enob_adcr0_{t[0] * 1e6:.0f}us_avg{n}").typ / A.R0
         out |= {f"{name}_cfg": f"{0xB << 12 | bus << 9 | sh << 6 | avg:04X}h", f"{name}_sh_us": t[0] * 1e6, f"{name}_bus_us": t[1] * 1e6,

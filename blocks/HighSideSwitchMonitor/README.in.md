@@ -81,19 +81,22 @@ forms a small divider with it. Voltage needs no calibration.
    | DIAG_ALRT | 8001h | Alert latched. Compare bits 15 to 12 only; the rest are status |
 
 2. Turn on one channel at a time and wait for `PGOOD_N` to go low.
-3. Write ADC_CONFIG for the telemetry rate. The INA229 then converts and averages by itself. **Use 1 kHz**; go slower only
-   for less noise.
+3. Write ADC_CONFIG for the telemetry rate. The INA229 then converts and averages by itself. ADCRANGE
+   stays 0. **1 kHz is the fastest rate at full accuracy, 5 kHz the fastest for {{design.n_ch_bus}} channels.**
 
    | Rate | ADC_CONFIG | Shunt / bus × averages | Current noise, typical p-p | Current **(E)** | Voltage | Power **(E)** |
    |---|---|---|---|---|---|---|
    | 10 Hz | {{r10_cfg}} | {{r10_sh_us:g}} / {{r10_bus_us:g}} µs × {{r10_avg}} | {{r10_noise_ma:.1f}} mA | ±{{r10_err_i:.2f}} % | ±{{err_v:.2f}} % | ±{{r10_err_p:.2f}} % |
    | 100 Hz | {{r100_cfg}} | {{r100_sh_us:g}} / {{r100_bus_us:g}} µs × {{r100_avg}} | {{r100_noise_ma:.1f}} mA | ±{{r100_err_i:.2f}} % | ±{{err_v:.2f}} % | ±{{r100_err_p:.2f}} % |
    | **1 kHz** | {{r1000_cfg}} | {{r1000_sh_us:g}} / {{r1000_bus_us:g}} µs × {{r1000_avg}} | {{r1000_noise_ma:.1f}} mA | ±{{r1000_err_i:.2f}} % | ±{{err_v:.2f}} % | ±{{r1000_err_p:.2f}} % |
+   | 5 kHz | {{r5000_cfg}} | {{r5000_sh_us:g}} / {{r5000_bus_us:g}} µs × {{r5000_avg}} | {{r5000_noise_ma:.1f}} mA | ±{{r5000_err_i:.2f}} % | ±{{err_v:.2f}} % | ±{{r5000_err_p:.2f}} % |
+   | 10 kHz | {{r10000_cfg}} | {{r10000_sh_us:g}} / {{r10000_bus_us:g}} µs × {{r10000_avg}} | {{r10000_noise_ma:.1f}} mA | ±{{r10000_err_i:.2f}} % | ±{{err_v:.2f}} % | ±{{r10000_err_p:.2f}} % |
 
    Errors are worst case at {{design.i_design_a:g}} A after calibration, with half the current noise added. The datasheet gives no voltage noise.
+   Above 1 kHz it gives no offset limit either; these errors assume the slower limit still holds.
    The {{design.i_alert_a:g}} A alert stays active and is not slowed by averaging.
 4. Read CURRENT and VBUS on a timer at that rate. Multiply CURRENT by the calibration gain and VBUS by {{k_vb:.5f}}. Power is
-   the product. Reading {{design.n_ch_bus}} channels takes {{spi_us:.0f}} µs of SPI time.
+   the product. Reading {{design.n_ch_bus}} channels takes at least {{spi_us:.0f}} µs of SPI time, so 10 kHz is for a few channels only.
 5. **Never read DIAG_ALRT while `EN` is high**, not even to poll for new data. The read releases a latched alert and Q1
    turns back on into the short. After a trip, take `EN` low first.
 6. **Never set CNVR.** It puts "conversion ready" on the alert output, which turns Q1 off.
