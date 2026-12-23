@@ -175,7 +175,7 @@ docs/EXAMPLES.md         conversations showing every feature
 docs/IMPROVEMENTS.md     improvements and defects found along the way, waiting for your decision
 docs/CLI.md             script and API reference, for Claude
 docs/vendor/, docs/datasheets/, out/    vendor downloads, datasheet PDFs, generated output: git-ignored
-.claude/                 settings, the guard hook and the slash commands above
+.claude/                 settings, the guard hook, the slash commands above and the design skills (`skills/`)
 CLAUDE.md                the rules Claude follows here
 ```
 

@@ -39,3 +39,15 @@ def test_every_slash_command_is_in_readme_and_examples():
 def test_no_human_cli_instructions():
     for text in (README, EXAMPLES):
         assert "! .venv" not in text and "type this" not in text.lower()
+
+
+def test_design_skills_load_and_are_named_in_the_rules():
+    rules = (ROOT / "CLAUDE.md").read_text()
+    names = {d.name for d in (ROOT / ".claude" / "skills").iterdir() if d.is_dir()}
+    assert {"agent-roles", "ee-design", "schematic-style", "reusable-blocks"} <= names
+    for name in sorted(names):
+        text = (ROOT / ".claude" / "skills" / name / "SKILL.md").read_text()
+        head = re.match(r"---\nname: (\S+)\ndescription: (.+)\n---\n", text)
+        assert head and head.group(1) == name, f"{name}: bad frontmatter"
+        assert ": " not in head.group(2), f"{name}: a colon in an unquoted description breaks the YAML"
+        assert f"`{name}`" in rules, f"{name} not in CLAUDE.md"
