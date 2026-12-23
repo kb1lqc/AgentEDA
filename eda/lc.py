@@ -265,7 +265,8 @@ def guard(it, to, root=ROOT):
                 out.append("[part] datasheet_rev is not recorded")
     else:
         if to in ("InReview", "Released"):
-            out += _block_tests(it)
+            from . import roles
+            out += [f"eda.roles: {p}" for p in roles.check(it.folder, root)[1]] + _block_tests(it)
         if to == "Released":
             from .part import mark_state, row_hash
             for r in read_toml(it.folder / "requirements.toml").get("req", []):

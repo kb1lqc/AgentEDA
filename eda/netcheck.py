@@ -11,6 +11,7 @@ Checks:
   - each [[connect]] of the block holds in each instance: its role.pin terms share one net, and for `exact` nothing
     else is on it. A term's pin matches a pad by number or by pin function (KiCad writes '<name>_<number>' when
     several pads share a name);
+  - the block's MPNs agree with the [design] numbers its analysis uses (eda.roles);
   - repeated instances of one block are identical: the same roles, MPNs and connections.
 
 --lock writes '<MPN>@<rev> <sheet> <ref>' lines (eda.lc reads them for the board rollup), sorted. Exit 1 on any
@@ -24,6 +25,7 @@ from pathlib import Path
 from . import kicad
 from .lc import Item, mpn_index, part_for_mpn
 from .part import ROOT, read_toml
+from .roles import check as roles_check
 
 
 def _get(node, key):
@@ -123,6 +125,8 @@ def check(path, root=ROOT):
     insts, more = _instances(comps, root)
     problems += more
     seen = {}
+    for block in sorted({b for b, _ in insts}):
+        problems += [f"blocks/{block}: {p}" for p in roles_check(Path(root) / "blocks" / block, root)[1]]
     for (block, sheet), roles in sorted(insts.items()):
         p, sig = check_instance(block, sheet, roles, comps, nets, root)
         problems += p

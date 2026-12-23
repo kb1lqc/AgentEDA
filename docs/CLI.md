@@ -18,7 +18,7 @@ through the permission prompt), runs the gates.
 The `/status` command runs pytest, `eda.check` and `eda.review list`. The check prints one closing line:
 
 ```
-PASS: 34 parts, 0 errors, 5 without datasheet_url (open items)
+PASS: 34 parts, 2 blocks, 0 errors, 5 without datasheet_url (open items)
 ```
 `FAIL` lines name the part and the problem (`parts/<Mfr>/<Value>: pin 1: missing 'cite'`). One part only:
 `.venv/bin/python -m eda.check INA821IDGK`.
@@ -656,13 +656,14 @@ Not run here, because they change state:
   asks first). The move must be a transition (Draft->InReview->Released->Deprecated->Obsolete). To InReview it runs
   `eda.check`, the pin/pad/`[[pin]]` agreement and the land check (a DIFF blocks). To Released a part needs reviewed
   pins and footprint, every row a block analysis uses reviewed, and a recorded `datasheet_rev`; a block needs passing
-  tests, every requirement reviewed and every part it uses Released. The refusals are listed, one per line.
+  tests, part numbers that agree with its design numbers (`eda.roles`), every requirement reviewed and every part it uses Released. The refusals are listed, one per line.
 
 ## 13. Blocks and analysis
 
 A block is `blocks/<Block>/`:
 - `topology.toml`: `[role.<name>]` (library `part` and orderable `mpn` at that position), `[[connect]]` groups (role
   pins that share one net, `exact` meaning nothing else), and `[design]` (every non-datasheet number with its basis).
+  A resistor or capacitor role also has `design = {value = "<key>", ...}`: see "Part numbers and design numbers" below.
 - `requirements.toml`: `[[req]]` rows with `id`, `statement`, `limit` and `unit`, plus the engineer's `reviewed` mark.
   `limit` is a number in `unit`, a library row `"<Value>:<key>.<min|typ|max>"`, or `"design:<key>"`.
 - `analysis.py`: one function `req_<id>` per requirement (id lower case, `-` becomes `_`) returning the margin as a
@@ -691,11 +692,31 @@ reads first (largest sensitivity first), and one summary line per part for the r
 4 rows due for release: 4 pins/footprint, 0 used by an analysis; 128 other rows, not used by any analysis, not needed for release
 ```
 
+### Part numbers and design numbers (eda.roles)
+
+The analysis reads a resistance from `[design]`; the board gets the role's `mpn`. Each series role therefore names the
+`[design]` keys that repeat what its MPN says: `value`, `tolerance`, and for capacitors `voltage` and `dielectric`.
+`design = {}` states that the analysis uses no number of that part. `eda.roles` decodes every MPN and compares:
+```
+.venv/bin/python -m eda.roles INA229HighSideMonitor
+INA229HighSideMonitor:
+  SHUNT | WSK2512R0100DEA | value 0.01, tolerance D | value = rshunt_ohm, tolerance = rshunt_tol
+  C_VS | GCM188R71H104KA57D | value 1e-07, tolerance ±10%, voltage 50, dielectric X7R | the analysis uses no number of it
+  R_MISO | ERJ3EKF33R0V | value 33 | value = r_miso_ohm
+  R_ALERT | ERJ3EKF1002V | value 10000 | value = r_alert_ohm
+PASS: 1 blocks, 0 problems
+```
+It also fails when an MPN is not of the role's `part`, when `analysis.py` does not load a compared part, and when it loads
+a part no role uses. `eda.check` (all blocks), `eda.report`, `eda.netcheck` and `eda.lc promote` of a block run it, so a
+swapped part cannot keep the old margins. On a disagreement ask the engineer which of the two is right; never change
+one only to make the check pass. A property a role leaves out is not compared: the line shows both sides.
+
 ### What-if on another board (eda.report --design)
 
 `eda.report <Block> --design <key>=<value> ...` reruns every requirement on a temporary copy of the block with those
 `topology.toml [design]` values replaced (TOML values: `48.0`, `[5.0, 85.0]`) and writes nothing. It is how the grill
-commands test a block on a second board. An unknown key or a value that is not TOML fails.
+commands test a block on a second board. An unknown key or a value that is not TOML fails. A `NOTE` line names each part
+number the changed values no longer describe; it does not fail the what-if.
 ```
 .venv/bin/python -m eda.report TPS48000HighSideSwitch --design vbus_hi_v=48.0
   ...
@@ -744,7 +765,7 @@ requirement (analysis helpers may cache), so only a requirement's limit names it
 
 `eda.netcheck` checks a KiCad netlist against the library and the block topologies: every component's MPN is in the
 library and its `PartRev` is the part's latest revision; each block instance has exactly one component per role with
-the role's MPN and no extras; each `[[connect]]` holds; repeated instances of a block are identical. Export the
+the role's MPN and no extras; the block's MPNs agree with its `[design]` numbers (`eda.roles`); each `[[connect]]` holds; repeated instances of a block are identical. Export the
 netlist with KiCad first:
 ```
 K=/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli

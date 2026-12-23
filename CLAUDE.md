@@ -117,6 +117,8 @@ documented.
   `calc.py` next to the part (only `import math`; `EXAMPLES` and `INPUTS` per `eda.check`).
 - `eda.coverage <Block>` lists every limiting row of the block's parts and what checks it; an OPEN row is a question
   for the engineer, and a `[coverage]` exclusion in `topology.toml` is written only on their word.
+- Each resistor or capacitor role in `topology.toml` names the `[design]` keys that repeat its MPN (`design = {value =
+  "rshunt_ohm", ...}`); `eda.roles` compares them. When they disagree, ask the engineer which is right.
 - `eda.report <Block>` writes the margin report; `eda.netcheck` checks a KiCad netlist against the library and the
   block topologies (netlists come from `kicad-cli sch export netlist --format kicadsexpr`).
 - `eda.stress <netlist> <stress.toml>` checks every part on the netlist against its cited ratings at the board's

@@ -21,7 +21,7 @@ commands. The first time:
 Python 3.14 found (3.12 or newer needed): ok.
 .venv created, pytest installed. docs/vendor and docs/datasheets created.
 pdftotext and pdftoppm: found.
-PASS: 34 parts, 0 errors, 5 without datasheet_url (open items). pytest: 80 passed.
+PASS: 34 parts, 2 blocks, 0 errors, 5 without datasheet_url (open items). pytest: 80 passed.
 Next: /status, /import-part, /review.
 ```
 If `pdftotext` or `pdftoppm` are missing, Claude says so and asks before installing poppler with `brew`; you approve
@@ -32,7 +32,7 @@ at the permission prompt.
 ```
 > /status
 
-PASS: 34 parts, 0 errors, 5 without datasheet_url (open items). pytest: 80 passed.
+PASS: 34 parts, 2 blocks, 0 errors, 5 without datasheet_url (open items). pytest: 80 passed.
 - 118 rows due for release: 59 pins/footprint, 59 used by an analysis. 3830 other rows are not used by any
   analysis and not needed for release (2092 of them are the STM32H723ZET6's).
 - Lifecycle: PASS, 36 items, 0 frozen revisions changed; every part and block is still Draft.
