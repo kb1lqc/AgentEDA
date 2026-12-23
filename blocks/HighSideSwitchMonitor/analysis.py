@@ -809,8 +809,8 @@ T_CONV = ina.param("tct_0h_25c").typ * 1.01  # 50 us typ, +/-1 % oscillator (DS 
 
 
 def short_on_tj(vb, i_lim, vth, gfs, vbst, tau, phase, dt=1e-6, t_alert=None):
-    """MODEL, ESTIMATE: peak FET Tj when switched on into a dead short. Bus: cbus_f at vb, refilled by the supply at up to
-    i_lim (no wiring resistance). Gate: exponential to vbst with tau = R1 C1 (source at 0 V). ID = K (VGS - vth)^2,
+    """MODEL, ESTIMATE: peak FET Tj when switched on into a dead short. Bus: cbus_f, the supply's c_psu_f
+    and the cload_f of the other channels in one capacitor at vb (no wiring), refilled by the supply at up to i_lim. Gate: exponential to vbst with tau = R1 C1 (source at 0 V). ID = K (VGS - vth)^2,
     K = gfs^2 / (4 x 50 A). The TPS48000 comparator is blind until V(G_GOOD) (DS 7.3.3) and is not credited. The INA229
     averages the current over back-to-back shunt-only conversions; the first average over the ALERT limit ends in
     t_alert_extra_s, then INP low to PD low. Cut-off is the later of that and 1.5 conversions after the current itself
@@ -818,12 +818,13 @@ def short_on_tj(vb, i_lim, vth, gfs, vbst, tau, phase, dt=1e-6, t_alert=None):
     t_alert (s): replaces that rule with a fixed time from the crossing to ALERT low."""
     k, t = gfs ** 2 / (4 * 50.0), -tau * math.log(1 - vth / vbst)
     v, acc, edge, off, cross, p = vb, 0.0, t + phase * T_CONV, None, None, []
+    c_all = D["cbus_f"] + D["c_psu_f"] + (D["n_ch_bus"] - 1) * D["cload_f"]
     n, t_pd = T_CONV / dt, tps.param("t_pd_inp_l").max  # n: samples in a full conversion, FET-off time included
     while off is None or t < off:
         t += dt
         i = k * (vbst * (1 - math.exp(-t / tau)) - vth) ** 2 if v > 0 else 0.0
         p.append(v * i)
-        v = max(0.0, min(vb, v + (i_lim - i) * dt / D["cbus_f"]))
+        v = max(0.0, min(vb, v + (i_lim - i) * dt / c_all))
         acc += i
         cross = t if cross is None and i > I_ALERT[1] else cross
         if t_alert is not None:
@@ -876,26 +877,43 @@ def req_en_level():
 
 # ---------------------------------------------------------------- short at the end of the load lead, FET on (ESTIMATE)
 
-def fault_far(vbst, vth, gfs, l_uh, dt=2e-8):
-    """MODEL, ESTIMATE: (peak FET Tj, peak current). cbus_f at vbus_hi_v plus the i_fault_hi_a supply discharge through the
-    load-lead inductance l_uh and its lowest resistance, the shunt and the FET, from 6 A until T_FAULT. FET: Rds8 at 125 degC, or
+def fault_far(vbst, vth, gfs, l_uh, l_sup, dt=2e-8):
+    """MODEL, ESTIMATE: (peak FET Tj, peak current, peak BUS_IN). Three sources at vbus_hi_v discharge through the load-lead
+    inductance l_uh and its lowest resistance, the shunt and the FET, from 6 A until T_FAULT: cbus_f on the board, the supply's
+    own output capacitor c_psu_f behind the supply lead l_sup, and the cload_f of every other channel, back through its lead
+    (l_load_lo_uh), FET and shunt. No capacitor resistance. After the cut-off the lead currents run on into cbus_f. FET: Rds8 at 125 degC, or
     saturated at K (VGS - vth)^2 with the bus less the resistive drops across it. Start at the soft-short Tj."""
     isat, rds = gfs ** 2 / (4 * 50.0) * (vbst - vth) ** 2, rds8(125.0)
     rs, l = D["r_load_lead_ohm"] + r_lo(TA_MAX), l_uh * 1e-6
+    n, l_ch, r_ch = D["n_ch_bus"] - 1, D["l_load_lo_uh"] * 1e-6, D["r_load_lead_ohm"] + r_lo(TA_MAX) + rds
     v, i, ipk, p = VBUS.max, I_DES, 0.0, []
+    v_psu, i_psu, v_ch, i_ch = v, i, v, 0.0
+
+    def bus(i_out):
+        """One step of the three sources with i_out leaving the bus."""
+        nonlocal v, v_psu, i_psu, v_ch, i_ch
+        i_psu += (v_psu - v) / (l_sup * 1e-6) * dt
+        i_ch += (v_ch - v - i_ch * r_ch) / l_ch * dt
+        v_psu, v_ch = v_psu - i_psu * dt / D["c_psu_f"], v_ch - i_ch * dt / D["cload_f"]
+        v += (i_psu + n * i_ch - i_out) * dt / D["cbus_f"]
+
     for _ in range(int(T_FAULT / dt) + 1):
         i += (v - i * (rs + rds)) / l * dt
         vf = i * rds
         if i > isat:
             i, vf = isat, max(isat * rds, v - isat * rs)
-        v = max(0.0, min(VBUS.max, v + (I_FAULT - i) * dt / D["cbus_f"]))
+        bus(i)
         ipk = max(ipk, i)
         p.append(vf * i)
     w = max(1, len(p) // 250)
     q = [max(p[j:j + w]) for j in range(0, len(p), w)]
     dp = [b - a for a, b in zip([0.0] + q, q)]
     z = [zth(j * w * dt) for j in range(len(q) + 1)]
-    return tj_nt(TA_MAX) + max(sum(dp[j] * z[n - j] for j in range(n)) for n in range(1, len(q) + 1)), ipk
+    v_pk = v
+    for _ in range(int(1e-4 / dt)):
+        bus(0.0)
+        v_pk = max(v_pk, v)
+    return tj_nt(TA_MAX) + max(sum(dp[j] * z[m - j] for j in range(m)) for m in range(1, len(q) + 1)), ipk, v_pk
 
 
 L_LOAD = [D["l_load_lo_uh"], 4.0, 6.0, D["l_load_hi_uh"]]  # sweep of the load-lead inductance, uH
@@ -903,18 +921,18 @@ L_LOAD = [D["l_load_lo_uh"], 4.0, 6.0, D["l_load_hi_uh"]]  # sweep of the load-l
 
 @functools.cache
 def fault_far_cases():
-    """{inductance: (worst Tj, worst peak current)} over the gate-drive and FET corners."""
+    """{inductance: (worst Tj, worst peak current, worst BUS_IN)} over the gate-drive, FET and supply-lead corners."""
     vth, gfs = fet.param("vgs_th"), fet.param("gfs")
     out = {}
     for l_uh in L_LOAD:
-        r = [fault_far(vb, vt, g, l_uh) for vb in (VBST_ON.min, VBST_OFF.max)
-             for vt, g in ((vth.min, gfs.typ), (vth.max, gfs.min))]
-        out[l_uh] = max(x[0] for x in r), max(x[1] for x in r)
+        r = [fault_far(vb, vt, g, l_uh, ls) for vb in (VBST_ON.min, VBST_OFF.max)
+             for vt, g in ((vth.min, gfs.typ), (vth.max, gfs.min)) for ls in (D["l_supply_lo_uh"], D["l_supply_hi_uh"])]
+        out[l_uh] = tuple(max(x[k] for x in r) for k in range(3))
     return out
 
 
 def fault_far_worst():
-    return max(x[0] for x in fault_far_cases().values()), max(x[1] for x in fault_far_cases().values())
+    return tuple(max(x[k] for x in fault_far_cases().values()) for k in range(3))
 
 
 def req_fault_far_tj():
@@ -955,14 +973,14 @@ def req_tvs_ov():
 def req_tvs_fwd_i2t():
     """ESTIMATE: the far-short peak current decays to 0 at L I / VF with VF taken as low as the typical 10 A curve point:
     I^2 t = I^2 t / 3 (triangle), over the half-sine IFSM^2 x 8.3 ms / 2. Adiabatic scaling, not a datasheet rule."""
-    used = max(i * i * (l * 1e-6 * i / tvs.param("vf_typ_10a").typ) / 3 for l, (_, i) in fault_far_cases().items())
+    used = max(i * i * (l * 1e-6 * i / tvs.param("vf_typ_10a").typ) / 3 for l, (_, i, _v) in fault_far_cases().items())
     return wca(lambda: 1 - used / (tvs.param("ifsm").max ** 2 * 8.3e-3 / 2), unit="1")
 
 
 def req_tvs_fwd_e():
     """ESTIMATE: 1/2 L I^2, all of it in the TVS (wire resistance ignored), over PPPM x 1 ms x 0.75: the 10/1000 us pulse
     falls to half in 1 ms, so its energy to that point is about the mean of 1 and 1/2. Derating line: DS p.4, Fig. 3."""
-    e = max(0.5 * l * 1e-6 * i * i for l, (_, i) in fault_far_cases().items())
+    e = max(0.5 * l * 1e-6 * i * i for l, (_, i, _v) in fault_far_cases().items())
     k = 1 - (1 - tvs.param("pulse_derate_150c").typ) * (TA_MAX - 25.0) / 125.0
     return wca(lambda: 1 - e / (tvs.param("pppm").max * 1e-3 * 0.75 * k), unit="1")
 
@@ -987,6 +1005,8 @@ def req_vbus_neg_i():
 
 
 def req_bus_in_peak():
-    """Not a DS equation: all supply-lead energy at i_fault_hi_a into cbus_f, V = (VBUS^2 + L I^2 / C)^1/2."""
+    """Not a DS equation: all supply-lead energy at i_fault_hi_a into cbus_f, V = (VBUS^2 + L I^2 / C)^1/2; and the peak after
+    the cable-short cut-off (fault_far), whichever is higher."""
     lim = limit(HERE, "BUS-IN-PEAK")
-    return wca(lambda: lim - math.sqrt(VBUS.max ** 2 + D["l_supply_hi_uh"] * 1e-6 * I_FAULT ** 2 / D["cbus_f"]), unit="V")
+    v = math.sqrt(VBUS.max ** 2 + D["l_supply_hi_uh"] * 1e-6 * I_FAULT ** 2 / D["cbus_f"])
+    return wca(lambda: lim - max(v, fault_far_worst()[2]), unit="V")

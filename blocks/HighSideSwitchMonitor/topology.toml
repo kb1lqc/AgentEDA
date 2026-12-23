@@ -108,7 +108,7 @@ design = {value = "r_miso_ohm"}
 
 [role.R_VB]
 part = "ERA-3AEB"
-mpn = "ERA3AEB2491V"
+mpn = "ERA3AEB3011V"
 design = {value = "r_vb_ohm"}
 
 [role.R_ALERT]
@@ -316,11 +316,13 @@ n_ch_bus = 16
 spi_hz = 10000000.0
 r_miso_ohm = 33.0
 r_alert_ohm = 10000.0
-r_vb_ohm = 2490.0
-l_load_lo_uh = 2.0
+r_vb_ohm = 3010.0
+l_load_lo_uh = 1.56
 l_load_hi_uh = 9.0
 l_supply_hi_uh = 3.0
-r_load_lead_ohm = 0.03
+l_supply_lo_uh = 0.65
+c_psu_f = 0.00612
+r_load_lead_ohm = 0.024
 adcrange = 0
 adc_use_max = 0.9
 cal_i_a = 3.0
@@ -386,12 +388,14 @@ cbus_f = "engineer 2026-12-22: 200 uF on the 36 V bus, taken at the board input"
 i_alert_a = "Claude 2026-12-22, for review: INA229 SOVL limit during turn-on, above load plus inrush (ADCRANGE 0)"
 t_alert_extra_s = "ASSUMPTION: conversion end to ALERT low, no datasheet number (OI-alert-time); the analysis also applies the INA229 DS 8.2 guidance of 1.5 conversions from the fault and takes the later"
 
-r_vb_ohm = "engineer 2026-12-22: 2.49 kohm (was 1 kohm, 11.8 mA in the worst short) in series with the INA229 VBUS pin; firmware multiplies the bus reading by 1 + R_VB / ZVBUS typ"
-l_load_lo_uh = "ESTIMATE: 15 ft load lead at 0.13 uH/ft (close wire pair), the low end; layout of the harness not known"
-r_load_lead_ohm = "ESTIMATE: 30 ft of wire out and back at about 1 mohm/ft (heavy wire, low end); wire gauge not known"
+r_vb_ohm = "engineer 2026-12-23 (resistor change accepted): 3.01 kohm, the largest E96 value that holds VBUS-ERR-BOL (was 2.49 kohm, then 1 kohm) in series with the INA229 VBUS pin; firmware multiplies the bus reading by 1 + R_VB / ZVBUS typ"
+l_load_lo_uh = "ESTIMATE: 12 ft load lead at 0.13 uH/ft (close wire pair), the shortest the block is analyzed for (was 15 ft; R_VB 3.01 kohm covers it); layout of the harness not known"
+r_load_lead_ohm = "ESTIMATE: 24 ft of wire out and back (12 ft lead) at about 1 mohm/ft (heavy wire, low end); wire gauge not known"
 
 l_load_hi_uh = "ESTIMATE: 15 ft load lead at 0.6 uH/ft (spread wires), the high end"
 l_supply_hi_uh = "ESTIMATE: 5 ft supply lead at 0.6 uH/ft (spread wires), the high end"
+l_supply_lo_uh = "ESTIMATE: 5 ft supply lead at 0.13 uH/ft (close wire pair), the low end"
+c_psu_f = "ESTIMATE: output capacitor of a 40 V, 40 A bench supply, the largest of the EA PS 9040-40 models (manuals 06200440: 4760 and 6120 uF; 06230204: 5440 uF); its current limit cannot act on it"
 
 [coverage]
 "ERA-3AEB:v_overload" = "same reason as ERJ-3EKF:v_overload; owner: module"

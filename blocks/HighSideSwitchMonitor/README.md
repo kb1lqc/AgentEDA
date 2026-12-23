@@ -15,7 +15,7 @@ part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.
 | Load capacitance at turn-on | up to 200 µF |
 | Short-circuit trip **(E)** | 6.34 to 12.68 A, off within 14.7 µs |
 | Current error at 6 A, calibrated, before noise | ±0.48 % |
-| Load voltage error | ±0.24 % |
+| Load voltage error | ±0.25 % |
 | Local board temperature | 0 to 70 °C |
 
 | Port | Function |
@@ -42,7 +42,7 @@ part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.
 | R5 | Short-circuit trip current | 6.34 to 12.68 A **(E)** |
 | C4 | Trip delay | FET off within 14.7 µs |
 | R8 | Latch-off after a trip, no automatic retry | Cleared by taking `EN` low, then high |
-| D1 | Clamps `BUS_OUT` when load cable inductance pulls it below ground | 230 A peak **(E)** |
+| D1 | Clamps `BUS_OUT` when load cable inductance pulls it below ground | 288 A peak **(E)** |
 
 **U1 does not see a short during turn-on.** It watches the shunt only once the gate is up. Until then the INA229 is the
 only protection: its alert output overrides `EN`, which reaches U1 through R11, and turns Q1 off. This works only if firmware has set up
@@ -50,8 +50,8 @@ the INA229 before raising `EN`.
 
 | Fault | Protected by | Q1 peak, limit 175 °C |
 |---|---|---|
-| Turn-on into a short | INA229 alert at 12 A | 165 °C **(E)** |
-| Short at the end of the load cable | U1 | 163 °C **(E)** |
+| Turn-on into a short | INA229 alert at 12 A | 169 °C **(E)** |
+| Short at the end of the load cable | U1 | 167 °C **(E)** |
 | Overload below the trip current | Firmware only | 131 °C **(E)** |
 | Short at the board output | Nothing: out of scope | Expect Q1 to fail |
 
@@ -68,7 +68,7 @@ the INA229 before raising `EN`.
 0.5 mΩ is 10 % of its value, so no tighter part avoids this. Without calibration the current error is not met. Calibrate
 at the 10 Hz setting below, where noise is lowest.
 
-**Multiply the voltage reading by 1.00249.** R13 protects the U2 voltage input when `BUS_OUT` goes below ground, and
+**Multiply the voltage reading by 1.00301.** R13 protects the U2 voltage input when `BUS_OUT` goes below ground, and
 forms a small divider with it. Voltage needs no calibration.
 
 ## Firmware
@@ -89,15 +89,15 @@ forms a small divider with it. Voltage needs no calibration.
 
    | Rate | ADC_CONFIG | Shunt / bus × averages | Current noise, typical p-p | Current **(E)** | Voltage | Power **(E)** |
    |---|---|---|---|---|---|---|
-   | 10 Hz | B504h | 540 / 150 µs × 128 | 0.2 mA | ±0.49 % | ±0.24 % | ±0.72 % |
-   | 100 Hz | B102h | 540 / 50 µs × 16 | 0.8 mA | ±0.49 % | ±0.24 % | ±0.73 % |
-   | **1 kHz** | B700h | 540 / 280 µs × 1 | 3.5 mA | ±0.51 % | ±0.24 % | ±0.75 % |
-   | 5 kHz | B240h | 84 / 84 µs × 1 | 10.6 mA | ±0.57 % | ±0.24 % | ±0.81 % |
+   | 10 Hz | B504h | 540 / 150 µs × 128 | 0.2 mA | ±0.49 % | ±0.25 % | ±0.74 % |
+   | 100 Hz | B102h | 540 / 50 µs × 16 | 0.8 mA | ±0.49 % | ±0.25 % | ±0.74 % |
+   | **1 kHz** | B700h | 540 / 280 µs × 1 | 3.5 mA | ±0.51 % | ±0.25 % | ±0.76 % |
+   | 5 kHz | B240h | 84 / 84 µs × 1 | 10.6 mA | ±0.57 % | ±0.25 % | ±0.82 % |
 
    Errors are worst case at 6 A after calibration, with half the current noise added. The datasheet gives no voltage noise.
    Above 1 kHz it gives no offset limit either; these errors assume the slower limit still holds.
    The 12 A alert stays active and is not slowed by averaging.
-4. Read CURRENT and VBUS on a timer at that rate. Multiply CURRENT by the calibration gain and VBUS by 1.00249. Power is
+4. Read CURRENT and VBUS on a timer at that rate. Multiply CURRENT by the calibration gain and VBUS by 1.00301. Power is
    the product. Reading 16 channels takes at least 102 µs of SPI time.
    Leave 25 ns between one `CS_N` going high and the next going low, so two channels never drive `MISO` together.
 5. **Never read DIAG_ALRT while `EN` is high**, not even to poll for new data. The read releases a latched alert and Q1
@@ -106,11 +106,12 @@ forms a small divider with it. Voltage needs no calibration.
 
 ## Open Risks
 
-- **Load cable: at least 2 µH.** With less, a cable short drives more current through R13 into U2 than its 5 mA limit
-  **(E)**. The 2 µH and 30 mΩ are estimates for 15 ft. Measure the real cable.
-- **D1 surge current.** The 230 A peak **(E)** is above its 100 A rating, which is for a much longer 8.3 ms pulse. The energy is
+- **Load cable: at least 1.56 µH, about 12 ft.** With less, a cable short drives more current through R13 into U2 than its 5 mA limit
+  **(E)**. The 1.56 µH and 24 mΩ are estimates for 12 ft of closely spaced heavy wire.
+  The short is fed by the board's 200 µF, the supply's own output capacitor (up to 6120 µF) and 200 µF at each other load.
+- **D1 surge current.** The 288 A peak **(E)** is above its 100 A rating, which is for a much longer 8.3 ms pulse. The energy is
   within its rating.
-- **R10 pulse rating.** A cable short puts at most 4.3 mJ **(E)** into R10. Its datasheet gives no pulse limit: ask Vishay.
+- **R10 pulse rating.** A cable short puts at most 6.8 mJ **(E)** into R10. Its datasheet gives no pulse limit: ask Vishay.
 - **Aging.** R10's life-test limit allows the current error to reach ±13 %. Recalibrate if long-term accuracy matters.
 - **MISO load.** U2's timing is specified up to 200 pF, and its datasheet gives no pin capacitance. Check the edges with all
   16 channels fitted.
@@ -119,6 +120,6 @@ forms a small divider with it. Voltage needs no calibration.
 
 **On the first board:**
 
-- Turn on into a shorted output, at a low bus voltage first. `ALERT_N` must go low within 99 µs of the current passing 12 A **(E)**. The datasheet's
+- Turn on into a shorted output, at a low bus voltage first. `ALERT_N` must go low within 94 µs of the current passing 12 A **(E)**. The datasheet's
   planning figure is 76 µs, not a maximum.
 - Leave a channel on for 10 s. `PGOOD_N` must stay low while U1 tops up C1, about twice a second.

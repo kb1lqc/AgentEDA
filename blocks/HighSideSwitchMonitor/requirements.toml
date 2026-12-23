@@ -31,7 +31,9 @@
 #   (OI-riscp: 28 kohm fails SOFT-SHUNT-P, SOFT-FET-TJ, FAULT-TJ and TRIP-MAX); ladder 169 k / 19.6 k / 5.76 k, 0.1 % (engineer 2026-12-23, OV-RELEASE); the rows that
 #   said 40 degC are judged at 70 degC; new rows OV-RISE-MAX, DIV-I-MAX, DIV-I-MIN, START-BLANK, CUR/VBUS/PWR-ERR-BOL.
 # KNOWN FAILS: none.
-# DECIDED 2026-12-22 BY THE ENGINEER: R_VB 2.49 kohm with VBUS-ERR-BOL 0.25 % and PWR-ERR-BOL 0.75 %; no coverage exclusions for the TVS;
+# DECIDED 2026-12-23 BY THE ENGINEER: R_VB 3.01 kohm (cable short now fed by the board's 200 uF, the supply's own output capacitor and
+#   the 200 uF at each of the other 15 loads).
+# DECIDED 2026-12-22 BY THE ENGINEER: R_VB 2.49 kohm (superseded) with VBUS-ERR-BOL 0.25 % and PWR-ERR-BOL 0.75 %; no coverage exclusions for the TVS;
 #   36 V nominal high bus (was 40 V; closes OI-diff-short); a shorted MISO is not a judged
 #   case (closes OI-miso-short); R_ISCP 13.3 kohm. Bus 10.8 to 37.8 V; calibrate at 3 A, 25 +/-5 degC, 0.1 %;
 #   voltage read at the load side; ALERT pulls INP low (EN drives INP through R_ALERT); 200 uF on the bus; 0.1 % resistors except 10 and 33 ohm (not made in ERA-3AEB).
@@ -281,7 +283,7 @@ unit = ""
 
 [[req]]
 id = "SHORT-ON-TJ"
-statement = "FET Tj peak when switched on into a dead short at vbus_hi_v, 200 uF on the bus plus an i_fault_hi_a supply, 70 degC, cut off by the INA229 ALERT (ESTIMATE; needs the firmware setup above)"
+statement = "FET Tj peak when switched on into a dead short at vbus_hi_v, the bus, supply and other load capacitors plus an i_fault_hi_a supply, 70 degC, cut off by the INA229 ALERT (ESTIMATE; needs the firmware setup above)"
 limit = "ISC035N10NM5LF2:tj_tstg.max"
 unit = "degC"
 
@@ -299,7 +301,7 @@ unit = "V"
 
 [[req]]
 id = "FAULT-FAR-TJ"
-statement = "FET Tj peak for a short at the end of the 15 ft load lead with the channel on: 200 uF bus plus i_fault_hi_a supply, low lead inductance and resistance, until latch-off (ESTIMATE)"
+statement = "FET Tj peak for a short at the end of a 12 ft or longer load lead with the channel on, fed by the 200 uF bus, the supply's output capacitor and the other channels' load capacitors: low lead inductance and resistance, until latch-off (ESTIMATE)"
 limit = "ISC035N10NM5LF2:tj_tstg.max"
 unit = "degC"
 
@@ -335,7 +337,7 @@ unit = "A"
 
 [[req]]
 id = "BUS-IN-PEAK"
-statement = "BUS_IN peak when i_fault_hi_a in the 5 ft supply lead is cut off into the 200 uF bus capacitance, within the VS bypass rated voltage"
+statement = "BUS_IN peak when i_fault_hi_a in the 5 ft supply lead, or the lead currents of a cable short, are cut off into the 200 uF bus capacitance, within the VS bypass rated voltage"
 limit = "design:cbyp_rated_v"
 unit = "V"
 

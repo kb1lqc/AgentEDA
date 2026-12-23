@@ -101,8 +101,9 @@ forms a small divider with it. Voltage needs no calibration.
 
 ## Open Risks
 
-- **Load cable: at least {{design.l_load_lo_uh:g}} µH.** With less, a cable short drives more current through R13 into U2 than its {{limit.VBUS-NEG-I*1e3:g}} mA limit
-  **(E)**. The {{design.l_load_lo_uh:g}} µH and {{design.r_load_lead_ohm*1e3:g}} mΩ are estimates for 15 ft. Measure the real cable.
+- **Load cable: at least {{design.l_load_lo_uh:g}} µH, about 12 ft.** With less, a cable short drives more current through R13 into U2 than its {{limit.VBUS-NEG-I*1e3:g}} mA limit
+  **(E)**. The {{design.l_load_lo_uh:g}} µH and {{design.r_load_lead_ohm*1e3:g}} mΩ are estimates for 12 ft of closely spaced heavy wire.
+  The short is fed by the board's {{design.cbus_f*1e6:g}} µF, the supply's own output capacitor (up to {{design.c_psu_f*1e6:g}} µF) and {{design.cload_f*1e6:g}} µF at each other load.
 - **D1 surge current.** The {{i_far:.0f}} A peak **(E)** is above its {{tvs_surge:g}} A rating, which is for a much longer 8.3 ms pulse. The energy is
   within its rating.
 - **R10 pulse rating.** A cable short puts at most {{e_shunt_mj:.1f}} mJ **(E)** into R10. Its datasheet gives no pulse limit: ask Vishay.

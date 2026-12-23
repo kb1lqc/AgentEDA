@@ -38,6 +38,10 @@ pn = "ERA3AEB2491V"
 series = "Panasonic/ERA-3AEB"
 
 [[part]]
+pn = "ERA3AEB3011V"
+series = "Panasonic/ERA-3AEB"
+
+[[part]]
 pn = "ERA3AEB5761V"
 series = "Panasonic/ERA-3AEB"
 

@@ -7140,7 +7140,7 @@
 		)
 		(uuid "234bb7ca-b8f8-5948-9283-0d8f82149357")
 	)
-	(text "C6 (C_VS_MON): U2 VS pin 6, place at pin; VS 2.7-5.5 V, logic in <= VS + 0.3 V\nR13 (R_VB): limits U2 VBUS current when BUS_OUT dips below GND; firmware: reading x 1.00249"
+	(text "C6 (C_VS_MON): U2 VS pin 6, place at pin; VS 2.7-5.5 V, logic in <= VS + 0.3 V\nR13 (R_VB): limits U2 VBUS current when BUS_OUT dips below GND; firmware: reading x 1.00301"
 		(exclude_from_sim no)
 		(at 19.05 258.74 0)
 		(effects
@@ -8477,7 +8477,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "ERA3AEB2491V"
+		(property "Value" "ERA3AEB3011V"
 			(at 46.99 240.03 0)
 			(hide yes)
 			(show_name no)
@@ -8534,7 +8534,7 @@
 				)
 			)
 		)
-		(property "MPN" "ERA3AEB2491V"
+		(property "MPN" "ERA3AEB3011V"
 			(at 48.26 233.68 0)
 			(hide yes)
 			(show_name no)
@@ -8593,7 +8593,7 @@
 			)
 		)
 	)
-	(text "2.49kΩ 0603 0.1%"
+	(text "3.01kΩ 0603 0.1%"
 		(exclude_from_sim no)
 		(at 44.45 230.2 0)
 		(effects
