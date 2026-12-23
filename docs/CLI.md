@@ -669,8 +669,11 @@ A block is `blocks/<Block>/`:
 - `analysis.py`: one function `req_<id>` per requirement (id lower case, `-` becomes `_`) returning the margin as a
   `Param` from `eda.wca` (`min` is the worst margin; `>= 0` passes). `test_<Block>.py` checks every margin.
 - `<Block>.kicad_sch`: the schematic sheet.
+- `README.md` and `figures/` (HighSideSwitchMonitor has them): the design explained sub-circuit by sub-circuit, see
+  "Schematic figures" below.
 
-Here: `INA229HighSideMonitor` and `TPS48000HighSideSwitch`, ported from the older Blocks repo. Propose
+Here: `INA229HighSideMonitor` and `TPS48000HighSideSwitch`, ported from the older Blocks repo, and
+`HighSideSwitchMonitor`, which merges the two. Propose
 `requirements.toml` first and wait for approval before writing `analysis.py` (CLAUDE.md).
 ```
 .venv/bin/python -m eda.report INA229HighSideMonitor
@@ -710,6 +713,52 @@ It also fails when an MPN is not of the role's `part`, when `analysis.py` does n
 a part no role uses. `eda.check` (all blocks), `eda.report`, `eda.netcheck` and `eda.lc promote` of a block run it, so a
 swapped part cannot keep the old margins. On a disagreement ask the engineer which of the two is right; never change
 one only to make the check pass. A property a role leaves out is not compared: the line shows both sides.
+
+### Schematic figures (eda.figures)
+
+`eda.figures <Block>` plots the sheet with `kicad-cli` and writes `blocks/<Block>/figures/`: `sheet.svg` and one cropped
+SVG per titled group box, for the block's README. Run it again after any change to the sheet.
+```
+.venv/bin/python -m eda.figures HighSideSwitchMonitor
+blocks/HighSideSwitchMonitor/figures/sheet.svg | 1550 KiB
+...
+PASS: 11 figures
+```
+Each file carries the sha256 of the sheet it was drawn from. `eda.figures --check` needs no KiCad and fails when a sheet
+changed after its figures were drawn, or when a group box has no figure (`tests/test_figures.py` runs it in the gates).
+```
+.venv/bin/python -m eda.figures --check
+PASS: 11 figures, 0 problems
+```
+A group box with no bold title at its top-left corner, or two, is an error.
+
+### Block README (eda.readme)
+
+`blocks/<Block>/README.md` is generated from `README.in.md`, which holds the prose; the `block-readme` skill says how to
+write it. Draw the figures first. `eda.readme new <Block>` writes a first template: every section, a figure per group
+box, a row per port, and `TODO` where prose is due. `eda.readme <Block>` renders it:
+```
+.venv/bin/python -m eda.readme HighSideSwitchMonitor
+TYPED | line 124: 100 V
+...
+PASS: wrote blocks/HighSideSwitchMonitor/README.md; 0 to write, 16 typed numbers to check
+```
+`TODO` and `PORT` lines (a sheet port the text never names) are work left; `TYPED` lines are numbers typed into the prose,
+to be looked at: a constant with a source, or something that should be a tag. The tags:
+
+| Tag | Becomes |
+|---|---|
+| `{{name}}`, `{{name:.2f}}`, `{{name*1e3:.1f}}` | a number, scaled and formatted |
+| `{{figure <box> \| <caption>}}` | the figure of a group box with its numbered caption |
+| `{{caption figure <label> \| <caption>}}`, `{{caption table ...}}` | the numbered caption of any other figure or table |
+| `{{ref figure <label>}}`, `{{ref table <label>}}` | "Figure 3" |
+| `{{contents}}`, `{{bom}}`, `{{margins}}` | the contents, the parts of the sheet, every requirement's worst margin |
+
+Names: `design.<key>`; per requirement `limit.<ID>`, `margin.<ID>`, `most.<ID>` (limit less margin, the worst case under an
+upper limit) and `least.<ID>` (limit plus margin); `n_req`, `n_met`, `n_parts`, `n_lines`; and what `values(A, results)` in
+the block's `readme_values.py` returns, computed by calling `analysis.py` (`A`) and the parts' `calc.py`. An unknown tag
+is an error and nothing is written. `eda.readme --check` fails when a README is not what its template renders to now, so a
+changed margin or part shows up in the gates (`tests/test_readme.py`); rerun `eda.readme <Block>` and reread the prose around it.
 
 ### What-if on another board (eda.report --design)
 
