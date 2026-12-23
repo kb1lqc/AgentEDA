@@ -108,12 +108,42 @@ def used_scores(blocks=None):
         return {}  # eda.report missing: no sensitivity scores
     scores = {}
     for b in blocks:
-        for r in report.evaluate(b):
-            for i in r["inputs"]:
-                if i["ref"]:
-                    scores[i["ref"]] = max(scores.get(i["ref"], 0.0), i["score"])
-            for ref in r["reads"]:
-                scores.setdefault(ref, 0.0)
+        for ref, score in block_scores(Path(b), report).items():
+            scores[ref] = max(scores.get(ref, 0.0), score)
+    return scores
+
+
+def block_scores(block_dir, report):
+    """{ref: score} of one block. Kept in out/cache/scores/ under a hash of everything the analysis can read (the
+    blocks, the parts and eda itself), so a change to any of them evaluates it again. Only this ranking is cached:
+    eda.report, the block tests and eda.lc always evaluate afresh."""
+    import json
+    if block_dir.resolve().parent != (ROOT / "blocks").resolve():
+        cache = None
+    else:
+        h = hashlib.sha256(sys.version.encode())
+        for top, pats in (("eda", ("*.py",)), ("blocks", ("*.py", "*.toml")), ("parts", ("*.toml", "*.py", "*.csv"))):
+            for f in sorted(f for p in pats for f in (ROOT / top).rglob(p)):
+                h.update(f"{f.relative_to(ROOT)}\0".encode() + hashlib.sha256(f.read_bytes()).digest())
+        cache = ROOT / "out" / "cache" / "scores" / f"{block_dir.name}-{h.hexdigest()[:24]}.json"
+        try:
+            return json.loads(cache.read_text())
+        except (OSError, ValueError):
+            pass
+    scores = {}
+    for r in report.evaluate(block_dir):
+        for i in r["inputs"]:
+            if i["ref"]:
+                scores[i["ref"]] = max(scores.get(i["ref"], 0.0), i["score"])
+        for ref in r["reads"]:
+            scores.setdefault(ref, 0.0)
+    if cache:
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        for old in cache.parent.glob(f"{block_dir.name}-*.json"):
+            old.unlink()
+        tmp = cache.with_suffix(f".{os.getpid()}.tmp")
+        tmp.write_text(json.dumps(scores))
+        tmp.replace(cache)
     return scores
 
 

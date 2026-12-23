@@ -163,6 +163,6 @@ assumed. Then show, in this order:
 
 Ask whether this is the shared understanding. Only on the engineer's approval write `blocks/<Block>/requirements.toml`
 (the scope, out-of-scope list and the supply and manufacturing decisions as its header comment) and `topology.toml` (`[role.*]`, `[design]`, `[basis]`,
-`[coverage]`); `analysis.py`, its test and the schematic sheet come after, then `eda.coverage <Block>` (no OPEN line
+`[coverage]`; each resistor or capacitor role with its `design = {...}` keys, checked by `eda.roles`); `analysis.py`, its test and the schematic sheet come after, then `eda.coverage <Block>` (no OPEN line
 left) and the "After every change" gates. Nothing said in a
 grill is a review mark: requirements end `unreviewed`, and `/review` stamps them.

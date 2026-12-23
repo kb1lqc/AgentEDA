@@ -3,6 +3,7 @@
 # [role.<name>]: the part (library value) and orderable MPN at that position; `pins` are the connections the analysis
 # relies on (checked by eda.netcheck against the drawn sheet). [design]: every non-datasheet number, each a DESIGN
 # CHOICE or an ASSUMPTION with its basis in [basis].
+# `design` of a role: the [design] keys that repeat what its MPN says (eda.roles compares them; {} = the analysis uses none).
 
 [role.U]
 part = "INA229AIDGS"
@@ -11,18 +12,22 @@ mpn = "INA229AIDGSR"
 [role.SHUNT]
 part = "WSK2512"
 mpn = "WSK2512R0100DEA"
+design = {value = "rshunt_ohm", tolerance = "rshunt_tol"}
 
 [role.C_VS]
 part = "GCM188"
 mpn = "GCM188R71H104KA57D"
+design = {}
 
 [role.R_MISO]
 part = "ERJ-3EKF"
 mpn = "ERJ3EKF33R0V"
+design = {value = "r_miso_ohm"}
 
 [role.R_ALERT]
 part = "ERJ-3EKF"
 mpn = "ERJ3EKF1002V"
+design = {value = "r_alert_ohm"}
 
 # Connections (role.pin groups that share one net, and nothing else for `exact`).
 [[connect]]

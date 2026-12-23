@@ -21,7 +21,7 @@ commands. The first time:
 Python 3.14 found (3.12 or newer needed): ok.
 .venv created, pytest installed. docs/vendor and docs/datasheets created.
 pdftotext and pdftoppm: found.
-PASS: 34 parts, 0 errors, 5 without datasheet_url (open items). pytest: 80 passed.
+PASS: 38 gates, 0 failed, 15 s (every test and check).
 Next: /status, /import-part, /review.
 ```
 If `pdftotext` or `pdftoppm` are missing, Claude says so and asks before installing poppler with `brew`; you approve
@@ -32,9 +32,9 @@ at the permission prompt.
 ```
 > /status
 
-PASS: 34 parts, 0 errors, 5 without datasheet_url (open items). pytest: 80 passed.
-- 118 rows due for release: 59 pins/footprint, 59 used by an analysis. 3830 other rows are not used by any
-  analysis and not needed for release (2092 of them are the STM32H723ZET6's).
+PASS: 38 gates, 0 failed, 15 s (every test and check).
+- 137 rows due for release: 34 block requirements, 53 pins/footprint, 50 used by an analysis. 4180 other rows are not
+  used by any analysis and not needed for release (2379 of them are the STM32H723ZET6's).
 - Lifecycle: PASS, 36 items, 0 frozen revisions changed; every part and block is still Draft.
 - 34 of 34 datasheets are missing on this machine, so review shows no page evidence until they are downloaded.
 Next: /review <Value> for a part you plan to use.
@@ -52,9 +52,10 @@ drop the PDF):
 
 Found INA821IDGK.zip in ~/Downloads; unzipping to docs/vendor/INA821IDGK/. Copying the datasheet into docs/datasheets/.
 PASS: eda.check INA821IDGK. The part is unreviewed.
-- Pins filled from the Pin Functions table; the script confirmed <n> of <n> against the datasheet.
-- <n> parameter rows filled; the cross-check agreed on <n>. <n> disagreed, I checked each against the page image:
-  <key>: <result>.
+- <n> parameter rows, <n> pin functions and the land pattern were written by script; the datasheet's text and the
+  picture of the page agree on every number. They are unreviewed like any new row.
+- The script asked <n> questions; I answered <n> from the page and kept <n> as a rule for Texas Instruments parts.
+- One is yours: <question>.
 - No STEP model: step = "none" (open item).
 - The table prints a pin type that disagrees with the symbol on pins 2 and 3; I kept the symbol's and noted why.
 Next: /review INA821IDGK
@@ -75,6 +76,20 @@ a file path, Claude says so and asks for the path or a URL, because the scripts 
 instead: "import the INA821IDGK, datasheet at <url>, files are in Downloads". If the files are not where Claude
 looks, it asks you for the location. If a number is not in the datasheet, the row stays empty and is listed as an
 open item; Claude does not estimate.
+
+You can also ask for a value from a graph, or about the 3D models:
+
+```
+> what does the safe operating area of the ISC035 allow at 40 V for 1 ms?
+> are any of the 3D models wrong?
+```
+Claude reads the graph from its drawn lines and says which curve it took. Here the script reads 19.2 A on the 1 ms curve
+of Diagram 3 (DS p.7, case at 25 degC); the library's own row says 19.1 A. For the models it lists each one whose height or
+position does not match the datasheet:
+```
+PASS: 26 OK, 0 DIFF, 8 UNCHECKED
+```
+`UNCHECKED` parts have no separate STEP file to measure.
 
 ## 4. Review and stamp
 
@@ -154,7 +169,7 @@ anyway (say, the STM32's peripheral currents before you budget power), review a 
 ```
 > /review STM32H723ZET6 tables
 
-STM32H723ZET6: 66 tables, 2092 rows; table marks would cover 2066 rows. Largest first:
+STM32H723ZET6: 106 tables, 2379 rows; table marks would cover 2353 rows. Largest first:
 - Table 29. Peripheral current consumption in Run mode: 568 rows, a table mark covers 568 (the cross-check matched
   564 of them cell by cell; 4 are UNSURE, I read those on the page).
 - Table 84. Minimum sampling time vs RAIN (12-bit ADC): 156 rows, covers <n>.
@@ -232,10 +247,10 @@ Claude tells you which and why.
 ```
 > /build-library
 
-PASS: out/kicad/ 50 symbols, 34 footprints, 26 3d models.
-KiCad loaded all of it: 50 symbols (52 SVGs, one per unit) and 34 footprints (34 SVGs).
-Derived symbols: one per variant of a family. No series part numbers are listed yet (parts/series_used.toml does not
-exist), so no resistor or capacitor has its own symbol; tell me the part numbers, for example "add ERJ3EKF1002V".
+PASS: out/kicad/ 1088 symbols, 34 footprints, 26 3d models.
+KiCad loaded all of it: 1088 symbols (1090 SVGs, one per unit) and 34 footprints (34 SVGs).
+964 of the symbols are resistors and 98 are capacitors, one per part number. If a value you need is missing, tell me the
+part number, for example "add ERJ6ENF1002V" (an 0805).
 Install it into your KiCad? That adds the eight AgentEDA_<Group> symbol libraries and the AgentEDA footprint library and sets the AGENTEDA_KICAD path
 variable, after backing up your KiCad config files. Close KiCad first.
 
@@ -340,6 +355,16 @@ each block instance has exactly its roles and connections, and that repeated ins
 lists the problems as printed (for example a part that is not in the library) and does not edit the schematic to make
 it pass.
 
+The same check compares part numbers with the numbers the analysis uses. If the shunt in the block were changed to a
+50 mohm part and its design value left at 10 mohm, the block would fail even though every margin still looks fine:
+```
+> I changed the shunt to WSK2512R0500DEA, is the block still good?
+
+FAIL: INA229HighSideMonitor 8 of 8 requirements met, but the margins are not for the parts of the block (1 problems).
+- role SHUNT: MPN WSK2512R0500DEA has value 0.05, [design] rshunt_ohm is 0.01
+Which is right, the 50 mohm part or the 10 mohm design value? I will change the other and rerun the margins.
+```
+
 Then the stress check: every part against its datasheet ratings at the board's voltages. The first time, Claude
 proposes the operating conditions and waits:
 ```
@@ -385,4 +410,7 @@ Claude reports failures in plain words with what it tried. Common ones:
 | "A part's symbol, footprint and pins disagree" | The library is not built until they match. Claude names the part and pin numbers; fix the source file or the pin table. |
 | "KiCad is not installed / kicad-cli not found" | The library was built but not loaded in KiCad, and netlist checks cannot run. Install KiCad 10 or tell Claude where `kicad-cli` is. |
 | "A frozen revision changed" | A Released item's content changed. Claude opens a new revision (Draft); it never edits the hash. |
+| "The margins are not for the parts of the block" | A part number and a design value disagree. Tell Claude which one is right. |
+| "The script asked a question I cannot answer from the page" | The datasheet leaves something open, such as the temperature a limit holds at. Decide it, or leave the row out as an open item. |
+| "3D model DIFF" | The model is tilted, off the board or the wrong height. Claude proposes a fix. If the footprint file changes, you review that footprint again. |
 | "Promotion refused" | The list says what is missing (unreviewed pins, a failing test, a part not Released). Use `/review` or fix it; Claude does not work around it. |

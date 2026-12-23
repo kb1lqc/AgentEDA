@@ -1162,4 +1162,160 @@ row_span  = "land_row_span"
 reviewed = "kb1lqc 2026-11-22 d790b80b8811"
 
 [footprint]
-reviewed = "kb1lqc 2026-12-19 85b2c6d1319d"
+reviewed = "kb1lqc 2026-12-23 bd136c1743d7"
+
+# ---- rows written by eda.intake (origin = script): unreviewed
+
+[param.fspi_na]
+name       = "SPI bit frequency"
+symbol     = "fSPI"
+kind       = "electrical"
+scope      = "na"
+max        = 10
+unit       = "MHz"
+conditions = ""
+cite       = "DS p.7, 6.6 Timing Requirements (SPI), SPI bit frequency, fSPI"
+origin     = "script"
+
+[param.tsclk_h_na]
+name       = "SCLK high time"
+symbol     = "tSCLK_H"
+kind       = "electrical"
+scope      = "na"
+min        = 40
+unit       = "ns"
+conditions = ""
+cite       = "DS p.7, 6.6 Timing Requirements (SPI), SCLK high time, tSCLK_H"
+origin     = "script"
+
+[param.tsclk_l_na]
+name       = "SCLK low time"
+symbol     = "tSCLK_L"
+kind       = "electrical"
+scope      = "na"
+min        = 40
+unit       = "ns"
+conditions = ""
+cite       = "DS p.7, 6.6 Timing Requirements (SPI), SCLK low time, tSCLK_L"
+origin     = "script"
+
+[param.tcsf_sclkr_na]
+name       = "CS fall to first SCLK rise time"
+symbol     = "tCSF_SCLKR"
+kind       = "electrical"
+scope      = "na"
+min        = 10
+unit       = "ns"
+conditions = ""
+cite       = "DS p.7, 6.6 Timing Requirements (SPI), CS fall to first SCLK rise time, tCSF_SCLKR"
+origin     = "script"
+
+[param.tsclkf_csr_na]
+name       = "Last SCLK fall to CS rise time"
+symbol     = "tSCLKF_CSR"
+kind       = "electrical"
+scope      = "na"
+min        = 10
+unit       = "ns"
+conditions = ""
+cite       = "DS p.7, 6.6 Timing Requirements (SPI), Last SCLK fall to CS rise time, tSCLKF_CSR"
+origin     = "script"
+
+[param.tfrm_dly_na]
+name       = "Sequential transfer delay"
+symbol     = "tFRM_DLY"
+kind       = "electrical"
+scope      = "na"
+min        = 50
+unit       = "ns"
+conditions = ""
+cite       = "DS p.7, 6.6 Timing Requirements (SPI), Sequential transfer delay, tFRM_DLY"
+origin     = "script"
+
+[param.tmosi_rf_na]
+name       = "MOSI Rise and Fall time, 10 MHz SCLK"
+symbol     = "tMOSI_RF"
+kind       = "electrical"
+scope      = "na"
+max        = 15
+unit       = "ns"
+conditions = ""
+cite       = "DS p.7, 6.6 Timing Requirements (SPI), MOSI Rise and Fall time, 10 MHz SCLK, tMOSI_RF"
+origin     = "script"
+
+[param.tmosi_st_na]
+name       = "MOSI data setup time"
+symbol     = "tMOSI_ST"
+kind       = "electrical"
+scope      = "na"
+min        = 10
+unit       = "ns"
+conditions = ""
+cite       = "DS p.7, 6.6 Timing Requirements (SPI), MOSI data setup time, tMOSI_ST"
+origin     = "script"
+
+[param.tmosi_hld_na]
+name       = "MOSI data hold time"
+symbol     = "tMOSI_HLD"
+kind       = "electrical"
+scope      = "na"
+min        = 20
+unit       = "ns"
+conditions = ""
+cite       = "DS p.7, 6.6 Timing Requirements (SPI), MOSI data hold time, tMOSI_HLD"
+origin     = "script"
+
+[param.tmiso_rf_na]
+name       = "MISO Rise and Fall time, CLOAD = 200 pF"
+symbol     = "tMISO_RF"
+kind       = "electrical"
+scope      = "na"
+max        = 15
+unit       = "ns"
+conditions = ""
+cite       = "DS p.7, 6.6 Timing Requirements (SPI), MISO Rise and Fall time, CLOAD = 200 pF, tMISO_RF"
+origin     = "script"
+
+[param.tmiso_st_na]
+name       = "MISO data setup time"
+symbol     = "tMISO_ST"
+kind       = "electrical"
+scope      = "na"
+min        = 20
+unit       = "ns"
+conditions = ""
+cite       = "DS p.7, 6.6 Timing Requirements (SPI), MISO data setup time, tMISO_ST"
+origin     = "script"
+
+[param.tmiso_hld_na]
+name       = "MISO data hold time"
+symbol     = "tMISO_HLD"
+kind       = "electrical"
+scope      = "na"
+min        = 20
+unit       = "ns"
+conditions = ""
+cite       = "DS p.7, 6.6 Timing Requirements (SPI), MISO data hold time, tMISO_HLD"
+origin     = "script"
+
+[param.tcs_miso_dly_na]
+name       = "CS falling edge to MISO data valid delay time"
+symbol     = "tCS_MISO_DLY"
+kind       = "electrical"
+scope      = "na"
+max        = 25
+unit       = "ns"
+conditions = ""
+cite       = "DS p.7, 6.6 Timing Requirements (SPI), CS falling edge to MISO data valid delay time, tCS_MISO_DLY"
+origin     = "script"
+
+[param.tcs_miso_hiz_na]
+name       = "CS rising edge to MISO high impedance delay time"
+symbol     = "tCS_MISO_HIZ"
+kind       = "electrical"
+scope      = "na"
+max        = 25
+unit       = "ns"
+conditions = ""
+cite       = "DS p.7, 6.6 Timing Requirements (SPI), CS rising edge to MISO high impedance delay time, tCS_MISO_HIZ"
+origin     = "script"

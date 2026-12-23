@@ -27,6 +27,7 @@ import sys
 import urllib.error
 import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .extract import ds_index as D
@@ -34,8 +35,9 @@ from .part import ROOT, find, part_dirs, read_toml, variants_of
 
 SECOND_SHEET_RE = re.compile(r"^DS (?:PDF )?p\.\d+(?:-\d+)? ?\(([^()]+\.pdf)\),")
 AGENT = "Mozilla/5.0 (compatible; AgentEDA datasheet fetch)"
-TIMEOUT = 90
+TIMEOUT = 30  # seconds without a byte, not for the whole file
 TRIES = 3  # some vendor servers drop a connection now and then: try again after 5 s and 10 s
+WORKERS = 6  # downloads at a time
 
 
 def sha256(path):
@@ -86,6 +88,8 @@ def download(url, dest, tries=None):
             return f"HTTP {e.code}"
         except (urllib.error.URLError, OSError) as e:
             why = f"no download ({getattr(e, 'reason', e)})"
+            if isinstance(e, TimeoutError) or isinstance(getattr(e, "reason", None), TimeoutError):
+                return why  # a server that goes silent does so again: trying twice more only waits longer
     return why
 
 
@@ -153,13 +157,22 @@ def main(argv=None, root=ROOT):
             for line in record(d, root):
                 print(line)
         return 0
-    counts, cache = {}, {}
+    counts, jobs = {}, {}
+    for d in folders:
+        for key in needs(d):
+            jobs.setdefault(key, d.name)  # parts sharing one catalog download it once
+    by_file = {}
+    for key, value in jobs.items():  # two entries for one file run one after the other
+        by_file.setdefault(key[0], []).append((key, value))
+
+    def run(entries):
+        return [(key, fetch_one(value, *key, dry_run, root)) for key, value in entries]
+
+    with ThreadPoolExecutor(WORKERS) as pool:
+        cache = dict(r for rs in pool.map(run, by_file.values()) for r in rs)
     for d in folders:
         for file, url, want in needs(d):
-            key = (file, url, want)
-            if key not in cache:  # parts sharing one catalog download it once
-                cache[key] = fetch_one(d.name, file, url, want, dry_run, root)
-            status, detail = cache[key]
+            status, detail = cache[file, url, want]
             counts[status] = counts.get(status, 0) + 1
             print(f"{d.name} | {file} | {status}{' ' + detail if detail else ''} | {url or '-'}")
     print(", ".join(f"{n} {s}" for s, n in sorted(counts.items())) or "no datasheets")

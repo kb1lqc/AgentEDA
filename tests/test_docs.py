@@ -51,3 +51,12 @@ def test_design_skills_load_and_are_named_in_the_rules():
         assert head and head.group(1) == name, f"{name}: bad frontmatter"
         assert ": " not in head.group(2), f"{name}: a colon in an unquoted description breaks the YAML"
         assert f"`{name}`" in rules, f"{name} not in CLAUDE.md"
+
+
+def test_readme_links_resolve():
+    anchors = {re.sub(r"[^a-z0-9 -]", "", h.lower()).replace(" ", "-") for h in re.findall(r"^#+ (.+)$", README, re.M)}
+    for target in re.findall(r"\]\(([^)\s]+)\)", README):
+        if target.startswith("#"):
+            assert target[1:] in anchors, target
+        elif "://" not in target:
+            assert (ROOT / target.split("#")[0]).exists(), target

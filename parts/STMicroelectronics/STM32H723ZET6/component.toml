@@ -24623,3 +24623,3166 @@ pad_l     = "land_pad_l"
 pitch     = "land_pitch"
 row_gap   = "land_row_gap"
 row_outer = "land_row_outer"
+
+# ---- rows written by eda.intake (origin = script): unreviewed
+
+[param.tv_noe_ne_full]
+name       = "FMC_NEx low to FMC_NOE low"
+symbol     = "tv(NOE_NE)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+max        = 0.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; AddressSetupTime = 0x1; AddressHoldTime = 0x1; DataSetupTime = 0x1 (except for asynchronous NWAIT mode , DataSetupTime = 0x5); BusTurnAroundDuration = 0x0; Capacitive load CL = 30 pF"
+cite       = "DS p.136, Table 58. Asynchronous non-multiplexed SRAM/PSRAM/NOR read timings, FMC_NEx low to FMC_NOE low, tv(NOE_NE)"
+origin     = "script"
+
+[param.tv_a_ne_full]
+name       = "FMC_NEx low to FMC_A valid"
+symbol     = "tv(A_NE)"
+kind       = "electrical"
+scope      = "full"
+max        = 0.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; AddressSetupTime = 0x1; AddressHoldTime = 0x1; DataSetupTime = 0x1 (except for asynchronous NWAIT mode , DataSetupTime = 0x5); BusTurnAroundDuration = 0x0; Capacitive load CL = 30 pF"
+cite       = "DS p.136, Table 58. Asynchronous non-multiplexed SRAM/PSRAM/NOR read timings, FMC_NEx low to FMC_A valid, tv(A_NE)"
+origin     = "script"
+
+[param.tsu_data_noe_full]
+name       = "Data to FMC_NOEx high setup time"
+symbol     = "tsu(Data_NOE)"
+kind       = "electrical"
+scope      = "full"
+min        = 13
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; AddressSetupTime = 0x1; AddressHoldTime = 0x1; DataSetupTime = 0x1 (except for asynchronous NWAIT mode , DataSetupTime = 0x5); BusTurnAroundDuration = 0x0; Capacitive load CL = 30 pF"
+cite       = "DS p.136, Table 58. Asynchronous non-multiplexed SRAM/PSRAM/NOR read timings, Data to FMC_NOEx high setup time, tsu(Data_NOE)"
+origin     = "script"
+
+[param.th_data_noe_full]
+name       = "Data hold time after FMC_NOE high"
+symbol     = "th(Data_NOE)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; AddressSetupTime = 0x1; AddressHoldTime = 0x1; DataSetupTime = 0x1 (except for asynchronous NWAIT mode , DataSetupTime = 0x5); BusTurnAroundDuration = 0x0; Capacitive load CL = 30 pF"
+cite       = "DS p.136, Table 58. Asynchronous non-multiplexed SRAM/PSRAM/NOR read timings, Data hold time after FMC_NOE high, th(Data_NOE)"
+origin     = "script"
+
+[param.th_data_ne_full]
+name       = "Data hold time after FMC_NEx high"
+symbol     = "th(Data_NE)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; AddressSetupTime = 0x1; AddressHoldTime = 0x1; DataSetupTime = 0x1 (except for asynchronous NWAIT mode , DataSetupTime = 0x5); BusTurnAroundDuration = 0x0; Capacitive load CL = 30 pF"
+cite       = "DS p.136, Table 58. Asynchronous non-multiplexed SRAM/PSRAM/NOR read timings, Data hold time after FMC_NEx high, th(Data_NE)"
+origin     = "script"
+
+[param.tv_nadv_ne_full]
+name       = "FMC_NEx low to FMC_NADV low"
+symbol     = "tv(NADV_NE)"
+kind       = "electrical"
+scope      = "full"
+max        = 4
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; AddressSetupTime = 0x1; AddressHoldTime = 0x1; DataSetupTime = 0x1 (except for asynchronous NWAIT mode , DataSetupTime = 0x5); BusTurnAroundDuration = 0x0; Capacitive load CL = 30 pF"
+cite       = "DS p.136, Table 58. Asynchronous non-multiplexed SRAM/PSRAM/NOR read timings, FMC_NEx low to FMC_NADV low, tv(NADV_NE)"
+origin     = "script"
+
+[param.tv_a_ne_full_x2]
+name       = "FMC_NEx low to FMC_A valid"
+symbol     = "tv(A_NE)"
+kind       = "electrical"
+scope      = "full"
+max        = 1
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; AddressSetupTime = 0x1; AddressHoldTime = 0x1; DataSetupTime = 0x1 (except for asynchronous NWAIT mode , DataSetupTime = 0x5); BusTurnAroundDuration = 0x0; Capacitive load CL = 30 pF"
+cite       = "DS p.138, Table 60. Asynchronous non-multiplexed SRAM/PSRAM/NOR write timings, FMC_NEx low to FMC_A valid, tv(A_NE)"
+origin     = "script"
+
+[param.tv_bl_ne_full]
+name       = "FMC_NEx low to FMC_BL valid"
+symbol     = "tv(BL_NE)"
+kind       = "electrical"
+scope      = "full"
+max        = 0.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; AddressSetupTime = 0x1; AddressHoldTime = 0x1; DataSetupTime = 0x1 (except for asynchronous NWAIT mode , DataSetupTime = 0x5); BusTurnAroundDuration = 0x0; Capacitive load CL = 30 pF"
+cite       = "DS p.138, Table 60. Asynchronous non-multiplexed SRAM/PSRAM/NOR write timings, FMC_NEx low to FMC_BL valid, tv(BL_NE)"
+origin     = "script"
+
+[param.tv_nadv_ne_full_x2]
+name       = "FMC_NEx low to FMC_NADV low"
+symbol     = "tv(NADV_NE)"
+kind       = "electrical"
+scope      = "full"
+max        = 5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; AddressSetupTime = 0x1; AddressHoldTime = 0x1; DataSetupTime = 0x1 (except for asynchronous NWAIT mode , DataSetupTime = 0x5); BusTurnAroundDuration = 0x0; Capacitive load CL = 30 pF"
+cite       = "DS p.138, Table 60. Asynchronous non-multiplexed SRAM/PSRAM/NOR write timings, FMC_NEx low to FMC_NADV low, tv(NADV_NE)"
+origin     = "script"
+
+[param.tv_a_ne_full_x3]
+name       = "FMC_NEx low to FMC_A valid"
+symbol     = "tv(A_NE)"
+kind       = "electrical"
+scope      = "full"
+max        = 0.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; AddressSetupTime = 0x1; AddressHoldTime = 0x1; DataSetupTime = 0x1 (except for asynchronous NWAIT mode , DataSetupTime = 0x5); BusTurnAroundDuration = 0x0; Capacitive load CL = 30 pF"
+cite       = "DS p.140, Table 62. Asynchronous multiplexed PSRAM/NOR read timings, FMC_NEx low to FMC_A valid, tv(A_NE)"
+origin     = "script"
+
+[param.tv_nadv_ne_full_x3]
+name       = "FMC_NEx low to FMC_NADV low"
+symbol     = "tv(NADV_NE)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+max        = 4
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; AddressSetupTime = 0x1; AddressHoldTime = 0x1; DataSetupTime = 0x1 (except for asynchronous NWAIT mode , DataSetupTime = 0x5); BusTurnAroundDuration = 0x0; Capacitive load CL = 30 pF"
+cite       = "DS p.140, Table 62. Asynchronous multiplexed PSRAM/NOR read timings, FMC_NEx low to FMC_NADV low, tv(NADV_NE)"
+origin     = "script"
+
+[param.tsu_data_noe_full_x2]
+name       = "Data to FMC_NOE high setup time"
+symbol     = "tsu(Data_NOE)"
+kind       = "electrical"
+scope      = "full"
+min        = 13
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; AddressSetupTime = 0x1; AddressHoldTime = 0x1; DataSetupTime = 0x1 (except for asynchronous NWAIT mode , DataSetupTime = 0x5); BusTurnAroundDuration = 0x0; Capacitive load CL = 30 pF"
+cite       = "DS p.140, Table 62. Asynchronous multiplexed PSRAM/NOR read timings, Data to FMC_NOE high setup time, tsu(Data_NOE)"
+origin     = "script"
+
+[param.th_data_ne_full_x2]
+name       = "Data hold time after FMC_NEx high"
+symbol     = "th(Data_NE)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; AddressSetupTime = 0x1; AddressHoldTime = 0x1; DataSetupTime = 0x1 (except for asynchronous NWAIT mode , DataSetupTime = 0x5); BusTurnAroundDuration = 0x0; Capacitive load CL = 30 pF"
+cite       = "DS p.140, Table 62. Asynchronous multiplexed PSRAM/NOR read timings, Data hold time after FMC_NEx high, th(Data_NE)"
+origin     = "script"
+
+[param.th_data_noe_full_x2]
+name       = "Data hold time after FMC_NOE high"
+symbol     = "th(Data_NOE)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; AddressSetupTime = 0x1; AddressHoldTime = 0x1; DataSetupTime = 0x1 (except for asynchronous NWAIT mode , DataSetupTime = 0x5); BusTurnAroundDuration = 0x0; Capacitive load CL = 30 pF"
+cite       = "DS p.140, Table 62. Asynchronous multiplexed PSRAM/NOR read timings, Data hold time after FMC_NOE high, th(Data_NOE)"
+origin     = "script"
+
+[param.tv_a_ne_full_x4]
+name       = "FMC_NEx low to FMC_A valid"
+symbol     = "tv(A_NE)"
+kind       = "electrical"
+scope      = "full"
+max        = 1
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; AddressSetupTime = 0x1; AddressHoldTime = 0x1; DataSetupTime = 0x1 (except for asynchronous NWAIT mode , DataSetupTime = 0x5); BusTurnAroundDuration = 0x0; Capacitive load CL = 30 pF"
+cite       = "DS p.142, Table 64. Asynchronous multiplexed PSRAM/NOR write timings, FMC_NEx low to FMC_A valid, tv(A_NE)"
+origin     = "script"
+
+[param.tv_nadv_ne_full_x4]
+name       = "FMC_NEx low to FMC_NADV low"
+symbol     = "tv(NADV_NE)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+max        = 5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; AddressSetupTime = 0x1; AddressHoldTime = 0x1; DataSetupTime = 0x1 (except for asynchronous NWAIT mode , DataSetupTime = 0x5); BusTurnAroundDuration = 0x0; Capacitive load CL = 30 pF"
+cite       = "DS p.142, Table 64. Asynchronous multiplexed PSRAM/NOR write timings, FMC_NEx low to FMC_NADV low, tv(NADV_NE)"
+origin     = "script"
+
+[param.tv_bl_ne_full_x2]
+name       = "FMC_NEx low to FMC_BL valid"
+symbol     = "tv(BL_NE)"
+kind       = "electrical"
+scope      = "full"
+max        = 0.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; AddressSetupTime = 0x1; AddressHoldTime = 0x1; DataSetupTime = 0x1 (except for asynchronous NWAIT mode , DataSetupTime = 0x5); BusTurnAroundDuration = 0x0; Capacitive load CL = 30 pF"
+cite       = "DS p.142, Table 64. Asynchronous multiplexed PSRAM/NOR write timings, FMC_NEx low to FMC_BL valid, tv(BL_NE)"
+origin     = "script"
+
+[param.t_clkl_nexl_full]
+name       = "FMC_CLK low to FMC_NEx low (x=0..2)"
+symbol     = "t(CLKL-NExL)"
+kind       = "electrical"
+scope      = "full"
+max        = 3
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.144, Table 66. Synchronous non-multiplexed NOR/PSRAM read timings, FMC_CLK low to FMC_NEx low (x=0..2), t(CLKL-NExL)"
+origin     = "script"
+
+[param.td_clkl_nadvh_full]
+name       = "FMC_CLK low to FMC_NADV high"
+symbol     = "td(CLKL-NADVH)"
+kind       = "electrical"
+scope      = "full"
+min        = 1
+unit       = "ns"
+conditions = "1.62 V <VDD < 3.6 V 2.7 V <VDD < 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.144, Table 66. Synchronous non-multiplexed NOR/PSRAM read timings, FMC_CLK low to FMC_NADV high, td(CLKL-NADVH), 1.62 V <VDD < 3.6 V 2.7 V <VDD < 3.6 V"
+origin     = "script"
+
+[param.td_clkl_nadvl_full]
+name       = "FMC_CLK low to FMC_NADV low"
+symbol     = "td(CLKL-NADVL)"
+kind       = "electrical"
+scope      = "full"
+max        = 5.5
+unit       = "ns"
+conditions = "1.62 V <VDD < 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.144, Table 66. Synchronous non-multiplexed NOR/PSRAM read timings, FMC_CLK low to FMC_NADV low, td(CLKL-NADVL), 1.62 V <VDD < 3.6 V"
+origin     = "script"
+
+[param.td_clkl_nadvl_full_x2]
+name       = "FMC_CLK low to FMC_NADV low"
+symbol     = "td(CLKL-NADVL)"
+kind       = "electrical"
+scope      = "full"
+max        = 2
+unit       = "ns"
+conditions = "2.7 V <VDD < 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.144, Table 66. Synchronous non-multiplexed NOR/PSRAM read timings, FMC_CLK low to FMC_NADV low, td(CLKL-NADVL), 2.7 V <VDD < 3.6 V"
+origin     = "script"
+
+[param.td_clkl_av_full]
+name       = "FMC_CLK low to FMC_Ax valid (x=1625)"
+symbol     = "td(CLKL-AV)"
+kind       = "electrical"
+scope      = "full"
+max        = 3
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.144, Table 66. Synchronous non-multiplexed NOR/PSRAM read timings, FMC_CLK low to FMC_Ax valid (x=1625), td(CLKL-AV)"
+origin     = "script"
+
+[param.td_clkl_noel_full]
+name       = "FMC_CLK ow to FMC_NOE low"
+symbol     = "td(CLKL-NOEL)"
+kind       = "electrical"
+scope      = "full"
+max        = 2.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.144, Table 66. Synchronous non-multiplexed NOR/PSRAM read timings, FMC_CLK ow to FMC_NOE low, td(CLKL-NOEL)"
+origin     = "script"
+
+[param.tsu_dv_clkh_full]
+name       = "FMC_D[15:0] valid data before FMC_CLK high"
+symbol     = "tsu(DV-CLKH)"
+kind       = "electrical"
+scope      = "full"
+min        = 3
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.144, Table 66. Synchronous non-multiplexed NOR/PSRAM read timings, FMC_D[15:0] valid data before FMC_CLK high, tsu(DV-CLKH)"
+origin     = "script"
+
+[param.th_clkh_dv_full]
+name       = "FMC_D[15:0] valid data after FMC_CLK high"
+symbol     = "th(CLKH-DV)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.144, Table 66. Synchronous non-multiplexed NOR/PSRAM read timings, FMC_D[15:0] valid data after FMC_CLK high, th(CLKH-DV)"
+origin     = "script"
+
+[param.t_nwait_clkh_full]
+name       = "FMC_NWAIT valid before FMC_CLK high"
+symbol     = "t(NWAIT-CLKH)"
+kind       = "electrical"
+scope      = "full"
+min        = 3
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.144, Table 66. Synchronous non-multiplexed NOR/PSRAM read timings, FMC_NWAIT valid before FMC_CLK high, t(NWAIT-CLKH)"
+origin     = "script"
+
+[param.th_clkh_nwait_full]
+name       = "FMC_NWAIT valid after FMC_CLK high"
+symbol     = "th(CLKH-NWAIT)"
+kind       = "electrical"
+scope      = "full"
+min        = 2.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.144, Table 66. Synchronous non-multiplexed NOR/PSRAM read timings, FMC_NWAIT valid after FMC_CLK high, th(CLKH-NWAIT)"
+origin     = "script"
+
+[param.td_clkl_nexl_full]
+name       = "FMC_CLK low to FMC_NEx low (x=0..2)"
+symbol     = "td(CLKL-NExL)"
+kind       = "electrical"
+scope      = "full"
+max        = 3
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; BurstAccessMode = FMC_BurstAccessMode_Enable; MemoryType = FMC_MemoryType_CRAM; WriteBurst = FMC_WriteBurst_Enable; CLKDivision = 1; DataLatency = 1 for NOR flash, DataLatency = 0 for PSRAM, CL = 30 pF"
+cite       = "DS p.146, Table 67. Synchronous non-multiplexed PSRAM write timings, FMC_CLK low to FMC_NEx low (x=0..2), td(CLKL-NExL)"
+origin     = "script"
+
+[param.td_clkl_nadvh_full_x2]
+name       = "FMC_CLK low to FMC_NADV high"
+symbol     = "td(CLKL-NADVH)"
+kind       = "electrical"
+scope      = "full"
+min        = 1
+unit       = "ns"
+conditions = "1.62 V <VDD < 3.6 V 2.7 V <VDD < 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; BurstAccessMode = FMC_BurstAccessMode_Enable; MemoryType = FMC_MemoryType_CRAM; WriteBurst = FMC_WriteBurst_Enable; CLKDivision = 1; DataLatency = 1 for NOR flash, DataLatency = 0 for PSRAM, CL = 30 pF"
+cite       = "DS p.146, Table 67. Synchronous non-multiplexed PSRAM write timings, FMC_CLK low to FMC_NADV high, td(CLKL-NADVH), 1.62 V <VDD < 3.6 V 2.7 V <VDD < 3.6 V"
+origin     = "script"
+
+[param.td_clkl_nadvl_full_x3]
+name       = "FMC_CLK low to FMC_NADV low"
+symbol     = "td(CLKL-NADVL)"
+kind       = "electrical"
+scope      = "full"
+max        = 5.5
+unit       = "ns"
+conditions = "1.62 V <VDD < 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; BurstAccessMode = FMC_BurstAccessMode_Enable; MemoryType = FMC_MemoryType_CRAM; WriteBurst = FMC_WriteBurst_Enable; CLKDivision = 1; DataLatency = 1 for NOR flash, DataLatency = 0 for PSRAM, CL = 30 pF"
+cite       = "DS p.146, Table 67. Synchronous non-multiplexed PSRAM write timings, FMC_CLK low to FMC_NADV low, td(CLKL-NADVL), 1.62 V <VDD < 3.6 V"
+origin     = "script"
+
+[param.td_clkl_nadvl_full_x4]
+name       = "FMC_CLK low to FMC_NADV low"
+symbol     = "td(CLKL-NADVL)"
+kind       = "electrical"
+scope      = "full"
+max        = 2
+unit       = "ns"
+conditions = "2.7 V <VDD < 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; BurstAccessMode = FMC_BurstAccessMode_Enable; MemoryType = FMC_MemoryType_CRAM; WriteBurst = FMC_WriteBurst_Enable; CLKDivision = 1; DataLatency = 1 for NOR flash, DataLatency = 0 for PSRAM, CL = 30 pF"
+cite       = "DS p.146, Table 67. Synchronous non-multiplexed PSRAM write timings, FMC_CLK low to FMC_NADV low, td(CLKL-NADVL), 2.7 V <VDD < 3.6 V"
+origin     = "script"
+
+[param.td_clkl_av_full_x2]
+name       = "FMC_CLK low to FMC_Ax valid (x=1625)"
+symbol     = "td(CLKL-AV)"
+kind       = "electrical"
+scope      = "full"
+max        = 3
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; BurstAccessMode = FMC_BurstAccessMode_Enable; MemoryType = FMC_MemoryType_CRAM; WriteBurst = FMC_WriteBurst_Enable; CLKDivision = 1; DataLatency = 1 for NOR flash, DataLatency = 0 for PSRAM, CL = 30 pF"
+cite       = "DS p.146, Table 67. Synchronous non-multiplexed PSRAM write timings, FMC_CLK low to FMC_Ax valid (x=1625), td(CLKL-AV)"
+origin     = "script"
+
+[param.td_clkl_nwel_full]
+name       = "FMC_CLK low to FMC_NWE low"
+symbol     = "td(CLKL-NWEL)"
+kind       = "electrical"
+scope      = "full"
+max        = 2.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; BurstAccessMode = FMC_BurstAccessMode_Enable; MemoryType = FMC_MemoryType_CRAM; WriteBurst = FMC_WriteBurst_Enable; CLKDivision = 1; DataLatency = 1 for NOR flash, DataLatency = 0 for PSRAM, CL = 30 pF"
+cite       = "DS p.146, Table 67. Synchronous non-multiplexed PSRAM write timings, FMC_CLK low to FMC_NWE low, td(CLKL-NWEL)"
+origin     = "script"
+
+[param.td_clkl_data_full]
+name       = "FMC_D[15:0] valid data after FMC_CLK low"
+symbol     = "td(CLKL-Data)"
+kind       = "electrical"
+scope      = "full"
+max        = 3.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; BurstAccessMode = FMC_BurstAccessMode_Enable; MemoryType = FMC_MemoryType_CRAM; WriteBurst = FMC_WriteBurst_Enable; CLKDivision = 1; DataLatency = 1 for NOR flash, DataLatency = 0 for PSRAM, CL = 30 pF"
+cite       = "DS p.146, Table 67. Synchronous non-multiplexed PSRAM write timings, FMC_D[15:0] valid data after FMC_CLK low, td(CLKL-Data)"
+origin     = "script"
+
+[param.td_clkl_nbll_full]
+name       = "FMC_CLK low to FMC_NBL low"
+symbol     = "td(CLKL-NBLL)"
+kind       = "electrical"
+scope      = "full"
+max        = 2
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; BurstAccessMode = FMC_BurstAccessMode_Enable; MemoryType = FMC_MemoryType_CRAM; WriteBurst = FMC_WriteBurst_Enable; CLKDivision = 1; DataLatency = 1 for NOR flash, DataLatency = 0 for PSRAM, CL = 30 pF"
+cite       = "DS p.146, Table 67. Synchronous non-multiplexed PSRAM write timings, FMC_CLK low to FMC_NBL low, td(CLKL-NBLL)"
+origin     = "script"
+
+[param.tsu_nwait_clkh_full]
+name       = "FMC_NWAIT valid before FMC_CLK high"
+symbol     = "tsu(NWAIT-CLKH)"
+kind       = "electrical"
+scope      = "full"
+min        = 3
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; BurstAccessMode = FMC_BurstAccessMode_Enable; MemoryType = FMC_MemoryType_CRAM; WriteBurst = FMC_WriteBurst_Enable; CLKDivision = 1; DataLatency = 1 for NOR flash, DataLatency = 0 for PSRAM, CL = 30 pF"
+cite       = "DS p.146, Table 67. Synchronous non-multiplexed PSRAM write timings, FMC_NWAIT valid before FMC_CLK high, tsu(NWAIT-CLKH)"
+origin     = "script"
+
+[param.th_clkh_nwait_full_x2]
+name       = "FMC_NWAIT valid after FMC_CLK high"
+symbol     = "th(CLKH-NWAIT)"
+kind       = "electrical"
+scope      = "full"
+min        = 2.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; BurstAccessMode = FMC_BurstAccessMode_Enable; MemoryType = FMC_MemoryType_CRAM; WriteBurst = FMC_WriteBurst_Enable; CLKDivision = 1; DataLatency = 1 for NOR flash, DataLatency = 0 for PSRAM, CL = 30 pF"
+cite       = "DS p.146, Table 67. Synchronous non-multiplexed PSRAM write timings, FMC_NWAIT valid after FMC_CLK high, th(CLKH-NWAIT)"
+origin     = "script"
+
+[param.td_clkl_nexl_full_x2]
+name       = "FMC_CLK low to FMC_NEx low (x=0..2)"
+symbol     = "td(CLKL-NExL)"
+kind       = "electrical"
+scope      = "full"
+max        = 3
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; BurstAccessMode = FMC_BurstAccessMode_Enable; MemoryType = FMC_MemoryType_CRAM; WriteBurst = FMC_WriteBurst_Enable; CLKDivision = 1; DataLatency = 1 for NOR flash, DataLatency = 0 for PSRAM, CL = 30 pF"
+cite       = "DS p.148, Table 68. Synchronous multiplexed NOR/PSRAM read timings, FMC_CLK low to FMC_NEx low (x=0..2), td(CLKL-NExL)"
+origin     = "script"
+
+[param.td_clkl_nadvh_full_x3]
+name       = "FMC_CLK low to FMC_NADV high"
+symbol     = "td(CLKL-NADVH)"
+kind       = "electrical"
+scope      = "full"
+min        = 1
+unit       = "ns"
+conditions = "1.62 V <VDD < 3.6 V 2.7 V <VDD < 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; BurstAccessMode = FMC_BurstAccessMode_Enable; MemoryType = FMC_MemoryType_CRAM; WriteBurst = FMC_WriteBurst_Enable; CLKDivision = 1; DataLatency = 1 for NOR flash, DataLatency = 0 for PSRAM, CL = 30 pF"
+cite       = "DS p.148, Table 68. Synchronous multiplexed NOR/PSRAM read timings, FMC_CLK low to FMC_NADV high, td(CLKL-NADVH), 1.62 V <VDD < 3.6 V 2.7 V <VDD < 3.6 V"
+origin     = "script"
+
+[param.td_clkl_nadvl_full_x5]
+name       = "FMC_CLK low to FMC_NADV low"
+symbol     = "td(CLKL-NADVL)"
+kind       = "electrical"
+scope      = "full"
+max        = 5.5
+unit       = "ns"
+conditions = "1.62 V <VDD < 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; BurstAccessMode = FMC_BurstAccessMode_Enable; MemoryType = FMC_MemoryType_CRAM; WriteBurst = FMC_WriteBurst_Enable; CLKDivision = 1; DataLatency = 1 for NOR flash, DataLatency = 0 for PSRAM, CL = 30 pF"
+cite       = "DS p.148, Table 68. Synchronous multiplexed NOR/PSRAM read timings, FMC_CLK low to FMC_NADV low, td(CLKL-NADVL), 1.62 V <VDD < 3.6 V"
+origin     = "script"
+
+[param.td_clkl_nadvl_full_x6]
+name       = "FMC_CLK low to FMC_NADV low"
+symbol     = "td(CLKL-NADVL)"
+kind       = "electrical"
+scope      = "full"
+max        = 2
+unit       = "ns"
+conditions = "2.7 V <VDD < 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; BurstAccessMode = FMC_BurstAccessMode_Enable; MemoryType = FMC_MemoryType_CRAM; WriteBurst = FMC_WriteBurst_Enable; CLKDivision = 1; DataLatency = 1 for NOR flash, DataLatency = 0 for PSRAM, CL = 30 pF"
+cite       = "DS p.148, Table 68. Synchronous multiplexed NOR/PSRAM read timings, FMC_CLK low to FMC_NADV low, td(CLKL-NADVL), 2.7 V <VDD < 3.6 V"
+origin     = "script"
+
+[param.td_clkl_av_full_x3]
+name       = "FMC_CLK low to FMC_Ax valid (x=1625)"
+symbol     = "td(CLKL-AV)"
+kind       = "electrical"
+scope      = "full"
+max        = 3
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; BurstAccessMode = FMC_BurstAccessMode_Enable; MemoryType = FMC_MemoryType_CRAM; WriteBurst = FMC_WriteBurst_Enable; CLKDivision = 1; DataLatency = 1 for NOR flash, DataLatency = 0 for PSRAM, CL = 30 pF"
+cite       = "DS p.148, Table 68. Synchronous multiplexed NOR/PSRAM read timings, FMC_CLK low to FMC_Ax valid (x=1625), td(CLKL-AV)"
+origin     = "script"
+
+[param.td_clkl_noel_full_x2]
+name       = "FMC_CLK low to FMC_NOE low"
+symbol     = "td(CLKL-NOEL)"
+kind       = "electrical"
+scope      = "full"
+max        = 2.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; BurstAccessMode = FMC_BurstAccessMode_Enable; MemoryType = FMC_MemoryType_CRAM; WriteBurst = FMC_WriteBurst_Enable; CLKDivision = 1; DataLatency = 1 for NOR flash, DataLatency = 0 for PSRAM, CL = 30 pF"
+cite       = "DS p.148, Table 68. Synchronous multiplexed NOR/PSRAM read timings, FMC_CLK low to FMC_NOE low, td(CLKL-NOEL)"
+origin     = "script"
+
+[param.td_clkl_adv_full]
+name       = "FMC_CLK low to FMC_AD[15:0] valid"
+symbol     = "td(CLKL-ADV)"
+kind       = "electrical"
+scope      = "full"
+max        = 3
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; BurstAccessMode = FMC_BurstAccessMode_Enable; MemoryType = FMC_MemoryType_CRAM; WriteBurst = FMC_WriteBurst_Enable; CLKDivision = 1; DataLatency = 1 for NOR flash, DataLatency = 0 for PSRAM, CL = 30 pF"
+cite       = "DS p.148, Table 68. Synchronous multiplexed NOR/PSRAM read timings, FMC_CLK low to FMC_AD[15:0] valid, td(CLKL-ADV)"
+origin     = "script"
+
+[param.td_clkl_adiv_full]
+name       = "FMC_CLK low to FMC_AD[15:0] invalid"
+symbol     = "td(CLKL-ADIV)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; BurstAccessMode = FMC_BurstAccessMode_Enable; MemoryType = FMC_MemoryType_CRAM; WriteBurst = FMC_WriteBurst_Enable; CLKDivision = 1; DataLatency = 1 for NOR flash, DataLatency = 0 for PSRAM, CL = 30 pF"
+cite       = "DS p.148, Table 68. Synchronous multiplexed NOR/PSRAM read timings, FMC_CLK low to FMC_AD[15:0] invalid, td(CLKL-ADIV)"
+origin     = "script"
+
+[param.tsu_adv_clkh_full]
+name       = "FMC_A/D[15:0] valid data before FMC_CLK high"
+symbol     = "tsu(ADV-CLKH)"
+kind       = "electrical"
+scope      = "full"
+min        = 3
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; BurstAccessMode = FMC_BurstAccessMode_Enable; MemoryType = FMC_MemoryType_CRAM; WriteBurst = FMC_WriteBurst_Enable; CLKDivision = 1; DataLatency = 1 for NOR flash, DataLatency = 0 for PSRAM, CL = 30 pF"
+cite       = "DS p.148, Table 68. Synchronous multiplexed NOR/PSRAM read timings, FMC_A/D[15:0] valid data before FMC_CLK high, tsu(ADV-CLKH)"
+origin     = "script"
+
+[param.th_clkh_adv_full]
+name       = "FMC_A/D[15:0] valid data after FMC_CLK high"
+symbol     = "th(CLKH-ADV)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; BurstAccessMode = FMC_BurstAccessMode_Enable; MemoryType = FMC_MemoryType_CRAM; WriteBurst = FMC_WriteBurst_Enable; CLKDivision = 1; DataLatency = 1 for NOR flash, DataLatency = 0 for PSRAM, CL = 30 pF"
+cite       = "DS p.148, Table 68. Synchronous multiplexed NOR/PSRAM read timings, FMC_A/D[15:0] valid data after FMC_CLK high, th(CLKH-ADV)"
+origin     = "script"
+
+[param.tsu_nwait_clkh_full_x2]
+name       = "FMC_NWAIT valid before FMC_CLK high"
+symbol     = "tsu(NWAIT-CLKH)"
+kind       = "electrical"
+scope      = "full"
+min        = 3
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; BurstAccessMode = FMC_BurstAccessMode_Enable; MemoryType = FMC_MemoryType_CRAM; WriteBurst = FMC_WriteBurst_Enable; CLKDivision = 1; DataLatency = 1 for NOR flash, DataLatency = 0 for PSRAM, CL = 30 pF"
+cite       = "DS p.148, Table 68. Synchronous multiplexed NOR/PSRAM read timings, FMC_NWAIT valid before FMC_CLK high, tsu(NWAIT-CLKH)"
+origin     = "script"
+
+[param.th_clkh_nwait_full_x3]
+name       = "FMC_NWAIT valid after FMC_CLK high"
+symbol     = "th(CLKH-NWAIT)"
+kind       = "electrical"
+scope      = "full"
+min        = 2.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; BurstAccessMode = FMC_BurstAccessMode_Enable; MemoryType = FMC_MemoryType_CRAM; WriteBurst = FMC_WriteBurst_Enable; CLKDivision = 1; DataLatency = 1 for NOR flash, DataLatency = 0 for PSRAM, CL = 30 pF"
+cite       = "DS p.148, Table 68. Synchronous multiplexed NOR/PSRAM read timings, FMC_NWAIT valid after FMC_CLK high, th(CLKH-NWAIT)"
+origin     = "script"
+
+[param.td_clkl_nexl_full_x3]
+name       = "FMC_CLK low to FMC_NEx low (x =0..2)"
+symbol     = "td(CLKL-NExL)"
+kind       = "electrical"
+scope      = "full"
+max        = 3
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.150, Table 69. Synchronous multiplexed PSRAM write timings, FMC_CLK low to FMC_NEx low (x =0..2), td(CLKL-NExL)"
+origin     = "script"
+
+[param.td_clkl_nadvh_full_x4]
+name       = "FMC_CLK low to FMC_NADV high"
+symbol     = "td(CLKL-NADVH)"
+kind       = "electrical"
+scope      = "full"
+min        = 1
+unit       = "ns"
+conditions = "1.62 V <VDD < 3.6 V 2.7 V <VDD < 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.150, Table 69. Synchronous multiplexed PSRAM write timings, FMC_CLK low to FMC_NADV high, td(CLKL-NADVH), 1.62 V <VDD < 3.6 V 2.7 V <VDD < 3.6 V"
+origin     = "script"
+
+[param.td_clkl_nadvl_full_x7]
+name       = "FMC_CLK low to FMC_NADV low"
+symbol     = "td(CLKL-NADVL)"
+kind       = "electrical"
+scope      = "full"
+max        = 5.5
+unit       = "ns"
+conditions = "1.62 V <VDD < 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.150, Table 69. Synchronous multiplexed PSRAM write timings, FMC_CLK low to FMC_NADV low, td(CLKL-NADVL), 1.62 V <VDD < 3.6 V"
+origin     = "script"
+
+[param.td_clkl_nadvl_full_x8]
+name       = "FMC_CLK low to FMC_NADV low"
+symbol     = "td(CLKL-NADVL)"
+kind       = "electrical"
+scope      = "full"
+max        = 2
+unit       = "ns"
+conditions = "2.7 V <VDD < 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.150, Table 69. Synchronous multiplexed PSRAM write timings, FMC_CLK low to FMC_NADV low, td(CLKL-NADVL), 2.7 V <VDD < 3.6 V"
+origin     = "script"
+
+[param.td_clkl_av_full_x4]
+name       = "FMC_CLK low to FMC_Ax valid (x =1625)"
+symbol     = "td(CLKL-AV)"
+kind       = "electrical"
+scope      = "full"
+max        = 3
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.150, Table 69. Synchronous multiplexed PSRAM write timings, FMC_CLK low to FMC_Ax valid (x =1625), td(CLKL-AV)"
+origin     = "script"
+
+[param.td_clkl_nwel_full_x2]
+name       = "FMC_CLK low to FMC_NWE low"
+symbol     = "td(CLKL-NWEL)"
+kind       = "electrical"
+scope      = "full"
+max        = 2.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.150, Table 69. Synchronous multiplexed PSRAM write timings, FMC_CLK low to FMC_NWE low, td(CLKL-NWEL)"
+origin     = "script"
+
+[param.td_clkl_adv_full_x2]
+name       = "FMC_CLK low to to FMC_AD[15:0] valid"
+symbol     = "td(CLKL-ADV)"
+kind       = "electrical"
+scope      = "full"
+max        = 2.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.150, Table 69. Synchronous multiplexed PSRAM write timings, FMC_CLK low to to FMC_AD[15:0] valid, td(CLKL-ADV)"
+origin     = "script"
+
+[param.td_clkl_adiv_full_x2]
+name       = "FMC_CLK low to FMC_AD[15:0] invalid"
+symbol     = "td(CLKL-ADIV)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.150, Table 69. Synchronous multiplexed PSRAM write timings, FMC_CLK low to FMC_AD[15:0] invalid, td(CLKL-ADIV)"
+origin     = "script"
+
+[param.td_clkl_data_full_x2]
+name       = "FMC_A/D[15:0] valid data after FMC_CLK low"
+symbol     = "td(CLKL-DATA)"
+kind       = "electrical"
+scope      = "full"
+max        = 3.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.150, Table 69. Synchronous multiplexed PSRAM write timings, FMC_A/D[15:0] valid data after FMC_CLK low, td(CLKL-DATA)"
+origin     = "script"
+
+[param.td_clkl_nbll_full_x2]
+name       = "FMC_CLK low to FMC_NBL low"
+symbol     = "td(CLKL-NBLL)"
+kind       = "electrical"
+scope      = "full"
+max        = 2
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.150, Table 69. Synchronous multiplexed PSRAM write timings, FMC_CLK low to FMC_NBL low, td(CLKL-NBLL)"
+origin     = "script"
+
+[param.tsu_nwait_clkh_full_x3]
+name       = "FMC_NWAIT valid before FMC_CLK high"
+symbol     = "tsu(NWAIT-CLKH)"
+kind       = "electrical"
+scope      = "full"
+min        = 3
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.150, Table 69. Synchronous multiplexed PSRAM write timings, FMC_NWAIT valid before FMC_CLK high, tsu(NWAIT-CLKH)"
+origin     = "script"
+
+[param.th_clkh_nwait_full_x4]
+name       = "FMC_NWAIT valid after FMC_CLK high"
+symbol     = "th(CLKH-NWAIT)"
+kind       = "electrical"
+scope      = "full"
+min        = 2.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.150, Table 69. Synchronous multiplexed PSRAM write timings, FMC_NWAIT valid after FMC_CLK high, th(CLKH-NWAIT)"
+origin     = "script"
+
+[param.tsu_d_noe_full]
+name       = "FMC_D[15-0] valid data before FMC_NOE high"
+symbol     = "tsu(D-NOE)"
+kind       = "electrical"
+scope      = "full"
+min        = 11
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; COM.FMC_SetupTime = 0x01; COM.FMC_WaitSetupTime = 0x03; COM.FMC_HoldSetupTime = 0x02; COM.FMC_HiZSetupTime = 0x01; ATT.FMC_SetupTime = 0x01; ATT.FMC_WaitSetupTime = 0x03; ATT.FMC_HoldSetupTime = 0x02; ATT.FMC_HiZSetupTime = 0x01; Bank = FMC_Bank_NAND; MemoryDataWidth = FMC_MemoryDataWidth_16b; ECC = FMC_ECC_Enable; ECCPageSize = FMC_ECCPageSize_512Bytes; TCLRSetupTime = 0; TARSetupTime = 0"
+cite       = "DS p.152, Table 70. Switching characteristics for NAND flash read cycles, FMC_D[15-0] valid data before FMC_NOE high, tsu(D-NOE)"
+origin     = "script"
+
+[param.th_noe_d_full]
+name       = "FMC_D[15-0] valid data after FMC_NOE high"
+symbol     = "th(NOE-D)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; COM.FMC_SetupTime = 0x01; COM.FMC_WaitSetupTime = 0x03; COM.FMC_HoldSetupTime = 0x02; COM.FMC_HiZSetupTime = 0x01; ATT.FMC_SetupTime = 0x01; ATT.FMC_WaitSetupTime = 0x03; ATT.FMC_HoldSetupTime = 0x02; ATT.FMC_HiZSetupTime = 0x01; Bank = FMC_Bank_NAND; MemoryDataWidth = FMC_MemoryDataWidth_16b; ECC = FMC_ECC_Enable; ECCPageSize = FMC_ECCPageSize_512Bytes; TCLRSetupTime = 0; TARSetupTime = 0"
+cite       = "DS p.152, Table 70. Switching characteristics for NAND flash read cycles, FMC_D[15-0] valid data after FMC_NOE high, th(NOE-D)"
+origin     = "script"
+
+[param.tv_nwe_d_full]
+name       = "FMC_NWE low to FMC_D[15-0] valid"
+symbol     = "tv(NWE-D)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0; COM.FMC_SetupTime = 0x01; COM.FMC_WaitSetupTime = 0x03; COM.FMC_HoldSetupTime = 0x02; COM.FMC_HiZSetupTime = 0x01; ATT.FMC_SetupTime = 0x01; ATT.FMC_WaitSetupTime = 0x03; ATT.FMC_HoldSetupTime = 0x02; ATT.FMC_HiZSetupTime = 0x01; Bank = FMC_Bank_NAND; MemoryDataWidth = FMC_MemoryDataWidth_16b; ECC = FMC_ECC_Enable; ECCPageSize = FMC_ECCPageSize_512Bytes; TCLRSetupTime = 0; TARSetupTime = 0"
+cite       = "DS p.153, Table 71. Switching characteristics for NAND flash write cycles, FMC_NWE low to FMC_D[15-0] valid, tv(NWE-D)"
+origin     = "script"
+
+[param.tsu_sdclkh_data_full]
+name       = "Data input setup time"
+symbol     = "tsu(SDCLKH _Data)"
+kind       = "electrical"
+scope      = "full"
+min        = 3
+unit       = "ns"
+conditions = ""
+cite       = "DS p.154, Table 72. SDRAM read timings, Data input setup time, tsu(SDCLKH _Data)"
+origin     = "script"
+
+[param.th_sdclkh_data_full]
+name       = "Data input hold time"
+symbol     = "th(SDCLKH_Data)"
+kind       = "electrical"
+scope      = "full"
+min        = 1.5
+unit       = "ns"
+conditions = ""
+cite       = "DS p.154, Table 72. SDRAM read timings, Data input hold time, th(SDCLKH_Data)"
+origin     = "script"
+
+[param.td_sdclkl_add_full]
+name       = "Address valid time"
+symbol     = "td(SDCLKL_Add)"
+kind       = "electrical"
+scope      = "full"
+max        = 2
+unit       = "ns"
+conditions = ""
+cite       = "DS p.154, Table 72. SDRAM read timings, Address valid time, td(SDCLKL_Add)"
+origin     = "script"
+
+[param.th_sdclkl_sdne_full]
+name       = "Chip select hold time"
+symbol     = "th(SDCLKL_SDNE)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = ""
+cite       = "DS p.154, Table 72. SDRAM read timings, Chip select hold time, th(SDCLKL_SDNE)"
+origin     = "script"
+
+[param.td_sdclkl_sdnras_full]
+name       = "SDNRAS valid time"
+symbol     = "td(SDCLKL_SDNRAS)"
+kind       = "electrical"
+scope      = "full"
+max        = 1
+unit       = "ns"
+conditions = ""
+cite       = "DS p.154, Table 72. SDRAM read timings, SDNRAS valid time, td(SDCLKL_SDNRAS)"
+origin     = "script"
+
+[param.th_sdclkl_sdnras_full]
+name       = "SDNRAS hold time"
+symbol     = "th(SDCLKL_SDNRAS)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = ""
+cite       = "DS p.154, Table 72. SDRAM read timings, SDNRAS hold time, th(SDCLKL_SDNRAS)"
+origin     = "script"
+
+[param.td_sdclkl_sdncas_full]
+name       = "SDNCAS valid time"
+symbol     = "td(SDCLKL_SDNCAS)"
+kind       = "electrical"
+scope      = "full"
+max        = 2
+unit       = "ns"
+conditions = ""
+cite       = "DS p.154, Table 72. SDRAM read timings, SDNCAS valid time, td(SDCLKL_SDNCAS)"
+origin     = "script"
+
+[param.th_sdclkl_sdncas_full]
+name       = "SDNCAS hold time"
+symbol     = "th(SDCLKL_SDNCAS)"
+kind       = "electrical"
+scope      = "full"
+min        = 0.5
+unit       = "ns"
+conditions = ""
+cite       = "DS p.154, Table 72. SDRAM read timings, SDNCAS hold time, th(SDCLKL_SDNCAS)"
+origin     = "script"
+
+[param.tsu_sdclkh_data_full_x2]
+name       = "Data input setup time"
+symbol     = "tsu(SDCLKH_Data)"
+kind       = "electrical"
+scope      = "full"
+min        = 3
+unit       = "ns"
+conditions = ""
+cite       = "DS p.155, Table 73. LPSDR SDRAM read timings, Data input setup time, tsu(SDCLKH_Data)"
+origin     = "script"
+
+[param.th_sdclkh_data_full_x2]
+name       = "Data input hold time"
+symbol     = "th(SDCLKH_Data)"
+kind       = "electrical"
+scope      = "full"
+min        = 2.5
+unit       = "ns"
+conditions = ""
+cite       = "DS p.155, Table 73. LPSDR SDRAM read timings, Data input hold time, th(SDCLKH_Data)"
+origin     = "script"
+
+[param.td_sdclkl_add_full_x2]
+name       = "Address valid time"
+symbol     = "td(SDCLKL_Add)"
+kind       = "electrical"
+scope      = "full"
+max        = 2
+unit       = "ns"
+conditions = ""
+cite       = "DS p.155, Table 73. LPSDR SDRAM read timings, Address valid time, td(SDCLKL_Add)"
+origin     = "script"
+
+[param.th_sdclkl_sdne_full_x2]
+name       = "Chip select hold time"
+symbol     = "th(SDCLKL_SDNE)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = ""
+cite       = "DS p.155, Table 73. LPSDR SDRAM read timings, Chip select hold time, th(SDCLKL_SDNE)"
+origin     = "script"
+
+[param.td_sdclkl_sdnras_full_x2]
+name       = "SDNRAS valid time"
+symbol     = "td(SDCLKL_SDNRAS"
+kind       = "electrical"
+scope      = "full"
+max        = 1
+unit       = "ns"
+conditions = ""
+cite       = "DS p.155, Table 73. LPSDR SDRAM read timings, SDNRAS valid time, td(SDCLKL_SDNRAS"
+origin     = "script"
+
+[param.th_sdclkl_sdnras_full_x2]
+name       = "SDNRAS hold time"
+symbol     = "th(SDCLKL_SDNRAS)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = ""
+cite       = "DS p.155, Table 73. LPSDR SDRAM read timings, SDNRAS hold time, th(SDCLKL_SDNRAS)"
+origin     = "script"
+
+[param.td_sdclkl_sdncas_full_x2]
+name       = "SDNCAS valid time"
+symbol     = "td(SDCLKL_SDNCAS)"
+kind       = "electrical"
+scope      = "full"
+max        = 2
+unit       = "ns"
+conditions = ""
+cite       = "DS p.155, Table 73. LPSDR SDRAM read timings, SDNCAS valid time, td(SDCLKL_SDNCAS)"
+origin     = "script"
+
+[param.th_sdclkl_sdncas_full_x2]
+name       = "SDNCAS hold time"
+symbol     = "th(SDCLKL_SDNCAS)"
+kind       = "electrical"
+scope      = "full"
+min        = 0.5
+unit       = "ns"
+conditions = ""
+cite       = "DS p.155, Table 73. LPSDR SDRAM read timings, SDNCAS hold time, th(SDCLKL_SDNCAS)"
+origin     = "script"
+
+[param.td_sdclkl_data_full]
+name       = "Data output valid time"
+symbol     = "td(SDCLKL _Data)"
+kind       = "electrical"
+scope      = "full"
+max        = 2
+unit       = "ns"
+conditions = ""
+cite       = "DS p.156, Table 74. SDRAM Write timings, Data output valid time, td(SDCLKL _Data)"
+origin     = "script"
+
+[param.th_sdclkl_data_full]
+name       = "Data output hold time"
+symbol     = "th(SDCLKL _Data)"
+kind       = "electrical"
+scope      = "full"
+min        = 0.5
+unit       = "ns"
+conditions = ""
+cite       = "DS p.156, Table 74. SDRAM Write timings, Data output hold time, th(SDCLKL _Data)"
+origin     = "script"
+
+[param.td_sdclkl_add_full_x3]
+name       = "Address valid time"
+symbol     = "td(SDCLKL_Add)"
+kind       = "electrical"
+scope      = "full"
+max        = 2
+unit       = "ns"
+conditions = ""
+cite       = "DS p.156, Table 74. SDRAM Write timings, Address valid time, td(SDCLKL_Add)"
+origin     = "script"
+
+[param.td_sdclkl_sdnwe_full]
+name       = "SDNWE valid time"
+symbol     = "td(SDCLKL_SDNWE)"
+kind       = "electrical"
+scope      = "full"
+max        = 2
+unit       = "ns"
+conditions = ""
+cite       = "DS p.156, Table 74. SDRAM Write timings, SDNWE valid time, td(SDCLKL_SDNWE)"
+origin     = "script"
+
+[param.th_sdclkl_sdnwe_full]
+name       = "SDNWE hold time"
+symbol     = "th(SDCLKL_SDNWE)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = ""
+cite       = "DS p.156, Table 74. SDRAM Write timings, SDNWE hold time, th(SDCLKL_SDNWE)"
+origin     = "script"
+
+[param.th_sdclkl_sdne_full_x3]
+name       = "Chip select hold time"
+symbol     = "th(SDCLKL-_SDNE)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = ""
+cite       = "DS p.156, Table 74. SDRAM Write timings, Chip select hold time, th(SDCLKL-_SDNE)"
+origin     = "script"
+
+[param.td_sdclkl_sdnras_full_x3]
+name       = "SDNRAS valid time"
+symbol     = "td(SDCLKL_SDNRAS)"
+kind       = "electrical"
+scope      = "full"
+max        = 1
+unit       = "ns"
+conditions = ""
+cite       = "DS p.156, Table 74. SDRAM Write timings, SDNRAS valid time, td(SDCLKL_SDNRAS)"
+origin     = "script"
+
+[param.th_sdclkl_sdnras_full_x3]
+name       = "SDNRAS hold time"
+symbol     = "th(SDCLKL_SDNRAS)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = ""
+cite       = "DS p.156, Table 74. SDRAM Write timings, SDNRAS hold time, th(SDCLKL_SDNRAS)"
+origin     = "script"
+
+[param.td_sdclkl_sdncas_full_x3]
+name       = "SDNCAS valid time"
+symbol     = "td(SDCLKL_SDNCAS)"
+kind       = "electrical"
+scope      = "full"
+max        = 2
+unit       = "ns"
+conditions = ""
+cite       = "DS p.156, Table 74. SDRAM Write timings, SDNCAS valid time, td(SDCLKL_SDNCAS)"
+origin     = "script"
+
+[param.td_sdclkl_sdncas_full_x4]
+name       = "SDNCAS hold time"
+symbol     = "td(SDCLKL_SDNCAS)"
+kind       = "electrical"
+scope      = "full"
+min        = 0.5
+unit       = "ns"
+conditions = ""
+cite       = "DS p.156, Table 74. SDRAM Write timings, SDNCAS hold time, td(SDCLKL_SDNCAS)"
+origin     = "script"
+
+[param.td_sdclkl_data_full_x2]
+name       = "Data output valid time"
+symbol     = "td(SDCLKL _Data)"
+kind       = "electrical"
+scope      = "full"
+max        = 2
+unit       = "ns"
+conditions = ""
+cite       = "DS p.156, Table 75. LPSDR SDRAM Write timings, Data output valid time, td(SDCLKL _Data)"
+origin     = "script"
+
+[param.th_sdclkl_data_full_x2]
+name       = "Data output hold time"
+symbol     = "th(SDCLKL _Data)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = ""
+cite       = "DS p.156, Table 75. LPSDR SDRAM Write timings, Data output hold time, th(SDCLKL _Data)"
+origin     = "script"
+
+[param.td_sdclkl_add_full_x4]
+name       = "Address valid time"
+symbol     = "td(SDCLKL_Add)"
+kind       = "electrical"
+scope      = "full"
+max        = 2.5
+unit       = "ns"
+conditions = ""
+cite       = "DS p.156, Table 75. LPSDR SDRAM Write timings, Address valid time, td(SDCLKL_Add)"
+origin     = "script"
+
+[param.td_sdclkl_sdnwe_full_x2]
+name       = "SDNWE valid time"
+symbol     = "td(SDCLKL-SDNWE)"
+kind       = "electrical"
+scope      = "full"
+max        = 2
+unit       = "ns"
+conditions = ""
+cite       = "DS p.156, Table 75. LPSDR SDRAM Write timings, SDNWE valid time, td(SDCLKL-SDNWE)"
+origin     = "script"
+
+[param.th_sdclkl_sdnwe_full_x2]
+name       = "SDNWE hold time"
+symbol     = "th(SDCLKL-SDNWE)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = ""
+cite       = "DS p.156, Table 75. LPSDR SDRAM Write timings, SDNWE hold time, th(SDCLKL-SDNWE)"
+origin     = "script"
+
+[param.th_sdclkl_sdne_full_x4]
+name       = "Chip select hold time"
+symbol     = "th(SDCLKL-SDNE)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = ""
+cite       = "DS p.156, Table 75. LPSDR SDRAM Write timings, Chip select hold time, th(SDCLKL-SDNE)"
+origin     = "script"
+
+[param.td_sdclkl_sdnras_full_x4]
+name       = "SDNRAS valid time"
+symbol     = "td(SDCLKL-SDNRAS)"
+kind       = "electrical"
+scope      = "full"
+max        = 1
+unit       = "ns"
+conditions = ""
+cite       = "DS p.156, Table 75. LPSDR SDRAM Write timings, SDNRAS valid time, td(SDCLKL-SDNRAS)"
+origin     = "script"
+
+[param.th_sdclkl_sdnras_full_x4]
+name       = "SDNRAS hold time"
+symbol     = "th(SDCLKL-SDNRAS)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = ""
+cite       = "DS p.156, Table 75. LPSDR SDRAM Write timings, SDNRAS hold time, th(SDCLKL-SDNRAS)"
+origin     = "script"
+
+[param.td_sdclkl_sdncas_full_x5]
+name       = "SDNCAS valid time"
+symbol     = "td(SDCLKL-SDNCAS)"
+kind       = "electrical"
+scope      = "full"
+max        = 2
+unit       = "ns"
+conditions = ""
+cite       = "DS p.156, Table 75. LPSDR SDRAM Write timings, SDNCAS valid time, td(SDCLKL-SDNCAS)"
+origin     = "script"
+
+[param.td_sdclkl_sdncas_full_x6]
+name       = "SDNCAS hold time"
+symbol     = "td(SDCLKL-SDNCAS)"
+kind       = "electrical"
+scope      = "full"
+min        = 0.5
+unit       = "ns"
+conditions = ""
+cite       = "DS p.156, Table 75. LPSDR SDRAM Write timings, SDNCAS hold time, td(SDCLKL-SDNCAS)"
+origin     = "script"
+
+[param.f_clk_full]
+name       = "OCTOSPI clock frequency"
+symbol     = "F(CLK)"
+kind       = "electrical"
+scope      = "full"
+max        = 92
+unit       = "MHz"
+conditions = "1.71 V < VDD < 3.6 V, VOS0, CLOAD = 15 pF; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.5 V; VOS level set to VOS0"
+cite       = "DS p.158, Table 76. OCTOSPI characteristics in SDR mode, OCTOSPI clock frequency, F(CLK), 1.71 V < VDD < 3.6 V, VOS0, CLOAD = 15 pF"
+origin     = "script"
+
+[param.f_clk_full_x2]
+name       = "OCTOSPI clock frequency"
+symbol     = "F(CLK)"
+kind       = "electrical"
+scope      = "full"
+max        = 90
+unit       = "MHz"
+conditions = "1.71 V < VDD < 3.6 V, VOS0, CLOAD =20 pF; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.5 V; VOS level set to VOS0"
+cite       = "DS p.158, Table 76. OCTOSPI characteristics in SDR mode, OCTOSPI clock frequency, F(CLK), 1.71 V < VDD < 3.6 V, VOS0, CLOAD =20 pF"
+origin     = "script"
+
+[param.f_clk_full_x3]
+name       = "OCTOSPI clock frequency"
+symbol     = "F(CLK)"
+kind       = "electrical"
+scope      = "full"
+max        = 140
+unit       = "MHz"
+conditions = "2.7 V < VDD < 3.6 V, VOS0, CLOAD = 20 pF; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.5 V; VOS level set to VOS0"
+cite       = "DS p.158, Table 76. OCTOSPI characteristics in SDR mode, OCTOSPI clock frequency, F(CLK), 2.7 V < VDD < 3.6 V, VOS0, CLOAD = 20 pF"
+origin     = "script"
+
+[param.ts_in_full]
+name       = "Data input setup time"
+symbol     = "ts(IN)"
+kind       = "electrical"
+scope      = "full"
+min        = 3
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.5 V; VOS level set to VOS0"
+cite       = "DS p.158, Table 76. OCTOSPI characteristics in SDR mode, Data input setup time, ts(IN)"
+note       = "Datasheet notes: (3) Delay block bypassed."
+origin     = "script"
+
+[param.th_in_full]
+name       = "Data input hold time"
+symbol     = "th(IN)"
+kind       = "electrical"
+scope      = "full"
+min        = 1.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.5 V; VOS level set to VOS0"
+cite       = "DS p.158, Table 76. OCTOSPI characteristics in SDR mode, Data input hold time, th(IN)"
+note       = "Datasheet notes: (3) Delay block bypassed."
+origin     = "script"
+
+[param.th_out_full]
+name       = "Data output hold time"
+symbol     = "th(OUT)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.5 V; VOS level set to VOS0"
+cite       = "DS p.158, Table 76. OCTOSPI characteristics in SDR mode, Data output hold time, th(OUT)"
+origin     = "script"
+
+[param.fck_full]
+name       = "OCTOSPI clock frequency"
+symbol     = "FCK"
+kind       = "electrical"
+scope      = "full"
+max        = 110
+unit       = "MHz"
+conditions = "2.7 V < VDD < 3.6 V, VOS0, CLOAD = 20 pF"
+cite       = "DS p.159, Table 77. OCTOSPI characteristics in DTR mode (no DQS), OCTOSPI clock frequency, FCK, 2.7 V < VDD < 3.6 V, VOS0, CLOAD = 20 pF"
+note       = "Datasheet notes: (3) DHQC must be set to reach the mentioned frequency."
+origin     = "script"
+
+[param.tsr_in_tsf_in_full]
+name       = "Data input setup time"
+symbol     = "tsr(IN)tsf(IN)"
+kind       = "electrical"
+scope      = "full"
+min        = 3
+unit       = "ns"
+conditions = ""
+cite       = "DS p.159, Table 77. OCTOSPI characteristics in DTR mode (no DQS), Data input setup time, tsr(IN)tsf(IN)"
+note       = "Datasheet notes: (5) Delay block bypassed."
+origin     = "script"
+
+[param.thr_in_thf_in_full]
+name       = "Data input hold time"
+symbol     = "thr(IN)thf(IN)"
+kind       = "electrical"
+scope      = "full"
+min        = 1.5
+unit       = "ns"
+conditions = ""
+cite       = "DS p.159, Table 77. OCTOSPI characteristics in DTR mode (no DQS), Data input hold time, thr(IN)thf(IN)"
+note       = "Datasheet notes: (5) Delay block bypassed."
+origin     = "script"
+
+[param.tvr_out_tvf_out_full]
+name       = "Data output valid time"
+symbol     = "tvr(OUT)tvf(OUT)"
+kind       = "electrical"
+scope      = "full"
+typ        = 6
+max        = 7
+unit       = "ns"
+conditions = "DHQC = 0"
+cite       = "DS p.159, Table 77. OCTOSPI characteristics in DTR mode (no DQS), Data output valid time, tvr(OUT)tvf(OUT), DHQC = 0"
+note       = "Datasheet notes: (6) Using PC2 or PC3 I/O in the data bus adds 4 ns to this timing value."
+origin     = "script"
+
+[param.thr_out_thf_out_full]
+name       = "Data output hold time"
+symbol     = "thr(OUT)thf(OUT)"
+kind       = "electrical"
+scope      = "full"
+min        = 4.5
+unit       = "ns"
+conditions = "DHQC = 0"
+cite       = "DS p.159, Table 77. OCTOSPI characteristics in DTR mode (no DQS), Data output hold time, thr(OUT)thf(OUT), DHQC = 0"
+origin     = "script"
+
+[param.fck_full_x2]
+name       = "OCTOSPI clock frequency"
+symbol     = "FCK"
+kind       = "electrical"
+scope      = "full"
+max        = 100
+unit       = "MHz"
+conditions = "2,7 V < VDD < 3.6 V, VOS0, CLOAD = 20 pF; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.5 V; VOS level set to VOS0"
+cite       = "DS p.160, Table 78. OCTOSPI characteristics in DTR mode (with DQS)/Octal and Hyperbus, OCTOSPI clock frequency, FCK, 2,7 V < VDD < 3.6 V, VOS0, CLOAD = 20 pF"
+note       = "Datasheet notes: (2) printed on another page (3) printed on another page"
+origin     = "script"
+
+[param.vodr_ck_full]
+name       = "CK,CK crossing level on CK rising edge"
+symbol     = "VODr(CK)"
+kind       = "electrical"
+scope      = "full"
+min        = 922
+max        = 1229
+unit       = "mV"
+conditions = "VDD = 1.8 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.5 V; VOS level set to VOS0"
+cite       = "DS p.160, Table 78. OCTOSPI characteristics in DTR mode (with DQS)/Octal and Hyperbus, CK,CK crossing level on CK rising edge, VODr(CK), VDD = 1.8 V"
+origin     = "script"
+
+[param.vodf_ck_full]
+name       = "CK,CK crossing level on CK falling edge"
+symbol     = "VODf(CK)"
+kind       = "electrical"
+scope      = "full"
+min        = 1000
+max        = 1277
+unit       = "mV"
+conditions = "VDD = 1.8 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.5 V; VOS level set to VOS0"
+cite       = "DS p.160, Table 78. OCTOSPI characteristics in DTR mode (with DQS)/Octal and Hyperbus, CK,CK crossing level on CK falling edge, VODf(CK), VDD = 1.8 V"
+origin     = "script"
+
+[param.tv_dq_full]
+name       = "Data input vallid time"
+symbol     = "tv(DQ)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.5 V; VOS level set to VOS0"
+cite       = "DS p.160, Table 78. OCTOSPI characteristics in DTR mode (with DQS)/Octal and Hyperbus, Data input vallid time, tv(DQ)"
+origin     = "script"
+
+[param.tv_ds_full]
+name       = "Data strobe input valid time"
+symbol     = "tv(DS)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.5 V; VOS level set to VOS0"
+cite       = "DS p.160, Table 78. OCTOSPI characteristics in DTR mode (with DQS)/Octal and Hyperbus, Data strobe input valid time, tv(DS)"
+origin     = "script"
+
+[param.th_ds_full]
+name       = "Data strobe input hold time"
+symbol     = "th(DS)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.5 V; VOS level set to VOS0"
+cite       = "DS p.160, Table 78. OCTOSPI characteristics in DTR mode (with DQS)/Octal and Hyperbus, Data strobe input hold time, th(DS)"
+origin     = "script"
+
+[param.tsr_dq_full]
+name       = "Data input setup time"
+symbol     = "tsr(DQ)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = "Rising edge; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.5 V; VOS level set to VOS0"
+cite       = "DS p.160, Table 78. OCTOSPI characteristics in DTR mode (with DQS)/Octal and Hyperbus, Data input setup time, tsr(DQ), Rising edge"
+origin     = "script"
+
+[param.tsf_dq_full]
+name       = "Data input setup time"
+symbol     = "tsf(DQ)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = "Falling edge; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.5 V; VOS level set to VOS0"
+cite       = "DS p.160, Table 78. OCTOSPI characteristics in DTR mode (with DQS)/Octal and Hyperbus, Data input setup time, tsf(DQ), Falling edge"
+origin     = "script"
+
+[param.thr_dq_full]
+name       = "Data input hold time"
+symbol     = "thr(DQ)"
+kind       = "electrical"
+scope      = "full"
+min        = 1
+unit       = "ns"
+conditions = "Rising edge; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.5 V; VOS level set to VOS0"
+cite       = "DS p.160, Table 78. OCTOSPI characteristics in DTR mode (with DQS)/Octal and Hyperbus, Data input hold time, thr(DQ), Rising edge"
+origin     = "script"
+
+[param.thf_dq_full]
+name       = "Data input hold time"
+symbol     = "thf(DQ)"
+kind       = "electrical"
+scope      = "full"
+min        = 1
+unit       = "ns"
+conditions = "Falling edge; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.5 V; VOS level set to VOS0"
+cite       = "DS p.160, Table 78. OCTOSPI characteristics in DTR mode (with DQS)/Octal and Hyperbus, Data input hold time, thf(DQ), Falling edge"
+origin     = "script"
+
+[param.thr_out_full]
+name       = "Data output hold time rising edge"
+symbol     = "thr(OUT)"
+kind       = "electrical"
+scope      = "full"
+min        = 4.5
+unit       = "ns"
+conditions = "DHQC = 0; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.5 V; VOS level set to VOS0"
+cite       = "DS p.160, Table 78. OCTOSPI characteristics in DTR mode (with DQS)/Octal and Hyperbus, Data output hold time rising edge, thr(OUT), DHQC = 0"
+origin     = "script"
+
+[param.thf_out_full]
+name       = "Data output hold time falling edge"
+symbol     = "thf(OUT)"
+kind       = "electrical"
+scope      = "full"
+min        = 4.5
+unit       = "ns"
+conditions = "DHQC = 0; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.5 V; VOS level set to VOS0"
+cite       = "DS p.160, Table 78. OCTOSPI characteristics in DTR mode (with DQS)/Octal and Hyperbus, Data output hold time falling edge, thf(OUT), DHQC = 0"
+origin     = "script"
+
+[param.tinit_full]
+name       = "Initial delay"
+symbol     = "tinit"
+kind       = "electrical"
+scope      = "full"
+min        = 900
+typ        = 1300
+max        = 1900
+unit       = "ps"
+conditions = ""
+cite       = "DS p.162, Table 79. Delay Block characteristics, Initial delay, tinit"
+origin     = "script"
+
+[param.iline_reg_full]
+name       = "Line regulation"
+symbol     = "Iline_reg"
+kind       = "electrical"
+scope      = "full"
+typ        = 200
+unit       = "ppm/V"
+conditions = "2.8 V <= VDDA <= 3.6 V Iload = 500 uA"
+cite       = "DS p.181, Table 88. VREFBUF characteristics, Line regulation, Iline_reg, 2.8 V <= VDDA <= 3.6 V Iload = 500 uA"
+origin     = "script"
+
+[param.iline_reg_full_x2]
+name       = "Line regulation"
+symbol     = "Iline_reg"
+kind       = "electrical"
+scope      = "full"
+typ        = 100
+unit       = "ppm/V"
+conditions = "2.8 V <= VDDA <= 3.6 V Iload = 4 mA"
+cite       = "DS p.181, Table 88. VREFBUF characteristics, Line regulation, Iline_reg, 2.8 V <= VDDA <= 3.6 V Iload = 4 mA"
+origin     = "script"
+
+[param.fckout_full]
+name       = "Output clock frequency"
+symbol     = "fCKOUT"
+kind       = "electrical"
+scope      = "full"
+max        = 20
+unit       = "MHz"
+conditions = "1.62 < VDD < 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.188, Table 98. DFSDM measured timing, Output clock frequency, fCKOUT, 1.62 < VDD < 3.6 V"
+origin     = "script"
+
+[param.ducyckout_full]
+name       = "Output clock frequency duty cycle"
+symbol     = "DuCyCKOUT"
+kind       = "electrical"
+scope      = "full"
+min        = 45
+typ        = 50
+max        = 55
+unit       = "%"
+conditions = "Even division, CKOUTDIV = n, 1, 3, 5.. 1.62 < VDD < 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.188, Table 98. DFSDM measured timing, Output clock frequency duty cycle, DuCyCKOUT, Even division, CKOUTDIV = n, 1, 3, 5.. 1.62 < VDD < 3.6 V"
+origin     = "script"
+
+[param.dcmi_pixclk_full]
+name       = "Pixel Clock input"
+symbol     = "DCMI_PIXCLK"
+kind       = "electrical"
+scope      = "full"
+max        = 110
+unit       = "MHz"
+conditions = "test setup above the table: DCMI_PIXCLK polarity: falling; DCMI_VSYNC and DCMI_HSYNC polarity: high; Data formats: 14 bits; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.191, Table 99. DCMI characteristics, Pixel Clock input, DCMI_PIXCLK"
+origin     = "script"
+
+[param.dpixel_full]
+name       = "Pixel Clock input duty cycle"
+symbol     = "Dpixel"
+kind       = "electrical"
+scope      = "full"
+min        = 30
+max        = 70
+unit       = "%"
+conditions = "test setup above the table: DCMI_PIXCLK polarity: falling; DCMI_VSYNC and DCMI_HSYNC polarity: high; Data formats: 14 bits; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.191, Table 99. DCMI characteristics, Pixel Clock input duty cycle, Dpixel"
+origin     = "script"
+
+[param.tsu_data_full]
+name       = "Data input setup time"
+symbol     = "tsu(DATA)"
+kind       = "electrical"
+scope      = "full"
+min        = 2
+unit       = "ns"
+conditions = "test setup above the table: DCMI_PIXCLK polarity: falling; DCMI_VSYNC and DCMI_HSYNC polarity: high; Data formats: 14 bits; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.191, Table 99. DCMI characteristics, Data input setup time, tsu(DATA)"
+origin     = "script"
+
+[param.th_data_full]
+name       = "Data hold time"
+symbol     = "th(DATA)"
+kind       = "electrical"
+scope      = "full"
+min        = 1
+unit       = "ns"
+conditions = "test setup above the table: DCMI_PIXCLK polarity: falling; DCMI_VSYNC and DCMI_HSYNC polarity: high; Data formats: 14 bits; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.191, Table 99. DCMI characteristics, Data hold time, th(DATA)"
+origin     = "script"
+
+[param.tsu_hsync_tsu_vsync_full]
+name       = "DCMI_HSYNC/ DCMI_VSYNC input setup time"
+symbol     = "tsu(HSYNC), tsu(VSYNC)"
+kind       = "electrical"
+scope      = "full"
+min        = 2
+unit       = "ns"
+conditions = "test setup above the table: DCMI_PIXCLK polarity: falling; DCMI_VSYNC and DCMI_HSYNC polarity: high; Data formats: 14 bits; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.191, Table 99. DCMI characteristics, DCMI_HSYNC/ DCMI_VSYNC input setup time, tsu(HSYNC), tsu(VSYNC)"
+origin     = "script"
+
+[param.th_hsync_th_vsync_full]
+name       = "DCMI_HSYNC/ DCMI_VSYNC input hold time"
+symbol     = "th(HSYNC), th(VSYNC)"
+kind       = "electrical"
+scope      = "full"
+min        = 1
+unit       = "ns"
+conditions = "test setup above the table: DCMI_PIXCLK polarity: falling; DCMI_VSYNC and DCMI_HSYNC polarity: high; Data formats: 14 bits; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.191, Table 99. DCMI characteristics, DCMI_HSYNC/ DCMI_VSYNC input hold time, th(HSYNC), th(VSYNC)"
+origin     = "script"
+
+[param.dpixel_full_x2]
+name       = "PSSI Clock input duty cycle"
+symbol     = "Dpixel"
+kind       = "electrical"
+scope      = "full"
+min        = 30
+max        = 70
+unit       = "%"
+conditions = ""
+cite       = "DS p.192, Table 100. PSSI transmit characteristics, PSSI Clock input duty cycle, Dpixel"
+origin     = "script"
+
+[param.tov_data_full]
+name       = "Data output valid time"
+symbol     = "tov(DATA)"
+kind       = "electrical"
+scope      = "full"
+max        = 10
+unit       = "ns"
+conditions = ""
+cite       = "DS p.192, Table 100. PSSI transmit characteristics, Data output valid time, tov(DATA)"
+origin     = "script"
+
+[param.toh_data_full]
+name       = "Data output hold time"
+symbol     = "toh(DATA)"
+kind       = "electrical"
+scope      = "full"
+min        = 4.5
+unit       = "ns"
+conditions = ""
+cite       = "DS p.192, Table 100. PSSI transmit characteristics, Data output hold time, toh(DATA)"
+origin     = "script"
+
+[param.tov_de_full]
+name       = "DE output valid time"
+symbol     = "tov((DE)"
+kind       = "electrical"
+scope      = "full"
+max        = 10
+unit       = "ns"
+conditions = ""
+cite       = "DS p.192, Table 100. PSSI transmit characteristics, DE output valid time, tov((DE)"
+origin     = "script"
+
+[param.toh_de_full]
+name       = "DE output hold time"
+symbol     = "toh(DE)"
+kind       = "electrical"
+scope      = "full"
+min        = 4
+unit       = "ns"
+conditions = ""
+cite       = "DS p.192, Table 100. PSSI transmit characteristics, DE output hold time, toh(DE)"
+origin     = "script"
+
+[param.tsu_rdy_full]
+name       = "RDY input setup time"
+symbol     = "tsu(RDY)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = ""
+cite       = "DS p.192, Table 100. PSSI transmit characteristics, RDY input setup time, tsu(RDY)"
+origin     = "script"
+
+[param.th_rdy_full]
+name       = "RDY input hold time"
+symbol     = "th(RDY)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = ""
+cite       = "DS p.192, Table 100. PSSI transmit characteristics, RDY input hold time, th(RDY)"
+origin     = "script"
+
+[param.pssi_pdck_full]
+name       = "PSSI Clock input"
+symbol     = "PSSI_PDCK"
+kind       = "electrical"
+scope      = "full"
+max        = 110
+unit       = "MHz"
+conditions = ""
+cite       = "DS p.192, Table 101. PSSI receive characteristics, PSSI Clock input, PSSI_PDCK"
+origin     = "script"
+
+[param.dpixel_full_x3]
+name       = "PSSI Clock input duty cycle"
+symbol     = "Dpixel"
+kind       = "electrical"
+scope      = "full"
+min        = 30
+max        = 70
+unit       = "%"
+conditions = ""
+cite       = "DS p.192, Table 101. PSSI receive characteristics, PSSI Clock input duty cycle, Dpixel"
+origin     = "script"
+
+[param.tsu_data_full_x2]
+name       = "Data input setup time"
+symbol     = "tsu(DATA)"
+kind       = "electrical"
+scope      = "full"
+min        = 1.5
+unit       = "ns"
+conditions = ""
+cite       = "DS p.192, Table 101. PSSI receive characteristics, Data input setup time, tsu(DATA)"
+origin     = "script"
+
+[param.th_data_full_x2]
+name       = "Data input hold time"
+symbol     = "th(DATA)"
+kind       = "electrical"
+scope      = "full"
+min        = 0.5
+unit       = "ns"
+conditions = ""
+cite       = "DS p.192, Table 101. PSSI receive characteristics, Data input hold time, th(DATA)"
+origin     = "script"
+
+[param.tsu_de_full]
+name       = "DE input setup time"
+symbol     = "tsu((DE)"
+kind       = "electrical"
+scope      = "full"
+min        = 2
+unit       = "ns"
+conditions = ""
+cite       = "DS p.192, Table 101. PSSI receive characteristics, DE input setup time, tsu((DE)"
+origin     = "script"
+
+[param.th_de_full]
+name       = "DE input hold time"
+symbol     = "th(DE)"
+kind       = "electrical"
+scope      = "full"
+min        = 1
+unit       = "ns"
+conditions = ""
+cite       = "DS p.192, Table 101. PSSI receive characteristics, DE input hold time, th(DE)"
+origin     = "script"
+
+[param.tov_rdy_full]
+name       = "RDY output valid time"
+symbol     = "tov(RDY)"
+kind       = "electrical"
+scope      = "full"
+max        = 15
+unit       = "ns"
+conditions = ""
+cite       = "DS p.192, Table 101. PSSI receive characteristics, RDY output valid time, tov(RDY)"
+origin     = "script"
+
+[param.toh_rdy_full]
+name       = "RDY output hold time"
+symbol     = "toh(RDY)"
+kind       = "electrical"
+scope      = "full"
+min        = 5.5
+unit       = "ns"
+conditions = ""
+cite       = "DS p.192, Table 101. PSSI receive characteristics, RDY output hold time, toh(RDY)"
+origin     = "script"
+
+[param.fclk_full]
+name       = "2.7<VDD<3.6 V, 20 pF"
+symbol     = "fCLK"
+kind       = "electrical"
+scope      = "full"
+max        = 150
+unit       = "MHz"
+conditions = "LTDC clock output frequency; test setup above the table: LCD_CLK polarity: high; LCD_DE polarity: low; LCD_VSYNC and LCD_HSYNC polarity: high; Pixel formats: 24 bits; Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.193, Table 102. LTDC characteristics, 2.7<VDD<3.6 V, 20 pF, fCLK, LTDC clock output frequency"
+origin     = "script"
+
+[param.fclk_full_x2]
+name       = "LTDC clock output frequency"
+symbol     = "fCLK"
+kind       = "electrical"
+scope      = "full"
+max        = 133
+unit       = "MHz"
+conditions = "2.7<VDD<3.6 V; test setup above the table: LCD_CLK polarity: high; LCD_DE polarity: low; LCD_VSYNC and LCD_HSYNC polarity: high; Pixel formats: 24 bits; Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.193, Table 102. LTDC characteristics, LTDC clock output frequency, fCLK, 2.7<VDD<3.6 V"
+origin     = "script"
+
+[param.dclk_full]
+name       = "LTDC clock output duty cycle"
+symbol     = "DCLK"
+kind       = "electrical"
+scope      = "full"
+min        = 45
+max        = 55
+unit       = "%"
+conditions = "test setup above the table: LCD_CLK polarity: high; LCD_DE polarity: low; LCD_VSYNC and LCD_HSYNC polarity: high; Pixel formats: 24 bits; Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.193, Table 102. LTDC characteristics, LTDC clock output duty cycle, DCLK"
+origin     = "script"
+
+[param.tv_data_full]
+name       = "2.7<VDD<3.6 V"
+symbol     = "tv(DATA)"
+kind       = "electrical"
+scope      = "full"
+max        = 2
+unit       = "ns"
+conditions = "Data output valid time; test setup above the table: LCD_CLK polarity: high; LCD_DE polarity: low; LCD_VSYNC and LCD_HSYNC polarity: high; Pixel formats: 24 bits; Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.193, Table 102. LTDC characteristics, 2.7<VDD<3.6 V, tv(DATA), Data output valid time"
+origin     = "script"
+
+[param.th_data_full_x3]
+name       = "Data output hold time"
+symbol     = "th(DATA)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = "test setup above the table: LCD_CLK polarity: high; LCD_DE polarity: low; LCD_VSYNC and LCD_HSYNC polarity: high; Pixel formats: 24 bits; Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.193, Table 102. LTDC characteristics, Data output hold time, th(DATA)"
+origin     = "script"
+
+[param.tv_hsync_tv_vsync_tv_de_full]
+name       = "HSYNC/VSYNC/DE output valid time"
+symbol     = "tv(HSYNC), tv(VSYNC), tv(DE)"
+kind       = "electrical"
+scope      = "full"
+max        = 1.5
+unit       = "ns"
+conditions = "2.7<VDD<3.6 V; test setup above the table: LCD_CLK polarity: high; LCD_DE polarity: low; LCD_VSYNC and LCD_HSYNC polarity: high; Pixel formats: 24 bits; Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.193, Table 102. LTDC characteristics, HSYNC/VSYNC/DE output valid time, tv(HSYNC), tv(VSYNC), tv(DE), 2.7<VDD<3.6 V"
+origin     = "script"
+
+[param.tv_hsync_tv_vsync_tv_de_full_x2]
+name       = "HSYNC/VSYNC/DE output valid time"
+symbol     = "tv(HSYNC), tv(VSYNC), tv(DE)"
+kind       = "electrical"
+scope      = "full"
+max        = 2
+unit       = "ns"
+conditions = "1.62<VDD<3.6 V; test setup above the table: LCD_CLK polarity: high; LCD_DE polarity: low; LCD_VSYNC and LCD_HSYNC polarity: high; Pixel formats: 24 bits; Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.193, Table 102. LTDC characteristics, HSYNC/VSYNC/DE output valid time, tv(HSYNC), tv(VSYNC), tv(DE), 1.62<VDD<3.6 V"
+origin     = "script"
+
+[param.th_hsync_th_vsync_th_de_full]
+name       = "HSYNC/VSYNC/DE output hold time"
+symbol     = "th(HSYNC), th(VSYNC), th(DE)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = "test setup above the table: LCD_CLK polarity: high; LCD_DE polarity: low; LCD_VSYNC and LCD_HSYNC polarity: high; Pixel formats: 24 bits; Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.193, Table 102. LTDC characteristics, HSYNC/VSYNC/DE output hold time, th(HSYNC), th(VSYNC), th(DE)"
+origin     = "script"
+
+[param.flptimxclk_full]
+name       = "Timer kernel clock"
+symbol     = "fLPTIMxCLK"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+max        = 137.5
+unit       = "MHz"
+conditions = ""
+cite       = "DS p.195, Table 104. LPTIMx characteristics, Timer kernel clock, fLPTIMxCLK"
+origin     = "script"
+
+[param.restim_full]
+name       = "Timer resolution"
+symbol     = "ResTIM"
+kind       = "electrical"
+scope      = "full"
+max        = 16
+unit       = "bits"
+conditions = ""
+cite       = "DS p.195, Table 104. LPTIMx characteristics, Timer resolution, ResTIM"
+origin     = "script"
+
+[param.f_i2cclk_full]
+name       = "I2CCLK frequency"
+symbol     = "f(I2CCLK)"
+kind       = "electrical"
+scope      = "full"
+min        = 2
+unit       = "MHz"
+conditions = "Standard-mode -"
+cite       = "DS p.196, Table 105. Minimum i2c_ker_ck frequency in all I C modes, I2CCLK frequency, f(I2CCLK), Standard-mode -"
+origin     = "script"
+
+[param.f_i2cclk_full_x2]
+name       = "I2CCLK frequency"
+symbol     = "f(I2CCLK)"
+kind       = "electrical"
+scope      = "full"
+min        = 8
+unit       = "MHz"
+conditions = "Fast-mode Analog Filtre ON DNF=0"
+cite       = "DS p.196, Table 105. Minimum i2c_ker_ck frequency in all I C modes, I2CCLK frequency, f(I2CCLK), Fast-mode Analog Filtre ON DNF=0"
+origin     = "script"
+
+[param.f_i2cclk_full_x3]
+name       = "I2CCLK frequency"
+symbol     = "f(I2CCLK)"
+kind       = "electrical"
+scope      = "full"
+min        = 9
+unit       = "MHz"
+conditions = "Fast-mode Analog Filtre OFF DNF=1"
+cite       = "DS p.196, Table 105. Minimum i2c_ker_ck frequency in all I C modes, I2CCLK frequency, f(I2CCLK), Fast-mode Analog Filtre OFF DNF=1"
+origin     = "script"
+
+[param.f_i2cclk_full_x4]
+name       = "I2CCLK frequency"
+symbol     = "f(I2CCLK)"
+kind       = "electrical"
+scope      = "full"
+min        = 17
+unit       = "MHz"
+conditions = "Fast-mode Plus Analog Filtre ON DNF=0"
+cite       = "DS p.196, Table 105. Minimum i2c_ker_ck frequency in all I C modes, I2CCLK frequency, f(I2CCLK), Fast-mode Plus Analog Filtre ON DNF=0"
+origin     = "script"
+
+[param.fck_full_x3]
+name       = "USART clock frequency"
+symbol     = "fCK"
+kind       = "electrical"
+scope      = "full"
+max        = 17
+unit       = "MHz"
+conditions = "SPI master mode, 1.62 V < VDD < 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; VOS level set to VOS0"
+cite       = "DS p.197, Table 107. USART (SPI mode) characteristics, USART clock frequency, fCK, SPI master mode, 1.62 V < VDD < 3.6 V"
+origin     = "script"
+
+[param.fck_full_x4]
+name       = "USART clock frequency"
+symbol     = "fCK"
+kind       = "electrical"
+scope      = "full"
+max        = 45
+unit       = "MHz"
+conditions = "SPI slave receiver mode, 1.62 V < VDD < 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; VOS level set to VOS0"
+cite       = "DS p.197, Table 107. USART (SPI mode) characteristics, USART clock frequency, fCK, SPI slave receiver mode, 1.62 V < VDD < 3.6 V"
+origin     = "script"
+
+[param.fck_full_x5]
+name       = "USART clock frequency"
+symbol     = "fCK"
+kind       = "electrical"
+scope      = "full"
+max        = 27
+unit       = "MHz"
+conditions = "SPI slave transmitter mode, 1.62 V < VDD < 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; VOS level set to VOS0"
+cite       = "DS p.197, Table 107. USART (SPI mode) characteristics, USART clock frequency, fCK, SPI slave transmitter mode, 1.62 V < VDD < 3.6 V"
+origin     = "script"
+
+[param.fck_full_x6]
+name       = "USART clock frequency"
+symbol     = "fCK"
+kind       = "electrical"
+scope      = "full"
+max        = 37
+unit       = "MHz"
+conditions = "SPI slave transmitter mode, 2.5 V < VDD < 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; VOS level set to VOS0"
+cite       = "DS p.197, Table 107. USART (SPI mode) characteristics, USART clock frequency, fCK, SPI slave transmitter mode, 2.5 V < VDD < 3.6 V"
+origin     = "script"
+
+[param.th_nss_full]
+name       = "NSS hold time"
+symbol     = "th(NSS)"
+kind       = "electrical"
+scope      = "full"
+min        = 2
+unit       = "ns"
+conditions = "SPI slave mode; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; VOS level set to VOS0"
+cite       = "DS p.197, Table 107. USART (SPI mode) characteristics, NSS hold time, th(NSS), SPI slave mode"
+origin     = "script"
+
+[param.tsu_rx_full]
+name       = "Data input setup time"
+symbol     = "tsu(RX)"
+kind       = "electrical"
+scope      = "full"
+min        = 16
+unit       = "ns"
+conditions = "SPI master mode; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; VOS level set to VOS0"
+cite       = "DS p.197, Table 107. USART (SPI mode) characteristics, Data input setup time, tsu(RX), SPI master mode"
+origin     = "script"
+
+[param.tsu_rx_full_x2]
+name       = "Data input setup time"
+symbol     = "tsu(RX)"
+kind       = "electrical"
+scope      = "full"
+min        = 1
+unit       = "ns"
+conditions = "SPI slave mode; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; VOS level set to VOS0"
+cite       = "DS p.197, Table 107. USART (SPI mode) characteristics, Data input setup time, tsu(RX), SPI slave mode"
+origin     = "script"
+
+[param.th_rx_full]
+name       = "Data input hold time"
+symbol     = "th(RX)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = "SPI master mode; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; VOS level set to VOS0"
+cite       = "DS p.197, Table 107. USART (SPI mode) characteristics, Data input hold time, th(RX), SPI master mode"
+origin     = "script"
+
+[param.th_rx_full_x2]
+name       = "Data input hold time"
+symbol     = "th(RX)"
+kind       = "electrical"
+scope      = "full"
+min        = 2
+unit       = "ns"
+conditions = "SPI slave mode; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; VOS level set to VOS0"
+cite       = "DS p.197, Table 107. USART (SPI mode) characteristics, Data input hold time, th(RX), SPI slave mode"
+origin     = "script"
+
+[param.tv_tx_full]
+name       = "Data output valid time"
+symbol     = "tv(TX)"
+kind       = "electrical"
+scope      = "full"
+typ        = 12
+max        = 18
+unit       = "ns"
+conditions = "SPI slave mode, , 1.62 V < VDD < 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; VOS level set to VOS0"
+cite       = "DS p.197, Table 107. USART (SPI mode) characteristics, Data output valid time, tv(TX), SPI slave mode, , 1.62 V < VDD < 3.6 V"
+origin     = "script"
+
+[param.tv_tx_full_x2]
+name       = "Data output valid time"
+symbol     = "tv(TX)"
+kind       = "electrical"
+scope      = "full"
+typ        = 12
+max        = 13.5
+unit       = "ns"
+conditions = "SPI slave mode, 2.5 V < VDD < 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; VOS level set to VOS0"
+cite       = "DS p.197, Table 107. USART (SPI mode) characteristics, Data output valid time, tv(TX), SPI slave mode, 2.5 V < VDD < 3.6 V"
+origin     = "script"
+
+[param.tv_tx_full_x3]
+name       = "Data output valid time"
+symbol     = "tv(TX)"
+kind       = "electrical"
+scope      = "full"
+typ        = 0.5
+max        = 1
+unit       = "ns"
+conditions = "SPI master mode; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; VOS level set to VOS0"
+cite       = "DS p.197, Table 107. USART (SPI mode) characteristics, Data output valid time, tv(TX), SPI master mode"
+origin     = "script"
+
+[param.th_tx_full]
+name       = "Data output hold time"
+symbol     = "th(TX)"
+kind       = "electrical"
+scope      = "full"
+min        = 9
+unit       = "ns"
+conditions = "SPI slave mode; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; VOS level set to VOS0"
+cite       = "DS p.197, Table 107. USART (SPI mode) characteristics, Data output hold time, th(TX), SPI slave mode"
+origin     = "script"
+
+[param.th_tx_full_x2]
+name       = "Data output hold time"
+symbol     = "th(TX)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = "SPI master mode; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; VOS level set to VOS0"
+cite       = "DS p.197, Table 107. USART (SPI mode) characteristics, Data output hold time, th(TX), SPI master mode"
+origin     = "script"
+
+[param.fsck_full]
+name       = "SPI clock frequency"
+symbol     = "fSCK"
+kind       = "electrical"
+scope      = "full"
+max        = 125
+unit       = "MHz"
+conditions = "Master mode, 2.7 V < VDD < 3.6 V, SPI1, 2, 3; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.199, Table 108. SPI characteristics, SPI clock frequency, fSCK, Master mode, 2.7 V < VDD < 3.6 V, SPI1, 2, 3"
+origin     = "script"
+
+[param.fsck_full_x2]
+name       = "SPI clock frequency"
+symbol     = "fSCK"
+kind       = "electrical"
+scope      = "full"
+max        = 68.5
+unit       = "MHz"
+conditions = "Master mode, 1.62 V < VDD < 3.6 V, SPI4, 5, 6; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.199, Table 108. SPI characteristics, SPI clock frequency, fSCK, Master mode, 1.62 V < VDD < 3.6 V, SPI4, 5, 6"
+origin     = "script"
+
+[param.fsck_full_x3]
+name       = "SPI clock frequency"
+symbol     = "fSCK"
+kind       = "electrical"
+scope      = "full"
+max        = 68.5
+unit       = "MHz"
+conditions = "Slave receiver mode, 1.62 V < VDD < 3.6 V, SPI4, 5, 6; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.199, Table 108. SPI characteristics, SPI clock frequency, fSCK, Slave receiver mode, 1.62 V < VDD < 3.6 V, SPI4, 5, 6"
+origin     = "script"
+
+[param.fsck_full_x4]
+name       = "SPI clock frequency"
+symbol     = "fSCK"
+kind       = "electrical"
+scope      = "full"
+max        = 45
+unit       = "MHz"
+conditions = "Slave mode transmitter/full duplex, 2.7 V < VDD < 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.199, Table 108. SPI characteristics, SPI clock frequency, fSCK, Slave mode transmitter/full duplex, 2.7 V < VDD < 3.6 V"
+origin     = "script"
+
+[param.fsck_full_x5]
+name       = "SPI clock frequency"
+symbol     = "fSCK"
+kind       = "electrical"
+scope      = "full"
+max        = 100
+unit       = "MHz"
+conditions = "Slave receiver mode, 1.62 V < VDD < 3.6 V, SPI1, 2, 3; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.199, Table 108. SPI characteristics, SPI clock frequency, fSCK, Slave receiver mode, 1.62 V < VDD < 3.6 V, SPI1, 2, 3"
+origin     = "script"
+
+[param.tsu_mi_full]
+name       = "Data input setup time"
+symbol     = "tsu(MI)"
+kind       = "electrical"
+scope      = "full"
+min        = 2.5
+unit       = "ns"
+conditions = "Master mode; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.200, Table 108. SPI characteristics, Data input setup time, tsu(MI), Master mode"
+origin     = "script"
+
+[param.tsu_si_full]
+name       = "Data input setup time"
+symbol     = "tsu(SI)"
+kind       = "electrical"
+scope      = "full"
+min        = 1
+unit       = "ns"
+conditions = "Slave mode; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.200, Table 108. SPI characteristics, Data input setup time, tsu(SI), Slave mode"
+origin     = "script"
+
+[param.th_mi_full]
+name       = "Data input hold time"
+symbol     = "th(MI)"
+kind       = "electrical"
+scope      = "full"
+min        = 3
+unit       = "ns"
+conditions = "Master mode; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.200, Table 108. SPI characteristics, Data input hold time, th(MI), Master mode"
+origin     = "script"
+
+[param.th_si_full]
+name       = "Data input hold time"
+symbol     = "th(SI)"
+kind       = "electrical"
+scope      = "full"
+min        = 1.5
+unit       = "ns"
+conditions = "Slave mode; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.200, Table 108. SPI characteristics, Data input hold time, th(SI), Slave mode"
+origin     = "script"
+
+[param.ta_so_full]
+name       = "Data output access time"
+symbol     = "ta(SO)"
+kind       = "electrical"
+scope      = "full"
+min        = 9
+typ        = 13
+max        = 27
+unit       = "ns"
+conditions = "Slave mode; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.200, Table 108. SPI characteristics, Data output access time, ta(SO), Slave mode"
+origin     = "script"
+
+[param.tdis_so_full]
+name       = "Data output disable time"
+symbol     = "tdis(SO)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+typ        = 1
+max        = 5
+unit       = "ns"
+conditions = "Slave mode; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.200, Table 108. SPI characteristics, Data output disable time, tdis(SO), Slave mode"
+origin     = "script"
+
+[param.tv_so_full]
+name       = "Data output valid time"
+symbol     = "tv(SO)"
+kind       = "electrical"
+scope      = "full"
+typ        = 7.5
+max        = 11
+unit       = "ns"
+conditions = "Slave mode, 2.7 V < VDD < 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.200, Table 108. SPI characteristics, Data output valid time, tv(SO), Slave mode, 2.7 V < VDD < 3.6 V"
+origin     = "script"
+
+[param.th_so_full]
+name       = "Data output hold time"
+symbol     = "th(SO)"
+kind       = "electrical"
+scope      = "full"
+min        = 7
+unit       = "ns"
+conditions = "Slave mode; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.200, Table 108. SPI characteristics, Data output hold time, th(SO), Slave mode"
+origin     = "script"
+
+[param.th_mo_full]
+name       = "Data output hold time"
+symbol     = "th(MO)"
+kind       = "electrical"
+scope      = "full"
+min        = 0.5
+unit       = "ns"
+conditions = "Master mode; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.200, Table 108. SPI characteristics, Data output hold time, th(MO), Master mode"
+origin     = "script"
+
+[param.fmck_full]
+name       = "I2S main clock output"
+symbol     = "fMCK"
+kind       = "electrical"
+scope      = "full"
+max        = 50
+unit       = "MHz"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.202, Table 109. I S dynamic characteristics, I2S main clock output, fMCK"
+origin     = "script"
+
+[param.fmck_full_x2]
+name       = "I2S main clock output"
+symbol     = "fMCK"
+kind       = "electrical"
+scope      = "full"
+max        = 50
+unit       = "MHz"
+conditions = "Slave receiver; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.202, Table 109. I S dynamic characteristics, I2S main clock output, fMCK, Slave receiver"
+origin     = "script"
+
+[param.th_ws_full]
+name       = "WS hold time"
+symbol     = "th(WS)"
+kind       = "electrical"
+scope      = "full"
+min        = 1
+unit       = "ns"
+conditions = "Master mode; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.202, Table 109. I S dynamic characteristics, WS hold time, th(WS), Master mode"
+origin     = "script"
+
+[param.tsu_ws_full]
+name       = "WS setup time"
+symbol     = "tsu(WS)"
+kind       = "electrical"
+scope      = "full"
+min        = 3
+unit       = "ns"
+conditions = "Slave mode; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.202, Table 109. I S dynamic characteristics, WS setup time, tsu(WS), Slave mode"
+origin     = "script"
+
+[param.th_ws_full_x2]
+name       = "WS hold time"
+symbol     = "th(WS)"
+kind       = "electrical"
+scope      = "full"
+min        = 1
+unit       = "ns"
+conditions = "Slave mode; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.202, Table 109. I S dynamic characteristics, WS hold time, th(WS), Slave mode"
+origin     = "script"
+
+[param.tsu_sd_mr_full]
+name       = "Data input setup time"
+symbol     = "tsu(SD_MR)"
+kind       = "electrical"
+scope      = "full"
+min        = 2.5
+unit       = "ns"
+conditions = "Master receiver; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.202, Table 109. I S dynamic characteristics, Data input setup time, tsu(SD_MR), Master receiver"
+origin     = "script"
+
+[param.tsu_sd_sr_full]
+name       = "Data input setup time"
+symbol     = "tsu(SD_SR)"
+kind       = "electrical"
+scope      = "full"
+min        = 1
+unit       = "ns"
+conditions = "Slave receiver; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.202, Table 109. I S dynamic characteristics, Data input setup time, tsu(SD_SR), Slave receiver"
+origin     = "script"
+
+[param.th_sd_mr_full]
+name       = "Data input hold time"
+symbol     = "th(SD_MR)"
+kind       = "electrical"
+scope      = "full"
+min        = 3
+unit       = "ns"
+conditions = "Master receiver; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.202, Table 109. I S dynamic characteristics, Data input hold time, th(SD_MR), Master receiver"
+origin     = "script"
+
+[param.th_sd_sr_full]
+name       = "Data input hold time"
+symbol     = "th(SD_SR)"
+kind       = "electrical"
+scope      = "full"
+min        = 1.5
+unit       = "ns"
+conditions = "Slave receiver; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.202, Table 109. I S dynamic characteristics, Data input hold time, th(SD_SR), Slave receiver"
+origin     = "script"
+
+[param.th_sd_st_full]
+name       = "Data output hold time"
+symbol     = "th(SD_ST)"
+kind       = "electrical"
+scope      = "full"
+min        = 6.5
+unit       = "ns"
+conditions = "Slave transmitter (after enable edge); test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.202, Table 109. I S dynamic characteristics, Data output hold time, th(SD_ST), Slave transmitter (after enable edge)"
+origin     = "script"
+
+[param.th_sd_mt_full]
+name       = "Data output hold time"
+symbol     = "th(SD_MT)"
+kind       = "electrical"
+scope      = "full"
+min        = 0.5
+unit       = "ns"
+conditions = "Master transmitter (after enable edge); test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL = 30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.202, Table 109. I S dynamic characteristics, Data output hold time, th(SD_MT), Master transmitter (after enable edge)"
+origin     = "script"
+
+[param.fmck_full_x3]
+name       = "SAI Main clock output"
+symbol     = "fMCK"
+kind       = "electrical"
+scope      = "full"
+max        = 50
+unit       = "MHz"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL = 30 pF; IO Compensation cell activated; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.204, Table 110. SAI characteristics, SAI Main clock output, fMCK"
+origin     = "script"
+
+[param.fck_full_x7]
+name       = "SAI clock frequency"
+symbol     = "fCK"
+kind       = "electrical"
+scope      = "full"
+max        = 45
+unit       = "MHz"
+conditions = "Master transmitter, 2.7 V <= VDD <= 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL = 30 pF; IO Compensation cell activated; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.204, Table 110. SAI characteristics, SAI clock frequency, fCK, Master transmitter, 2.7 V <= VDD <= 3.6 V"
+note       = "Datasheet notes: (2) APB clock frequency must be at least twice SAI clock frequency."
+origin     = "script"
+
+[param.fck_full_x8]
+name       = "SAI clock frequency"
+symbol     = "fCK"
+kind       = "electrical"
+scope      = "full"
+max        = 32
+unit       = "MHz"
+conditions = "Master transmitter, 1.62 V <= VDD <= 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL = 30 pF; IO Compensation cell activated; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.204, Table 110. SAI characteristics, SAI clock frequency, fCK, Master transmitter, 1.62 V <= VDD <= 3.6 V"
+note       = "Datasheet notes: (2) APB clock frequency must be at least twice SAI clock frequency."
+origin     = "script"
+
+[param.fck_full_x9]
+name       = "SAI clock frequency"
+symbol     = "fCK"
+kind       = "electrical"
+scope      = "full"
+max        = 32
+unit       = "MHz"
+conditions = "Master receiver, 1.62 V <= VDD <= 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL = 30 pF; IO Compensation cell activated; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.204, Table 110. SAI characteristics, SAI clock frequency, fCK, Master receiver, 1.62 V <= VDD <= 3.6 V"
+note       = "Datasheet notes: (2) APB clock frequency must be at least twice SAI clock frequency."
+origin     = "script"
+
+[param.fck_full_x10]
+name       = "SAI clock frequency"
+symbol     = "fCK"
+kind       = "electrical"
+scope      = "full"
+max        = 47.5
+unit       = "MHz"
+conditions = "Slave transmitter, 2.7 V <= VDD <= 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL = 30 pF; IO Compensation cell activated; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.204, Table 110. SAI characteristics, SAI clock frequency, fCK, Slave transmitter, 2.7 V <= VDD <= 3.6 V"
+note       = "Datasheet notes: (2) APB clock frequency must be at least twice SAI clock frequency."
+origin     = "script"
+
+[param.fck_full_x11]
+name       = "SAI clock frequency"
+symbol     = "fCK"
+kind       = "electrical"
+scope      = "full"
+max        = 41.5
+unit       = "MHz"
+conditions = "Slave transmitter, 1.62 V <= VDD <= 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL = 30 pF; IO Compensation cell activated; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.204, Table 110. SAI characteristics, SAI clock frequency, fCK, Slave transmitter, 1.62 V <= VDD <= 3.6 V"
+note       = "Datasheet notes: (2) APB clock frequency must be at least twice SAI clock frequency."
+origin     = "script"
+
+[param.fck_full_x12]
+name       = "SAI clock frequency"
+symbol     = "fCK"
+kind       = "electrical"
+scope      = "full"
+max        = 50
+unit       = "MHz"
+conditions = "Slave receiver, 1.62 V <= VDD <= 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL = 30 pF; IO Compensation cell activated; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.204, Table 110. SAI characteristics, SAI clock frequency, fCK, Slave receiver, 1.62 V <= VDD <= 3.6 V"
+note       = "Datasheet notes: (2) APB clock frequency must be at least twice SAI clock frequency."
+origin     = "script"
+
+[param.tv_fs_full]
+name       = "FS valid time"
+symbol     = "tv(FS)"
+kind       = "electrical"
+scope      = "full"
+max        = 11
+unit       = "ns"
+conditions = "Master mode, 2.7 V <= VDD <= 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL = 30 pF; IO Compensation cell activated; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.205, Table 110. SAI characteristics, FS valid time, tv(FS), Master mode, 2.7 V <= VDD <= 3.6 V"
+origin     = "script"
+
+[param.tv_fs_full_x2]
+name       = "FS valid time"
+symbol     = "tv(FS)"
+kind       = "electrical"
+scope      = "full"
+max        = 15.5
+unit       = "ns"
+conditions = "Master mode, 1.62 V <= VDD <= 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL = 30 pF; IO Compensation cell activated; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.205, Table 110. SAI characteristics, FS valid time, tv(FS), Master mode, 1.62 V <= VDD <= 3.6 V"
+origin     = "script"
+
+[param.tsu_fs_full]
+name       = "FS setup time"
+symbol     = "tsu(FS)"
+kind       = "electrical"
+scope      = "full"
+min        = 2.5
+unit       = "ns"
+conditions = "Slave mode; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL = 30 pF; IO Compensation cell activated; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.205, Table 110. SAI characteristics, FS setup time, tsu(FS), Slave mode"
+origin     = "script"
+
+[param.th_fs_full]
+name       = "FS hold time"
+symbol     = "th(FS)"
+kind       = "electrical"
+scope      = "full"
+min        = 6
+unit       = "ns"
+conditions = "Master mode; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL = 30 pF; IO Compensation cell activated; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.205, Table 110. SAI characteristics, FS hold time, th(FS), Master mode"
+origin     = "script"
+
+[param.th_fs_full_x2]
+name       = "FS hold time"
+symbol     = "th(FS)"
+kind       = "electrical"
+scope      = "full"
+min        = 0.5
+unit       = "ns"
+conditions = "Slave mode; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL = 30 pF; IO Compensation cell activated; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.205, Table 110. SAI characteristics, FS hold time, th(FS), Slave mode"
+origin     = "script"
+
+[param.tsu_sd_a_mr_full]
+name       = "Data input setup time"
+symbol     = "tsu(SD_A_MR)"
+kind       = "electrical"
+scope      = "full"
+min        = 3
+unit       = "ns"
+conditions = "Master receiver; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL = 30 pF; IO Compensation cell activated; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.205, Table 110. SAI characteristics, Data input setup time, tsu(SD_A_MR), Master receiver"
+origin     = "script"
+
+[param.tsu_sd_b_sr_full]
+name       = "Data input setup time"
+symbol     = "tsu(SD_B_SR)"
+kind       = "electrical"
+scope      = "full"
+min        = 3.5
+unit       = "ns"
+conditions = "Slave receiver; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL = 30 pF; IO Compensation cell activated; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.205, Table 110. SAI characteristics, Data input setup time, tsu(SD_B_SR), Slave receiver"
+origin     = "script"
+
+[param.th_sd_a_mr_full]
+name       = "Data input hold time"
+symbol     = "th(SD_A_MR)"
+kind       = "electrical"
+scope      = "full"
+min        = 3.5
+unit       = "ns"
+conditions = "Master receiver; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL = 30 pF; IO Compensation cell activated; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.205, Table 110. SAI characteristics, Data input hold time, th(SD_A_MR), Master receiver"
+origin     = "script"
+
+[param.th_sd_b_sr_full]
+name       = "Data input hold time"
+symbol     = "th(SD_B_SR)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = "Slave receiver; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL = 30 pF; IO Compensation cell activated; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.205, Table 110. SAI characteristics, Data input hold time, th(SD_B_SR), Slave receiver"
+origin     = "script"
+
+[param.tv_sd_b_st_full]
+name       = "Data output valid time"
+symbol     = "tv(SD_B_ST)"
+kind       = "electrical"
+scope      = "full"
+max        = 10.5
+unit       = "ns"
+conditions = "Slave transmitter (after enable edge), 2.7 V <= VDD <= 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL = 30 pF; IO Compensation cell activated; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.205, Table 110. SAI characteristics, Data output valid time, tv(SD_B_ST), Slave transmitter (after enable edge), 2.7 V <= VDD <= 3.6 V"
+origin     = "script"
+
+[param.tv_sd_b_st_full_x2]
+name       = "Data output valid time"
+symbol     = "tv(SD_B_ST)"
+kind       = "electrical"
+scope      = "full"
+max        = 12
+unit       = "ns"
+conditions = "Slave transmitter (after enable edge), 1.62 V <= VDD <= 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL = 30 pF; IO Compensation cell activated; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.205, Table 110. SAI characteristics, Data output valid time, tv(SD_B_ST), Slave transmitter (after enable edge), 1.62 V <= VDD <= 3.6 V"
+origin     = "script"
+
+[param.th_sd_b_st_full]
+name       = "Data output hold time"
+symbol     = "th(SD_B_ST)"
+kind       = "electrical"
+scope      = "full"
+min        = 6.5
+unit       = "ns"
+conditions = "Slave transmitter (after enable edge); test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL = 30 pF; IO Compensation cell activated; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.205, Table 110. SAI characteristics, Data output hold time, th(SD_B_ST), Slave transmitter (after enable edge)"
+origin     = "script"
+
+[param.tv_sd_a_mt_full]
+name       = "Data output valid time"
+symbol     = "tv(SD_A_MT)"
+kind       = "electrical"
+scope      = "full"
+max        = 10.5
+unit       = "ns"
+conditions = "Master transmitter (after enable edge), 2.7 V <= VDD <= 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL = 30 pF; IO Compensation cell activated; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.205, Table 110. SAI characteristics, Data output valid time, tv(SD_A_MT), Master transmitter (after enable edge), 2.7 V <= VDD <= 3.6 V"
+origin     = "script"
+
+[param.tv_sd_a_mt_full_x2]
+name       = "Data output valid time"
+symbol     = "tv(SD_A_MT)"
+kind       = "electrical"
+scope      = "full"
+max        = 14.5
+unit       = "ns"
+conditions = "Master transmitter (after enable edge), 1.62 V <= VDD <= 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL = 30 pF; IO Compensation cell activated; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.205, Table 110. SAI characteristics, Data output valid time, tv(SD_A_MT), Master transmitter (after enable edge), 1.62 V <= VDD <= 3.6 V"
+origin     = "script"
+
+[param.th_sd_a_mt_full]
+name       = "Data output hold time"
+symbol     = "th(SD_A_MT)"
+kind       = "electrical"
+scope      = "full"
+min        = 6
+unit       = "ns"
+conditions = "Master transmitter (after enable edge); test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL = 30 pF; IO Compensation cell activated; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.205, Table 110. SAI characteristics, Data output hold time, th(SD_A_MT), Master transmitter (after enable edge)"
+origin     = "script"
+
+[param.fmdc_full]
+name       = "Management Data Clock"
+symbol     = "FMDC"
+kind       = "electrical"
+scope      = "full"
+max        = 30
+unit       = "MHz"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; I/O Compensation cell activated; Measurement points are done at CMOS levels: 0.5VDD; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.206, Table 111. MDIO slave timing parameters, Management Data Clock, FMDC"
+origin     = "script"
+
+[param.td_mdio_full]
+name       = "Management Data Iput/output output valid time"
+symbol     = "td(MDIO)"
+kind       = "electrical"
+scope      = "full"
+min        = 8
+typ        = 10
+max        = 18
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; I/O Compensation cell activated; Measurement points are done at CMOS levels: 0.5VDD; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.206, Table 111. MDIO slave timing parameters, Management Data Iput/output output valid time, td(MDIO)"
+origin     = "script"
+
+[param.tsu_mdio_full]
+name       = "Management Data Iput/output setup time"
+symbol     = "tsu(MDIO)"
+kind       = "electrical"
+scope      = "full"
+min        = 1
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; I/O Compensation cell activated; Measurement points are done at CMOS levels: 0.5VDD; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.206, Table 111. MDIO slave timing parameters, Management Data Iput/output setup time, tsu(MDIO)"
+origin     = "script"
+
+[param.th_mdio_full]
+name       = "Management Data Iput/output hold time"
+symbol     = "th(MDIO)"
+kind       = "electrical"
+scope      = "full"
+min        = 1
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; I/O Compensation cell activated; Measurement points are done at CMOS levels: 0.5VDD; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.206, Table 111. MDIO slave timing parameters, Management Data Iput/output hold time, th(MDIO)"
+origin     = "script"
+
+[param.fpp_full]
+name       = "Clock frequency in data transfer mode"
+symbol     = "fPP"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+max        = 120
+unit       = "MHz"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.207, Table 112. Dynamics characteristics: SD / MMC characteristics, V = 2.7 to 3.6 V, Clock frequency in data transfer mode, fPP"
+origin     = "script"
+
+[param.tw_ckl_full]
+name       = "Clock low time"
+symbol     = "tW(CKL)"
+kind       = "electrical"
+scope      = "full"
+min        = 8.5
+typ        = 9.5
+unit       = "ns"
+conditions = "fPP =52MHz; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.207, Table 112. Dynamics characteristics: SD / MMC characteristics, V = 2.7 to 3.6 V, Clock low time, tW(CKL), fPP =52MHz"
+origin     = "script"
+
+[param.tw_ckh_full]
+name       = "Clock high time"
+symbol     = "tW(CKH)"
+kind       = "electrical"
+scope      = "full"
+min        = 8.5
+typ        = 9.5
+unit       = "ns"
+conditions = "fPP =52MHz; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.207, Table 112. Dynamics characteristics: SD / MMC characteristics, V = 2.7 to 3.6 V, Clock high time, tW(CKH), fPP =52MHz"
+origin     = "script"
+
+[param.tisu_full]
+name       = "Input setup time HS"
+symbol     = "tISU"
+kind       = "electrical"
+scope      = "full"
+min        = 2.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.207, Table 112. Dynamics characteristics: SD / MMC characteristics, V = 2.7 to 3.6 V, Input setup time HS, tISU"
+origin     = "script"
+
+[param.tih_full]
+name       = "Input hold time HS"
+symbol     = "tIH"
+kind       = "electrical"
+scope      = "full"
+min        = 0.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.207, Table 112. Dynamics characteristics: SD / MMC characteristics, V = 2.7 to 3.6 V, Input hold time HS, tIH"
+origin     = "script"
+
+[param.tidw_full]
+name       = "Input valid window (variable window)"
+symbol     = "tIDW"
+kind       = "electrical"
+scope      = "full"
+min        = 1.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.207, Table 112. Dynamics characteristics: SD / MMC characteristics, V = 2.7 to 3.6 V, Input valid window (variable window), tIDW"
+note       = "Datasheet notes: (3) The minimum window of time where the data needs to be stable for proper sampling in tuning mode."
+origin     = "script"
+
+[param.tov_full]
+name       = "Output valid time HS"
+symbol     = "tOV"
+kind       = "electrical"
+scope      = "full"
+typ        = 5.5
+max        = 6
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.207, Table 112. Dynamics characteristics: SD / MMC characteristics, V = 2.7 to 3.6 V, Output valid time HS, tOV"
+origin     = "script"
+
+[param.toh_full]
+name       = "Output hold time HS"
+symbol     = "tOH"
+kind       = "electrical"
+scope      = "full"
+min        = 4.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.207, Table 112. Dynamics characteristics: SD / MMC characteristics, V = 2.7 to 3.6 V, Output hold time HS, tOH"
+origin     = "script"
+
+[param.tisud_full]
+name       = "Input setup time SD"
+symbol     = "tISUD"
+kind       = "electrical"
+scope      = "full"
+min        = 1.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.208, Table 112. Dynamics characteristics: SD / MMC characteristics, V = 2.7 to 3.6 V, Input setup time SD, tISUD"
+origin     = "script"
+
+[param.tihd_full]
+name       = "Input hold time SD"
+symbol     = "tIHD"
+kind       = "electrical"
+scope      = "full"
+min        = 0.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.208, Table 112. Dynamics characteristics: SD / MMC characteristics, V = 2.7 to 3.6 V, Input hold time SD, tIHD"
+origin     = "script"
+
+[param.tovd_full]
+name       = "Output valid default time SD"
+symbol     = "tOVD"
+kind       = "electrical"
+scope      = "full"
+typ        = 1
+max        = 1
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.208, Table 112. Dynamics characteristics: SD / MMC characteristics, V = 2.7 to 3.6 V, Output valid default time SD, tOVD"
+origin     = "script"
+
+[param.tohd_full]
+name       = "Output hold default time SD"
+symbol     = "tOHD"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.208, Table 112. Dynamics characteristics: SD / MMC characteristics, V = 2.7 to 3.6 V, Output hold default time SD, tOHD"
+origin     = "script"
+
+[param.fpp_full_x2]
+name       = "Clock frequency in data transfer mode"
+symbol     = "fPP"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+max        = 85
+unit       = "MHz"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.208, Table 113. Dynamics characteristics: eMMC characteristics VDD = 1.71V to 1.9V, Clock frequency in data transfer mode, fPP"
+origin     = "script"
+
+[param.tw_ckl_full_x2]
+name       = "Clock low time"
+symbol     = "tW(CKL)"
+kind       = "electrical"
+scope      = "full"
+min        = 8.5
+typ        = 9.5
+unit       = "ns"
+conditions = "fPP =52 MHz; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.208, Table 113. Dynamics characteristics: eMMC characteristics VDD = 1.71V to 1.9V, Clock low time, tW(CKL), fPP =52 MHz"
+origin     = "script"
+
+[param.tw_ckh_full_x2]
+name       = "Clock high time"
+symbol     = "tW(CKH)"
+kind       = "electrical"
+scope      = "full"
+min        = 8.5
+typ        = 9.5
+unit       = "ns"
+conditions = "fPP =52 MHz; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.208, Table 113. Dynamics characteristics: eMMC characteristics VDD = 1.71V to 1.9V, Clock high time, tW(CKH), fPP =52 MHz"
+origin     = "script"
+
+[param.tisu_full_x2]
+name       = "Input setup time HS"
+symbol     = "tISU"
+kind       = "electrical"
+scope      = "full"
+min        = 1.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.208, Table 113. Dynamics characteristics: eMMC characteristics VDD = 1.71V to 1.9V, Input setup time HS, tISU"
+origin     = "script"
+
+[param.tih_full_x2]
+name       = "Input hold time HS"
+symbol     = "tIH"
+kind       = "electrical"
+scope      = "full"
+min        = 1.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.208, Table 113. Dynamics characteristics: eMMC characteristics VDD = 1.71V to 1.9V, Input hold time HS, tIH"
+origin     = "script"
+
+[param.tidw_full_x2]
+name       = "Input valid window (variable window)"
+symbol     = "tIDW"
+kind       = "electrical"
+scope      = "full"
+min        = 3.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.208, Table 113. Dynamics characteristics: eMMC characteristics VDD = 1.71V to 1.9V, Input valid window (variable window), tIDW"
+note       = "Datasheet notes: (3) The minimum window of time where the data needs to be stable for proper sampling in tuning mode."
+origin     = "script"
+
+[param.tovd_full_x2]
+name       = "Output valid time HS"
+symbol     = "tOVD"
+kind       = "electrical"
+scope      = "full"
+typ        = 6
+max        = 6.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.208, Table 113. Dynamics characteristics: eMMC characteristics VDD = 1.71V to 1.9V, Output valid time HS, tOVD"
+origin     = "script"
+
+[param.tohd_full_x2]
+name       = "Output hold time HS"
+symbol     = "tOHD"
+kind       = "electrical"
+scope      = "full"
+min        = 5.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS0"
+cite       = "DS p.208, Table 113. Dynamics characteristics: eMMC characteristics VDD = 1.71V to 1.9V, Output hold time HS, tOHD"
+origin     = "script"
+
+[param.rpui_full]
+name       = "Embedded USB_DP pull-up value during idle"
+symbol     = "RPUI"
+kind       = "electrical"
+scope      = "full"
+min        = 900
+typ        = 1250
+max        = 1600
+unit       = "ohm"
+conditions = ""
+cite       = "DS p.210, Table 114. USB OTG_FS electrical characteristics, Embedded USB_DP pull-up value during idle, RPUI"
+origin     = "script"
+
+[param.rpur_full]
+name       = "Embedded USB_DP pull-up value during reception"
+symbol     = "RPUR"
+kind       = "electrical"
+scope      = "full"
+min        = 1400
+typ        = 2300
+max        = 3200
+unit       = "ohm"
+conditions = ""
+cite       = "DS p.210, Table 114. USB OTG_FS electrical characteristics, Embedded USB_DP pull-up value during reception, RPUR"
+origin     = "script"
+
+[param.zdrv_full]
+name       = "Output driver impedance"
+symbol     = "ZDRV"
+kind       = "electrical"
+scope      = "full"
+min        = 28
+typ        = 36
+max        = 44
+unit       = "ohm"
+conditions = "Driver high and low"
+cite       = "DS p.210, Table 114. USB OTG_FS electrical characteristics, Output driver impedance, ZDRV, Driver high and low"
+note       = "Datasheet notes: (2) No external termination series resistors are required on USB_DP (D+) and USB_DM (D-); the matching impedance is already included in the embedded driver."
+origin     = "script"
+
+[param.tsc_full]
+name       = "Control in (ULPI_DIR , ULPI_NXT) setup time"
+symbol     = "tSC"
+kind       = "electrical"
+scope      = "full"
+min        = 5.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=20 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; VOS level set to VOS0"
+cite       = "DS p.210, Table 115. Dynamics characteristics: USB ULPI, Control in (ULPI_DIR , ULPI_NXT) setup time, tSC"
+origin     = "script"
+
+[param.thc_full]
+name       = "Control in (ULPI_DIR, ULPI_NXT) hold time"
+symbol     = "tHC"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=20 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; VOS level set to VOS0"
+cite       = "DS p.210, Table 115. Dynamics characteristics: USB ULPI, Control in (ULPI_DIR, ULPI_NXT) hold time, tHC"
+origin     = "script"
+
+[param.tsd_full]
+name       = "Data in setup time"
+symbol     = "tSD"
+kind       = "electrical"
+scope      = "full"
+min        = 2.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=20 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; VOS level set to VOS0"
+cite       = "DS p.210, Table 115. Dynamics characteristics: USB ULPI, Data in setup time, tSD"
+origin     = "script"
+
+[param.thd_full]
+name       = "Data in hold time"
+symbol     = "tHD"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=20 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; VOS level set to VOS0"
+cite       = "DS p.210, Table 115. Dynamics characteristics: USB ULPI, Data in hold time, tHD"
+origin     = "script"
+
+[param.tdc_tdd_full]
+name       = "Control/Datal output delay"
+symbol     = "tDC/tDD"
+kind       = "electrical"
+scope      = "full"
+typ        = 6
+max        = 8
+unit       = "ns"
+conditions = "2.7 V < VDD < 3.6 V, CL = 20 pF; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=20 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; VOS level set to VOS0"
+cite       = "DS p.210, Table 115. Dynamics characteristics: USB ULPI, Control/Datal output delay, tDC/tDD, 2.7 V < VDD < 3.6 V, CL = 20 pF"
+origin     = "script"
+
+[param.tdc_tdd_full_x2]
+name       = "Control/Datal output delay"
+symbol     = "tDC/tDD"
+kind       = "electrical"
+scope      = "full"
+typ        = 6
+max        = 12
+unit       = "ns"
+conditions = "1.71 V < VDD < 3.6 V , CL = 15 pF; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=20 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; VOS level set to VOS0"
+cite       = "DS p.210, Table 115. Dynamics characteristics: USB ULPI, Control/Datal output delay, tDC/tDD, 1.71 V < VDD < 3.6 V , CL = 15 pF"
+origin     = "script"
+
+[param.tmdc_full]
+name       = "MDC cycle time( 2.5 MHz)"
+symbol     = "tMDC"
+kind       = "electrical"
+scope      = "full"
+min        = 400
+typ        = 400
+max        = 403
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL=20 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS1"
+cite       = "DS p.211, Table 116. Dynamics characteristics: Ethernet MAC signals for SMI, MDC cycle time( 2.5 MHz), tMDC"
+origin     = "script"
+
+[param.td_mdio_full_x2]
+name       = "Write data valid time"
+symbol     = "Td(MDIO)"
+kind       = "electrical"
+scope      = "full"
+min        = 0.5
+typ        = 1.5
+max        = 4
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL=20 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS1"
+cite       = "DS p.211, Table 116. Dynamics characteristics: Ethernet MAC signals for SMI, Write data valid time, Td(MDIO)"
+origin     = "script"
+
+[param.tsu_mdio_full_x2]
+name       = "Read data setup time"
+symbol     = "tsu(MDIO)"
+kind       = "electrical"
+scope      = "full"
+min        = 12.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL=20 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS1"
+cite       = "DS p.211, Table 116. Dynamics characteristics: Ethernet MAC signals for SMI, Read data setup time, tsu(MDIO)"
+origin     = "script"
+
+[param.th_mdio_full_x2]
+name       = "Read data hold time"
+symbol     = "th(MDIO)"
+kind       = "electrical"
+scope      = "full"
+min        = 0
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL=20 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS1"
+cite       = "DS p.211, Table 116. Dynamics characteristics: Ethernet MAC signals for SMI, Read data hold time, th(MDIO)"
+origin     = "script"
+
+[param.tsu_rxd_full]
+name       = "Receive data setup time"
+symbol     = "tsu(RXD)"
+kind       = "electrical"
+scope      = "full"
+min        = 2
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL=20 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS1"
+cite       = "DS p.212, Table 117. Dynamics characteristics: Ethernet MAC signals for RMII, Receive data setup time, tsu(RXD)"
+origin     = "script"
+
+[param.tih_rxd_full]
+name       = "Receive data hold time"
+symbol     = "tih(RXD)"
+kind       = "electrical"
+scope      = "full"
+min        = 2
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL=20 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS1"
+cite       = "DS p.212, Table 117. Dynamics characteristics: Ethernet MAC signals for RMII, Receive data hold time, tih(RXD)"
+origin     = "script"
+
+[param.tsu_crs_full]
+name       = "Carrier sense setup time"
+symbol     = "tsu(CRS)"
+kind       = "electrical"
+scope      = "full"
+min        = 1.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL=20 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS1"
+cite       = "DS p.212, Table 117. Dynamics characteristics: Ethernet MAC signals for RMII, Carrier sense setup time, tsu(CRS)"
+origin     = "script"
+
+[param.tih_crs_full]
+name       = "Carrier sense hold time"
+symbol     = "tih(CRS)"
+kind       = "electrical"
+scope      = "full"
+min        = 1.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL=20 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS1"
+cite       = "DS p.212, Table 117. Dynamics characteristics: Ethernet MAC signals for RMII, Carrier sense hold time, tih(CRS)"
+origin     = "script"
+
+[param.td_txen_full]
+name       = "Transmit enable valid delay time"
+symbol     = "td(TXEN)"
+kind       = "electrical"
+scope      = "full"
+min        = 8
+typ        = 9
+max        = 10.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL=20 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS1"
+cite       = "DS p.212, Table 117. Dynamics characteristics: Ethernet MAC signals for RMII, Transmit enable valid delay time, td(TXEN)"
+origin     = "script"
+
+[param.td_txd_full]
+name       = "Transmit data valid delay time"
+symbol     = "td(TXD)"
+kind       = "electrical"
+scope      = "full"
+min        = 7
+typ        = 8
+max        = 9.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL=20 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS1"
+cite       = "DS p.212, Table 117. Dynamics characteristics: Ethernet MAC signals for RMII, Transmit data valid delay time, td(TXD)"
+origin     = "script"
+
+[param.tsu_rxd_full_x2]
+name       = "Receive data setup time"
+symbol     = "tsu(RXD)"
+kind       = "electrical"
+scope      = "full"
+min        = 2
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL=20 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS1"
+cite       = "DS p.213, Table 118. Dynamics characteristics: Ethernet MAC signals for MII, Receive data setup time, tsu(RXD)"
+origin     = "script"
+
+[param.tih_rxd_full_x2]
+name       = "Receive data hold time"
+symbol     = "tih(RXD)"
+kind       = "electrical"
+scope      = "full"
+min        = 2
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL=20 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS1"
+cite       = "DS p.213, Table 118. Dynamics characteristics: Ethernet MAC signals for MII, Receive data hold time, tih(RXD)"
+origin     = "script"
+
+[param.tsu_dv_full]
+name       = "Data valid setup time"
+symbol     = "tsu(DV)"
+kind       = "electrical"
+scope      = "full"
+min        = 1.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL=20 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS1"
+cite       = "DS p.213, Table 118. Dynamics characteristics: Ethernet MAC signals for MII, Data valid setup time, tsu(DV)"
+origin     = "script"
+
+[param.tih_dv_full]
+name       = "Data valid hold time"
+symbol     = "tih(DV)"
+kind       = "electrical"
+scope      = "full"
+min        = 1.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL=20 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS1"
+cite       = "DS p.213, Table 118. Dynamics characteristics: Ethernet MAC signals for MII, Data valid hold time, tih(DV)"
+origin     = "script"
+
+[param.tsu_er_full]
+name       = "Error setup time"
+symbol     = "tsu(ER)"
+kind       = "electrical"
+scope      = "full"
+min        = 1.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL=20 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS1"
+cite       = "DS p.213, Table 118. Dynamics characteristics: Ethernet MAC signals for MII, Error setup time, tsu(ER)"
+origin     = "script"
+
+[param.tih_er_full]
+name       = "Error hold time"
+symbol     = "tih(ER)"
+kind       = "electrical"
+scope      = "full"
+min        = 0.5
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL=20 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS1"
+cite       = "DS p.213, Table 118. Dynamics characteristics: Ethernet MAC signals for MII, Error hold time, tih(ER)"
+origin     = "script"
+
+[param.td_txen_full_x2]
+name       = "Transmit enable valid delay time"
+symbol     = "td(TXEN)"
+kind       = "electrical"
+scope      = "full"
+min        = 9
+typ        = 11
+max        = 19
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL=20 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS1"
+cite       = "DS p.213, Table 118. Dynamics characteristics: Ethernet MAC signals for MII, Transmit enable valid delay time, td(TXEN)"
+origin     = "script"
+
+[param.td_txd_full_x2]
+name       = "Transmit data valid delay time"
+symbol     = "td(TXD)"
+kind       = "electrical"
+scope      = "full"
+min        = 8.5
+typ        = 10
+max        = 19
+unit       = "ns"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 10; Capacitive load CL=20 pF; Measurement points are done at CMOS levels: 0.5VDD; IO Compensation cell activated; HSLV activated when VDD <= 2.7 V; VOS level set to VOS1"
+cite       = "DS p.213, Table 118. Dynamics characteristics: Ethernet MAC signals for MII, Transmit data valid delay time, td(TXD)"
+origin     = "script"
+
+[param.fpp_full_x3]
+name       = "TCK clock frequency"
+symbol     = "Fpp"
+kind       = "electrical"
+scope      = "full"
+max        = 37
+unit       = "MHz"
+conditions = "2.7V <VDD< 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.214, Table 119. Dynamics JTAG characteristics, TCK clock frequency, Fpp, 2.7V <VDD< 3.6 V"
+origin     = "script"
+
+[param.p_1_tc_tck_full]
+name       = "TCK clock frequency"
+symbol     = "1/tc(TCK)"
+kind       = "electrical"
+scope      = "full"
+max        = 27.5
+unit       = "MHz"
+conditions = "1.62 <VDD< 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.214, Table 119. Dynamics JTAG characteristics, TCK clock frequency, 1/tc(TCK), 1.62 <VDD< 3.6 V"
+origin     = "script"
+
+[param.tisu_tms_full]
+name       = "TMS input setup time"
+symbol     = "tisu(TMS)"
+kind       = "electrical"
+scope      = "full"
+min        = 2.5
+unit       = "MHz"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.214, Table 119. Dynamics JTAG characteristics, TMS input setup time, tisu(TMS)"
+origin     = "script"
+
+[param.tih_tms_full]
+name       = "TMS input hold time"
+symbol     = "tih(TMS)"
+kind       = "electrical"
+scope      = "full"
+min        = 1
+unit       = "MHz"
+conditions = "test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.214, Table 119. Dynamics JTAG characteristics, TMS input hold time, tih(TMS)"
+origin     = "script"
+
+[param.fpp_full_x4]
+name       = "SWCLK clock frequency"
+symbol     = "Fpp"
+kind       = "electrical"
+scope      = "full"
+max        = 71
+unit       = "MHz"
+conditions = "2.7V <VDD< 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.214, Table 120. Dynamics SWD characteristics, SWCLK clock frequency, Fpp, 2.7V <VDD< 3.6 V"
+origin     = "script"
+
+[param.p_1_tc_swclk_full]
+name       = "SWCLK clock frequency"
+symbol     = "1/tc(SWCLK)"
+kind       = "electrical"
+scope      = "full"
+max        = 52.5
+unit       = "MHz"
+conditions = "1.62 <VDD< 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
+cite       = "DS p.214, Table 120. Dynamics SWD characteristics, SWCLK clock frequency, 1/tc(SWCLK), 1.62 <VDD< 3.6 V"
+origin     = "script"

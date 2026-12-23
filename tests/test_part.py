@@ -96,3 +96,13 @@ def test_set_marks_writes_all_or_nothing(tmp_path):
     after = review_rows(d)
     assert all(after[k]["state"] == "reviewed" for k in keys)
     assert all(after[k]["state"] == r["state"] for k, r in rows.items() if k not in keys)
+
+
+def test_read_toml_sees_an_edit_and_hands_out_copies(tmp_path):
+    from eda.part import read_toml
+    f = tmp_path / "a.toml"
+    f.write_text("[x]\ny = 1\n")
+    read_toml(f)["x"]["y"] = 99  # a caller changing its copy
+    assert read_toml(f)["x"]["y"] == 1
+    f.write_text("[x]\ny = 2\n")
+    assert read_toml(f)["x"]["y"] == 2
