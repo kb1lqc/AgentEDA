@@ -47,7 +47,7 @@ def values(A, results):
         uv_on_hi=max(trips("v_uvlor", 0)), ov_off_lo=min(trips("v_ovr", 1)), ov_off_hi=max(trips("v_ovr", 1)),
         ov_release_lo=min(trips("v_ovf", 1)),
         trip_lo=min(A.trip_i(A.VSCP_MIN, t, A.r_hi) for t in A.TA_GRID), trip_hi=A.trip_max(), t_off=A.T_FAULT,
-        tj_fet_soft=A.tj_nt(A.TA_MAX), i_far=A.fault_far_worst()[1], tvs_surge=A.tvs.param("ifsm").max,
+        tj_fet_soft=A.tj_nt(A.TA_MAX), i_far=A.fault_far_worst()[1], i_other=A.fault_far_worst()[3], tvs_surge=A.tvs.param("ifsm").max,
         inrush_slow=A.SLEW["slow"] * D["cload_f"], inrush_fast=A.SLEW["fast"] * D["cload_f"],
         t_drv_hi=tps.calc.t_drv_en(D["cbst_f"] * A.CB_HI, tps.param("v_bst_uvlor").max, tps.param("i_bst").min),
         sovl_hex=f"{sovl:X}h", shunt_cal=f"{round(ina.calc.shunt_cal(A.LSB, A.R0, D['adcrange'])):X}h", i_lsb_ua=A.LSB * 1e6,

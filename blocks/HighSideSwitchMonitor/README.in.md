@@ -11,6 +11,7 @@ part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.
 |---|---|
 | Bus voltage | {{design.vbus_lo_v:g}} to {{design.vbus_hi_v:g}} V |
 | Load current | {{design.i_design_a:g}} A |
+| Load cable assumed for short-circuit results | 12 ft or longer. See [Open Risks](#open-risks) |
 | Load capacitance at turn-on | up to {{design.cload_f*1e6:g}} µF |
 | Short-circuit trip **(E)** | {{trip_lo:.2f}} to {{trip_hi:.2f}} A, off within {{t_off*1e6:.1f}} µs |
 | Current error at {{design.i_design_a:g}} A, calibrated, before noise | ±{{err_i:.2f}} % |
@@ -19,7 +20,7 @@ part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.
 
 | Port | Function |
 |---|---|
-| `BUS_IN` | Supply. The board must provide {{design.cbus_f*1e6:g}} µF here |
+| `BUS_IN` | Supply. The board must provide {{design.cbus_f*1e6:g}} µF here, in addition to any at the loads |
 | `BUS_OUT` | Switched output |
 | `V3V3`, `GND` | {{design.v3v3_nom_v:g}} V logic supply and ground |
 | `EN` | Turns the channel on when high. Drive it only from {{design.v3v3_nom_v:g}} V logic on the `V3V3` rail |
@@ -101,9 +102,12 @@ forms a small divider with it. Voltage needs no calibration.
 
 ## Open Risks
 
-- **Load cable: at least {{design.l_load_lo_uh:g}} µH, about 12 ft.** With less, a cable short drives more current through R13 into U2 than its {{limit.VBUS-NEG-I*1e3:g}} mA limit
-  **(E)**. The {{design.l_load_lo_uh:g}} µH and {{design.r_load_lead_ohm*1e3:g}} mΩ are estimates for 12 ft of closely spaced heavy wire.
-  The short is fed by the board's {{design.cbus_f*1e6:g}} µF, the supply's own output capacitor (up to {{design.c_psu_f*1e6:g}} µF) and {{design.cload_f*1e6:g}} µF at each other load.
+- **Load cable length: an assumption, not a hard limit.** The cable-short results assume at least 12 ft of closely spaced heavy
+  wire, estimated at {{design.l_load_lo_uh:g}} µH and {{design.r_load_lead_ohm*1e3:g}} mΩ. A shorter cable works normally. Only a short at its far end is harsher: the current
+  into U2 through R13 can pass its {{limit.VBUS-NEG-I*1e3:g}} mA rating, and at about 9 ft Q1 can pass 175 °C **(E)**.
+- **One cable short can trip other channels.** The other loads' capacitors feed the short, then recharge. That can add up to
+  {{i_other:.0f}} A **(E)** to each channel for several microseconds, ignoring capacitor resistance, which reduces it. After any fault, check `FAULT_N` on
+  every channel.
 - **D1 surge current.** The {{i_far:.0f}} A peak **(E)** is above its {{tvs_surge:g}} A rating, which is for a much longer 8.3 ms pulse. The energy is
   within its rating.
 - **R10 pulse rating.** A cable short puts at most {{e_shunt_mj:.1f}} mJ **(E)** into R10. Its datasheet gives no pulse limit: ask Vishay.

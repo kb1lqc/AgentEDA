@@ -745,7 +745,7 @@ per circuit, and `TODO` where prose is due. `eda.readme <Block>` renders it:
 .venv/bin/python -m eda.readme HighSideSwitchMonitor
 TYPED | line 56: 36 V
 ...
-PASS: wrote blocks/HighSideSwitchMonitor/README.md; 0 to write, 13 typed numbers to check
+PASS: wrote blocks/HighSideSwitchMonitor/README.md; 0 to write, 15 typed numbers to check
 ```
 `TODO` and `PORT` lines (a sheet port the text never names) are work left; `TYPED` lines are numbers typed into the prose,
 to be looked at: a constant with a source, or something that should be a tag. The tags:

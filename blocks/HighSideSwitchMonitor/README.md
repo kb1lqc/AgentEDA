@@ -12,6 +12,7 @@ part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.
 |---|---|
 | Bus voltage | 10.8 to 37.8 V |
 | Load current | 6 A |
+| Load cable assumed for short-circuit results | 12 ft or longer. See [Open Risks](#open-risks) |
 | Load capacitance at turn-on | up to 200 µF |
 | Short-circuit trip **(E)** | 6.34 to 12.68 A, off within 14.7 µs |
 | Current error at 6 A, calibrated, before noise | ±0.48 % |
@@ -20,7 +21,7 @@ part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.
 
 | Port | Function |
 |---|---|
-| `BUS_IN` | Supply. The board must provide 200 µF here |
+| `BUS_IN` | Supply. The board must provide 200 µF here, in addition to any at the loads |
 | `BUS_OUT` | Switched output |
 | `V3V3`, `GND` | 3.3 V logic supply and ground |
 | `EN` | Turns the channel on when high. Drive it only from 3.3 V logic on the `V3V3` rail |
@@ -106,9 +107,12 @@ forms a small divider with it. Voltage needs no calibration.
 
 ## Open Risks
 
-- **Load cable: at least 1.56 µH, about 12 ft.** With less, a cable short drives more current through R13 into U2 than its 5 mA limit
-  **(E)**. The 1.56 µH and 24 mΩ are estimates for 12 ft of closely spaced heavy wire.
-  The short is fed by the board's 200 µF, the supply's own output capacitor (up to 6120 µF) and 200 µF at each other load.
+- **Load cable length: an assumption, not a hard limit.** The cable-short results assume at least 12 ft of closely spaced heavy
+  wire, estimated at 1.56 µH and 24 mΩ. A shorter cable works normally. Only a short at its far end is harsher: the current
+  into U2 through R13 can pass its 5 mA rating, and at about 9 ft Q1 can pass 175 °C **(E)**.
+- **One cable short can trip other channels.** The other loads' capacitors feed the short, then recharge. That can add up to
+  19 A **(E)** to each channel for several microseconds, ignoring capacitor resistance, which reduces it. After any fault, check `FAULT_N` on
+  every channel.
 - **D1 surge current.** The 288 A peak **(E)** is above its 100 A rating, which is for a much longer 8.3 ms pulse. The energy is
   within its rating.
 - **R10 pulse rating.** A cable short puts at most 6.8 mJ **(E)** into R10. Its datasheet gives no pulse limit: ask Vishay.

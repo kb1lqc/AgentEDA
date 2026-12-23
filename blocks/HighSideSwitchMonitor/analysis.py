@@ -595,7 +595,7 @@ def req_fault_id_pulse():
 
 def req_fault_cs():
     lim = limit(HERE, "FAULT-CS")
-    return wca(lambda: lim - I_FAULT * r_hi(TA_MAX), unit="V")  # no self-heating in the fault
+    return wca(lambda: lim - fault_far_worst()[1] * r_hi(TA_MAX), unit="V")  # cable-short peak, no self-heating
 
 
 def req_avalanche_e():
@@ -642,7 +642,7 @@ def ratings():
         ("VS, CS+, CS- to GND, abs", vs_lo, VBUS.max, t("abs_vs_cs_gnd")),
         ("SRC to GND, abs", -vf_hi(fault_far_worst()[1]), VBUS.max, t("abs_src_gnd")),
         ("CS+ to CS-, normal", 0.0, v_sh, t("abs_cs_pair")),
-        ("CS+ to CS-, fault", -I_FAULT * r_hi(TA_MAX), I_FAULT * r_hi(TA_MAX), t("abs_cs_pair")),
+        ("CS+ to CS-, fault (reverse: i_fault_hi_a)", -I_FAULT * r_hi(TA_MAX), fault_far_worst()[1] * r_hi(TA_MAX), t("abs_cs_pair")),
         ("EN/UVLO at vbus_hi, rec", *en_hi, t("rec_en_inp_cs_sel")),
         ("EN/UVLO at vbus_hi, abs", *en_hi, t("abs_input_vs_pos")),
         ("OV at vbus_hi, abs", *ov_hi, t("abs_input_vs_pos")),
@@ -658,7 +658,7 @@ def ratings():
         ("FET VDS, TVS conducting at turn-off", 0.0, VBUS.max + vf_hi(fault_far_worst()[1]), fet.param("vds_rating")),
         ("TA ambient (grade 1)", TA.min, TA.max, t("ta_grade_1")),
         ("FET drain current, continuous", 0.0, I_DES, fet.param("id_pcb")),
-        ("FET drain current, fault", 0.0, I_FAULT, fet.param("id_pulse")),
+        ("FET drain current, fault", 0.0, fault_far_worst()[1], fet.param("id_pulse")),
         ("C1 gate to GND", 0.0, VBUS.max + VBST_OFF.max, SEL_C1.part.param("rated_v")),
         ("CBST, BST to SRC", 0.0, vbst_max, SEL_BST.part.param("rated_v")),
         ("VS and SRC bypass", 0.0, VBUS.max, SEL_BYP.part.param("rated_v")),
@@ -878,7 +878,8 @@ def req_en_level():
 # ---------------------------------------------------------------- short at the end of the load lead, FET on (ESTIMATE)
 
 def fault_far(vbst, vth, gfs, l_uh, l_sup, dt=2e-8):
-    """MODEL, ESTIMATE: (peak FET Tj, peak current, peak BUS_IN). Three sources at vbus_hi_v discharge through the load-lead
+    """MODEL, ESTIMATE: (peak FET Tj, peak current, peak BUS_IN, peak current
+    of another channel into its load after the cut-off, its own load current not included). Three sources at vbus_hi_v discharge through the load-lead
     inductance l_uh and its lowest resistance, the shunt and the FET, from 6 A until T_FAULT: cbus_f on the board, the supply's
     own output capacitor c_psu_f behind the supply lead l_sup, and the cload_f of every other channel, back through its lead
     (l_load_lo_uh), FET and shunt. No capacitor resistance. After the cut-off the lead currents run on into cbus_f. FET: Rds8 at 125 degC, or
@@ -909,11 +910,11 @@ def fault_far(vbst, vth, gfs, l_uh, l_sup, dt=2e-8):
     q = [max(p[j:j + w]) for j in range(0, len(p), w)]
     dp = [b - a for a, b in zip([0.0] + q, q)]
     z = [zth(j * w * dt) for j in range(len(q) + 1)]
-    v_pk = v
+    v_pk, i_other = v, 0.0
     for _ in range(int(1e-4 / dt)):
         bus(0.0)
-        v_pk = max(v_pk, v)
-    return tj_nt(TA_MAX) + max(sum(dp[j] * z[m - j] for j in range(m)) for m in range(1, len(q) + 1)), ipk, v_pk
+        v_pk, i_other = max(v_pk, v), max(i_other, -i_ch)
+    return tj_nt(TA_MAX) + max(sum(dp[j] * z[m - j] for j in range(m)) for m in range(1, len(q) + 1)), ipk, v_pk, i_other
 
 
 L_LOAD = [D["l_load_lo_uh"], 4.0, 6.0, D["l_load_hi_uh"]]  # sweep of the load-lead inductance, uH
@@ -921,18 +922,18 @@ L_LOAD = [D["l_load_lo_uh"], 4.0, 6.0, D["l_load_hi_uh"]]  # sweep of the load-l
 
 @functools.cache
 def fault_far_cases():
-    """{inductance: (worst Tj, worst peak current, worst BUS_IN)} over the gate-drive, FET and supply-lead corners."""
+    """{inductance: (worst Tj, worst peak current, worst BUS_IN, worst other-channel current)} over the gate-drive, FET and supply-lead corners."""
     vth, gfs = fet.param("vgs_th"), fet.param("gfs")
     out = {}
     for l_uh in L_LOAD:
         r = [fault_far(vb, vt, g, l_uh, ls) for vb in (VBST_ON.min, VBST_OFF.max)
              for vt, g in ((vth.min, gfs.typ), (vth.max, gfs.min)) for ls in (D["l_supply_lo_uh"], D["l_supply_hi_uh"])]
-        out[l_uh] = tuple(max(x[k] for x in r) for k in range(3))
+        out[l_uh] = tuple(max(x[k] for x in r) for k in range(4))
     return out
 
 
 def fault_far_worst():
-    return tuple(max(x[k] for x in fault_far_cases().values()) for k in range(3))
+    return tuple(max(x[k] for x in fault_far_cases().values()) for k in range(4))
 
 
 def req_fault_far_tj():
@@ -973,14 +974,14 @@ def req_tvs_ov():
 def req_tvs_fwd_i2t():
     """ESTIMATE: the far-short peak current decays to 0 at L I / VF with VF taken as low as the typical 10 A curve point:
     I^2 t = I^2 t / 3 (triangle), over the half-sine IFSM^2 x 8.3 ms / 2. Adiabatic scaling, not a datasheet rule."""
-    used = max(i * i * (l * 1e-6 * i / tvs.param("vf_typ_10a").typ) / 3 for l, (_, i, _v) in fault_far_cases().items())
+    used = max(i * i * (l * 1e-6 * i / tvs.param("vf_typ_10a").typ) / 3 for l, (_, i, *_) in fault_far_cases().items())
     return wca(lambda: 1 - used / (tvs.param("ifsm").max ** 2 * 8.3e-3 / 2), unit="1")
 
 
 def req_tvs_fwd_e():
     """ESTIMATE: 1/2 L I^2, all of it in the TVS (wire resistance ignored), over PPPM x 1 ms x 0.75: the 10/1000 us pulse
     falls to half in 1 ms, so its energy to that point is about the mean of 1 and 1/2. Derating line: DS p.4, Fig. 3."""
-    e = max(0.5 * l * 1e-6 * i * i for l, (_, i, _v) in fault_far_cases().items())
+    e = max(0.5 * l * 1e-6 * i * i for l, (_, i, *_) in fault_far_cases().items())
     k = 1 - (1 - tvs.param("pulse_derate_150c").typ) * (TA_MAX - 25.0) / 125.0
     return wca(lambda: 1 - e / (tvs.param("pppm").max * 1e-3 * 0.75 * k), unit="1")
 

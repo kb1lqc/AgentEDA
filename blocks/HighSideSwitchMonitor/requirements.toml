@@ -31,6 +31,9 @@
 #   (OI-riscp: 28 kohm fails SOFT-SHUNT-P, SOFT-FET-TJ, FAULT-TJ and TRIP-MAX); ladder 169 k / 19.6 k / 5.76 k, 0.1 % (engineer 2026-12-23, OV-RELEASE); the rows that
 #   said 40 degC are judged at 70 degC; new rows OV-RISE-MAX, DIV-I-MAX, DIV-I-MIN, START-BLANK, CUR/VBUS/PWR-ERR-BOL.
 # KNOWN FAILS: none.
+# OPEN 2026-12-23, OI-other-channels (no row): after a cable short the other channels' load capacitors recharge through their switches
+#   (analysis.fault_far_worst, fourth value), above the trip level for longer than the shortest trip delay when no capacitor
+#   resistance is counted. A bench check, or a row once the capacitors are known.
 # DECIDED 2026-12-23 BY THE ENGINEER: R_VB 3.01 kohm (cable short now fed by the board's 200 uF, the supply's own output capacitor and
 #   the 200 uF at each of the other 15 loads).
 # DECIDED 2026-12-22 BY THE ENGINEER: R_VB 2.49 kohm (superseded) with VBUS-ERR-BOL 0.25 % and PWR-ERR-BOL 0.75 %; no coverage exclusions for the TVS;
