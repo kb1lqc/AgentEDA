@@ -1,0 +1,13 @@
+# Lifecycle of HighSideSwitchMonitor (python -m eda.lc). Edited only by eda.lc; promote is the engineer's.
+
+[[rev]]
+n = 1
+hash = "35f1651288640a7df6cfe74d6e1b721da348edb7f01fa74a47ed54b090d68112"
+state = "Draft"
+
+[[rev.history]]
+from = ""
+to = "Draft"
+who = "eda.lc"
+date = "2026-12-21"
+reason = "new block from /grill-block 2026-12-21: shared-shunt switch and monitor"

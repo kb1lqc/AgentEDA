@@ -1,0 +1,393 @@
+# HighSideSwitchMonitor: one channel of a variable-bus (10.8 to 37.8 V) high-side switch with a shared 5 mohm Kelvin shunt.
+# Roles: the TPS48000 switch stage (ported from TPS48000HighSideSwitch) and the INA229 monitor stage (ported from
+# INA229HighSideMonitor) both read ONE shunt (role SHUNT). The monitor's VBUS pin reads BUS_OUT (FET source, the load side).
+# [design]: every non-datasheet number with its basis in [basis]. Values marked "Claude 2026-12-22, for review"
+# were chosen by the analysis while the engineer was away.
+
+[role.U]
+part = "TPS48000QDGXQ1"
+mpn = "TPS48000QDGXRQ1"
+
+[role.Q1]
+part = "ISC035N10NM5LF2"
+mpn = "ISC035N10NM5LF2"
+
+[role.SHUNT]
+part = "WSK2512"
+mpn = "WSK25125L000FEA"
+
+[role.C_BST]
+part = "GCM21B"
+mpn = "GCM21BR71H474KA55L"
+
+[role.C_GATE]
+part = "GCM188"
+mpn = "GCM1885C2A682JE02D"
+
+[role.C_TMR]
+part = "GCM188"
+mpn = "GCM1885C2A471JA16D"
+
+[role.C_VS]
+part = "GCM188"
+mpn = "GCM188R71H104KA57D"
+
+[role.C_SRC]
+part = "GCM188"
+mpn = "GCM188R71H104KA57D"
+
+[role.R_TOP]
+part = "ERA-3AEB"
+mpn = "ERA3AEB204V"
+
+[role.R_MID]
+part = "ERA-3AEB"
+mpn = "ERA3AEB2212V"
+
+[role.R_BOT]
+part = "ERA-3AEB"
+mpn = "ERA3AEB6981V"
+
+[role.R_GATE]
+part = "ERA-3AEB"
+mpn = "ERA3AEB104V"
+
+[role.R_DAMP]
+part = "ERJ-3EKF"
+mpn = "ERJ3EKF10R0V"
+
+[role.R_TMR]
+part = "ERA-3AEB"
+mpn = "ERA3AEB104V"
+
+[role.R_ISCP]
+part = "ERA-3AEB"
+mpn = "ERA3AEB1332V"
+
+[role.R_FAULT]
+part = "ERA-3AEB"
+mpn = "ERA3AEB103V"
+
+[role.R_PGOOD]
+part = "ERA-3AEB"
+mpn = "ERA3AEB103V"
+
+[role.D_OUT]
+part = "SMBJ40A"
+mpn = "SMBJ40A"
+
+[role.U_MON]
+part = "INA229AIDGS"
+mpn = "INA229AIDGSR"
+
+[role.C_VS_MON]
+part = "GCM188"
+mpn = "GCM188R71H104KA57D"
+
+[role.R_MISO]
+part = "ERJ-3EKF"
+mpn = "ERJ3EKF33R0V"
+
+[role.R_VB]
+part = "ERA-3AEB"
+mpn = "ERA3AEB2491V"
+
+[role.R_ALERT]
+part = "ERA-3AEB"
+mpn = "ERA3AEB103V"
+
+[[connect]]
+id = "CS-P"
+what = "Kelvin tap E1 straight to CS+; the INA229 IN+ shares the same Kelvin tap"
+exact = ["SHUNT.E1", "U.CS+", "U_MON.IN+"]
+
+[[connect]]
+id = "CS-N"
+what = "Kelvin tap E2 straight to CS-; the INA229 IN- shares the same Kelvin tap"
+exact = ["SHUNT.E2", "U.CS-", "U_MON.IN-"]
+
+[[connect]]
+id = "POWER-PATH"
+what = "shunt I2 to the FET drain, nothing else on DRAIN"
+exact = ["SHUNT.I2", "Q1.D"]
+
+[[connect]]
+id = "BUS-IN"
+what = "VS, the divider top and the VS bypass on BUS_IN with shunt I1"
+contains = ["SHUNT.I1", "U.VS", "R_TOP.1", "C_VS.1"]
+
+[[connect]]
+id = "BUS-OUT"
+what = "FET source, SRC, the bootstrap return and the SRC bypass on BUS_OUT; INA229 VBUS reads the load side through R_VB"
+contains = ["Q1.S", "U.SRC", "C_BST.2", "C_SRC.1", "R_VB.1", "D_OUT.K"]
+
+[[connect]]
+id = "VBUS-SERIES"
+what = "R_VB alone on the INA229 VBUS pin: limits its current when BUS_OUT goes below ground"
+exact = ["U_MON.VBUS", "R_VB.2"]
+
+[[connect]]
+id = "DIV-EN"
+what = "R_TOP to R_MID at EN/UVLO (DS Fig 7-5)"
+exact = ["R_TOP.2", "R_MID.1", "U.EN/UVLO"]
+
+[[connect]]
+id = "DIV-OV"
+what = "R_MID to R_BOT at OV"
+exact = ["R_MID.2", "R_BOT.1", "U.OV"]
+
+[[connect]]
+id = "DIV-GND"
+what = "R_BOT to GND"
+contains = ["R_BOT.2", "U.GND"]
+
+[[connect]]
+id = "GATE"
+what = "FET gate, PD, R_GATE and R_DAMP, nothing else"
+exact = ["Q1.G", "R_DAMP.1", "R_GATE.2", "U.PD"]
+
+[[connect]]
+id = "GATE-PU"
+what = "R_GATE from PU"
+exact = ["R_GATE.1", "U.PU"]
+
+[[connect]]
+id = "GATE-C"
+what = "R_DAMP to C_GATE"
+exact = ["C_GATE.1", "R_DAMP.2"]
+
+[[connect]]
+id = "GATE-C-GND"
+what = "C_GATE returns to GND (DS Fig 7-4)"
+contains = ["C_GATE.2", "U.GND"]
+
+[[connect]]
+id = "BOOTSTRAP"
+what = "C_BST alone from BST"
+exact = ["C_BST.1", "U.BST"]
+
+[[connect]]
+id = "ISCP"
+what = "R_ISCP alone on ISCP"
+exact = ["R_ISCP.1", "U.ISCP"]
+
+[[connect]]
+id = "ISCP-GND"
+what = "R_ISCP to GND"
+contains = ["R_ISCP.2", "U.GND"]
+
+[[connect]]
+id = "TIMER"
+what = "C_TMR and R_TMR from TMR, nothing else"
+exact = ["C_TMR.1", "R_TMR.1", "U.TMR"]
+
+[[connect]]
+id = "TIMER-GND-C"
+what = "C_TMR to GND"
+contains = ["C_TMR.2", "U.GND"]
+
+[[connect]]
+id = "TIMER-GND-R"
+what = "R_TMR to GND"
+contains = ["R_TMR.2", "U.GND"]
+
+[[connect]]
+id = "MODE-PINS"
+what = "CS_SEL and SCP_TEST tied to GND"
+contains = ["U.GND", "U.CS_SEL", "U.SCP_TEST"]
+
+[[connect]]
+id = "VS-BYPASS"
+what = "C_VS to GND"
+contains = ["C_VS.2", "U.GND"]
+
+[[connect]]
+id = "TVS-GND"
+what = "D_OUT anode to GND: carries the load-lead current when the FET turns off"
+contains = ["D_OUT.A", "U.GND"]
+
+[[connect]]
+id = "SRC-BYPASS"
+what = "C_SRC to GND"
+contains = ["C_SRC.2", "U.GND"]
+
+[[connect]]
+id = "FAULT-PULLUP"
+what = "R_FAULT on FLT"
+contains = ["R_FAULT.1", "U.FLT"]
+
+[[connect]]
+id = "PGOOD-PULLUP"
+what = "R_PGOOD on FLT_GD"
+contains = ["R_PGOOD.1", "U.FLT_GD"]
+
+[[connect]]
+id = "PULLUP-RAIL"
+what = "both pull-ups to one rail (V3V3)"
+contains = ["R_FAULT.2", "R_PGOOD.2"]
+
+[[connect]]
+id = "MON-VS-BYPASS-VS"
+what = "C_VS_MON at INA229 VS"
+contains = ["U_MON.VS", "C_VS_MON.1"]
+
+[[connect]]
+id = "MON-VS-BYPASS-GND"
+what = "C_VS_MON at INA229 GND"
+contains = ["U_MON.GND", "C_VS_MON.2"]
+
+[[connect]]
+id = "MISO-SERIES"
+what = "R_MISO is the only part on the INA229 MISO pin"
+exact = ["U_MON.MISO", "R_MISO.1"]
+
+[[connect]]
+id = "ALERT-INP"
+what = "the INA229 ALERT open drain pulls the TPS48000 INP low; the host EN port drives the node through R_ALERT"
+exact = ["U.INP", "U_MON.ALERT", "R_ALERT.1"]
+
+[design]
+i_design_a = 6.0
+rshunt_ohm = 0.005
+rshunt_tol = "F"
+riscp_ohm = 13300.0
+ctmr_f = 4.7e-10
+rtmr_ohm = 100000.0
+r1_ohm = 100000.0
+c1_f = 6.8e-09
+r2_ohm = 10.0
+r_top_ohm = 200000.0
+r_mid_ohm = 22100.0
+r_bot_ohm = 6980.0
+r_fault_ohm = 10000.0
+r_pgood_ohm = 10000.0
+c_small_rated_v = 100.0
+c_small_dielectric = "C0G"
+c_small_tolerance = "+/-5%"
+cbst_f = 4.7e-07
+cbst_rated_v = 50.0
+cbst_dielectric = "X7R"
+cbst_tolerance = "+/-10%"
+cbyp_f = 1e-07
+cbyp_rated_v = 50.0
+cbyp_dielectric = "X7R"
+vbus_lo_v = 10.8
+vbus_hi_v = 37.8
+v3v3_nom_v = 3.3
+v3v3_tol = 0.03
+ta_min_c = 0.0
+ta_max_c = 70.0
+derate = 1.0
+t_ref_c = 25.0
+dv_bst_v = 1.0
+l_lead_uh = [0.25, 0.5, 1.0, 2.0, 5.0, 12.0]
+trip_min_a = 6.0
+trip_max_a = 20.0
+i_fault_lo_a = 20.0
+i_fault_hi_a = 40.0
+cbus_f = 0.0002
+i_alert_a = 12.0
+t_alert_extra_s = 2.5e-05
+ov_top_v = 45.0
+cload_f = 0.0002
+n_simul_start = 1
+n_ch_bus = 16
+spi_hz = 10000000.0
+r_miso_ohm = 33.0
+r_alert_ohm = 10000.0
+r_vb_ohm = 2490.0
+l_load_lo_uh = 2.0
+l_load_hi_uh = 9.0
+l_supply_hi_uh = 3.0
+r_load_lead_ohm = 0.03
+adcrange = 1
+adc_use_max = 0.9
+cal_i_a = 3.0
+cal_ta_c = 25.0
+cal_ta_tol_c = 5.0
+cal_ref_pct = 0.1
+
+[basis]
+i_design_a = "DESIGN CHOICE 2026-12-21: 6 A per channel, bidirectional; the first use is unidirectional"
+rshunt_ohm = "DESIGN CHOICE 2026-12-21: 5 mohm WSK2512, supply and ADC range; Kelvin, shared by switch and monitor"
+rshunt_tol = "DESIGN CHOICE 2026-12-21: tolerance code F (+/-1 %); the one-point gain calibration removes the post-reflow shift"
+riscp_ohm = "engineer 2026-12-22 (accepted 13.3 kohm): replaces the approved 28 kohm, which fails SOFT-SHUNT-P, SOFT-FET-TJ, FAULT-TJ and TRIP-MAX; bounds on the line between the 10.5 and 28 kohm V(SCP) rows (OI-riscp)"
+ctmr_f = "engineer 2026-12-22: 470 pF (was 6.8 nF, D13), so a short at the end of the load lead trips before the 200 uF overheats the FET"
+rtmr_ohm = "DESIGN CHOICE: latch-off resistor (DS p.19)"
+r1_ohm = "DESIGN CHOICE: gate ramp R1 (DS p.16 suggestion)"
+c1_f = "DESIGN CHOICE D12, D13: gate ramp C1 to GND, GCM188 C0G 6.8 nF +/-5 % 100 V"
+r2_ohm = "DESIGN CHOICE: damping R2 (DS p.16, about 10 ohm)"
+r_top_ohm = "Claude 2026-12-22, for review: E96 ladder re-solved for the 36 V nominal bus against UVLO-RISE and OV-RISE with solder-heat shift; 0.1 % resistors as the engineer asked"
+r_mid_ohm = "Claude 2026-12-22, for review: E96 ladder re-solved for the 36 V nominal bus against UVLO-RISE and OV-RISE with solder-heat shift; 0.1 % resistors as the engineer asked"
+r_bot_ohm = "Claude 2026-12-22, for review: E96 ladder re-solved for the 36 V nominal bus against UVLO-RISE and OV-RISE with solder-heat shift; 0.1 % resistors as the engineer asked"
+r_fault_ohm = "DESIGN CHOICE: FAULT_N pull-up"
+r_pgood_ohm = "DESIGN CHOICE: PGOOD_N pull-up"
+c_small_rated_v = "DESIGN CHOICE D13: C1 and CTMR rated voltage"
+c_small_dielectric = "DESIGN CHOICE D13"
+c_small_tolerance = "DESIGN CHOICE D13"
+cbst_f = "DESIGN CHOICE D14: one GCM21B X7R 470 nF +/-10 % 50 V"
+cbst_rated_v = "DESIGN CHOICE D14"
+cbst_dielectric = "DESIGN CHOICE D14"
+cbst_tolerance = "DESIGN CHOICE D14"
+cbyp_f = "DESIGN CHOICE: VS and SRC bypass, 100 nF X7R (DS p.28: >= 0.1 uF)"
+cbyp_dielectric = "DESIGN CHOICE: VS and SRC bypass, X7R (library part GCM188R71H104KA57D)"
+cbyp_rated_v = "DESIGN CHOICE: VS and SRC bypass rated voltage"
+vbus_lo_v = "engineer 2026-12-22 (accepted): 12 V nominal -10 %"
+vbus_hi_v = "engineer 2026-12-22 (accepted): 36 V nominal +5 %"
+v3v3_nom_v = "operating condition: pull-up rail 3.3 V +/-3 %"
+v3v3_tol = "operating condition: pull-up rail 3.3 V +/-3 %"
+ta_min_c = "DESIGN CHOICE 2026-12-21: local board temperature at the part; board rise left to a later analysis"
+ta_max_c = "DESIGN CHOICE 2026-12-21: local board temperature at the part"
+derate = "operating condition: no derating"
+t_ref_c = "ASSUMPTION: shunt TCR reference; the DS states none"
+dv_bst_v = "design input: bootstrap droop allowed in DS eq. 4"
+l_lead_uh = "engineer 2026-12-22: 5 ft supply lead, 15 ft load lead; ESTIMATE 0.13 to 0.6 uH/ft for a wire pair (0.4 ln(D/r) uH/m), 12 uH at the top; low end carried over"
+trip_min_a = "design: the switch must not trip at the design current"
+trip_max_a = "engineer 2026-12-21: lowest supply limit the block is proven for (parameter: 40 A for the 16-channel board)"
+i_fault_lo_a = "engineer 2026-12-21: the supply may limit anywhere in 20 to 40 A, no specification"
+i_fault_hi_a = "engineer 2026-12-21: highest supply limit; hard-short turn-off current"
+ov_top_v = "design: highest bus the turn-on is proven for (TURNON-VMAX at 0-70 degC, 6 A); the OV trip can sit higher (OV-RISE-MAX, OI-OV-window)"
+cload_f = "engineer 2026-12-21: 200 uF per channel reference load (parameter, 0 to 200 uF)"
+n_simul_start = "DESIGN CHOICE 2026-12-21: channels starting together; firmware owns sequencing"
+n_ch_bus = "engineer 2026-12-21: up to 16 channels on one SPI bus, one CS_N each (parameter 1 to 16)"
+spi_hz = "engineer 2026-12-21: 10 MHz SPI clock"
+r_miso_ohm = "DESIGN CHOICE 2026-12-21: source series termination, engineer's experience; fixed"
+r_alert_ohm = "engineer 2026-12-22 (ALERT into EN accepted): series resistor from the EN port to INP, so ALERT can pull INP low"
+adcrange = "DESIGN CHOICE 2026-12-21: CONFIG ADCRANGE 1 (+/-40.96 mV)"
+adc_use_max = "design input 2026-12-21: the engineer's 10 % overhead on the ADC range"
+cal_i_a = "engineer 2026-12-22 (accepted): one-point gain calibration at 3 A"
+cal_ta_c = "engineer 2026-12-22 (accepted): 25 +/-5 degC"
+cal_ta_tol_c = "engineer 2026-12-22 (accepted): 25 +/-5 degC"
+cal_ref_pct = "engineer 2026-12-22 (accepted): 0.1 % reference"
+
+cbus_f = "engineer 2026-12-22: 200 uF on the 36 V bus, taken at the board input"
+i_alert_a = "Claude 2026-12-22, for review: INA229 SOVL limit during turn-on, above load plus inrush (ADCRANGE 0, as 8.19 A is full scale on ADCRANGE 1)"
+t_alert_extra_s = "ASSUMPTION: conversion end to ALERT low, no datasheet number (OI-alert-time); the analysis also applies the INA229 DS 8.2 guidance of 1.5 conversions from the fault and takes the later"
+
+r_vb_ohm = "engineer 2026-12-22: 2.49 kohm (was 1 kohm, 11.8 mA in the worst short) in series with the INA229 VBUS pin; firmware multiplies the bus reading by 1 + R_VB / ZVBUS typ"
+l_load_lo_uh = "ESTIMATE: 15 ft load lead at 0.13 uH/ft (close wire pair), the low end; layout of the harness not known"
+r_load_lead_ohm = "ESTIMATE: 30 ft of wire out and back at about 1 mohm/ft (heavy wire, low end); wire gauge not known"
+
+l_load_hi_uh = "ESTIMATE: 15 ft load lead at 0.6 uH/ft (spread wires), the high end"
+l_supply_hi_uh = "ESTIMATE: 5 ft supply lead at 0.6 uH/ft (spread wires), the high end"
+
+[coverage]
+"ERA-3AEB:v_overload" = "same reason as ERJ-3EKF:v_overload; owner: module"
+"ERA-3AEB:rcwv_rule" = "same reason as ERJ-3EKF:rcwv_rule; owner: module"
+"TPS48000QDGXQ1:abs_input_vs_neg" = "accepted by the engineer 2026-12-22: reverse supply polarity; owner: input protection, board"
+"TPS48000QDGXQ1:abs_i_cs_1ms" = "accepted by the engineer 2026-12-22: 1 ms CS pin current; owner: board"
+"TPS48000QDGXQ1:tstg_abs" = "storage temperature; owner: assembly"
+"TPS48000QDGXQ1:esd_hbm" = "ESD rating; owner: assembly"
+"TPS48000QDGXQ1:esd_cdm_corner" = "ESD rating; owner: assembly"
+"TPS48000QDGXQ1:esd_cdm_other" = "ESD rating; owner: assembly"
+"TPS48000QDGXQ1:rec_iscp_bias" = "applies only to an externally biased ISCP; this block uses R_ISCP; owner: not used"
+"INA229AIDGS:tstg_abs" = "storage temperature; owner: assembly"
+"INA229AIDGS:esd_hbm" = "ESD rating; owner: assembly"
+"INA229AIDGS:esd_cdm" = "ESD rating; owner: assembly"
+"INA229AIDGS:vs_abs" = "covered by vs_rec (2.7 V to 5.5 V), which is stricter and checked by the board stress check; owner: board stress check"
+"INA229AIDGS:iin_abs" = "the shunt Kelvin taps carry no fault current; owner: board"
+"WSK2512:max_working_voltage" = "formula rating across the element, tens of mV at 6 A, cannot fail; owner: module"
+"GCM188:self_heating" = "100 nF on a 3.3 V rail has no AC or pulse load; owner: module"
+"GCM188:ac_peak" = "100 nF on a 3.3 V rail has no AC or pulse load; owner: module"
+"ERJ-3EKF:v_overload" = "overload test voltage, far above any voltage across these resistors; owner: module"
+"ERJ-3EKF:rcwv_rule" = "formula rating, far above any voltage across these resistors; owner: module"

@@ -1,0 +1,345 @@
+# HighSideSwitchMonitor requirements (grill 2026-12-21; unreviewed, /review stamps them).
+# limit: a number in `unit`, a library row "<Value>:<key>.<min|typ|max>" or "design:<key>" (topology.toml [design]).
+# Margin >= 0 passes (eda.report).
+#
+# FUNCTION: one channel that switches a variable 10.8 to 37.8 V high-side bus with a TPS48000 and an N-FET, trips on a
+# short, clamps its own turn-off, and reports calibrated load current, load-side bus voltage and power over SPI. The
+# switch and the INA229 both read ONE 5 mohm Kelvin shunt. 6 A per channel, both directions. Up to 16 channels per board.
+# PORTS (sheet names): BUS_IN (in), BUS_OUT (out), V3V3 (in), GND, EN (in, 3.3 V logic only), CS_N/SCLK/MOSI (in), MISO (out, tri-state, shared),
+#   ALERT_N, FAULT_N, PGOOD_N (open drain).
+# OUT OF SCOPE (owner): reverse polarity and bus transients other than the block's own turn-off (input protection /
+#   board); ESD and EMI at connectors, SPI cable and signal integrity (board); calibration constants, register setup,
+#   alert thresholds and plausibility checks for a shorted or open shunt tap or a faulty R_MISO (firmware); PCB temperature
+#   rise (later analysis, 0 to 70 degC is the local temperature at the part); layout, copper, Kelvin routing (layout, not
+#   started); 3.3 V or 5 V switched rails and a separate regulated VS rail (OI-VS-rail); energy, charge and die-temperature
+#   accuracy; the board's supply budget (all 16 at 2 A is 32 A; one at 6 A plus 15 at 2 A is 36 A against a 40 A supply
+#   limit; channel starts are staggered by firmware, n_simul_start).
+# SUPPLY AND MANUFACTURING (looked at 2026-12-19/21; stock figures are search snippets): INA229AIDGSR single source (TI
+#   Active, SLYS023A May 2022, MSL 2 260 degC, 2500 reel, 12 wk; INA239 is lower accuracy and not imported; check US
+#   stock before release). WSK25125L000FEA single source for Kelvin; its solder-heat limit +/-(0.5 % + 0.5 mohm) is +/-10.5 %
+#   at 5 mohm, so a one-point gain calibration per channel at 3 A is mandatory (firmware keeps the constants; OI-shunt-offset
+#   asks Vishay); alternate Isabellenhuette BVT-I-R005-1.0 (2-terminal, 2.5 W, +/-1 %, 27 wk, no solder-heat figure, no
+#   5 mohm pulse curve). TPS48000QDGXRQ1 single source (TI Active, SLUSEZ1B Mar 2026: new family, first-revision risk;
+#   18 to 26 wk). TVS: Littelfuse SMBJ40A at BUS_OUT (DO-214AA, unidirectional: orientation marking; Vishay also makes an SMBJ40A). ISC035N10NM5LF2 supply not researched (OI-supply-Q1); its exposed pad needs X-ray for voids. Divider
+#   nodes (R_TOP 200 kohm) are moderately high impedance: board leakage value pending (OI-board-leak). No conformal
+#   coating assumed.
+# NOT YET A ROW (each needs data that does not exist yet): MISO-TIMING and MISO-LEAK (OI-miso-timing: tCS_MISO_HIZ, tMISO_RF
+#   rows and pin capacitance are not in the library); SHUNT-PULSE (OI-shunt-pulse: no cited pulse rating).
+# CHOSEN 2026-12-22 WHILE THE ENGINEER WAS AWAY (all for review): R_ISCP 13.3 kohm (since accepted by the engineer) in place of the approved 28 kohm
+#   (OI-riscp: 28 kohm fails SOFT-SHUNT-P, SOFT-FET-TJ, FAULT-TJ and TRIP-MAX); ladder 200 k / 22.1 k / 6.98 k, 0.1 % (36 V nominal, 10.8 V low); the rows that
+#   said 40 degC are judged at 70 degC; new rows OV-RISE-MAX, DIV-I-MAX, DIV-I-MIN, START-BLANK, CUR/VBUS/PWR-ERR-BOL.
+# KNOWN FAILS: GATE-OVERLAP (OI-GGOOD, accepted).
+# DECIDED 2026-12-22 BY THE ENGINEER: R_VB 2.49 kohm with VBUS-ERR-BOL 0.25 % and PWR-ERR-BOL 0.75 %; no coverage exclusions for the TVS;
+#   36 V nominal high bus (was 40 V; closes OI-diff-short); a shorted MISO is not a judged
+#   case (closes OI-miso-short); R_ISCP 13.3 kohm. Bus 10.8 to 37.8 V; calibrate at 3 A, 25 +/-5 degC, 0.1 %;
+#   voltage read at the load side; ALERT pulls INP low (EN drives INP through R_ALERT); 200 uF on the bus; 0.1 % resistors except 10 and 33 ohm (not made in ERA-3AEB).
+#   Leads: 5 ft supply to board, 15 ft board to load.
+# FIRMWARE MUST, before every turn-on: set ADCRANGE 0, 50 us shunt-only conversions, SOVL at i_alert_a, ALATCH on; after PGOOD_N
+#   switch to ADCRANGE 1. SHORT-ON-TJ has no protection without it: read every one of these registers back and
+#   refuse to raise EN when any differs. After any ALERT or FAULT_N: drive EN low BEFORE reading DIAG_ALRT (the read
+#   releases ALERT, and the INP edge resets the TPS48000 latch, so EN still high would switch the FET back into the short).
+# OUT OF SCOPE BY THE ENGINEER 2026-12-22: a dead short right at the board output (the 200 uF overheats the FET, estimate).
+# OPEN: OI-tvs-peak (the far-short peak is above the 100 A IFSM rating and the end of the VF curve: TVS-FWD-I2T, TVS-FWD-E and
+#   VBUS-NEG-I scale past the datasheet), OI-alert-time (no printed maximum).
+# OTHER OPEN ITEMS: OI-trip-time, OI-inrush, OI-board-leak, OI-eol (current accuracy after the shunt load-life test limit is
+#   far outside 1 % without recalibration, because its fixed 0.5 mohm term is 10 % of 5 mohm; information, no row).
+
+[[req]]
+id = "VSENSE-HEADROOM"
+statement = "Self-heated worst sense voltage at the design current (both directions, solder-heat shift included, 0 to 70 degC) stays at or below adc_use_max (0.9) of the ADCRANGE 1 input range"
+limit = "INA229AIDGS:vdiff_adcr1_full.max"
+unit = "V"
+
+[[req]]
+id = "INA-TJ"
+statement = "INA229 junction temperature at the highest ambient (ESTIMATE, rtheta_ja typical) stays at or below tj_abs"
+limit = "INA229AIDGS:tj_abs.max"
+unit = "degC"
+
+[[req]]
+id = "DIFF-SHORT"
+statement = "Shunt power path open: the bus (vbus_hi_v) appears across IN+ / IN-; the differential input stays within vin_diff_abs"
+limit = "INA229AIDGS:vin_diff_abs.max"
+unit = "V"
+
+[[req]]
+id = "VIO-HIGH"
+statement = "Logic high level on MOSI, MISO, SCLK and ALERT_N (V3V3 max) stays at or below VS + vio_abs max, with VS at its min"
+limit = "INA229AIDGS:vio_abs.max"
+unit = "V"
+
+[[req]]
+id = "MISO-ROUT"
+statement = "R_MISO (33 ohm, fixed) drop at the VOH test current (1 mA, row conditions) stays within the VOH drop bound |voh_25c min|"
+limit = "INA229AIDGS:voh_25c.min"
+unit = "V"
+
+[[req]]
+id = "IOUT"
+statement = "ALERT_N sink current (VS max / R_ALERT) stays within the digital output current absolute maximum (iout_abs)"
+limit = "INA229AIDGS:iout_abs.max"
+unit = "A"
+
+[[req]]
+id = "UVLO-RISE"
+statement = "UVLO rising trip, worst corner (thresholds, ERA-3AEB tolerance, TCR and solder-heat shift, pin leakage), at or below vbus_lo_v (10.8 V) less 0.2 V margin: turn-on guaranteed"
+limit = 10.6
+unit = "V"
+
+[[req]]
+id = "OV-RISE"
+statement = "OV rising trip, worst corner, at or above vbus_hi_v (37.8 V, 36 V nominal +5 %): OV never trips in normal use"
+limit = "design:vbus_hi_v"
+unit = "V"
+
+[[req]]
+id = "EN-PIN-VBUS-HI"
+statement = "EN/UVLO pin at the highest bus (vbus_hi_v), worst corner, within its recommended range"
+limit = "TPS48000QDGXQ1:rec_en_inp_cs_sel.max"
+unit = "V"
+
+[[req]]
+id = "OV-PIN-VBUS-HI"
+statement = "OV pin at the highest bus (vbus_hi_v), worst corner, within the input absolute maximum (no OV recommended row)"
+limit = "TPS48000QDGXQ1:abs_input_vs_pos.max"
+unit = "V"
+
+[[req]]
+id = "SC-TRIP-MIN"
+statement = "Short-circuit trip minimum (V(SCP) min with the RISCP error, highest shunt R self-heated, ESTIMATE) above the design current"
+limit = "design:i_design_a"
+unit = "A"
+
+[[req]]
+id = "SOFT-SHUNT-P"
+statement = "Soft short: shunt power at the highest non-tripping current, 70 degC, highest R self-heated (ESTIMATE), at or below p70 x derate"
+limit = "WSK2512:p70.max"
+unit = "W"
+
+[[req]]
+id = "SOFT-FET-TJ"
+statement = "Soft short: FET Tj at the highest non-tripping current, 70 degC (ESTIMATE: Rds(on) below VGS 10 V and thermal from typical curves)"
+limit = "ISC035N10NM5LF2:tj_tstg.max"
+unit = "degC"
+
+[[req]]
+id = "FET-TJ"
+statement = "FET Tj at the design current, 70 degC (ESTIMATE, typical curves; RthJA needs 6 cm2 of copper)"
+limit = "ISC035N10NM5LF2:tj_tstg.max"
+unit = "degC"
+
+[[req]]
+id = "SHUNT-P"
+statement = "Shunt power at the design current, 70 degC, highest R self-heated (ESTIMATE), at or below p70 x derate"
+limit = "WSK2512:p70.max"
+unit = "W"
+
+[[req]]
+id = "SHUNT-ELEM-T"
+statement = "Shunt element temperature at the design current, 70 degC (ESTIMATE), at or below the derating curve's zero-power point taken as the element limit (ASSUMPTION)"
+limit = "WSK2512:derate_zero.typ"
+unit = "degC"
+
+[[req]]
+id = "TPS-TJ"
+statement = "TPS48000 Tj at 70 degC (ESTIMATE, rth_ja typical): ground current at 37.8 V plus the FLT and FLT_GD sink"
+limit = "TPS48000QDGXQ1:tj_abs.max"
+unit = "degC"
+
+[[req]]
+id = "TURNON-TJ"
+statement = "FET Tj peak during turn-on into 200 uF, 10.8 and 37.8 V, constant-current and resistive loads, slow and fast ramp corners (ESTIMATE: Zth and SOA curve rows, typical)"
+limit = "ISC035N10NM5LF2:tj_tstg.max"
+unit = "degC"
+
+[[req]]
+id = "TURNON-SOA"
+statement = "Turn-on equivalent current over the TC 125 degC SOA limit at the ramp time, worst of the same cases, at or below 1 (ESTIMATE)"
+limit = 1.0
+unit = ""
+
+[[req]]
+id = "TURNON-VMAX"
+statement = "Largest bus voltage (0.5 V grid from 12 V) up to which every turn-on case passes Tj and SOA, at or above ov_top_v, the highest bus at which OV can still allow turn-on (ESTIMATE)"
+limit = "design:ov_top_v"
+unit = "V"
+
+[[req]]
+id = "FAULT-TJ"
+statement = "FET Tj after the fault current for the longest latch-off time (eq. 8 with V(TMR_SC) max, plus t_sc_hard), from the soft-short state (ESTIMATE)"
+limit = "ISC035N10NM5LF2:tj_tstg.max"
+unit = "degC"
+
+[[req]]
+id = "FAULT-I-LIMIT"
+statement = "Fault current that brings the FET to its Tj limit in the same fault, at or above the highest supply limit i_fault_hi_a (ESTIMATE)"
+limit = "design:i_fault_hi_a"
+unit = "A"
+
+[[req]]
+id = "FAULT-ID-PULSE"
+statement = "Fault current at or below the FET pulsed drain current"
+limit = "ISC035N10NM5LF2:id_pulse.max"
+unit = "A"
+
+[[req]]
+id = "FAULT-CS"
+statement = "CS+ to CS- at the fault current through the highest shunt R at 70 degC, within its absolute maximum"
+limit = "TPS48000QDGXQ1:abs_cs_pair.max"
+unit = "V"
+
+[[req]]
+id = "AVALANCHE-E"
+statement = "Avalanche energy at turn-off, worst of the lead-inductance sweep, fault and highest non-tripping current, 10.8 and 37.8 V, at or below eas (ESTIMATE: eas is printed at 50 A only, OI-AVALANCHE)"
+limit = "ISC035N10NM5LF2:eas.max"
+unit = "J"
+
+[[req]]
+id = "CBST-MIN"
+statement = "Bootstrap capacitor at its low corner (tolerance and temperature, no DC-bias or aging loss: OI-CBST) at or above the DS eq. 4 minimum with C1 at its maximum"
+limit = "design:cbst_f"
+unit = "F"
+
+[[req]]
+id = "GATE-OVERLAP"
+statement = "V(G_GOOD) max at or below V(BST-SRC) ON min (no overlap; accepted residual risk, OI-GGOOD)"
+limit = 0.0
+unit = "V"
+
+[[req]]
+id = "C1-VOLTAGE"
+statement = "C1 gate to GND, bus max plus V(BST-SRC_OFF) max, within the C1 rated voltage"
+limit = "design:c_small_rated_v"
+unit = "V"
+
+[[req]]
+id = "RATINGS"
+statement = "Every absolute maximum and recommended operating row the design applies (section 10 of the old report) holds: smallest margin as a fraction of its rating"
+limit = 0.0
+unit = ""
+
+[[req]]
+id = "TRIP-MAX"
+statement = "Short-circuit trip maximum (V(SCP) max with the RISCP error, lowest shunt R, ESTIMATE) stays below trip_max_a, the lowest supply limit: the switch trips instead of the supply limiting"
+limit = "design:trip_max_a"
+unit = "A"
+
+[[req]]
+id = "OV-RISE-MAX"
+statement = "OV rising trip, worst corner, at or below ov_top_v (45 V), the highest bus the turn-on is proven for (0.1 % divider)"
+limit = "design:ov_top_v"
+unit = "V"
+
+[[req]]
+id = "DIV-I-MAX"
+statement = "Divider current at vbus_hi_v, worst ERA-3AEB corner (limit proposed 2026-12-22, for review)"
+limit = 200.0
+unit = "uA"
+
+[[req]]
+id = "DIV-I-MIN"
+statement = "Divider current at vbus_lo_v, worst ERA-3AEB corner, at least about 40 x the EN/UVLO pin leakage max (limit proposed 2026-12-22, for review)"
+limit = 20.0
+unit = "uA"
+
+[[req]]
+id = "START-BLANK"
+statement = "FET VGS during the ramp at the design current plus fast-corner inrush stays below V(G_GOOD) min, so the short-circuit comparator stays unwatched (DS 7.3.3) and the inrush cannot trip it (ESTIMATE: square law from gfs min, Vth max at 25 degC)"
+limit = "TPS48000QDGXQ1:v_g_good.min"
+unit = "V"
+
+[[req]]
+id = "CUR-ERR-BOL"
+statement = "Calibrated load current error at +/-6 A, 0 to 70 degC, fraction of reading (one-point gain calibration)"
+limit = 0.005
+unit = ""
+
+[[req]]
+id = "VBUS-ERR-BOL"
+statement = "Load-side bus voltage error, 10.8 to 37.8 V, 0 to 70 degC, fraction of reading, no gain calibration, R_VB loading included after the fixed firmware factor"
+limit = 0.0025
+unit = ""
+
+[[req]]
+id = "PWR-ERR-BOL"
+statement = "Power error at 6 A, 10.8 to 37.8 V, product of the calibrated current and bus voltage errors (the device multiplies the two readings digitally; ptme_full, its uncalibrated total error, is not added on top)"
+limit = 0.0075
+unit = ""
+
+[[req]]
+id = "SHORT-ON-TJ"
+statement = "FET Tj peak when switched on into a dead short at vbus_hi_v, 200 uF on the bus plus an i_fault_hi_a supply, 70 degC, cut off by the INA229 ALERT (ESTIMATE; needs the firmware setup above)"
+limit = "ISC035N10NM5LF2:tj_tstg.max"
+unit = "degC"
+
+[[req]]
+id = "ALERT-START"
+statement = "Lowest real ALERT trip current during turn-on (i_alert_a with uncalibrated shunt and gain error) above the design current plus fast-corner inrush"
+limit = 0.0
+unit = "A"
+
+[[req]]
+id = "EN-LEVEL"
+statement = "INP high level through R_ALERT, host driving EN to V3V3 min (ASSUMPTION), at or above V(INP_H)"
+limit = "TPS48000QDGXQ1:v_inp_h.max"
+unit = "V"
+
+[[req]]
+id = "FAULT-FAR-TJ"
+statement = "FET Tj peak for a short at the end of the 15 ft load lead with the channel on: 200 uF bus plus i_fault_hi_a supply, low lead inductance and resistance, until latch-off (ESTIMATE)"
+limit = "ISC035N10NM5LF2:tj_tstg.max"
+unit = "degC"
+
+[[req]]
+id = "FAULT-FAR-I"
+statement = "Peak current in the same short at or below the FET pulsed drain current (ESTIMATE)"
+limit = "ISC035N10NM5LF2:id_pulse.max"
+unit = "A"
+
+[[req]]
+id = "TVS-STANDOFF"
+statement = "Highest bus at or below the output TVS stand-off voltage"
+limit = "SMBJ40A:vr.max"
+unit = "V"
+
+[[req]]
+id = "TVS-OV"
+statement = "Highest OV trip (the bus can sit there with the channel on) below the lowest TVS breakdown voltage at 0 degC"
+limit = 0.0
+unit = "V"
+
+[[req]]
+id = "TVS-FWD-I2T"
+statement = "TVS forward I2t when a short at the end of the load lead is cut off, as a fraction left of the IFSM half-sine I2t (ESTIMATE)"
+limit = 0.0
+unit = ""
+
+[[req]]
+id = "VBUS-NEG-I"
+statement = "INA229 VBUS pin current through R_VB while the TVS clamps BUS_OUT below ground at the same cut-off, within iin_abs (ESTIMATE)"
+limit = "INA229AIDGS:iin_abs.max"
+unit = "A"
+
+[[req]]
+id = "BUS-IN-PEAK"
+statement = "BUS_IN peak when i_fault_hi_a in the 5 ft supply lead is cut off into the 200 uF bus capacitance, within the VS bypass rated voltage"
+limit = "design:cbyp_rated_v"
+unit = "V"
+
+[[req]]
+id = "TVS-FWD-E"
+statement = "Load-lead energy put into the TVS at the same cut-off, as a fraction left of its 10/1000 us rated pulse energy to the half-value point, derated to 70 degC (ESTIMATE)"
+limit = 0.0
+unit = ""
+
+[[req]]
+id = "TVS-IDLE"
+statement = "TVS with the bus at vbus_hi_v and 70 degC: leakage against Ipp, dissipation against PD, junction against the operating and storage ranges; smallest margin as a fraction of its rating"
+limit = 0.0
+unit = ""
+
+[[req]]
+id = "TURNON-SOA-25"
+statement = "Turn-on equivalent current over the TC 25 degC SOA limit at the ramp time, same cases as TURNON-SOA, at or below 1 (ESTIMATE; the TC 125 degC curve in TURNON-SOA is the stricter one)"
+limit = 1.0
+unit = ""
