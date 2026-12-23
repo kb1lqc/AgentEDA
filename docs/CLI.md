@@ -669,8 +669,8 @@ A block is `blocks/<Block>/`:
 - `analysis.py`: one function `req_<id>` per requirement (id lower case, `-` becomes `_`) returning the margin as a
   `Param` from `eda.wca` (`min` is the worst margin; `>= 0` passes). `test_<Block>.py` checks every margin.
 - `<Block>.kicad_sch`: the schematic sheet.
-- `README.md` and `figures/` (HighSideSwitchMonitor has them): the design explained sub-circuit by sub-circuit, see
-  "Schematic figures" below.
+- `README.md` and `figures/` (HighSideSwitchMonitor has them): how to use, program
+  and trust the block, see "Block README" below.
 
 Here: `INA229HighSideMonitor` and `TPS48000HighSideSwitch`, ported from the older Blocks repo, and
 `HighSideSwitchMonitor`, which merges the two. Propose
@@ -716,32 +716,36 @@ one only to make the check pass. A property a role leaves out is not compared: t
 
 ### Schematic figures (eda.figures)
 
-`eda.figures <Block>` plots the sheet with `kicad-cli` and writes `blocks/<Block>/figures/`: `sheet.svg` and one cropped
-SVG per titled group box, for the block's README. Run it again after any change to the sheet.
+`eda.figures <Block>` plots the sheet with `kicad-cli` and writes `blocks/<Block>/figures/`: `sheet.svg` and one SVG per
+circuit. `figures/figures.toml` names the circuits by function and the group boxes each covers; every box belongs to
+exactly one. Without the file only the sheet is drawn and the boxes are listed.
+```
+current-measurement = ["INA229 MONITOR", "SPI"]
+```
 ```
 .venv/bin/python -m eda.figures HighSideSwitchMonitor
 blocks/HighSideSwitchMonitor/figures/sheet.svg | 1550 KiB
 ...
-PASS: 11 figures
+PASS: 3 figures
 ```
 Each file carries the sha256 of the sheet it was drawn from. `eda.figures --check` needs no KiCad and fails when a sheet
-changed after its figures were drawn, or when a group box has no figure (`tests/test_figures.py` runs it in the gates).
+changed after its figures were drawn, or when a figure is missing (`tests/test_figures.py` runs it in the gates).
 ```
 .venv/bin/python -m eda.figures --check
-PASS: 11 figures, 0 problems
+PASS: 3 figures, 0 problems
 ```
 A group box with no bold title at its top-left corner, or two, is an error.
 
 ### Block README (eda.readme)
 
-`blocks/<Block>/README.md` is generated from `README.in.md`, which holds the prose; the `block-readme` skill says how to
-write it. Draw the figures first. `eda.readme new <Block>` writes a first template: every section, a figure per group
-box, a row per port, and `TODO` where prose is due. `eda.readme <Block>` renders it:
+`blocks/<Block>/README.md` is generated from `README.in.md`, which holds the prose; the `block-readme` skill says what
+belongs in it. Draw the figures first. `eda.readme new <Block>` writes a first template: the ports, a section and figure
+per circuit, and `TODO` where prose is due. `eda.readme <Block>` renders it:
 ```
 .venv/bin/python -m eda.readme HighSideSwitchMonitor
-TYPED | line 124: 100 V
+TYPED | line 56: 36 V
 ...
-PASS: wrote blocks/HighSideSwitchMonitor/README.md; 0 to write, 16 typed numbers to check
+PASS: wrote blocks/HighSideSwitchMonitor/README.md; 0 to write, 3 typed numbers to check
 ```
 `TODO` and `PORT` lines (a sheet port the text never names) are work left; `TYPED` lines are numbers typed into the prose,
 to be looked at: a constant with a source, or something that should be a tag. The tags:
@@ -749,16 +753,16 @@ to be looked at: a constant with a source, or something that should be a tag. Th
 | Tag | Becomes |
 |---|---|
 | `{{name}}`, `{{name:.2f}}`, `{{name*1e3:.1f}}` | a number, scaled and formatted |
-| `{{figure <box> \| <caption>}}` | the figure of a group box with its numbered caption |
+| `{{figure <circuit> \| <caption>}}` | the figure of a circuit with its numbered caption |
 | `{{caption figure <label> \| <caption>}}`, `{{caption table ...}}` | the numbered caption of any other figure or table |
 | `{{ref figure <label>}}`, `{{ref table <label>}}` | "Figure 3" |
-| `{{contents}}`, `{{bom}}`, `{{margins}}` | the contents, the parts of the sheet, every requirement's worst margin |
 
 Names: `design.<key>`; per requirement `limit.<ID>`, `margin.<ID>`, `most.<ID>` (limit less margin, the worst case under an
-upper limit) and `least.<ID>` (limit plus margin); `n_req`, `n_met`, `n_parts`, `n_lines`; and what `values(A, results)` in
-the block's `readme_values.py` returns, computed by calling `analysis.py` (`A`) and the parts' `calc.py`. An unknown tag
-is an error and nothing is written. `eda.readme --check` fails when a README is not what its template renders to now, so a
-changed margin or part shows up in the gates (`tests/test_readme.py`); rerun `eda.readme <Block>` and reread the prose around it.
+upper limit) and `least.<ID>` (limit plus margin); `n_req`, `n_met`; and what `values(A, results)` in the block's
+`readme_values.py` returns, computed by calling `analysis.py` (`A`) and the parts' `calc.py`. An unknown tag, or a value
+the text does not use, is an error and nothing is written. `eda.readme --check` fails when a README is not what its
+template renders to now, so a changed margin shows up in the gates (`tests/test_readme.py`); rerun `eda.readme <Block>`
+and reread the prose around it.
 
 ### What-if on another board (eda.report --design)
 

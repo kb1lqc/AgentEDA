@@ -1,13 +1,16 @@
-"""Draw a block's schematic figures for its README: the whole sheet, and one cropped figure per titled group box.
+"""Draw a block's schematic figures for its README: the whole sheet, and one figure per circuit.
 
-    python -m eda.figures <Block>     writes blocks/<Block>/figures/sheet.svg and <box-title>.svg (needs kicad-cli)
+    python -m eda.figures <Block>     writes blocks/<Block>/figures/sheet.svg and <circuit>.svg (needs kicad-cli)
     python -m eda.figures --check     every block with figures/: were they drawn from the sheet as it is now? (no KiCad)
 
-The pictures are KiCad's own plot of the sheet, so a figure cannot differ from the schematic. A group box is a dashed
-rectangle whose title is the bold text just inside its top-left corner (the schematic-style skill); a box inside another box stays part of the
-outer figure. Each file carries the sha256 of the sheet it was drawn from, which --check compares: after any change to a
-sheet, draw its figures again. What lies wholly outside a box is left out of its file, and the plot date is dropped, so
-the same sheet always gives the same files.
+figures/figures.toml names the circuits and the group boxes each one covers: switch = ["POWER PATH", "CONTROLLER"].
+Every box belongs to exactly one circuit. Without the file only the sheet is drawn and the boxes are listed. A group box
+is a dashed rectangle whose title is the bold text just inside its top-left corner (the schematic-style skill); a box
+inside another box is part of the outer one.
+
+The pictures are KiCad's own plot of the sheet, so a figure cannot differ from the schematic. Each file carries the
+sha256 of the sheet it was drawn from, which --check compares: after any change to a sheet, draw its figures again. The
+plot date is dropped, so the same sheet always gives the same files.
 """
 
 import re
@@ -17,7 +20,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from .part import ROOT, file_hash
+from .part import ROOT, file_hash, read_toml
 
 SVG = "http://www.w3.org/2000/svg"
 PAD = 1.5  # mm around a group box
@@ -48,43 +51,65 @@ def boxes(sch):
     return out
 
 
-def slug(title):
-    return re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+def circuits(sheet):
+    """{circuit: [box, ...]} of a sheet's figures.toml ({} without one). ValueError unless each box is in one circuit."""
+    f = sheet.parent / "figures" / "figures.toml"
+    if not f.is_file():
+        return {}
+    out, have = read_toml(f), sorted(boxes(sheet.read_text(encoding="utf-8")))
+    named = sorted(t for titles in out.values() for t in titles)
+    if named != have:
+        raise ValueError(f"figures.toml names the group boxes {named}; the sheet has {have}")
+    return out
 
 
-def _outside(el, box):
-    """True when a drawn element lies wholly outside the box (KiCad plots in mm, absolute coordinates)."""
+def _extent(el):
+    """(x0, y0, x1, y1) of a drawn element, or None (KiCad plots in mm, absolute coordinates)."""
     tag = el.tag.split("}")[1]
     if tag == "path":
         xy = [float(n) for n in re.findall(r"-?\d+\.?\d*", re.sub(r"A\S+ \S+ \S+ \S+ \S+", "", el.get("d", "")))]
-        xs, ys = xy[0::2], xy[1::2]
-    elif tag == "circle":
-        r = float(el.get("r"))
-        xs, ys = [float(el.get("cx")) + s * r for s in (-1, 1)], [float(el.get("cy")) + s * r for s in (-1, 1)]
-    elif tag == "text":
-        xs, ys = [float(el.get("x"))], [float(el.get("y"))]
-    else:
+        return (min(xy[0::2]), min(xy[1::2]), max(xy[0::2]), max(xy[1::2])) if xy else None
+    if tag == "circle":
+        x, y, r = (float(el.get(k)) for k in ("cx", "cy", "r"))
+        return x - r, y - r, x + r, y + r
+    if tag == "rect":
+        x, y, w, h = (float(el.get(k)) for k in ("x", "y", "width", "height"))
+        return x, y, x + w, y + h
+    if tag == "text":
+        return (float(el.get("x")), float(el.get("y"))) * 2
+    return None
+
+
+def _drop(el, box, mine, others):
+    """True when an element lies wholly outside the crop box, or touches another circuit's group box and none of `mine`."""
+    e = _extent(el)
+    if e is None:
         return False
-    return bool(xs) and (max(xs) < box[0] or min(xs) > box[2] or max(ys) < box[1] or min(ys) > box[3])
+
+    def touches(b):
+        return e[2] >= b[0] and e[0] <= b[2] and e[3] >= b[1] and e[1] <= b[3]
+    return not touches(box) or any(map(touches, others)) and not any(map(touches, mine))
 
 
-def _prune(el, box):
+def _prune(el, box, mine, others):
     for ch in list(el):
-        _prune(ch, box)
+        _prune(ch, box, mine, others)
         empty = ch.tag == f"{{{SVG}}}g" and not any(c.tag != f"{{{SVG}}}desc" for c in ch)
-        if empty or _outside(ch, box):
+        if empty or _drop(ch, box, mine, others):
             el.remove(ch)
 
 
-def crop(svg, box, title, sha, pad=PAD):
-    """SVG text of one figure: the plot `svg` cut to `box` (mm) on a white ground, stamped with the sheet's hash."""
+def crop(svg, box, title, sha, pad=PAD, mine=(), others=()):
+    """SVG text of one figure: the plot `svg` cut to `box` (mm), stamped with the sheet's hash.
+
+    What touches one of the `others` group boxes and none of `mine` is left out."""
     ET.register_namespace("", SVG)
     root = ET.fromstring(svg)
     x0, y0, x1, y1 = box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad
     for ch in list(root):
         if ch.tag in (f"{{{SVG}}}title", f"{{{SVG}}}desc"):
             root.remove(ch)
-    _prune(root, (x0, y0, x1, y1))
+    _prune(root, (x0, y0, x1, y1), mine, others)
     w, h = x1 - x0, y1 - y0
     root.set("viewBox", f"{x0:.4f} {y0:.4f} {w:.4f} {h:.4f}")
     root.set("width", f"{w:.4f}mm")
@@ -110,8 +135,11 @@ def figures(sheet, svg):
     sha, text = file_hash(sheet), sheet.read_text(encoding="utf-8")
     page = [float(n) for n in re.search(r'viewBox="([^"]+)"', svg)[1].split()]
     out = {"sheet.svg": crop(svg, page, sheet.stem, sha, pad=0)}
-    for title, box in boxes(text).items():
-        out[f"{slug(title)}.svg"] = crop(svg, box, f"{sheet.stem}: {title}", sha)
+    every = boxes(text)
+    for name, titles in circuits(sheet).items():
+        mine = [every[t] for t in titles]
+        box = tuple(f(b[k] for b in mine) for k, f in enumerate((min, min, max, max)))
+        out[f"{name}.svg"] = crop(svg, box, f"{sheet.stem}: {name}", sha, mine=mine, others=[b for t, b in every.items() if t not in titles])
     return out
 
 
@@ -120,10 +148,14 @@ def stale(root=ROOT):
     n, problems = 0, []
     for d in sorted((Path(root) / "blocks").glob("*/figures")):
         sheet = d.parent / f"{d.parent.name}.kicad_sch"
-        want = {"sheet.svg"} | {f"{slug(t)}.svg" for t in boxes(sheet.read_text(encoding="utf-8"))}
+        try:
+            want = {"sheet.svg"} | {f"{c}.svg" for c in circuits(sheet)}
+        except ValueError as e:
+            problems.append(f"{d.parent.name}: {e}")
+            continue
         have = {f.name for f in d.glob("*.svg")}
         problems += [f"{d.parent.name}: {f} is missing" for f in sorted(want - have)]
-        problems += [f"{d.parent.name}: {f} belongs to no group box" for f in sorted(have - want)]
+        problems += [f"{d.parent.name}: {f} is not in figures.toml" for f in sorted(have - want)]
         for f in sorted(want & have):
             n += 1
             m = STAMP.search((d / f).read_text(encoding="utf-8"))
@@ -142,14 +174,20 @@ def main(argv=None, root=ROOT):
     if sheet is None or not sheet.is_file():
         print(__doc__)
         return 2
-    done = figures(sheet, plot(sheet))
+    try:
+        done = figures(sheet, plot(sheet))
+    except ValueError as e:
+        print(f"FAIL: {e}")
+        return 1
     out = sheet.parent / "figures"
     out.mkdir(exist_ok=True)
     for name, text in done.items():
         (out / name).write_text(text, encoding="utf-8")
         print(f"{(out / name).relative_to(root)} | {len(text) // 1024} KiB")
     for f in sorted(set(out.glob("*.svg")) - {out / n for n in done}):
-        print(f"NOTE: {f.relative_to(root)} belongs to no group box of the sheet now")
+        print(f"NOTE: {f.relative_to(root)} is not in figures.toml: delete it")
+    if len(done) == 1:
+        print(f"NOTE: no figures.toml; the group boxes are {', '.join(boxes(sheet.read_text(encoding='utf-8')))}")
     print(f"PASS: {len(done)} figures")
     return 0
 
