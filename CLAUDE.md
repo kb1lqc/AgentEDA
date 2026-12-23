@@ -154,6 +154,6 @@ documented.
   after review.
 
 ## After every change
-- Run `.venv/bin/python -m eda.gates`: every test, `eda.check`, `eda.lc status` and `eda.kicad build`, side by side. All
+- Run `.venv/bin/python -m eda.gates`: every test, `eda.check`, `eda.lc status`, `eda.step` and `eda.kicad build`, side by side. All
   must pass before a commit.
 - An improvement you notice but were not asked for goes in `docs/IMPROVEMENTS.md`, and you ask the engineer.

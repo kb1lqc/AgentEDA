@@ -990,6 +990,6 @@ the datasheet's nominal height; the footprint file does not change. Changing a f
 
 ## 18. All gates at once
 
-`.venv/bin/python -m eda.gates` runs every test file, `eda.check`, `eda.lc status` and `eda.kicad build`, up to four at a time, one
+`.venv/bin/python -m eda.gates` runs every test file, `eda.check`, `eda.lc status`, `eda.step` (3D models) and `eda.kicad build`, up to four at a time, one
 line each, and prints the output of any that fails. It runs the same tests as `pytest`; use it before every commit.
 Its closing line is `PASS: <n> gates, 0 failed, <n> s`.

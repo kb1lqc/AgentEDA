@@ -2,7 +2,7 @@
 description: Where the library stands - gates, open items, rows waiting for review
 ---
 
-Run `.venv/bin/python -m eda.gates` (every test, `eda.check`, `eda.lc status` and the library build at once), then
+Run `.venv/bin/python -m eda.gates` (every test, `eda.check`, `eda.lc status`, `eda.step` and the library build at once), then
 `.venv/bin/python -m eda.review list`. Report, quoting the tools' own lines and numbers only:
 
 - the closing line of `eda.gates`, any gate that failed, and the `eda.check` line (it counts parts and parts without a datasheet URL);

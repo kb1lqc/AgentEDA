@@ -1,7 +1,7 @@
 """Run every gate at once and print one line each: what must pass before a commit.
 
     python -m eda.gates
-        One pytest process per test file, eda.check, eda.lc status, then eda.kicad build, as many at a time as the
+        One pytest process per test file, eda.check, eda.lc status, eda.step, then eda.kicad build, as many at a time as the
         machine has processors (at most 4). Prints `<gate> | PASS|FAIL | <its closing line> | <seconds>`; a FAIL is
         followed by that gate's output. Exit code 1 when any gate fails. Nothing is skipped: the test files are found
         the way pytest finds them (testpaths in pyproject.toml), and a file that collects no test fails.
@@ -17,6 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 from .part import ROOT
 
 SLOW_FIRST = ("test_TPS48000HighSideSwitch.py", "test_examples.py", "test_review.py", "test_kicad.py")
+CHECKS = [("eda.check", ["-m", "eda.check"]), ("eda.lc status", ["-m", "eda.lc", "status"]), ("eda.step", ["-m", "eda.step"])]
 WORKERS = min(4, os.cpu_count() or 1)
 
 
@@ -42,7 +43,7 @@ def main(argv=None, root=ROOT):
         return 2
     t = time.time()
     jobs = [(str(f.relative_to(root)), ["-m", "pytest", "-p", "no:cacheprovider", str(f)]) for f in test_files(root)]
-    jobs[1:1] = [("eda.check", ["-m", "eda.check"]), ("eda.lc status", ["-m", "eda.lc", "status"])]
+    jobs[1:1] = CHECKS
     with ThreadPoolExecutor(WORKERS) as pool:
         done = list(pool.map(lambda j: run(*j, root=root), jobs))
     done.append(run("eda.kicad build", ["-m", "eda.kicad", "build"], root))  # alone: the tests read out/kicad
