@@ -12,6 +12,73 @@ reviewing the few numbers that move a margin, releasing, and designing.
 - A review mark per row, bound to the row's content: any edit makes it stale, so a mark never outlives the data you
   approved. A lifecycle per part and block (Draft to Released), with guarded promotion.
 
+## How it works
+
+```mermaid
+flowchart LR
+  A[Datasheet PDF and<br>vendor KiCad files] --> B[Scripts read<br>and compare]
+  B -->|two readings agree| C[component.toml<br>unreviewed rows]
+  B -->|not settled| D[Claude reads<br>the page]
+  D -->|settled| C
+  D -->|your decision| E[You]
+  E --> C
+  C --> F[KiCad library]
+  C --> G[Block margins and<br>board checks]
+  C --> H[Your review<br>and release]
+```
+
+**Scripts do the repeatable work; Claude does the judgement; you decide.** When you import a part:
+
+1. A script files the vendor's symbol, footprint and 3D model, and checks every pin against the datasheet.
+2. Scripts read the datasheet's tables, pin functions and land pattern. Each number is read twice, from the PDF's text
+   and from the picture of the page, and is written only when both agree. A new size of a series already in the library
+   can instead take a row from its sister parts, when the new sheet prints the same thing.
+3. What the scripts cannot settle becomes a short list of questions. Claude answers from the page, and asks you when the
+   answer is a design decision. An answer that will come up again is saved as a rule for that manufacturer.
+4. The checks below run, and the part is ready to use as `unreviewed`.
+
+A number the datasheet does not give stays an open item. Nobody fills it with a guess.
+
+### How far to trust a number
+
+| You see | It means |
+|---|---|
+| a `cite` | The datasheet page, table and row the number came from. Every row has one. |
+| `origin = "script"` | A script wrote the row by the two-reading rule above, or from a sister part. It counts as reviewed only once you mark it. |
+| `unreviewed` | In the library and usable, but you have not approved it. |
+| `corroborated` | Two separate blind readings matched the row. This is not a review. |
+| `reviewed` | You approved this exact content. |
+| `stale` | The row changed after you approved it. It needs another look. |
+
+### What is checked, and when
+
+Claude runs all of these together before every commit. GitHub runs the same set on every pull request, and also loads
+the built library in KiCad 10 and checks each block's schematic netlist.
+
+| Check | What it catches |
+|---|---|
+| Tests | a script that stopped working, a documented example that is no longer true, a block margin that moved |
+| Part check | a row with no cite, a wrong unit or range, pins that disagree with the symbol or footprint |
+| Part numbers against design numbers | a resistor or capacitor swapped in a block while its analysis still uses the old value |
+| Lifecycle | a frozen revision whose content changed |
+| 3D models | a model that is tilted, off the board or the wrong height |
+| Library build | a part whose symbol, footprint and pins do not match |
+
+Two things these cannot tell you. Datasheet PDFs are not in the repository, so GitHub cannot compare stored values with
+the datasheet: that happens at import and in your review. And a requirement a block does not meet is a finding in
+`/block-report`, not a failed check.
+
+## Words used here
+
+| Word | Meaning |
+|---|---|
+| row | one datasheet number with its unit, conditions and cite |
+| series | one directory for a whole range of resistors or capacitors; the full part number gives the value |
+| block | a reusable circuit with its requirements, analysis and schematic sheet |
+| role | one part's job in a block, such as `SHUNT` |
+| margin | how far a requirement is from its limit in the worst case; below zero it fails |
+| mark | your approval of a row, tied to its exact content |
+
 ## Start
 
 1. Open a terminal in this directory (the one holding `CLAUDE.md`) and run `claude`. Start it here: Claude Code loads
@@ -24,7 +91,7 @@ reviewing the few numbers that move a margin, releasing, and designing.
 
 | Command | What happens | Best run |
 |---|---|---|
-| `/setup` | Python 3.12+ environment, working folders, poppler check, runs the tests | either |
+| `/setup` | Python 3.12+ environment, working folders, poppler check, downloads the datasheets, runs every test and check | either |
 | `/status` | Test and check results, lifecycle, datasheets missing, rows waiting for review | either |
 | `/import-part <Mfr> <Value> [<datasheet-url>]` | Imports a part from the vendor files and its datasheet (a URL, or drag / upload the PDF); it ends `unreviewed` | cloud or local |
 | `/review [<Value>]` | Shows a picture of each row's stored values over its datasheet line (and pins over the pin table, footprint pads over the land pattern); stamps the rows you approve | **cloud** (pictures inline) |
@@ -82,6 +149,15 @@ calls anything verified or final unless the tool's own state says so.
 
 - **Import parts** from vendor files and a datasheet: template, pin check against the datasheet, a table cross-check
   of every row, structural checks (cites, units, ranges, pins against symbol and footprint pads, equation examples).
+- **Rows by script**: tables, pin functions and land patterns, by the two-reading rule in [How it works](#how-it-works).
+  They read ruled and unruled tables. Land patterns of power packages, exposed pads, ball grids and chip parts are still
+  read by Claude.
+- **New sizes of a series**: a new resistor or capacitor size takes its rows from the sizes already in the library,
+  where the new sheet prints the same thing.
+- **Graphs**: values read from the drawn lines of a datasheet graph, not estimated by eye (a graph stored as a picture
+  cannot be read this way).
+- **3D model check**: each STEP model's size, height and position on the board against the datasheet and the pads.
+  A part with no separate STEP file is listed as unchecked.
 - **Series passives and families**: resistor and capacitor series decode a full part number (`ERJ3EKF1002V`,
   `GCM1885C1H101JA16D`) into values; families (several orderables sharing rows) load by variant.
 - **Review**: which rows need your eye (pins and footprints first, then rows an analysis reads, largest sensitivity
@@ -97,6 +173,9 @@ calls anything verified or final unless the tool's own state says so.
   where-used, board roll-up, a datasheet-change check.
 - **Blocks and analysis**: requirements, worst-case margin per requirement over every min/max corner, a ranked report
   of what moves each margin.
+- **Part numbers against design numbers**: the analysis reads a shunt's resistance from the block's design values, while
+  the board is built from its part number. Claude decodes each resistor and capacitor part number and fails the block
+  when the two differ, so a swapped part cannot keep the old margins. You say which of the two is right.
 - **Rating coverage**: every absolute maximum, operating and SOA row of a block's parts, and what checks it (a
   requirement, the analysis, the board stress check, or an exclusion you agreed to, with its reason). Rows nothing
   checks are open questions; `/grill-block` and `/grill-block-review` start from them.
@@ -108,7 +187,7 @@ calls anything verified or final unless the tool's own state says so.
   row and its review state, so you see which rows the board actually relies on. You state the operating conditions
   once (Claude proposes them from the block design values; you approve), including your derating policy.
 - **Datasheet help**: a table index from the PDF, a row-by-row cross-check (it also reads ST's grid tables cell by cell,
-  classic and newer template, merged rows and Value columns included), a pin cross-check; all of them checks, never a source of numbers.
+  classic and newer template, merged rows and Value columns included), a pin cross-check. These only check rows; they never write one.
 
 ## Using the library in KiCad
 
@@ -130,7 +209,7 @@ file). Three states:
 - `unreviewed`: no mark.
 
 **What you have to review.** To release a part you review its pin table, its footprint and the rows a block analysis
-reads; nothing else. A large part can carry thousands of rows (the STM32H723ZET6 has 2092) that no analysis uses yet:
+reads; nothing else. A large part can carry thousands of rows (the STM32H723ZET6 has over 2300) that no analysis uses yet:
 they are not needed for release, `/status` counts them separately, and a row joins the list only when an analysis
 starts reading it. That is the moment its number matters.
 
@@ -162,8 +241,10 @@ blocks/<Block>/          topology.toml, requirements.toml, analysis.py, tests, t
 boards/<Board>/          board.toml, parts.lock, the sheet and its netlist
 eda/                     the scripts Claude runs (parts, import, review, KiCad library, lifecycle, analysis, netlist check)
 tests/                   pytest, including the documented examples and a check that every command is documented
+rules/<Manufacturer>.toml  answers about how a manufacturer prints things (created when first needed)
 docs/EXAMPLES.md         conversations showing every feature
-docs/CLI.md             script and API reference, for Claude
+docs/IMPROVEMENTS.md     improvements and defects found along the way, waiting for your decision
+docs/CLI.md              script and API reference, for Claude
 docs/vendor/, docs/datasheets/, out/    vendor downloads, datasheet PDFs, generated output: git-ignored
 .claude/                 settings, the guard hook, the slash commands above and the design skills (`skills/`)
 CLAUDE.md                the rules Claude follows here

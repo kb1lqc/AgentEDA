@@ -33,7 +33,7 @@ datasheet_date = "2025-05-29"
 temp_grade     = "-55 to 155 degC"           # informational; the number lives in param category_temp (DS PDF p.3, Ratings)
 kicad_symbol    = "ERJ-2RKF.kicad_sym"       # vendor (Ultra Librarian) symbol, fixed up
 kicad_footprint = "ERJ-2RKF.kicad_mod"       # vendor N footprint, pads per Panasonic DMM0000COL17 land pattern
-step            = "ERJ-2RKF.step"            # Panasonic model via Ultra Librarian (docs/vendor/ERJ-2RKF/), copied unchanged
+step            = "ERJ-2RKF.step"            # Panasonic model via Ultra Librarian, height scaled from 0.711 to 0.35 mm (dim_t typ) with eda.step fit
 # OPEN ITEM: the STEP is 0.711 mm tall vs DS thickness T 0.35 mm (DS p.4 Dimensions); length and width match.
 # Use it for visual checks only, not for height or clearance checks.
 

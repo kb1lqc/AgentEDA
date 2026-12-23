@@ -10,6 +10,7 @@ import dataclasses
 import hashlib
 import importlib.util
 import json
+import pickle
 import re
 import tomllib
 from dataclasses import dataclass, field
@@ -52,9 +53,17 @@ def mark_state(mark, current):
     return "reviewed" if current and m[3] == current[:12] else "stale"
 
 
+_PARSED = {}  # sha256 of a TOML file's bytes -> its parsed tables, pickled
+
+
 def read_toml(path):
-    with open(path, "rb") as f:
-        return tomllib.load(f)
+    """The parsed TOML file. Each content is parsed once per process: the key is the file's bytes, read every time, so
+    an edit is always seen; every call returns its own copy, so a caller may change it."""
+    data = Path(path).read_bytes()
+    key = hashlib.sha256(data).digest()
+    if key not in _PARSED:
+        _PARSED[key] = pickle.dumps(tomllib.loads(data.decode("utf-8")), pickle.HIGHEST_PROTOCOL)
+    return pickle.loads(_PARSED[key])
 
 
 def review_rows(folder):

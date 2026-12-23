@@ -746,3 +746,16 @@ row1_pos = "land_row1_pos"
 ep_far   = "land_ep_far"
 ep_w     = "land_tab_across"
 ep_l     = "land_tab_along"
+
+# ---- rows written by eda.intake (origin = script): unreviewed
+
+[param.transconductance_25c]
+name       = "Transconductance"
+kind       = "electrical"
+scope      = "25C"
+min        = 60
+typ        = 120
+unit       = "S"
+conditions = "gfs |VDS|>2|ID|RDS(on)max, ID=50 A; at Tj=25 degC, unless otherwise specified (table header)"
+cite       = "DS p.4, Table 4 Static characteristics, Transconductance, gfs |VDS|>2|ID|RDS(on)max, ID=50 A"
+origin     = "script"

@@ -7,17 +7,18 @@ reruns the ones marked (tested), so they cannot silently go stale.
 
 Contents: 1 Setup and status, 2 Import a part, 3 Series part numbers, 4 Review, 5 Use a part, 6 Worst-case analysis,
 7 Part equations, 8 Families and capacitor series, 9 Stamp guard, 10 When something fails, 11 The KiCad library,
-12 Lifecycle, 13 Blocks and analysis, 14 Netlist check and boards.
+12 Lifecycle, 13 Blocks and analysis, 14 Netlist check and boards, 15 Board stress check, 16 Corroboration audit,
+17 Intake: rows, pins, land, models and graphs by script, 18 All gates at once.
 
 ## 1. Setup and status
 
 The `/setup` command's steps. It creates `.venv` (Python 3.12 or newer), `docs/vendor/`, `docs/datasheets/`, checks `pdftotext` and `pdftoppm` (if missing, ask the engineer in chat, then `brew install poppler`
 through the permission prompt), runs the gates.
 
-The `/status` command runs pytest, `eda.check` and `eda.review list`. The check prints one closing line:
+The `/status` command runs `eda.gates` (section 18) and `eda.review list`. `eda.check` prints one closing line:
 
 ```
-PASS: 34 parts, 0 errors, 5 without datasheet_url (open items)
+PASS: 34 parts, 2 blocks, 0 errors, 0 without datasheet_url (open items)
 ```
 `FAIL` lines name the part and the problem (`parts/<Mfr>/<Value>: pin 1: missing 'cite'`). One part only:
 `.venv/bin/python -m eda.check INA821IDGK`.
@@ -180,7 +181,7 @@ Its UNSURE rows are mostly convention rows the table does not print (tolerances,
 ratings and unit spellings the reader does not equate (kSample/s against kHz). Other vendors keep the line reader
 alone (`GRID_VENDORS`).
 
-**f. Gates.** `.venv/bin/python -m eda.check INA821IDGK` and `.venv/bin/python -m pytest`; Claude then reports the
+**f. Gates.** `.venv/bin/python -m eda.check INA821IDGK` and `.venv/bin/python -m eda.gates`; Claude then reports the
 verdict line and at most five findings. The part is `unreviewed` until the engineer reviews it (section 4).
 
 Pin skeleton alone, from any symbol (vendor names unchecked, so a pin cannot be OK without `--datasheet-index`):
@@ -302,14 +303,14 @@ record a URL that serves the same file (a distributor's copy whose sha256 matche
 reads are not needed to release a part (`eda.lc` asks only for the pins, the footprint and the rows an analysis uses,
 section 12), so they are one rank-2 summary line per part, largest first:
 ```
-0 | ERJ-3EKF:footprint | unreviewed | 1 | ERJ-3EKF.kicad_mod
+0 | ISC035N10NM5LF2:footprint | unreviewed | 1 | ISC035N10NM5LF2.kicad_mod
 ...
-1 | ISC035N10NM5LF2:vbr_dss | unreviewed | inf | DS p.5, Table 4 Static characteristics, Drain-source breakdown voltage V(BR)DSS
+1 | ISC035N10NM5LF2:norm_rds_100c | unreviewed | 0 | DS p.9, Diagram 10 figure Normalized drain-source on resistance, RDS(on)=f(Tj), ID = 50 A, VGS = 10 V, read at Tj = 100 degC
 ...
-2 | STM32H723ZET6 | 2092 rows | - | not used by any analysis: not needed for release
-2 | VNF1248F | 297 rows | - | not used by any analysis: not needed for release
+2 | STM32H723ZET6 | 2379 rows | - | not used by any analysis: not needed for release
+2 | VNF1248F | 303 rows | - | not used by any analysis: not needed for release; 290 corroborated
 ...
-118 rows due for release: 59 pins/footprint, 59 used by an analysis; 3830 other rows, not used by any analysis, not needed for release
+137 rows due for release: 34 block requirements, 53 pins/footprint, 50 used by an analysis; 4180 other rows, not used by any analysis, not needed for release; 1228 of them corroborated
 ```
 A block's requirements come first, as `R | <Block>:<REQ-ID> | <state> | - | requirement: <statement>` lines (all blocks,
 or the one `--block` names; none with `--board`), and the closing line then counts them (`<n> block requirements, `):
@@ -395,7 +396,7 @@ It writes `reviewed = "your-login <today> <hash12>"` into each table and prints 
 `PASS: <n> marks written`. Every Ref is checked first, so one typo marks nothing. `--who` can be replaced by the
 environment variable `AGENTEDA_WHO`.
 
-**Table review: one decision per datasheet table.** A large part (the STM32H723ZET6 has 2092 rows in 66 tables)
+**Table review: one decision per datasheet table.** A large part (the STM32H723ZET6 has 2379 rows in 106 tables)
 is reviewed a table at a time. `.venv/bin/python -m eda.review tables STM32H723ZET6` groups the part's rows by the
 table their cite names (`DS p.<n>, <table title>, <row>`; a `(continued)` page joins its table) and prints one line
 per table and a total. Needs the datasheet on this machine (`pdfs`, `attach`):
@@ -403,7 +404,7 @@ per table and a total. Needs the datasheet on this machine (`pdfs`, `attach`):
 STM32H723ZET6 | Table 29. Peripheral current consumption in Run mode | 568 rows | reviewed 0 stale 0 unreviewed 568 | used 0 | xcheck AGREE 564 DISAGREE 0 UNSURE 4 | table mark covers 568 | hash b88627aeafec
 STM32H723ZET6 | Table 84. Minimum sampling time vs RAIN (12-bit ADC) | 156 rows | reviewed 0 stale 0 unreviewed 156 | used 0 | xcheck AGREE 156 DISAGREE 0 UNSURE 0 | table mark covers 156 | hash a8e2ce6312db
 ...
-STM32H723ZET6: 66 tables, 2092 rows; table marks would cover 2066 rows
+STM32H723ZET6: 106 tables, 2379 rows; table marks would cover 2353 rows
 ```
 A table mark leaves out, for row-by-row review: rows already reviewed, rows a block analysis uses (they move a margin),
 rows `table_xcheck` DISAGREEs with, and rows whose cited page is not found once in the PDF (no page evidence). UNSURE
@@ -655,13 +656,14 @@ Not run here, because they change state:
   asks first). The move must be a transition (Draft->InReview->Released->Deprecated->Obsolete). To InReview it runs
   `eda.check`, the pin/pad/`[[pin]]` agreement and the land check (a DIFF blocks). To Released a part needs reviewed
   pins and footprint, every row a block analysis uses reviewed, and a recorded `datasheet_rev`; a block needs passing
-  tests, every requirement reviewed and every part it uses Released. The refusals are listed, one per line.
+  tests, part numbers that agree with its design numbers (`eda.roles`), every requirement reviewed and every part it uses Released. The refusals are listed, one per line.
 
 ## 13. Blocks and analysis
 
 A block is `blocks/<Block>/`:
 - `topology.toml`: `[role.<name>]` (library `part` and orderable `mpn` at that position), `[[connect]]` groups (role
   pins that share one net, `exact` meaning nothing else), and `[design]` (every non-datasheet number with its basis).
+  A resistor or capacitor role also has `design = {value = "<key>", ...}`: see "Part numbers and design numbers" below.
 - `requirements.toml`: `[[req]]` rows with `id`, `statement`, `limit` and `unit`, plus the engineer's `reviewed` mark.
   `limit` is a number in `unit`, a library row `"<Value>:<key>.<min|typ|max>"`, or `"design:<key>"`.
 - `analysis.py`: one function `req_<id>` per requirement (id lower case, `-` becomes `_`) returning the margin as a
@@ -690,11 +692,31 @@ reads first (largest sensitivity first), and one summary line per part for the r
 4 rows due for release: 4 pins/footprint, 0 used by an analysis; 128 other rows, not used by any analysis, not needed for release
 ```
 
+### Part numbers and design numbers (eda.roles)
+
+The analysis reads a resistance from `[design]`; the board gets the role's `mpn`. Each series role therefore names the
+`[design]` keys that repeat what its MPN says: `value`, `tolerance`, and for capacitors `voltage` and `dielectric`.
+`design = {}` states that the analysis uses no number of that part. `eda.roles` decodes every MPN and compares:
+```
+.venv/bin/python -m eda.roles INA229HighSideMonitor
+INA229HighSideMonitor:
+  SHUNT | WSK2512R0100DEA | value 0.01, tolerance D | value = rshunt_ohm, tolerance = rshunt_tol
+  C_VS | GCM188R71H104KA57D | value 1e-07, tolerance ±10%, voltage 50, dielectric X7R | the analysis uses no number of it
+  R_MISO | ERJ3EKF33R0V | value 33 | value = r_miso_ohm
+  R_ALERT | ERJ3EKF1002V | value 10000 | value = r_alert_ohm
+PASS: 1 blocks, 0 problems
+```
+It also fails when an MPN is not of the role's `part`, when `analysis.py` does not load a compared part, and when it loads
+a part no role uses. `eda.check` (all blocks), `eda.report`, `eda.netcheck` and `eda.lc promote` of a block run it, so a
+swapped part cannot keep the old margins. On a disagreement ask the engineer which of the two is right; never change
+one only to make the check pass. A property a role leaves out is not compared: the line shows both sides.
+
 ### What-if on another board (eda.report --design)
 
 `eda.report <Block> --design <key>=<value> ...` reruns every requirement on a temporary copy of the block with those
 `topology.toml [design]` values replaced (TOML values: `48.0`, `[5.0, 85.0]`) and writes nothing. It is how the grill
-commands test a block on a second board. An unknown key or a value that is not TOML fails.
+commands test a block on a second board. An unknown key or a value that is not TOML fails. A `NOTE` line names each part
+number the changed values no longer describe; it does not fail the what-if.
 ```
 .venv/bin/python -m eda.report TPS48000HighSideSwitch --design vbus_hi_v=48.0
   ...
@@ -743,7 +765,7 @@ requirement (analysis helpers may cache), so only a requirement's limit names it
 
 `eda.netcheck` checks a KiCad netlist against the library and the block topologies: every component's MPN is in the
 library and its `PartRev` is the part's latest revision; each block instance has exactly one component per role with
-the role's MPN and no extras; each `[[connect]]` holds; repeated instances of a block are identical. Export the
+the role's MPN and no extras; the block's MPNs agree with its `[design]` numbers (`eda.roles`); each `[[connect]]` holds; repeated instances of a block are identical. Export the
 netlist with KiCad first:
 ```
 K=/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli
@@ -884,3 +906,90 @@ Steps for a part:
 in the closing line) and shows a corroborated unreviewed row as `unreviewed (corroborated)`. It never needs the PDFs:
 it compares the committed reads with the rows (`eda.audit check` adds the table_xcheck veto when the PDF is here).
 Tested in `tests/test_audit.py`.
+
+## 17. Intake: rows, pins, land, models and graphs by script
+
+After `eda.newpart part`, one command fills what scripts can settle and lists the rest as questions:
+```
+.venv/bin/python -m eda.intake fill INA229AIDGS
+```
+Output of a fresh import of that part (into a copy of the repository, `category`, `package` and `description` filled
+first), about 4 s:
+```
+rows | 69 new | 85 printed rows read, 15 need judgement
+pins | 10 filled | 0 need judgement
+land | 5 rows | map written
+step | DIFF | seated: lowest point at z = -2.46 mm, not on the board; lies flat with rotate (xyz 90 0 90) ...
+14 x 6.6 Timing Requirements (SPI) | at what temperature do the limits of this table hold?
+    983a65 p.7 | SPI bit frequency, fSPI | - / - / 10 MHz
+    ...
+1 x component.toml | which pins does each of these rows limit?
+19 open questions, 6 different
+```
+Fill `category` before the first run: it decides whether the part has sister parts (below). `fill --dry-run` writes
+nothing. A row, pin field or land map that exists is never touched, so it can be run again after every answer.
+
+Rows it writes carry `origin = "script"` and no mark: they are `unreviewed`. The text layer and the rendered page
+(read by shape, `eda.extract.ink`) agree on their numbers. `eda.extract.table_xcheck` answers `UNSURE | not
+independent` for them, because it reads the same text layer. They need the same review as any other row.
+
+A row also carries, as printed, the test setup listed above its table and the text of the notes its cells point to. A
+printed row that the library holds in another form (another name, a limit stored against a pin, a variant's row) is not
+written again; rows of another package, and running text, are left out.
+
+The questions are the only part that needs you. Answer each kind once:
+
+| Question | What to do |
+|---|---|
+| `at what temperature do the limits of this table hold?` | Read the page. `eda.intake rule <Value> scope "<table title>" 25C\|full\|partial\|na`; one statement for the whole datasheet: `rule <Value> scope "*" full --this-part` |
+| `what kind of table is this?` | `eda.intake rule <Value> kind "<table title>" abs_max\|rec_op\|electrical\|thermal\|mechanical\|skip` |
+| `unknown unit '..'` | `eda.intake rule <Value> unit "<printed>" <unit>` |
+| `the page image reads .. where the text says ..`, `several lines`, `between two columns`, `same labels` | Read the crop and write that row by hand (no `origin`); it leaves the list at the next fill |
+| `which pins does each of these rows limit?` and the other `component.toml` ones | Fill `check_pins`, `check_ambient`, `[ratings]` or the `[part]` fields |
+| a row that needs no entry (text of a figure, a duplicate) | `eda.intake drop <Value> <id> ... --why "<reason>"` |
+
+A rule is saved in `rules/<Manufacturer>.toml` with the part it was read on and answers the same question on every
+later part of that maker (titles are matched without their number). `--this-part` keeps it to this part: use it when
+the answer depends on this datasheet. `eda.intake questions <Value> --all` prints the open list again.
+`tests/test_intake.py` checks every saved rule.
+
+The readers can be run alone; none of these write anything:
+
+- `.venv/bin/python -m eda.extract.rows <pdf> [--pages a-b] [--package text] [--out json]`: every parameter table row with
+  its cells, unit, conditions and state, `READY` or `ASK` with the reasons.
+- `.venv/bin/python -m eda.extract.ink <pdf> <page> <x0> <y0> <x1> <y1>`: what the picture of one box reads as.
+- `.venv/bin/python -m eda.extract.pins <Value>`: function and cite per pin, from the row that holds its number and name.
+- `.venv/bin/python -m eda.extract.land <Value>`: land rows from the datasheet's land pattern drawing: Texas Instruments
+  drawings by their printed counts (`8X (0.45)`), others (ST, Microchip) by measuring the drawn pads. The library
+  footprint is not looked at, so `eda.kicad.land_check` stays an independent check.
+- `.venv/bin/python -m eda.extract.landdraw <pdf> <page>`: the pad rows drawn on one page and the printed number each size
+  fits. `eda.intake` takes them only for two or four rows whose pad count is the part's pin count. Power packages with
+  a drain tab, exposed pads, ball grids, chip parts and drawings stored as pictures stay questions: read those yourself.
+- `.venv/bin/python -m eda.extract.sibling <Value>`: rows of a new size of a series from its sister parts (same maker
+  and `category`, `series` set). A row is taken only when the new sheet prints the same block word for word or the
+  cell under the same heading (in ruled tables too, merged cells included), and the sisters agree. Where the sisters'
+  test conditions hold different numbers, or name other types, the row is a question. `eda.intake fill` uses it in place of the row reader for such parts.
+
+**Graphs.** `.venv/bin/python -m eda.extract.curves <pdf> <page>` lists the graphs of a page that are drawn as lines, with their
+axes and curves; add a graph number and x values to read every curve there:
+```
+.venv/bin/python -m eda.extract.curves docs/datasheets/infineon/infineon-isc035n10nm5lf2-datasheet-en.pdf 7 3 --x 12,20,40
+```
+Which curve is which is your judgement: compare the order of the curves with their labels on the page image, then
+write the rows with `curve = true`. `NOT READ` gives the reason; a graph stored as a picture is not listed.
+
+**3D models.** `.venv/bin/python -m eda.step [<Value> ...]` reads each STEP file (units, assembly positions, body box after the
+footprint's own turn and offset) and compares it with the part's body rows and pads:
+```
+GCM188 | OK | 1.60 x 0.81 x 0.89 mm | ...
+ERJ-2RKF | OK | 1.05 x 0.50 x 0.35 mm | -
+```
+`OK`, `DIFF` with what is wrong (too tall, on its edge, not on the board), or `UNCHECKED` (no model, or no rows). Exit 1
+on any DIFF. `.venv/bin/python -m eda.step fit <Value>` scales a block model drawn at a generic height (chip resistors) to
+the datasheet's nominal height; the footprint file does not change. Changing a footprint's model line makes a reviewed footprint `stale`: ask the engineer first.
+
+## 18. All gates at once
+
+`.venv/bin/python -m eda.gates` runs every test file, `eda.check`, `eda.lc status`, `eda.step` (3D models) and `eda.kicad build`, up to four at a time, one
+line each, and prints the output of any that fails. It runs the same tests as `pytest`; use it before every commit.
+Its closing line is `PASS: <n> gates, 0 failed, <n> s`.

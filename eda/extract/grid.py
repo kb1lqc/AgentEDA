@@ -27,6 +27,7 @@ merged label cells spanning several rows, no MIN/TYP/MAX header line). Standard 
    Max columns as rows of their own, so a missing number is not a finding here).
 """
 
+import functools
 import os
 import re
 import tempfile
@@ -46,6 +47,7 @@ FOOT = re.compile(r"\(\d{1,2}\)")
 
 # ---------------------------------------------------------------- normalising text
 
+@functools.lru_cache(maxsize=None)
 def norm(t):
     t = t.lower()
     for a, b in (("°c", "degc"), ("°", "deg"), ("µ", "u"), ("μ", "u"), ("ω", "ohm"), ("Ω", "ohm"), ("≤", "<="),
@@ -54,16 +56,18 @@ def norm(t):
     return t
 
 
+@functools.lru_cache(maxsize=None)
 def squash(t):
     return re.sub(r"\s+", "", FOOT.sub("", norm(t)))
 
 
+@functools.lru_cache(maxsize=None)
 def numbers_in(t):
     """Whole numbers in a text: '2.7 v<=vdd<=3.6' -> {2.7, 3.6}; the digits of identifiers ('vos0', 'ahb3',
     'vntc_thr_10', 'cr#3', '0x1') are not numbers."""
     t = FOOT.sub(" ", norm(t))
-    return {float(m.group()) for m in
-            re.finditer(r"(?<![a-z0-9._#])[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?(?![0-9.a-z_])", t)}
+    return frozenset(float(m.group()) for m in
+                     re.finditer(r"(?<![a-z0-9._#])[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?(?![0-9.a-z_])", t))
 
 
 def holds(text_sq, word):
@@ -79,12 +83,14 @@ def holds(text_sq, word):
     return False
 
 
+@functools.lru_cache(maxsize=None)
 def as_number(t):
     """The cell's number, or None: one number with an optional footnote marker; '-' variants are not numbers."""
     s = squash(t)
     return float(s) if NUMBER.fullmatch(s) else None
 
 
+@functools.lru_cache(maxsize=None)
 def is_dash(t):
     return squash(t) in ("-", "--")
 
@@ -338,17 +344,22 @@ def matches(ctx, nums, words, table_text):
             and all(holds(sq, w) for w in words if holds(tsq, w)))
 
 
-def check(row, page_words, lines, rules, prev_lines=None):
+def check(row, page_words, lines, rules, prev_lines=None, memo=None):
     """(status, why) of one [param] row against the cited table on its page; rules from page_rules; prev_lines, the
-    previous page's lines, for a table continued from there."""
-    hs, vs = rules
-    tabs = tables(page_words, hs, vs)
+    previous page's lines, for a table continued from there. memo: a dict kept by the caller for this page, so its
+    tables and cells are worked out once for all of the page's rows."""
+    memo = {} if memo is None else memo
+    if "tables" not in memo:
+        memo["tables"] = tables(page_words, *rules)
+    tabs = memo["tables"]
     t, caption = pick(tabs, lines, row.get("cite", ""), prev_lines)
     if t is None:
         return "UNSURE", "grid: cited table not found once among %d ruled tables on the page" % len(tabs)
     l, tp, r, b = t["bbox"]
     inside = [w for w in page_words if l - 1 <= (w[0] + w[2]) / 2 <= r + 1 and tp - 1 <= (w[1] + w[3]) / 2 <= b + 1]
-    cs = grid(cells(t, inside))
+    if ("cells", id(t)) not in memo:
+        memo["cells", id(t)] = grid(cells(t, inside))
+    cs = memo["cells", id(t)]
     if not cs:
         return "UNSURE", "grid: no numeric cell in the table"
     nums, words = cite_words(row.get("cite", ""), caption)

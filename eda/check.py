@@ -279,12 +279,18 @@ def main(argv=None):
         for p in problems:
             print(f"{folder.relative_to(ROOT)}: {p}")
         errors += len(problems)
+    from . import roles
+    blocks = [] if args else roles.blocks()
+    for b in blocks:
+        for p in roles.check(b)[1]:
+            print(f"{b.relative_to(ROOT)}: {p}")
+            errors += 1
     pdfs = sorted(p for p in (ROOT / "parts").rglob("*") if p.suffix.lower() == ".pdf")
     for p in pdfs:
         print(f"{p.relative_to(ROOT)}: datasheet PDFs are never committed; keep them in docs/datasheets/")
     errors += len(pdfs)
     verdict = "PASS" if errors == 0 and folders else "FAIL"
-    print(f"{verdict}: {len(folders)} parts, {errors} errors, {open_items} without datasheet_url (open items)")
+    print(f"{verdict}: {len(folders)} parts, {f'{len(blocks)} blocks, ' if blocks else ''}{errors} errors, {open_items} without datasheet_url (open items)")
     return 0 if verdict == "PASS" else 1
 
 

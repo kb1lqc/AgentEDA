@@ -34,8 +34,8 @@
 	(fp_line (start 3.18 1.8) (end -3.18 1.8) (stroke (width 0.05) (type solid)) (layer "F.CrtYd") (uuid "ac736170-7f45-48bc-ba58-4ea064df1592"))
 	(fp_line (start -3.18 1.8) (end -3.18 -1.8) (stroke (width 0.05) (type solid)) (layer "F.CrtYd") (uuid "bb983931-c0cf-49d7-9d78-508e6cc96b30"))
 	(model "INA229AIDGS.step"
-		(offset (xyz 0 0 0))
+		(offset (xyz 0 0 0.69))
 		(scale (xyz 1 1 1))
-		(rotate (xyz 0 0 0))
+		(rotate (xyz 270 0 90))
 	)
 )
