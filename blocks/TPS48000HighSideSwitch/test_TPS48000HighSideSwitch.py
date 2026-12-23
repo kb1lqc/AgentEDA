@@ -1,4 +1,4 @@
-"""TPS48000HighSideSwitch: every requirement margin >= 0 (two known open items are strict xfails), and worked examples
+"""TPS48000HighSideSwitch: every requirement margin >= 0 (one known open item is a strict xfail), and worked examples
 against the AgentEDA-Blocks 4cc8c4f outputs (benches/TPS48000HighSideSwitch/docs/design-analysis/values.json)."""
 
 import pytest
@@ -10,7 +10,6 @@ from . import analysis as A
 HERE = A.HERE
 RESULTS = {r["id"]: r for r in report.evaluate(HERE)}
 OPEN = {  # accepted FAILs of the old design, each an open item; a fix makes the test an unexpected pass (strict)
-    "GATE-OVERLAP": "OI-GGOOD: V(G_GOOD) max 0.24 V above V(BST-SRC) ON min, accepted residual risk",
     "AVALANCHE-CLAMP": "OI-AVALANCHE: no TVS, the clamp at V(BR)DSS has no upper bound",
 }
 
@@ -46,7 +45,6 @@ OLD = {  # requirement: old margin from values.json (limit - value), or the prin
     "FAULT-CS": 100.0 - 0.45445225,
     "AVALANCHE-E": 0.398 - 41.666666666666664e-3,
     "CBST-MIN": 359.55e-9 - 159.5785e-9,
-    "GATE-OVERLAP": -0.2400000000000002,
     "C1-VOLTAGE": 100.0 - 53.86,
 }
 

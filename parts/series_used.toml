@@ -2,6 +2,54 @@
 # Written by `python -m eda.newpart pn <PN>`.
 
 [[part]]
+pn = "ERA3AEB102V"
+series = "Panasonic/ERA-3AEB"
+
+[[part]]
+pn = "ERA3AEB103V"
+series = "Panasonic/ERA-3AEB"
+
+[[part]]
+pn = "ERA3AEB104V"
+series = "Panasonic/ERA-3AEB"
+
+[[part]]
+pn = "ERA3AEB1332V"
+series = "Panasonic/ERA-3AEB"
+
+[[part]]
+pn = "ERA3AEB1693V"
+series = "Panasonic/ERA-3AEB"
+
+[[part]]
+pn = "ERA3AEB1962V"
+series = "Panasonic/ERA-3AEB"
+
+[[part]]
+pn = "ERA3AEB204V"
+series = "Panasonic/ERA-3AEB"
+
+[[part]]
+pn = "ERA3AEB2212V"
+series = "Panasonic/ERA-3AEB"
+
+[[part]]
+pn = "ERA3AEB2491V"
+series = "Panasonic/ERA-3AEB"
+
+[[part]]
+pn = "ERA3AEB3011V"
+series = "Panasonic/ERA-3AEB"
+
+[[part]]
+pn = "ERA3AEB5761V"
+series = "Panasonic/ERA-3AEB"
+
+[[part]]
+pn = "ERA3AEB6981V"
+series = "Panasonic/ERA-3AEB"
+
+[[part]]
 pn = "ERJ2RKF1000X"
 series = "Panasonic/ERJ-2RKF"
 
@@ -4178,6 +4226,10 @@ pn = "GCM1885C1H822JA16D"
 series = "Murata/GCM188"
 
 [[part]]
+pn = "GCM1885C2A471JA16D"
+series = "Murata/GCM188"
+
+[[part]]
 pn = "GCM1885C2A682JE02D"
 series = "Murata/GCM188"
 
@@ -4244,3 +4296,7 @@ series = "Murata/GCM188"
 [[part]]
 pn = "GCM21BR71H474KA55L"
 series = "Murata/GCM21B"
+
+[[part]]
+pn = "WSK25125L000FEA"
+series = "Vishay/WSK2512"

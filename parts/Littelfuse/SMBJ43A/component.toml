@@ -1,0 +1,339 @@
+# SMBJ43A: Littelfuse SMBJ series unidirectional 600 W TVS, DO-214AA. Source: docs/datasheets/Littelfuse-TVS-Diode-SMBJ-Datasheet.pdf,
+# Revised GK 11/30/26 v4. The part's own row (p.2) read from the page image 2026-12-23;
+# every other row is the series' and is the same as in SMBJ40A, read 2026-12-22. TA = 25 degC unless otherwise noted (table headers).
+# Symbol: vendor SMBJ10 download (same package and polarity); pin names K/A added (the vendor's are blank), its second body
+# style removed. Footprint: vendor pads widened from 2.1844 to 2.286 mm across, because DS dimension I is 2.26 mm minimum.
+# Open item: VF is printed at 50 A only; no VF bound above 50 A or over temperature.
+
+[part]
+value           = "SMBJ43A"
+mpn             = "SMBJ43A"
+manufacturer    = "Littelfuse"
+description     = "43 V stand-off unidirectional TVS diode, 600 W (10/1000 us), 69.4 V clamp at 8.7 A, DO-214AA (SMB)"
+category        = "tvs_diode"
+package         = "DO-214AA (SMB J-Bend)"
+datasheet_url   = "https://www.littelfuse.com/assetdocs/tvs-diodes-smbj-series-datasheet?assetguid=ba555e99-a12d-4f72-a0b6-86b06c67171e"   # the site refused a scripted download (403): the engineer supplied the PDF
+datasheet_file  = "docs/datasheets/Littelfuse-TVS-Diode-SMBJ-Datasheet.pdf"
+datasheet_rev   = "GK 11/30/26 v4"
+datasheet_date  = "2026-11"
+kicad_symbol    = "SMBJ43A.kicad_sym"
+kicad_footprint = "SMBJ43A.kicad_mod"
+step            = "SMBJ43A.step"
+
+[ratings]
+VR = "vr"
+VC = "vc"
+Ipp = "ipp"
+Power = "pppm"
+Tj = "tj_oper"
+
+[[pin]]
+number   = "1"
+name     = "K"
+type     = "passive"
+function = "Cathode (banded end); the vendor symbol draws the bar at pin 1"
+cite     = "DS p.5, Dimensions, DO-214AA drawing, Cathode Band (uni-directional products only)"
+
+[[pin]]
+number   = "2"
+name     = "A"
+type     = "passive"
+function = "Anode, the end without the band"
+cite     = "DS p.5, Dimensions, DO-214AA drawing, Cathode Band (uni-directional products only)"
+
+# No [land] map: the datasheet prints one-sided limits (I >= 2.26, J >= 2.16, K <= 2.74 mm), which eda.kicad.land_check cannot use.
+# Compared by hand 2026-12-22: pads 2.286 across x 2.1844 along, gap 1.524 mm: all three hold.
+
+[param.pppm]
+name       = "Peak pulse power dissipation, single die"
+symbol     = "PPPM"
+kind       = "abs_max"
+scope      = "na"
+max        = 600
+unit       = "W"
+conditions = "10/1000 us waveform (Fig. 4), non-repetitive, TA = 25 degC, 5.0 x 5.0 mm copper per terminal"
+cite       = "DS p.1, Maximum Ratings and Thermal Characteristics, PPPM, Single Die Parts"
+unchecked  = "not a voltage; owner: module"
+
+[param.pd]
+name       = "Power dissipation on infinite heat sink"
+symbol     = "PD"
+kind       = "abs_max"
+scope      = "na"
+max        = 5.0
+unit       = "W"
+conditions = "TL = 50 degC"
+cite       = "DS p.1, Maximum Ratings and Thermal Characteristics, PD"
+unchecked  = "not a voltage; owner: module"
+
+[param.ifsm]
+name       = "Peak forward surge current"
+symbol     = "IFSM"
+kind       = "abs_max"
+scope      = "25C"
+max        = 100
+unit       = "A"
+conditions = "8.3 ms single half sine wave, unidirectional only, duty cycle 4 per minute maximum"
+cite       = "DS p.1, Maximum Ratings and Thermal Characteristics, IFSM and Note 3"
+unchecked  = "not a voltage; owner: module"
+
+[param.vf_50a]
+name       = "Maximum instantaneous forward voltage at 50 A, single die"
+symbol     = "VF"
+kind       = "electrical"
+scope      = "25C"
+max        = 3.5
+unit       = "V"
+conditions = "50 A, unidirectional only; single die (SMBJ43A carries no stacked-die mark)"
+cite       = "DS p.1, Maximum Ratings and Thermal Characteristics, VF 3.5 / 5.0 and Note 4"
+
+[param.tj_oper]
+name       = "Operating temperature range"
+symbol     = "TJ"
+kind       = "abs_max"
+scope      = "na"
+min        = -65
+max        = 150
+unit       = "degC"
+conditions = ""
+cite       = "DS p.1, Maximum Ratings and Thermal Characteristics, Operating Temperature Range"
+unchecked  = "junction range; owner: module"
+
+[param.tstg]
+name       = "Storage temperature range"
+symbol     = "TSTG"
+kind       = "abs_max"
+scope      = "na"
+min        = -65
+max        = 175
+unit       = "degC"
+conditions = ""
+cite       = "DS p.1, Maximum Ratings and Thermal Characteristics, Storage Temperature Range"
+unchecked  = "storage; owner: module"
+
+[param.rth_jl]
+name       = "Typical thermal resistance, junction to lead"
+symbol     = "RthJL"
+kind       = "thermal"
+scope      = "na"
+typ        = 20
+unit       = "degC/W"
+conditions = ""
+cite       = "DS p.1, Maximum Ratings and Thermal Characteristics, Typical Thermal Resistance Junction to Lead"
+
+[param.rth_ja]
+name       = "Typical thermal resistance, junction to ambient"
+symbol     = "RthJA"
+kind       = "thermal"
+scope      = "na"
+typ        = 100
+unit       = "degC/W"
+conditions = ""
+cite       = "DS p.1, Maximum Ratings and Thermal Characteristics, Typical Thermal Resistance Junction to Ambient"
+
+[param.vr]
+name       = "Reverse stand-off voltage"
+symbol     = "VR"
+kind       = "rec_op"
+scope      = "25C"
+max        = 43.0
+unit       = "V"
+conditions = ""
+cite       = "DS p.2, Electrical Characteristics, SMBJ43A row, Reverse Stand off Voltage VR"
+unchecked  = "checked by the block (TVS-STANDOFF); owner: module"
+
+[param.vbr]
+name       = "Breakdown voltage"
+symbol     = "VBR"
+kind       = "electrical"
+scope      = "25C"
+min        = 47.80
+max        = 52.80
+unit       = "V"
+conditions = "IT = 1 mA"
+cite       = "DS p.2, Electrical Characteristics, SMBJ43A row, Breakdown Voltage VBR MIN and MAX"
+
+[param.vc]
+name       = "Maximum clamping voltage"
+symbol     = "VC"
+kind       = "electrical"
+scope      = "25C"
+max        = 69.4
+unit       = "V"
+conditions = "Ipp = 8.7 A"
+cite       = "DS p.2, Electrical Characteristics, SMBJ43A row, Maximum Clamping Voltage VC @ Ipp"
+
+[param.ipp]
+name       = "Maximum peak pulse current"
+symbol     = "Ipp"
+kind       = "abs_max"
+scope      = "25C"
+max        = 8.7
+unit       = "A"
+conditions = "10/1000 us waveform"
+cite       = "DS p.2, Electrical Characteristics, SMBJ43A row, Maximum Peak Pulse Current Ipp"
+unchecked  = "not a voltage; owner: module"
+
+[param.ir]
+name       = "Maximum reverse leakage"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "25C"
+max        = 1
+unit       = "uA"
+conditions = "VR = 43.0 V"
+cite       = "DS p.2, Electrical Characteristics, SMBJ43A row, Maximum Reverse Leakage IR @ VR"
+
+[param.tc_vbr]
+name       = "Maximum temperature coefficient of VBR"
+symbol     = "aT"
+kind       = "electrical"
+scope      = "na"
+max        = 1000
+unit       = "ppm/degC"
+conditions = "VBR(TJ) = VBR(25 degC) x (1 + aT x (TJ - 25)) (DS p.1)"
+cite       = "DS p.2, Electrical Characteristics, SMBJ43A row, Maximum Temperature coefficient of VBR"
+note       = "Printed 0.100 %/C; stored as 1000 ppm/degC (exact)."
+
+[param.land_i]
+name       = "Solder pad width across the part, I"
+symbol     = "I"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.26
+unit       = "mm"
+conditions = ""
+cite       = "DS p.5, Dimensions, DO-214AA (SMB J-Bend), I"
+
+[param.land_j]
+name       = "Solder pad length along the part, J (L is the same)"
+symbol     = "J"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.16
+unit       = "mm"
+conditions = ""
+cite       = "DS p.5, Dimensions, DO-214AA (SMB J-Bend), J"
+
+[param.land_k]
+name       = "Gap between the solder pads, K"
+symbol     = "K"
+kind       = "mechanical"
+scope      = "na"
+max        = 2.74
+unit       = "mm"
+conditions = ""
+cite       = "DS p.5, Dimensions, DO-214AA (SMB J-Bend), K"
+
+[param.dim_a]
+name       = "Lead width, A"
+symbol     = "A"
+kind       = "mechanical"
+scope      = "na"
+min        = 1.93
+max        = 2.2
+unit       = "mm"
+conditions = ""
+cite       = "DS p.5, Dimensions, DO-214AA (SMB J-Bend), A"
+
+[param.dim_b]
+name       = "Body length, B"
+symbol     = "B"
+kind       = "mechanical"
+scope      = "na"
+min        = 4.06
+max        = 4.75
+unit       = "mm"
+conditions = ""
+cite       = "DS p.5, Dimensions, DO-214AA (SMB J-Bend), B"
+
+[param.dim_c]
+name       = "Body width, C"
+symbol     = "C"
+kind       = "mechanical"
+scope      = "na"
+min        = 3.3
+max        = 3.94
+unit       = "mm"
+conditions = ""
+cite       = "DS p.5, Dimensions, DO-214AA (SMB J-Bend), C"
+
+[param.dim_d]
+name       = "Height, D"
+symbol     = "D"
+kind       = "mechanical"
+scope      = "na"
+min        = 1.99
+max        = 2.61
+unit       = "mm"
+conditions = ""
+cite       = "DS p.5, Dimensions, DO-214AA (SMB J-Bend), D"
+
+[param.dim_e]
+name       = "Lead foot length, E"
+symbol     = "E"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.76
+max        = 1.52
+unit       = "mm"
+conditions = ""
+cite       = "DS p.5, Dimensions, DO-214AA (SMB J-Bend), E"
+
+[param.dim_g]
+name       = "Overall length over leads, G"
+symbol     = "G"
+kind       = "mechanical"
+scope      = "na"
+min        = 5.21
+max        = 5.59
+unit       = "mm"
+conditions = ""
+cite       = "DS p.5, Dimensions, DO-214AA (SMB J-Bend), G"
+
+[param.vf_typ_10a]
+name       = "Forward voltage, typical, single die, 10 A"
+symbol     = "VF"
+kind       = "electrical"
+scope      = "25C"
+typ        = 0.9
+unit       = "V"
+conditions = "IF = 10 A, single die curve"
+cite       = "DS p.4, Figure 7 Peak Forward Voltage Drop vs Peak Forward Current (Typical Values), Single die"
+curve      = true
+note       = "Read off the graph at 400 dpi to about 0.1 V."
+
+[param.vf_typ_50a]
+name       = "Forward voltage, typical, single die, 50 A"
+symbol     = "VF"
+kind       = "electrical"
+scope      = "25C"
+typ        = 3.5
+unit       = "V"
+conditions = "IF = 50 A, single die curve"
+cite       = "DS p.4, Figure 7 Peak Forward Voltage Drop vs Peak Forward Current (Typical Values), Single die"
+curve      = true
+note       = "Read off the graph at 400 dpi to about 0.1 V."
+
+[param.vf_typ_100a]
+name       = "Forward voltage, typical, single die, 100 A"
+symbol     = "VF"
+kind       = "electrical"
+scope      = "25C"
+typ        = 5.8
+unit       = "V"
+conditions = "IF = 100 A, single die curve"
+cite       = "DS p.4, Figure 7 Peak Forward Voltage Drop vs Peak Forward Current (Typical Values), Single die"
+curve      = true
+note       = "Read off the graph at 400 dpi to about 0.1 V."
+
+[param.pulse_derate_150c]
+name       = "Peak pulse power or current derating at TJ(initial) 150 degC"
+kind       = "electrical"
+scope      = "na"
+typ        = 60
+unit       = "%"
+conditions = "Percentage of the 25 degC rating; 100 % up to 25 degC, straight line to this point"
+cite       = "DS p.4, Figure 3 Peak Pulse Power Derating Curve"
+curve      = true
+note       = "Read off the graph: the line meets the 60 % grid line at 150 degC."

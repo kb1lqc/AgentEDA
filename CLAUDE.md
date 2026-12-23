@@ -22,7 +22,7 @@ documented.
 ## Scripts first
 - A deterministic script does every step it can: `eda.newpart`, `eda.vendor`, `eda.fetch`, `eda.extract.*`,
   `eda.intake`, `eda.step`, `eda.check`, `eda.review`, `eda.kicad`, `eda.lc`, `eda.report`, `eda.coverage`,
-  `eda.netcheck`, `eda.gates`.
+  `eda.netcheck`, `eda.figures`, `eda.readme`, `eda.gates`.
 - A repeatable step with no script gets one: write it in `eda/` with a test in `tests/`, stdlib only, then use it.
   Model judgement is for reading datasheet page images and deciding what a row means.
 
@@ -135,6 +135,8 @@ documented.
   Where a skill and this file differ, this file wins.
 - A schematic is not done until it carries engineering notes and titled group boxes, with numbers only from the
   block's `requirements.toml`, its `[design]` values and the `eda.report` margin report.
+- A block's `README.md` is generated: `eda.figures` and `eda.readme` write everything a script can, and `block-readme`
+  covers the prose in `README.in.md`. After a change to a block that has one, rerun both and reread the affected prose.
 - No PCB layout until the engineer says layout has started.
 
 ## Review marks

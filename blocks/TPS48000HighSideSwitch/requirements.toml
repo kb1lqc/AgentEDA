@@ -140,9 +140,13 @@ statement = "Bootstrap capacitor at its low corner (tolerance and temperature, n
 limit = "design:cbst_f"
 unit = "F"
 
+# GATE-GOOD replaces GATE-OVERLAP (engineer 2026-12-23; closes OI-GGOOD). The old row held V(G_GOOD) max against V(BST-SRC) ON min
+#   and failed by 0.24 V. ON is the bottom of the charge pump's normal refresh cycle (DS 7.3.1), and the row set opposite extremes
+#   of one IC against each other. The same pairing puts the driver's own UVLO, V(BST_UVLOF) max 9.64 V, above ON min, so it
+#   cannot describe a working part. The gate has to reach V(G_GOOD) at turn-on (DS 7.3.3); the pump refreshes to OFF.
 [[req]]
-id = "GATE-OVERLAP"
-statement = "V(G_GOOD) max at or below V(BST-SRC) ON min (no overlap; accepted residual risk, OI-GGOOD)"
+id = "GATE-GOOD"
+statement = "V(G_GOOD) max at or below V(BST-SRC) OFF min, the top of the charge pump's refresh cycle: the gate always reaches the level at which short-circuit protection starts"
 limit = 0.0
 unit = "V"
 

@@ -1,0 +1,3 @@
+switch = ["POWER PATH", "CONTROLLER", "UVLO / OV", "SOFT START / GATE DRIVE", "BOOTSTRAP", "SHORT-CIRCUIT / LATCH",
+          "EN / ALERT CUT-OFF", "STATUS / CONTROL"]
+current-measurement = ["INA229 MONITOR", "SPI"]
