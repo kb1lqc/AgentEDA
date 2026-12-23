@@ -7,7 +7,9 @@ A maker prints the same sheet for every size, so a row a sister part already hol
 of which must first give the sister's own stored numbers back from the sister's own page:
   same block   the ruled block of the table the sister's row cites is printed word for word in the new sheet: same row
   same cell    the sister's cite quotes the printed cell, '(1.6+/-0.1)': the cell under the same heading of the new sheet
-  same column  the sister's cite names its type code (row ERA3A): the cell of that column on the new part's own line
+  same column  the sister's cite names its type code (row ERA3A) or, in a table by size, its row is that size's: the
+               ruled cell under the same heading on the new part's own row (a merged cell counts for each row it spans)
+A block that repeats under several titles ('ERJ 2RK, 3EK series: +/-1 %') counts only under the title that names the part.
 Sister parts that disagree, a block that differs, or a size in the cite that is not the new part's size: a question.
 """
 
@@ -76,12 +78,13 @@ def blocks(pdf, page):
         full = 0.75 * max((max(b for _, b in v) - min(a for a, _ in v) for v in wide.values()), default=page["w"])
         cuts = sorted(y for y, v in wide.items() if sum(b - a for a, b in v) > full)
         cuts = [0] + [y for y in cuts] + [page["h"]]
-        out = []
+        out, at = [], []
         for lo, hi in zip(cuts, cuts[1:]):
             t = " | ".join(ln["text"] for ln in page["lines"] if lo < ln["y"] <= hi)
             if t:
                 out.append(t)
-        page["blocks"] = out
+                at.append(lo)
+        page["blocks"], page["block_y"] = out, at
     return page["blocks"]
 
 
@@ -89,12 +92,22 @@ def words_in(t):
     return set(re.findall(r"[a-z0-9]{2,}", flat(t).lower()))
 
 
-def block_of(pdf, page, cite):
+def titled(pdf, page, value):
+    """[(block, whether a series title names the part)] of a page: under titles, only the blocks whose title names it best."""
+    bs = blocks(pdf, page)
+    lines = [series_line(page, y) for y in page["block_y"]]
+    best = max((named_in(t, value) for t in lines), default=0)
+    if not any(lines):
+        return [(b, False) for b in bs]
+    return [(b, bool(t)) for b, t in zip(bs, lines) if not t or best and named_in(t, value) == best]
+
+
+def block_of(pdf, page, cite, value):
     """The block a cite points into: the only one that holds the most words of the cite's text, and most of them."""
     want = words_in(re.sub(r"\([^()]*\)", " ", cite))
     m = re.search(r"No\.\s?(\d+)", cite)
     best = []
-    for b in blocks(pdf, page):
+    for b, _ in titled(pdf, page, value):
         if m and not re.search(rf"(?:^|\| ){m[1]} ", b):
             continue
         n = len(want & words_in(b))
@@ -123,6 +136,11 @@ def parse(t):
     if m:
         a = float(m[1])
         return {"min": a - float(m[3]), "typ": a, "max": a + float(m[2])}, m[4]
+    t = re.sub(r"\*\d+(?=\(|$)|\(E\d+(?:,E\d+)*\)$", "", t)
+    m = re.fullmatch(rf"({NUMBER})([kM]?)to({NUMBER})([kM]?)", t)
+    if m and (m[2] or m[4]):  # a resistance range: 10 to 2.2 M
+        scale = {"": 1, "k": 1e3, "M": 1e6}
+        return {"min": float(m[1]) * scale[m[2]], "max": float(m[3]) * scale[m[4]]}, ""
     m = re.fullmatch(rf"({NUMBER})to({NUMBER})([a-zA-Z%/]*)", t)
     if m:
         return {"min": float(m[1]), "max": float(m[2])}, m[3]
@@ -142,6 +160,8 @@ def same_unit(printed, stored):
 def shape(cell, row):
     """How a stored row was made from its printed cell: a function cell text -> fields, checked on this very cell.
     None when the stored numbers do not come out of the cell."""
+    if "text" in row and not any(k in row for k in FIELDS):
+        return (lambda t: {"text": t, "unit": row.get("unit", "")} if t else None) if cell and cell == row["text"] else None
     got = parse(cell)
     if not got:
         return None
@@ -248,6 +268,137 @@ def by_label(page, row, cite, old, new):
     return out
 
 
+def ruled(pdf, page):
+    if "ruled" not in page:
+        page["ruled"] = G.page_rules(pdf, page["n"]) or ([], [])
+    return page["ruled"]
+
+
+def cell_at(pdf, page, x, y):
+    """(x0, y0, x1, y1) of the ruled cell around a point; the page edge where no rule is."""
+    hs, vs = ruled(pdf, page)
+    ys = [h[0] for h in hs if h[1] - 2 <= x <= h[2] + 2]
+    xs = [v[0] for v in vs if v[1] - 2 <= y <= v[2] + 2]
+    return (max([a for a in xs if a < x], default=0), max([a for a in ys if a < y], default=0),
+            min([a for a in xs if a > x], default=page["w"]), min([a for a in ys if a > y], default=page["h"]))
+
+
+def cell_text(page, box):
+    return " ".join(c[2] for ln in page["lines"] if box[1] < ln["y"] < box[3]
+                    for c in ln["cells"] if box[0] < (c[0] + c[1]) / 2 < box[2])
+
+
+def row_cells(pdf, page, x, y):
+    """[(heading, cell text)] of the ruled table row through a label at (x, y), or [] when no heading cell is above it."""
+    box = cell_at(pdf, page, x, y)
+    for _ in range(40):
+        if box[1] <= 0:
+            return []
+        box = cell_at(pdf, page, x, box[1] - 1)
+        if re.search(r"(?i)part no|\(inch\)|inch size", cell_text(page, box)):
+            break
+    else:
+        return []
+    cuts = [0] + sorted({v[0] for v in ruled(pdf, page)[1] if v[1] - 2 <= y <= v[2] + 2}) + [page["w"]]
+    out = []
+    for a, b in zip(cuts, cuts[1:]):
+        if b - a > 6:
+            out.append((cell_text(page, (a, box[1], b, box[3])), cell_text(page, cell_at(pdf, page, (a + b) / 2, y))))
+    return out
+
+
+def label_at(pages, wanted):
+    """[(page, x, y, label text)] of the printed cells wanted(text) accepts."""
+    return [(p, (c[0] + c[1]) / 2, ln["y"], c[2]) for p in pages for ln in p["lines"] for c in ln["cells"] if wanted(c[2])]
+
+
+def type_code(text, value):
+    """The type code of a part in a cell that may also print 'NRFND': 'NRFND ERJ8EN' -> ERJ8EN, or ''."""
+    return next((t for t in re.findall(r"[A-Z0-9]{4,}", text) if norm_name(value).startswith(t)), "")
+
+
+def inch(pdf, value):
+    """The inch size code printed in the cell of a part's type code: ERJ3EK (0603), or None."""
+    got = {m for p, x, y, _ in label_at(doc(pdf), lambda t: type_code(t, value))
+           for m in re.findall(r"\((0\d{3,4}|[12]\d{3})\)", cell_text(p, cell_at(pdf, p, x, y)))}
+    return got.pop() if len(got) == 1 else None
+
+
+def by_ruling(src, page, row, cite, old, new, pdf, pages, sizes):
+    """same column, in ruled cells: (fields, page number, heading, new label) or None."""
+    column = re.search(r"\bcolumn (\w+)$", cite)
+    names = [t for t in re.findall(r"[A-Z0-9]{4,}", cite) if norm_name(old).startswith(t)]
+    if names:
+        mine = lambda t: type_code(t, old) == names[0]  # noqa: E731
+    elif all(sizes) and f"({sizes[0]})" in cite or all(sizes) and re.search(rf"\b{sizes[0]} \(", cite):
+        mine = lambda t: re.fullmatch(rf"\d{{4}} \({sizes[0]}\)", t)  # noqa: E731
+    else:
+        return None
+
+    def under(cells):
+        if column:
+            return [c for c in cells if column[1] in c[0].split()]
+        score = [(len(words_in(c[0]) & words_in(cite)) / len(words_in(c[0])), c) for c in cells if words_in(c[0])]
+        top = max((s for s, _ in score), default=0)
+        return [c for s, c in score if s == top and s >= 0.8]
+
+    at = label_at([page], mine)
+    if len(at) != 1:
+        return None
+    cells = under(row_cells(src, *at[0][:3]))
+    make = shape(cells[0][1], row) if len(cells) == 1 else None
+    if not make:
+        return None
+    if names:
+        twin = label_at(pages, lambda t: type_code(t, new))
+    else:
+        twin = label_at(pages, lambda t: re.fullmatch(rf"\d{{4}} \({sizes[1]}\)", t))
+    good = []
+    for p, x, y, text in twin:
+        other = [c for c in row_cells(pdf, p, x, y) if c[0] == cells[0][0]]
+        if len(other) == 1:
+            good.append((make(other[0][1]), p["n"], other[0][0], type_code(text, new) if names else text))
+    if not good or not good[0][0] or any(g[0] != good[0][0] for g in good):
+        return None  # the heading is under two tables, or the new cell is not of the same form
+    return good[0]
+
+
+def series_line(page, y):
+    """The nearest 'ERJ 2RK, 3EK series: ...' line above y, or ''."""
+    return next((ln["text"] for ln in reversed(page["lines"]) if ln["y"] < y and re.search(r"\bseries ?:", ln["text"])), "")
+
+
+def named_in(line, value):
+    """How long a code of the line names this part: 'ERJ 2R' 2, 'ERJ ... 2RK' 3 for ERJ-2RKF; 0 when none does."""
+    v = norm_name(value)
+    return max((len(t) for t in re.findall(r"\b\d+[A-Z]+\b", line.split("series")[0]) if t in v), default=0)
+
+
+def for_type(text, value):
+    """False when the text is printed for other type codes: 'ERA1A, 2A : +125 degC' for ERA-6AEB."""
+    v = norm_name(value)
+    codes = []
+    for m in re.finditer(rf"\b{v[:3]}(\d?[A-Z]*\d*[A-Z]*(?:, ?\d+[A-Z]+)*)(?= ?:)", text):
+        codes += [v[:3] + c.strip() for c in m[1].split(",")]
+    return not codes or any(v.startswith(c) for c in codes)
+
+
+def amounts(text):
+    """The numbers of a conditions text with their units, without page remarks and size codes."""
+    text = re.sub(r"\d{4} \(\d{4,5}\)", "", PAGE_REMARK.sub("", text))
+    return {(m[1], m[2]) for m in re.finditer(r"(\d+(?:\.\d+)?)\s*([A-Za-z%]*)", text)}
+
+
+def part_bound(rows, value):
+    """True when the sister parts' conditions hold numbers that depend on the part: they differ, or say so."""
+    texts = [r["conditions"] for r in rows if for_type(r["conditions"], value)]
+    sets = sorted((amounts(t) for t in texts), key=len)
+    return any(re.search(r"\bthis (?:size|part)\b", t) for t in texts) or any(not a <= b for a, b in zip(sets, sets[1:]))
+
+
+PAGE_REMARK = re.compile(r"\s*\((?:DS|catalog) (?:PDF )?p\.(?:[^()]|\([^()]*\))*\)")
+
+
 def base(key, row=None):
     """A key without what told two sheets of one part apart: _c0g, or the capacitance code of the sheet's part (_682)."""
     key = re.sub(r"_(c0g|x7r)$", "", key)
@@ -255,6 +406,10 @@ def base(key, row=None):
     if m and any(m[1] in p for p in (row or {}).get("parts", [])):
         key = key[:-4]
     return key
+
+
+def facts_of(row):
+    return {**{k: row[k] for k in (*FIELDS, "text", "min_ref", "max_ref") if k in row}, "unit": row.get("unit", "")}
 
 
 def sources(maker, value, category, root):
@@ -304,6 +459,10 @@ def propose(value, data, pdfs, maker, root):
                 m = FILE.match(row.get("cite", ""))
                 if not m or (m[3] or "") not in theirs or row.get("curve"):
                     continue
+                if m[3] and m[3] != name and m[3] in pdfs:
+                    continue  # the new part has that very sheet: read it there
+                if name and m[3] != name and any(name in t for _, _, t in sis) and not row.get("dielectric"):
+                    continue  # a sheet the sisters use too, and this row of theirs is not from it
                 if row.get("dielectric") and row["dielectric"] not in front:
                     continue
                 src = theirs[m[3] or ""]
@@ -311,7 +470,10 @@ def propose(value, data, pdfs, maker, root):
                 if page:
                     groups.setdefault(base(key, row), []).append((old, key, row, src, page, m[4]))
         size, rare = None, []
-        for key in sorted(groups, key=lambda k: not re.match(r"length|width", k)):
+        inches = {old: inch(theirs.get("", ""), old) if theirs.get("") else None for old, _, theirs in sis}
+        mine = inch(pdfs[""], value) if pdfs.get("") else None
+        ranges = {old: d.get("param", {}).get("res_range", {}) for old, d, _ in sis}
+        for key in sorted(groups, key=lambda k: (not re.match(r"length|width|res_range", k))):
             found, by_x = [], []
             for old, okey, row, src, page, cite in groups[key]:
                 sized = re.search(r"(\d\.\d+)x(\d\.\d+)", cite)
@@ -322,6 +484,20 @@ def propose(value, data, pdfs, maker, root):
                     f, n, text, q = got
                     found.append((f, n, row, okey, cite.replace(q, plain(text)), old))
                     continue
+                got = by_ruling(src, page, row, cite, old, value, pdf, pages, (inches[old], mine))
+                if got:
+                    f, n, head, lab = got
+                    r = ranges[old]
+                    if re.search(r"ohm to [\d.]+ ?[kM]?ohm", row["name"] + row["conditions"]) and \
+                            any(r.get(x) != new.get("res_range", {}).get(x) for x in ("min", "max")):
+                        continue  # its words name the sister's resistance range
+                    swap = lambda t: re.sub(rf"\b\d{{4}} \({inches[old]}\)|\b{inches[old]} \(\d{{4}}\)|\({inches[old]}\)",  # noqa: E731, B023
+                                            lab if "(" in lab else f"({mine})", t) if inches[old] and mine else t
+                    where = re.split(r"; DS |, (?=[^,]*\b(?:row|column)\b)", swap(cite))[0]
+                    if words_in(head) - words_in(where):
+                        where += ", " + head
+                    found.append((f, n, dict(row, conditions=swap(row["conditions"])), okey, f"{where}, {lab} row", old))
+                    continue
                 if any(x in row for x in FIELDS) and re.search(r"\(\s*[-+\d][^()]*\)\s*$", cite) and not sized:
                     continue  # the cite quotes a printed cell that was not found again: not a case for the block rule
                 if src == pdf:
@@ -331,16 +507,20 @@ def propose(value, data, pdfs, maker, root):
                         continue
                     if re.search(r"\brow\b", cite):
                         continue
+                    b = block_of(src, page, cite, old)
+                    if b and (b, True) in titled(src, page, old) and (b, True) in titled(src, page, value):
+                        found.append((facts_of(row), page["n"], row, okey, cite, old))
+                        continue
                     users = [v for v, _, t in sis if t.get("") == src]
                     if len(users) < 2 or {g[0] for g in groups[key]} < set(users):
                         continue  # one sheet for several parts: only what every one of them holds is general
-                b = block_of(src, page, cite)
+                b = block_of(src, page, cite, old)
                 if not b:
                     continue
-                near = [p for p in pages if abs(p["n"] - page["n"]) <= 3 and b in blocks(pdf, p)]
+                near = [p for p in pages if (b, True) in titled(pdf, p, value) and (b, True) in titled(src, page, old)
+                        or abs(p["n"] - page["n"]) <= 3 and (b, False) in titled(pdf, p, value)]
                 if len(near) == 1:
-                    keep = {k: row[k] for k in (*FIELDS, "text", "min_ref", "max_ref") if k in row}
-                    found.append(({**keep, "unit": row.get("unit", "")}, near[0]["n"], row, okey, cite, old))
+                    found.append((facts_of(row), near[0]["n"], row, okey, cite, old))
             if by_x and not found:
                 olds = {b[7] for b in by_x}
                 xs = [x for x in {b[0] for b in by_x} if {b[7] for b in by_x if abs(b[0] - x) < 6} == olds]
@@ -349,10 +529,16 @@ def propose(value, data, pdfs, maker, root):
                     for x, f, n2, lab, row, okey, cite, old in by_x:
                         if abs(x - xs[0]) < 6:
                             found.append((f, None, row, okey, cite.replace(lab, n2), old))
+            told = found
+            found = [x for x in found if for_type(x[2]["conditions"], value)]
             label = groups[key][0][2]["name"]
             why = ""
             facts = {repr(sorted((k, str(v)) for k, v in f[0].items())) for f in found}
-            if not found:
+            if told and not found:
+                why = "the sister parts' conditions name other types than this one"
+            elif found and part_bound([g[2] for g in groups[key] if g[2].get("dielectric") == found[0][2].get("dielectric")], value):
+                why = "the sister parts' conditions differ in a number: which holds for this part?"
+            elif not found:
                 why = "printed differently from the sister parts"
             elif len(facts) > 1:
                 why = "the sister parts disagree on this row"
@@ -362,12 +548,12 @@ def propose(value, data, pdfs, maker, root):
                 conds = {x[2]["conditions"] for x in found}
                 if len(kinds) > 1 or len(conds) > 1:
                     # the row itself is settled, its words are not: take the sister that agrees with most
-                    best = max(found, key=lambda x: sum((x[2]["kind"], x[2]["scope"]) == (y[2]["kind"], y[2]["scope"]) for y in found))
+                    best = max(found, key=lambda x: -100 * len(amounts(x[2]["conditions"])) + sum((x[2]["kind"], x[2]["scope"]) == (y[2]["kind"], y[2]["scope"]) for y in found))
                     if len({(k, s) for k, s, _ in kinds}) > 1:
                         why = "the sister parts disagree on its kind or scope"
                     f = best
-                if re.search(r"DS (?:PDF )?p\.", f[2]["conditions"]):
-                    same = [x for x in found if not re.search(r"DS (?:PDF )?p\.", x[2]["conditions"])]
+                if PAGE_REMARK.search(f[2]["conditions"]):
+                    same = [x for x in found if not PAGE_REMARK.search(x[2]["conditions"])]
                     if same:
                         f = same[0]
             if why == "printed differently from the sister parts" and len({g[0] for g in groups[key]}) < 0.5 * len(sis):
@@ -378,6 +564,7 @@ def propose(value, data, pdfs, maker, root):
             if why:
                 continue
             fields, n, row, okey, cite, old = f
+            cite = re.sub(r"\s*= [\d.]+$", "", cite)  # the sister's own number
             out = {"name": row["name"]}
             if row.get("symbol"):
                 out["symbol"] = row["symbol"]
@@ -390,7 +577,7 @@ def propose(value, data, pdfs, maker, root):
             page = next((p for p in pages if p["n"] == n), None) if n else find_page(pages, int(FILE.match(row["cite"])[2]), "PDF" in row["cite"][:7])
             num = f"p.{page['printed']}" if page["printed"] and "PDF" not in row["cite"][:7] else f"PDF p.{page['n']}"
             out.update(kind=row["kind"], scope=row["scope"], **{k: v for k, v in fields.items() if k != "unit"}, unit=fields["unit"],
-                       conditions=re.sub(r"\s*\(DS (?:PDF )?p\.[^()]*\)", "", row["conditions"]),
+                       conditions=PAGE_REMARK.sub("", row["conditions"]),
                        cite=f"DS {num}{f' ({name})' if name else ''}, {cite}", origin=ORIGIN)
             k = key if not name or not re.search(r"_(c0g|x7r)$", okey) else okey
             if k in new or k in (data.get("param") or {}):

@@ -10,6 +10,8 @@ eda.kicad.land_check stays an independent check:
   (N-2)X (p)       the pitch: N positions in two rows have N-2 steps
   (s)              the only plain dimension longer than a pad: centre to centre of the rows (row_span)
 A drawing that prints anything else (an exposed pad, inches, two candidates) is a question.
+Other makers' footprints (ST, Microchip) print no counts: eda.extract.landdraw measures the drawn pads instead, and its
+sizes are taken only for two or four rows with as many pads as the part has pins, on the one page naming the package.
 """
 
 import re
@@ -75,20 +77,25 @@ def solve(dims, pins):
 
 NAMES = {"pad_count": "Land pattern pad count", "positions": "Land pattern pad positions",
          "pad_w": "Land pad width (side along the row)", "pad_l": "Land pad length (side across the row)",
-         "pitch": "Land pad pitch", "row_span": "Land row span (centre to centre of opposite rows)"}
+         "pitch": "Land pad pitch", "pad_gap": "Land pad gap (edge to edge in a row)",
+         "row_gap": "Land row gap (inner edges of opposite rows)", "row_outer": "Land row span (outer edges of opposite rows)",
+         "row_span": "Land row span (centre to centre of opposite rows)"}
 
 
 def propose(data, pdf):
     """(toml text to append, [new keys], [question]) for a part without a [land] map."""
-    from ..intake import ORIGIN, toml_table
     if data.get("land") or data["part"].get("kelvin"):
         return "", [], []
     ask = lambda why: ("", [], [{"about": "land", "page": "-", "table": "land pattern", "label": data["part"].get("package", ""),  # noqa: E731
                                  "printed": "-", "why": why}])
     found = drawings(pdf)
-    if not found:
-        return ask("no land pattern example with printed dimensions was found")
     package = data["part"].get("package", "")
+    if not any(d["dims"] for d in found):
+        d, why = drawn(pdf, package, len(data.get("pin", [])))
+        if not d:
+            return ask(why)
+        got = {"pad_count": (d["count"], "pads counted on the drawing"), **{q: (v, f"{v:g}") for q, v in d["sizes"].items()}}
+        return write(data, pdf, d, got, d["title"], "Footprint drawing", list(d["words"].values()), ask)
     mine = [d for d in found if d["code"] and d["code"] in package] or \
         [d for d in found if d["code"] and re.search(rf"\b{re.match('[A-Z]+', d['code'])[0]}\b", package)] or \
         (found if len(found) == 1 else [])
@@ -98,10 +105,44 @@ def propose(data, pdf):
     got, why = solve(d["dims"], len(data.get("pin", [])))
     if not got:
         return ask(f"PDF p.{d['page']}: {why}")
-    row = [{"page": d["page"], "why": [], "boxes": {"typ": [w for _, _, w in d["dims"]]}}]
+    return write(data, pdf, d, got, f"Example Board Layout {d['code'] or ''}, Land Pattern Example",
+                 "Example board layout, land pattern example", [w for _, _, w in d["dims"]], ask)
+
+
+def drawn(pdf, package, pins):
+    """({page, printed, title, count, sizes, words}, "") of the footprint drawn as shapes for a package, or (None, why)."""
+    from . import landdraw
+    m = re.match(r"[A-Z]{3,}", package.upper())
+    titles = landdraw.pages(pdf)
+    if not titles:
+        return None, "no land pattern example with printed dimensions was found"
+    if not m or pins < 6:
+        return None, "footprint drawings are on PDF p." + ", ".join(str(t[0]) for t in titles)
+    mine = [t for t in titles if re.search(rf"\b{m[0]}(?![A-Z])", t[3].upper())]
+    good, seen = [], []
+    for page, printed, title, _ in mine:
+        found, why = landdraw.read(pdf, page)
+        fits = [f for f in found if f["count"] == pins and f["rows"] in (2, 4)]
+        if len(fits) == 1:
+            good.append(dict(fits[0], page=page, printed=printed, title=title))
+        seen.append(f"PDF p.{page}: " + (why or "; ".join(f"{f['count']} pads, " + ", ".join(
+            f"{q} {v:g}" for q, v in f["sizes"].items()) for f in found)))
+    if len(good) == 1:
+        return good[0], ""
+    return None, f"{len(good)} drawings fit this package and its {pins} pins. " + ("; ".join(seen)[:300] or
+                                                                                   "None of the footprint pages names it")
+
+
+def write(data, pdf, d, got, title, conditions, words, ask):
+    """propose()'s answer for the quantities got from drawing d, when the page image shows every number."""
+    from ..intake import ORIGIN, toml_table
+    row = [{"page": d["page"], "why": [], "boxes": {"typ": words}}]
     I.confirm(pdf, row)
-    if row[0]["why"]:
-        return ask(f"PDF p.{d['page']}: {row[0]['why'][0]}")
+    # an arrow that ends beside a number adds a dot to its image: '1..35', '.22.60'; digits and point must still agree
+    why = [w for w in row[0]["why"] if not (m := re.search(r"reads '([^']*)' where the text says '([^']*)'", w))
+           or re.sub(r"\.+", ".", m[1]).strip(".") != m[2]]
+    if why:
+        return ask(f"PDF p.{d['page']}: {why[0]}")
     page = f"p.{d['printed']}" if d["printed"] else f"PDF p.{d['page']}"
     taken, out, land = set(data.get("param") or {}), "", {}
     for q, (v, shown) in got.items():
@@ -111,8 +152,8 @@ def propose(data, pdf):
         land[q] = key
         out += "\n" + toml_table(f"param.{key}", {
             "name": NAMES[q], "kind": "mechanical", "scope": "na", "typ": v, "unit": "" if q in ("pad_count", "positions") else "mm",
-            "conditions": "Example board layout, land pattern example",
-            "cite": f"DS {page}, Example Board Layout {d['code'] or ''}, Land Pattern Example, {shown}".replace("  ", " "),
+            "conditions": conditions,
+            "cite": f"DS {page}, {title}, {shown}".replace("  ", " ").replace(" ,", ","),
             "origin": ORIGIN})
     return out + "\n" + toml_table("land", land), list(land.values()), []
 

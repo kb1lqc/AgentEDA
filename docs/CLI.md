@@ -938,11 +938,16 @@ The readers can be run alone; none of these write anything:
   its cells, unit, conditions and state, `READY` or `ASK` with the reasons.
 - `.venv/bin/python -m eda.extract.ink <pdf> <page> <x0> <y0> <x1> <y1>`: what the picture of one box reads as.
 - `.venv/bin/python -m eda.extract.pins <Value>`: function and cite per pin, from the row that holds its number and name.
-- `.venv/bin/python -m eda.extract.land <Value>`: land rows from a Texas Instruments land pattern drawing. The footprint
-  is not looked at, so `eda.kicad.land_check` stays an independent check.
+- `.venv/bin/python -m eda.extract.land <Value>`: land rows from the datasheet's land pattern drawing: Texas Instruments
+  drawings by their printed counts (`8X (0.45)`), others (ST, Microchip) by measuring the drawn pads. The library
+  footprint is not looked at, so `eda.kicad.land_check` stays an independent check.
+- `.venv/bin/python -m eda.extract.landdraw <pdf> <page>`: the pad rows drawn on one page and the printed number each size
+  fits. `eda.intake` takes them only for two or four rows whose pad count is the part's pin count. Power packages with
+  a drain tab, exposed pads, ball grids, chip parts and drawings stored as pictures stay questions: read those yourself.
 - `.venv/bin/python -m eda.extract.sibling <Value>`: rows of a new size of a series from its sister parts (same maker
   and `category`, `series` set). A row is taken only when the new sheet prints the same block word for word or the
-  cell under the same heading, and the sisters agree. `eda.intake fill` uses it in place of the row reader for such parts.
+  cell under the same heading (in ruled tables too, merged cells included), and the sisters agree. Where the sisters'
+  test conditions hold different numbers, or name other types, the row is a question. `eda.intake fill` uses it in place of the row reader for such parts.
 
 **Graphs.** `.venv/bin/python -m eda.extract.curves <pdf> <page>` lists the graphs of a page that are drawn as lines, with their
 axes and curves; add a graph number and x values to read every curve there:

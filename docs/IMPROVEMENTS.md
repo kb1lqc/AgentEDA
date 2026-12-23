@@ -31,3 +31,8 @@ is deleted when it is done or declined. Numbers come from the script or page nam
    difference, and today each such row is a question; the script could take the unit from the image.
 8. **Conditions stacked over several lines** (Texas Instruments: one limit per line inside one cell) are questions today and
    could be split by script.
+9. **Land patterns still read by hand:** power packages with a drain tab (Infineon, onsemi, ST PowerFLAT), exposed pads,
+   ball grids, chip parts. A drawing with one row of pads fits a wrong scale by chance (BSC040N10NS5: the stencil opening
+   0.4 x 0.825 mm instead of the copper 0.5 x 0.925 mm), so `eda.extract.landdraw` refuses them.
+10. **Current-sense resistors (WSK2512):** the sister reader finds 1 of 39 rows for WSK2512 and 1 of 42 for WSK2512-LOW. Their
+    sheet needs its own rule; worth it only if more parts of that kind are coming.
