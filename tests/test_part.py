@@ -29,9 +29,7 @@ def test_migrated_marks_are_current():
     assert rows["pins"]["state"] == "reviewed"
     # every mark the part carries is current (none stale); more get added as the engineer reviews
     assert sum(r["state"] == "reviewed" for r in rows.values()) >= 39
-    # the footprint's mark went stale on 2026-12-23, when its 3D model was turned flat (the engineer's decision): until it
-    # is reviewed again it may be stale, nothing else may
-    assert {k for k, r in rows.items() if r["state"] == "stale"} <= {"footprint"}
+    assert not [k for k, r in rows.items() if r["state"] == "stale"]
 
 
 def test_edit_makes_mark_stale_and_set_mark_round_trip(tmp_path):

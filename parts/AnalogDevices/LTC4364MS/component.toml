@@ -1247,3 +1247,6 @@ row_gap   = "land_row_gap"
 
 [pins]
 reviewed = "kb1lqc 2026-11-23 baf54f43b03c"
+
+[footprint]
+reviewed = "kb1lqc 2026-12-23 979ab3106ec1"

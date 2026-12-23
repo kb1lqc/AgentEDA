@@ -1162,7 +1162,7 @@ row_span  = "land_row_span"
 reviewed = "kb1lqc 2026-11-22 d790b80b8811"
 
 [footprint]
-reviewed = "kb1lqc 2026-12-19 85b2c6d1319d"
+reviewed = "kb1lqc 2026-12-23 bd136c1743d7"
 
 # ---- rows written by eda.intake (origin = script): unreviewed
 
