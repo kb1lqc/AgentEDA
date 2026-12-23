@@ -1,6 +1,7 @@
 # HighSideSwitchMonitor: one channel of a variable-bus (10.8 to 37.8 V) high-side switch with a shared 5 mohm Kelvin shunt.
 # Roles: the TPS48000 switch stage (ported from TPS48000HighSideSwitch) and the INA229 monitor stage (ported from
 # INA229HighSideMonitor) both read ONE shunt (role SHUNT). The monitor's VBUS pin reads BUS_OUT (FET source, the load side).
+# `design` of a role: the [design] keys that repeat what its MPN says (eda.roles compares them; {} = the analysis uses none).
 # [design]: every non-datasheet number with its basis in [basis]. Values marked "Claude 2026-12-22, for review"
 # were chosen by the analysis while the engineer was away.
 
@@ -15,62 +16,77 @@ mpn = "ISC035N10NM5LF2"
 [role.SHUNT]
 part = "WSK2512"
 mpn = "WSK25125L000FEA"
+design = {value = "rshunt_ohm", tolerance = "rshunt_tol"}
 
 [role.C_BST]
 part = "GCM21B"
 mpn = "GCM21BR71H474KA55L"
+design = {value = "cbst_f", tolerance = "cbst_tolerance", voltage = "cbst_rated_v", dielectric = "cbst_dielectric"}
 
 [role.C_GATE]
 part = "GCM188"
 mpn = "GCM1885C2A682JE02D"
+design = {value = "c1_f", tolerance = "c_small_tolerance", voltage = "c_small_rated_v", dielectric = "c_small_dielectric"}
 
 [role.C_TMR]
 part = "GCM188"
 mpn = "GCM1885C2A471JA16D"
+design = {value = "ctmr_f", tolerance = "c_small_tolerance", voltage = "c_small_rated_v", dielectric = "c_small_dielectric"}
 
 [role.C_VS]
 part = "GCM188"
 mpn = "GCM188R71H104KA57D"
+design = {value = "cbyp_f", voltage = "cbyp_rated_v", dielectric = "cbyp_dielectric"}
 
 [role.C_SRC]
 part = "GCM188"
 mpn = "GCM188R71H104KA57D"
+design = {value = "cbyp_f", voltage = "cbyp_rated_v", dielectric = "cbyp_dielectric"}
 
 [role.R_TOP]
 part = "ERA-3AEB"
 mpn = "ERA3AEB204V"
+design = {value = "r_top_ohm"}
 
 [role.R_MID]
 part = "ERA-3AEB"
 mpn = "ERA3AEB2212V"
+design = {value = "r_mid_ohm"}
 
 [role.R_BOT]
 part = "ERA-3AEB"
 mpn = "ERA3AEB6981V"
+design = {value = "r_bot_ohm"}
 
 [role.R_GATE]
 part = "ERA-3AEB"
 mpn = "ERA3AEB104V"
+design = {value = "r1_ohm"}
 
 [role.R_DAMP]
 part = "ERJ-3EKF"
 mpn = "ERJ3EKF10R0V"
+design = {value = "r2_ohm"}
 
 [role.R_TMR]
 part = "ERA-3AEB"
 mpn = "ERA3AEB104V"
+design = {value = "rtmr_ohm"}
 
 [role.R_ISCP]
 part = "ERA-3AEB"
 mpn = "ERA3AEB1332V"
+design = {value = "riscp_ohm"}
 
 [role.R_FAULT]
 part = "ERA-3AEB"
 mpn = "ERA3AEB103V"
+design = {value = "r_fault_ohm"}
 
 [role.R_PGOOD]
 part = "ERA-3AEB"
 mpn = "ERA3AEB103V"
+design = {value = "r_pgood_ohm"}
 
 [role.D_OUT]
 part = "SMBJ40A"
@@ -83,18 +99,22 @@ mpn = "INA229AIDGSR"
 [role.C_VS_MON]
 part = "GCM188"
 mpn = "GCM188R71H104KA57D"
+design = {}
 
 [role.R_MISO]
 part = "ERJ-3EKF"
 mpn = "ERJ3EKF33R0V"
+design = {value = "r_miso_ohm"}
 
 [role.R_VB]
 part = "ERA-3AEB"
 mpn = "ERA3AEB2491V"
+design = {value = "r_vb_ohm"}
 
 [role.R_ALERT]
 part = "ERA-3AEB"
 mpn = "ERA3AEB103V"
+design = {value = "r_alert_ohm"}
 
 [[connect]]
 id = "CS-P"
