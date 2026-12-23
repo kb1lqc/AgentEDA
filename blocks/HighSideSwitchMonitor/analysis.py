@@ -38,7 +38,7 @@ era = load("ERA-3AEB")  # every other resistor, +/-0.1 %
 gcm = load("GCM188")
 gcb = load("GCM21B")
 ina = load("INA229AIDGS")
-tvs = load("SMBJ40A")
+tvs = load("SMBJ43A")
 
 I_DES = D["i_design_a"]
 I_FAULT = D["i_fault_hi_a"]  # the highest supply limit: the hard-short current in every fault row
@@ -486,6 +486,12 @@ def req_ov_rise():
     lim = limit(HERE, "OV-RISE")
     return wca(lambda vth, f1, f2, f3, iu, io: trip_vin(vth, 1, *_ladder(f1, f2, f3), iu, io) - lim, unit="V",
                vth=tps.param("v_ovr"), f1=RF_BOL, f2=RF_BOL, f3=RF_BOL, **LEAK)
+
+
+def req_ov_release():
+    lim = limit(HERE, "OV-RELEASE")
+    return wca(lambda vth, f1, f2, f3, iu, io: trip_vin(vth, 1, *_ladder(f1, f2, f3), iu, io) - lim, unit="V",
+               vth=tps.param("v_ovf"), f1=RF_BOL, f2=RF_BOL, f3=RF_BOL, **LEAK)
 
 
 def req_en_pin_vbus_hi():

@@ -20,13 +20,13 @@
 #   at 5 mohm, so a one-point gain calibration per channel at 3 A is mandatory (firmware keeps the constants; OI-shunt-offset
 #   asks Vishay); alternate Isabellenhuette BVT-I-R005-1.0 (2-terminal, 2.5 W, +/-1 %, 27 wk, no solder-heat figure, no
 #   5 mohm pulse curve). TPS48000QDGXRQ1 single source (TI Active, SLUSEZ1B Mar 2026: new family, first-revision risk;
-#   18 to 26 wk). TVS: Littelfuse SMBJ40A at BUS_OUT (DO-214AA, unidirectional: orientation marking; Vishay also makes an SMBJ40A). ISC035N10NM5LF2 supply not researched (OI-supply-Q1); its exposed pad needs X-ray for voids. Divider
-#   nodes (R_TOP 200 kohm) are moderately high impedance: board leakage value pending (OI-board-leak). No conformal
+#   18 to 26 wk). TVS: Littelfuse SMBJ43A at BUS_OUT (DO-214AA, unidirectional: orientation marking; second source not checked). ISC035N10NM5LF2 supply not researched (OI-supply-Q1); its exposed pad needs X-ray for voids. Divider
+#   nodes (R_TOP 169 kohm) are moderately high impedance: board leakage value pending (OI-board-leak). No conformal
 #   coating assumed.
 # NOT YET A ROW (each needs data that does not exist yet): MISO-TIMING and MISO-LEAK (OI-miso-timing: tCS_MISO_HIZ, tMISO_RF
 #   rows and pin capacitance are not in the library); SHUNT-PULSE (OI-shunt-pulse: no cited pulse rating).
 # CHOSEN 2026-12-22 WHILE THE ENGINEER WAS AWAY (all for review): R_ISCP 13.3 kohm (since accepted by the engineer) in place of the approved 28 kohm
-#   (OI-riscp: 28 kohm fails SOFT-SHUNT-P, SOFT-FET-TJ, FAULT-TJ and TRIP-MAX); ladder 200 k / 22.1 k / 6.98 k, 0.1 % (36 V nominal, 10.8 V low); the rows that
+#   (OI-riscp: 28 kohm fails SOFT-SHUNT-P, SOFT-FET-TJ, FAULT-TJ and TRIP-MAX); ladder 169 k / 19.6 k / 5.76 k, 0.1 % (engineer 2026-12-23, OV-RELEASE); the rows that
 #   said 40 degC are judged at 70 degC; new rows OV-RISE-MAX, DIV-I-MAX, DIV-I-MIN, START-BLANK, CUR/VBUS/PWR-ERR-BOL.
 # KNOWN FAILS: GATE-OVERLAP (OI-GGOOD, accepted).
 # DECIDED 2026-12-22 BY THE ENGINEER: R_VB 2.49 kohm with VBUS-ERR-BOL 0.25 % and PWR-ERR-BOL 0.75 %; no coverage exclusions for the TVS;
@@ -91,6 +91,12 @@ unit = "V"
 id = "OV-RISE"
 statement = "OV rising trip, worst corner, at or above vbus_hi_v (37.8 V, 36 V nominal +5 %): OV never trips in normal use"
 limit = "design:vbus_hi_v"
+unit = "V"
+
+[[req]]
+id = "OV-RELEASE"
+statement = "OV falling threshold, worst corner, at or above the 36 V nominal bus: after an OV trip the channel can turn on again without the bus dropping below nominal"
+limit = "design:vbus_nom_v"
 unit = "V"
 
 [[req]]
@@ -300,7 +306,7 @@ unit = "A"
 [[req]]
 id = "TVS-STANDOFF"
 statement = "Highest bus at or below the output TVS stand-off voltage"
-limit = "SMBJ40A:vr.max"
+limit = "SMBJ43A:vr.max"
 unit = "V"
 
 [[req]]

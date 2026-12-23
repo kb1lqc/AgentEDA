@@ -34,7 +34,7 @@ part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.
 
 | Set by | Function | Worst case |
 |---|---|---|
-| R9, R6, R1 | Bus voltage window | On by {{uv_on_hi:.2f}} V. Off between {{ov_off_lo:.2f}} and {{ov_off_hi:.2f}} V |
+| R9, R6, R1 | Bus voltage window | On by {{uv_on_hi:.2f}} V. Off between {{ov_off_lo:.2f}} and {{ov_off_hi:.2f}} V, back on by {{ov_release_lo:.2f}} V |
 | R4, C2 | Soft start | {{inrush_slow:.2f}} to {{inrush_fast:.2f}} A into {{design.cload_f*1e6:g}} µF |
 | R5 | Short-circuit trip current | {{trip_lo:.2f}} to {{trip_hi:.2f}} A **(E)** |
 | C4 | Trip delay | FET off within {{t_off*1e6:.1f}} µs |
@@ -53,8 +53,6 @@ the INA229 before raising `EN`.
 | Short at the board output | Nothing: out of scope | Expect Q1 to fail |
 
 - **Reverse current is not blocked.** The body diode of Q1 conducts from `BUS_OUT` to `BUS_IN` even when off.
-- **An overvoltage trip may not clear on a 36 V bus.** The bus may have to fall to {{ov_release_lo:.2f}} V first. No requirement
-  covers this.
 - **The first turn-on after bus power-up can be delayed** by up to {{t_drv_hi*1e3:.0f}} ms while C1 charges.
 
 ## Current Measurement
@@ -82,7 +80,7 @@ forms a small divider with it. Voltage needs no calibration.
 
 2. Turn on one channel at a time and wait for `PGOOD_N` to go low.
 3. Write ADC_CONFIG for the telemetry rate. The INA229 then converts and averages by itself. ADCRANGE
-   stays 0. **1 kHz is the fastest rate at full accuracy, 5 kHz the fastest for {{design.n_ch_bus}} channels.**
+   stays 0. Every rate works with all {{design.n_ch_bus}} channels running at once. **1 kHz is the fastest at full accuracy.**
 
    | Rate | ADC_CONFIG | Shunt / bus × averages | Current noise, typical p-p | Current **(E)** | Voltage | Power **(E)** |
    |---|---|---|---|---|---|---|
@@ -90,13 +88,12 @@ forms a small divider with it. Voltage needs no calibration.
    | 100 Hz | {{r100_cfg}} | {{r100_sh_us:g}} / {{r100_bus_us:g}} µs × {{r100_avg}} | {{r100_noise_ma:.1f}} mA | ±{{r100_err_i:.2f}} % | ±{{err_v:.2f}} % | ±{{r100_err_p:.2f}} % |
    | **1 kHz** | {{r1000_cfg}} | {{r1000_sh_us:g}} / {{r1000_bus_us:g}} µs × {{r1000_avg}} | {{r1000_noise_ma:.1f}} mA | ±{{r1000_err_i:.2f}} % | ±{{err_v:.2f}} % | ±{{r1000_err_p:.2f}} % |
    | 5 kHz | {{r5000_cfg}} | {{r5000_sh_us:g}} / {{r5000_bus_us:g}} µs × {{r5000_avg}} | {{r5000_noise_ma:.1f}} mA | ±{{r5000_err_i:.2f}} % | ±{{err_v:.2f}} % | ±{{r5000_err_p:.2f}} % |
-   | 10 kHz | {{r10000_cfg}} | {{r10000_sh_us:g}} / {{r10000_bus_us:g}} µs × {{r10000_avg}} | {{r10000_noise_ma:.1f}} mA | ±{{r10000_err_i:.2f}} % | ±{{err_v:.2f}} % | ±{{r10000_err_p:.2f}} % |
 
    Errors are worst case at {{design.i_design_a:g}} A after calibration, with half the current noise added. The datasheet gives no voltage noise.
    Above 1 kHz it gives no offset limit either; these errors assume the slower limit still holds.
    The {{design.i_alert_a:g}} A alert stays active and is not slowed by averaging.
 4. Read CURRENT and VBUS on a timer at that rate. Multiply CURRENT by the calibration gain and VBUS by {{k_vb:.5f}}. Power is
-   the product. Reading {{design.n_ch_bus}} channels takes at least {{spi_us:.0f}} µs of SPI time, so 10 kHz is for a few channels only.
+   the product. Reading {{design.n_ch_bus}} channels takes at least {{spi_us:.0f}} µs of SPI time.
 5. **Never read DIAG_ALRT while `EN` is high**, not even to poll for new data. The read releases a latched alert and Q1
    turns back on into the short. After a trip, take `EN` low first.
 6. **Never set CNVR.** It puts "conversion ready" on the alert output, which turns Q1 off.

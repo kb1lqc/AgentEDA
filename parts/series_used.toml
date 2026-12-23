@@ -18,6 +18,14 @@ pn = "ERA3AEB1332V"
 series = "Panasonic/ERA-3AEB"
 
 [[part]]
+pn = "ERA3AEB1693V"
+series = "Panasonic/ERA-3AEB"
+
+[[part]]
+pn = "ERA3AEB1962V"
+series = "Panasonic/ERA-3AEB"
+
+[[part]]
 pn = "ERA3AEB204V"
 series = "Panasonic/ERA-3AEB"
 
@@ -27,6 +35,10 @@ series = "Panasonic/ERA-3AEB"
 
 [[part]]
 pn = "ERA3AEB2491V"
+series = "Panasonic/ERA-3AEB"
+
+[[part]]
+pn = "ERA3AEB5761V"
 series = "Panasonic/ERA-3AEB"
 
 [[part]]

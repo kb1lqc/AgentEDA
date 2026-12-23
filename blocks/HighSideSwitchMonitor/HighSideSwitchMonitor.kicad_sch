@@ -2701,7 +2701,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "AgentEDA:SMBJ40A"
+		(symbol "AgentEDA:SMBJ43A"
 			(pin_names
 				(offset 0.254)
 				(hide yes)
@@ -2721,7 +2721,7 @@
 					)
 				)
 			)
-			(property "Value" "SMBJ40A"
+			(property "Value" "SMBJ43A"
 				(at 5.08 -3.81 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2731,7 +2731,7 @@
 					)
 				)
 			)
-			(property "Footprint" "AgentEDA:SMBJ40A"
+			(property "Footprint" "AgentEDA:SMBJ43A"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2755,7 +2755,7 @@
 					)
 				)
 			)
-			(property "Description" "SMBJ40A: VR 40 V, VC 64.5 V, Ipp 9.3 A, Power 600 W, Tj -65 to 150 °C"
+			(property "Description" "SMBJ43A: VR 43 V, VC 69.4 V, Ipp 8.7 A, Power 600 W, Tj -65 to 150 °C"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2776,7 +2776,7 @@
 					)
 				)
 			)
-			(property "ki_keywords" "SMBJ40A 40V 64.5V 9.3A 600W"
+			(property "ki_keywords" "SMBJ43A 43V 69.4V 8.7A 600W"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2798,7 +2798,7 @@
 					)
 				)
 			)
-			(property "MPN" "SMBJ40A"
+			(property "MPN" "SMBJ43A"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2853,7 +2853,7 @@
 					)
 				)
 			)
-			(property "VR" "40 V"
+			(property "VR" "43 V"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2864,7 +2864,7 @@
 					)
 				)
 			)
-			(property "VC" "64.5 V"
+			(property "VC" "69.4 V"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2875,7 +2875,7 @@
 					)
 				)
 			)
-			(property "Ipp" "9.3 A"
+			(property "Ipp" "8.7 A"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2908,7 +2908,7 @@
 					)
 				)
 			)
-			(property "Ratings source" "VR: DS p.2, Electrical Characteristics, SMBJ40A row, Reverse Stand off Voltage VR; VC: DS p.2, Electrical Characteristics, SMBJ40A row, Maximum Clamping Voltage VC @ Ipp; Ipp: DS p.2, Electrical Characteristics, SMBJ40A row, Maximum Peak Pulse Current Ipp; Power: DS p.1, Maximum Ratings and Thermal Characteristics, PPPM, Single Die Parts; Tj: DS p.1, Maximum Ratings and Thermal Characteristics, Operating Temperature Range"
+			(property "Ratings source" "VR: DS p.2, Electrical Characteristics, SMBJ43A row, Reverse Stand off Voltage VR; VC: DS p.2, Electrical Characteristics, SMBJ43A row, Maximum Clamping Voltage VC @ Ipp; Ipp: DS p.2, Electrical Characteristics, SMBJ43A row, Maximum Peak Pulse Current Ipp; Power: DS p.1, Maximum Ratings and Thermal Characteristics, PPPM, Single Die Parts; Tj: DS p.1, Maximum Ratings and Thermal Characteristics, Operating Temperature Range"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2919,7 +2919,7 @@
 					)
 				)
 			)
-			(symbol "SMBJ40A_1_1"
+			(symbol "SMBJ43A_1_1"
 				(polyline
 					(pts
 						(xy 2.54 0)
@@ -3361,7 +3361,7 @@
 		)
 		(uuid "8bfcb405-1cc8-5c19-b68f-558a81d1fa34")
 	)
-	(text "22.1kΩ\n0603\n0.1%"
+	(text "19.6kΩ\n0603\n0.1%"
 		(exclude_from_sim no)
 		(at 30.48 165.975 0)
 		(effects
@@ -3406,7 +3406,7 @@
 		)
 		(uuid "b7015670-b757-5aec-abbf-9f67a7cf0f76")
 	)
-	(text "200kΩ\n0603\n0.1%"
+	(text "169kΩ\n0603\n0.1%"
 		(exclude_from_sim no)
 		(at 30.48 148.195 0)
 		(effects
@@ -3417,7 +3417,7 @@
 		)
 		(uuid "c2f16303-c425-58f7-8a7a-5b689a827484")
 	)
-	(text "6.98kΩ\n0603\n0.1%"
+	(text "5.76kΩ\n0603\n0.1%"
 		(exclude_from_sim no)
 		(at 30.48 183.755 0)
 		(effects
@@ -3496,7 +3496,7 @@
 		)
 		(uuid "e8a82a14-24e1-5f18-98a3-6ca9059e0039")
 	)
-	(text "UVLO rising 9.06-10.33 V: on at 10.8 V\nOV rising 38.02-42.41 V: no trip at 37.8 V\n(DS Fig 7-5, eq. 12, 13)"
+	(text "UVLO rising 8.83-10.03 V: on at 10.8 V\nOV rising 39.12-43.58 V: no trip at 37.8 V\nOV falling 36.10 V or more: releases on a 36 V bus\n(DS Fig 7-5, eq. 12, 13)"
 		(exclude_from_sim no)
 		(at 63.5 184.15 0)
 		(effects
@@ -4955,7 +4955,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "ERA3AEB6981V"
+		(property "Value" "ERA3AEB5761V"
 			(at 45.72 186.69 90)
 			(hide yes)
 			(show_name no)
@@ -5013,7 +5013,7 @@
 				)
 			)
 		)
-		(property "MPN" "ERA3AEB6981V"
+		(property "MPN" "ERA3AEB5761V"
 			(at 43.18 186.69 0)
 			(hide yes)
 			(show_name no)
@@ -6088,7 +6088,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "ERA3AEB2212V"
+		(property "Value" "ERA3AEB1962V"
 			(at 44.45 165.1 270)
 			(hide yes)
 			(show_name no)
@@ -6145,7 +6145,7 @@
 				)
 			)
 		)
-		(property "MPN" "ERA3AEB2212V"
+		(property "MPN" "ERA3AEB1962V"
 			(at 43.18 168.91 270)
 			(hide yes)
 			(show_name no)
@@ -6227,7 +6227,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "ERA3AEB204V"
+		(property "Value" "ERA3AEB1693V"
 			(at 45.72 151.13 90)
 			(hide yes)
 			(show_name no)
@@ -6285,7 +6285,7 @@
 				)
 			)
 		)
-		(property "MPN" "ERA3AEB204V"
+		(property "MPN" "ERA3AEB1693V"
 			(at 43.18 151.13 0)
 			(hide yes)
 			(show_name no)
@@ -8605,7 +8605,7 @@
 		(uuid "9a845075-89e1-5b02-a8a6-b9e0b8a8b51a")
 	)
 	(symbol
-		(lib_id "AgentEDA:SMBJ40A")
+		(lib_id "AgentEDA:SMBJ43A")
 		(at 299.72 48.26 90)
 		(unit 1)
 		(body_style 1)
@@ -8626,7 +8626,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "SMBJ40A"
+		(property "Value" "SMBJ43A"
 			(at 302.92 44.2 270)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -8637,7 +8637,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "AgentEDA:SMBJ40A"
+		(property "Footprint" "AgentEDA:SMBJ43A"
 			(at 299.72 48.26 270)
 			(hide yes)
 			(show_name no)
@@ -8661,7 +8661,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "SMBJ40A: VR 40 V, VC 64.5 V, Ipp 9.3 A, Power 600 W, Tj -65 to 150 °C"
+		(property "Description" "SMBJ43A: VR 43 V, VC 69.4 V, Ipp 8.7 A, Power 600 W, Tj -65 to 150 °C"
 			(at 299.72 48.26 270)
 			(hide yes)
 			(show_name no)
@@ -8673,7 +8673,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "SMBJ40A"
+		(property "MPN" "SMBJ43A"
 			(at 299.72 48.26 270)
 			(hide yes)
 			(show_name no)
@@ -8774,7 +8774,7 @@
 		(color 0 0 0 0)
 		(uuid "88648fa0-336c-5028-a7da-f81d73767228")
 	)
-	(text "D1 (D_OUT): cathode to BUS_OUT, place at the output\nCarries the load-lead current to GND when Q1 turns off\nStand-off 40 V, above the 37.8 V bus maximum"
+	(text "D1 (D_OUT): cathode to BUS_OUT, place at the output\nCarries the load-lead current to GND when Q1 turns off\nStand-off 43 V, above the 37.8 V bus maximum"
 		(exclude_from_sim no)
 		(at 317.5 44.45 0)
 		(effects

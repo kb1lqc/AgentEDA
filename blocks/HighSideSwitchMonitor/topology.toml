@@ -45,17 +45,17 @@ design = {value = "cbyp_f", voltage = "cbyp_rated_v", dielectric = "cbyp_dielect
 
 [role.R_TOP]
 part = "ERA-3AEB"
-mpn = "ERA3AEB204V"
+mpn = "ERA3AEB1693V"
 design = {value = "r_top_ohm"}
 
 [role.R_MID]
 part = "ERA-3AEB"
-mpn = "ERA3AEB2212V"
+mpn = "ERA3AEB1962V"
 design = {value = "r_mid_ohm"}
 
 [role.R_BOT]
 part = "ERA-3AEB"
-mpn = "ERA3AEB6981V"
+mpn = "ERA3AEB5761V"
 design = {value = "r_bot_ohm"}
 
 [role.R_GATE]
@@ -89,8 +89,8 @@ mpn = "ERA3AEB103V"
 design = {value = "r_pgood_ohm"}
 
 [role.D_OUT]
-part = "SMBJ40A"
-mpn = "SMBJ40A"
+part = "SMBJ43A"
+mpn = "SMBJ43A"
 
 [role.U_MON]
 part = "INA229AIDGS"
@@ -276,9 +276,9 @@ rtmr_ohm = 100000.0
 r1_ohm = 100000.0
 c1_f = 6.8e-09
 r2_ohm = 10.0
-r_top_ohm = 200000.0
-r_mid_ohm = 22100.0
-r_bot_ohm = 6980.0
+r_top_ohm = 169000.0
+r_mid_ohm = 19600.0
+r_bot_ohm = 5760.0
 r_fault_ohm = 10000.0
 r_pgood_ohm = 10000.0
 c_small_rated_v = 100.0
@@ -293,6 +293,7 @@ cbyp_rated_v = 50.0
 cbyp_dielectric = "X7R"
 vbus_lo_v = 10.8
 vbus_hi_v = 37.8
+vbus_nom_v = 36.0
 v3v3_nom_v = 3.3
 v3v3_tol = 0.03
 ta_min_c = 0.0
@@ -337,9 +338,9 @@ rtmr_ohm = "DESIGN CHOICE: latch-off resistor (DS p.19)"
 r1_ohm = "DESIGN CHOICE: gate ramp R1 (DS p.16 suggestion)"
 c1_f = "DESIGN CHOICE D12, D13: gate ramp C1 to GND, GCM188 C0G 6.8 nF +/-5 % 100 V"
 r2_ohm = "DESIGN CHOICE: damping R2 (DS p.16, about 10 ohm)"
-r_top_ohm = "Claude 2026-12-22, for review: E96 ladder re-solved for the 36 V nominal bus against UVLO-RISE and OV-RISE with solder-heat shift; 0.1 % resistors as the engineer asked"
-r_mid_ohm = "Claude 2026-12-22, for review: E96 ladder re-solved for the 36 V nominal bus against UVLO-RISE and OV-RISE with solder-heat shift; 0.1 % resistors as the engineer asked"
-r_bot_ohm = "Claude 2026-12-22, for review: E96 ladder re-solved for the 36 V nominal bus against UVLO-RISE and OV-RISE with solder-heat shift; 0.1 % resistors as the engineer asked"
+r_top_ohm = "engineer 2026-12-23: E96 ladder re-solved so that OV releases at 36 V or above (OV-RELEASE), with UVLO-RISE, OV-RISE and OV-RISE-MAX; 0.1 % resistors as the engineer asked"
+r_mid_ohm = "engineer 2026-12-23: E96 ladder re-solved so that OV releases at 36 V or above (OV-RELEASE), with UVLO-RISE, OV-RISE and OV-RISE-MAX; 0.1 % resistors as the engineer asked"
+r_bot_ohm = "engineer 2026-12-23: E96 ladder re-solved so that OV releases at 36 V or above (OV-RELEASE), with UVLO-RISE, OV-RISE and OV-RISE-MAX; 0.1 % resistors as the engineer asked"
 r_fault_ohm = "DESIGN CHOICE: FAULT_N pull-up"
 r_pgood_ohm = "DESIGN CHOICE: PGOOD_N pull-up"
 c_small_rated_v = "DESIGN CHOICE D13: C1 and CTMR rated voltage"
@@ -354,6 +355,7 @@ cbyp_dielectric = "DESIGN CHOICE: VS and SRC bypass, X7R (library part GCM188R71
 cbyp_rated_v = "DESIGN CHOICE: VS and SRC bypass rated voltage"
 vbus_lo_v = "engineer 2026-12-22 (accepted): 12 V nominal -10 %"
 vbus_hi_v = "engineer 2026-12-22 (accepted): 36 V nominal +5 %"
+vbus_nom_v = "engineer 2026-12-22 (accepted): 36 V nominal high bus"
 v3v3_nom_v = "operating condition: pull-up rail 3.3 V +/-3 %"
 v3v3_tol = "operating condition: pull-up rail 3.3 V +/-3 %"
 ta_min_c = "DESIGN CHOICE 2026-12-21: local board temperature at the part; board rise left to a later analysis"

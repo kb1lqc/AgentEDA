@@ -1,0 +1,13 @@
+# Lifecycle of SMBJ43A (python -m eda.lc). Edited only by eda.lc; promote is the engineer's.
+
+[[rev]]
+n = 1
+hash = "5c948d20f6865231c1da0507fb615cd51179369cc69aea3c913cc863f227fb3c"
+state = "Draft"
+
+[[rev.history]]
+from = ""
+to = "Draft"
+who = "eda.lc"
+date = "2026-12-23"
+reason = "same series as SMBJ40A, datasheet page 2 row"
