@@ -100,12 +100,12 @@ forms a small divider with it. Voltage needs no calibration.
 
 ## Open Risks
 
-- **Gate drive (the unmet requirement, accepted by the engineer).** U1 may need {{v_good_hi:.2f}} V to call the gate good, while its
-  charge pump may sag to {{vbst_lo:.2f}} V. On such a part `PGOOD_N` and short-circuit protection could drop out.
 - **D1 surge current.** The {{i_far:.0f}} A peak **(E)** is above its {{tvs_surge:g}} A rating. The energy is within its rating.
 - **Load cable.** The short-circuit results assume at least {{design.l_load_lo_uh:g}} µH and {{design.r_load_lead_ohm*1e3:g}} mΩ, estimated for 15 ft. A shorter or heavier
   cable is worse.
 - **Alert delay.** The datasheet gives planning advice, not a maximum. Measure it on the first board.
+- **Gate drive refresh.** U1 tops up C1 about twice a second while on. On the first board, check that `PGOOD_N` stays low
+  throughout.
 - **R10 pulse rating.** None is cited for the cable-short current.
 - **Not analyzed:** SPI timing and MISO leakage with {{design.n_ch_bus}} channels, and accuracy after aging.
 - **Layout.** The Q1 temperatures assume 6 cm² of copper.

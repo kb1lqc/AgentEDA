@@ -776,10 +776,10 @@ number the changed values no longer describe; it does not fail the what-if.
   FAIL TURNON-SOA: margin -0.08104
   FAIL TURNON-VMAX: margin -3 V
   ...
-FAIL: TPS48000HighSideSwitch what-if (vbus_hi_v = 48.0): 22 of 26 requirements met; nothing written
+FAIL: TPS48000HighSideSwitch what-if (vbus_hi_v = 48.0): 23 of 26 requirements met; nothing written
 ```
-At 40 V TURNON-SOA has 0.1433 of margin; at 48 V the turn-on breaks the FET's SOA (AVALANCHE-CLAMP and GATE-OVERLAP
-fail at 40 V too). So the block as designed does not carry to a 48 V board.
+At 40 V TURNON-SOA has 0.1433 of margin; at 48 V the turn-on breaks the FET's SOA (AVALANCHE-CLAMP
+fails at 40 V too). So the block as designed does not carry to a 48 V board.
 
 ### Rating coverage (eda.coverage)
 

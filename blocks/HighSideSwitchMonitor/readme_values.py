@@ -38,7 +38,6 @@ def values(A, results):
         trip_lo=min(A.trip_i(A.VSCP_MIN, t, A.r_hi) for t in A.TA_GRID), trip_hi=A.trip_max(), t_off=A.T_FAULT,
         tj_fet_soft=A.tj_nt(A.TA_MAX), i_far=A.fault_far_worst()[1], tvs_surge=A.tvs.param("ifsm").max,
         inrush_slow=A.SLEW["slow"] * D["cload_f"], inrush_fast=A.SLEW["fast"] * D["cload_f"],
-        vbst_lo=A.VBST_ON.min, v_good_hi=tps.param("v_g_good").max,
         t_drv_hi=tps.calc.t_drv_en(D["cbst_f"] * A.CB_HI, tps.param("v_bst_uvlor").max, tps.param("i_bst").min),
         sovl_hex=f"{sovl:X}h", shunt_cal=f"{round(ina.calc.shunt_cal(A.LSB, A.R0, D['adcrange'])):X}h", i_lsb_ua=A.LSB * 1e6,
         spi_us=D["n_ch_bus"] * 2 * 32 / D["spi_hz"] * 1e6,  # every channel's CURRENT and VBUS, each 8 address and 24 data bits (DS p.18, 7.5.1.1)

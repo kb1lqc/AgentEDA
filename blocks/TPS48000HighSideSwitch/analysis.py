@@ -515,9 +515,9 @@ def req_cbst_min():
     return wca(lambda: lim * CB_LO - need, unit="F")
 
 
-def req_gate_overlap():
-    lim = limit(HERE, "GATE-OVERLAP")
-    return wca(lambda good, on: lim - (good - on), unit="V", good=tps.param("v_g_good"), on=VBST_ON)
+def req_gate_good():
+    lim = limit(HERE, "GATE-GOOD")
+    return wca(lambda good, off: lim - (good - off), unit="V", good=tps.param("v_g_good"), off=VBST_OFF)
 
 
 def req_c1_voltage():

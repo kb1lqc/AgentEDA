@@ -28,7 +28,7 @@
 # CHOSEN 2026-12-22 WHILE THE ENGINEER WAS AWAY (all for review): R_ISCP 13.3 kohm (since accepted by the engineer) in place of the approved 28 kohm
 #   (OI-riscp: 28 kohm fails SOFT-SHUNT-P, SOFT-FET-TJ, FAULT-TJ and TRIP-MAX); ladder 169 k / 19.6 k / 5.76 k, 0.1 % (engineer 2026-12-23, OV-RELEASE); the rows that
 #   said 40 degC are judged at 70 degC; new rows OV-RISE-MAX, DIV-I-MAX, DIV-I-MIN, START-BLANK, CUR/VBUS/PWR-ERR-BOL.
-# KNOWN FAILS: GATE-OVERLAP (OI-GGOOD, accepted).
+# KNOWN FAILS: none.
 # DECIDED 2026-12-22 BY THE ENGINEER: R_VB 2.49 kohm with VBUS-ERR-BOL 0.25 % and PWR-ERR-BOL 0.75 %; no coverage exclusions for the TVS;
 #   36 V nominal high bus (was 40 V; closes OI-diff-short); a shorted MISO is not a judged
 #   case (closes OI-miso-short); R_ISCP 13.3 kohm. Bus 10.8 to 37.8 V; calibrate at 3 A, 25 +/-5 degC, 0.1 %;
@@ -207,9 +207,13 @@ statement = "Bootstrap capacitor at its low corner (tolerance and temperature, n
 limit = "design:cbst_f"
 unit = "F"
 
+# GATE-GOOD replaces GATE-OVERLAP (engineer 2026-12-23; closes OI-GGOOD). The old row held V(G_GOOD) max against V(BST-SRC) ON min
+#   and failed by 0.24 V. ON is the bottom of the charge pump's normal refresh cycle (DS 7.3.1), and the row set opposite extremes
+#   of one IC against each other. The same pairing puts the driver's own UVLO, V(BST_UVLOF) max 9.64 V, above ON min, so it
+#   cannot describe a working part. The gate has to reach V(G_GOOD) at turn-on (DS 7.3.3); the pump refreshes to OFF.
 [[req]]
-id = "GATE-OVERLAP"
-statement = "V(G_GOOD) max at or below V(BST-SRC) ON min (no overlap; accepted residual risk, OI-GGOOD)"
+id = "GATE-GOOD"
+statement = "V(G_GOOD) max at or below V(BST-SRC) OFF min, the top of the charge pump's refresh cycle: the gate always reaches the level at which short-circuit protection starts"
 limit = 0.0
 unit = "V"
 

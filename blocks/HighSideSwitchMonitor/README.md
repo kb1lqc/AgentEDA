@@ -5,7 +5,7 @@ One channel of a power distribution board: a high-side switch with short-circuit
 power measurement over SPI. Both use the same shunt, R10.
 
 Draft: not reviewed, not built. Values are worst case unless called nominal, and **(E)** marks an estimate from a typical
-curve or a model. 50 of 51 [requirements](requirements.toml) are met by [analysis](analysis.py). The reason for each
+curve or a model. 51 of 51 [requirements](requirements.toml) are met by [analysis](analysis.py). The reason for each
 part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
 
 | Specification | Value |
@@ -105,12 +105,12 @@ forms a small divider with it. Voltage needs no calibration.
 
 ## Open Risks
 
-- **Gate drive (the unmet requirement, accepted by the engineer).** U1 may need 8.48 V to call the gate good, while its
-  charge pump may sag to 8.24 V. On such a part `PGOOD_N` and short-circuit protection could drop out.
 - **D1 surge current.** The 230 A peak **(E)** is above its 100 A rating. The energy is within its rating.
 - **Load cable.** The short-circuit results assume at least 2 µH and 30 mΩ, estimated for 15 ft. A shorter or heavier
   cable is worse.
 - **Alert delay.** The datasheet gives planning advice, not a maximum. Measure it on the first board.
+- **Gate drive refresh.** U1 tops up C1 about twice a second while on. On the first board, check that `PGOOD_N` stays low
+  throughout.
 - **R10 pulse rating.** None is cited for the cable-short current.
 - **Not analyzed:** SPI timing and MISO leakage with 16 channels, and accuracy after aging.
 - **Layout.** The Q1 temperatures assume 6 cm² of copper.
