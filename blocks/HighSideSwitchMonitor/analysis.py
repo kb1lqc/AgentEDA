@@ -48,7 +48,7 @@ VBUS = Param(min=D["vbus_lo_v"], max=D["vbus_hi_v"], unit="V")
 VBUS_HI = Param(min=D["vbus_hi_v"], max=D["vbus_hi_v"], unit="V")
 V3V3 = Param(min=D["v3v3_nom_v"] * (1 - D["v3v3_tol"]), typ=D["v3v3_nom_v"], max=D["v3v3_nom_v"] * (1 + D["v3v3_tol"]),
              unit="V")  # the INA229 VS pin and the FAULT/PGOOD pull-up rail
-R_DIV = (D["r_top_ohm"], D["r_mid_ohm"], D["r_bot_ohm"])  # PLACEHOLDER ladder until the main session re-solves it
+R_DIV = (D["r_top_ohm"], D["r_mid_ohm"], D["r_bot_ohm"])
 T_REF = D["t_ref_c"]
 
 
@@ -805,16 +805,17 @@ def req_pwr_err_bol():
 
 ALERT_ERR = (R0 * (TOL_SH.max + BOLP) + BOLO) / R0 + GSERR.max  # SOVL limit used uncalibrated: shunt and gain error
 I_ALERT = (D["i_alert_a"] * (1 - ALERT_ERR), D["i_alert_a"] * (1 + ALERT_ERR))
-T_CONV = ina.param("tct_0h_25c").typ * 1.01  # 50 us typ, +/-1 % oscillator (DS p.5 FOSC_TOL, not a library row yet)
+T_CONV = ina.param("tct_0h_25c").typ * 1.01  # 50 us typ, +/-1 % oscillator (DS p.5 FOSC_TOL)
 
 
-def short_on_tj(vb, i_lim, vth, gfs, vbst, tau, phase, dt=1e-6):
+def short_on_tj(vb, i_lim, vth, gfs, vbst, tau, phase, dt=1e-6, t_alert=None):
     """MODEL, ESTIMATE: peak FET Tj when switched on into a dead short. Bus: cbus_f at vb, refilled by the supply at up to
     i_lim (no wiring resistance). Gate: exponential to vbst with tau = R1 C1 (source at 0 V). ID = K (VGS - vth)^2,
     K = gfs^2 / (4 x 50 A). The TPS48000 comparator is blind until V(G_GOOD) (DS 7.3.3) and is not credited. The INA229
     averages the current over back-to-back shunt-only conversions; the first average over the ALERT limit ends in
     t_alert_extra_s, then INP low to PD low. Cut-off is the later of that and 1.5 conversions after the current itself
-    crosses the limit (INA229 DS 8.2: plan for 1.5 x the conversion time from the fault). phase: how far into a conversion the FET starts to conduct (0 to 1)."""
+    crosses the limit (INA229 DS 8.2: plan for 1.5 x the conversion time from the fault). phase: how far into a conversion the FET starts to conduct (0 to 1).
+    t_alert (s): replaces that rule with a fixed time from the crossing to ALERT low."""
     k, t = gfs ** 2 / (4 * 50.0), -tau * math.log(1 - vth / vbst)
     v, acc, edge, off, cross, p = vb, 0.0, t + phase * T_CONV, None, None, []
     n, t_pd = T_CONV / dt, tps.param("t_pd_inp_l").max  # n: samples in a full conversion, FET-off time included
@@ -825,7 +826,9 @@ def short_on_tj(vb, i_lim, vth, gfs, vbst, tau, phase, dt=1e-6):
         v = max(0.0, min(vb, v + (i_lim - i) * dt / D["cbus_f"]))
         acc += i
         cross = t if cross is None and i > I_ALERT[1] else cross
-        if off is None and t >= edge:
+        if t_alert is not None:
+            off = cross + t_alert + t_pd if cross is not None else None
+        elif off is None and t >= edge:
             if acc / n > I_ALERT[1]:
                 off = max(t + D["t_alert_extra_s"], cross + 1.5 * T_CONV) + t_pd
             acc, edge = 0.0, edge + T_CONV
@@ -843,6 +846,22 @@ def req_short_on_tj():
                               (RF.min * C1_LO, RF.max * C1_HI), (0.02, 0.25, 0.5, 0.75, 1.0))
     tj = max(short_on_tj(VBUS.max, I_FAULT, vt, g, vbst, r1c1 * f, ph) for (vt, g), vbst, f, ph in cases)
     return wca(lambda: lim - tj, unit="degC")
+
+
+def alert_time_max():
+    """ESTIMATE: the longest time (s, to 1 us, rounded down) from the current passing the ALERT limit to ALERT low that keeps
+    SHORT-ON-TJ, over the same gate and FET corners: the number to hold a bench measurement against."""
+    lim = limit(HERE, "SHORT-ON-TJ")
+    vth, gfs, r1c1 = fet.param("vgs_th"), fet.param("gfs"), D["r1_ohm"] * D["c1_f"]
+    cases = list(itertools.product(((vth.min, gfs.typ), (vth.max, gfs.min)), (VBST_ON.min, VBST_OFF.max),
+                                   (RF.min * C1_LO, RF.max * C1_HI)))
+    lo, hi = 0, 256
+    while hi - lo > 1:
+        m = (lo + hi) // 2
+        ok = all(short_on_tj(VBUS.max, I_FAULT, vt, g, vbst, r1c1 * f, 0.0, t_alert=m * 1e-6) <= lim
+                 for (vt, g), vbst, f in cases)
+        lo, hi = (m, hi) if ok else (lo, m)
+    return lo * 1e-6
 
 
 def req_alert_start():

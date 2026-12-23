@@ -21,10 +21,12 @@
 #   asks Vishay); alternate Isabellenhuette BVT-I-R005-1.0 (2-terminal, 2.5 W, +/-1 %, 27 wk, no solder-heat figure, no
 #   5 mohm pulse curve). TPS48000QDGXRQ1 single source (TI Active, SLUSEZ1B Mar 2026: new family, first-revision risk;
 #   18 to 26 wk). TVS: Littelfuse SMBJ43A at BUS_OUT (DO-214AA, unidirectional: orientation marking; second source not checked). ISC035N10NM5LF2 supply not researched (OI-supply-Q1); its exposed pad needs X-ray for voids. Divider
-#   nodes (R_TOP 169 kohm) are moderately high impedance: board leakage value pending (OI-board-leak). No conformal
+#   nodes (R_TOP 169 kohm) are moderately high impedance: README.md gives the leakage that breaks OV-RELEASE (OI-board-leak). No conformal
 #   coating assumed.
-# NOT YET A ROW (each needs data that does not exist yet): MISO-TIMING and MISO-LEAK (OI-miso-timing: tCS_MISO_HIZ, tMISO_RF
-#   rows and pin capacitance are not in the library); SHUNT-PULSE (OI-shunt-pulse: no cited pulse rating).
+# NOT A ROW (checked 2026-12-23): MISO timing: spi_hz is at the INA229 fSPI maximum, and at 50 % duty its 50 ns half period clears the
+#   40 ns tSCLK_H / tSCLK_L minimums; firmware leaves tCS_MISO_HIZ between channels; the pin capacitance is not printed, so the
+#   200 pF tMISO_RF load is a bench check (OI-miso-timing). MISO leakage: 15 idle drivers at io_leak are 15 uA against the 1 mA VOH
+#   row. SHUNT-PULSE: the WSK2512 datasheet prints no pulse limit, it points to a Vishay web tool (OI-shunt-pulse).
 # CHOSEN 2026-12-22 WHILE THE ENGINEER WAS AWAY (all for review): R_ISCP 13.3 kohm (since accepted by the engineer) in place of the approved 28 kohm
 #   (OI-riscp: 28 kohm fails SOFT-SHUNT-P, SOFT-FET-TJ, FAULT-TJ and TRIP-MAX); ladder 169 k / 19.6 k / 5.76 k, 0.1 % (engineer 2026-12-23, OV-RELEASE); the rows that
 #   said 40 degC are judged at 70 degC; new rows OV-RISE-MAX, DIV-I-MAX, DIV-I-MIN, START-BLANK, CUR/VBUS/PWR-ERR-BOL.
@@ -41,7 +43,7 @@
 #   releases ALERT, and the INP edge resets the TPS48000 latch, so EN still high would switch the FET back into the short).
 # OUT OF SCOPE BY THE ENGINEER 2026-12-22: a dead short right at the board output (the 200 uF overheats the FET, estimate).
 # OPEN: OI-tvs-peak (the far-short peak is above the 100 A IFSM rating and the end of the VF curve: TVS-FWD-I2T, TVS-FWD-E and
-#   VBUS-NEG-I scale past the datasheet), OI-alert-time (no printed maximum).
+#   VBUS-NEG-I scale past the datasheet), OI-alert-time (no printed maximum; analysis.alert_time_max is the bench limit).
 # OTHER OPEN ITEMS: OI-trip-time, OI-inrush, OI-board-leak, OI-eol (current accuracy after the shunt load-life test limit is
 #   far outside 1 % without recalibration, because its fixed 0.5 mohm term is 10 % of 5 mohm; information, no row).
 

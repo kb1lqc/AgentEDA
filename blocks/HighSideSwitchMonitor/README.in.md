@@ -26,7 +26,7 @@ part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.
 | `ALERT_N` | Low when the INA229 has tripped, and also whenever `EN` is low |
 | `FAULT_N` | Low on a short circuit, undervoltage or overvoltage. Does not report an INA229 trip |
 | `PGOOD_N` | Low when the FET is fully on |
-| `CS_N`, `SCLK`, `MOSI`, `MISO` | SPI, {{design.spi_hz*1e-6:g}} MHz. Up to {{design.n_ch_bus}} channels share all but `CS_N` |
+| `CS_N`, `SCLK`, `MOSI`, `MISO` | SPI mode 1, {{design.spi_hz*1e-6:g}} MHz. Up to {{design.n_ch_bus}} channels share all but `CS_N` |
 
 ## Switch
 
@@ -94,18 +94,26 @@ forms a small divider with it. Voltage needs no calibration.
    The {{design.i_alert_a:g}} A alert stays active and is not slowed by averaging.
 4. Read CURRENT and VBUS on a timer at that rate. Multiply CURRENT by the calibration gain and VBUS by {{k_vb:.5f}}. Power is
    the product. Reading {{design.n_ch_bus}} channels takes at least {{spi_us:.0f}} µs of SPI time.
+   Leave {{t_cs_gap_ns:.0f}} ns between one `CS_N` going high and the next going low, so two channels never drive `MISO` together.
 5. **Never read DIAG_ALRT while `EN` is high**, not even to poll for new data. The read releases a latched alert and Q1
    turns back on into the short. After a trip, take `EN` low first.
 6. **Never set CNVR.** It puts "conversion ready" on the alert output, which turns Q1 off.
 
 ## Open Risks
 
-- **D1 surge current.** The {{i_far:.0f}} A peak **(E)** is above its {{tvs_surge:g}} A rating. The energy is within its rating.
-- **Load cable.** The short-circuit results assume at least {{design.l_load_lo_uh:g}} µH and {{design.r_load_lead_ohm*1e3:g}} mΩ, estimated for 15 ft. A shorter or heavier
-  cable is worse.
-- **Alert delay.** The datasheet gives planning advice, not a maximum. Measure it on the first board.
-- **Gate drive refresh.** U1 tops up C1 about twice a second while on. On the first board, check that `PGOOD_N` stays low
-  throughout.
-- **R10 pulse rating.** None is cited for the cable-short current.
-- **Not analyzed:** SPI timing and MISO leakage with {{design.n_ch_bus}} channels, and accuracy after aging.
-- **Layout.** The Q1 temperatures assume 6 cm² of copper.
+- **Load cable: at least {{design.l_load_lo_uh:g}} µH.** With less, a cable short drives more current through R13 into U2 than its {{limit.VBUS-NEG-I*1e3:g}} mA limit
+  **(E)**. The {{design.l_load_lo_uh:g}} µH and {{design.r_load_lead_ohm*1e3:g}} mΩ are estimates for 15 ft. Measure the real cable.
+- **D1 surge current.** The {{i_far:.0f}} A peak **(E)** is above its {{tvs_surge:g}} A rating, which is for a much longer 8.3 ms pulse. The energy is
+  within its rating.
+- **R10 pulse rating.** A cable short puts at most {{e_shunt_mj:.1f}} mJ **(E)** into R10. Its datasheet gives no pulse limit: ask Vishay.
+- **Aging.** R10's life-test limit allows the current error to reach ±{{err_i_aged:.0f}} %. Recalibrate if long-term accuracy matters.
+- **MISO load.** U2's timing is specified up to 200 pF, and its datasheet gives no pin capacitance. Check the edges with all
+  {{design.n_ch_bus}} channels fitted.
+- **Layout.** The Q1 temperatures assume 6 cm² of copper. Keep the R9, R6, R1 divider clean: {{leak_ua:.2f}} µA leaking in from `BUS_IN`,
+  about {{leak_mohm:.0f}} MΩ, is enough to stop overvoltage recovery at {{design.vbus_nom_v:g}} V.
+
+**On the first board:**
+
+- Turn on into a shorted output, at a low bus voltage first. `ALERT_N` must go low within {{t_alert_max_us:.0f}} µs of the current passing {{design.i_alert_a:g}} A **(E)**. The datasheet's
+  planning figure is {{t_alert_plan_us:.0f}} µs, not a maximum.
+- Leave a channel on for 10 s. `PGOOD_N` must stay low while U1 tops up C1, about twice a second.
