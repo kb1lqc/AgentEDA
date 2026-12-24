@@ -151,8 +151,9 @@ forms a small divider with it. Voltage needs no calibration.
 - **Do not plug the supply in live.** The cable and the capacitors can ring to nearly twice the supply voltage. Not analyzed.
 - **D1 surge current.** The 140 A peak **(E)** is above its 100 A rating, which is for a much longer 8.3 ms pulse. The energy is
   within its rating.
-- **R10 pulse rating.** An overload just below the fast trip puts up to 23 mJ into R10 in 1.4 ms, and a cable short 0.24 mJ **(E)**.
-  Its datasheet gives no pulse limit: ask Vishay.
+- **R10 pulse energy has no guaranteed limit.** The worst overload puts 23 mJ into R10 in 1.4 ms, a cable short 0.24 mJ **(E)**.
+  Vishay's [online calculator](https://www.vishay.com/en/resistors/power-metal-strip-calculator/) allows 102 mJ for a single pulse
+  into an already hot R10 **(E)**. Its datasheet gives no figure, and repeated pulses are not covered: let R10 cool between retries.
 - **Aging.** R10's life-test limit allows the current error to reach ±13 %. Recalibrate if long-term accuracy matters.
 - **MISO load.** U2's timing is specified up to 200 pF, and its datasheet gives no pin capacitance. Check the edges with all
   16 channels fitted.

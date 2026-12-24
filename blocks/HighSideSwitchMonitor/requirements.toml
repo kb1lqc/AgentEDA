@@ -32,7 +32,9 @@
 # NOT A ROW (checked 2026-12-23): MISO timing: spi_hz is at the INA229 fSPI maximum, and at 50 % duty its 50 ns half period clears the
 #   40 ns tSCLK_H / tSCLK_L minimums; firmware leaves tCS_MISO_HIZ between channels; the pin capacitance is not printed, so the
 #   200 pF tMISO_RF load is a bench check (OI-miso-timing). MISO leakage: 15 idle drivers at io_leak are 15 uA against the 1 mA VOH
-#   row. SHUNT-PULSE: the WSK2512 datasheet prints no pulse limit, it points to a Vishay web tool (OI-shunt-pulse).
+#   row. SHUNT-PULSE: the WSK2512 datasheet prints no pulse limit, it points to a Vishay
+#   web tool. analysis.shunt_pulse checks against that tool, as an estimate; not a row, because Vishay guarantees no limit (OI-shunt-pulse:
+#   ask Vishay to confirm it and to say how many pulses).
 # CHOSEN 2026-12-22 WHILE THE ENGINEER WAS AWAY (all for review): ladder 169 k / 19.6 k / 5.76 k, 0.1 % (engineer 2026-12-23, OV-RELEASE); the rows that
 #   said 40 degC are judged at 70 degC; new rows OV-RISE-MAX, DIV-I-MAX, DIV-I-MIN, START-BLANK, CUR/VBUS/PWR-ERR-BOL.
 # KNOWN FAILS: none.

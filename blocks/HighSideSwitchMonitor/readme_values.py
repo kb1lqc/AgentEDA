@@ -48,7 +48,7 @@ def values(A, results):
         sovl_hex=f"{sovl:X}h", shunt_cal=f"{round(ina.calc.shunt_cal(A.LSB, A.R0, D['adcrange'])):X}h", i_lsb_ua=A.LSB * 1e6,
         spi_us=D["n_ch_bus"] * 2 * 32 / D["spi_hz"] * 1e6,  # every channel's CURRENT and VBUS, each 8 address and 24 data bits (DS p.18, 7.5.1.1)
         t_conv_us=ina.param("tct_0h_25c").typ * 1e6,
-        e_shunt_mj=far["e_shunt"] * 1e3, e_over_mj=A.I_TRIP[1] ** 2 * A.r_hi(A.TA_MAX) * A.T_ALERT_RUN * 1e3,
+        e_shunt_mj=far["e_shunt"] * 1e3, e_over_mj=A.shunt_pulse()[0] * 1e3, e_pulse_mj=A.shunt_pulse()[1] * 1e3,
         t_alert_max_us=A.alert_time_max() * 1e6, t_alert_plan_us=1.5 * A.T_CONV * 1e6,
         leak_ua=leak * 1e6, leak_mohm=(D["vbus_nom_v"] - tps.param("v_ovf").min) / leak / 1e6,
         t_cs_gap_ns=ina.param("tcs_miso_hiz_na").max * 1e9, err_i_aged=A.cur_err(A.LIFE) * 100,

@@ -62,3 +62,9 @@ def test_bus_capacitor_is_needed():
     g = (A.VBST_OFF.max, A.fet.param("vgs_th").min, A.fet.param("gfs").typ)
     v = A.fault_far(*g, A.L_LOAD[0], A.D["l_supply_hi_uh"], A.D["n_ch_bus"] * A.D["cbyp_f"], 0.0, 0, None)["bus"]
     assert v > max(A.ina.param("vcm_abs").max, A.fet.param("vds_rating").max, A.tps.param("abs_vs_cs_gnd").max)
+
+
+def test_shunt_pulse_estimate():
+    """README.md: the worst overload pulse stays below the single-pulse energy of Vishay's calculator (an estimate, no requirement)."""
+    e, limit = A.shunt_pulse()
+    assert e < limit

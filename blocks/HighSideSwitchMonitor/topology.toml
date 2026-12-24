@@ -314,6 +314,8 @@ l_supply_hi_uh = 3.0
 l_supply_lo_uh = 0.65
 c_psu_f = 0.00612
 r_load_lead_ohm = 0.024
+shunt_pulse_j_per_ohm = 31.64
+shunt_pulse_rise_c = 325.0
 adcrange = 0
 adc_use_max = 0.9
 cal_i_a = 3.0
@@ -388,6 +390,9 @@ l_load_hi_uh = "ESTIMATE: 15 ft load lead at 0.6 uH/ft (spread wires), the high 
 l_supply_hi_uh = "ESTIMATE: 5 ft supply lead at 0.6 uH/ft (spread wires), the high end"
 l_supply_lo_uh = "ESTIMATE: 5 ft supply lead at 0.13 uH/ft (close wire pair), the low end"
 c_psu_f = "ESTIMATE: output capacitor of a 40 V, 40 A bench supply, the largest of the EA PS 9040-40 models (manuals 06200440: 4760 and 6120 uF; 06230204: 5440 uF); its current limit cannot act on it"
+
+shunt_pulse_j_per_ohm = "ESTIMATE: Vishay Power Metal Strip pulse calculator, WSK2512 (www.vishay.com/en/resistors/power-metal-strip-calculator/, read 2026-12-24): single-pulse energy at 25 degC per ohm. A design tool, not a datasheet limit"
+shunt_pulse_rise_c = "ESTIMATE: same calculator: the energy falls on a straight line to zero 325 degC above 25 degC"
 
 [coverage]
 "ERA-3AEB:v_overload" = "same reason as ERJ-3EKF:v_overload; owner: module"

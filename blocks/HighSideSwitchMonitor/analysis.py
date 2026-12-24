@@ -515,6 +515,16 @@ def req_alert_run():
     return wca(lambda: I_ALERT[0] - (I_DES + recharge_avg(w)), unit="A")
 
 
+def shunt_pulse():
+    """ESTIMATE, not a requirement (the datasheet prints no pulse limit): (energy J, Vishay's single-pulse energy J) for the shunt.
+    Pulse: the highest fast-trip current for the longest ALERT time, from the element temperature at the highest ALERT trip and
+    TA max. Limit: Vishay's online calculator, E = E25 (rise - (T - 25)) / rise; it holds for pulses shorter than the calculator's
+    cross-over time (27 ms at 70 degC), which T_ALERT_RUN is."""
+    t = sh_elem(I_ALERT[1], TA_MAX)
+    rise = D["shunt_pulse_rise_c"]
+    return I_TRIP[1] ** 2 * r_hi(t) * T_ALERT_RUN, D["shunt_pulse_j_per_ohm"] * R0 * (rise - (t - 25.0)) / rise
+
+
 def req_soft_shunt_p():
     i = I_ALERT[1]
     return wca(lambda: RATED_SH - shunt.calc.dissipation(i, r_hi(sh_elem(i, TA_MAX))), unit="W")
