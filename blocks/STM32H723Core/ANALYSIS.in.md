@@ -18,6 +18,9 @@ The math behind the numbers in the [README](README.md). [analysis.py](analysis.p
 | Capacitance a board may add at `VREF` | {{design.cvref_board_max_f*1e6:g}} µF | [Reference Capacitor](#reference-capacitor) |
 | Reading {{design.n_spi:g}} SPI chips | {{most.SPI-READ*1e6:.0f}} µs | [SPI Time](#spi-time) |
 
+Part numbers such as R3 are in the README's figures: C20 with the [ports](README.md#ports), the others with the
+[clock, reset, boot, debug and SPI circuits](README.md#clock-reset-boot-debug-and-spi).
+
 ## Supply Current
 
 **Requirements:** `I-BLOCK`, `IDD-SUM`, `IDD-PIN`

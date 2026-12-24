@@ -4,9 +4,18 @@ An STM32H723ZET6 microcontroller that runs from one 3.3 V rail, with SPI, USB, E
 
 Draft: not reviewed, not built. Values are worst case, and **(E)** marks an estimate. {{n_met}} of {{n_req}} [requirements](requirements.toml)
 are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in
-[topology.toml](topology.toml).
+[topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
 
-{{figure sheet | The whole block}}
+```mermaid
+flowchart LR
+    PSU["3.3 V supply block"] -->|V3V3| MCU["STM32H723Core"]
+    PC["USB block"] <-->|USB| MCU
+    PHY["Ethernet PHY block"] <-->|RMII| MCU
+    MCU <-->|"SPI, shared bus"| SW["Switch channels<br/>or other SPI cards"]
+    MCU <-->|"one chip select, enable and<br/>set of status pins per channel"| SW
+```
+
+{{caption figure system | What connects to the block. The other blocks are not part of it}}
 
 | Specification | Value |
 |---|---|
@@ -17,6 +26,8 @@ are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the mat
 | Reading {{design.n_spi:g}} SPI chips at {{design.spi_hz*1e-6:g}} MHz | {{most.SPI-READ*1e6:.0f}} µs of bus time |
 
 ## Ports
+
+{{figure io | Chip I/O pins, and the Ethernet, USB and reference ports}}
 
 | Port | Function |
 |---|---|
@@ -41,7 +52,9 @@ other pins, which can turn a load on.
 
 `PC13`, `PC14` and `PC15` are weaker outputs, specified at 3 mA.
 
-## Cooling
+## Power and Cooling
+
+{{figure power | Supply pins, core regulator capacitors C18 and C19, and a capacitor for each supply pin}}
 
 **The board is the heatsink.** The chip has no thermal pad, so its heat leaves through the pins into the ground and 3.3 V planes. Keep the board at
 the chip at or below {{design.ta_max_c:g}} °C with every other heat source running; the junction then reaches {{tj_hi:.0f}} °C, limit {{limit.TJ-MAX:g}} °C.
@@ -55,7 +68,9 @@ The chip gives off at most {{p105:.2f}} W **(E)**, so the board needs:
 
 These figures cover the chip alone. Keep power switches away from it.
 
-## Reset, Boot and Debug
+## Clock, Reset, Boot, Debug and SPI
+
+{{figure support | Circuits around the chip}}
 
 - **SW2 resets the chip.** So does a debug probe on J1.
 - **Hold SW1 during a reset to load firmware over USB.** Otherwise the chip runs from flash.

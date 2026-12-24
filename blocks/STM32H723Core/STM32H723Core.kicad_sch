@@ -9,7 +9,7 @@
 		(date "2026-12-24")
 		(rev "A")
 		(company "Bryce Salmi Consulting")
-		(comment 1 "github.com/kb1lqc/AgentEDA: blocks/STM32H723Core (draft, based on a4a5d11)")
+		(comment 1 "github.com/kb1lqc/AgentEDA: blocks/STM32H723Core (draft, based on fd9b342)")
 		(comment 2 "STM32H723ZET6 on 3.3 V with SPI, USB, RMII Ethernet, debug and reference ports (Draft)")
 		(comment 3 "Author: Bryce Salmi")
 	)
@@ -7361,32 +7361,8 @@
 		)
 	)
 	(rectangle
-		(start 12.7 213.36)
-		(end 96.52 256.54)
-		(stroke
-			(width 0.1524)
-			(type dash)
-		)
-		(fill
-			(type none)
-		)
-		(uuid "04ed2159-7aac-5503-8ef0-2d8082d80a39")
-	)
-	(rectangle
-		(start 99.06 213.36)
-		(end 165.1 256.54)
-		(stroke
-			(width 0.1524)
-			(type dash)
-		)
-		(fill
-			(type none)
-		)
-		(uuid "09720645-e611-5983-8b97-fdd8d82eabbd")
-	)
-	(rectangle
-		(start 12.7 123.19)
-		(end 243.84 160.02)
+		(start 246.38 97.79)
+		(end 419.1 160.02)
 		(stroke
 			(width 0.1524)
 			(type dash)
@@ -7395,6 +7371,30 @@
 			(type none)
 		)
 		(uuid "0e0f65f3-a990-58e3-bdcc-232e47e867b3")
+	)
+	(rectangle
+		(start 246.38 162.56)
+		(end 419.1 196.85)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "108e678c-8114-5a05-b8b6-8aabc7150682")
+	)
+	(rectangle
+		(start 12.7 123.19)
+		(end 104.14 160.02)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "22eb2e22-c8fa-5cc0-98e3-fd56883e036c")
 	)
 	(rectangle
 		(start 246.38 12.7)
@@ -7421,30 +7421,6 @@
 		(uuid "32f45908-edc9-5201-8963-61159e3abd45")
 	)
 	(rectangle
-		(start 167.64 213.36)
-		(end 243.84 256.54)
-		(stroke
-			(width 0.1524)
-			(type dash)
-		)
-		(fill
-			(type none)
-		)
-		(uuid "5411b715-4f3d-5df5-b162-4349126bec54")
-	)
-	(rectangle
-		(start 99.06 162.56)
-		(end 165.1 210.82)
-		(stroke
-			(width 0.1524)
-			(type dash)
-		)
-		(fill
-			(type none)
-		)
-		(uuid "73ea4ba9-abba-50ad-b322-01299eea92fb")
-	)
-	(rectangle
 		(start 167.64 162.56)
 		(end 243.84 210.82)
 		(stroke
@@ -7454,31 +7430,7 @@
 		(fill
 			(type none)
 		)
-		(uuid "86daa174-912f-5b55-8b47-31f1b465effd")
-	)
-	(rectangle
-		(start 246.38 162.56)
-		(end 419.1 196.85)
-		(stroke
-			(width 0.1524)
-			(type dash)
-		)
-		(fill
-			(type none)
-		)
-		(uuid "8e11b1f5-9220-5d1c-be8b-4001b8b88460")
-	)
-	(rectangle
-		(start 336.55 124.46)
-		(end 419.1 160.02)
-		(stroke
-			(width 0.1524)
-			(type dash)
-		)
-		(fill
-			(type none)
-		)
-		(uuid "930fa1ec-2d13-53d6-8d59-a545d792509e")
+		(uuid "3978676a-be0d-5932-8292-ad927eabf51e")
 	)
 	(rectangle
 		(start 12.7 162.56)
@@ -7490,7 +7442,43 @@
 		(fill
 			(type none)
 		)
-		(uuid "aa468a94-ba33-530d-bba4-707bf8adc493")
+		(uuid "43438285-3027-5f82-98e6-147c7cc6ed2c")
+	)
+	(rectangle
+		(start 12.7 213.36)
+		(end 96.52 256.54)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "618df0c9-a6f2-5691-813c-4b599986a53b")
+	)
+	(rectangle
+		(start 99.06 162.56)
+		(end 165.1 210.82)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "9bab7a0a-e19a-5e2c-a96b-d9770ca1e59d")
+	)
+	(rectangle
+		(start 167.64 213.36)
+		(end 243.84 256.54)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "a687987f-0871-5851-8116-291d1913ebf7")
 	)
 	(rectangle
 		(start 12.7 12.7)
@@ -7505,8 +7493,8 @@
 		(uuid "ac215a96-bf4c-5f22-828c-a6c391e893cf")
 	)
 	(rectangle
-		(start 246.38 97.79)
-		(end 334.01 144.78)
+		(start 99.06 213.36)
+		(end 165.1 256.54)
 		(stroke
 			(width 0.1524)
 			(type dash)
@@ -7514,11 +7502,11 @@
 		(fill
 			(type none)
 		)
-		(uuid "c5769ffc-ec1d-5c67-b1fd-c6cff0cf5dde")
+		(uuid "af0c90aa-bdd7-5198-a9b4-c024bf908eb8")
 	)
 	(rectangle
-		(start 336.55 97.79)
-		(end 419.1 121.92)
+		(start 106.68 123.19)
+		(end 172.72 160.02)
 		(stroke
 			(width 0.1524)
 			(type dash)
@@ -7526,7 +7514,31 @@
 		(fill
 			(type none)
 		)
-		(uuid "d6adb2b5-a7a1-537f-89d6-65d1e71bb955")
+		(uuid "c8319775-d24d-541f-b809-a5a0dfc10757")
+	)
+	(rectangle
+		(start 175.26 123.19)
+		(end 243.84 160.02)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "ce2bad62-559e-5ec7-8761-43a7aa19dd70")
+	)
+	(text "USB"
+		(exclude_from_sim no)
+		(at 107.95 124.46 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "0fb655b8-35ab-5abe-aa10-1635e634b688")
 	)
 	(text "Released: runs from flash. Held at reset: ROM bootloader\nBOOT0 sits 0.71 V below its low threshold when released"
 		(exclude_from_sim no)
@@ -7537,53 +7549,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "02d753ff-4bdc-5796-b48c-04a2dc25470f")
-	)
-	(text "USB"
-		(exclude_from_sim no)
-		(at 337.82 99.06 0)
-		(effects
-			(font
-				(size 1.524 1.524)
-				(bold yes)
-			)
-			(justify left top)
-		)
-		(uuid "0edb2dc7-3694-58ad-87bd-be733608d894")
-	)
-	(text "DEBUG, 10-PIN ARM HEADER"
-		(exclude_from_sim no)
-		(at 13.97 214.63 0)
-		(effects
-			(font
-				(size 1.524 1.524)
-				(bold yes)
-			)
-			(justify left top)
-		)
-		(uuid "0f12c690-8e89-5e47-8c8d-d997ea620a67")
-	)
-	(text "pin 33"
-		(exclude_from_sim no)
-		(at 170.18 150.5 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left top)
-		)
-		(uuid "2062204e-f786-5d9b-8cd8-2aebd4eccfb0")
-	)
-	(text "pin 6"
-		(exclude_from_sim no)
-		(at 220.98 150.5 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left top)
-		)
-		(uuid "20abb093-c26c-5712-a402-c5af7c3edd95")
+		(uuid "1b4d6b14-e265-58df-8433-2aadd0ed123a")
 	)
 	(text "Never drive a load enable (EN) from these: the ROM bootloader or debug port pulls or drives them:\nPA3, PA4, PA5, PA6, PA8, PA10, PA15, PB6, PB9, PB10, PB11, PC9, PC10, PC11, PC12, PD0,\nPD1, PD8, PD9, PE11, PE12, PE13, PE14, PF0, PF1, PB4"
 		(exclude_from_sim no)
@@ -7608,9 +7574,43 @@
 		)
 		(uuid "29740a45-7601-569c-aedc-ec865b61ca7d")
 	)
+	(text "BOARD AND FIRMWARE RULES"
+		(exclude_from_sim no)
+		(at 247.65 163.83 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "2be76bf5-6abf-5062-b395-66ff280175a5")
+	)
+	(text "7 MHz, 16 chips: all read in 149 us (bus time)\nPlace R1, R2 at the MCU. CS_N lines are GPIO ports"
+		(exclude_from_sim no)
+		(at 102.87 247.65 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "2cb155ac-d54c-58bf-9001-f6012ad3b69c")
+	)
+	(text "pin 144"
+		(exclude_from_sim no)
+		(at 275.59 151.765 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "2eaa4321-11c5-5969-bbd7-4a5ef9480186")
+	)
 	(text "pin 121"
 		(exclude_from_sim no)
-		(at 119.38 150.5 0)
+		(at 391.16 123.825 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -7629,11 +7629,11 @@
 			)
 			(justify left top)
 		)
-		(uuid "332ecf61-81fd-5573-8763-7ac6db074f1c")
+		(uuid "3704c2c2-5fe9-5e7b-a482-5f866c4131c3")
 	)
 	(text "pin 30"
 		(exclude_from_sim no)
-		(at 30.48 150.5 0)
+		(at 275.59 123.825 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -7642,16 +7642,27 @@
 		)
 		(uuid "37dcd1d5-5f0d-5388-ba9d-ba0bbaf93524")
 	)
-	(text "pin 33"
+	(text "Output: 2.5 V, up to 4 mA,\nadd at most 0.2 uF at the port\nInput: at most V3V3, with the\ninternal reference off"
 		(exclude_from_sim no)
-		(at 182.88 150.5 0)
+		(at 204.47 143.51 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left top)
 		)
-		(uuid "3ed0f267-3a8f-5546-8d76-69a936dc9f2a")
+		(uuid "384f6ab6-2126-541b-9243-1b52bd8cc22a")
+	)
+	(text "pin 6"
+		(exclude_from_sim no)
+		(at 374.65 151.765 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "3e607cf8-faea-5998-ac66-edbaec15d387")
 	)
 	(text "V3V3: 3.3 V +/-3 %, up to 366.5 mA for this block (budget 400 mA)\n300 MHz at VOS1, every peripheral on:\nboard 70 degC, junction 100.0 degC, limit 125 degC\nNo thermal pad: heat leaves through the pins into the\nground and 3.3 V planes, a short via at every pin"
 		(exclude_from_sim no)
@@ -7664,18 +7675,6 @@
 		)
 		(uuid "3f764f6b-9acc-564a-bd14-e6c4a25e0d38")
 	)
-	(text "REFERENCE"
-		(exclude_from_sim no)
-		(at 337.82 125.73 0)
-		(effects
-			(font
-				(size 1.524 1.524)
-				(bold yes)
-			)
-			(justify left top)
-		)
-		(uuid "5098eb1c-e5f6-5b07-9400-c2189efa959f")
-	)
 	(text "The probe senses V3V3 at pin 1 and must not power the board"
 		(exclude_from_sim no)
 		(at 16.51 250.19 0)
@@ -7685,18 +7684,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "5f7152e3-10d5-53c3-b41f-e239e6999bc3")
-	)
-	(text "Pull-up inside the MCU. Debug header pin 10 also resets"
-		(exclude_from_sim no)
-		(at 102.87 204.47 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left top)
-		)
-		(uuid "65e9ffe7-57fe-5ec9-8eb2-7efec7db7a43")
+		(uuid "4c288900-6b67-5e70-93df-ea05148577d8")
 	)
 	(text "Board: keep the package edge at or below 70 degC with every heat source running; keep power switches away from U1\nBoard: pull every load enable low; firmware cannot clear an EN pin that is stuck high\nFirmware: VOS1, 300 MHz at most; brown-out level 3; watchdog on\nFirmware: clock security on, fall back to the internal oscillator if the crystal stops\nFirmware: every channel off after any reset, then on one at a time; all off if the SPI bus jams\nFirmware: slowest pin drive on CS_N, which have no series resistors\nFirst board: measure board temperature at U1, SCLK edges and crystal drive"
 		(exclude_from_sim no)
@@ -7707,22 +7695,45 @@
 			)
 			(justify left top)
 		)
-		(uuid "67466392-6e69-5d7e-a0e9-127360130a42")
+		(uuid "52a66d11-b847-5b69-afb7-316cfa7e7faf")
 	)
-	(text "50 MHz RMII_REF_CLK comes from the PHY block\nPHY_RST_N: low holds the PHY in reset"
+	(text "ETHERNET (RMII) TO THE PHY BLOCK"
 		(exclude_from_sim no)
-		(at 250.19 136.5 0)
+		(at 13.97 124.46 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "5db0d7ea-68af-54c2-90d6-5d408292da5a")
+	)
+	(text "USB_VBUS_SENSE: never above 4.0 V,\ndivided in the USB block\nUSB never powers the card"
+		(exclude_from_sim no)
+		(at 110.49 143.51 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left top)
 		)
-		(uuid "67a23989-3f0c-5890-8e81-e53a46c35a48")
+		(uuid "60a47948-b595-51ad-9a8d-152ef7a6093b")
+	)
+	(text "Red, on when PG0 is high. V3V3 max / R4 min = 1.936 mA\neven with D1 shorted"
+		(exclude_from_sim no)
+		(at 171.45 247.65 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "67466392-6e69-5d7e-a0e9-127360130a42")
 	)
 	(text "pin 84"
 		(exclude_from_sim no)
-		(at 93.98 150.5 0)
+		(at 358.14 123.825 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -7731,31 +7742,9 @@
 		)
 		(uuid "6c221eb6-e70e-56ed-af51-fefd2456e1cb")
 	)
-	(text "pin 131"
-		(exclude_from_sim no)
-		(at 132.08 150.5 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left top)
-		)
-		(uuid "6d9a7a7f-1c4e-59df-83b3-ccdbb3e834a0")
-	)
-	(text "Output (internal reference): 2.5 V, up to 4 mA,\nadd at most 0.2 uF at the port\nInput: at most V3V3, firmware keeps\nthe internal reference off"
-		(exclude_from_sim no)
-		(at 368.3 140.97 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left top)
-		)
-		(uuid "70a7549c-41ae-540c-b2dc-ef1532478bdb")
-	)
 	(text "pin 72"
 		(exclude_from_sim no)
-		(at 81.28 150.5 0)
+		(at 341.63 123.825 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -7764,32 +7753,20 @@
 		)
 		(uuid "8386d12b-7682-5ac4-a0f8-023e224e537c")
 	)
-	(text "ETHERNET (RMII) TO THE PHY BLOCK"
+	(text "V3V3 entry"
 		(exclude_from_sim no)
-		(at 247.65 99.06 0)
-		(effects
-			(font
-				(size 1.524 1.524)
-				(bold yes)
-			)
-			(justify left top)
-		)
-		(uuid "85c27e9c-e9a9-5d69-87c8-d2a17f61b54c")
-	)
-	(text "V3V3\nentry"
-		(exclude_from_sim no)
-		(at 157.48 150.5 0)
+		(at 292.1 151.765 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left top)
 		)
-		(uuid "85ff2814-a64d-5be7-beed-fc8d593595d4")
+		(uuid "84529c67-7364-5e5b-a9f5-5a0e76b6229c")
 	)
-	(text "BOOT SELECT"
+	(text "RESET"
 		(exclude_from_sim no)
-		(at 168.91 163.83 0)
+		(at 100.33 163.83 0)
 		(effects
 			(font
 				(size 1.524 1.524)
@@ -7797,7 +7774,18 @@
 			)
 			(justify left top)
 		)
-		(uuid "8b5120d2-96a8-5966-96d9-c65430357913")
+		(uuid "86a4dbe9-3a23-511b-b478-01f93409b9f1")
+	)
+	(text "pin 95"
+		(exclude_from_sim no)
+		(at 341.63 151.765 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "8bfaa8bc-3ad8-5b95-83e7-e8260ace6deb")
 	)
 	(text "C18 at pin 71, C19 at pin 106. VCAP is the internal\ncore supply: nothing else connects to it"
 		(exclude_from_sim no)
@@ -7812,7 +7800,7 @@
 	)
 	(text "pin 39"
 		(exclude_from_sim no)
-		(at 43.18 150.5 0)
+		(at 292.1 123.825 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -7821,9 +7809,9 @@
 		)
 		(uuid "9215f532-2c07-5d0b-8eca-4efc7ea26383")
 	)
-	(text "BOARD AND FIRMWARE RULES"
+	(text "REFERENCE"
 		(exclude_from_sim no)
-		(at 247.65 163.83 0)
+		(at 176.53 124.46 0)
 		(effects
 			(font
 				(size 1.524 1.524)
@@ -7831,22 +7819,33 @@
 			)
 			(justify left top)
 		)
-		(uuid "96f47f7d-bb51-5ca1-b5ae-d79d07ab148a")
+		(uuid "94c3b7f5-c95c-5c87-a4d5-4e741e9a1fc8")
 	)
-	(text "USB_VBUS_SENSE: never above 4.0 V, divided in the USB block\nUSB never powers the card"
+	(text "pin 33"
 		(exclude_from_sim no)
-		(at 340.36 114.94 0)
+		(at 325.12 151.765 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left top)
 		)
-		(uuid "9d2db19f-4d7e-5df0-8370-79d521a0c1f6")
+		(uuid "97f5fb9b-7369-55b1-b142-f8249fb11a00")
 	)
-	(text "STATUS LED"
+	(text "Pull-up inside the MCU. Debug header pin 10 also resets"
 		(exclude_from_sim no)
-		(at 168.91 214.63 0)
+		(at 102.87 204.47 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "a8cf0dd7-5562-582f-9691-946c40b860f3")
+	)
+	(text "SPI BUS (SPI5)"
+		(exclude_from_sim no)
+		(at 100.33 214.63 0)
 		(effects
 			(font
 				(size 1.524 1.524)
@@ -7854,7 +7853,40 @@
 			)
 			(justify left top)
 		)
-		(uuid "a1d0e07c-92d6-53ca-bce6-cc955e0c8b63")
+		(uuid "a8f77a57-5ff7-5c6f-bad8-bb100398728a")
+	)
+	(text "pin 33"
+		(exclude_from_sim no)
+		(at 308.61 151.765 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "abe4b05d-492c-5704-840c-13acec3c3e8b")
+	)
+	(text "pin 131"
+		(exclude_from_sim no)
+		(at 259.08 151.765 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "b01c304c-5fb8-5e8e-a46a-7fb85d5d8ca8")
+	)
+	(text "pin 62"
+		(exclude_from_sim no)
+		(at 325.12 123.825 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "bbf3466b-5eb6-5128-9c75-a3fdd319ae9a")
 	)
 	(text "Start-up: needs 1.11 mA/V, the MCU guarantees up to 1.5 mA/V\nRetrim C22 and C23 after layout; measure crystal drive, 100 uW maximum"
 		(exclude_from_sim no)
@@ -7865,55 +7897,11 @@
 			)
 			(justify left top)
 		)
-		(uuid "ad47c16f-59b5-54fd-94c1-c3465aa1d017")
-	)
-	(text "pin 95"
-		(exclude_from_sim no)
-		(at 195.58 150.5 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left top)
-		)
-		(uuid "b108cdb2-2cc7-51a9-ae3f-102bebab91fb")
-	)
-	(text "pin 144"
-		(exclude_from_sim no)
-		(at 144.78 150.5 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left top)
-		)
-		(uuid "b1c0f034-9555-5033-9067-b09238699753")
-	)
-	(text "pin 62"
-		(exclude_from_sim no)
-		(at 68.58 150.5 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left top)
-		)
-		(uuid "bbf3466b-5eb6-5128-9c75-a3fdd319ae9a")
-	)
-	(text "pin 95"
-		(exclude_from_sim no)
-		(at 208.28 150.5 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left top)
-		)
-		(uuid "be5653cc-e972-5e62-ba90-fa4b76c91e65")
+		(uuid "c97e6407-d888-5f01-936d-873a575bcfde")
 	)
 	(text "pin 17"
 		(exclude_from_sim no)
-		(at 17.78 150.5 0)
+		(at 259.08 123.825 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -7934,16 +7922,28 @@
 		)
 		(uuid "ccf25a61-ec31-5850-9aa5-76407a79a3a1")
 	)
-	(text "7 MHz, 16 chips: all read in 149 us (bus time)\nPlace R1, R2 at the MCU. CS_N lines are GPIO ports"
+	(text "BOOT SELECT"
 		(exclude_from_sim no)
-		(at 102.87 247.65 0)
+		(at 168.91 163.83 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "ce7052f2-8482-53c3-9bdb-c7e7e6583ae9")
+	)
+	(text "50 MHz RMII_REF_CLK comes\nfrom the PHY block\nPHY_RST_N: low holds\nthe PHY in reset"
+		(exclude_from_sim no)
+		(at 69.85 132.08 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left top)
 		)
-		(uuid "d2b4cc13-4120-5b22-b3a6-6fa1e692493b")
+		(uuid "d165d363-ca5d-59bb-bcdf-f8ac6c5fc213")
 	)
 	(text "MCU PORTS A TO D"
 		(exclude_from_sim no)
@@ -7968,9 +7968,9 @@
 		)
 		(uuid "dd14e798-a58e-5593-a329-175c82b0a97b")
 	)
-	(text "SPI BUS (SPI5)"
+	(text "STATUS LED"
 		(exclude_from_sim no)
-		(at 100.33 214.63 0)
+		(at 168.91 214.63 0)
 		(effects
 			(font
 				(size 1.524 1.524)
@@ -7978,23 +7978,22 @@
 			)
 			(justify left top)
 		)
-		(uuid "de60de62-d1f3-5347-b409-74f102d2e451")
+		(uuid "ec74e605-7b80-5522-9983-52d985f5fddf")
 	)
-	(text "RESET"
+	(text "pin 95"
 		(exclude_from_sim no)
-		(at 100.33 163.83 0)
+		(at 358.14 151.765 0)
 		(effects
 			(font
-				(size 1.524 1.524)
-				(bold yes)
+				(size 1.27 1.27)
 			)
 			(justify left top)
 		)
-		(uuid "f0e3342b-4af3-52ec-9c0f-2cc200da3e0e")
+		(uuid "f274ace2-a026-530a-bef4-97c356c33256")
 	)
 	(text "pin 108"
 		(exclude_from_sim no)
-		(at 106.68 150.5 0)
+		(at 374.65 123.825 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -8005,7 +8004,7 @@
 	)
 	(text "DECOUPLING: ONE CAPACITOR AT EACH PIN"
 		(exclude_from_sim no)
-		(at 13.97 124.46 0)
+		(at 247.65 99.06 0)
 		(effects
 			(font
 				(size 1.524 1.524)
@@ -8015,20 +8014,21 @@
 		)
 		(uuid "f47d0934-6e0d-5347-8f5d-4b1734686d70")
 	)
-	(text "Red, on when PG0 is high. V3V3 max / R4 min = 1.936 mA\neven with D1 shorted"
+	(text "DEBUG, 10-PIN ARM HEADER"
 		(exclude_from_sim no)
-		(at 171.45 247.65 0)
+		(at 13.97 214.63 0)
 		(effects
 			(font
-				(size 1.27 1.27)
+				(size 1.524 1.524)
+				(bold yes)
 			)
 			(justify left top)
 		)
-		(uuid "fa727f39-bdae-5723-992e-9292013cfb47")
+		(uuid "f706d6cd-614a-50a2-817c-9f05717d0697")
 	)
 	(text "pin 52"
 		(exclude_from_sim no)
-		(at 55.88 150.5 0)
+		(at 308.61 123.825 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -8038,390 +8038,378 @@
 		(uuid "fbd2972a-9731-56eb-96e3-7d415306d3b8")
 	)
 	(junction
-		(at 41.91 234.95)
+		(at 41.91 229.87)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "01181ea8-08bd-53b1-affc-591debce314d")
 	)
 	(junction
-		(at 172.72 148.59)
+		(at 311.15 134.62)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "029eb37b-dd80-50b5-878e-1beed46d1e0b")
 	)
 	(junction
-		(at 223.52 148.59)
+		(at 360.68 149.86)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "0494fabd-95a0-5a80-9516-1c6bae1d0c0d")
 	)
 	(junction
-		(at 160.02 148.59)
+		(at 294.64 134.62)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "05ad5cb3-68ee-53d1-a583-fc59789015d2")
 	)
 	(junction
-		(at 111.76 193.04)
+		(at 111.76 172.72)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "0bf97917-538b-5c7a-a2d9-9c0c6ceb63fa")
 	)
 	(junction
-		(at 320.04 50.8)
+		(at 320.04 43.18)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "0f8a8cd5-1a44-52ce-8b08-b67f370b6643")
 	)
 	(junction
-		(at 41.91 229.87)
+		(at 189.23 182.88)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "0fc4e294-b6d4-5b43-ad30-60c5e94f2c52")
 	)
 	(junction
-		(at 264.16 30.48)
+		(at 41.91 234.95)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "108e678c-8114-5a05-b8b6-8aabc7150682")
-	)
-	(junction
-		(at 320.04 63.5)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "15d9d53a-23af-5750-89a4-0ce13b7d7999")
-	)
-	(junction
-		(at 58.42 148.59)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "1d1f9d8d-a201-574e-80c6-c97356f7ca4b")
-	)
-	(junction
-		(at 109.22 148.59)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "23b6d4f1-6a82-54fd-88bf-afcb793ec148")
-	)
-	(junction
-		(at 264.16 33.02)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "2be76bf5-6abf-5062-b395-66ff280175a5")
-	)
-	(junction
-		(at 147.32 133.35)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "2c8a3ffd-5f68-5caf-9954-8b972de0faa0")
-	)
-	(junction
-		(at 189.23 182.88)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "30418f38-d1a7-5bd0-b084-02b9025bcbc8")
-	)
-	(junction
-		(at 39.37 177.8)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "33a5c290-654b-503b-8356-094d3437f72a")
-	)
-	(junction
-		(at 210.82 133.35)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "373f6b8a-ddba-530d-8f57-edab0556d6c9")
-	)
-	(junction
-		(at 345.44 63.5)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "37f1aad2-6c7f-543b-8b54-0ed0b336df0d")
-	)
-	(junction
-		(at 264.16 40.64)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "38b9ba8b-cfa9-5bdd-ac4c-b06eab296076")
-	)
-	(junction
-		(at 71.12 148.59)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "43946822-d8fb-5c80-ac68-808a6707900a")
-	)
-	(junction
-		(at 96.52 148.59)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "45920762-4d6e-5715-bb11-a5239ea4c866")
-	)
-	(junction
-		(at 349.25 134.62)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "47dd6048-5937-5f55-b957-67ff2c3f5557")
-	)
-	(junction
-		(at 320.04 43.18)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "519f4de7-7536-56a3-bc63-f2bc4ad920ed")
-	)
-	(junction
-		(at 185.42 133.35)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "51d434ff-5648-5c41-a0c5-681f94e34ee5")
-	)
-	(junction
-		(at 264.16 35.56)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "52a66d11-b847-5b69-afb7-316cfa7e7faf")
-	)
-	(junction
-		(at 69.85 177.8)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "547c02bd-38dc-59dd-9281-57ef8348df73")
-	)
-	(junction
-		(at 264.16 53.34)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "566a5143-a60e-5275-aa34-479e49e68e93")
-	)
-	(junction
-		(at 71.12 133.35)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "582f19bd-0553-5f9e-8f5f-beebf1f511a9")
-	)
-	(junction
-		(at 134.62 133.35)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "63c2f621-8918-50e9-823b-79f15766cd12")
-	)
-	(junction
-		(at 185.42 148.59)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "6d3b20a3-24ec-502a-9c55-a731068a3310")
-	)
-	(junction
-		(at 198.12 133.35)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "6ec0213c-9520-561d-8044-02f44ffcd0a6")
-	)
-	(junction
-		(at 320.04 35.56)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "76c96baa-64ef-5cef-92aa-fa5cdb4c9228")
-	)
-	(junction
-		(at 121.92 133.35)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "7911b2b6-1694-590b-9de8-a0496920f30b")
-	)
-	(junction
-		(at 83.82 148.59)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "79d2ac1d-fbfe-5ba5-b0a5-9c2a560a30d7")
-	)
-	(junction
-		(at 33.02 148.59)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "7cba9c71-0d58-5480-a1b6-dd22714b3dbc")
-	)
-	(junction
-		(at 320.04 45.72)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "7ce34d7b-b38f-59f6-9204-21813dcbdb79")
-	)
-	(junction
-		(at 147.32 148.59)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "8aad9cf1-6543-539a-81df-77df9bf84a12")
-	)
-	(junction
-		(at 320.04 40.64)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "8b191204-8193-5911-99f6-ab9bf10e9542")
-	)
-	(junction
-		(at 264.16 45.72)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "8d606adb-eb11-5235-9c64-9923663e9ca8")
-	)
-	(junction
-		(at 210.82 148.59)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "9050d892-17c8-5d35-9ee0-568a6fe9ac45")
-	)
-	(junction
-		(at 96.52 133.35)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "9582e0f2-5c23-5b00-830c-bbf58a92d968")
-	)
-	(junction
-		(at 264.16 43.18)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "98c87cae-376f-5625-9435-67fc3146cd29")
-	)
-	(junction
-		(at 320.04 30.48)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "9fe1d332-b30c-5ff3-a103-84cea96c4744")
-	)
-	(junction
-		(at 264.16 38.1)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "a5b9ecb4-3dd6-501f-904c-a52fb060b435")
+		(uuid "155d3ce3-6bfc-55ec-9d39-696f2585dd47")
 	)
 	(junction
 		(at 320.04 48.26)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "aa2260f3-d4d0-5168-a237-ead965cdf66d")
+		(uuid "15d9d53a-23af-5750-89a4-0ce13b7d7999")
 	)
 	(junction
-		(at 58.42 133.35)
+		(at 294.64 106.68)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "ac7a11b0-0258-52a6-ae3b-3064123b380d")
+		(uuid "1d1f9d8d-a201-574e-80c6-c97356f7ca4b")
 	)
 	(junction
-		(at 83.82 133.35)
+		(at 360.68 106.68)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "b197805b-9045-52f8-a567-c4da8e6b20c4")
+		(uuid "23b6d4f1-6a82-54fd-88bf-afcb793ec148")
+	)
+	(junction
+		(at 261.62 134.62)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "2c8a3ffd-5f68-5caf-9954-8b972de0faa0")
+	)
+	(junction
+		(at 111.76 193.04)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "30418f38-d1a7-5bd0-b084-02b9025bcbc8")
+	)
+	(junction
+		(at 187.96 133.35)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "33a5c290-654b-503b-8356-094d3437f72a")
+	)
+	(junction
+		(at 344.17 149.86)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "373f6b8a-ddba-530d-8f57-edab0556d6c9")
+	)
+	(junction
+		(at 320.04 50.8)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "37f1aad2-6c7f-543b-8b54-0ed0b336df0d")
+	)
+	(junction
+		(at 264.16 33.02)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "38b9ba8b-cfa9-5bdd-ac4c-b06eab296076")
+	)
+	(junction
+		(at 311.15 106.68)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "43946822-d8fb-5c80-ac68-808a6707900a")
+	)
+	(junction
+		(at 344.17 106.68)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "45920762-4d6e-5715-bb11-a5239ea4c866")
+	)
+	(junction
+		(at 377.19 149.86)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "47dd6048-5937-5f55-b957-67ff2c3f5557")
+	)
+	(junction
+		(at 320.04 35.56)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "519f4de7-7536-56a3-bc63-f2bc4ad920ed")
+	)
+	(junction
+		(at 311.15 149.86)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "51d434ff-5648-5c41-a0c5-681f94e34ee5")
+	)
+	(junction
+		(at 39.37 177.8)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "547c02bd-38dc-59dd-9281-57ef8348df73")
+	)
+	(junction
+		(at 264.16 43.18)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "566a5143-a60e-5275-aa34-479e49e68e93")
+	)
+	(junction
+		(at 294.64 121.92)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "582f19bd-0553-5f9e-8f5f-beebf1f511a9")
+	)
+	(junction
+		(at 377.19 121.92)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "63c2f621-8918-50e9-823b-79f15766cd12")
+	)
+	(junction
+		(at 327.66 134.62)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "6d3b20a3-24ec-502a-9c55-a731068a3310")
+	)
+	(junction
+		(at 327.66 149.86)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "6ec0213c-9520-561d-8044-02f44ffcd0a6")
 	)
 	(junction
 		(at 320.04 27.94)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "bee34d3c-cb3a-5183-92a5-8683b4c92c9b")
+		(uuid "76c96baa-64ef-5cef-92aa-fa5cdb4c9228")
 	)
 	(junction
-		(at 264.16 48.26)
+		(at 360.68 121.92)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "c09fa9d6-6ce7-5812-be87-0b00b560f285")
+		(uuid "7911b2b6-1694-590b-9de8-a0496920f30b")
 	)
 	(junction
-		(at 320.04 33.02)
+		(at 327.66 106.68)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "c1255fec-67da-5c22-bd58-e7bc5884b6df")
+		(uuid "79d2ac1d-fbfe-5ba5-b0a5-9c2a560a30d7")
 	)
 	(junction
-		(at 45.72 133.35)
+		(at 345.44 63.5)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "c1ea9e2b-3080-5289-99ce-fec29e7ee95a")
-	)
-	(junction
-		(at 320.04 53.34)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "c369e98c-77eb-5f82-881c-87e3113ea33f")
-	)
-	(junction
-		(at 198.12 148.59)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "c4cde7de-4353-5989-9542-27089f2116b4")
-	)
-	(junction
-		(at 20.32 133.35)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "c595c2a4-0714-5f03-b0dd-05c4e4a7c60c")
-	)
-	(junction
-		(at 160.02 133.35)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "c9e5e378-4f1e-5eae-b262-f7f18ae1c6ab")
-	)
-	(junction
-		(at 111.76 172.72)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "ca49dad8-13e6-53bc-81c2-ce172c4c410f")
-	)
-	(junction
-		(at 109.22 133.35)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "d28f13a7-6f5f-5530-83c3-57772b45935b")
-	)
-	(junction
-		(at 33.02 133.35)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "d4cbf8be-821c-5a07-b46a-e2592fa42a36")
-	)
-	(junction
-		(at 134.62 148.59)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "d7c3522c-00bc-5da5-8a2c-7e21a1559331")
-	)
-	(junction
-		(at 54.61 193.04)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "db228873-5092-5b26-9b3e-d69ee3fbf70b")
+		(uuid "7cba9c71-0d58-5480-a1b6-dd22714b3dbc")
 	)
 	(junction
 		(at 320.04 38.1)
 		(diameter 0)
 		(color 0 0 0 0)
+		(uuid "7ce34d7b-b38f-59f6-9204-21813dcbdb79")
+	)
+	(junction
+		(at 278.13 134.62)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "8aad9cf1-6543-539a-81df-77df9bf84a12")
+	)
+	(junction
+		(at 320.04 33.02)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "8b191204-8193-5911-99f6-ab9bf10e9542")
+	)
+	(junction
+		(at 264.16 38.1)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "8d606adb-eb11-5235-9c64-9923663e9ca8")
+	)
+	(junction
+		(at 360.68 134.62)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "9050d892-17c8-5d35-9ee0-568a6fe9ac45")
+	)
+	(junction
+		(at 327.66 121.92)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "9582e0f2-5c23-5b00-830c-bbf58a92d968")
+	)
+	(junction
+		(at 264.16 35.56)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "98c87cae-376f-5625-9435-67fc3146cd29")
+	)
+	(junction
+		(at 264.16 48.26)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "9fe1d332-b30c-5ff3-a103-84cea96c4744")
+	)
+	(junction
+		(at 264.16 30.48)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "a5b9ecb4-3dd6-501f-904c-a52fb060b435")
+	)
+	(junction
+		(at 320.04 40.64)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "aa2260f3-d4d0-5168-a237-ead965cdf66d")
+	)
+	(junction
+		(at 278.13 121.92)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "ac7a11b0-0258-52a6-ae3b-3064123b380d")
+	)
+	(junction
+		(at 311.15 121.92)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "b197805b-9045-52f8-a567-c4da8e6b20c4")
+	)
+	(junction
+		(at 264.16 45.72)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "bee34d3c-cb3a-5183-92a5-8683b4c92c9b")
+	)
+	(junction
+		(at 264.16 40.64)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "c09fa9d6-6ce7-5812-be87-0b00b560f285")
+	)
+	(junction
+		(at 264.16 53.34)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "c1255fec-67da-5c22-bd58-e7bc5884b6df")
+	)
+	(junction
+		(at 261.62 106.68)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "c1ea9e2b-3080-5289-99ce-fec29e7ee95a")
+	)
+	(junction
+		(at 320.04 45.72)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "c369e98c-77eb-5f82-881c-87e3113ea33f")
+	)
+	(junction
+		(at 344.17 134.62)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "c4cde7de-4353-5989-9542-27089f2116b4")
+	)
+	(junction
+		(at 320.04 53.34)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "c595c2a4-0714-5f03-b0dd-05c4e4a7c60c")
+	)
+	(junction
+		(at 278.13 149.86)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "c9e5e378-4f1e-5eae-b262-f7f18ae1c6ab")
+	)
+	(junction
+		(at 54.61 193.04)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "ca49dad8-13e6-53bc-81c2-ce172c4c410f")
+	)
+	(junction
+		(at 344.17 121.92)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "d28f13a7-6f5f-5530-83c3-57772b45935b")
+	)
+	(junction
+		(at 320.04 63.5)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "d4cbf8be-821c-5a07-b46a-e2592fa42a36")
+	)
+	(junction
+		(at 393.7 121.92)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "d7c3522c-00bc-5da5-8a2c-7e21a1559331")
+	)
+	(junction
+		(at 69.85 177.8)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "db228873-5092-5b26-9b3e-d69ee3fbf70b")
+	)
+	(junction
+		(at 320.04 30.48)
+		(diameter 0)
+		(color 0 0 0 0)
 		(uuid "e5513898-baa0-5156-a87c-171c992e66c0")
 	)
 	(junction
-		(at 45.72 148.59)
+		(at 278.13 106.68)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "ee5c3fac-c404-5ed0-ae0d-e14fc7e3e555")
 	)
 	(junction
-		(at 172.72 133.35)
+		(at 294.64 149.86)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "f3c60c11-3005-501f-91c2-93121a9c4420")
 	)
 	(junction
-		(at 121.92 148.59)
+		(at 377.19 106.68)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "ffdea8f5-e05c-5bd6-8998-89ed953d6515")
 	)
 	(no_connect
 		(at 46.99 232.41)
-		(uuid "4eb6ab2c-de35-58e9-9700-92f39c863805")
+		(uuid "98fb8b80-a506-52a2-9256-afe25a1295f2")
 	)
 	(no_connect
 		(at 59.69 232.41)
-		(uuid "b689e210-c91c-503e-a41b-18090aa7f7da")
+		(uuid "a68e1d8a-a8ea-56cd-8bc0-efd5ee54f37f")
 	)
 	(wire
 		(pts
@@ -8435,7 +8423,7 @@
 	)
 	(wire
 		(pts
-			(xy 45.72 148.59) (xy 58.42 148.59)
+			(xy 294.64 121.92) (xy 311.15 121.92)
 		)
 		(stroke
 			(width 0)
@@ -8452,6 +8440,16 @@
 			(type default)
 		)
 		(uuid "00d2b3ab-78cd-508f-a52c-16f03a9970d5")
+	)
+	(wire
+		(pts
+			(xy 189.23 171.45) (xy 189.23 170.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "02d753ff-4bdc-5796-b48c-04a2dc25470f")
 	)
 	(wire
 		(pts
@@ -8475,23 +8473,13 @@
 	)
 	(wire
 		(pts
-			(xy 45.72 133.35) (xy 58.42 133.35)
+			(xy 294.64 106.68) (xy 311.15 106.68)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "0675dd4a-2097-5a49-8571-0b7a25175e28")
-	)
-	(wire
-		(pts
-			(xy 104.14 172.72) (xy 111.76 172.72)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0679ac8a-0e6e-59c7-8f93-91061dd017ce")
 	)
 	(wire
 		(pts
@@ -8505,17 +8493,17 @@
 	)
 	(wire
 		(pts
-			(xy 173.99 228.6) (xy 186.69 228.6)
+			(xy 59.69 234.95) (xy 72.39 234.95)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "07fe2300-0622-5a5e-9a4c-8caf2760a455")
+		(uuid "09720645-e611-5983-8b97-fdd8d82eabbd")
 	)
 	(wire
 		(pts
-			(xy 109.22 133.35) (xy 109.22 137.16)
+			(xy 377.19 106.68) (xy 377.19 110.49)
 		)
 		(stroke
 			(width 0)
@@ -8565,33 +8553,13 @@
 	)
 	(wire
 		(pts
-			(xy 121.92 148.59) (xy 134.62 148.59)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0cb2fd54-fb58-5862-af5d-c0d1f182e9ab")
-	)
-	(wire
-		(pts
-			(xy 83.82 144.78) (xy 83.82 148.59)
+			(xy 344.17 118.11) (xy 344.17 121.92)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "0cead711-d3e0-5796-a740-6eef9a1a546d")
-	)
-	(wire
-		(pts
-			(xy 172.72 133.35) (xy 185.42 133.35)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0d36871a-4488-5cb9-91ec-fa0baf2eb73e")
 	)
 	(wire
 		(pts
@@ -8615,7 +8583,7 @@
 	)
 	(wire
 		(pts
-			(xy 54.61 182.88) (xy 54.61 193.04)
+			(xy 39.37 193.04) (xy 54.61 193.04)
 		)
 		(stroke
 			(width 0)
@@ -8635,7 +8603,7 @@
 	)
 	(wire
 		(pts
-			(xy 111.76 172.72) (xy 111.76 177.8)
+			(xy 104.14 172.72) (xy 111.76 172.72)
 		)
 		(stroke
 			(width 0)
@@ -8655,7 +8623,7 @@
 	)
 	(wire
 		(pts
-			(xy 58.42 133.35) (xy 71.12 133.35)
+			(xy 311.15 106.68) (xy 327.66 106.68)
 		)
 		(stroke
 			(width 0)
@@ -8665,7 +8633,7 @@
 	)
 	(wire
 		(pts
-			(xy 39.37 193.04) (xy 54.61 193.04)
+			(xy 39.37 177.8) (xy 39.37 182.88)
 		)
 		(stroke
 			(width 0)
@@ -8695,7 +8663,7 @@
 	)
 	(wire
 		(pts
-			(xy 54.61 193.04) (xy 54.61 194.31)
+			(xy 54.61 193.04) (xy 69.85 193.04)
 		)
 		(stroke
 			(width 0)
@@ -8715,7 +8683,7 @@
 	)
 	(wire
 		(pts
-			(xy 71.12 133.35) (xy 71.12 137.16)
+			(xy 327.66 106.68) (xy 327.66 110.49)
 		)
 		(stroke
 			(width 0)
@@ -8745,6 +8713,16 @@
 	)
 	(wire
 		(pts
+			(xy 327.66 134.62) (xy 344.17 134.62)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1d3727f3-da81-54e4-b7fd-8f023c9a91c2")
+	)
+	(wire
+		(pts
 			(xy 218.44 68.58) (xy 237.49 68.58)
 		)
 		(stroke
@@ -8755,17 +8733,7 @@
 	)
 	(wire
 		(pts
-			(xy 185.42 133.35) (xy 185.42 137.16)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1debb581-c1a2-5d78-ad69-22560b6cb53d")
-	)
-	(wire
-		(pts
-			(xy 121.92 133.35) (xy 121.92 137.16)
+			(xy 393.7 106.68) (xy 393.7 110.49)
 		)
 		(stroke
 			(width 0)
@@ -8795,13 +8763,13 @@
 	)
 	(wire
 		(pts
-			(xy 185.42 133.35) (xy 198.12 133.35)
+			(xy 311.15 146.05) (xy 311.15 149.86)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "20332717-3eb6-59ab-b5cb-d21aafafec5f")
+		(uuid "2062204e-f786-5d9b-8cd8-2aebd4eccfb0")
 	)
 	(wire
 		(pts
@@ -8815,7 +8783,17 @@
 	)
 	(wire
 		(pts
-			(xy 147.32 148.59) (xy 160.02 148.59)
+			(xy 377.19 146.05) (xy 377.19 149.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "20abb093-c26c-5712-a402-c5af7c3edd95")
+	)
+	(wire
+		(pts
+			(xy 294.64 134.62) (xy 294.64 138.43)
 		)
 		(stroke
 			(width 0)
@@ -8845,17 +8823,7 @@
 	)
 	(wire
 		(pts
-			(xy 172.72 144.78) (xy 172.72 148.59)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "222373c4-03d8-5e95-be7b-c8138df9d95f")
-	)
-	(wire
-		(pts
-			(xy 33.02 148.59) (xy 45.72 148.59)
+			(xy 278.13 121.92) (xy 294.64 121.92)
 		)
 		(stroke
 			(width 0)
@@ -8865,7 +8833,7 @@
 	)
 	(wire
 		(pts
-			(xy 83.82 133.35) (xy 83.82 137.16)
+			(xy 344.17 106.68) (xy 344.17 110.49)
 		)
 		(stroke
 			(width 0)
@@ -8895,7 +8863,7 @@
 	)
 	(wire
 		(pts
-			(xy 83.82 148.59) (xy 96.52 148.59)
+			(xy 344.17 121.92) (xy 360.68 121.92)
 		)
 		(stroke
 			(width 0)
@@ -8915,23 +8883,23 @@
 	)
 	(wire
 		(pts
-			(xy 185.42 144.78) (xy 185.42 148.59)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "26a39965-3dca-54e3-ad90-959c8de8ae62")
-	)
-	(wire
-		(pts
-			(xy 58.42 148.59) (xy 71.12 148.59)
+			(xy 311.15 121.92) (xy 327.66 121.92)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "277c711c-6df8-512f-bb0e-ebd57716b114")
+	)
+	(wire
+		(pts
+			(xy 173.99 182.88) (xy 189.23 182.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "28949311-0c36-52b8-b10b-4a15ec01feb9")
 	)
 	(wire
 		(pts
@@ -8975,17 +8943,7 @@
 	)
 	(wire
 		(pts
-			(xy 39.37 190.5) (xy 39.37 193.04)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "2cabf06f-aa1f-5444-8e4e-8e24b50611cf")
-	)
-	(wire
-		(pts
-			(xy 58.42 133.35) (xy 58.42 137.16)
+			(xy 311.15 106.68) (xy 311.15 110.49)
 		)
 		(stroke
 			(width 0)
@@ -9002,6 +8960,16 @@
 			(type default)
 		)
 		(uuid "2d0339eb-d8ba-5c04-8212-5b5c789cb7fc")
+	)
+	(wire
+		(pts
+			(xy 393.7 121.92) (xy 401.32 121.92)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2d310b62-a3df-5cbc-881e-6510f927fd91")
 	)
 	(wire
 		(pts
@@ -9025,7 +8993,7 @@
 	)
 	(wire
 		(pts
-			(xy 71.12 133.35) (xy 83.82 133.35)
+			(xy 327.66 106.68) (xy 344.17 106.68)
 		)
 		(stroke
 			(width 0)
@@ -9035,7 +9003,7 @@
 	)
 	(wire
 		(pts
-			(xy 33.02 144.78) (xy 33.02 148.59)
+			(xy 278.13 118.11) (xy 278.13 121.92)
 		)
 		(stroke
 			(width 0)
@@ -9045,7 +9013,7 @@
 	)
 	(wire
 		(pts
-			(xy 111.76 193.04) (xy 111.76 194.31)
+			(xy 111.76 185.42) (xy 111.76 193.04)
 		)
 		(stroke
 			(width 0)
@@ -9055,13 +9023,23 @@
 	)
 	(wire
 		(pts
-			(xy 45.72 133.35) (xy 45.72 137.16)
+			(xy 294.64 106.68) (xy 294.64 110.49)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "31332d06-c2c1-5026-8360-02441e5760b0")
+	)
+	(wire
+		(pts
+			(xy 261.62 134.62) (xy 261.62 138.43)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3162974c-85a8-5c92-a604-c48214679862")
 	)
 	(wire
 		(pts
@@ -9075,13 +9053,23 @@
 	)
 	(wire
 		(pts
-			(xy 198.12 148.59) (xy 210.82 148.59)
+			(xy 360.68 134.62) (xy 360.68 138.43)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "34ec39dd-c66c-51a2-89bd-e5752cecea79")
+	)
+	(wire
+		(pts
+			(xy 261.62 149.86) (xy 278.13 149.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "360aa424-37fc-57ff-9694-5ad1e083d7e4")
 	)
 	(wire
 		(pts
@@ -9115,23 +9103,23 @@
 	)
 	(wire
 		(pts
-			(xy 256.54 116.84) (xy 287.02 116.84)
+			(xy 69.85 193.04) (xy 69.85 190.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "37b7664f-015b-5c68-b23d-83dd4631b2d6")
+	)
+	(wire
+		(pts
+			(xy 17.78 139.7) (xy 43.18 139.7)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "38d65bda-6f55-5564-b87f-976d209d6b34")
-	)
-	(wire
-		(pts
-			(xy 189.23 182.88) (xy 189.23 184.15)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "39121002-8937-59c8-a28b-85080d90aa4f")
 	)
 	(wire
 		(pts
@@ -9145,17 +9133,7 @@
 	)
 	(wire
 		(pts
-			(xy 342.9 134.62) (xy 349.25 134.62)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "3a410e63-d9d6-5db8-970e-439cd130705e")
-	)
-	(wire
-		(pts
-			(xy 41.91 227.33) (xy 41.91 229.87)
+			(xy 46.99 227.33) (xy 41.91 227.33)
 		)
 		(stroke
 			(width 0)
@@ -9185,16 +9163,6 @@
 	)
 	(wire
 		(pts
-			(xy 223.52 148.59) (xy 228.6 148.59)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "3e607cf8-faea-5998-ac66-edbaec15d387")
-	)
-	(wire
-		(pts
 			(xy 218.44 48.26) (xy 220.98 48.26)
 		)
 		(stroke
@@ -9205,13 +9173,13 @@
 	)
 	(wire
 		(pts
-			(xy 59.69 224.79) (xy 72.39 224.79)
+			(xy 327.66 146.05) (xy 327.66 149.86)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "3e8e90ec-9e08-5652-9bc3-53f81f3e98cb")
+		(uuid "3ed0f267-3a8f-5546-8d76-69a936dc9f2a")
 	)
 	(wire
 		(pts
@@ -9225,23 +9193,23 @@
 	)
 	(wire
 		(pts
-			(xy 160.02 144.78) (xy 160.02 148.59)
+			(xy 135.89 233.68) (xy 143.51 233.68)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "3f24c74a-9bf0-5fe7-bf2b-0843922cbac6")
+		(uuid "3fe7b6c6-856d-5810-812a-ad275a1e4048")
 	)
 	(wire
 		(pts
-			(xy 147.32 133.35) (xy 160.02 133.35)
+			(xy 344.17 149.86) (xy 360.68 149.86)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "3fa864f0-035c-5310-9237-3c385713493e")
+		(uuid "3ff796fc-398f-5733-9d0c-733279539147")
 	)
 	(wire
 		(pts
@@ -9255,16 +9223,6 @@
 	)
 	(wire
 		(pts
-			(xy 210.82 133.35) (xy 223.52 133.35)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "41e22d13-3789-544c-a3d6-a1c050185c4b")
-	)
-	(wire
-		(pts
 			(xy 105.41 91.44) (xy 107.95 91.44)
 		)
 		(stroke
@@ -9275,7 +9233,17 @@
 	)
 	(wire
 		(pts
-			(xy 41.91 234.95) (xy 41.91 237.49)
+			(xy 199.39 228.6) (xy 207.01 228.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "467a2a41-4136-5a14-bad3-f722dada2b98")
+	)
+	(wire
+		(pts
+			(xy 46.99 234.95) (xy 41.91 234.95)
 		)
 		(stroke
 			(width 0)
@@ -9315,23 +9283,23 @@
 	)
 	(wire
 		(pts
-			(xy 41.91 229.87) (xy 41.91 234.95)
+			(xy 107.95 226.06) (xy 123.19 226.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4a3ccb74-ad05-5540-8f5b-1a9caf940e45")
+	)
+	(wire
+		(pts
+			(xy 46.99 229.87) (xy 41.91 229.87)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "4ad51ca7-5606-55a0-9469-dbae0afb8768")
-	)
-	(wire
-		(pts
-			(xy 198.12 144.78) (xy 198.12 148.59)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4b078dde-5fb9-5e3f-939b-d5f833ee0729")
 	)
 	(wire
 		(pts
@@ -9342,16 +9310,6 @@
 			(type default)
 		)
 		(uuid "4b30266f-c5dc-5b72-bea8-08aa0b6c6fbf")
-	)
-	(wire
-		(pts
-			(xy 210.82 133.35) (xy 210.82 137.16)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4bac968c-5485-52c3-83c8-68cc17a10385")
 	)
 	(wire
 		(pts
@@ -9385,16 +9343,6 @@
 	)
 	(wire
 		(pts
-			(xy 59.69 229.87) (xy 72.39 229.87)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4df8a3fa-8dc3-532c-8963-0ca9c707bdce")
-	)
-	(wire
-		(pts
 			(xy 218.44 71.12) (xy 238.76 71.12)
 		)
 		(stroke
@@ -9412,6 +9360,16 @@
 			(type default)
 		)
 		(uuid "4e2c5e5f-a465-5850-95ae-1eb70bf8e466")
+	)
+	(wire
+		(pts
+			(xy 41.91 229.87) (xy 41.91 234.95)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4eb6ab2c-de35-58e9-9700-92f39c863805")
 	)
 	(wire
 		(pts
@@ -9485,7 +9443,7 @@
 	)
 	(wire
 		(pts
-			(xy 256.54 129.54) (xy 287.02 129.54)
+			(xy 17.78 152.4) (xy 43.18 152.4)
 		)
 		(stroke
 			(width 0)
@@ -9535,16 +9493,6 @@
 	)
 	(wire
 		(pts
-			(xy 46.99 224.79) (xy 39.37 224.79)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "57b6a88a-05dc-5b7f-a494-aefe9bff36c9")
-	)
-	(wire
-		(pts
 			(xy 44.45 43.18) (xy 20.32 43.18)
 		)
 		(stroke
@@ -9585,7 +9533,17 @@
 	)
 	(wire
 		(pts
-			(xy 172.72 148.59) (xy 185.42 148.59)
+			(xy 59.69 224.79) (xy 72.39 224.79)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5bc55ab7-3af6-5c97-9999-09b6dad295f4")
+	)
+	(wire
+		(pts
+			(xy 327.66 134.62) (xy 327.66 138.43)
 		)
 		(stroke
 			(width 0)
@@ -9615,7 +9573,7 @@
 	)
 	(wire
 		(pts
-			(xy 20.32 133.35) (xy 20.32 132.08)
+			(xy 360.68 134.62) (xy 377.19 134.62)
 		)
 		(stroke
 			(width 0)
@@ -9635,7 +9593,7 @@
 	)
 	(wire
 		(pts
-			(xy 210.82 148.59) (xy 223.52 148.59)
+			(xy 377.19 134.62) (xy 377.19 138.43)
 		)
 		(stroke
 			(width 0)
@@ -9645,7 +9603,7 @@
 	)
 	(wire
 		(pts
-			(xy 33.02 133.35) (xy 45.72 133.35)
+			(xy 278.13 106.68) (xy 294.64 106.68)
 		)
 		(stroke
 			(width 0)
@@ -9662,6 +9620,16 @@
 			(type default)
 		)
 		(uuid "65add903-c79c-5b89-b5de-d6326b336ce3")
+	)
+	(wire
+		(pts
+			(xy 134.62 193.04) (xy 134.62 187.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "65e9ffe7-57fe-5ec9-8eb2-7efec7db7a43")
 	)
 	(wire
 		(pts
@@ -9685,7 +9653,17 @@
 	)
 	(wire
 		(pts
-			(xy 160.02 148.59) (xy 172.72 148.59)
+			(xy 17.78 154.94) (xy 43.18 154.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "67a23989-3f0c-5890-8e81-e53a46c35a48")
+	)
+	(wire
+		(pts
+			(xy 311.15 134.62) (xy 311.15 138.43)
 		)
 		(stroke
 			(width 0)
@@ -9705,7 +9683,7 @@
 	)
 	(wire
 		(pts
-			(xy 256.54 119.38) (xy 287.02 119.38)
+			(xy 17.78 142.24) (xy 43.18 142.24)
 		)
 		(stroke
 			(width 0)
@@ -9715,7 +9693,7 @@
 	)
 	(wire
 		(pts
-			(xy 20.32 144.78) (xy 20.32 148.59)
+			(xy 261.62 118.11) (xy 261.62 121.92)
 		)
 		(stroke
 			(width 0)
@@ -9755,16 +9733,6 @@
 	)
 	(wire
 		(pts
-			(xy 69.85 177.8) (xy 69.85 182.88)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "6bc08b77-f1ea-5601-a3bc-9d6a9ccd1c2e")
-	)
-	(wire
-		(pts
 			(xy 105.41 78.74) (xy 107.95 78.74)
 		)
 		(stroke
@@ -9772,16 +9740,6 @@
 			(type default)
 		)
 		(uuid "6be57629-9f90-5302-86eb-6479459080e3")
-	)
-	(wire
-		(pts
-			(xy 58.42 177.8) (xy 69.85 177.8)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "6c00bae4-2493-54fe-8ac2-88cf2cce9a34")
 	)
 	(wire
 		(pts
@@ -9805,6 +9763,26 @@
 	)
 	(wire
 		(pts
+			(xy 311.15 134.62) (xy 327.66 134.62)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6dd937b1-14a1-55a1-8578-8f1027268ee0")
+	)
+	(wire
+		(pts
+			(xy 189.23 181.61) (xy 189.23 182.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6f93ce64-9dc1-508b-a5fe-385c621176b7")
+	)
+	(wire
+		(pts
 			(xy 162.56 33.02) (xy 160.02 33.02)
 		)
 		(stroke
@@ -9825,27 +9803,17 @@
 	)
 	(wire
 		(pts
-			(xy 172.72 133.35) (xy 172.72 137.16)
+			(xy 54.61 193.04) (xy 54.61 194.31)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "72132102-59fb-53f0-ae78-1d7013bb59e8")
+		(uuid "73ea4ba9-abba-50ad-b322-01299eea92fb")
 	)
 	(wire
 		(pts
-			(xy 39.37 177.8) (xy 39.37 182.88)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "757d6e69-126b-5261-a976-83624f28bcc5")
-	)
-	(wire
-		(pts
-			(xy 121.92 144.78) (xy 121.92 148.59)
+			(xy 393.7 118.11) (xy 393.7 121.92)
 		)
 		(stroke
 			(width 0)
@@ -9855,7 +9823,7 @@
 	)
 	(wire
 		(pts
-			(xy 256.54 111.76) (xy 287.02 111.76)
+			(xy 17.78 134.62) (xy 43.18 134.62)
 		)
 		(stroke
 			(width 0)
@@ -9885,17 +9853,7 @@
 	)
 	(wire
 		(pts
-			(xy 160.02 133.35) (xy 172.72 133.35)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "776cc42f-5e3f-5ba6-9a43-8f96cf047f5a")
-	)
-	(wire
-		(pts
-			(xy 189.23 171.45) (xy 189.23 170.18)
+			(xy 189.23 182.88) (xy 189.23 184.15)
 		)
 		(stroke
 			(width 0)
@@ -9935,7 +9893,7 @@
 	)
 	(wire
 		(pts
-			(xy 228.6 148.59) (xy 228.6 149.86)
+			(xy 259.08 134.62) (xy 261.62 134.62)
 		)
 		(stroke
 			(width 0)
@@ -9955,7 +9913,7 @@
 	)
 	(wire
 		(pts
-			(xy 69.85 177.8) (xy 82.55 177.8)
+			(xy 58.42 177.8) (xy 69.85 177.8)
 		)
 		(stroke
 			(width 0)
@@ -9985,7 +9943,7 @@
 	)
 	(wire
 		(pts
-			(xy 111.76 185.42) (xy 111.76 193.04)
+			(xy 111.76 172.72) (xy 134.62 172.72)
 		)
 		(stroke
 			(width 0)
@@ -9995,7 +9953,7 @@
 	)
 	(wire
 		(pts
-			(xy 46.99 229.87) (xy 41.91 229.87)
+			(xy 46.99 224.79) (xy 39.37 224.79)
 		)
 		(stroke
 			(width 0)
@@ -10015,7 +9973,17 @@
 	)
 	(wire
 		(pts
-			(xy 109.22 144.78) (xy 109.22 148.59)
+			(xy 261.62 134.62) (xy 278.13 134.62)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8171a162-863b-571b-b27d-15f7bae73ec4")
+	)
+	(wire
+		(pts
+			(xy 377.19 118.11) (xy 377.19 121.92)
 		)
 		(stroke
 			(width 0)
@@ -10035,7 +10003,7 @@
 	)
 	(wire
 		(pts
-			(xy 33.02 133.35) (xy 33.02 137.16)
+			(xy 278.13 106.68) (xy 278.13 110.49)
 		)
 		(stroke
 			(width 0)
@@ -10045,7 +10013,27 @@
 	)
 	(wire
 		(pts
-			(xy 69.85 193.04) (xy 69.85 190.5)
+			(xy 384.81 149.86) (xy 384.81 151.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "85c27e9c-e9a9-5d69-87c8-d2a17f61b54c")
+	)
+	(wire
+		(pts
+			(xy 294.64 146.05) (xy 294.64 149.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "85ff2814-a64d-5be7-beed-fc8d593595d4")
+	)
+	(wire
+		(pts
+			(xy 39.37 190.5) (xy 39.37 193.04)
 		)
 		(stroke
 			(width 0)
@@ -10085,6 +10073,16 @@
 	)
 	(wire
 		(pts
+			(xy 111.76 193.04) (xy 111.76 194.31)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "86daa174-912f-5b55-8b47-31f1b465effd")
+	)
+	(wire
+		(pts
 			(xy 44.45 45.72) (xy 41.91 45.72)
 		)
 		(stroke
@@ -10115,16 +10113,6 @@
 	)
 	(wire
 		(pts
-			(xy 111.76 172.72) (xy 134.62 172.72)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "894b8915-a40e-519b-b6af-cafa648d8597")
-	)
-	(wire
-		(pts
 			(xy 105.41 86.36) (xy 107.95 86.36)
 		)
 		(stroke
@@ -10135,7 +10123,7 @@
 	)
 	(wire
 		(pts
-			(xy 111.76 193.04) (xy 134.62 193.04)
+			(xy 111.76 172.72) (xy 111.76 177.8)
 		)
 		(stroke
 			(width 0)
@@ -10145,7 +10133,7 @@
 	)
 	(wire
 		(pts
-			(xy 20.32 133.35) (xy 33.02 133.35)
+			(xy 261.62 106.68) (xy 278.13 106.68)
 		)
 		(stroke
 			(width 0)
@@ -10165,17 +10153,7 @@
 	)
 	(wire
 		(pts
-			(xy 349.25 134.62) (xy 349.25 137.16)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8b2e3cc5-164c-5bc0-9364-e9290aca9c53")
-	)
-	(wire
-		(pts
-			(xy 134.62 193.04) (xy 134.62 187.96)
+			(xy 134.62 172.72) (xy 134.62 177.8)
 		)
 		(stroke
 			(width 0)
@@ -10185,7 +10163,17 @@
 	)
 	(wire
 		(pts
-			(xy 256.54 124.46) (xy 287.02 124.46)
+			(xy 69.85 177.8) (xy 82.55 177.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8b7a49fb-cc32-5083-b6d0-d1ea4c4234d5")
+	)
+	(wire
+		(pts
+			(xy 17.78 147.32) (xy 43.18 147.32)
 		)
 		(stroke
 			(width 0)
@@ -10205,7 +10193,7 @@
 	)
 	(wire
 		(pts
-			(xy 345.44 109.22) (xy 370.84 109.22)
+			(xy 111.76 132.08) (xy 134.62 132.08)
 		)
 		(stroke
 			(width 0)
@@ -10225,7 +10213,17 @@
 	)
 	(wire
 		(pts
-			(xy 185.42 148.59) (xy 198.12 148.59)
+			(xy 219.71 228.6) (xy 219.71 233.68)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8e11b1f5-9220-5d1c-be8b-4001b8b88460")
+	)
+	(wire
+		(pts
+			(xy 344.17 134.62) (xy 344.17 138.43)
 		)
 		(stroke
 			(width 0)
@@ -10245,17 +10243,7 @@
 	)
 	(wire
 		(pts
-			(xy 135.89 226.06) (xy 143.51 226.06)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8eccf820-df7a-5f59-bb07-5b3b8d2f0f42")
-	)
-	(wire
-		(pts
-			(xy 71.12 148.59) (xy 83.82 148.59)
+			(xy 327.66 121.92) (xy 344.17 121.92)
 		)
 		(stroke
 			(width 0)
@@ -10265,13 +10253,13 @@
 	)
 	(wire
 		(pts
-			(xy 46.99 234.95) (xy 41.91 234.95)
+			(xy 278.13 134.62) (xy 294.64 134.62)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "8f753d15-f038-5f27-968c-d4bb88ad0e2c")
+		(uuid "90c4fc6f-af2a-5f20-9d30-eec196a212d9")
 	)
 	(wire
 		(pts
@@ -10285,13 +10273,23 @@
 	)
 	(wire
 		(pts
-			(xy 256.54 121.92) (xy 287.02 121.92)
+			(xy 17.78 144.78) (xy 43.18 144.78)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "923e6e4b-f09a-5625-9132-076958928e71")
+	)
+	(wire
+		(pts
+			(xy 261.62 146.05) (xy 261.62 149.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "948e8811-d9c6-5619-9e3e-c2507a44d7c4")
 	)
 	(wire
 		(pts
@@ -10302,26 +10300,6 @@
 			(type default)
 		)
 		(uuid "94d02eaf-fa83-5700-a2c1-5a86c2b637e2")
-	)
-	(wire
-		(pts
-			(xy 107.95 241.3) (xy 143.51 241.3)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "94ffab30-88e9-5984-8620-d5063a05d434")
-	)
-	(wire
-		(pts
-			(xy 223.52 144.78) (xy 223.52 148.59)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "9710ca30-9834-5856-a846-1516c07bd993")
 	)
 	(wire
 		(pts
@@ -10345,26 +10323,6 @@
 	)
 	(wire
 		(pts
-			(xy 134.62 172.72) (xy 134.62 177.8)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "9b5224cf-f93b-5f54-a8d4-d5b4484434b7")
-	)
-	(wire
-		(pts
-			(xy 147.32 133.35) (xy 147.32 137.16)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "9bf7bea9-db08-5fa0-a23e-5e46c33bd7b1")
-	)
-	(wire
-		(pts
 			(xy 218.44 35.56) (xy 220.98 35.56)
 		)
 		(stroke
@@ -10375,7 +10333,7 @@
 	)
 	(wire
 		(pts
-			(xy 256.54 127) (xy 287.02 127)
+			(xy 17.78 149.86) (xy 43.18 149.86)
 		)
 		(stroke
 			(width 0)
@@ -10385,13 +10343,43 @@
 	)
 	(wire
 		(pts
-			(xy 58.42 144.78) (xy 58.42 148.59)
+			(xy 111.76 137.16) (xy 134.62 137.16)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9d2db19f-4d7e-5df0-8370-79d521a0c1f6")
+	)
+	(wire
+		(pts
+			(xy 311.15 118.11) (xy 311.15 121.92)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "9d4ffe75-13b6-59c6-9fa0-22bab2829852")
+	)
+	(wire
+		(pts
+			(xy 327.66 149.86) (xy 344.17 149.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9e3d3a1d-5bb3-568a-8802-72e90e1fba49")
+	)
+	(wire
+		(pts
+			(xy 26.67 177.8) (xy 39.37 177.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9f6b2b10-2c48-59c1-bdfd-008b632f1b9c")
 	)
 	(wire
 		(pts
@@ -10425,33 +10413,23 @@
 	)
 	(wire
 		(pts
-			(xy 26.67 177.8) (xy 39.37 177.8)
+			(xy 111.76 193.04) (xy 134.62 193.04)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "a1526b18-7ac7-55d6-9909-f9049bf0971c")
+		(uuid "a18df199-1cd6-56a7-9ce3-a1d5af7895b3")
 	)
 	(wire
 		(pts
-			(xy 96.52 148.59) (xy 109.22 148.59)
+			(xy 360.68 121.92) (xy 377.19 121.92)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "a67e2064-9eb1-5fdd-91d3-08d5d451c642")
-	)
-	(wire
-		(pts
-			(xy 59.69 227.33) (xy 72.39 227.33)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a68e1d8a-a8ea-56cd-8bc0-efd5ee54f37f")
 	)
 	(wire
 		(pts
@@ -10475,26 +10453,6 @@
 	)
 	(wire
 		(pts
-			(xy 46.99 227.33) (xy 41.91 227.33)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a82f8f4d-0f09-5b2c-a28e-40c0ad02a1a7")
-	)
-	(wire
-		(pts
-			(xy 349.25 134.62) (xy 374.65 134.62)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a8c26172-79ba-5cbb-8f09-5e8da3f73c80")
-	)
-	(wire
-		(pts
 			(xy 320.04 63.5) (xy 345.44 63.5)
 		)
 		(stroke
@@ -10505,13 +10463,13 @@
 	)
 	(wire
 		(pts
-			(xy 121.92 133.35) (xy 134.62 133.35)
+			(xy 187.96 143.51) (xy 187.96 144.78)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "aa0630e2-9512-516a-8fee-5901ac515179")
+		(uuid "aa468a94-ba33-530d-bba4-707bf8adc493")
 	)
 	(wire
 		(pts
@@ -10535,13 +10493,13 @@
 	)
 	(wire
 		(pts
-			(xy 107.95 226.06) (xy 123.19 226.06)
+			(xy 54.61 182.88) (xy 54.61 193.04)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "ad3e750b-b9e8-58c0-8c10-45a7c81dd6e5")
+		(uuid "ad47c16f-59b5-54fd-94c1-c3465aa1d017")
 	)
 	(wire
 		(pts
@@ -10555,6 +10513,16 @@
 	)
 	(wire
 		(pts
+			(xy 278.13 149.86) (xy 294.64 149.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ade78472-1026-5f70-b45a-fba211891cda")
+	)
+	(wire
+		(pts
 			(xy 218.44 30.48) (xy 220.98 30.48)
 		)
 		(stroke
@@ -10565,7 +10533,7 @@
 	)
 	(wire
 		(pts
-			(xy 109.22 148.59) (xy 121.92 148.59)
+			(xy 377.19 121.92) (xy 393.7 121.92)
 		)
 		(stroke
 			(width 0)
@@ -10575,13 +10543,23 @@
 	)
 	(wire
 		(pts
-			(xy 219.71 228.6) (xy 219.71 233.68)
+			(xy 344.17 146.05) (xy 344.17 149.86)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "b3358872-2fcf-5f64-8a8e-77bed555009a")
+		(uuid "b108cdb2-2cc7-51a9-ae3f-102bebab91fb")
+	)
+	(wire
+		(pts
+			(xy 278.13 146.05) (xy 278.13 149.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b1c0f034-9555-5033-9067-b09238699753")
 	)
 	(wire
 		(pts
@@ -10595,17 +10573,17 @@
 	)
 	(wire
 		(pts
-			(xy 134.62 144.78) (xy 134.62 148.59)
+			(xy 41.91 234.95) (xy 41.91 237.49)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "b6160c58-6fbe-587b-a282-d857f1036a3d")
+		(uuid "b689e210-c91c-503e-a41b-18090aa7f7da")
 	)
 	(wire
 		(pts
-			(xy 214.63 228.6) (xy 219.71 228.6)
+			(xy 173.99 228.6) (xy 186.69 228.6)
 		)
 		(stroke
 			(width 0)
@@ -10635,16 +10613,6 @@
 	)
 	(wire
 		(pts
-			(xy 199.39 228.6) (xy 207.01 228.6)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "b9eb1e61-d5b2-5fcd-beb9-ee8f41c1a4c0")
-	)
-	(wire
-		(pts
 			(xy 320.04 48.26) (xy 320.04 50.8)
 		)
 		(stroke
@@ -10665,7 +10633,7 @@
 	)
 	(wire
 		(pts
-			(xy 134.62 133.35) (xy 134.62 137.16)
+			(xy 401.32 121.92) (xy 401.32 123.19)
 		)
 		(stroke
 			(width 0)
@@ -10685,23 +10653,23 @@
 	)
 	(wire
 		(pts
-			(xy 210.82 144.78) (xy 210.82 148.59)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "bb434760-b006-53c4-acc0-7d46645ea628")
-	)
-	(wire
-		(pts
-			(xy 256.54 109.22) (xy 287.02 109.22)
+			(xy 17.78 132.08) (xy 43.18 132.08)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "bba7da4e-7918-5078-b093-419a05dd7352")
+	)
+	(wire
+		(pts
+			(xy 360.68 146.05) (xy 360.68 149.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "be5653cc-e972-5e62-ba90-fa4b76c91e65")
 	)
 	(wire
 		(pts
@@ -10735,16 +10703,6 @@
 	)
 	(wire
 		(pts
-			(xy 223.52 133.35) (xy 223.52 137.16)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "bf60f701-59ed-5ca4-a1a5-898e679809aa")
-	)
-	(wire
-		(pts
 			(xy 44.45 68.58) (xy 41.91 68.58)
 		)
 		(stroke
@@ -10765,7 +10723,7 @@
 	)
 	(wire
 		(pts
-			(xy 349.25 144.78) (xy 349.25 146.05)
+			(xy 187.96 133.35) (xy 187.96 135.89)
 		)
 		(stroke
 			(width 0)
@@ -10785,6 +10743,16 @@
 	)
 	(wire
 		(pts
+			(xy 181.61 133.35) (xy 187.96 133.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c2f5e5c3-8f89-56cb-801b-253848b03c24")
+	)
+	(wire
+		(pts
 			(xy 105.41 76.2) (xy 107.95 76.2)
 		)
 		(stroke
@@ -10792,16 +10760,6 @@
 			(type default)
 		)
 		(uuid "c38087c5-fc20-589c-b2b8-d347ed73b566")
-	)
-	(wire
-		(pts
-			(xy 173.99 182.88) (xy 189.23 182.88)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c3b588a6-aef0-5c59-9399-750a2c1a13f6")
 	)
 	(wire
 		(pts
@@ -10822,6 +10780,16 @@
 			(type default)
 		)
 		(uuid "c5606a1a-fe04-5b93-9d56-ec7f670c605d")
+	)
+	(wire
+		(pts
+			(xy 377.19 149.86) (xy 384.81 149.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c5769ffc-ec1d-5c67-b1fd-c6cff0cf5dde")
 	)
 	(wire
 		(pts
@@ -10855,7 +10823,7 @@
 	)
 	(wire
 		(pts
-			(xy 134.62 148.59) (xy 147.32 148.59)
+			(xy 278.13 134.62) (xy 278.13 138.43)
 		)
 		(stroke
 			(width 0)
@@ -10885,7 +10853,17 @@
 	)
 	(wire
 		(pts
-			(xy 45.72 144.78) (xy 45.72 148.59)
+			(xy 41.91 227.33) (xy 41.91 229.87)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c96ff726-4f14-5eeb-be05-04176450c7b3")
+	)
+	(wire
+		(pts
+			(xy 294.64 118.11) (xy 294.64 121.92)
 		)
 		(stroke
 			(width 0)
@@ -10895,7 +10873,7 @@
 	)
 	(wire
 		(pts
-			(xy 345.44 111.76) (xy 370.84 111.76)
+			(xy 111.76 134.62) (xy 134.62 134.62)
 		)
 		(stroke
 			(width 0)
@@ -10905,7 +10883,7 @@
 	)
 	(wire
 		(pts
-			(xy 109.22 133.35) (xy 121.92 133.35)
+			(xy 377.19 106.68) (xy 393.7 106.68)
 		)
 		(stroke
 			(width 0)
@@ -10975,13 +10953,13 @@
 	)
 	(wire
 		(pts
-			(xy 345.44 106.68) (xy 370.84 106.68)
+			(xy 107.95 241.3) (xy 143.51 241.3)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "d165d363-ca5d-59bb-bcdf-f8ac6c5fc213")
+		(uuid "d2b4cc13-4120-5b22-b3a6-6fa1e692493b")
 	)
 	(wire
 		(pts
@@ -10995,13 +10973,23 @@
 	)
 	(wire
 		(pts
-			(xy 256.54 114.3) (xy 287.02 114.3)
+			(xy 17.78 137.16) (xy 43.18 137.16)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "d418555f-89b9-56be-b1d7-6d28d4e6c65c")
+	)
+	(wire
+		(pts
+			(xy 294.64 134.62) (xy 311.15 134.62)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d5bac981-269a-559f-aeeb-b96c926e2aff")
 	)
 	(wire
 		(pts
@@ -11025,7 +11013,7 @@
 	)
 	(wire
 		(pts
-			(xy 83.82 133.35) (xy 96.52 133.35)
+			(xy 344.17 106.68) (xy 360.68 106.68)
 		)
 		(stroke
 			(width 0)
@@ -11085,17 +11073,7 @@
 	)
 	(wire
 		(pts
-			(xy 189.23 181.61) (xy 189.23 182.88)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "de396996-604f-550e-959b-5ea587bd2f39")
-	)
-	(wire
-		(pts
-			(xy 71.12 144.78) (xy 71.12 148.59)
+			(xy 327.66 118.11) (xy 327.66 121.92)
 		)
 		(stroke
 			(width 0)
@@ -11105,23 +11083,23 @@
 	)
 	(wire
 		(pts
-			(xy 135.89 233.68) (xy 143.51 233.68)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "defab21a-6a9a-5a36-b6f3-a9e50e782f6f")
-	)
-	(wire
-		(pts
-			(xy 20.32 148.59) (xy 33.02 148.59)
+			(xy 261.62 121.92) (xy 278.13 121.92)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "df16bc18-aefa-574f-80e2-debd73b1b20a")
+	)
+	(wire
+		(pts
+			(xy 107.95 233.68) (xy 123.19 233.68)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e0e146f9-2404-506b-84c4-9c0887eef5bb")
 	)
 	(wire
 		(pts
@@ -11135,16 +11113,6 @@
 	)
 	(wire
 		(pts
-			(xy 160.02 133.35) (xy 160.02 137.16)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e2288965-5675-585e-a3d6-1f2369f357be")
-	)
-	(wire
-		(pts
 			(xy 162.56 88.9) (xy 146.05 88.9)
 		)
 		(stroke
@@ -11155,17 +11123,17 @@
 	)
 	(wire
 		(pts
-			(xy 107.95 233.68) (xy 123.19 233.68)
+			(xy 59.69 229.87) (xy 72.39 229.87)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "e39fe7e9-7bad-50d7-aa2b-995f8f49074a")
+		(uuid "e3a97bbe-8779-50b9-a81e-5691af43cb0b")
 	)
 	(wire
 		(pts
-			(xy 20.32 133.35) (xy 20.32 137.16)
+			(xy 261.62 106.68) (xy 261.62 110.49)
 		)
 		(stroke
 			(width 0)
@@ -11205,7 +11173,7 @@
 	)
 	(wire
 		(pts
-			(xy 96.52 133.35) (xy 109.22 133.35)
+			(xy 360.68 106.68) (xy 377.19 106.68)
 		)
 		(stroke
 			(width 0)
@@ -11245,6 +11213,26 @@
 	)
 	(wire
 		(pts
+			(xy 294.64 149.86) (xy 311.15 149.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e70db961-3036-5658-8234-504585f7cd01")
+	)
+	(wire
+		(pts
+			(xy 259.08 106.68) (xy 261.62 106.68)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ea4b8fe7-0668-51d7-84b8-98b8d0c577f2")
+	)
+	(wire
+		(pts
 			(xy 105.41 27.94) (xy 127 27.94)
 		)
 		(stroke
@@ -11252,16 +11240,6 @@
 			(type default)
 		)
 		(uuid "eabc13d7-9a55-503d-b66b-62e3bdc6fd7d")
-	)
-	(wire
-		(pts
-			(xy 39.37 177.8) (xy 50.8 177.8)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "eae25d70-4d1d-5a66-8a96-153b1586c8c0")
 	)
 	(wire
 		(pts
@@ -11275,26 +11253,6 @@
 	)
 	(wire
 		(pts
-			(xy 59.69 234.95) (xy 72.39 234.95)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "eccd2cf2-cd76-50e6-b593-8352c6a5caf6")
-	)
-	(wire
-		(pts
-			(xy 198.12 133.35) (xy 198.12 137.16)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "efa36aab-b8f9-527f-a877-82ef32460f66")
-	)
-	(wire
-		(pts
 			(xy 218.44 43.18) (xy 220.98 43.18)
 		)
 		(stroke
@@ -11305,7 +11263,17 @@
 	)
 	(wire
 		(pts
-			(xy 96.52 144.78) (xy 96.52 148.59)
+			(xy 39.37 177.8) (xy 50.8 177.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f00466a1-43f3-5b5e-b00f-7aeada7ac7a2")
+	)
+	(wire
+		(pts
+			(xy 360.68 118.11) (xy 360.68 121.92)
 		)
 		(stroke
 			(width 0)
@@ -11315,13 +11283,13 @@
 	)
 	(wire
 		(pts
-			(xy 198.12 133.35) (xy 210.82 133.35)
+			(xy 311.15 149.86) (xy 327.66 149.86)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "f0dc42bc-b932-5433-94af-20580100c3ea")
+		(uuid "f182b5bd-8807-54d6-9624-baf20b853730")
 	)
 	(wire
 		(pts
@@ -11335,23 +11303,23 @@
 	)
 	(wire
 		(pts
-			(xy 147.32 144.78) (xy 147.32 148.59)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f47eba45-4d1a-52b6-a7dc-93f5f510f59f")
-	)
-	(wire
-		(pts
-			(xy 54.61 193.04) (xy 69.85 193.04)
+			(xy 69.85 177.8) (xy 69.85 182.88)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "f528d4df-ef6c-564b-81c6-e0163132f563")
+	)
+	(wire
+		(pts
+			(xy 187.96 133.35) (xy 213.36 133.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f56d007d-2379-5fa6-8d79-5dd1533999c3")
 	)
 	(wire
 		(pts
@@ -11365,13 +11333,13 @@
 	)
 	(wire
 		(pts
-			(xy 134.62 133.35) (xy 147.32 133.35)
+			(xy 344.17 134.62) (xy 360.68 134.62)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "f6596b3b-469c-5674-b807-c4bbce1da1bf")
+		(uuid "f638ef5c-332f-525e-a43d-ef219b0ba330")
 	)
 	(wire
 		(pts
@@ -11385,7 +11353,7 @@
 	)
 	(wire
 		(pts
-			(xy 96.52 133.35) (xy 96.52 137.16)
+			(xy 360.68 106.68) (xy 360.68 110.49)
 		)
 		(stroke
 			(width 0)
@@ -11395,13 +11363,13 @@
 	)
 	(wire
 		(pts
-			(xy 256.54 106.68) (xy 287.02 106.68)
+			(xy 135.89 226.06) (xy 143.51 226.06)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "f768604d-b87f-5778-b275-4babc58b6cf4")
+		(uuid "f8de3216-dd6d-50dc-a1ee-5de8fb22c295")
 	)
 	(wire
 		(pts
@@ -11425,6 +11393,16 @@
 	)
 	(wire
 		(pts
+			(xy 214.63 228.6) (xy 219.71 228.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fa727f39-bdae-5723-992e-9292013cfb47")
+	)
+	(wire
+		(pts
 			(xy 44.45 60.96) (xy 26.67 60.96)
 		)
 		(stroke
@@ -11435,6 +11413,16 @@
 	)
 	(wire
 		(pts
+			(xy 59.69 227.33) (xy 72.39 227.33)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fd237dfd-acea-57a2-9cd3-b09919b337a9")
+	)
+	(wire
+		(pts
 			(xy 44.45 78.74) (xy 41.91 78.74)
 		)
 		(stroke
@@ -11442,6 +11430,16 @@
 			(type default)
 		)
 		(uuid "fdd6395b-d821-5bb8-a004-638400226458")
+	)
+	(wire
+		(pts
+			(xy 360.68 149.86) (xy 377.19 149.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fecc5422-5dda-5a4b-be75-322464bb98d9")
 	)
 	(wire
 		(pts
@@ -11473,8 +11471,8 @@
 		)
 		(uuid "01c00387-fd92-5024-8624-e9e182f9a21e")
 	)
-	(label "RMII_RXD1"
-		(at 256.54 114.3 0)
+	(label "RMII_RXD0"
+		(at 17.78 137.16 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -11492,16 +11490,6 @@
 			(justify right bottom)
 		)
 		(uuid "1c209761-8bf4-5d3f-b095-4d20934ff21a")
-	)
-	(label "RMII_REF_CLK"
-		(at 256.54 106.68 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "22eb2e22-c8fa-5cc0-98e3-fd56883e036c")
 	)
 	(label "RMII_RXD0"
 		(at 127 35.56 180)
@@ -11523,8 +11511,8 @@
 		)
 		(uuid "246a980e-848f-5a3f-8bdb-ffd106704795")
 	)
-	(label "RMII_TX_EN"
-		(at 256.54 116.84 0)
+	(label "RMII_RXD1"
+		(at 17.78 139.7 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -11533,8 +11521,8 @@
 		)
 		(uuid "30daeac0-6a08-5bea-b73e-3a120fedfc40")
 	)
-	(label "RMII_TXD1"
-		(at 256.54 121.92 0)
+	(label "RMII_TXD0"
+		(at 17.78 144.78 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -11563,16 +11551,6 @@
 		)
 		(uuid "3b01582a-5804-5e4d-86f7-621aa78d0adc")
 	)
-	(label "MISO"
-		(at 107.95 241.3 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "3fe7b6c6-856d-5810-812a-ad275a1e4048")
-	)
 	(label "RMII_CRS_DV"
 		(at 20.32 43.18 0)
 		(effects
@@ -11583,8 +11561,8 @@
 		)
 		(uuid "481fe004-71c1-5166-a8d8-d10d4ec7f462")
 	)
-	(label "RMII_RXD0"
-		(at 256.54 111.76 0)
+	(label "RMII_CRS_DV"
+		(at 17.78 134.62 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -11603,8 +11581,18 @@
 		)
 		(uuid "4b05fb9a-9dea-5e09-a90e-bb009c1f2c48")
 	)
-	(label "RMII_TXD0"
-		(at 256.54 119.38 0)
+	(label "SWDIO"
+		(at 72.39 224.79 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "4df8a3fa-8dc3-532c-8963-0ca9c707bdce")
+	)
+	(label "RMII_TX_EN"
+		(at 17.78 142.24 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -11613,8 +11601,28 @@
 		)
 		(uuid "4e5dd955-11a7-5e61-b2af-1308b941d560")
 	)
-	(label "RMII_CRS_DV"
-		(at 256.54 109.22 0)
+	(label "OSC_OUT"
+		(at 82.55 177.8 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "532c19df-3190-528d-984e-1b89b00a7b53")
+	)
+	(label "MISO"
+		(at 107.95 241.3 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "5411b715-4f3d-5df5-b162-4349126bec54")
+	)
+	(label "RMII_REF_CLK"
+		(at 17.78 132.08 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -11643,35 +11651,15 @@
 		)
 		(uuid "5a79ad55-d3c6-5677-9dbe-cf72c49838fe")
 	)
-	(label "SWCLK"
-		(at 72.39 227.33 180)
+	(label "SWO"
+		(at 72.39 229.87 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "5bc55ab7-3af6-5c97-9999-09b6dad295f4")
-	)
-	(label "NRST"
-		(at 104.14 172.72 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "6f6a4611-1cc6-525d-8d2b-cb87a6b00942")
-	)
-	(label "BOOT0"
-		(at 173.99 182.88 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "6f93ce64-9dc1-508b-a5fe-385c621176b7")
+		(uuid "5f7152e3-10d5-53c3-b41f-e239e6999bc3")
 	)
 	(label "USB_VBUS_SENSE"
 		(at 16.51 48.26 0)
@@ -11682,6 +11670,16 @@
 			(justify left bottom)
 		)
 		(uuid "71173f6d-5bff-5fb7-9066-d3e5d6642a0c")
+	)
+	(label "BOOT0"
+		(at 173.99 182.88 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "74cfdc7a-5dfc-5756-870c-ad5a5fcf2dfb")
 	)
 	(label "SCLK_MCU"
 		(at 140.97 86.36 0)
@@ -11703,8 +11701,8 @@
 		)
 		(uuid "81150425-dfa9-5169-be4a-94aa98e0d74e")
 	)
-	(label "RMII_MDIO"
-		(at 256.54 127 0)
+	(label "RMII_MDC"
+		(at 17.78 149.86 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -11723,8 +11721,8 @@
 		)
 		(uuid "8ab14da6-380b-568f-b889-191cfb56f596")
 	)
-	(label "USB_DM"
-		(at 345.44 109.22 0)
+	(label "USB_DP"
+		(at 111.76 132.08 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -11733,25 +11731,35 @@
 		)
 		(uuid "8f9ba066-fc73-5d33-84e6-663a244d4b52")
 	)
-	(label "SWDIO"
-		(at 72.39 224.79 180)
+	(label "USB_VBUS_SENSE"
+		(at 111.76 137.16 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right bottom)
+			(justify left bottom)
 		)
-		(uuid "98fb8b80-a506-52a2-9256-afe25a1295f2")
+		(uuid "930fa1ec-2d13-53d6-8d59-a545d792509e")
 	)
-	(label "OSC_OUT"
-		(at 82.55 177.8 180)
+	(label "MOSI_MCU"
+		(at 107.95 233.68 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right bottom)
+			(justify left bottom)
 		)
-		(uuid "9f6b2b10-2c48-59c1-bdfd-008b632f1b9c")
+		(uuid "94ffab30-88e9-5984-8620-d5063a05d434")
+	)
+	(label "NRST"
+		(at 104.14 172.72 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "9b5224cf-f93b-5f54-a8d4-d5b4484434b7")
 	)
 	(label "MISO"
 		(at 146.05 88.9 0)
@@ -11783,8 +11791,18 @@
 		)
 		(uuid "af9d0a39-4618-5011-bf25-9c6abbbbde60")
 	)
-	(label "PHY_RST_N"
-		(at 256.54 129.54 0)
+	(label "LED_ON"
+		(at 173.99 228.6 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b3358872-2fcf-5f64-8a8e-77bed555009a")
+	)
+	(label "RMII_MDIO"
+		(at 17.78 152.4 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -11793,18 +11811,18 @@
 		)
 		(uuid "be353cc8-4751-533e-bac2-f9b03a1754e0")
 	)
-	(label "VREF"
-		(at 342.9 134.62 0)
+	(label "SCLK_MCU"
+		(at 107.95 226.06 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "c2f5e5c3-8f89-56cb-801b-253848b03c24")
+		(uuid "c3acfb7e-5c09-5684-aa16-6c85bbaa9982")
 	)
-	(label "USB_VBUS_SENSE"
-		(at 345.44 111.76 0)
+	(label "USB_DM"
+		(at 111.76 134.62 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -11822,16 +11840,6 @@
 			(justify left bottom)
 		)
 		(uuid "c5db322d-1540-5524-a02a-7ab55b97bf91")
-	)
-	(label "USB_DP"
-		(at 345.44 106.68 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "c8319775-d24d-541f-b809-a5a0dfc10757")
 	)
 	(label "USB_DM"
 		(at 25.4 53.34 0)
@@ -11853,8 +11861,18 @@
 		)
 		(uuid "cea8577a-b9d7-5f64-9fc0-f906158b319c")
 	)
-	(label "RMII_MDC"
-		(at 256.54 124.46 0)
+	(label "PHY_RST_N"
+		(at 17.78 154.94 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d6adb2b5-a7a1-537f-89d6-65d1e71bb955")
+	)
+	(label "RMII_TXD1"
+		(at 17.78 147.32 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -11862,6 +11880,36 @@
 			(justify left bottom)
 		)
 		(uuid "dcc69839-2100-525a-9a0f-b1adeba1aea6")
+	)
+	(label "NRST"
+		(at 72.39 234.95 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "de60de62-d1f3-5347-b409-74f102d2e451")
+	)
+	(label "VREF"
+		(at 181.61 133.35 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "df831ca2-65f2-5a6a-a26c-804537385517")
+	)
+	(label "OSC_IN"
+		(at 26.67 177.8 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "e1ec92c0-ef3a-5149-b92a-0cc65c7825aa")
 	)
 	(label "PHY_RST_N"
 		(at 240.03 63.5 180)
@@ -11873,16 +11921,6 @@
 		)
 		(uuid "e27db374-ab17-545c-8922-f87e85e4e5be")
 	)
-	(label "NRST"
-		(at 72.39 234.95 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "e3a97bbe-8779-50b9-a81e-5691af43cb0b")
-	)
 	(label "RMII_TX_EN"
 		(at 241.3 53.34 180)
 		(effects
@@ -11892,16 +11930,6 @@
 			(justify right bottom)
 		)
 		(uuid "e613bc01-dfd2-5b81-a515-f41442046b0c")
-	)
-	(label "MOSI_MCU"
-		(at 107.95 233.68 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "e6dfd147-ba0c-5c1f-bc83-19a92986ef0f")
 	)
 	(label "RMII_MDIO"
 		(at 22.86 30.48 0)
@@ -11913,25 +11941,15 @@
 		)
 		(uuid "e768744a-a795-5eaf-8253-e725c667f83a")
 	)
-	(label "LED_ON"
-		(at 173.99 228.6 0)
+	(label "SWCLK"
+		(at 72.39 227.33 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify right bottom)
 		)
-		(uuid "ef600e5f-13a1-5d4f-a3e9-c0164f7a72b3")
-	)
-	(label "OSC_IN"
-		(at 26.67 177.8 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "f00466a1-43f3-5b5e-b00f-7aeada7ac7a2")
+		(uuid "eccd2cf2-cd76-50e6-b593-8352c6a5caf6")
 	)
 	(label "VREF"
 		(at 327.66 76.2 180)
@@ -11952,26 +11970,6 @@
 			(justify right bottom)
 		)
 		(uuid "f5ea7a76-b75d-5d8a-b443-f90f5e0a953e")
-	)
-	(label "SWO"
-		(at 72.39 229.87 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "fd237dfd-acea-57a2-9cd3-b09919b337a9")
-	)
-	(label "SCLK_MCU"
-		(at 107.95 226.06 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "ffd26a14-d2cf-5902-a991-1aac5df62474")
 	)
 	(hierarchical_label "V3V3"
 		(shape passive)
@@ -12006,6 +12004,17 @@
 		)
 		(uuid "03768af3-00da-5d79-a456-63ff54a0550d")
 	)
+	(hierarchical_label "V3V3"
+		(shape passive)
+		(at 189.23 170.18 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "04ed2159-7aac-5503-8ef0-2d8082d80a39")
+	)
 	(hierarchical_label "PC12"
 		(shape bidirectional)
 		(at 107.95 55.88 0)
@@ -12017,9 +12026,9 @@
 		)
 		(uuid "07b03516-ad69-5ef6-bba3-5181a8d3642e")
 	)
-	(hierarchical_label "RMII_MDC"
+	(hierarchical_label "RMII_TXD1"
 		(shape output)
-		(at 287.02 124.46 0)
+		(at 43.18 147.32 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -12039,9 +12048,9 @@
 		)
 		(uuid "0b5d2eb1-3fbb-5f75-a621-708b64cc63cc")
 	)
-	(hierarchical_label "PHY_RST_N"
-		(shape output)
-		(at 287.02 129.54 0)
+	(hierarchical_label "RMII_MDIO"
+		(shape bidirectional)
+		(at 43.18 152.4 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -12049,6 +12058,28 @@
 			(justify left)
 		)
 		(uuid "0cc096e1-ca44-5c70-97a3-3f4bf2041215")
+	)
+	(hierarchical_label "PHY_RST_N"
+		(shape output)
+		(at 43.18 154.94 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "0edb2dc7-3694-58ad-87bd-be733608d894")
+	)
+	(hierarchical_label "GND"
+		(shape passive)
+		(at 189.23 196.85 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "0f12c690-8e89-5e47-8c8d-d997ea620a67")
 	)
 	(hierarchical_label "PD11"
 		(shape bidirectional)
@@ -12060,17 +12091,6 @@
 			(justify left)
 		)
 		(uuid "0f65aadc-a0da-52ac-9a11-d7f8ada578b4")
-	)
-	(hierarchical_label "USB_DP"
-		(shape bidirectional)
-		(at 370.84 106.68 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "0fb655b8-35ab-5abe-aa10-1635e634b688")
 	)
 	(hierarchical_label "PF6"
 		(shape bidirectional)
@@ -12094,9 +12114,9 @@
 		)
 		(uuid "160542d3-45e6-560c-a1d9-389d8e6cfe65")
 	)
-	(hierarchical_label "RMII_RXD1"
+	(hierarchical_label "RMII_RXD0"
 		(shape input)
-		(at 287.02 114.3 0)
+		(at 43.18 137.16 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -12127,6 +12147,17 @@
 		)
 		(uuid "1974e4ef-ecd8-5487-b1bf-0479bc44d0e3")
 	)
+	(hierarchical_label "SCLK"
+		(shape output)
+		(at 143.51 226.06 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "1cafd9f8-2ee8-51d9-9e35-82222a78a311")
+	)
 	(hierarchical_label "PF3"
 		(shape bidirectional)
 		(at 160.02 76.2 180)
@@ -12148,28 +12179,6 @@
 			(justify left)
 		)
 		(uuid "22e65740-0455-58a3-8b83-f24a5c777f52")
-	)
-	(hierarchical_label "V3V3"
-		(shape passive)
-		(at 189.23 170.18 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "28949311-0c36-52b8-b10b-4a15ec01feb9")
-	)
-	(hierarchical_label "V3V3"
-		(shape passive)
-		(at 39.37 224.79 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "2934f63a-c985-570d-90bd-662b98ce2fb6")
 	)
 	(hierarchical_label "PB8"
 		(shape bidirectional)
@@ -12204,9 +12213,20 @@
 		)
 		(uuid "2f64af6a-5ceb-5335-93e0-3a087511f7e6")
 	)
-	(hierarchical_label "RMII_MDIO"
-		(shape bidirectional)
-		(at 287.02 127 0)
+	(hierarchical_label "GND"
+		(shape passive)
+		(at 187.96 144.78 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "332ecf61-81fd-5573-8763-7ac6db074f1c")
+	)
+	(hierarchical_label "RMII_MDC"
+		(shape output)
+		(at 43.18 149.86 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -12236,17 +12256,6 @@
 			(justify right)
 		)
 		(uuid "3736629d-1c18-56d2-8678-5e01897eb152")
-	)
-	(hierarchical_label "GND"
-		(shape passive)
-		(at 54.61 194.31 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "37b7664f-015b-5c68-b23d-83dd4631b2d6")
 	)
 	(hierarchical_label "PE8"
 		(shape bidirectional)
@@ -12283,7 +12292,18 @@
 	)
 	(hierarchical_label "GND"
 		(shape passive)
-		(at 228.6 149.86 270)
+		(at 41.91 237.49 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "3e8e90ec-9e08-5652-9bc3-53f81f3e98cb")
+	)
+	(hierarchical_label "V3V3"
+		(shape passive)
+		(at 259.08 134.62 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -12303,17 +12323,6 @@
 		)
 		(uuid "401fbd0c-d924-54e6-9207-50ad335a6a48")
 	)
-	(hierarchical_label "GND"
-		(shape passive)
-		(at 219.71 233.68 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "467a2a41-4136-5a14-bad3-f722dada2b98")
-	)
 	(hierarchical_label "PB0"
 		(shape bidirectional)
 		(at 41.91 68.58 180)
@@ -12325,17 +12334,6 @@
 		)
 		(uuid "469d559f-5498-545a-8f07-c904ab34b21e")
 	)
-	(hierarchical_label "SCLK"
-		(shape output)
-		(at 143.51 226.06 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "4a3ccb74-ad05-5540-8f5b-1a9caf940e45")
-	)
 	(hierarchical_label "PD2"
 		(shape bidirectional)
 		(at 107.95 73.66 0)
@@ -12346,6 +12344,17 @@
 			(justify left)
 		)
 		(uuid "4d3d8757-d219-5d36-9e94-f3d7613d2736")
+	)
+	(hierarchical_label "USB_VBUS_SENSE"
+		(shape input)
+		(at 134.62 137.16 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "5098eb1c-e5f6-5b07-9400-c2189efa959f")
 	)
 	(hierarchical_label "PD14"
 		(shape bidirectional)
@@ -12379,17 +12388,6 @@
 			(justify right)
 		)
 		(uuid "5bb1e778-1cae-572d-9b72-079c1ebc065b")
-	)
-	(hierarchical_label "RMII_REF_CLK"
-		(shape input)
-		(at 287.02 106.68 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "5db0d7ea-68af-54c2-90d6-5d408292da5a")
 	)
 	(hierarchical_label "PC7"
 		(shape bidirectional)
@@ -12512,16 +12510,16 @@
 		)
 		(uuid "6f5c48a2-f6b9-5c70-a315-53af5d579803")
 	)
-	(hierarchical_label "GND"
-		(shape passive)
-		(at 189.23 196.85 270)
+	(hierarchical_label "VREF"
+		(shape bidirectional)
+		(at 213.36 133.35 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify left)
 		)
-		(uuid "74cfdc7a-5dfc-5756-870c-ad5a5fcf2dfb")
+		(uuid "70a7549c-41ae-540c-b2dc-ef1532478bdb")
 	)
 	(hierarchical_label "PD3"
 		(shape bidirectional)
@@ -12655,9 +12653,9 @@
 		)
 		(uuid "809f8f58-3663-52b4-955a-7aa79d352b31")
 	)
-	(hierarchical_label "RMII_RXD0"
+	(hierarchical_label "RMII_CRS_DV"
 		(shape input)
-		(at 287.02 111.76 0)
+		(at 43.18 134.62 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -12677,9 +12675,9 @@
 		)
 		(uuid "8132a99d-071c-5b9d-b620-dd81e01267f4")
 	)
-	(hierarchical_label "RMII_TXD0"
+	(hierarchical_label "RMII_TX_EN"
 		(shape output)
-		(at 287.02 119.38 0)
+		(at 43.18 142.24 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -12698,6 +12696,17 @@
 			(justify right)
 		)
 		(uuid "87e180f2-4777-5786-9f8e-4c4fd03dd5e7")
+	)
+	(hierarchical_label "GND"
+		(shape passive)
+		(at 111.76 194.31 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "8b5120d2-96a8-5966-96d9-c65430357913")
 	)
 	(hierarchical_label "PE4"
 		(shape bidirectional)
@@ -12720,6 +12729,17 @@
 			(justify right)
 		)
 		(uuid "8e49ac47-69f3-5191-8c6e-f4e5f197df7e")
+	)
+	(hierarchical_label "V3V3"
+		(shape passive)
+		(at 39.37 224.79 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "8f753d15-f038-5f27-968c-d4bb88ad0e2c")
 	)
 	(hierarchical_label "PC10"
 		(shape bidirectional)
@@ -12787,6 +12807,17 @@
 		)
 		(uuid "96e260bf-bde7-5691-b99b-36b3361219f1")
 	)
+	(hierarchical_label "GND"
+		(shape passive)
+		(at 219.71 233.68 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "96f47f7d-bb51-5ca1-b5ae-d79d07ab148a")
+	)
 	(hierarchical_label "PB9"
 		(shape bidirectional)
 		(at 41.91 91.44 180)
@@ -12809,9 +12840,9 @@
 		)
 		(uuid "9dca78d4-d30c-5e5f-8029-27b6036d3722")
 	)
-	(hierarchical_label "MISO"
-		(shape input)
-		(at 143.51 241.3 0)
+	(hierarchical_label "MOSI"
+		(shape output)
+		(at 143.51 233.68 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -12831,20 +12862,20 @@
 		)
 		(uuid "a08fe41a-62c7-55e9-902f-b7801cd94ec6")
 	)
-	(hierarchical_label "GND"
-		(shape passive)
-		(at 111.76 194.31 270)
+	(hierarchical_label "MISO"
+		(shape input)
+		(at 143.51 241.3 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify left)
 		)
-		(uuid "a18df199-1cd6-56a7-9ce3-a1d5af7895b3")
+		(uuid "a1d0e07c-92d6-53ca-bce6-cc955e0c8b63")
 	)
-	(hierarchical_label "RMII_CRS_DV"
+	(hierarchical_label "RMII_REF_CLK"
 		(shape input)
-		(at 287.02 109.22 0)
+		(at 43.18 132.08 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -12853,9 +12884,9 @@
 		)
 		(uuid "a2a5a809-04d8-5b45-8fb0-278d75530d50")
 	)
-	(hierarchical_label "USB_DM"
+	(hierarchical_label "USB_DP"
 		(shape bidirectional)
-		(at 370.84 109.22 0)
+		(at 134.62 132.08 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -12908,9 +12939,9 @@
 		)
 		(uuid "ab3c7d9c-330a-5ea1-aad1-3a387d4525eb")
 	)
-	(hierarchical_label "USB_VBUS_SENSE"
-		(shape input)
-		(at 370.84 111.76 0)
+	(hierarchical_label "USB_DM"
+		(shape bidirectional)
+		(at 134.62 134.62 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -12985,6 +13016,17 @@
 		)
 		(uuid "b5773653-2c9b-51b1-87e6-39610596f47e")
 	)
+	(hierarchical_label "GND"
+		(shape passive)
+		(at 401.32 123.19 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "b6160c58-6fbe-587b-a282-d857f1036a3d")
+	)
 	(hierarchical_label "PD0"
 		(shape bidirectional)
 		(at 107.95 68.58 0)
@@ -13039,17 +13081,6 @@
 			(justify right)
 		)
 		(uuid "c8c30a25-37a6-53ab-a423-55958387bccc")
-	)
-	(hierarchical_label "GND"
-		(shape passive)
-		(at 41.91 237.49 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "c96ff726-4f14-5eeb-be05-04176450c7b3")
 	)
 	(hierarchical_label "PG14"
 		(shape bidirectional)
@@ -13150,9 +13181,9 @@
 		)
 		(uuid "d300f603-26c1-505c-bdc6-4fe717ebf6e9")
 	)
-	(hierarchical_label "RMII_TX_EN"
-		(shape output)
-		(at 287.02 116.84 0)
+	(hierarchical_label "RMII_RXD1"
+		(shape input)
+		(at 43.18 139.7 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -13205,27 +13236,16 @@
 		)
 		(uuid "df1f2d8c-4d0a-5828-8dab-604c1bd32e4c")
 	)
-	(hierarchical_label "GND"
+	(hierarchical_label "V3V3"
 		(shape passive)
-		(at 349.25 146.05 270)
+		(at 259.08 106.68 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right)
 		)
-		(uuid "df831ca2-65f2-5a6a-a26c-804537385517")
-	)
-	(hierarchical_label "MOSI"
-		(shape output)
-		(at 143.51 233.68 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "e0e146f9-2404-506b-84c4-9c0887eef5bb")
+		(uuid "e2d68625-da4a-5171-9b4a-e1863af6e992")
 	)
 	(hierarchical_label "PD12"
 		(shape bidirectional)
@@ -13282,6 +13302,17 @@
 		)
 		(uuid "f0dee799-7c7d-507e-b581-01c35f97f26c")
 	)
+	(hierarchical_label "GND"
+		(shape passive)
+		(at 54.61 194.31 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "f0e3342b-4af3-52ec-9c0f-2cc200da3e0e")
+	)
 	(hierarchical_label "PB14"
 		(shape bidirectional)
 		(at 41.91 104.14 180)
@@ -13304,17 +13335,6 @@
 		)
 		(uuid "f52c11ba-69fd-5ef8-b3e7-be98de44f605")
 	)
-	(hierarchical_label "VREF"
-		(shape bidirectional)
-		(at 374.65 134.62 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "f56d007d-2379-5fa6-8d79-5dd1533999c3")
-	)
 	(hierarchical_label "PC15"
 		(shape bidirectional)
 		(at 107.95 63.5 0)
@@ -13326,9 +13346,20 @@
 		)
 		(uuid "f6b0fbec-ede9-517d-b4e7-4534d1475566")
 	)
-	(hierarchical_label "RMII_TXD1"
+	(hierarchical_label "GND"
+		(shape passive)
+		(at 384.81 151.13 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "f768604d-b87f-5778-b275-4babc58b6cf4")
+	)
+	(hierarchical_label "RMII_TXD0"
 		(shape output)
-		(at 287.02 121.92 0)
+		(at 43.18 144.78 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -13348,20 +13379,9 @@
 		)
 		(uuid "fc9cc92f-a946-578d-9411-e480cbc12fde")
 	)
-	(hierarchical_label "V3V3"
-		(shape passive)
-		(at 20.32 132.08 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "fecc5422-5dda-5a4b-be75-322464bb98d9")
-	)
 	(symbol
 		(lib_id "AgentEDA_Capacitors:GCM188R71H104KA57D")
-		(at 147.32 139.7 270)
+		(at 278.13 140.97 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -13371,7 +13391,7 @@
 		(dnp no)
 		(uuid "00a2e5df-73af-58b4-b91f-d65ac0a73fcd")
 		(property "Reference" "C11"
-			(at 149.86 138.43 90)
+			(at 280.67 139.7 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -13382,7 +13402,7 @@
 			)
 		)
 		(property "Value" "0.1μF X7R"
-			(at 147.32 139.7 0)
+			(at 278.13 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13393,7 +13413,7 @@
 			)
 		)
 		(property "Footprint" "AgentEDA:GCM188"
-			(at 147.32 139.7 0)
+			(at 278.13 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13404,7 +13424,7 @@
 			)
 		)
 		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM188R71H104KA57-01A-EN_PDF_CERAMICCAPACITORSMD"
-			(at 147.32 139.7 0)
+			(at 278.13 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13415,7 +13435,7 @@
 			)
 		)
 		(property "Description" "0.1μF X7R: Capacitance 0.1μF, Tolerance ±10%, Voltage 50Vdc, Dielectric X7R, TC ±15 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 1608M (0603), AEC-Q200 (GCM series)"
-			(at 147.32 139.7 0)
+			(at 278.13 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13426,7 +13446,7 @@
 			)
 		)
 		(property "MPN" "GCM188R71H104KA57D"
-			(at 147.32 139.7 0)
+			(at 278.13 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13437,7 +13457,7 @@
 			)
 		)
 		(property "Manufacturer" "Murata"
-			(at 147.32 139.7 0)
+			(at 278.13 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13448,7 +13468,7 @@
 			)
 		)
 		(property "PartRev" "1"
-			(at 147.32 139.7 0)
+			(at 278.13 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13459,7 +13479,7 @@
 			)
 		)
 		(property "Lifecycle" "Draft"
-			(at 147.32 139.7 0)
+			(at 278.13 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13470,7 +13490,7 @@
 			)
 		)
 		(property "Role" "C_VDD11"
-			(at 147.32 139.7 0)
+			(at 278.13 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13481,7 +13501,7 @@
 			)
 		)
 		(property "Capacitance" "0.1μF"
-			(at 149.86 143.51 90)
+			(at 280.67 144.78 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -13492,7 +13512,7 @@
 			)
 		)
 		(property "Tolerance" "±10%"
-			(at 147.32 139.7 0)
+			(at 278.13 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13503,7 +13523,7 @@
 			)
 		)
 		(property "Voltage" "50Vdc"
-			(at 147.32 139.7 0)
+			(at 278.13 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13514,7 +13534,7 @@
 			)
 		)
 		(property "Dielectric" "X7R"
-			(at 147.32 139.7 0)
+			(at 278.13 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13525,7 +13545,7 @@
 			)
 		)
 		(property "TC" "±15 %"
-			(at 147.32 139.7 0)
+			(at 278.13 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13536,7 +13556,7 @@
 			)
 		)
 		(property "Temperature" "-55 to 125 °C"
-			(at 147.32 139.7 0)
+			(at 278.13 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13547,7 +13567,7 @@
 			)
 		)
 		(property "Ratings source" "Capacitance: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Tolerance: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Voltage: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Dielectric: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; TC: DS p.2, Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %); Temperature: DS p.2, Rated Value, Operating Temp. Range (-55 to 125 degC)"
-			(at 147.32 139.7 0)
+			(at 278.13 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13574,7 +13594,7 @@
 	)
 	(symbol
 		(lib_id "AgentEDA_Capacitors:GCM188R71H104KA57D")
-		(at 33.02 139.7 270)
+		(at 278.13 113.03 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -13584,7 +13604,7 @@
 		(dnp no)
 		(uuid "02e67056-53aa-5b4b-b11c-06062a2bfb4f")
 		(property "Reference" "C2"
-			(at 35.56 138.43 90)
+			(at 280.67 111.76 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -13595,7 +13615,7 @@
 			)
 		)
 		(property "Value" "0.1μF X7R"
-			(at 33.02 139.7 0)
+			(at 278.13 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13606,7 +13626,7 @@
 			)
 		)
 		(property "Footprint" "AgentEDA:GCM188"
-			(at 33.02 139.7 0)
+			(at 278.13 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13617,7 +13637,7 @@
 			)
 		)
 		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM188R71H104KA57-01A-EN_PDF_CERAMICCAPACITORSMD"
-			(at 33.02 139.7 0)
+			(at 278.13 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13628,7 +13648,7 @@
 			)
 		)
 		(property "Description" "0.1μF X7R: Capacitance 0.1μF, Tolerance ±10%, Voltage 50Vdc, Dielectric X7R, TC ±15 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 1608M (0603), AEC-Q200 (GCM series)"
-			(at 33.02 139.7 0)
+			(at 278.13 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13639,7 +13659,7 @@
 			)
 		)
 		(property "MPN" "GCM188R71H104KA57D"
-			(at 33.02 139.7 0)
+			(at 278.13 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13650,7 +13670,7 @@
 			)
 		)
 		(property "Manufacturer" "Murata"
-			(at 33.02 139.7 0)
+			(at 278.13 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13661,7 +13681,7 @@
 			)
 		)
 		(property "PartRev" "1"
-			(at 33.02 139.7 0)
+			(at 278.13 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13672,7 +13692,7 @@
 			)
 		)
 		(property "Lifecycle" "Draft"
-			(at 33.02 139.7 0)
+			(at 278.13 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13683,7 +13703,7 @@
 			)
 		)
 		(property "Role" "C_VDD2"
-			(at 33.02 139.7 0)
+			(at 278.13 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13694,7 +13714,7 @@
 			)
 		)
 		(property "Capacitance" "0.1μF"
-			(at 35.56 143.51 90)
+			(at 280.67 116.84 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -13705,7 +13725,7 @@
 			)
 		)
 		(property "Tolerance" "±10%"
-			(at 33.02 139.7 0)
+			(at 278.13 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13716,7 +13736,7 @@
 			)
 		)
 		(property "Voltage" "50Vdc"
-			(at 33.02 139.7 0)
+			(at 278.13 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13727,7 +13747,7 @@
 			)
 		)
 		(property "Dielectric" "X7R"
-			(at 33.02 139.7 0)
+			(at 278.13 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13738,7 +13758,7 @@
 			)
 		)
 		(property "TC" "±15 %"
-			(at 33.02 139.7 0)
+			(at 278.13 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13749,7 +13769,7 @@
 			)
 		)
 		(property "Temperature" "-55 to 125 °C"
-			(at 33.02 139.7 0)
+			(at 278.13 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13760,7 +13780,7 @@
 			)
 		)
 		(property "Ratings source" "Capacitance: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Tolerance: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Voltage: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Dielectric: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; TC: DS p.2, Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %); Temperature: DS p.2, Rated Value, Operating Temp. Range (-55 to 125 degC)"
-			(at 33.02 139.7 0)
+			(at 278.13 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13787,7 +13807,7 @@
 	)
 	(symbol
 		(lib_id "AgentEDA_Capacitors:GCM188R71C105KA64D")
-		(at 198.12 139.7 270)
+		(at 344.17 140.97 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -13797,7 +13817,7 @@
 		(dnp no)
 		(uuid "04d3c374-93c3-5f01-82d0-a43d6cdceeef")
 		(property "Reference" "C15"
-			(at 200.66 138.43 90)
+			(at 346.71 139.7 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -13808,7 +13828,7 @@
 			)
 		)
 		(property "Value" "1μF X7R"
-			(at 198.12 139.7 0)
+			(at 344.17 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13819,7 +13839,7 @@
 			)
 		)
 		(property "Footprint" "AgentEDA:GCM188"
-			(at 198.12 139.7 0)
+			(at 344.17 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13830,7 +13850,7 @@
 			)
 		)
 		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM188R71H104KA57-01A-EN_PDF_CERAMICCAPACITORSMD"
-			(at 198.12 139.7 0)
+			(at 344.17 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13841,7 +13861,7 @@
 			)
 		)
 		(property "Description" "1μF X7R: Capacitance 1μF, Tolerance ±10%, Voltage 16Vdc, Dielectric X7R, TC ±15 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 1608M (0603), AEC-Q200 (GCM series)"
-			(at 198.12 139.7 0)
+			(at 344.17 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13852,7 +13872,7 @@
 			)
 		)
 		(property "MPN" "GCM188R71C105KA64D"
-			(at 198.12 139.7 0)
+			(at 344.17 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13863,7 +13883,7 @@
 			)
 		)
 		(property "Manufacturer" "Murata"
-			(at 198.12 139.7 0)
+			(at 344.17 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13874,7 +13894,7 @@
 			)
 		)
 		(property "PartRev" "1"
-			(at 198.12 139.7 0)
+			(at 344.17 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13885,7 +13905,7 @@
 			)
 		)
 		(property "Lifecycle" "Draft"
-			(at 198.12 139.7 0)
+			(at 344.17 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13896,7 +13916,7 @@
 			)
 		)
 		(property "Role" "C_USB"
-			(at 198.12 139.7 0)
+			(at 344.17 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13907,7 +13927,7 @@
 			)
 		)
 		(property "Capacitance" "1μF"
-			(at 200.66 143.51 90)
+			(at 346.71 144.78 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -13918,7 +13938,7 @@
 			)
 		)
 		(property "Tolerance" "±10%"
-			(at 198.12 139.7 0)
+			(at 344.17 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13929,7 +13949,7 @@
 			)
 		)
 		(property "Voltage" "16Vdc"
-			(at 198.12 139.7 0)
+			(at 344.17 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13940,7 +13960,7 @@
 			)
 		)
 		(property "Dielectric" "X7R"
-			(at 198.12 139.7 0)
+			(at 344.17 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13951,7 +13971,7 @@
 			)
 		)
 		(property "TC" "±15 %"
-			(at 198.12 139.7 0)
+			(at 344.17 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13962,7 +13982,7 @@
 			)
 		)
 		(property "Temperature" "-55 to 125 °C"
-			(at 198.12 139.7 0)
+			(at 344.17 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13973,7 +13993,7 @@
 			)
 		)
 		(property "Ratings source" "Capacitance: catalog.csv GCM188R71C105KA64: Murata product list export series-product-list.csv, row GCM188R71C105KA64#; Tolerance: catalog.csv GCM188R71C105KA64: Murata product list export series-product-list.csv, row GCM188R71C105KA64#; Voltage: catalog.csv GCM188R71C105KA64: Murata product list export series-product-list.csv, row GCM188R71C105KA64#; Dielectric: catalog.csv GCM188R71C105KA64: Murata product list export series-product-list.csv, row GCM188R71C105KA64#; TC: DS p.2, Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %); Temperature: DS p.2, Rated Value, Operating Temp. Range (-55 to 125 degC)"
-			(at 198.12 139.7 0)
+			(at 344.17 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14000,7 +14020,7 @@
 	)
 	(symbol
 		(lib_id "AgentEDA_Capacitors:GCM188R71H104KA57D")
-		(at 210.82 139.7 270)
+		(at 360.68 140.97 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -14010,7 +14030,7 @@
 		(dnp no)
 		(uuid "0b555983-b545-58f2-a820-afb399ecfad0")
 		(property "Reference" "C16"
-			(at 213.36 138.43 90)
+			(at 363.22 139.7 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -14021,7 +14041,7 @@
 			)
 		)
 		(property "Value" "0.1μF X7R"
-			(at 210.82 139.7 0)
+			(at 360.68 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14032,7 +14052,7 @@
 			)
 		)
 		(property "Footprint" "AgentEDA:GCM188"
-			(at 210.82 139.7 0)
+			(at 360.68 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14043,7 +14063,7 @@
 			)
 		)
 		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM188R71H104KA57-01A-EN_PDF_CERAMICCAPACITORSMD"
-			(at 210.82 139.7 0)
+			(at 360.68 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14054,7 +14074,7 @@
 			)
 		)
 		(property "Description" "0.1μF X7R: Capacitance 0.1μF, Tolerance ±10%, Voltage 50Vdc, Dielectric X7R, TC ±15 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 1608M (0603), AEC-Q200 (GCM series)"
-			(at 210.82 139.7 0)
+			(at 360.68 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14065,7 +14085,7 @@
 			)
 		)
 		(property "MPN" "GCM188R71H104KA57D"
-			(at 210.82 139.7 0)
+			(at 360.68 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14076,7 +14096,7 @@
 			)
 		)
 		(property "Manufacturer" "Murata"
-			(at 210.82 139.7 0)
+			(at 360.68 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14087,7 +14107,7 @@
 			)
 		)
 		(property "PartRev" "1"
-			(at 210.82 139.7 0)
+			(at 360.68 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14098,7 +14118,7 @@
 			)
 		)
 		(property "Lifecycle" "Draft"
-			(at 210.82 139.7 0)
+			(at 360.68 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14109,7 +14129,7 @@
 			)
 		)
 		(property "Role" "C_USB_HF"
-			(at 210.82 139.7 0)
+			(at 360.68 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14120,7 +14140,7 @@
 			)
 		)
 		(property "Capacitance" "0.1μF"
-			(at 213.36 143.51 90)
+			(at 363.22 144.78 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -14131,7 +14151,7 @@
 			)
 		)
 		(property "Tolerance" "±10%"
-			(at 210.82 139.7 0)
+			(at 360.68 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14142,7 +14162,7 @@
 			)
 		)
 		(property "Voltage" "50Vdc"
-			(at 210.82 139.7 0)
+			(at 360.68 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14153,7 +14173,7 @@
 			)
 		)
 		(property "Dielectric" "X7R"
-			(at 210.82 139.7 0)
+			(at 360.68 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14164,7 +14184,7 @@
 			)
 		)
 		(property "TC" "±15 %"
-			(at 210.82 139.7 0)
+			(at 360.68 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14175,7 +14195,7 @@
 			)
 		)
 		(property "Temperature" "-55 to 125 °C"
-			(at 210.82 139.7 0)
+			(at 360.68 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14186,7 +14206,7 @@
 			)
 		)
 		(property "Ratings source" "Capacitance: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Tolerance: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Voltage: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Dielectric: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; TC: DS p.2, Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %); Temperature: DS p.2, Rated Value, Operating Temp. Range (-55 to 125 degC)"
-			(at 210.82 139.7 0)
+			(at 360.68 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14808,7 +14828,7 @@
 	)
 	(symbol
 		(lib_id "AgentEDA_Capacitors:GCM31CR71C475KA37L")
-		(at 160.02 139.7 270)
+		(at 294.64 140.97 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -14818,7 +14838,7 @@
 		(dnp no)
 		(uuid "2098720c-385d-545c-b8b9-fbe678894488")
 		(property "Reference" "C12"
-			(at 162.56 138.43 90)
+			(at 297.18 139.7 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -14829,7 +14849,7 @@
 			)
 		)
 		(property "Value" "4.7μF X7R"
-			(at 160.02 139.7 0)
+			(at 294.64 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14840,7 +14860,7 @@
 			)
 		)
 		(property "Footprint" "AgentEDA:GCM31C"
-			(at 160.02 139.7 0)
+			(at 294.64 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14851,7 +14871,7 @@
 			)
 		)
 		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM31CR71E475KA55-01A-EN_PDF_CERAMICCAPACITORSMD"
-			(at 160.02 139.7 0)
+			(at 294.64 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14862,7 +14882,7 @@
 			)
 		)
 		(property "Description" "4.7μF X7R: Capacitance 4.7μF, Tolerance ±10%, Voltage 16Vdc, Dielectric X7R, TC ±15 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, C0G (5C) and X7R (R7), 3216M (1206), thickness 1.6 mm (code C), AEC-Q200 (GCM series)"
-			(at 160.02 139.7 0)
+			(at 294.64 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14873,7 +14893,7 @@
 			)
 		)
 		(property "MPN" "GCM31CR71C475KA37L"
-			(at 160.02 139.7 0)
+			(at 294.64 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14884,7 +14904,7 @@
 			)
 		)
 		(property "Manufacturer" "Murata"
-			(at 160.02 139.7 0)
+			(at 294.64 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14895,7 +14915,7 @@
 			)
 		)
 		(property "PartRev" "1"
-			(at 160.02 139.7 0)
+			(at 294.64 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14906,7 +14926,7 @@
 			)
 		)
 		(property "Lifecycle" "Draft"
-			(at 160.02 139.7 0)
+			(at 294.64 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14917,7 +14937,7 @@
 			)
 		)
 		(property "Role" "C_BULK"
-			(at 160.02 139.7 0)
+			(at 294.64 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14928,7 +14948,7 @@
 			)
 		)
 		(property "Capacitance" "4.7μF"
-			(at 162.56 143.51 90)
+			(at 297.18 144.78 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -14939,7 +14959,7 @@
 			)
 		)
 		(property "Tolerance" "±10%"
-			(at 160.02 139.7 0)
+			(at 294.64 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14950,7 +14970,7 @@
 			)
 		)
 		(property "Voltage" "16Vdc"
-			(at 160.02 139.7 0)
+			(at 294.64 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14961,7 +14981,7 @@
 			)
 		)
 		(property "Dielectric" "X7R"
-			(at 160.02 139.7 0)
+			(at 294.64 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14972,7 +14992,7 @@
 			)
 		)
 		(property "TC" "±15 %"
-			(at 160.02 139.7 0)
+			(at 294.64 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14983,7 +15003,7 @@
 			)
 		)
 		(property "Temperature" "-55 to 125 °C"
-			(at 160.02 139.7 0)
+			(at 294.64 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14994,7 +15014,7 @@
 			)
 		)
 		(property "Ratings source" "Capacitance: catalog.csv GCM31CR71C475KA37: Murata product list export series-product-list.csv, row GCM31CR71C475KA37#; Tolerance: catalog.csv GCM31CR71C475KA37: Murata product list export series-product-list.csv, row GCM31CR71C475KA37#; Voltage: catalog.csv GCM31CR71C475KA37: Murata product list export series-product-list.csv, row GCM31CR71C475KA37#; Dielectric: catalog.csv GCM31CR71C475KA37: Murata product list export series-product-list.csv, row GCM31CR71C475KA37#; TC: DS p.2 (GCM31CR71E475KA55-01A-EN.pdf), Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %); Temperature: DS p.2 (GCM31CR71E475KA55-01A-EN.pdf), Rated Value, Operating Temp. Range (-55 to 125 degC)"
-			(at 160.02 139.7 0)
+			(at 294.64 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15021,7 +15041,7 @@
 	)
 	(symbol
 		(lib_id "AgentEDA_Capacitors:GCM188R71H104KA57D")
-		(at 109.22 139.7 270)
+		(at 377.19 113.03 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -15031,7 +15051,7 @@
 		(dnp no)
 		(uuid "21dbf84a-96ae-5b98-84b4-a1a06b3b61f7")
 		(property "Reference" "C8"
-			(at 111.76 138.43 90)
+			(at 379.73 111.76 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -15042,7 +15062,7 @@
 			)
 		)
 		(property "Value" "0.1μF X7R"
-			(at 109.22 139.7 0)
+			(at 377.19 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15053,7 +15073,7 @@
 			)
 		)
 		(property "Footprint" "AgentEDA:GCM188"
-			(at 109.22 139.7 0)
+			(at 377.19 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15064,7 +15084,7 @@
 			)
 		)
 		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM188R71H104KA57-01A-EN_PDF_CERAMICCAPACITORSMD"
-			(at 109.22 139.7 0)
+			(at 377.19 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15075,7 +15095,7 @@
 			)
 		)
 		(property "Description" "0.1μF X7R: Capacitance 0.1μF, Tolerance ±10%, Voltage 50Vdc, Dielectric X7R, TC ±15 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 1608M (0603), AEC-Q200 (GCM series)"
-			(at 109.22 139.7 0)
+			(at 377.19 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15086,7 +15106,7 @@
 			)
 		)
 		(property "MPN" "GCM188R71H104KA57D"
-			(at 109.22 139.7 0)
+			(at 377.19 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15097,7 +15117,7 @@
 			)
 		)
 		(property "Manufacturer" "Murata"
-			(at 109.22 139.7 0)
+			(at 377.19 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15108,7 +15128,7 @@
 			)
 		)
 		(property "PartRev" "1"
-			(at 109.22 139.7 0)
+			(at 377.19 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15119,7 +15139,7 @@
 			)
 		)
 		(property "Lifecycle" "Draft"
-			(at 109.22 139.7 0)
+			(at 377.19 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15130,7 +15150,7 @@
 			)
 		)
 		(property "Role" "C_VDD8"
-			(at 109.22 139.7 0)
+			(at 377.19 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15141,7 +15161,7 @@
 			)
 		)
 		(property "Capacitance" "0.1μF"
-			(at 111.76 143.51 90)
+			(at 379.73 116.84 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -15152,7 +15172,7 @@
 			)
 		)
 		(property "Tolerance" "±10%"
-			(at 109.22 139.7 0)
+			(at 377.19 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15163,7 +15183,7 @@
 			)
 		)
 		(property "Voltage" "50Vdc"
-			(at 109.22 139.7 0)
+			(at 377.19 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15174,7 +15194,7 @@
 			)
 		)
 		(property "Dielectric" "X7R"
-			(at 109.22 139.7 0)
+			(at 377.19 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15185,7 +15205,7 @@
 			)
 		)
 		(property "TC" "±15 %"
-			(at 109.22 139.7 0)
+			(at 377.19 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15196,7 +15216,7 @@
 			)
 		)
 		(property "Temperature" "-55 to 125 °C"
-			(at 109.22 139.7 0)
+			(at 377.19 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15207,7 +15227,7 @@
 			)
 		)
 		(property "Ratings source" "Capacitance: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Tolerance: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Voltage: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Dielectric: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; TC: DS p.2, Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %); Temperature: DS p.2, Rated Value, Operating Temp. Range (-55 to 125 degC)"
-			(at 109.22 139.7 0)
+			(at 377.19 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16064,7 +16084,7 @@
 	)
 	(symbol
 		(lib_id "AgentEDA_Capacitors:GCM188R71H104KA57D")
-		(at 223.52 139.7 270)
+		(at 377.19 140.97 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -16074,7 +16094,7 @@
 		(dnp no)
 		(uuid "637d1905-02eb-5330-842f-290966531850")
 		(property "Reference" "C17"
-			(at 226.06 138.43 90)
+			(at 379.73 139.7 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -16085,7 +16105,7 @@
 			)
 		)
 		(property "Value" "0.1μF X7R"
-			(at 223.52 139.7 0)
+			(at 377.19 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16096,7 +16116,7 @@
 			)
 		)
 		(property "Footprint" "AgentEDA:GCM188"
-			(at 223.52 139.7 0)
+			(at 377.19 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16107,7 +16127,7 @@
 			)
 		)
 		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM188R71H104KA57-01A-EN_PDF_CERAMICCAPACITORSMD"
-			(at 223.52 139.7 0)
+			(at 377.19 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16118,7 +16138,7 @@
 			)
 		)
 		(property "Description" "0.1μF X7R: Capacitance 0.1μF, Tolerance ±10%, Voltage 50Vdc, Dielectric X7R, TC ±15 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 1608M (0603), AEC-Q200 (GCM series)"
-			(at 223.52 139.7 0)
+			(at 377.19 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16129,7 +16149,7 @@
 			)
 		)
 		(property "MPN" "GCM188R71H104KA57D"
-			(at 223.52 139.7 0)
+			(at 377.19 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16140,7 +16160,7 @@
 			)
 		)
 		(property "Manufacturer" "Murata"
-			(at 223.52 139.7 0)
+			(at 377.19 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16151,7 +16171,7 @@
 			)
 		)
 		(property "PartRev" "1"
-			(at 223.52 139.7 0)
+			(at 377.19 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16162,7 +16182,7 @@
 			)
 		)
 		(property "Lifecycle" "Draft"
-			(at 223.52 139.7 0)
+			(at 377.19 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16173,7 +16193,7 @@
 			)
 		)
 		(property "Role" "C_VBAT"
-			(at 223.52 139.7 0)
+			(at 377.19 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16184,7 +16204,7 @@
 			)
 		)
 		(property "Capacitance" "0.1μF"
-			(at 226.06 143.51 90)
+			(at 379.73 144.78 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -16195,7 +16215,7 @@
 			)
 		)
 		(property "Tolerance" "±10%"
-			(at 223.52 139.7 0)
+			(at 377.19 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16206,7 +16226,7 @@
 			)
 		)
 		(property "Voltage" "50Vdc"
-			(at 223.52 139.7 0)
+			(at 377.19 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16217,7 +16237,7 @@
 			)
 		)
 		(property "Dielectric" "X7R"
-			(at 223.52 139.7 0)
+			(at 377.19 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16228,7 +16248,7 @@
 			)
 		)
 		(property "TC" "±15 %"
-			(at 223.52 139.7 0)
+			(at 377.19 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16239,7 +16259,7 @@
 			)
 		)
 		(property "Temperature" "-55 to 125 °C"
-			(at 223.52 139.7 0)
+			(at 377.19 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16250,7 +16270,7 @@
 			)
 		)
 		(property "Ratings source" "Capacitance: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Tolerance: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Voltage: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Dielectric: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; TC: DS p.2, Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %); Temperature: DS p.2, Rated Value, Operating Temp. Range (-55 to 125 degC)"
-			(at 223.52 139.7 0)
+			(at 377.19 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16277,7 +16297,7 @@
 	)
 	(symbol
 		(lib_id "AgentEDA_Capacitors:GCM188R71H104KA57D")
-		(at 121.92 139.7 270)
+		(at 393.7 113.03 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -16287,7 +16307,7 @@
 		(dnp no)
 		(uuid "680e101f-6560-5446-a618-d3f2aced1ecd")
 		(property "Reference" "C9"
-			(at 124.46 138.43 90)
+			(at 396.24 111.76 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -16298,7 +16318,7 @@
 			)
 		)
 		(property "Value" "0.1μF X7R"
-			(at 121.92 139.7 0)
+			(at 393.7 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16309,7 +16329,7 @@
 			)
 		)
 		(property "Footprint" "AgentEDA:GCM188"
-			(at 121.92 139.7 0)
+			(at 393.7 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16320,7 +16340,7 @@
 			)
 		)
 		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM188R71H104KA57-01A-EN_PDF_CERAMICCAPACITORSMD"
-			(at 121.92 139.7 0)
+			(at 393.7 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16331,7 +16351,7 @@
 			)
 		)
 		(property "Description" "0.1μF X7R: Capacitance 0.1μF, Tolerance ±10%, Voltage 50Vdc, Dielectric X7R, TC ±15 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 1608M (0603), AEC-Q200 (GCM series)"
-			(at 121.92 139.7 0)
+			(at 393.7 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16342,7 +16362,7 @@
 			)
 		)
 		(property "MPN" "GCM188R71H104KA57D"
-			(at 121.92 139.7 0)
+			(at 393.7 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16353,7 +16373,7 @@
 			)
 		)
 		(property "Manufacturer" "Murata"
-			(at 121.92 139.7 0)
+			(at 393.7 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16364,7 +16384,7 @@
 			)
 		)
 		(property "PartRev" "1"
-			(at 121.92 139.7 0)
+			(at 393.7 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16375,7 +16395,7 @@
 			)
 		)
 		(property "Lifecycle" "Draft"
-			(at 121.92 139.7 0)
+			(at 393.7 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16386,7 +16406,7 @@
 			)
 		)
 		(property "Role" "C_VDD9"
-			(at 121.92 139.7 0)
+			(at 393.7 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16397,7 +16417,7 @@
 			)
 		)
 		(property "Capacitance" "0.1μF"
-			(at 124.46 143.51 90)
+			(at 396.24 116.84 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -16408,7 +16428,7 @@
 			)
 		)
 		(property "Tolerance" "±10%"
-			(at 121.92 139.7 0)
+			(at 393.7 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16419,7 +16439,7 @@
 			)
 		)
 		(property "Voltage" "50Vdc"
-			(at 121.92 139.7 0)
+			(at 393.7 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16430,7 +16450,7 @@
 			)
 		)
 		(property "Dielectric" "X7R"
-			(at 121.92 139.7 0)
+			(at 393.7 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16441,7 +16461,7 @@
 			)
 		)
 		(property "TC" "±15 %"
-			(at 121.92 139.7 0)
+			(at 393.7 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16452,7 +16472,7 @@
 			)
 		)
 		(property "Temperature" "-55 to 125 °C"
-			(at 121.92 139.7 0)
+			(at 393.7 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16463,7 +16483,7 @@
 			)
 		)
 		(property "Ratings source" "Capacitance: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Tolerance: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Voltage: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Dielectric: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; TC: DS p.2, Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %); Temperature: DS p.2, Rated Value, Operating Temp. Range (-55 to 125 degC)"
-			(at 121.92 139.7 0)
+			(at 393.7 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17113,7 +17133,7 @@
 	)
 	(symbol
 		(lib_id "AgentEDA_Capacitors:GCM188R71H104KA57D")
-		(at 20.32 139.7 270)
+		(at 261.62 113.03 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -17123,7 +17143,7 @@
 		(dnp no)
 		(uuid "7efa95d8-e9eb-5ce0-89dd-8ce56e3469d0")
 		(property "Reference" "C1"
-			(at 22.86 138.43 90)
+			(at 264.16 111.76 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -17134,7 +17154,7 @@
 			)
 		)
 		(property "Value" "0.1μF X7R"
-			(at 20.32 139.7 0)
+			(at 261.62 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17145,7 +17165,7 @@
 			)
 		)
 		(property "Footprint" "AgentEDA:GCM188"
-			(at 20.32 139.7 0)
+			(at 261.62 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17156,7 +17176,7 @@
 			)
 		)
 		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM188R71H104KA57-01A-EN_PDF_CERAMICCAPACITORSMD"
-			(at 20.32 139.7 0)
+			(at 261.62 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17167,7 +17187,7 @@
 			)
 		)
 		(property "Description" "0.1μF X7R: Capacitance 0.1μF, Tolerance ±10%, Voltage 50Vdc, Dielectric X7R, TC ±15 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 1608M (0603), AEC-Q200 (GCM series)"
-			(at 20.32 139.7 0)
+			(at 261.62 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17178,7 +17198,7 @@
 			)
 		)
 		(property "MPN" "GCM188R71H104KA57D"
-			(at 20.32 139.7 0)
+			(at 261.62 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17189,7 +17209,7 @@
 			)
 		)
 		(property "Manufacturer" "Murata"
-			(at 20.32 139.7 0)
+			(at 261.62 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17200,7 +17220,7 @@
 			)
 		)
 		(property "PartRev" "1"
-			(at 20.32 139.7 0)
+			(at 261.62 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17211,7 +17231,7 @@
 			)
 		)
 		(property "Lifecycle" "Draft"
-			(at 20.32 139.7 0)
+			(at 261.62 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17222,7 +17242,7 @@
 			)
 		)
 		(property "Role" "C_VDD1"
-			(at 20.32 139.7 0)
+			(at 261.62 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17233,7 +17253,7 @@
 			)
 		)
 		(property "Capacitance" "0.1μF"
-			(at 22.86 143.51 90)
+			(at 264.16 116.84 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -17244,7 +17264,7 @@
 			)
 		)
 		(property "Tolerance" "±10%"
-			(at 20.32 139.7 0)
+			(at 261.62 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17255,7 +17275,7 @@
 			)
 		)
 		(property "Voltage" "50Vdc"
-			(at 20.32 139.7 0)
+			(at 261.62 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17266,7 +17286,7 @@
 			)
 		)
 		(property "Dielectric" "X7R"
-			(at 20.32 139.7 0)
+			(at 261.62 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17277,7 +17297,7 @@
 			)
 		)
 		(property "TC" "±15 %"
-			(at 20.32 139.7 0)
+			(at 261.62 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17288,7 +17308,7 @@
 			)
 		)
 		(property "Temperature" "-55 to 125 °C"
-			(at 20.32 139.7 0)
+			(at 261.62 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17299,7 +17319,7 @@
 			)
 		)
 		(property "Ratings source" "Capacitance: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Tolerance: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Voltage: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Dielectric: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; TC: DS p.2, Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %); Temperature: DS p.2, Rated Value, Operating Temp. Range (-55 to 125 degC)"
-			(at 20.32 139.7 0)
+			(at 261.62 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17326,7 +17346,7 @@
 	)
 	(symbol
 		(lib_id "AgentEDA_Capacitors:GCM188R71C105KA64D")
-		(at 172.72 139.7 270)
+		(at 311.15 140.97 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -17336,7 +17356,7 @@
 		(dnp no)
 		(uuid "804eced6-7c2d-5e29-bda8-b121d5ff866d")
 		(property "Reference" "C13"
-			(at 175.26 138.43 90)
+			(at 313.69 139.7 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -17347,7 +17367,7 @@
 			)
 		)
 		(property "Value" "1μF X7R"
-			(at 172.72 139.7 0)
+			(at 311.15 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17358,7 +17378,7 @@
 			)
 		)
 		(property "Footprint" "AgentEDA:GCM188"
-			(at 172.72 139.7 0)
+			(at 311.15 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17369,7 +17389,7 @@
 			)
 		)
 		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM188R71H104KA57-01A-EN_PDF_CERAMICCAPACITORSMD"
-			(at 172.72 139.7 0)
+			(at 311.15 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17380,7 +17400,7 @@
 			)
 		)
 		(property "Description" "1μF X7R: Capacitance 1μF, Tolerance ±10%, Voltage 16Vdc, Dielectric X7R, TC ±15 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 1608M (0603), AEC-Q200 (GCM series)"
-			(at 172.72 139.7 0)
+			(at 311.15 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17391,7 +17411,7 @@
 			)
 		)
 		(property "MPN" "GCM188R71C105KA64D"
-			(at 172.72 139.7 0)
+			(at 311.15 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17402,7 +17422,7 @@
 			)
 		)
 		(property "Manufacturer" "Murata"
-			(at 172.72 139.7 0)
+			(at 311.15 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17413,7 +17433,7 @@
 			)
 		)
 		(property "PartRev" "1"
-			(at 172.72 139.7 0)
+			(at 311.15 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17424,7 +17444,7 @@
 			)
 		)
 		(property "Lifecycle" "Draft"
-			(at 172.72 139.7 0)
+			(at 311.15 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17435,7 +17455,7 @@
 			)
 		)
 		(property "Role" "C_VDDA"
-			(at 172.72 139.7 0)
+			(at 311.15 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17446,7 +17466,7 @@
 			)
 		)
 		(property "Capacitance" "1μF"
-			(at 175.26 143.51 90)
+			(at 313.69 144.78 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -17457,7 +17477,7 @@
 			)
 		)
 		(property "Tolerance" "±10%"
-			(at 172.72 139.7 0)
+			(at 311.15 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17468,7 +17488,7 @@
 			)
 		)
 		(property "Voltage" "16Vdc"
-			(at 172.72 139.7 0)
+			(at 311.15 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17479,7 +17499,7 @@
 			)
 		)
 		(property "Dielectric" "X7R"
-			(at 172.72 139.7 0)
+			(at 311.15 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17490,7 +17510,7 @@
 			)
 		)
 		(property "TC" "±15 %"
-			(at 172.72 139.7 0)
+			(at 311.15 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17501,7 +17521,7 @@
 			)
 		)
 		(property "Temperature" "-55 to 125 °C"
-			(at 172.72 139.7 0)
+			(at 311.15 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17512,7 +17532,7 @@
 			)
 		)
 		(property "Ratings source" "Capacitance: catalog.csv GCM188R71C105KA64: Murata product list export series-product-list.csv, row GCM188R71C105KA64#; Tolerance: catalog.csv GCM188R71C105KA64: Murata product list export series-product-list.csv, row GCM188R71C105KA64#; Voltage: catalog.csv GCM188R71C105KA64: Murata product list export series-product-list.csv, row GCM188R71C105KA64#; Dielectric: catalog.csv GCM188R71C105KA64: Murata product list export series-product-list.csv, row GCM188R71C105KA64#; TC: DS p.2, Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %); Temperature: DS p.2, Rated Value, Operating Temp. Range (-55 to 125 degC)"
-			(at 172.72 139.7 0)
+			(at 311.15 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17741,7 +17761,7 @@
 	)
 	(symbol
 		(lib_id "AgentEDA_Capacitors:GCM188R71H104KA57D")
-		(at 134.62 139.7 270)
+		(at 261.62 140.97 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -17751,7 +17771,7 @@
 		(dnp no)
 		(uuid "9737d493-9997-5bb3-8e1f-16efeeea5a5f")
 		(property "Reference" "C10"
-			(at 137.16 138.43 90)
+			(at 264.16 139.7 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -17762,7 +17782,7 @@
 			)
 		)
 		(property "Value" "0.1μF X7R"
-			(at 134.62 139.7 0)
+			(at 261.62 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17773,7 +17793,7 @@
 			)
 		)
 		(property "Footprint" "AgentEDA:GCM188"
-			(at 134.62 139.7 0)
+			(at 261.62 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17784,7 +17804,7 @@
 			)
 		)
 		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM188R71H104KA57-01A-EN_PDF_CERAMICCAPACITORSMD"
-			(at 134.62 139.7 0)
+			(at 261.62 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17795,7 +17815,7 @@
 			)
 		)
 		(property "Description" "0.1μF X7R: Capacitance 0.1μF, Tolerance ±10%, Voltage 50Vdc, Dielectric X7R, TC ±15 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 1608M (0603), AEC-Q200 (GCM series)"
-			(at 134.62 139.7 0)
+			(at 261.62 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17806,7 +17826,7 @@
 			)
 		)
 		(property "MPN" "GCM188R71H104KA57D"
-			(at 134.62 139.7 0)
+			(at 261.62 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17817,7 +17837,7 @@
 			)
 		)
 		(property "Manufacturer" "Murata"
-			(at 134.62 139.7 0)
+			(at 261.62 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17828,7 +17848,7 @@
 			)
 		)
 		(property "PartRev" "1"
-			(at 134.62 139.7 0)
+			(at 261.62 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17839,7 +17859,7 @@
 			)
 		)
 		(property "Lifecycle" "Draft"
-			(at 134.62 139.7 0)
+			(at 261.62 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17850,7 +17870,7 @@
 			)
 		)
 		(property "Role" "C_VDD10"
-			(at 134.62 139.7 0)
+			(at 261.62 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17861,7 +17881,7 @@
 			)
 		)
 		(property "Capacitance" "0.1μF"
-			(at 137.16 143.51 90)
+			(at 264.16 144.78 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -17872,7 +17892,7 @@
 			)
 		)
 		(property "Tolerance" "±10%"
-			(at 134.62 139.7 0)
+			(at 261.62 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17883,7 +17903,7 @@
 			)
 		)
 		(property "Voltage" "50Vdc"
-			(at 134.62 139.7 0)
+			(at 261.62 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17894,7 +17914,7 @@
 			)
 		)
 		(property "Dielectric" "X7R"
-			(at 134.62 139.7 0)
+			(at 261.62 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17905,7 +17925,7 @@
 			)
 		)
 		(property "TC" "±15 %"
-			(at 134.62 139.7 0)
+			(at 261.62 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17916,7 +17936,7 @@
 			)
 		)
 		(property "Temperature" "-55 to 125 °C"
-			(at 134.62 139.7 0)
+			(at 261.62 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17927,7 +17947,7 @@
 			)
 		)
 		(property "Ratings source" "Capacitance: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Tolerance: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Voltage: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Dielectric: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; TC: DS p.2, Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %); Temperature: DS p.2, Rated Value, Operating Temp. Range (-55 to 125 degC)"
-			(at 134.62 139.7 0)
+			(at 261.62 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18336,7 +18356,7 @@
 	)
 	(symbol
 		(lib_id "AgentEDA_Capacitors:GCM21BR71E105KA56L")
-		(at 349.25 139.7 270)
+		(at 187.96 138.43 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -18346,7 +18366,7 @@
 		(dnp no)
 		(uuid "9d689639-9939-5b73-a93e-61bd0f01d52a")
 		(property "Reference" "C20"
-			(at 353.06 139.7 90)
+			(at 191.77 138.43 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -18357,7 +18377,7 @@
 			)
 		)
 		(property "Value" "1μF X7R"
-			(at 353.06 142.24 90)
+			(at 191.77 140.97 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -18368,7 +18388,7 @@
 			)
 		)
 		(property "Footprint" "AgentEDA:GCM21B"
-			(at 349.25 139.7 0)
+			(at 187.96 138.43 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18379,7 +18399,7 @@
 			)
 		)
 		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM21BR72A104KA37-01A-EN_PDF_CERAMICCAPACITORSMD"
-			(at 349.25 139.7 0)
+			(at 187.96 138.43 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18390,7 +18410,7 @@
 			)
 		)
 		(property "Description" "1μF X7R: Capacitance 1μF, Tolerance ±10%, Voltage 25Vdc, Dielectric X7R, TC ±15 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 2012M (0805), thickness 1.25 mm (code B), AEC-Q200 (GCM series)"
-			(at 349.25 139.7 0)
+			(at 187.96 138.43 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18401,7 +18421,7 @@
 			)
 		)
 		(property "MPN" "GCM21BR71E105KA56L"
-			(at 349.25 139.7 0)
+			(at 187.96 138.43 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18412,7 +18432,7 @@
 			)
 		)
 		(property "Manufacturer" "Murata"
-			(at 349.25 139.7 0)
+			(at 187.96 138.43 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18423,7 +18443,7 @@
 			)
 		)
 		(property "PartRev" "1"
-			(at 349.25 139.7 0)
+			(at 187.96 138.43 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18434,7 +18454,7 @@
 			)
 		)
 		(property "Lifecycle" "Draft"
-			(at 349.25 139.7 0)
+			(at 187.96 138.43 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18445,7 +18465,7 @@
 			)
 		)
 		(property "Role" "C_VREF"
-			(at 349.25 139.7 0)
+			(at 187.96 138.43 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18456,7 +18476,7 @@
 			)
 		)
 		(property "Capacitance" "1μF"
-			(at 349.25 139.7 0)
+			(at 187.96 138.43 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18467,7 +18487,7 @@
 			)
 		)
 		(property "Tolerance" "±10%"
-			(at 349.25 139.7 0)
+			(at 187.96 138.43 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18478,7 +18498,7 @@
 			)
 		)
 		(property "Voltage" "25Vdc"
-			(at 349.25 139.7 0)
+			(at 187.96 138.43 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18489,7 +18509,7 @@
 			)
 		)
 		(property "Dielectric" "X7R"
-			(at 349.25 139.7 0)
+			(at 187.96 138.43 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18500,7 +18520,7 @@
 			)
 		)
 		(property "TC" "±15 %"
-			(at 349.25 139.7 0)
+			(at 187.96 138.43 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18511,7 +18531,7 @@
 			)
 		)
 		(property "Temperature" "-55 to 125 °C"
-			(at 349.25 139.7 0)
+			(at 187.96 138.43 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18522,7 +18542,7 @@
 			)
 		)
 		(property "Ratings source" "Capacitance: catalog.csv GCM21BR71E105KA56: Murata product list export series-product-list.csv, row GCM21BR71E105KA56#; Tolerance: catalog.csv GCM21BR71E105KA56: Murata product list export series-product-list.csv, row GCM21BR71E105KA56#; Voltage: catalog.csv GCM21BR71E105KA56: Murata product list export series-product-list.csv, row GCM21BR71E105KA56#; Dielectric: catalog.csv GCM21BR71E105KA56: Murata product list export series-product-list.csv, row GCM21BR71E105KA56#; TC: DS p.2, Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %); Temperature: DS p.2, Rated Value, Operating Temp. Range (-55 to 125 degC)"
-			(at 349.25 139.7 0)
+			(at 187.96 138.43 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18549,7 +18569,7 @@
 	)
 	(symbol
 		(lib_id "AgentEDA_Capacitors:GCM188R71H104KA57D")
-		(at 45.72 139.7 270)
+		(at 294.64 113.03 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -18559,7 +18579,7 @@
 		(dnp no)
 		(uuid "a479d584-3a7b-5448-af47-89aa8ba2768c")
 		(property "Reference" "C3"
-			(at 48.26 138.43 90)
+			(at 297.18 111.76 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -18570,7 +18590,7 @@
 			)
 		)
 		(property "Value" "0.1μF X7R"
-			(at 45.72 139.7 0)
+			(at 294.64 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18581,7 +18601,7 @@
 			)
 		)
 		(property "Footprint" "AgentEDA:GCM188"
-			(at 45.72 139.7 0)
+			(at 294.64 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18592,7 +18612,7 @@
 			)
 		)
 		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM188R71H104KA57-01A-EN_PDF_CERAMICCAPACITORSMD"
-			(at 45.72 139.7 0)
+			(at 294.64 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18603,7 +18623,7 @@
 			)
 		)
 		(property "Description" "0.1μF X7R: Capacitance 0.1μF, Tolerance ±10%, Voltage 50Vdc, Dielectric X7R, TC ±15 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 1608M (0603), AEC-Q200 (GCM series)"
-			(at 45.72 139.7 0)
+			(at 294.64 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18614,7 +18634,7 @@
 			)
 		)
 		(property "MPN" "GCM188R71H104KA57D"
-			(at 45.72 139.7 0)
+			(at 294.64 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18625,7 +18645,7 @@
 			)
 		)
 		(property "Manufacturer" "Murata"
-			(at 45.72 139.7 0)
+			(at 294.64 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18636,7 +18656,7 @@
 			)
 		)
 		(property "PartRev" "1"
-			(at 45.72 139.7 0)
+			(at 294.64 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18647,7 +18667,7 @@
 			)
 		)
 		(property "Lifecycle" "Draft"
-			(at 45.72 139.7 0)
+			(at 294.64 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18658,7 +18678,7 @@
 			)
 		)
 		(property "Role" "C_VDD3"
-			(at 45.72 139.7 0)
+			(at 294.64 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18669,7 +18689,7 @@
 			)
 		)
 		(property "Capacitance" "0.1μF"
-			(at 48.26 143.51 90)
+			(at 297.18 116.84 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -18680,7 +18700,7 @@
 			)
 		)
 		(property "Tolerance" "±10%"
-			(at 45.72 139.7 0)
+			(at 294.64 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18691,7 +18711,7 @@
 			)
 		)
 		(property "Voltage" "50Vdc"
-			(at 45.72 139.7 0)
+			(at 294.64 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18702,7 +18722,7 @@
 			)
 		)
 		(property "Dielectric" "X7R"
-			(at 45.72 139.7 0)
+			(at 294.64 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18713,7 +18733,7 @@
 			)
 		)
 		(property "TC" "±15 %"
-			(at 45.72 139.7 0)
+			(at 294.64 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18724,7 +18744,7 @@
 			)
 		)
 		(property "Temperature" "-55 to 125 °C"
-			(at 45.72 139.7 0)
+			(at 294.64 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18735,7 +18755,7 @@
 			)
 		)
 		(property "Ratings source" "Capacitance: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Tolerance: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Voltage: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Dielectric: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; TC: DS p.2, Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %); Temperature: DS p.2, Rated Value, Operating Temp. Range (-55 to 125 degC)"
-			(at 45.72 139.7 0)
+			(at 294.64 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19572,7 +19592,7 @@
 	)
 	(symbol
 		(lib_id "AgentEDA_Capacitors:GCM188R71H104KA57D")
-		(at 71.12 139.7 270)
+		(at 327.66 113.03 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -19582,7 +19602,7 @@
 		(dnp no)
 		(uuid "c21f9dbb-69fd-5199-a094-ce6071121859")
 		(property "Reference" "C5"
-			(at 73.66 138.43 90)
+			(at 330.2 111.76 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -19593,7 +19613,7 @@
 			)
 		)
 		(property "Value" "0.1μF X7R"
-			(at 71.12 139.7 0)
+			(at 327.66 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19604,7 +19624,7 @@
 			)
 		)
 		(property "Footprint" "AgentEDA:GCM188"
-			(at 71.12 139.7 0)
+			(at 327.66 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19615,7 +19635,7 @@
 			)
 		)
 		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM188R71H104KA57-01A-EN_PDF_CERAMICCAPACITORSMD"
-			(at 71.12 139.7 0)
+			(at 327.66 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19626,7 +19646,7 @@
 			)
 		)
 		(property "Description" "0.1μF X7R: Capacitance 0.1μF, Tolerance ±10%, Voltage 50Vdc, Dielectric X7R, TC ±15 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 1608M (0603), AEC-Q200 (GCM series)"
-			(at 71.12 139.7 0)
+			(at 327.66 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19637,7 +19657,7 @@
 			)
 		)
 		(property "MPN" "GCM188R71H104KA57D"
-			(at 71.12 139.7 0)
+			(at 327.66 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19648,7 +19668,7 @@
 			)
 		)
 		(property "Manufacturer" "Murata"
-			(at 71.12 139.7 0)
+			(at 327.66 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19659,7 +19679,7 @@
 			)
 		)
 		(property "PartRev" "1"
-			(at 71.12 139.7 0)
+			(at 327.66 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19670,7 +19690,7 @@
 			)
 		)
 		(property "Lifecycle" "Draft"
-			(at 71.12 139.7 0)
+			(at 327.66 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19681,7 +19701,7 @@
 			)
 		)
 		(property "Role" "C_VDD5"
-			(at 71.12 139.7 0)
+			(at 327.66 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19692,7 +19712,7 @@
 			)
 		)
 		(property "Capacitance" "0.1μF"
-			(at 73.66 143.51 90)
+			(at 330.2 116.84 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -19703,7 +19723,7 @@
 			)
 		)
 		(property "Tolerance" "±10%"
-			(at 71.12 139.7 0)
+			(at 327.66 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19714,7 +19734,7 @@
 			)
 		)
 		(property "Voltage" "50Vdc"
-			(at 71.12 139.7 0)
+			(at 327.66 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19725,7 +19745,7 @@
 			)
 		)
 		(property "Dielectric" "X7R"
-			(at 71.12 139.7 0)
+			(at 327.66 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19736,7 +19756,7 @@
 			)
 		)
 		(property "TC" "±15 %"
-			(at 71.12 139.7 0)
+			(at 327.66 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19747,7 +19767,7 @@
 			)
 		)
 		(property "Temperature" "-55 to 125 °C"
-			(at 71.12 139.7 0)
+			(at 327.66 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19758,7 +19778,7 @@
 			)
 		)
 		(property "Ratings source" "Capacitance: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Tolerance: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Voltage: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Dielectric: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; TC: DS p.2, Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %); Temperature: DS p.2, Rated Value, Operating Temp. Range (-55 to 125 degC)"
-			(at 71.12 139.7 0)
+			(at 327.66 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19785,7 +19805,7 @@
 	)
 	(symbol
 		(lib_id "AgentEDA_Capacitors:GCM188R71H104KA57D")
-		(at 58.42 139.7 270)
+		(at 311.15 113.03 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -19795,7 +19815,7 @@
 		(dnp no)
 		(uuid "c3e8ace2-b4c6-53db-986a-171af7d25d5e")
 		(property "Reference" "C4"
-			(at 60.96 138.43 90)
+			(at 313.69 111.76 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -19806,7 +19826,7 @@
 			)
 		)
 		(property "Value" "0.1μF X7R"
-			(at 58.42 139.7 0)
+			(at 311.15 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19817,7 +19837,7 @@
 			)
 		)
 		(property "Footprint" "AgentEDA:GCM188"
-			(at 58.42 139.7 0)
+			(at 311.15 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19828,7 +19848,7 @@
 			)
 		)
 		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM188R71H104KA57-01A-EN_PDF_CERAMICCAPACITORSMD"
-			(at 58.42 139.7 0)
+			(at 311.15 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19839,7 +19859,7 @@
 			)
 		)
 		(property "Description" "0.1μF X7R: Capacitance 0.1μF, Tolerance ±10%, Voltage 50Vdc, Dielectric X7R, TC ±15 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 1608M (0603), AEC-Q200 (GCM series)"
-			(at 58.42 139.7 0)
+			(at 311.15 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19850,7 +19870,7 @@
 			)
 		)
 		(property "MPN" "GCM188R71H104KA57D"
-			(at 58.42 139.7 0)
+			(at 311.15 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19861,7 +19881,7 @@
 			)
 		)
 		(property "Manufacturer" "Murata"
-			(at 58.42 139.7 0)
+			(at 311.15 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19872,7 +19892,7 @@
 			)
 		)
 		(property "PartRev" "1"
-			(at 58.42 139.7 0)
+			(at 311.15 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19883,7 +19903,7 @@
 			)
 		)
 		(property "Lifecycle" "Draft"
-			(at 58.42 139.7 0)
+			(at 311.15 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19894,7 +19914,7 @@
 			)
 		)
 		(property "Role" "C_VDD4"
-			(at 58.42 139.7 0)
+			(at 311.15 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19905,7 +19925,7 @@
 			)
 		)
 		(property "Capacitance" "0.1μF"
-			(at 60.96 143.51 90)
+			(at 313.69 116.84 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -19916,7 +19936,7 @@
 			)
 		)
 		(property "Tolerance" "±10%"
-			(at 58.42 139.7 0)
+			(at 311.15 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19927,7 +19947,7 @@
 			)
 		)
 		(property "Voltage" "50Vdc"
-			(at 58.42 139.7 0)
+			(at 311.15 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19938,7 +19958,7 @@
 			)
 		)
 		(property "Dielectric" "X7R"
-			(at 58.42 139.7 0)
+			(at 311.15 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19949,7 +19969,7 @@
 			)
 		)
 		(property "TC" "±15 %"
-			(at 58.42 139.7 0)
+			(at 311.15 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19960,7 +19980,7 @@
 			)
 		)
 		(property "Temperature" "-55 to 125 °C"
-			(at 58.42 139.7 0)
+			(at 311.15 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19971,7 +19991,7 @@
 			)
 		)
 		(property "Ratings source" "Capacitance: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Tolerance: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Voltage: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Dielectric: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; TC: DS p.2, Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %); Temperature: DS p.2, Rated Value, Operating Temp. Range (-55 to 125 degC)"
-			(at 58.42 139.7 0)
+			(at 311.15 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20615,7 +20635,7 @@
 	)
 	(symbol
 		(lib_id "AgentEDA_Capacitors:GCM188R71H104KA57D")
-		(at 83.82 139.7 270)
+		(at 344.17 113.03 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -20625,7 +20645,7 @@
 		(dnp no)
 		(uuid "cab3a0ba-bf66-5291-9dff-2c59bd413e51")
 		(property "Reference" "C6"
-			(at 86.36 138.43 90)
+			(at 346.71 111.76 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -20636,7 +20656,7 @@
 			)
 		)
 		(property "Value" "0.1μF X7R"
-			(at 83.82 139.7 0)
+			(at 344.17 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20647,7 +20667,7 @@
 			)
 		)
 		(property "Footprint" "AgentEDA:GCM188"
-			(at 83.82 139.7 0)
+			(at 344.17 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20658,7 +20678,7 @@
 			)
 		)
 		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM188R71H104KA57-01A-EN_PDF_CERAMICCAPACITORSMD"
-			(at 83.82 139.7 0)
+			(at 344.17 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20669,7 +20689,7 @@
 			)
 		)
 		(property "Description" "0.1μF X7R: Capacitance 0.1μF, Tolerance ±10%, Voltage 50Vdc, Dielectric X7R, TC ±15 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 1608M (0603), AEC-Q200 (GCM series)"
-			(at 83.82 139.7 0)
+			(at 344.17 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20680,7 +20700,7 @@
 			)
 		)
 		(property "MPN" "GCM188R71H104KA57D"
-			(at 83.82 139.7 0)
+			(at 344.17 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20691,7 +20711,7 @@
 			)
 		)
 		(property "Manufacturer" "Murata"
-			(at 83.82 139.7 0)
+			(at 344.17 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20702,7 +20722,7 @@
 			)
 		)
 		(property "PartRev" "1"
-			(at 83.82 139.7 0)
+			(at 344.17 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20713,7 +20733,7 @@
 			)
 		)
 		(property "Lifecycle" "Draft"
-			(at 83.82 139.7 0)
+			(at 344.17 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20724,7 +20744,7 @@
 			)
 		)
 		(property "Role" "C_VDD6"
-			(at 83.82 139.7 0)
+			(at 344.17 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20735,7 +20755,7 @@
 			)
 		)
 		(property "Capacitance" "0.1μF"
-			(at 86.36 143.51 90)
+			(at 346.71 116.84 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -20746,7 +20766,7 @@
 			)
 		)
 		(property "Tolerance" "±10%"
-			(at 83.82 139.7 0)
+			(at 344.17 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20757,7 +20777,7 @@
 			)
 		)
 		(property "Voltage" "50Vdc"
-			(at 83.82 139.7 0)
+			(at 344.17 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20768,7 +20788,7 @@
 			)
 		)
 		(property "Dielectric" "X7R"
-			(at 83.82 139.7 0)
+			(at 344.17 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20779,7 +20799,7 @@
 			)
 		)
 		(property "TC" "±15 %"
-			(at 83.82 139.7 0)
+			(at 344.17 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20790,7 +20810,7 @@
 			)
 		)
 		(property "Temperature" "-55 to 125 °C"
-			(at 83.82 139.7 0)
+			(at 344.17 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20801,7 +20821,7 @@
 			)
 		)
 		(property "Ratings source" "Capacitance: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Tolerance: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Voltage: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Dielectric: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; TC: DS p.2, Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %); Temperature: DS p.2, Rated Value, Operating Temp. Range (-55 to 125 degC)"
-			(at 83.82 139.7 0)
+			(at 344.17 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21041,7 +21061,7 @@
 	)
 	(symbol
 		(lib_id "AgentEDA_Capacitors:GCM188R71H104KA57D")
-		(at 185.42 139.7 270)
+		(at 327.66 140.97 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -21051,7 +21071,7 @@
 		(dnp no)
 		(uuid "e678f3b9-1505-5201-9332-81db795627c7")
 		(property "Reference" "C14"
-			(at 187.96 138.43 90)
+			(at 330.2 139.7 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -21062,7 +21082,7 @@
 			)
 		)
 		(property "Value" "0.1μF X7R"
-			(at 185.42 139.7 0)
+			(at 327.66 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21073,7 +21093,7 @@
 			)
 		)
 		(property "Footprint" "AgentEDA:GCM188"
-			(at 185.42 139.7 0)
+			(at 327.66 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21084,7 +21104,7 @@
 			)
 		)
 		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM188R71H104KA57-01A-EN_PDF_CERAMICCAPACITORSMD"
-			(at 185.42 139.7 0)
+			(at 327.66 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21095,7 +21115,7 @@
 			)
 		)
 		(property "Description" "0.1μF X7R: Capacitance 0.1μF, Tolerance ±10%, Voltage 50Vdc, Dielectric X7R, TC ±15 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 1608M (0603), AEC-Q200 (GCM series)"
-			(at 185.42 139.7 0)
+			(at 327.66 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21106,7 +21126,7 @@
 			)
 		)
 		(property "MPN" "GCM188R71H104KA57D"
-			(at 185.42 139.7 0)
+			(at 327.66 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21117,7 +21137,7 @@
 			)
 		)
 		(property "Manufacturer" "Murata"
-			(at 185.42 139.7 0)
+			(at 327.66 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21128,7 +21148,7 @@
 			)
 		)
 		(property "PartRev" "1"
-			(at 185.42 139.7 0)
+			(at 327.66 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21139,7 +21159,7 @@
 			)
 		)
 		(property "Lifecycle" "Draft"
-			(at 185.42 139.7 0)
+			(at 327.66 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21150,7 +21170,7 @@
 			)
 		)
 		(property "Role" "C_VDDA_HF"
-			(at 185.42 139.7 0)
+			(at 327.66 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21161,7 +21181,7 @@
 			)
 		)
 		(property "Capacitance" "0.1μF"
-			(at 187.96 143.51 90)
+			(at 330.2 144.78 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -21172,7 +21192,7 @@
 			)
 		)
 		(property "Tolerance" "±10%"
-			(at 185.42 139.7 0)
+			(at 327.66 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21183,7 +21203,7 @@
 			)
 		)
 		(property "Voltage" "50Vdc"
-			(at 185.42 139.7 0)
+			(at 327.66 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21194,7 +21214,7 @@
 			)
 		)
 		(property "Dielectric" "X7R"
-			(at 185.42 139.7 0)
+			(at 327.66 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21205,7 +21225,7 @@
 			)
 		)
 		(property "TC" "±15 %"
-			(at 185.42 139.7 0)
+			(at 327.66 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21216,7 +21236,7 @@
 			)
 		)
 		(property "Temperature" "-55 to 125 °C"
-			(at 185.42 139.7 0)
+			(at 327.66 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21227,7 +21247,7 @@
 			)
 		)
 		(property "Ratings source" "Capacitance: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Tolerance: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Voltage: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Dielectric: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; TC: DS p.2, Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %); Temperature: DS p.2, Rated Value, Operating Temp. Range (-55 to 125 degC)"
-			(at 185.42 139.7 0)
+			(at 327.66 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21254,7 +21274,7 @@
 	)
 	(symbol
 		(lib_id "AgentEDA_Capacitors:GCM188R71H104KA57D")
-		(at 96.52 139.7 270)
+		(at 360.68 113.03 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -21264,7 +21284,7 @@
 		(dnp no)
 		(uuid "e73d9343-6cac-5719-938f-d69a2029d958")
 		(property "Reference" "C7"
-			(at 99.06 138.43 90)
+			(at 363.22 111.76 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -21275,7 +21295,7 @@
 			)
 		)
 		(property "Value" "0.1μF X7R"
-			(at 96.52 139.7 0)
+			(at 360.68 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21286,7 +21306,7 @@
 			)
 		)
 		(property "Footprint" "AgentEDA:GCM188"
-			(at 96.52 139.7 0)
+			(at 360.68 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21297,7 +21317,7 @@
 			)
 		)
 		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM188R71H104KA57-01A-EN_PDF_CERAMICCAPACITORSMD"
-			(at 96.52 139.7 0)
+			(at 360.68 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21308,7 +21328,7 @@
 			)
 		)
 		(property "Description" "0.1μF X7R: Capacitance 0.1μF, Tolerance ±10%, Voltage 50Vdc, Dielectric X7R, TC ±15 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 1608M (0603), AEC-Q200 (GCM series)"
-			(at 96.52 139.7 0)
+			(at 360.68 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21319,7 +21339,7 @@
 			)
 		)
 		(property "MPN" "GCM188R71H104KA57D"
-			(at 96.52 139.7 0)
+			(at 360.68 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21330,7 +21350,7 @@
 			)
 		)
 		(property "Manufacturer" "Murata"
-			(at 96.52 139.7 0)
+			(at 360.68 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21341,7 +21361,7 @@
 			)
 		)
 		(property "PartRev" "1"
-			(at 96.52 139.7 0)
+			(at 360.68 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21352,7 +21372,7 @@
 			)
 		)
 		(property "Lifecycle" "Draft"
-			(at 96.52 139.7 0)
+			(at 360.68 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21363,7 +21383,7 @@
 			)
 		)
 		(property "Role" "C_VDD7"
-			(at 96.52 139.7 0)
+			(at 360.68 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21374,7 +21394,7 @@
 			)
 		)
 		(property "Capacitance" "0.1μF"
-			(at 99.06 143.51 90)
+			(at 363.22 116.84 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -21385,7 +21405,7 @@
 			)
 		)
 		(property "Tolerance" "±10%"
-			(at 96.52 139.7 0)
+			(at 360.68 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21396,7 +21416,7 @@
 			)
 		)
 		(property "Voltage" "50Vdc"
-			(at 96.52 139.7 0)
+			(at 360.68 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21407,7 +21427,7 @@
 			)
 		)
 		(property "Dielectric" "X7R"
-			(at 96.52 139.7 0)
+			(at 360.68 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21418,7 +21438,7 @@
 			)
 		)
 		(property "TC" "±15 %"
-			(at 96.52 139.7 0)
+			(at 360.68 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21429,7 +21449,7 @@
 			)
 		)
 		(property "Temperature" "-55 to 125 °C"
-			(at 96.52 139.7 0)
+			(at 360.68 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21440,7 +21460,7 @@
 			)
 		)
 		(property "Ratings source" "Capacitance: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Tolerance: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Voltage: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Dielectric: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; TC: DS p.2, Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %); Temperature: DS p.2, Rated Value, Operating Temp. Range (-55 to 125 degC)"
-			(at 96.52 139.7 0)
+			(at 360.68 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
