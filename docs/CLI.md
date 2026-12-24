@@ -1076,9 +1076,15 @@ In Python (existing analyses do not read it; one opts in by calling it):
 ```python
 s = part.load("GCM188").select("2.2μF", "10Vdc", "X7R", "±10%")
 s.capacitance_at(1.2)          # Param(typ=...) with typ only, at the lowest AC level held (0.01 Vrms for most, see its cite)
+s.temperature_ratio(-40)       # Param(typ=0.7558...): capacitance at -40 degC over that at 25 degC, 0 V DC, lowest AC level
 s.capacitance_at(1.2, ac=0.5)  # the curve at the page's preset AC level (0.5 or 1 Vrms, by part)
 ```
-A voltage outside the curve, a part SimSurfing does not list and a C0G part raise `ValueError`: nothing is extrapolated or
+`temperature_ratio` is a factor, not farads, because both curves already hold the low-ripple loss: multiply
+`capacitance_at` at its lowest AC level by it, once. The curve is taken at 0 V DC, so on a biased part the product is an
+approximation. At 0.01 Vrms some parts move far more than the +/-15 % of X7R, which is rated at the datasheet's test level.
+`show` takes a temperature as a third argument.
+
+A voltage or temperature outside the curve, a part SimSurfing does not list and a C0G part raise `ValueError`: nothing is extrapolated or
 taken from a similar part.
 
 - `.venv/bin/python -m eda.simsurfing check [<Series> ...]` is offline and part of `eda.check`: every X7R catalog row has a DC bias curve

@@ -273,6 +273,14 @@ class Selection:
         _record(p.ref, p.review)
         return p
 
+    def temperature_ratio(self, temp_c):
+        """TYPICAL capacitance at `temp_c` degC over that at 25 degC, 0 V DC, lowest AC level, as a Param with typ only: a
+        factor for capacitance_at (approximate on a biased part). ValueError outside the curve or when there is none."""
+        from . import simsurfing
+        p = simsurfing.temperature_ratio(self.part.path, self.value, temp_c)
+        _record(p.ref, p.review)
+        return p
+
 
 def _rail(key, rails, pin, bounds=True):
     if pin not in rails:

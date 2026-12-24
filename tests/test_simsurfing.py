@@ -244,8 +244,33 @@ def test_capacitance_at_is_typical_interpolated_and_never_extrapolated(root):
     with pytest.raises(ValueError, match="does not list"):
         S.capacitance_at(root / "parts/Murata/GCM188", GONE, 1)
     assert sel.capacitance.typ == 1e-6  # the catalog row is untouched
-    lines = S.show(PN + "D", 2.0, root)
+    lines = S.show(PN + "D", 2.0, root=root)
     assert lines[1] == "2 V DC, 0.01 Vrms, 25 degC | TYPICAL 0.95 uF | -5.0% against nominal"
+
+
+def test_temperature_ratio_is_relative_to_25_degc_and_never_extrapolated(root):
+    run(root, site(), curves=("dc",))
+    S.main(["reduce"], root)
+    sel = part.load("GCM188", root).select("1μF", "16Vdc", "X7R", "±10%")
+    with pytest.raises(ValueError, match="no temperature curve"):
+        sel.temperature_ratio(85)
+    run(root, site(), curves=("temp",))
+    S.main(["reduce"], root)
+    p = sel.temperature_ratio(85)  # the made-up curve is nominal x (0.9 + (T + 55) / 1800)
+    assert p.typ == pytest.approx((0.9 + 140 / 1800) / (0.9 + 80 / 1800), rel=1e-4)
+    assert p.min is None and p.max is None and "TYPICAL" in p.name and "0 V DC, 0.01 Vrms" in p.cite
+    assert sel.temperature_ratio(25).typ == 1
+    for t in (-56, 126):
+        with pytest.raises(ValueError, match="outside the data"):
+            sel.temperature_ratio(t)
+    with pytest.raises(ValueError, match="does not list"):
+        S.temperature_ratio(root / "parts/Murata/GCM188", GONE, 25)
+    lines = S.show(PN, 2.0, 85, root)
+    assert "against 25 degC" in lines[-2] and lines[-1].endswith("; tolerance not included")
+    d = root / "parts/Murata/GCM188"
+    text = (d / S.FILE).read_text()
+    (d / S.FILE).write_text("\n".join(r for r in text.splitlines() if ",temp,,0.01,125," not in r) + "\n")
+    assert any("not -55 to 125" in p for p in S.check_folder(d))
 
 
 def test_c0g_has_no_curve():

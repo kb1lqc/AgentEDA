@@ -15,8 +15,9 @@ curves are TYPICAL, never limits: tolerance and temperature are applied on top b
         Prints `<part> | OK|SKIP|NOT LISTED|FAIL | <reason>` lines, then PASS or FAIL; exit 1 on any FAIL.
     python -m eda.simsurfing reduce [<Series> ...]
         docs/simsurfing/<Series>/ -> parts/Murata/<Series>/simsurfing.csv, sorted, the same bytes for the same input.
-    python -m eda.simsurfing show <PN> <volts>
-        Typical capacitance at that DC voltage for each AC level, and the change against nominal.
+    python -m eda.simsurfing show <PN> <volts> [<degC>]
+        Typical capacitance at that DC voltage for each AC level, and the change against nominal; with a temperature, also
+        the typical change against 25 degC.
     python -m eda.simsurfing check [<Series> ...]
         Offline, also run by eda.check: every X7R catalog row has a curve or a recorded reason (not_listed, or no_data when
         Murata's export holds zeros only), the numbers are finite
@@ -491,7 +492,28 @@ def capacitance_at(folder, pn, volts, ac=None):
                  ref=f"{Path(folder).name}[{pn}]:c_dc_bias", review="unreviewed")
 
 
-def show(pn, volts, root=ROOT):
+def temperature_ratio(folder, pn, temp_c):
+    """TYPICAL capacitance at `temp_c` degC over that at 25 degC (1 = no change), 0 V DC, lowest AC level, as a Param with
+    typ only. A ratio, because the curve's farads already hold the low-ripple loss that capacitance_at holds too.
+    ValueError outside the curve."""
+    dc_curves(folder, pn)  # names the reason when the part has no curves
+    rows = [r for r in read(folder) if r["value"] == pn and r["characteristic"] == "temp"]
+    if not rows:
+        raise ValueError(f"{pn}: no temperature curve in {Path(folder).name}/{FILE}")
+    points = [(float(r["x"]), float(r["y"])) for r in rows]
+    ac, date = rows[0]["ac_vrms"], rows[0]["source_date"]
+    try:
+        ratio = interpolate(points, temp_c) / interpolate(points, 25.0)
+    except ValueError as e:
+        raise ValueError(f"{pn} at {temp_c:g} degC: {e}") from None
+    return Param(typ=ratio, unit="1", name="Capacitance over that at 25 degC, TYPICAL", kind="electrical", scope="full",
+                 conditions=f"{temp_c:g} degC, 0 V DC, {ac} Vrms",
+                 cite=f"Murata SimSurfing export {date}, {pn}, c_temp_capacitance, 0 V DC, {ac} Vrms",
+                 note="Typical curve, not a limit, taken at 0 V DC: on a biased part the product with capacitance_at is an approximation.",
+                 ref=f"{Path(folder).name}[{pn}]:c_temp", review="unreviewed")
+
+
+def show(pn, volts, temp_c=None, root=ROOT):
     """Lines of the `show` command. pn with or without its package letter."""
     for d in series_dirs(root):
         info = read_toml(d / "component.toml")["part"]
@@ -501,7 +523,10 @@ def show(pn, volts, root=ROOT):
                 for ac, (_, status, date) in dc_curves(d, value).items():
                     c = capacitance_at(d, value, volts, ac).typ
                     out.append(f"{volts:g} V DC, {ac:g} Vrms, 25 degC | TYPICAL {c * 1e6:.4g} uF | {c / row.c - 1:+.1%} against nominal")
-                return out + [f"source | Murata SimSurfing, exported {date}, {status}; tolerance and temperature not included"]
+                if temp_c is not None:
+                    p = temperature_ratio(d, value, temp_c)
+                    out.append(f"{p.conditions} | TYPICAL {p.typ - 1:+.1%} against 25 degC, to multiply the lowest AC line by (approximate: curve taken at 0 V)")
+                return out + [f"source | Murata SimSurfing, exported {date}, {status}; tolerance {'and temperature ' if temp_c is None else ''}not included"]
     raise ValueError(f"{pn}: not an X7R part of a Murata series in parts/")
 
 
@@ -546,6 +571,8 @@ def check_folder(folder, info=None):
             out.append(f"{label}: needs two or more points with x increasing")
         if kind == "dc_bias" and (pts[0][0] != 0 or not math.isclose(pts[-1][0], row.v, rel_tol=1e-6)):
             out.append(f"{label}: covers {pts[0][0]:g} to {pts[-1][0]:g} V, rated {row.v:g} V")
+        if kind == "temp" and not (pts[0][0] <= -55 and pts[-1][0] >= 125):
+            out.append(f"{label}: covers {pts[0][0]:g} to {pts[-1][0]:g} degC, not -55 to 125")
         if kind.startswith("temp_rise"):
             if any(x < 0 or not 0 <= y <= 200 for x, y in pts):
                 out.append(f"{label}: a point is outside 0 to 200 degC, or at a negative current")
@@ -591,8 +618,8 @@ def main(argv=None, root=ROOT):
                     print(f"{d.name} | OK | {len(text.splitlines()) - 1} rows, {len(text.encode()) / 1024:.0f} kB")
             print(f"{'FAIL' if bad else 'PASS'}: reduce, {bad} problems")
             return int(bool(bad))
-        elif cmd == "show" and len(args) == 2:
-            print("\n".join(show(args[0], float(args[1]), root)))
+        elif cmd == "show" and len(args) in (2, 3):
+            print("\n".join(show(args[0], *map(float, args[1:]), root=root)))
             return 0
         elif cmd == "check":
             dirs, bad = _folders(args, root), 0
