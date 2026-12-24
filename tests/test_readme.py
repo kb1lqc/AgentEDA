@@ -5,7 +5,9 @@ import re
 import pytest
 
 from eda import readme as R
+from eda.param import Param
 from eda.part import ROOT
+from eda.wca import wca
 
 CIRCUITS = {"sheet", "divider"}
 
@@ -45,6 +47,55 @@ def test_the_first_draft_has_a_figure_per_circuit_a_row_per_port_and_only_known_
     assert set(re.findall(r"\{\{figure ([\w-]+) ", text)) == names
     assert all(f"| `{p}` |" in text for p in R.ports((d / f"{block}.kicad_sch").read_text(encoding="utf-8")))
     R.fill(text, dict(n_req=1, n_met=1), names)
+
+
+def test_links_to_a_file_or_a_heading_that_does_not_exist_are_found(tmp_path):
+    (tmp_path / "MATH.md").write_text("")
+    pages = {"MATH.md": "## Fast Trip\n"}
+    good = "# Top\n[a](#top) [b](MATH.md#fast-trip) [c](MATH.md) [d](https://x.org/y#z)"
+    assert R.bad_links(tmp_path, good, pages) == []
+    assert R.bad_links(tmp_path, "[a](#no) [b](MATH.md#slow) [c](NO.md)", pages) == [
+        "no heading for #no", "no heading for MATH.md#slow", "no such file: NO.md"]
+
+
+def test_every_other_template_is_a_page_after_the_readme(tmp_path):
+    for n in ("ANALYSIS.in.md", "README.in.md", "notes.md"):
+        (tmp_path / n).write_text("")
+    assert [R.page(f).name for f in R.templates(tmp_path)] == ["README.md", "ANALYSIS.md"]
+
+
+GOOD = ("## Claims\n\n## Trip\n\n**Requirements:** `A-1`\n\n## Pulse\n\n**Requirements:** none, no limit given\n\n"
+        "## All Requirements\n{{requirements}}\n")
+
+
+@pytest.mark.parametrize("old, new, says", [
+    ("", "", None), ("## Claims", "## Other claims", "no section '## Claims'"), ("{{requirements}}", "", "no {{requirements}} table"),
+    ("**Requirements:** `A-1`", "", "'Trip' needs one line"), ("`A-1`", "`A-2`", "no such requirement: A-2"),
+    ("none, no limit given", "none", "does not say why")])
+def test_an_analysis_page_that_breaks_the_format_is_found(old, new, says):
+    bad = R.analysis_problems(GOOD.replace(old, new) if old else GOOD, {"A-1"})
+    assert not bad if says is None else any(says in b for b in bad)
+
+
+def test_a_hand_check_that_drifts_from_the_analysis_is_an_error():
+    assert R.check_hands({"h": 1.01, "a": 1.0}, [("h", "a", 0.02)]) == {"h", "a"}
+    with pytest.raises(ValueError, match="hand check h"):
+        R.check_hands({"h": 1.05, "a": 1.0}, [("h", "a", 0.02)])
+
+
+def test_the_requirement_table_says_how_and_where_each_one_is_judged():
+    def req(statement, **inputs):
+        return {"statement": statement, "limit": 5.0, "limit_si": 5.0, "unit": "V", "unit_si": "V",
+                "margin": wca(lambda **k: 5 - sum(k.values()), **inputs)}
+    out = R.requirement_table(GOOD, {"A-1": req("x", a=Param(min=1.0, max=2.0), b=1.0), "B": req("ESTIMATE: y", b=9.0)}).splitlines()
+    assert out[2:] == ["| `A-1` | 5 V | 2 V | corners of 1 | [Trip](#trip) |",
+                       "| `B` | 5 V | -4 V **not met** | direct **(E)** | [analysis.py](analysis.py) |"]
+
+
+@pytest.mark.parametrize("block", sorted(p.parent.name for p in (ROOT / "blocks").glob("*/topology.toml")))
+def test_the_first_analysis_draft_has_every_fixed_section(block):
+    text = R.analysis_template(ROOT / "blocks" / block)
+    assert R.analysis_problems(text, {"ID"}) == []
 
 
 def test_every_block_readme_is_current():

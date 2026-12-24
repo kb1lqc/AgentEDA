@@ -115,6 +115,8 @@ documented.
   `/grill-block-review` (existing block) are the structured way to reach that approval: interview in rounds, write
   nothing until the engineer agrees. Part equations are
   `calc.py` next to the part (only `import math`; `EXAMPLES` and `INPUTS` per `eda.check`).
+- Every block follows the method in `docs/BLOCK_ANALYSIS.md` and shows its math in `ANALYSIS.md`, in the format given there. Never
+  invent another format for one block: change the standard, its scripts and every block that has the page together.
 - `eda.coverage <Block>` lists every limiting row of the block's parts and what checks it; an OPEN row is a question
   for the engineer, and a `[coverage]` exclusion in `topology.toml` is written only on their word.
 - Each resistor or capacitor role in `topology.toml` names the `[design]` keys that repeat its MPN (`design = {value =
@@ -136,7 +138,7 @@ documented.
 - A schematic is not done until it carries engineering notes and titled group boxes, with numbers only from the
   block's `requirements.toml`, its `[design]` values and the `eda.report` margin report.
 - A block's `README.md` is generated: `eda.figures` and `eda.readme` write everything a script can, and `block-readme`
-  covers the prose in `README.in.md`. After a change to a block that has one, rerun both and reread the affected prose.
+  covers the prose in `README.in.md`; `ANALYSIS.md` is generated the same way from `ANALYSIS.in.md`. After a change to a block that has one, rerun both and reread the affected prose.
 - No PCB layout until the engineer says layout has started.
 
 ## Review marks

@@ -28,11 +28,6 @@ part = "GCM188"
 mpn = "GCM1885C2A682JE02D"
 design = {value = "c1_f", tolerance = "c_small_tolerance", voltage = "c_small_rated_v", dielectric = "c_small_dielectric"}
 
-[role.C_TMR]
-part = "GCM188"
-mpn = "GCM1885C2A471JA16D"
-design = {value = "ctmr_f", tolerance = "c_small_tolerance", voltage = "c_small_rated_v", dielectric = "c_small_dielectric"}
-
 [role.C_VS]
 part = "GCM188"
 mpn = "GCM188R71H104KA57D"
@@ -75,7 +70,7 @@ design = {value = "rtmr_ohm"}
 
 [role.R_ISCP]
 part = "ERA-3AEB"
-mpn = "ERA3AEB1332V"
+mpn = "ERA3AEB104V"
 design = {value = "riscp_ohm"}
 
 [role.R_FAULT]
@@ -198,13 +193,8 @@ contains = ["R_ISCP.2", "U.GND"]
 
 [[connect]]
 id = "TIMER"
-what = "C_TMR and R_TMR from TMR, nothing else"
-exact = ["C_TMR.1", "R_TMR.1", "U.TMR"]
-
-[[connect]]
-id = "TIMER-GND-C"
-what = "C_TMR to GND"
-contains = ["C_TMR.2", "U.GND"]
+what = "R_TMR alone on TMR: latch-off, and no timer capacitor, so the short-circuit trip has no added delay"
+exact = ["R_TMR.1", "U.TMR"]
 
 [[connect]]
 id = "TIMER-GND-R"
@@ -270,8 +260,7 @@ exact = ["U.INP", "U_MON.ALERT", "R_ALERT.1"]
 i_design_a = 6.0
 rshunt_ohm = 0.005
 rshunt_tol = "F"
-riscp_ohm = 13300.0
-ctmr_f = 4.7e-10
+riscp_ohm = 100000.0
 rtmr_ohm = 100000.0
 r1_ohm = 100000.0
 c1_f = 6.8e-09
@@ -307,7 +296,9 @@ trip_max_a = 20.0
 i_fault_lo_a = 20.0
 i_fault_hi_a = 40.0
 cbus_f = 0.0002
-i_alert_a = 12.0
+cbus_tol = 0.2
+cbus_esr_max_ohm = 0.03
+i_alert_a = 10.0
 t_alert_extra_s = 2.5e-05
 ov_top_v = 45.0
 cload_f = 0.0002
@@ -323,6 +314,8 @@ l_supply_hi_uh = 3.0
 l_supply_lo_uh = 0.65
 c_psu_f = 0.00612
 r_load_lead_ohm = 0.024
+shunt_pulse_j_per_ohm = 31.64
+shunt_pulse_rise_c = 325.0
 adcrange = 0
 adc_use_max = 0.9
 cal_i_a = 3.0
@@ -334,8 +327,7 @@ cal_ref_pct = 0.1
 i_design_a = "DESIGN CHOICE 2026-12-21: 6 A per channel, bidirectional; the first use is unidirectional"
 rshunt_ohm = "DESIGN CHOICE 2026-12-21: 5 mohm WSK2512, supply and ADC range; Kelvin, shared by switch and monitor"
 rshunt_tol = "DESIGN CHOICE 2026-12-21: tolerance code F (+/-1 %); the one-point gain calibration removes the post-reflow shift"
-riscp_ohm = "engineer 2026-12-22 (accepted 13.3 kohm): replaces the approved 28 kohm, which fails SOFT-SHUNT-P, SOFT-FET-TJ, FAULT-TJ and TRIP-MAX; bounds on the line between the 10.5 and 28 kohm V(SCP) rows (OI-riscp)"
-ctmr_f = "engineer 2026-12-22: 470 pF (was 6.8 nF, D13), so a short at the end of the load lead trips before the 200 uF overheats the FET"
+riscp_ohm = "engineer 2026-12-24: 100 kohm (was 13.3 kohm). U1 is the fast trip for shorts only, set above the recharge current a cable short on another channel causes; the INA229 alert covers overloads. Bounds on the line between the 28 and 140.5 kohm V(SCP) rows (OI-riscp)"
 rtmr_ohm = "DESIGN CHOICE: latch-off resistor (DS p.19)"
 r1_ohm = "DESIGN CHOICE: gate ramp R1 (DS p.16 suggestion)"
 c1_f = "DESIGN CHOICE D12, D13: gate ramp C1 to GND, GCM188 C0G 6.8 nF +/-5 % 100 V"
@@ -345,7 +337,7 @@ r_mid_ohm = "engineer 2026-12-23: E96 ladder re-solved so that OV releases at 36
 r_bot_ohm = "engineer 2026-12-23: E96 ladder re-solved so that OV releases at 36 V or above (OV-RELEASE), with UVLO-RISE, OV-RISE and OV-RISE-MAX; 0.1 % resistors as the engineer asked"
 r_fault_ohm = "DESIGN CHOICE: FAULT_N pull-up"
 r_pgood_ohm = "DESIGN CHOICE: PGOOD_N pull-up"
-c_small_rated_v = "DESIGN CHOICE D13: C1 and CTMR rated voltage"
+c_small_rated_v = "DESIGN CHOICE D13: gate capacitor C1 rated voltage"
 c_small_dielectric = "DESIGN CHOICE D13"
 c_small_tolerance = "DESIGN CHOICE D13"
 cbst_f = "DESIGN CHOICE D14: one GCM21B X7R 470 nF +/-10 % 50 V"
@@ -367,11 +359,11 @@ t_ref_c = "ASSUMPTION: shunt TCR reference; the DS states none"
 dv_bst_v = "design input: bootstrap droop allowed in DS eq. 4"
 l_lead_uh = "engineer 2026-12-22: 5 ft supply lead, 15 ft load lead; ESTIMATE 0.13 to 0.6 uH/ft for a wire pair (0.4 ln(D/r) uH/m), 12 uH at the top; low end carried over"
 trip_min_a = "design: the switch must not trip at the design current"
-trip_max_a = "engineer 2026-12-21: lowest supply limit the block is proven for (parameter: 40 A for the 16-channel board)"
+trip_max_a = "engineer 2026-12-21: lowest supply limit the block is proven for (parameter: 40 A for the 16-channel board); the INA229 alert has to trip below it"
 i_fault_lo_a = "engineer 2026-12-21: the supply may limit anywhere in 20 to 40 A, no specification"
 i_fault_hi_a = "engineer 2026-12-21: highest supply limit; hard-short turn-off current"
 ov_top_v = "design: highest bus the turn-on is proven for (TURNON-VMAX at 0-70 degC, 6 A); the OV trip can sit higher (OV-RISE-MAX, OI-OV-window)"
-cload_f = "engineer 2026-12-21: 200 uF per channel reference load (parameter, 0 to 200 uF)"
+cload_f = "engineer 2026-12-21, 2026-12-24: load capacitance is a use limit, 0 to 200 uF per channel at any ESR"
 n_simul_start = "DESIGN CHOICE 2026-12-21: channels starting together; firmware owns sequencing"
 n_ch_bus = "engineer 2026-12-21: up to 16 channels on one SPI bus, one CS_N each (parameter 1 to 16)"
 spi_hz = "engineer 2026-12-21: 10 MHz SPI clock"
@@ -384,8 +376,10 @@ cal_ta_c = "engineer 2026-12-22 (accepted): 25 +/-5 degC"
 cal_ta_tol_c = "engineer 2026-12-22 (accepted): 25 +/-5 degC"
 cal_ref_pct = "engineer 2026-12-22 (accepted): 0.1 % reference"
 
-cbus_f = "engineer 2026-12-22: 200 uF on the 36 V bus, taken at the board input"
-i_alert_a = "Claude 2026-12-22, for review: INA229 SOVL limit during turn-on, above load plus inrush (ADCRANGE 0)"
+cbus_f = "engineer 2026-12-24: two 100 uF 63 V hybrid capacitors at the board input, one pair for all channels (the board has no other bus capacitance); BUS-IN-PEAK fails without them"
+cbus_tol = "DESIGN CHOICE 2026-12-24: +/-20 %, the usual tolerance of the hybrid capacitors; parts not chosen yet (OI-cbus)"
+cbus_esr_max_ohm = "DESIGN CHOICE 2026-12-24: highest ESR of the pair, 30 mohm: twice the 15 mohm of two 30 mohm parts, for aging; the lowest is taken as 0 (OI-cbus)"
+i_alert_a = "engineer 2026-12-24: INA229 SOVL limit, 10 A (was 12 A), one setting for turn-on and running: above load plus inrush, and low enough that R10 stays within its rating at the highest trip"
 t_alert_extra_s = "ASSUMPTION: conversion end to ALERT low, no datasheet number (OI-alert-time); the analysis also applies the INA229 DS 8.2 guidance of 1.5 conversions from the fault and takes the later"
 
 r_vb_ohm = "engineer 2026-12-23 (resistor change accepted): 3.01 kohm, the largest E96 value that holds VBUS-ERR-BOL (was 2.49 kohm, then 1 kohm) in series with the INA229 VBUS pin; firmware multiplies the bus reading by 1 + R_VB / ZVBUS typ"
@@ -396,6 +390,9 @@ l_load_hi_uh = "ESTIMATE: 15 ft load lead at 0.6 uH/ft (spread wires), the high 
 l_supply_hi_uh = "ESTIMATE: 5 ft supply lead at 0.6 uH/ft (spread wires), the high end"
 l_supply_lo_uh = "ESTIMATE: 5 ft supply lead at 0.13 uH/ft (close wire pair), the low end"
 c_psu_f = "ESTIMATE: output capacitor of a 40 V, 40 A bench supply, the largest of the EA PS 9040-40 models (manuals 06200440: 4760 and 6120 uF; 06230204: 5440 uF); its current limit cannot act on it"
+
+shunt_pulse_j_per_ohm = "ESTIMATE: Vishay Power Metal Strip pulse calculator, WSK2512 (www.vishay.com/en/resistors/power-metal-strip-calculator/, read 2026-12-24): single-pulse energy at 25 degC per ohm. A design tool, not a datasheet limit"
+shunt_pulse_rise_c = "ESTIMATE: same calculator: the energy falls on a straight line to zero 325 degC above 25 degC"
 
 [coverage]
 "ERA-3AEB:v_overload" = "same reason as ERJ-3EKF:v_overload; owner: module"

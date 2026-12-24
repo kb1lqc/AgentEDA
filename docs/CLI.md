@@ -462,6 +462,8 @@ A `Param` holds `min`, `typ`, `max` in SI base units plus `unit`, `cite`, `condi
 
 ## 6. Worst-case analysis (tested)
 
+The method every block follows, and the format it is written up in: [BLOCK_ANALYSIS.md](BLOCK_ANALYSIS.md).
+
 A resistor divider from a 5 V ±2 % supply with two 10 kohm ±1 % resistors:
 ```python
 from eda.param import Param
@@ -669,8 +671,8 @@ A block is `blocks/<Block>/`:
 - `analysis.py`: one function `req_<id>` per requirement (id lower case, `-` becomes `_`) returning the margin as a
   `Param` from `eda.wca` (`min` is the worst margin; `>= 0` passes). `test_<Block>.py` checks every margin.
 - `<Block>.kicad_sch`: the schematic sheet.
-- `README.md` and `figures/` (HighSideSwitchMonitor has them): how to use, program
-  and trust the block, see "Block README" below.
+- `README.md`, `ANALYSIS.md` and `figures/` (HighSideSwitchMonitor has them): how to use, program and trust the block, and the
+  math behind it, see "Block README" below.
 
 Here: `INA229HighSideMonitor` and `TPS48000HighSideSwitch`, ported from the older Blocks repo, and
 `HighSideSwitchMonitor`, which merges the two. Propose
@@ -724,7 +726,7 @@ current-measurement = ["INA229 MONITOR", "SPI"]
 ```
 ```
 .venv/bin/python -m eda.figures HighSideSwitchMonitor
-blocks/HighSideSwitchMonitor/figures/sheet.svg | 1550 KiB
+blocks/HighSideSwitchMonitor/figures/sheet.svg | 1671 KiB
 ...
 PASS: 3 figures
 ```
@@ -739,13 +741,14 @@ A group box with no bold title at its top-left corner, or two, is an error.
 ### Block README (eda.readme)
 
 `blocks/<Block>/README.md` is generated from `README.in.md`, which holds the prose; the `block-readme` skill says what
-belongs in it. Draw the figures first. `eda.readme new <Block>` writes a first template: the ports, a section and figure
-per circuit, and `TODO` where prose is due. `eda.readme <Block>` renders it:
+belongs in it. `ANALYSIS.md`, the math behind the README, is generated from `ANALYSIS.in.md` in the same run; its format is in
+[BLOCK_ANALYSIS.md](BLOCK_ANALYSIS.md). Draw the figures first. `eda.readme new <Block>` writes a first template of each: the ports, a
+section and figure per circuit, and `TODO` where prose is due (one that exists is kept). `eda.readme <Block>` renders it:
 ```
 .venv/bin/python -m eda.readme HighSideSwitchMonitor
-TYPED | line 56: 36 V
+TYPED | line 14: 12 ft
 ...
-PASS: wrote blocks/HighSideSwitchMonitor/README.md; 0 to write, 15 typed numbers to check
+PASS: wrote blocks/HighSideSwitchMonitor/README.md, blocks/HighSideSwitchMonitor/ANALYSIS.md; 0 to write, 50 typed numbers to check
 ```
 `TODO` and `PORT` lines (a sheet port the text never names) are work left; `TYPED` lines are numbers typed into the prose,
 to be looked at: a constant with a source, or something that should be a tag. The tags:
@@ -756,6 +759,7 @@ to be looked at: a constant with a source, or something that should be a tag. Th
 | `{{figure <circuit> \| <caption>}}` | the figure of a circuit with its numbered caption |
 | `{{caption figure <label> \| <caption>}}`, `{{caption table ...}}` | the numbered caption of any other figure or table |
 | `{{ref figure <label>}}`, `{{ref table <label>}}` | "Figure 3" |
+| `{{requirements}}` (ANALYSIS.in.md only) | the table of every requirement: limit, margin, method, math section |
 
 Names: `design.<key>`; per requirement `limit.<ID>`, `margin.<ID>`, `most.<ID>` (limit less margin, the worst case under an
 upper limit) and `least.<ID>` (limit plus margin); `n_req`, `n_met`; and what `values(A, results)` in the block's

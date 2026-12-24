@@ -17,6 +17,7 @@ Engineering rules: `ee-design`. Drawing rules: `schematic-style`. The files of a
 - Reuse the port names of the existing blocks before inventing one (`PGOOD_N`, `ALERT_N`: `schematic-style`, Names).
 - Each block owns a worst-case analysis that any board runs with its own values
   (`eda.report <Block> --design <key>=<value>`), and a reference sheet arranged once, with notes true for every instance.
+- The analysis method and its write-up (`ANALYSIS.md`) are the same for every block: `docs/BLOCK_ANALYSIS.md`.
 - Instance numbers go on the parent sheet (DESIGN VALUES box), never in the reference sheet.
 - Never re-arrange a block's internals on a board. Fix the reference sheet in `blocks/<Block>/`, revise it
   (`eda.lc revise`), then update the boards that use it (`eda.lc where-used`).

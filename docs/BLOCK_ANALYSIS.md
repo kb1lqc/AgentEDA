@@ -1,0 +1,65 @@
+# Worst-case analysis of a block: the standard method
+
+Every block is analyzed this way and written up in this format. `blocks/HighSideSwitchMonitor/` is the example. Commands and APIs are in
+[CLI.md](CLI.md), sections 6 and 13.
+
+## Method
+
+1. **Requirements first.** Each row of `requirements.toml` has one limit and names the condition it is judged at. The engineer approves them
+   before any analysis is written.
+2. **Inputs have a minimum and a maximum.** Part data comes from cited datasheet rows, through `eda.part`. Everything else is a `[design]` value in
+   `topology.toml` with its `[basis]`. Include tolerance, temperature, supply range, soldering shift and pin leakage. A typical value is never
+   a bound.
+3. **One function per requirement.** `req_<id>()` in `analysis.py` returns the margin to the limit. Zero or more passes.
+4. **Every corner.** Pass the inputs to `eda.wca`, which tries every combination of minimum and maximum. If the result can peak between them, add
+   interior points with `samples=N`. Never add errors as root-sum-square.
+5. **Models only where no equation fits**, such as a short circuit through cables. The function then runs its own cases:
+   - sweep every uncertain input, including the low end (no load, no capacitance) and values in between;
+   - run every combination, or show that the ones left out are not worse;
+   - give each model a closed-form hand check.
+6. **Label estimates.** A result that uses a typical curve, an assumed value or a simplified model has `ESTIMATE` in its requirement statement or
+   in the function's docstring. The pages show it as **(E)**.
+7. **Close the gaps.** `eda.coverage` must show no open rating row, and `eda.report` every requirement met.
+8. **A failed requirement stays failed** until the design changes or the engineer changes the requirement.
+
+## Documents
+
+| File | Holds | Written by |
+|---|---|---|
+| `README.md` | What the user of the block needs, with results only | generated from `README.in.md` |
+| `ANALYSIS.md` | The math behind each result | generated from `ANALYSIS.in.md` |
+| `out/report/<Block>.md` | Every margin and the inputs that move it | `eda.report` |
+
+`eda.readme new <Block>` writes both templates in the right format. `eda.readme <Block>` fills in every number. Never type a result.
+
+## Format of ANALYSIS.md
+
+1. **Introduction**: standard text, the same in every block.
+2. **`## Claims`**: each result the README quotes, its value, and a link to its math.
+3. **One `##` section per topic.** Each has, in this order:
+   - `**Requirements:**` and the requirement ids it covers, or `none, <why>`;
+   - one sentence on what is asked;
+   - the equation in a `math` block, then the same equation with numbers and the result;
+   - which corner or case is worst;
+   - for a model: its equations, what was swept, and the hand check.
+4. **`## All Requirements`**: `{{requirements}}`, which becomes a table of every requirement with its limit, margin, method and math section. A
+   simple comparison needs no section: its row links to `analysis.py`.
+
+**Hand checks** are listed in the block's `readme_values.py`:
+
+```python
+HAND_CHECKS = (("h_i_far", "cab0_i", 0.03),)  # closed form, analysis result, relative tolerance
+```
+
+## What the scripts enforce
+
+`eda.readme`, and with it the gates, fails when:
+
+- a block has a README but no `ANALYSIS.md`, or the README does not link to it;
+- a section has no `**Requirements:**` line, or names a requirement that does not exist;
+- the `Claims` or `All Requirements` section is missing;
+- a hand check and its analysis result differ by more than the stated tolerance;
+- a page is not what the current analysis gives, or a link goes nowhere.
+
+They cannot tell whether an equation in the text is the one the code runs, or whether every README claim is in the table. Whoever writes the page
+checks both, and an independent verifier checks them again.
