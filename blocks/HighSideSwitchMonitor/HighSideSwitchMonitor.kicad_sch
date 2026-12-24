@@ -3147,7 +3147,7 @@
 		)
 		(uuid "e8d76725-6327-5d3d-9127-ca7bd31a6756")
 	)
-	(text "100nF\n0603\n50V X7R\n10%"
+	(text "220nF\n0805\n50V X7R\n10%"
 		(exclude_from_sim no)
 		(at 257.2 117.96 0)
 		(effects
@@ -3305,7 +3305,7 @@
 		)
 		(uuid "6d1e137e-f443-5405-8b51-32453ecf30ce")
 	)
-	(text "100nF\n0603\n50V X7R\n10%"
+	(text "220nF\n0805\n50V X7R\n10%"
 		(exclude_from_sim no)
 		(at 257.2 92.56 0)
 		(effects
@@ -3463,7 +3463,7 @@
 		)
 		(uuid "d135da79-3c6e-5c7e-8b8d-a8165146f846")
 	)
-	(text "C5 (C_VS): U1 VS pin 20, place at pin\nC3 (C_SRC): U1 SRC pin 13, place at pin\nDS p.5: VS, SRC to GND >= 22 nF\nCS_SEL to GND: high-side sensing (DS p.3, Table 4-1); SCP_TEST to GND; pins 11, 19 no connect"
+	(text "C5 (C_VS): U1 VS pin 20, place at pin\nC3 (C_SRC): U1 SRC pin 13, place at pin\nC3, C5: typically 153 nF at 37.8 V, >= 117 nF with tolerance and temperature (E)\nDS: VS >= 0.1 uF (p.28), SRC >= 22 nF (p.5)\nCS_SEL to GND: high-side sensing (DS p.3, Table 4-1); SCP_TEST to GND; pins 11, 19 no connect"
 		(exclude_from_sim no)
 		(at 127 133.22 0)
 		(effects
@@ -4767,7 +4767,7 @@
 		(uuid "f8b13056-4834-57bd-93cd-8eeffc5c30c3")
 	)
 	(symbol
-		(lib_id "AgentEDA:GCM188")
+		(lib_id "AgentEDA:GCM21B")
 		(at 254 119.38 270)
 		(unit 1)
 		(body_style 1)
@@ -4789,7 +4789,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "GCM188R71H104KA57D"
+		(property "Value" "GCM21BR71H224KA37L"
 			(at 256.54 121.92 90)
 			(hide yes)
 			(show_name no)
@@ -4801,7 +4801,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "AgentEDA:GCM188"
+		(property "Footprint" "AgentEDA:GCM21B"
 			(at 254 119.38 0)
 			(hide yes)
 			(show_name no)
@@ -4847,7 +4847,7 @@
 				)
 			)
 		)
-		(property "MPN" "GCM188R71H104KA57D"
+		(property "MPN" "GCM21BR71H224KA37L"
 			(at 254 119.38 0)
 			(hide yes)
 			(show_name no)
@@ -5620,7 +5620,7 @@
 		)
 	)
 	(symbol
-		(lib_id "AgentEDA:GCM188")
+		(lib_id "AgentEDA:GCM21B")
 		(at 254 93.98 270)
 		(unit 1)
 		(body_style 1)
@@ -5642,7 +5642,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "GCM188R71H104KA57D"
+		(property "Value" "GCM21BR71H224KA37L"
 			(at 256.54 96.52 90)
 			(hide yes)
 			(show_name no)
@@ -5654,7 +5654,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "AgentEDA:GCM188"
+		(property "Footprint" "AgentEDA:GCM21B"
 			(at 254 93.98 0)
 			(hide yes)
 			(show_name no)
@@ -5700,7 +5700,7 @@
 				)
 			)
 		)
-		(property "MPN" "GCM188R71H104KA57D"
+		(property "MPN" "GCM21BR71H224KA37L"
 			(at 254 93.98 0)
 			(hide yes)
 			(show_name no)
@@ -7052,6 +7052,214 @@
 			(justify left top)
 		)
 		(uuid "f2eaac1c-81b8-56dd-b377-8b653aec1a10")
+	)
+	(symbol
+		(lib_id "AgentEDA:ERA-3AEB")
+		(at 370.84 214.63 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "efc390fc-8171-48e1-a3c6-c146c8be9a42")
+		(property "Reference" "R14"
+			(at 374.04 210.315 270)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "ERA3AEB104V"
+			(at 373.38 214.63 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "AgentEDA:ERA-3AEB"
+			(at 370.84 214.63 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+					(italic yes)
+				)
+			)
+		)
+		(property "Datasheet" "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf"
+			(at 370.84 214.63 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+					(italic yes)
+				)
+			)
+		)
+		(property "Description" "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)"
+			(at 370.84 214.63 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Role" "R_EN_PD"
+			(at 370.84 214.63 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "ERA3AEB104V"
+			(at 370.84 214.63 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Panasonic"
+			(at 370.84 214.63 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "PartRev" "1"
+			(at 370.84 214.63 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Lifecycle" "Draft"
+			(at 370.84 214.63 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "de6640b3-8ddd-4803-9cf4-58dfa054c662")
+		)
+		(pin "2"
+			(uuid "46d075eb-56ae-4df5-8de3-f316073fad04")
+		)
+		(instances
+			(project "HighSideSwitchMonitor"
+				(path "/a961d0c3-6595-5b6f-88ce-f6fc661d4eea"
+					(reference "R14")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(text "100kΩ\n0603\n0.1%"
+		(exclude_from_sim no)
+		(at 374.04 211.695 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "3a7abca4-fae5-48bd-acaf-8c6faf963120")
+	)
+	(wire
+		(pts
+			(xy 313.69 205.74) (xy 370.84 205.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "073e8b43-05b3-4d87-b5b7-066171041c76")
+	)
+	(wire
+		(pts
+			(xy 370.84 205.74) (xy 370.84 207.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ae6cbd01-de80-4f05-b78b-a30a577f8dd1")
+	)
+	(wire
+		(pts
+			(xy 370.84 219.71) (xy 370.84 224.79)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "775fd57a-94bb-448f-a1dd-8e82ca1d8542")
+	)
+	(junction
+		(at 313.69 205.74)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "c2562f8b-1a07-4a8b-bcce-ed09e845b54e")
+	)
+	(label "GND"
+		(at 370.84 224.79 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "8c032f02-1c77-478f-9531-a22b4029cf59")
+	)
+	(text "R14 (R_EN_PD): Q1 off while EN floats\nINP <= 0.19 V, limit 0.8 V (E)"
+		(exclude_from_sim no)
+		(at 326.39 210.82 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "f4eacb21-68d2-43e0-bd81-8738dc0e891a")
 	)
 	(text "R11 (R_ALERT): EN drives U1 INP through 10 kohm; U2 ALERT (open drain) pulls INP low\nEN: 3.3 V logic only (U2 ALERT pin <= VS + 0.3 V). ALERT_N reads the gated enable"
 		(exclude_from_sim no)

@@ -24,7 +24,7 @@ def edited(tmp_path, *subs):
 
 def test_the_block_agrees_and_every_series_role_is_listed():
     lines, problems = roles.check(BLOCK)
-    assert problems == [] and len(lines) == 18  # 22 roles less U, U_MON, Q1 and D_OUT
+    assert problems == [] and len(lines) == 19  # 23 roles less U, U_MON, Q1 and D_OUT
 
 
 @pytest.mark.parametrize("old, new, want", [
@@ -73,7 +73,7 @@ def test_a_swapped_shunt_fails_the_report_and_the_netlist_check(tmp_path, monkey
     monkeypatch.setattr(report, "ROOT", root)
     assert report.main([BLOCK.name]) == 1
     out = capsys.readouterr().out
-    assert "FAIL parts: role SHUNT" in out and re.search(r"FAIL: \S+ 52 of 52 requirements met, but the margins are not for", out)
+    assert "FAIL parts: role SHUNT" in out and re.search(r"FAIL: \S+ 54 of 54 requirements met, but the margins are not for", out)
     assert "not for the parts of the block" in (root / "out/report" / f"{BLOCK.name}.md").read_text()
 
 

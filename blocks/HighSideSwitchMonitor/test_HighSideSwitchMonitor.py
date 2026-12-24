@@ -4,6 +4,7 @@ import importlib.util
 import pytest
 
 from eda import report
+from eda.part import load
 
 from . import analysis as A
 
@@ -51,6 +52,16 @@ def test_bus_capacitor_is_needed():
     """With only the channels' own bypass capacitors on the bus, a cable short takes BUS_IN past the INA229, FET and TPS48000 limits."""
     v = A.bare_bus_peak()
     assert v > max(A.ina.param("vcm_abs").max, A.fet.param("vds_rating").max, A.tps.param("abs_vs_cs_gnd").max)
+
+
+def test_host_leakage_is_the_stm32_row():
+    """[design] i_host_leak_a repeats the STM32H723 row its basis names (the block has no role for the host)."""
+    assert A.D["i_host_leak_a"] == pytest.approx(load("STM32H723ZET6").param("io_ilkg_ft_u_in_range").max)
+
+
+def test_old_bypass_capacitor_was_too_small():
+    """100 nF, 50 V (GCM188) falls below cbyp_min_f at the highest bus even before tolerance: why C_VS and C_SRC are 220 nF."""
+    assert A.gcm.select(1e-7, 50.0, "X7R", "+/-10%").capacitance_at(A.VBUS.max).typ < A.D["cbyp_min_f"]
 
 
 def test_shunt_pulse_estimate():

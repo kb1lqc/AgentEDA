@@ -86,7 +86,7 @@ def cap_factors(sel):
 
 SEL_C1 = gcm.select(D["c1_f"], D["c_small_rated_v"], D["c_small_dielectric"], D["c_small_tolerance"])
 SEL_BST = gcb.select(D["cbst_f"], D["cbst_rated_v"], D["cbst_dielectric"], D["cbst_tolerance"])
-SEL_BYP = gcm.select(D["cbyp_f"], D["cbyp_rated_v"], D["cbyp_dielectric"])
+SEL_BYP = gcb.select(D["cbyp_f"], D["cbyp_rated_v"], D["cbyp_dielectric"], D["cbyp_tolerance"])
 C1_LO, C1_HI = cap_factors(SEL_C1)
 CB_LO, CB_HI = cap_factors(SEL_BST)
 
@@ -887,6 +887,31 @@ def req_en_level():
     """INP high level: the host EN port at V3V3 min (ASSUMPTION: rail-level high) less the INP leakage in R_ALERT."""
     lim = limit(HERE, "EN-LEVEL")
     return wca(lambda f, v: v - tps.param("i_inp").max * D["r_alert_ohm"] * f - lim, unit="V", f=RF_AGED, v=V3V3)
+
+
+def v_inp_off(i_en, i_alert, i_ina, f_pd, f_alert):
+    """ESTIMATE: INP voltage while the host pin on EN floats. Leakage i_en enters at EN, i_alert (host pin on ALERT_N) and i_ina (INA229
+    ALERT) at INP; all of it leaves through R_EN_PD. The INP current is left out: it only lowers the voltage."""
+    return (i_en + i_alert + i_ina) * D["r_en_pd_ohm"] * f_pd + (i_alert + i_ina) * D["r_alert_ohm"] * f_alert
+
+
+I_HOST, I_INA_IO = Param(min=-D["i_host_leak_a"], max=D["i_host_leak_a"]), Param(min=0.0, max=ina.param("io_leak_25c").max)
+
+
+def req_en_off():
+    lim = limit(HERE, "EN-OFF")
+    return wca(lambda **x: lim - v_inp_off(**x), unit="V", i_en=I_HOST, i_alert=I_HOST, i_ina=I_INA_IO, f_pd=RF_AGED, f_alert=RF_AGED)
+
+
+def cbyp_biased():
+    """ESTIMATE: C_VS and C_SRC (F) at vbus_hi_v: Murata's typical DC bias curve times the lowest tolerance and temperature factor."""
+    return SEL_BYP.capacitance_at(VBUS.max).typ * cap_factors(SEL_BYP)[0]
+
+
+def req_cbyp_min():
+    """Direct: the lowest corner at the highest bus voltage, where the curve is lowest."""
+    lim = limit(HERE, "CBYP-MIN")
+    return wca(lambda: cbyp_biased() - lim, unit="F")
 
 
 # ---------------------------------------------------------------- short at the end of the load lead, FET on (ESTIMATE)

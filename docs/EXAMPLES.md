@@ -303,12 +303,12 @@ Released item is frozen: if its content changes, `/lifecycle status` fails until
 ```
 > /block-report HighSideSwitchMonitor
 
-PASS: HighSideSwitchMonitor 52 of 52 requirements met.
+PASS: HighSideSwitchMonitor 54 of 54 requirements met.
 - TURNON-VMAX has a margin of 0 V: it passes with no headroom.
 - ALERT-START has 0.1322 A of margin: a full load plus the inrush current comes close to the slow trip.
 - SHUNT-ELEM-T (79.89 degC of margin) is an ESTIMATE: the datasheet gives no thermal resistance, so it comes from
   the derating curve.
-- All 52 requirements are unreviewed; the report is at out/report/HighSideSwitchMonitor.md.
+- All 54 requirements are unreviewed; the report is at out/report/HighSideSwitchMonitor.md.
 - <n> input rows the analysis reads are not reviewed; the biggest movers are listed in the report.
 Next: /review for those rows, then /lifecycle when the block is ready.
 ```
@@ -348,7 +348,7 @@ hazards with no requirement, and values that tie the block to one board. Neither
 ```
 > /check-board HighSideSwitchMonitor
 
-PASS: HighSideSwitchMonitor netlist: 22 components, 1 block instances, 0 problems.
+PASS: HighSideSwitchMonitor netlist: 23 components, 1 block instances, 0 problems.
 ```
 Claude has KiCad export the sheet's netlist and checks every component's MPN and revision against the library, that
 each block instance has exactly its roles and connections, and that repeated instances are identical. On a failure it
@@ -360,7 +360,7 @@ The same check compares part numbers with the numbers the analysis uses. If the 
 ```
 > I changed the shunt to WSK2512R0500FEA, is the block still good?
 
-FAIL: HighSideSwitchMonitor 52 of 52 requirements met, but the margins are not for the parts of the block (1 problems).
+FAIL: HighSideSwitchMonitor 54 of 54 requirements met, but the margins are not for the parts of the block (1 problems).
 - role SHUNT: MPN WSK2512R0500FEA has value 0.05, [design] rshunt_ohm is 0.005
 Which is right, the 50 mohm part or the 5 mohm design value? I will change the other and rerun the margins.
 ```
@@ -383,7 +383,7 @@ OK to write it?
 
 > yes, use that
 
-Stress: PASS, 160 checks, 0 FAIL, 8 OPEN, 152 PASS.
+Stress: PASS, 166 checks, 0 FAIL, 8 OPEN, 158 PASS.
 - Shunt R110: 233.5 mW of 500 mW allowed (1 W at 70 degC x 0.5) and 34 mV of 56.57 mV allowed, both rows reviewed.
 - Tightest capacitors: C103 and C105, 37.8 V of 40 V allowed (50 V x 0.8).
 - OPEN: CS and MISO on both INA229s (no datasheet row limits them), and the ISCP and TMR resistors (no rail).

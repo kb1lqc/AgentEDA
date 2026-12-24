@@ -91,7 +91,7 @@ the datasheet: that happens at import and in your review. And a requirement a bl
 
 | Command | What happens | Best run |
 |---|---|---|
-| `/setup` | Python 3.12+ environment, working folders, poppler check, downloads the datasheets, runs every test and check | either |
+| `/setup` | Python 3.12+ environment, working folders, poppler and KiCad 10 check (installs both in a cloud session), downloads the datasheets, runs every test and check | either |
 | `/status` | Test and check results, lifecycle, datasheets missing, rows waiting for review | either |
 | `/import-part <Mfr> <Value> [<datasheet-url>]` | Imports a part from the vendor files and its datasheet (a URL, or drag / upload the PDF); it ends `unreviewed` | cloud or local |
 | `/review [<Value>]` | Shows a picture of each row's stored values over its datasheet line (and pins over the pin table, footprint pads over the land pattern); stamps the rows you approve | **cloud** (pictures inline) |

@@ -26,6 +26,7 @@ The math behind the numbers in the [README](README.md). [analysis.py](analysis.p
 | Leakage that stops overvoltage recovery | {{leak_ua:.2f}} µA | [Voltage Window](#voltage-window) |
 | First turn-on delay | {{t_drv_hi*1e3:.0f}} ms | [Soft Start](#soft-start) |
 | Soft start | {{inrush_slow:.2f}} to {{inrush_fast:.2f}} A | [Soft Start](#soft-start) |
+| U1 input while `EN` floats | {{inp_off:.3f}} V | [Enable Input](#enable-input) |
 | Current error | ±{{err_i:.2f}} % | [Current Error](#current-error) |
 | Voltage error | ±{{err_v:.2f}} % | [Voltage and Power Error](#voltage-and-power-error) |
 | Current noise, 10 Hz to 5 kHz | {{r10_noise_ma:.1f}} to {{r5000_noise_ma:.1f}} mA, typical | [Current Error](#current-error) |
@@ -302,6 +303,35 @@ I_{inrush} = C_{load}\,\frac{0.63\,V_{BST}}{R_4 C_2}
 With a {{design.i_design_a:g}} A load the fastest start draws {{i_start:.2f}} A, just below the lowest slow trip, {{alert_lo:.2f}} A.
 
 **First turn-on delay.** U1 charges C1 first: C1 V / I = {{cbst_hi_nf:.0f}} nF × {{v_uvb:g}} V / {{ibst_ua:.0f}} µA = {{t_drv_hi*1e3:.0f}} ms.
+
+## Enable Input
+
+**Requirements:** `EN-LEVEL`, `EN-OFF`
+
+**While `EN` floats**, R14 holds the U1 input low **(E)**. Leakage from the host pins on `EN` and `ALERT_N` ({{i_host_na:.0f}} nA each, STM32H723) and
+from the U2 alert output ({{i_ina_ua:g}} µA, printed at 25 °C only) flows out through it, the last two through R11 as well:
+
+```math
+V_{INP} = (I_{EN} + I_{ALERT} + I_{U2})\,R_{14} + (I_{ALERT} + I_{U2})\,R_{11} = {{i_off_ua:.2f}}\ µA \cdot {{r_pd_hi_k:.1f}}\ kΩ + {{i_off2_ua:.2f}}\ µA \cdot {{r_al_hi_k:.2f}}\ kΩ = {{h_inp_off:.3f}}\ V
+```
+
+The limit is {{limit.EN-OFF:g}} V. All leakages at their maximum and both resistors at their highest are the worst case.
+
+**While `EN` is driven high**, R14 only loads the host. The U1 input is the `V3V3` minimum less its own leakage through R11, {{margin.EN-LEVEL:.2f}} V above the
+{{limit.EN-LEVEL:g}} V it needs.
+
+## Bypass Capacitors
+
+**Requirements:** `CBYP-MIN`
+
+C3 and C5 lose capacitance at DC voltage. Murata's typical curve gives {{cbyp_typ_nf:.0f}} nF for the {{design.cbyp_f*1e9:g}} nF part at {{design.vbus_hi_v:g}} V **(E)**. Lowest
+tolerance and temperature factor on top:
+
+```math
+C = {{cbyp_typ_nf:.1f}} \cdot (1 - {{cbyp_tol:g}})(1 - {{cbyp_tc:g}}) = {{cbyp_lo_nf:.0f}}\ nF
+```
+
+The limit is {{design.cbyp_min_f*1e9:g}} nF, which the U1 datasheet recommends at VS (C5). For SRC (C3) it asks only 22 nF. Aging is not included.
 
 ## Current Error
 

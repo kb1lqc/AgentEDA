@@ -13,7 +13,7 @@ Contents: 1 Setup and status, 2 Import a part, 3 Series part numbers, 4 Review, 
 ## 1. Setup and status
 
 The `/setup` command's steps. It creates `.venv` (Python 3.12 or newer), `docs/vendor/`, `docs/datasheets/`, checks `pdftotext` and `pdftoppm` (if missing, ask the engineer in chat, then `brew install poppler`
-through the permission prompt), runs the gates.
+through the permission prompt) and `kicad-cli` 10 (a cloud session installs it from the KiCad 10 package archive, `ppa:kicad/kicad-10.0-releases`), runs the gates.
 
 The `/status` command runs `eda.gates` (section 18) and `eda.review list`. `eda.check` prints one closing line:
 
@@ -652,7 +652,7 @@ symbols per library: AgentEDA_ICs 23, AgentEDA_MOSFETs 3, AgentEDA_Resistors 964
 - The build is byte-identical between runs. It writes nothing and exits 1 when a part's symbol pin numbers, footprint
   pad numbers and `[[pin]]` numbers disagree (the lines name the part and the numbers).
 
-**Verify with KiCad** (`kicad-cli` is `/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli` on macOS):
+**Verify with KiCad** (`kicad-cli` is `/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli` on macOS, and on the path in a cloud session after `/setup`):
 ```
 K=/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli
 mkdir -p out/svg/sym out/svg/fp
@@ -744,7 +744,7 @@ Here: `HighSideSwitchMonitor`, a high-side switch and power monitor on one shunt
   PASS INA-TJ: margin 78.99 degC
   ...
   PASS TURNON-SOA-25: margin 0.3836
-PASS: HighSideSwitchMonitor 52 of 52 requirements met; <repo>/out/report/HighSideSwitchMonitor.md
+PASS: HighSideSwitchMonitor 54 of 54 requirements met; <repo>/out/report/HighSideSwitchMonitor.md
 ```
 `out/report/<Block>.md` has a table of limits, worst margins and results, then per requirement the inputs ranked by
 how far they move the margin, each with its library row and review state (`reviewed` / `unreviewed`). `eda.review list
@@ -757,7 +757,7 @@ R | HighSideSwitchMonitor:VSENSE-HEADROOM | unreviewed | - | requirement: Self-h
 ...
 2 | GCM188 | 61 rows | - | not used by any analysis: not needed for release; 31 corroborated
 ...
-162 rows due for release: 52 block requirements, 6 pins/footprint, 104 used by an analysis; 321 other rows, not used by any analysis, not needed for release; 153 of them corroborated
+168 rows due for release: 54 block requirements, 6 pins/footprint, 108 used by an analysis; 317 other rows, not used by any analysis, not needed for release; 150 of them corroborated
 ```
 
 ### Part numbers and design numbers (eda.roles)
@@ -841,10 +841,10 @@ number the changed values no longer describe; it does not fail the what-if.
 ```
 .venv/bin/python -m eda.report HighSideSwitchMonitor --design vbus_hi_v=48.0
   ...
-  FAIL TURNON-SOA: margin -0.07981
-  FAIL SHORT-ON-TJ: margin -20.6 degC
+  FAIL TURNON-SOA: margin -0.07983
+  FAIL SHORT-ON-TJ: margin -20.63 degC
   ...
-FAIL: HighSideSwitchMonitor what-if (vbus_hi_v = 48.0): 45 of 52 requirements met; nothing written
+FAIL: HighSideSwitchMonitor what-if (vbus_hi_v = 48.0): 46 of 54 requirements met; nothing written
 ```
 At 37.8 V TURNON-SOA has 0.206 of margin; at 48 V the turn-on breaks the FET's SOA and a turn-on into a short overheats it.
 So the block as designed does not carry to a 48 V board.
@@ -893,7 +893,7 @@ K=/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli
 mkdir -p out/net
 $K sch export netlist --format kicadsexpr blocks/HighSideSwitchMonitor/HighSideSwitchMonitor.kicad_sch -o out/net/HighSideSwitchMonitor.net
 .venv/bin/python -m eda.netcheck out/net/HighSideSwitchMonitor.net
-PASS: out/net/HighSideSwitchMonitor.net: 22 components, 1 block instances, 0 problems
+PASS: out/net/HighSideSwitchMonitor.net: 23 components, 1 block instances, 0 problems
 ```
 (`kicad-cli` may print Fontconfig warnings first; they are harmless.) A board is `boards/<Board>/` (none ships; the netlist
 test uses `tests/fixtures/netlist/`): a `board.toml`
@@ -901,7 +901,7 @@ naming its `[[block]]`s, the sheet, and `parts.lock` (`<MPN>@<PartRev> <sheet pa
 the lock from the netlist, and it must equal the committed one:
 ```
 .venv/bin/python -m eda.netcheck tests/fixtures/netlist/Fixture.net --lock out/net/Fixture.lock
-PASS: tests/fixtures/netlist/Fixture.net: 44 components, 2 block instances, 0 problems; wrote out/net/Fixture.lock
+PASS: tests/fixtures/netlist/Fixture.net: 46 components, 2 block instances, 0 problems; wrote out/net/Fixture.lock
 diff tests/fixtures/netlist/parts.lock out/net/Fixture.lock      (no output: identical)
 ```
 On FAIL it prints one problem per line and writes nothing. The fixture is a real KiCad export of a board with two
@@ -953,11 +953,11 @@ OPEN | /SW1/U102 INA229AIDGSR | pin CS | no row checks this pin |  | margin - | 
 PASS | /SW1/U102 INA229AIDGSR | vbus_abs VBUS | -150 mV to 37.8 V | abs_max min -300 mV, max 85 V | margin 150 mV | reviewed | DS p.3, 6.1 Absolute Maximum Ratings, VBUS
 PASS | /SW1/Q101 ISC035N10NM5LF2 | vgs G | 0 V to 13.86 V to S | abs_max min -20 V to S, max 20 V to S | margin 6.14 V | reviewed | DS p.3, Table 2 Maximum ratings, Gate source voltage VGS
 PASS | /SW1/R110 WSK25125L000FEA | resistor power | 233.5 mW (34 mV, V^2 / Rmin) | 1 W at 70 degC x 0.5 | margin 266.5 mW | reviewed | DS p.1, Standard Electrical Specifications, POWER RATING P70 degC, W, 1.0
-PASS | /SW1/C103 GCM188R71H104KA57D | capacitor voltage | 37.8 V | 50Vdc x 0.8 | margin 2.2 V | unreviewed | catalog.csv GCM188R71H104KA57
+PASS | /SW1/C103 GCM21BR71H224KA37L | capacitor voltage | 37.8 V | 50Vdc x 0.8 | margin 2.2 V | unreviewed | catalog.csv GCM21BR71H224KA37
 ...
-rows the board relies on: 34, reviewed 27, not reviewed 7
-not reviewed: ERA-3AEB:category_temp, ERA-3AEB:p85, ERA-3AEB:v_limit, GCM188[GCM1885C2A682JE02], GCM188[GCM188R71H104KA57], GCM21B[GCM21BR71H474KA55], TPS48000QDGXQ1:ta_grade_1
-PASS: tests/fixtures/netlist/Fixture.net: 160 checks, 0 FAIL, 8 OPEN, 152 PASS
+rows the board relies on: 35, reviewed 27, not reviewed 8
+not reviewed: ERA-3AEB:category_temp, ERA-3AEB:p85, ERA-3AEB:v_limit, GCM188[GCM1885C2A682JE02], GCM188[GCM188R71H104KA57], GCM21B[GCM21BR71H224KA37], GCM21B[GCM21BR71H474KA55], TPS48000QDGXQ1:ta_grade_1
+PASS: tests/fixtures/netlist/Fixture.net: 166 checks, 0 FAIL, 8 OPEN, 158 PASS
 ```
 FAIL lines come first, then OPEN, then PASS. `--md` also writes the table as Markdown. Exit 1 on any FAIL or problem
 (a rail naming no net, patterns that disagree, an MPN not in the library). The last lines list the rows the board
