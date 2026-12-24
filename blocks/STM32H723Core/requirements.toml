@@ -44,6 +44,8 @@
 #   for one 4.7 uF ceramic (AN5419 Rev 3), read as the nominal value like cext_vcap; add a second if the supply block needs it.
 # AMBIENT (engineer 2026-12-24): ta_max_c, 70 degC, is the board temperature at the package edge with the chip running. TJ-MAX therefore uses
 #   theta JB (24.4 degC/W), not theta JA, which would count the board's own rise twice. The board must hold that temperature (BOARD RULES).
+# RESISTORS (engineer 2026-12-24): BOOT-LOW, LED-I and SPI-EDGE hold the ERJ-3EKF tolerance, TCR from 20 degC, solder-heat limit and
+#   endurance test limit (eda.resistor, stage aged).
 # NOT A ROW: VCAP resistance (engineer 2026-12-24: X7R ceramics at the pins, no added resistance; DS maximum is 100 mohm).
 # ACCEPTED RISKS (engineer 2026-12-24): one jammed SPI chip blocks every reading; an EN pin stuck high; a failed VCAP capacitor; BOOT held
 #   at reset starts the bootloader with the loads off.

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="175.7200mm" height="187.1500mm" viewBox="244.8800 11.2000 175.7200 187.1500">
-<title>STM32H723Core: power</title><desc>python -m eda.figures, sheet sha256 2195b50723d571c3ab90c768c4172dcd3e6031529e0d0994049f26864accc61d</desc><rect x="244.8800" y="11.2000" width="175.7200" height="187.1500" fill="#FFFFFF" /><g style="fill:none;  stroke:#840000; stroke-width:0.1524; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
+<title>STM32H723Core: power</title><desc>python -m eda.figures, sheet sha256 da8f828e5430a680f01d14b447c60dcd382785f399f8bf1f99be4548b3961ea2</desc><rect x="244.8800" y="11.2000" width="175.7200" height="187.1500" fill="#FFFFFF" /><g style="fill:none;  stroke:#840000; stroke-width:0.1524; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
 <path d="M10.0000 10.0000 L421.8000 10.0000 L421.8000 269.4000 L10.0000 269.4000 L10.0000 10.0000 " />
 <path d="M12.0000 12.0000 L419.8000 12.0000 L419.8000 267.4000 L12.0000 267.4000 L12.0000 12.0000 " />
 <path d="M260.0000 12.0000 L260.0000 10.0000 " />
