@@ -5,7 +5,7 @@ argument-hint: <Mfr> <Value> [<datasheet-url>]
 
 Import a new library part: $ARGUMENTS
 
-Follow "Importing a part" in CLAUDE.md, step by step:
+Follow "Importing a part" in CLAUDE.md, step by step (data for a whole series or many parts: load the `library-data` skill):
 
 1. Get the files, asking only for what you cannot get yourself:
    - Datasheet: with a URL, download the PDF yourself (and pass the URL as `--datasheet-url`). A PDF the engineer

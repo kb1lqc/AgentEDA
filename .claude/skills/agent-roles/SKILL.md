@@ -7,7 +7,7 @@ description: Use at the start of every circuit, block, part, analysis or schemat
 
 Applies to every phase: requirements discussion, research, option studies, analysis, schematics, reviews. Priority:
 **accuracy, then low token use, then speed.** Engineering rules: `ee-design`. Drawing rules: `schematic-style`. Block
-rules: `reusable-blocks`. Repo rules and gates: `CLAUDE.md`.
+rules: `reusable-blocks`. Data for many parts, by script: `library-data`. Repo rules and gates: `CLAUDE.md`.
 
 ## Schematic first
 Work is schematic phase until the engineer says layout has started. Do no PCB placement, routing, `.kicad_pcb`, copper

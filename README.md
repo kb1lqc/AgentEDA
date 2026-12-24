@@ -247,7 +247,7 @@ docs/IMPROVEMENTS.md     improvements and defects found along the way, waiting f
 docs/BLOCK_ANALYSIS.md   the standard worst-case method and its write-up, for every block
 docs/CLI.md              script and API reference, for Claude
 docs/vendor/, docs/datasheets/, docs/simsurfing/, out/    vendor downloads, datasheet PDFs, raw Murata curves, generated output: git-ignored
-.claude/                 settings, the guard hook, the slash commands above and the design skills (`skills/`)
+.claude/                 settings, the guard hook, the slash commands above and the skills for design and library data (`skills/`)
 CLAUDE.md                the rules Claude follows here
 ```
 

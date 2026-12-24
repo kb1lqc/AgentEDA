@@ -25,6 +25,7 @@ documented.
   `eda.netcheck`, `eda.figures`, `eda.readme`, `eda.simsurfing`, `eda.gates`.
 - A repeatable step with no script gets one: write it in `eda/` with a test in `tests/`, stdlib only, then use it.
   Model judgement is for reading datasheet page images and deciding what a row means.
+- Before importing data for many parts, or writing a script that fetches, reduces or checks part data, load `library-data`.
 
 ## Numbers
 - Every number comes from a cited datasheet row in `parts/<Mfr>/<Value>/component.toml`, with its conditions
