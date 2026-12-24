@@ -69,8 +69,8 @@ class FakeSite:
             return {"none": "no data"}
         text = export(self.pn, ac, pts=curve_points(self.pn, rated, nominal))
         if c["graph"] == "temp":
-            text = export(self.pn, name="c_temp_capacitance", cond=f"capacitance  DC0.0V  AC{ac}Vrms",
-                          cols="Temperature[degC],Capacitance[F]", pts=[(-55 + i, nominal * (0.9 + i / 1800)) for i in range(181)])
+            text = export(self.pn, name="c_temp_capacitance", cond=f"capacitance  DC{c['dc']:.1f}V  AC{ac}Vrms",
+                          cols="Temperature[degC],Capacitance[F]", pts=[(-55 + i, nominal * (0.9 + i / 1800 * (1 + c['dc'] / 12))) for i in range(181)])
         with open(c["out"], "w", encoding="utf-8") as f:
             f.write(text)
         return {"levels": ["1", "0.01"], "shown": "0.01" if c["ac"] else "1"}
@@ -80,9 +80,9 @@ def site(**kw):
     return type("Site", (FakeSite,), kw)
 
 
-def run(root, browser, names=(), curves=("dc",)):
+def run(root, browser, names=(), curves=("dc",), dc=()):
     lines = []
-    return S.fetch(names, curves, root, browser, 0, lines.append), lines
+    return S.fetch(names, curves, root, browser, 0, lines.append, dc), lines
 
 
 # ---------------------------------------------------------------- parsing and header checks
@@ -271,6 +271,26 @@ def test_temperature_ratio_is_relative_to_25_degc_and_never_extrapolated(root):
     text = (d / S.FILE).read_text()
     (d / S.FILE).write_text("\n".join(r for r in text.splitlines() if ",temp,,0.01,125," not in r) + "\n")
     assert any("not -55 to 125" in p for p in S.check_folder(d))
+
+
+def test_temperature_curve_at_a_working_voltage(root):
+    run(root, site(), curves=("dc", "temp"))
+    s = site()
+    rc, lines = run(root, s, [PN], ("temp",), (3.3, 12.0))
+    assert rc == 0 and [c["dc"] for c in s.asked if c["cmd"] == "export"] == [3.3, 12.0]
+    assert run(root, site(), [PN], ("temp",), (3.3,))[1][-1].endswith("1 SKIP")
+    assert S.main(["reduce"], root) == 0 and S.main(["check"], root) == 0
+    d = root / "parts/Murata/GCM188"
+    p = S.temperature_ratio(d, PN, 85, 12.0)
+    assert p.typ == pytest.approx((0.9 + 2 * 140 / 1800) / (0.9 + 2 * 80 / 1800), rel=1e-3) and "12 V DC" in p.cite
+    assert S.temperature_ratio(d, PN, 85).typ < p.typ  # the 0 V curve is its own
+    with pytest.raises(ValueError, match="no temperature curve at 5 V DC .*has 0 V, 3.3 V, 12 V"):
+        S.temperature_ratio(d, PN, 85, 5.0)
+    assert "curve at this voltage" in S.show(PN, 12.0, 85, root)[-2] and "approximate" in S.show(PN, 5.0, 85, root)[-2]
+    with pytest.raises(ValueError, match="outside the rated voltage"):
+        run(root, site(), [PN], ("temp",), (17.0,))
+    with pytest.raises(ValueError, match="0 V DC, not 12"):
+        S.verify(export(name="c_temp_capacitance", cond="capacitance  DC0.0V  AC0.01Vrms", cols="Temperature[degC],Capacitance[F]"), PN, "temp_dc12")
 
 
 def test_c0g_has_no_curve():

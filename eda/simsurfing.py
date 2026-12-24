@@ -3,11 +3,12 @@
 The GCM datasheets print only an example DC bias curve, so this is the one source for the loss under DC bias. The
 curves are TYPICAL, never limits: tolerance and temperature are applied on top by an analysis, once each.
 
-    python -m eda.simsurfing fetch [<Series or value> ...] [--curves dc,temp,rise]
+    python -m eda.simsurfing fetch [<Series or value> ...] [--curves dc,temp,rise] [--dc <V>,...]
         Exports the page's own CSV files into docs/simsurfing/<Series>/ (git-ignored) through eda/simsurfing_browser.js
         (Node and Playwright): one browser, one part at a time, PAUSE seconds between parts. --curves: dc (default) is
         capacitance against DC bias at 25 degC, at the preset and at the lowest AC level; temp is capacitance against
-        temperature at 0 V DC, lowest AC level; rise is temperature rise against ripple current. Each curve is taken
+        temperature at 0 V DC, lowest AC level; rise is temperature rise against ripple current. --dc: take
+        the temp curve at these DC voltages instead (a block's working voltages). Each curve is taken
         for every part before the next one starts. A file is kept only when its header names the part, the curve and
         the conditions asked for; otherwise it is asked for once more, then reported. Files that already pass are
         skipped, so a stopped run carries on. A part the search does not list is recorded as NOT LISTED. It stops when the
@@ -112,7 +113,19 @@ class Curve:
 
     @property
     def characteristic(self):
-        return f"temp_rise_{self.freq}" if self.kind == "temp_rise" else self.kind
+        if self.kind == "temp_rise":
+            return f"temp_rise_{self.freq}"
+        return f"temp_dc{self.dc:g}V" if self.kind == "temp" and self.dc else self.kind
+
+
+def kind_of(name):
+    """The kind of curve a raw file name stands for: dc_bias_*, temp_rise, temp_lowest (0 V DC) or temp_dc<V>."""
+    return "dc_bias" if name.startswith("dc_bias") else name if name == "temp_rise" else "temp"
+
+
+def dc_of(name):
+    """DC voltage of a temperature curve's raw file name."""
+    return float(name[7:]) if name.startswith("temp_dc") else 0.0
 
 
 def parse(text):
@@ -165,7 +178,7 @@ def verify(text, pn, name, ac=None):
     """The curves of an export asked for as `name` (CURVES) for `pn`, at `ac` Vrms where given. ValueError says what
     in the header differs from the request."""
     curves = parse(text)
-    kind = name if name == "temp_rise" else name.rpartition("_")[0]
+    kind = kind_of(name)
     for c in curves:
         if c.pn != pn:
             raise ValueError(f"the file is for {c.pn}")
@@ -173,8 +186,8 @@ def verify(text, pn, name, ac=None):
             raise ValueError(f"the file holds {c.kind}, not {kind}")
         if c.kind == "dc_bias" and c.temperature != 25:
             raise ValueError(f"the file is at {c.temperature:g} degC, not 25")
-        if c.kind == "temp" and c.dc != 0:
-            raise ValueError(f"the file is at {c.dc:g} V DC, not 0")
+        if c.kind == "temp" and c.dc != dc_of(name):
+            raise ValueError(f"the file is at {c.dc:g} V DC, not {dc_of(name):g}")
         if ac is not None and c.ac != ac:
             raise ValueError(f"the file is at {c.ac:g} Vrms, not {ac:g}")
     if kind != "temp_rise" and len(curves) != 1:
@@ -216,8 +229,8 @@ def _info(d, pn):
 
 
 def _expected_ac(name, info):
-    levels = info.get("levels", {}).get("dc_bias" if name.startswith("dc_bias") else "temp")
-    if name.endswith("_lowest"):
+    levels = info.get("levels", {}).get(kind_of(name))
+    if name.endswith("_lowest") or name.startswith("temp_dc"):
         return min(map(float, levels)) if levels else None
     return float(info["default"]) if name.endswith("_default") and "default" in info else None
 
@@ -274,9 +287,9 @@ def fetch_part(browser, d, row, names):
                     why = a["error"]
                     continue
                 selected = True
-            kind = name if name == "temp_rise" else name.rpartition("_")[0]
-            a = _ask(browser, {"cmd": "export", "graph": kind, "ac": "lowest" if name.endswith("_lowest") else None,
-                               "out": str(tmp)})
+            kind = kind_of(name)
+            a = _ask(browser, {"cmd": "export", "graph": kind, "ac": None if name.endswith("_default") else "lowest",
+                               "dc": dc_of(name), "out": str(tmp)})
             if "error" in a or "none" in a:
                 why = a.get("error") or a["none"]
                 if "none" in a and name == "temp_rise" and attempt == 2:
@@ -314,21 +327,26 @@ def got_status(d, pn):
     return ""
 
 
-def fetch(names=(), curves=("dc",), root=ROOT, browser=Browser, pause=PAUSE, out=print):
-    """Exit code. browser: a class with ask() and close() (tests pass a made-up one)."""
+def fetch(names=(), curves=("dc",), root=ROOT, browser=Browser, pause=PAUSE, out=print, dc=()):
+    """Exit code. browser: a class with ask() and close() (tests pass a made-up one).
+    dc: voltages for the temp curve in place of 0 V."""
     parts = choose(names, root)
+    over = [r.value for _, r in parts if any(not 0 < v <= r.v for v in dc)]
+    if over:
+        raise ValueError(f"--dc is outside the rated voltage of {', '.join(over)}")
     count, bad, b, stop = {}, 0, None, ""
     for curve in curves:
+        wanted = tuple(f"temp_dc{v:g}" for v in dc) if dc and curve == "temp" else CURVES[curve]
         for d, row in parts:
             raw, t = raw_dir(d, root), time.monotonic()
-            idle = all(state(raw, row.value, n) for n in CURVES[curve]) or _info(raw, row.value).get("listed") is False
+            idle = all(state(raw, row.value, n) for n in wanted) or _info(raw, row.value).get("listed") is False
             try:
                 if not idle and b is None:
                     b = browser()
                     a = _ask(b, {"cmd": "open"})
                     if "error" in a:
                         raise Stop(f"the page did not open: {a['error']}")
-                status, why = fetch_part(b, raw, row, CURVES[curve])
+                status, why = fetch_part(b, raw, row, wanted)
             except Stop as e:
                 stop = str(e)
                 break
@@ -414,7 +432,8 @@ def reduce(folder, root=ROOT):
             rows.append((pn, "not_listed", "", "", "", "", NOT_LISTED, info["date"]))
             continue
         found = 0
-        for name in (n for names in CURVES.values() for n in names):
+        biased = sorted((f.name[len(pn) + 1:-4] for f in raw.glob(f"{pn}.temp_dc*.csv")), key=dc_of)
+        for name in [n for names in CURVES.values() for n in names] + biased:
             if state(raw, pn, name) != "ok" or (name == "dc_bias_default" and _expected_ac(name, info) == _expected_ac("dc_bias_lowest", info)
                                                 and state(raw, pn, "dc_bias_lowest") == "ok"):
                 continue
@@ -492,14 +511,20 @@ def capacitance_at(folder, pn, volts, ac=None):
                  ref=f"{Path(folder).name}[{pn}]:c_dc_bias", review="unreviewed")
 
 
-def temperature_ratio(folder, pn, temp_c):
-    """TYPICAL capacitance at `temp_c` degC over that at 25 degC (1 = no change), 0 V DC, lowest AC level, as a Param with
-    typ only. A ratio, because the curve's farads already hold the low-ripple loss that capacitance_at holds too.
+def temperature_ratio(folder, pn, temp_c, volts=0.0):
+    """TYPICAL capacitance at `temp_c` degC over that at 25 degC (1 = no change), both at `volts` DC and the lowest AC level,
+    as a Param with typ only. volts: 0 (every part), or a voltage a curve was fetched at (nothing between them). A ratio, because the curve's farads already hold the low-ripple loss that capacitance_at holds too.
     ValueError outside the curve."""
     dc_curves(folder, pn)  # names the reason when the part has no curves
-    rows = [r for r in read(folder) if r["value"] == pn and r["characteristic"] == "temp"]
-    if not rows:
-        raise ValueError(f"{pn}: no temperature curve in {Path(folder).name}/{FILE}")
+    held = {}
+    for r in read(folder):
+        m = re.fullmatch(r"temp(?:_dc([0-9.]+)V)?", r["characteristic"])
+        if m and r["value"] == pn:
+            held.setdefault(float(m[1] or 0), []).append(r)
+    if volts not in held:
+        raise ValueError(f"{pn}: no temperature curve at {volts:g} V DC in {Path(folder).name}/{FILE} "
+                         f"(has {', '.join(f'{v:g} V' for v in sorted(held)) or 'none'})")
+    rows = held[volts]
     points = [(float(r["x"]), float(r["y"])) for r in rows]
     ac, date = rows[0]["ac_vrms"], rows[0]["source_date"]
     try:
@@ -507,9 +532,9 @@ def temperature_ratio(folder, pn, temp_c):
     except ValueError as e:
         raise ValueError(f"{pn} at {temp_c:g} degC: {e}") from None
     return Param(typ=ratio, unit="1", name="Capacitance over that at 25 degC, TYPICAL", kind="electrical", scope="full",
-                 conditions=f"{temp_c:g} degC, 0 V DC, {ac} Vrms",
-                 cite=f"Murata SimSurfing export {date}, {pn}, c_temp_capacitance, 0 V DC, {ac} Vrms",
-                 note="Typical curve, not a limit, taken at 0 V DC: on a biased part the product with capacitance_at is an approximation.",
+                 conditions=f"{temp_c:g} degC, {volts:g} V DC, {ac} Vrms",
+                 cite=f"Murata SimSurfing export {date}, {pn}, c_temp_capacitance, {volts:g} V DC, {ac} Vrms",
+                 note="Typical curve, not a limit. It goes with capacitance_at the same DC voltage; at another one the product is an approximation.",
                  ref=f"{Path(folder).name}[{pn}]:c_temp", review="unreviewed")
 
 
@@ -524,8 +549,11 @@ def show(pn, volts, temp_c=None, root=ROOT):
                     c = capacitance_at(d, value, volts, ac).typ
                     out.append(f"{volts:g} V DC, {ac:g} Vrms, 25 degC | TYPICAL {c * 1e6:.4g} uF | {c / row.c - 1:+.1%} against nominal")
                 if temp_c is not None:
-                    p = temperature_ratio(d, value, temp_c)
-                    out.append(f"{p.conditions} | TYPICAL {p.typ - 1:+.1%} against 25 degC, to multiply the lowest AC line by (approximate: curve taken at 0 V)")
+                    try:
+                        p, how = temperature_ratio(d, value, temp_c, volts), "curve at this voltage"
+                    except ValueError:
+                        p, how = temperature_ratio(d, value, temp_c), "approximate: curve taken at 0 V"
+                    out.append(f"{p.conditions} | TYPICAL {p.typ - 1:+.1%} against 25 degC, on top of the lowest AC line ({how})")
                 return out + [f"source | Murata SimSurfing, exported {date}, {status}; tolerance {'and temperature ' if temp_c is None else ''}not included"]
     raise ValueError(f"{pn}: not an X7R part of a Murata series in parts/")
 
@@ -550,7 +578,7 @@ def check_folder(folder, info=None):
         if kind in ("not_listed", "no_data"):
             where.setdefault(pn, set()).add(kind)
             continue
-        if not re.fullmatch(r"dc_bias|temp|temp_rise_[0-9.]+[kM]?Hz", kind):
+        if not re.fullmatch(r"dc_bias|temp|temp_dc[0-9.]+V|temp_rise_[0-9.]+[kM]?Hz", kind):
             out.append(f"{FILE} line {n}: characteristic '{kind}'")
             continue
         try:
@@ -571,7 +599,7 @@ def check_folder(folder, info=None):
             out.append(f"{label}: needs two or more points with x increasing")
         if kind == "dc_bias" and (pts[0][0] != 0 or not math.isclose(pts[-1][0], row.v, rel_tol=1e-6)):
             out.append(f"{label}: covers {pts[0][0]:g} to {pts[-1][0]:g} V, rated {row.v:g} V")
-        if kind == "temp" and not (pts[0][0] <= -55 and pts[-1][0] >= 125):
+        if re.match(r"temp(_dc|$)", kind) and not (pts[0][0] <= -55 and pts[-1][0] >= 125):
             out.append(f"{label}: covers {pts[0][0]:g} to {pts[-1][0]:g} degC, not -55 to 125")
         if kind.startswith("temp_rise"):
             if any(x < 0 or not 0 <= y <= 200 for x, y in pts):
@@ -605,8 +633,14 @@ def main(argv=None, root=ROOT):
                 i = args.index("--curves")
                 curves = args[i + 1].split(",") if i + 1 < len(args) else []
                 del args[i:i + 2]
+            dc = []
+            if "--dc" in args:
+                i = args.index("--dc")
+                dc = [float(v) for v in args[i + 1].split(",")] if i + 1 < len(args) else []
+                del args[i:i + 2]
+                curves = curves if "temp" in curves else ["temp"]
             if curves and set(curves) <= set(CURVES) and not any(a.startswith("-") for a in args):
-                return fetch(args, curves, root, out=lambda s: print(s, flush=True))
+                return fetch(args, curves, root, out=lambda s: print(s, flush=True), dc=dc)
         elif cmd == "reduce":
             bad = 0
             for d in _folders(args, root):

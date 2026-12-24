@@ -1080,8 +1080,9 @@ s.temperature_ratio(-40)       # Param(typ=0.7558...): capacitance at -40 degC o
 s.capacitance_at(1.2, ac=0.5)  # the curve at the page's preset AC level (0.5 or 1 Vrms, by part)
 ```
 `temperature_ratio` is a factor, not farads, because both curves already hold the low-ripple loss: multiply
-`capacitance_at` at its lowest AC level by it, once. The curve is taken at 0 V DC, so on a biased part the product is an
-approximation. At 0.01 Vrms some parts move far more than the +/-15 % of X7R, which is rated at the datasheet's test level.
+`capacitance_at` at its lowest AC level by it, once. The 0 V DC curve every
+part has makes that product an approximation on a biased part; `temperature_ratio(degC, volts)` reads a curve taken at that voltage,
+which exists only for the X7R parts of a block, at its working voltages (`fetch --curves temp --dc <V>,...`), and raises for any other. At 0.01 Vrms some parts move far more than the +/-15 % of X7R, which is rated at the datasheet's test level.
 `show` takes a temperature as a third argument.
 
 A voltage or temperature outside the curve, a part SimSurfing does not list and a C0G part raise `ValueError`: nothing is extrapolated or
@@ -1090,7 +1091,7 @@ taken from a similar part.
 - `.venv/bin/python -m eda.simsurfing check [<Series> ...]` is offline and part of `eda.check`: every X7R catalog row has a DC bias curve
   over its whole rated voltage or a `not_listed` or `no_data` row, numbers are finite and plausible, no row is for a part outside the
   catalog. A new X7R catalog row therefore needs a fetch.
-- `.venv/bin/python -m eda.simsurfing fetch [<Series or value> ...] [--curves dc,temp,rise]` drives https://ds.murata.com/simsurfing/ in
+- `.venv/bin/python -m eda.simsurfing fetch [<Series or value> ...] [--curves dc,temp,rise] [--dc <V>,...]` drives https://ds.murata.com/simsurfing/ in
   one browser, one part at a time (`eda/simsurfing_browser.js`; needs Node and Playwright), 5 to 15 s a curve and part. The engineer allowed up to three runs at once,
   each with its own part names. Raw exports
   go to the git-ignored `docs/simsurfing/`, and files that already pass are skipped. A file counts only when the part and
@@ -1102,4 +1103,4 @@ taken from a similar part.
   hash (`eda.lc`), so a new export of a frozen part needs a revision.
 
 Columns: `value, characteristic, temperature_c, ac_vrms, x, y, production_status, source_date`. `characteristic` is `dc_bias` (x in V, y in F),
-`temp` (x in degC, y in F, at 0 V DC), `temp_rise_<frequency>` (x in Arms, y in degC), `not_listed`, or `no_data` (Murata lists the part but exports zeros only).
+`temp` (x in degC, y in F, at 0 V DC), `temp_dc<V>V` (the same at that DC voltage), `temp_rise_<frequency>` (x in Arms, y in degC), `not_listed`, or `no_data` (Murata lists the part but exports zeros only).

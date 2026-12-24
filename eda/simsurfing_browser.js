@@ -2,13 +2,13 @@
 // One JSON command per stdin line, one JSON answer per stdout line. It clicks and saves the page's own CSV export;
 // every decision (what to ask for, whether a file is good, when to stop) is made in eda/simsurfing.py.
 //   {"cmd":"select","pn":"GCM..."}                          -> {"listed":true} | {"listed":false}
-//   {"cmd":"export","graph":"dc_bias","ac":null|"lowest","out":"<file>"} -> {"levels":[..],"shown":"0.5"} (ac null: as preset)
+//   {"cmd":"export","graph":"dc_bias","ac":null|"lowest","dc":<V, temp only>,"out":"<file>"} -> {"levels":[..],"shown":"0.5"} (ac null: as preset)
 //   any trouble                                             -> {"error":"...","refused":"HTTP 429 ..."?}
 const { chromium } = require('playwright');
 const URL = 'https://ds.murata.com/simsurfing/mlcc.html?lcid=en-us';
 const GRAPHS = {
   dc_bias: { button: 'C-DC bias', ac: 'detail_cDCbias_ac_vrms', menu: 'Capacitance' },
-  temp: { button: 'C-Temp.', ac: 'detail_ctemp_ac_vrms', menu: 'Capacitance' },
+  temp: { button: 'C-Temp.', ac: 'detail_ctemp_ac_vrms', dc: '#detail_ctemp_dc_bias', menu: 'Capacitance' },
   temp_rise: { button: 'Temp. rise' },
 };
 let page, current = '', refused = null, said = null;
@@ -56,7 +56,7 @@ async function select({ pn }) {
   return { listed: true };
 }
 
-async function exportCsv({ graph, ac, out }) {
+async function exportCsv({ graph, ac, dc, out }) {
   const g = GRAPHS[graph], answer = {};
   await closeWindows();
   said = null;
@@ -73,6 +73,11 @@ async function exportCsv({ graph, ac, out }) {
     } else await page.locator(`#dropdownlistArrow${g.ac}`).click();
     await page.waitForTimeout(400);
     answer.shown = (await value.textContent()).trim();
+  }
+  if (g.dc) {
+    await page.locator(g.dc).fill(String(dc || 0));
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(400);
   }
   const open = shown(`text="${g.button}"`).first();
   if (await open.isDisabled()) return { ...answer, none: 'the graph button is greyed out' };

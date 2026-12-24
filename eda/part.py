@@ -273,11 +273,12 @@ class Selection:
         _record(p.ref, p.review)
         return p
 
-    def temperature_ratio(self, temp_c):
-        """TYPICAL capacitance at `temp_c` degC over that at 25 degC, 0 V DC, lowest AC level, as a Param with typ only: a
-        factor for capacitance_at (approximate on a biased part). ValueError outside the curve or when there is none."""
+    def temperature_ratio(self, temp_c, volts=0.0):
+        """TYPICAL capacitance at `temp_c` degC over that at 25 degC, at `volts` DC, lowest AC level, as a Param with typ only:
+        a factor for capacitance_at the same voltage. volts: 0, or a voltage the part has a curve at. ValueError outside
+        the curve or when there is none."""
         from . import simsurfing
-        p = simsurfing.temperature_ratio(self.part.path, self.value, temp_c)
+        p = simsurfing.temperature_ratio(self.part.path, self.value, temp_c, volts)
         _record(p.ref, p.review)
         return p
 
