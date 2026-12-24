@@ -322,16 +322,16 @@ library rows the analysis reads that are not reviewed. `sheet` puts the same lin
 `mark` writes `reviewed = "<who> <date> <hash12>"` into that `[[req]]` row of `requirements.toml` (a text edit:
 comments stay; the file must re-read differing only in the mark), and any edit to the row makes the mark stale.
 ```
-.venv/bin/python -m eda.review show INA229HighSideMonitor:DIFF-SHORT
-== INA229HighSideMonitor:DIFF-SHORT  unreviewed  hash d678ad155d05  mark -
+.venv/bin/python -m eda.review show HighSideSwitchMonitor:DIFF-SHORT
+== HighSideSwitchMonitor:DIFF-SHORT  unreviewed  hash f07a647d27d1  mark -
 [[req]]
 id = "DIFF-SHORT"
 ...
 limit: library row INA229AIDGS:vin_diff_abs.max (reviewed); cite: DS p.3, 6.1 Absolute Maximum Ratings, ...
-limit value: 40 V   worst margin: 0 V (best 28 V)   PASS   analysis: req_diff_short() in analysis.py
+limit value: 40 V   worst margin: 2.2 V (best 2.2 V)   PASS   analysis: req_diff_short() in analysis.py
 inputs by sensitivity (input | its min / typ / max | span of the margin | library row | review):
-  vbus | 12 V / - / 40 V | 28 V | design value | -
-library rows this block's analysis reads that are not reviewed: none
+  vbus | 37.8 V / - / 37.8 V | 0 V | design value | -
+library rows this block's analysis reads that are not reviewed: ERA-3AEB:p85, ...
 ```
 `--unused` lists the rank-2 rows one by one instead of the summary lines; `--all` lists every row, reviewed ones too,
 and closes with `<n> rows: <n> pins/footprint, <n> used by an analysis, <n> other`. Never tell the engineer the
@@ -639,14 +639,14 @@ An item is a part directory name (or `Mfr/Dir`, or a variant value) or a block n
 ```
 .venv/bin/python -m eda.lc status [<item> ...]
 part INA821IDGK | rev 1 | Draft | effective Draft
-block INA229HighSideMonitor | rev 1 | Draft | effective Draft
+block HighSideSwitchMonitor | rev 1 | Draft | effective Draft
 PASS: 2 items, 0 frozen revisions changed, 0 without lifecycle.toml
 ```
 `effective` is no higher than the lowest state of the parts an item uses. Released, Deprecated and Obsolete revisions
 are frozen: a changed hash fails `status` (CI runs it) and the way out is `revise`.
 ```
 .venv/bin/python -m eda.lc where-used INA229AIDGS
-block INA229HighSideMonitor
+block HighSideSwitchMonitor
 1 uses of INA229AIDGS
 
 .venv/bin/python -m eda.lc board <Board>      (a board is boards/<Board>/ with board.toml and parts.lock; none ships)
@@ -674,27 +674,28 @@ A block is `blocks/<Block>/`:
 - `README.md`, `ANALYSIS.md` and `figures/` (HighSideSwitchMonitor has them): how to use, program and trust the block, and the
   math behind it, see "Block README" below.
 
-Here: `INA229HighSideMonitor` and `TPS48000HighSideSwitch`, ported from the older Blocks repo, and
-`HighSideSwitchMonitor`, which merges the two. Propose
+Here: `HighSideSwitchMonitor`, a high-side switch and power monitor on one shunt. Propose
 `requirements.toml` first and wait for approval before writing `analysis.py` (CLAUDE.md).
 ```
-.venv/bin/python -m eda.report INA229HighSideMonitor
-  PASS VSENSE-HEADROOM: margin 103.4 mV
-  PASS SHUNT-POWER: margin 637.6 mW
+.venv/bin/python -m eda.report HighSideSwitchMonitor
+  PASS VSENSE-HEADROOM: margin 113.9 mV
+  PASS INA-TJ: margin 78.99 degC
   ...
-  PASS MISO-ROUT: margin 367 mV
-PASS: INA229HighSideMonitor 8 of 8 requirements met; <repo>/out/report/INA229HighSideMonitor.md
+  PASS TURNON-SOA-25: margin 0.3836
+PASS: HighSideSwitchMonitor 52 of 52 requirements met; <repo>/out/report/HighSideSwitchMonitor.md
 ```
 `out/report/<Block>.md` has a table of limits, worst margins and results, then per requirement the inputs ranked by
 how far they move the margin, each with its library row and review state (`reviewed` / `unreviewed`). `eda.review list
---block INA229HighSideMonitor` lists the rows due for release among the parts that block uses, the rows its analysis
+--block HighSideSwitchMonitor` lists the rows due for release among the parts that block uses, the rows its analysis
 reads first (largest sensitivity first), and one summary line per part for the rest:
 ```
-0 | ERJ-3EKF:footprint | unreviewed | 1 | ERJ-3EKF.kicad_mod
+R | HighSideSwitchMonitor:VSENSE-HEADROOM | unreviewed | - | requirement: Self-heated worst sense voltage at the design current (both directions, sold ...
 ...
-2 | GCM188 | 62 rows | - | not used by any analysis: not needed for release
+0 | ERA-3AEB:footprint | unreviewed | 1 | ERA-3AEB.kicad_mod
 ...
-4 rows due for release: 4 pins/footprint, 0 used by an analysis; 128 other rows, not used by any analysis, not needed for release
+2 | GCM188 | 61 rows | - | not used by any analysis: not needed for release; 31 corroborated
+...
+162 rows due for release: 52 block requirements, 6 pins/footprint, 104 used by an analysis; 321 other rows, not used by any analysis, not needed for release; 153 of them corroborated
 ```
 
 ### Part numbers and design numbers (eda.roles)
@@ -703,12 +704,13 @@ The analysis reads a resistance from `[design]`; the board gets the role's `mpn`
 `[design]` keys that repeat what its MPN says: `value`, `tolerance`, and for capacitors `voltage` and `dielectric`.
 `design = {}` states that the analysis uses no number of that part. `eda.roles` decodes every MPN and compares:
 ```
-.venv/bin/python -m eda.roles INA229HighSideMonitor
-INA229HighSideMonitor:
-  SHUNT | WSK2512R0100DEA | value 0.01, tolerance D | value = rshunt_ohm, tolerance = rshunt_tol
-  C_VS | GCM188R71H104KA57D | value 1e-07, tolerance ±10%, voltage 50, dielectric X7R | the analysis uses no number of it
+.venv/bin/python -m eda.roles HighSideSwitchMonitor
+HighSideSwitchMonitor:
+  SHUNT | WSK25125L000FEA | value 0.005, tolerance F | value = rshunt_ohm, tolerance = rshunt_tol
+  ...
+  C_VS_MON | GCM188R71H104KA57D | value 1e-07, tolerance ±10%, voltage 50, dielectric X7R | the analysis uses no number of it
   R_MISO | ERJ3EKF33R0V | value 33 | value = r_miso_ohm
-  R_ALERT | ERJ3EKF1002V | value 10000 | value = r_alert_ohm
+  ...
 PASS: 1 blocks, 0 problems
 ```
 It also fails when an MPN is not of the role's `part`, when `analysis.py` does not load a compared part, and when it loads
@@ -775,15 +777,15 @@ and reread the prose around it.
 commands test a block on a second board. An unknown key or a value that is not TOML fails. A `NOTE` line names each part
 number the changed values no longer describe; it does not fail the what-if.
 ```
-.venv/bin/python -m eda.report TPS48000HighSideSwitch --design vbus_hi_v=48.0
+.venv/bin/python -m eda.report HighSideSwitchMonitor --design vbus_hi_v=48.0
   ...
-  FAIL TURNON-SOA: margin -0.08104
-  FAIL TURNON-VMAX: margin -3 V
+  FAIL TURNON-SOA: margin -0.07981
+  FAIL SHORT-ON-TJ: margin -20.6 degC
   ...
-FAIL: TPS48000HighSideSwitch what-if (vbus_hi_v = 48.0): 23 of 26 requirements met; nothing written
+FAIL: HighSideSwitchMonitor what-if (vbus_hi_v = 48.0): 45 of 52 requirements met; nothing written
 ```
-At 40 V TURNON-SOA has 0.1433 of margin; at 48 V the turn-on breaks the FET's SOA (AVALANCHE-CLAMP
-fails at 40 V too). So the block as designed does not carry to a 48 V board.
+At 37.8 V TURNON-SOA has 0.206 of margin; at 48 V the turn-on breaks the FET's SOA and a turn-on into a short overheats it.
+So the block as designed does not carry to a 48 V board.
 
 ### Rating coverage (eda.coverage)
 
@@ -797,18 +799,18 @@ reads it: an input, or a rating it checks; confirm which), `stress` (left to `ed
 `topology.toml [coverage]` with the reason and owner) or `OPEN` (nothing checks it). An OPEN row prints the row's own
 `unchecked` note. The grill commands turn each OPEN line into a question: add a requirement, or an exclusion.
 ```
-.venv/bin/python -m eda.coverage TPS48000HighSideSwitch
+.venv/bin/python -m eda.coverage HighSideSwitchMonitor
 TPS48000QDGXQ1 (U)
-  limit AVALANCHE-CLAMP | abs_vs_cs_gnd | abs_max | VS, CS+, CS- voltage to GND | reviewed
-  read | abs_src_gnd | abs_max | SRC voltage to GND | reviewed
+  read | abs_vs_cs_gnd | abs_max | VS, CS+, CS- voltage to GND | reviewed
+  ...
+  limit OV-PIN-VBUS-HI | abs_input_vs_pos | abs_max | EN/UVLO, OV, INP, CS_SEL voltage (V(VS) > 0 V) | reviewed
+  excluded | abs_input_vs_neg | abs_max | EN/UVLO, OV, INP, CS_SEL voltage (V(VS) <= 0 V) | reviewed | accepted by the engineer 2026-12-22: ...
   ...
 ISC035N10NM5LF2 (Q1)
-  OPEN | ptot_tc25 | abs_max | Power dissipation, TC = 25 degC | reviewed | unchecked: not a voltage; owner: module
-  limit FAULT-TJ,FET-TJ,SOFT-FET-TJ,TURNON-TJ | tj_tstg | abs_max | Operating and storage temperature Tj, Tstg | reviewed
-  OPEN | soa_tc25_* | curve | Drain current limit (19 curve rows) | 0/19 reviewed | unchecked: curve read off Diagram 3 (DS p.7, TC = 25 degC, D = 0), not a voltage; owner: module
+  limit AVALANCHE-E | eas | abs_max | Avalanche energy, single pulse | reviewed
   read | soa_tc125_* | curve | Drain current limit (31 curve rows) | 0/31 reviewed
   ...
-FAIL: TPS48000HighSideSwitch 56 limiting rows: 10 a requirement limit, 16 read by the analysis, 10 left to the board stress check, 0 excluded, 20 OPEN
+PASS: HighSideSwitchMonitor 84 limiting rows: 15 a requirement limit, 31 read by the analysis, 20 left to the board stress check, 18 excluded, 0 OPEN
 ```
 An exclusion is the engineer's decision, written only after they agree in chat (a grill round):
 ```
@@ -827,9 +829,9 @@ netlist with KiCad first:
 ```
 K=/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli
 mkdir -p out/net
-$K sch export netlist --format kicadsexpr blocks/INA229HighSideMonitor/INA229HighSideMonitor.kicad_sch -o out/net/INA229HighSideMonitor.net
-.venv/bin/python -m eda.netcheck out/net/INA229HighSideMonitor.net
-PASS: out/net/INA229HighSideMonitor.net: 5 components, 1 block instances, 0 problems
+$K sch export netlist --format kicadsexpr blocks/HighSideSwitchMonitor/HighSideSwitchMonitor.kicad_sch -o out/net/HighSideSwitchMonitor.net
+.venv/bin/python -m eda.netcheck out/net/HighSideSwitchMonitor.net
+PASS: out/net/HighSideSwitchMonitor.net: 22 components, 1 block instances, 0 problems
 ```
 (`kicad-cli` may print Fontconfig warnings first; they are harmless.) A board is `boards/<Board>/` (none ships; the netlist
 test uses `tests/fixtures/netlist/`): a `board.toml`
@@ -837,10 +839,12 @@ naming its `[[block]]`s, the sheet, and `parts.lock` (`<MPN>@<PartRev> <sheet pa
 the lock from the netlist, and it must equal the committed one:
 ```
 .venv/bin/python -m eda.netcheck tests/fixtures/netlist/Fixture.net --lock out/net/Fixture.lock
-PASS: tests/fixtures/netlist/Fixture.net: 10 components, 2 block instances, 0 problems; wrote out/net/Fixture.lock
+PASS: tests/fixtures/netlist/Fixture.net: 44 components, 2 block instances, 0 problems; wrote out/net/Fixture.lock
 diff tests/fixtures/netlist/parts.lock out/net/Fixture.lock      (no output: identical)
 ```
-On FAIL it prints one problem per line and writes nothing.
+On FAIL it prints one problem per line and writes nothing. The fixture is a real KiCad export of a board with two
+`HighSideSwitchMonitor` instances: after a part or connection of that block changes, rebuild it (with its lock) with
+`.venv/bin/python tests/fixtures/netlist/make_fixture.py`, which needs `kicad-cli`.
 
 ## 15. Board stress check
 
@@ -848,7 +852,7 @@ On FAIL it prints one problem per line and writes nothing.
 holds no voltages, so the engineer states them once in a `stress.toml` (Claude proposes it from the blocks' `[design]`
 values with each number's basis and waits for approval): the ambient range, the derating policy, and a rail per net.
 A rail is a number, `[lo, hi]`, or `{ min, max }` whose sides may name another net plus or minus volts, so nets that
-move together stay together (a shunt's far side within 61 mV of its near side, a logic line never above its supply):
+move together stay together (a shunt's far side within 34 mV of its near side, a logic line never above its supply):
 ```
 ambient = [0, 70]
 [derating]
@@ -858,9 +862,11 @@ capacitor_voltage = 0.8
 [rails]
 "*/GND" = 0
 "*/V3V3" = [3.201, 3.399]
-"*/BUS_IN" = [12, 40]
-"*/BUS_OUT" = { min = "BUS_IN - 0.061", max = "BUS_IN + 0.061" }
-"*/SPI.*" = { min = 0, max = "V3V3" }
+"*/BUS_IN" = [10.8, 37.8]
+"*/DRAIN" = { min = "BUS_IN - 0.034", max = "BUS_IN" }
+"*/BUS_OUT" = { min = 0, max = "DRAIN" }
+"*/GATE" = { min = "BUS_OUT", max = "BUS_OUT + 13.86" }
+"*/CS_N" = { min = 0, max = "V3V3" }
 ```
 Patterns are globs on the netlist's net names; the most specific one wins, and two equally specific patterns that
 disagree are a problem. A named net is looked up on the same sheet first. The checks, each against one cited row:
@@ -874,21 +880,22 @@ disagree are a problem. A named net is looked up on the same sheet first. The ch
 - **capacitors**: the voltage across against the catalog rated voltage x `capacitor_voltage`.
 
 A pin on a net with no rail, or a pin that no row covers, is OPEN: listed, with the part's `unchecked` note when it
-has one, and not a failure. The fixture board (two INA229HighSideMonitor instances, `tests/fixtures/netlist/`):
+has one, and not a failure. The fixture board (two HighSideSwitchMonitor instances, `tests/fixtures/netlist/`):
 ```
 .venv/bin/python -m eda.stress tests/fixtures/netlist/Fixture.net tests/fixtures/netlist/stress.toml --md out/stress/Fixture.md
 ```
 ```
-OPEN | /INA1/U101 INA229AIDGSR | pin CS | no row checks this pin |  | margin - |  | note: MISO not checked: push-pull output driven by the part; owner: module. CS: not listed in the DS VIO row (DS omission); no
+OPEN | /SW1/R105 ERA3AEB104V | voltage across 1-2 | no rail for /SW1/ISCP_NET or /SW1/GND |  | margin -
+OPEN | /SW1/U102 INA229AIDGSR | pin CS | no row checks this pin |  | margin - |  | note: MISO not checked: push-pull output driven by the part; owner: module. CS: not listed in the DS VIO row (DS omission); no
 ...
-PASS | /INA1/U101 INA229AIDGSR | vbus_abs VBUS | 11.94 V to 40.06 V | abs_max min -300 mV, max 85 V | margin 12.24 V | reviewed | DS p.3, 6.1 Absolute Maximum Ratings, VBUS
-PASS | /INA1/U101 INA229AIDGSR | vio_abs MOSI | -3.399 V to 0 V to VS; 0 V to 3.399 V to GND | abs_max min -300 mV to GND, max 300 mV to VS | margin 300 mV | reviewed | DS p.3, 6.1 Absolute Maximum Ratings, VIO, MOSI, MISO, SCLK, ALERT
-PASS | /INA1/R103 WSK2512R0100DEA | resistor power | 374 mW (61 mV, V^2 / Rmin) | 1 W at 70 degC x 0.5 | margin 126 mW | reviewed | DS p.1, Standard Electrical Specifications, POWER RATING P70 degC, W, 1.0
-PASS | /INA1/C101 GCM188R71H104KA57D | capacitor voltage | 3.399 V | 50Vdc x 0.8 | margin 36.6 V | unreviewed | catalog.csv GCM188R71H104KA57
+PASS | /SW1/U102 INA229AIDGSR | vbus_abs VBUS | -150 mV to 37.8 V | abs_max min -300 mV, max 85 V | margin 150 mV | reviewed | DS p.3, 6.1 Absolute Maximum Ratings, VBUS
+PASS | /SW1/Q101 ISC035N10NM5LF2 | vgs G | 0 V to 13.86 V to S | abs_max min -20 V to S, max 20 V to S | margin 6.14 V | reviewed | DS p.3, Table 2 Maximum ratings, Gate source voltage VGS
+PASS | /SW1/R110 WSK25125L000FEA | resistor power | 233.5 mW (34 mV, V^2 / Rmin) | 1 W at 70 degC x 0.5 | margin 266.5 mW | reviewed | DS p.1, Standard Electrical Specifications, POWER RATING P70 degC, W, 1.0
+PASS | /SW1/C103 GCM188R71H104KA57D | capacitor voltage | 37.8 V | 50Vdc x 0.8 | margin 2.2 V | unreviewed | catalog.csv GCM188R71H104KA57
 ...
-rows the board relies on: 15, reviewed 14, not reviewed 1
-not reviewed: GCM188[GCM188R71H104KA57]
-PASS: tests/fixtures/netlist/Fixture.net: 48 checks, 0 FAIL, 4 OPEN, 44 PASS
+rows the board relies on: 34, reviewed 27, not reviewed 7
+not reviewed: ERA-3AEB:category_temp, ERA-3AEB:p85, ERA-3AEB:v_limit, GCM188[GCM1885C2A682JE02], GCM188[GCM188R71H104KA57], GCM21B[GCM21BR71H474KA55], TPS48000QDGXQ1:ta_grade_1
+PASS: tests/fixtures/netlist/Fixture.net: 160 checks, 0 FAIL, 8 OPEN, 152 PASS
 ```
 FAIL lines come first, then OPEN, then PASS. `--md` also writes the table as Markdown. Exit 1 on any FAIL or problem
 (a rail naming no net, patterns that disagree, an MPN not in the library). The last lines list the rows the board
