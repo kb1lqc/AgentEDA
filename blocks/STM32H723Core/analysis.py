@@ -28,10 +28,10 @@ V3V3 = Param(min=D["v3v3_nom_v"] * (1 - D["v3v3_tol"]), typ=D["v3v3_nom_v"], max
 TA = Param(min=D["ta_min_c"], max=D["ta_max_c"], unit="degC")
 N_VDD = sum(p["name"] == "VDD" for p in mcu.raw["pin"])
 
-I_RUN = mcu.param("idd_run_flash_cacheon_pen_vos1_300mhz_max_tj125").max  # VDD and VDDA (DS p.88, Figure 11), TJ 125 degC
+I_RUN = mcu.param("idd_run_flash_cacheon_pen_vos1_300mhz_max_tj125").max  # DS p.99, Table 21; covers VDD and VDDA (p.88, Figure 11)
 I_USB = mcu.param("iout_usb").max  # the USB block's own current, on VDD33USB
 I_REF = mcu.param("vrefbuf_iload").max  # full load on the VREF port, from VDDA through the reference buffer
-V_REF_MIN = mcu.param("vrefbuf_out_normal_v000").min
+V_REF_MIN = mcu.param("vrefbuf_out_normal_v000").min  # 30 degC row: only a heat term reads it, drift is negligible there
 V_DROP = -mcu.param("io_voh_cmos_8ma").min  # most a pin loses at 8 mA; the LED draws less
 C_PIN = mcu.param("io_cio").typ
 C_BUS = D["n_spi"] * D["c_spi_pin_f"] + D["c_spi_trace_f"] + C_PIN  # one SPI line
@@ -61,6 +61,11 @@ def i_vdd(v3v3):
     return I_RUN + i_ports(v3v3) + D["i_led_max_a"]
 
 
+def i_supply(v3v3):
+    """Current into every supply pin: VDD, VDDA with the reference load, VDD33USB (the sum DS p.89, Table 10 limits)."""
+    return i_vdd(v3v3) + I_USB + I_REF
+
+
 def cap_factors(sel):
     """(low, high) capacitance factor of an X7R catalog part: tolerance x temperature."""
     tol, tc = sel.part.param("tolerance"), sel.part.param("tc")
@@ -80,7 +85,7 @@ def req_tj_max():
 
 def req_idd_sum():
     lim = limit(HERE, "IDD-SUM")
-    return wca(lambda v3v3: lim - i_vdd(v3v3), v3v3=V3V3, unit="A")
+    return wca(lambda v3v3: lim - i_supply(v3v3), v3v3=V3V3, unit="A")
 
 
 def req_idd_pin():
@@ -90,7 +95,7 @@ def req_idd_pin():
 
 def req_i_block():
     lim = limit(HERE, "I-BLOCK")
-    return wca(lambda v3v3: lim - (i_vdd(v3v3) + I_USB + I_REF), v3v3=V3V3, unit="A")
+    return wca(lambda v3v3: lim - i_supply(v3v3), v3v3=V3V3, unit="A")
 
 
 def req_clk_max():

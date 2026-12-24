@@ -2788,7 +2788,7 @@ scope        = "na"
 max          = 44.8
 unit         = "degC/W"
 conditions   = "LQFP144 - 20 x 20 mm /0.5 mm pitch"
-cite         = "DS p.228, Table 127. Thermal characteristics, theta_JA, LQFP144 row"
+cite         = "DS p.229, Table 127. Thermal characteristics, theta_JA, LQFP144 row"
 note         = "Printed in the Value column with no MIN/TYP/MAX label: stored as max (defaults table). Board and test condition not printed in the DS."
 
 [param.theta_jb_lqfp144]
@@ -2799,7 +2799,7 @@ scope        = "na"
 max          = 24.4
 unit         = "degC/W"
 conditions   = "LQFP144 - 20 x 20 mm /0.5 mm pitch"
-cite         = "DS p.228, Table 127. Thermal characteristics, theta_JB, LQFP144 row"
+cite         = "DS p.229, Table 127. Thermal characteristics, theta_JB, LQFP144 row"
 note         = "No label: stored as max."
 
 [param.theta_jc_lqfp144]
@@ -2810,7 +2810,7 @@ scope        = "na"
 max          = 7.4
 unit         = "degC/W"
 conditions   = "LQFP144 - 20 x 20 mm /0.5 mm pitch"
-cite         = "DS p.228, Table 127. Thermal characteristics, theta_JC, LQFP144 row"
+cite         = "DS p.229, Table 127. Thermal characteristics, theta_JC, LQFP144 row"
 note         = "No label: stored as max."
 
 # -----------------------------------------------------------------------------------------------------------

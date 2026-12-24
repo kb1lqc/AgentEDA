@@ -22,7 +22,8 @@
 #   USB_VBUS_SENSE never sees more than 4.0 V, the PA9 limit with the board unpowered. USB never powers the card.
 #   Heat path: the board carries the chip's heat, no heatsink. Board at the package edge at or below 70 degC with every other heat source
 #     running. The chip gives off at most 0.96 W while its junction is at or below 105 degC (datasheet current rows), so its copper needs
-#     (70 - air temperature) / 0.96 W: 31 degC/W at 40 degC air, 21 at 50, 10 at 60. The 16 switch channels add about 5 W at 6 A each
+#     (70 - air temperature) / 0.96 W: 31 degC/W at 40 degC air, 20 at 50, 10 at 60.
+#     TJ-MAX itself uses the higher 125 degC current row (1.23 W), so it stays on the safe side. The 16 switch channels add about 5 W at 6 A each
 #     (ESTIMATE), so keep them apart from the MCU. The package has no thermal pad: heat leaves through its pins into the
 #     ground and 3.3 V planes. Measure the board temperature on the first board (OI-board-temp).
 # FIRMWARE RULES: VOS1, 300 MHz at most; brown-out level 3; watchdog on; clock security on, fall back to the internal oscillator if the
@@ -53,19 +54,19 @@
 
 [[req]]
 id = "TJ-MAX"
-statement = "Junction temperature at ta_max_c and V3V3 max, 300 MHz at VOS1, all peripherals on, USB and port switching current counted as heat in the chip, datasheet junction-to-board resistance from the board temperature at the package (GPIO load power not included)"
+statement = "Junction temperature from the board at ta_max_c (datasheet junction-to-board resistance), V3V3 max, 300 MHz at VOS1, all peripherals on: run, USB, SPI and RMII port switching, full VREF port load and LED heat in the chip (GPIO load power not included)"
 limit = "STM32H723ZET6:abs_tj_range6.max"
 unit = "degC"
 
 [[req]]
 id = "IDD-SUM"
-statement = "Total current into the VDD pins: highest run current at the TJ-MAX conditions plus the LED"
+statement = "Total current into the supply pins at the TJ-MAX conditions: run, USB, SPI and RMII port switching, full VREF port load and the LED"
 limit = "STM32H723ZET6:abs_i_sum_vdd.max"
 unit = "mA"
 
 [[req]]
 id = "IDD-PIN"
-statement = "Current into each VDD pin at the IDD-SUM current (ASSUMPTION: the VDD pins share it equally)"
+statement = "Current into each VDD pin: run, SPI and RMII port switching and the LED (ASSUMPTION: the VDD pins share it equally; USB has its own supply pin)"
 limit = "STM32H723ZET6:abs_i_vdd_pin.max"
 unit = "mA"
 
