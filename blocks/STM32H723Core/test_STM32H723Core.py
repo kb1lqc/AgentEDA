@@ -1,0 +1,45 @@
+"""STM32H723Core: every requirement has a function and a margin >= 0, and the board rules hold in topology.toml."""
+
+import pytest
+
+from eda import report
+from eda.part import load, read_toml
+
+from . import analysis as A
+
+RESULTS = {r["id"]: r for r in report.evaluate(A.HERE)}
+TOPO = read_toml(A.HERE / "topology.toml")
+PINS = TOPO["pinmap"]
+
+
+@pytest.mark.parametrize("rid", sorted(RESULTS))
+def test_margin(rid):
+    assert RESULTS[rid]["margin"].min >= 0, f"{rid}: {RESULTS[rid]['statement']}"
+
+
+def test_driver_resistance_is_the_vol_row():
+    assert A.D["r_drv_max_ohm"] == pytest.approx(A.mcu.param("io_vol_cmos_8ma").max / 8e-3)
+
+
+def test_vcap_capacitors_are_bought_within_the_datasheet_variation():
+    """The engineer's reading: the +/-20 % of cext_vcap is the tolerance of the part as bought."""
+    row = A.mcu.raw["param"]["cext_vcap"]
+    for role in ("C_VCAP1", "C_VCAP2"):
+        mpn = TOPO["role"][role]["mpn"]
+        c = next(r for r in load(TOPO["role"][role]["part"]).catalog() if mpn.startswith(r.value))
+        assert c.c == pytest.approx(row["typ"] * 1e-6)
+        assert row["tol_pct"][0] <= -100 * c.tol and 100 * c.tol <= row["tol_pct"][1]
+
+
+def test_supply_pins_are_all_connected_and_decoupled():
+    v3v3 = next(c["contains"] for c in TOPO["connect"] if c["id"] == "V3V3")
+    gnd = next(c["contains"] for c in TOPO["connect"] if c["id"] == "GND")
+    pins = {name: [p["number"] for p in A.mcu.raw["pin"] if p["name"] == name] for name in ("VDD", "VSS")}
+    assert all(f"U.{n}" in v3v3 for n in pins["VDD"]) and all(f"U.{n}" in gnd for n in pins["VSS"])
+    assert sum(t.startswith("C_VDD") and t[5].isdigit() for t in v3v3) == len(pins["VDD"])
+
+
+def test_pinmap_uses_each_pin_once_and_only_real_pins():
+    used = [p for group in PINS.values() if isinstance(group, dict) for p in group.values()]
+    real = {p["name"].split("-")[0] for p in A.mcu.raw["pin"]}
+    assert len(used) == len(set(used)) and set(used) | set(PINS["bootloader"]) | set(PINS["debug"]) <= real

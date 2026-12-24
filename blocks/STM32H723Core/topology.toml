@@ -99,7 +99,7 @@ design = {}
 [role.C_VREF]
 part = "GCM21B"
 mpn = "GCM21BR71E105KA56L"
-design = {value = "cvref_f", tolerance = "cvref_tolerance", dielectric = "cvref_dielectric"}
+design = {value = "cvref_f", tolerance = "cvref_tolerance", dielectric = "cvref_dielectric", voltage = "cvref_rated_v"}
 
 [role.C_VCAP1]
 part = "GCM21B"
@@ -119,12 +119,12 @@ design = {}
 [role.C_X1]
 part = "GCM188"
 mpn = "GCM1885C2A100JA16D"
-design = {value = "cx_f"}
+design = {}  # value = "cx_f" once XTAL-START is restored
 
 [role.C_X2]
 part = "GCM188"
 mpn = "GCM1885C2A100JA16D"
-design = {value = "cx_f"}
+design = {}  # value = "cx_f" once XTAL-START is restored
 
 [role.R_SCLK]
 part = "ERJ-3EKF"
@@ -225,6 +225,7 @@ r_led_ohm = 1000.0
 r_boot_ohm = 10000.0
 cvref_f = 1e-06
 cvref_tolerance = "+/-10%"
+cvref_rated_v = 25.0
 cvref_dielectric = "X7R"
 cvref_board_max_f = 2e-07
 cx_f = 1e-11
@@ -237,6 +238,8 @@ c_spi_pin_f = 5e-12
 c_spi_trace_f = 6e-11
 c_rmii_f = 2.5e-11
 f_rmii_hz = 25000000.0
+f_mdc_hz = 2500000.0
+f_frame_hz = 149000.0
 spi_bits = 64
 spi_frames = 2
 t_spi_gap_s = 7e-08
@@ -247,7 +250,7 @@ t_read_max_s = 0.0002
 v3v3_nom_v = "engineer 2026-12-24 (/grill-block): 3.3 V +/-3 % from the supply block, the same rail as HighSideSwitchMonitor"
 v3v3_tol = "engineer 2026-12-24 (/grill-block): includes ripple and load steps"
 ta_min_c = "engineer 2026-12-24 (/grill-block): local board temperature at the part. Parameter"
-ta_max_c = "engineer 2026-12-24 (/grill-block): local board temperature at the part. Parameter"
+ta_max_c = "engineer 2026-12-24 (/grill-block, kept at 70 degC): board temperature at the package edge with the chip running. Parameter"
 f_cpu_hz = "engineer 2026-12-24 (/grill-block): 300 MHz at VOS1. Ethernet timing is specified at VOS1 (DS p.211). Parameter; the supply current row read depends on it"
 i_block_max_a = "DESIGN CHOICE 2026-12-24, raised from 0.35 to fit USB and port switching: the block's share of the 600 mA supply; loads on the GPIO ports are the board's"
 i_led_max_a = "engineer 2026-12-24 (/grill-block): LED biased far below 20 mA"
@@ -255,6 +258,7 @@ r_led_ohm = "DESIGN CHOICE 2026-12-24: 0.4 to 1.4 mA with a 2.0 to 2.4 V red LED
 r_boot_ohm = "DESIGN CHOICE 2026-12-24: BOOT0 pull-down, a value already in the library"
 cvref_f = "DS p.181, Table 88, CL typ: VREFBUF load capacitor"
 cvref_tolerance = "DESIGN CHOICE 2026-12-24"
+cvref_rated_v = "DESIGN CHOICE 2026-12-24: 25 V part in 0805, little loss at 2.5 V"
 cvref_dielectric = "DESIGN CHOICE 2026-12-24"
 cvref_board_max_f = "DESIGN CHOICE 2026-12-24: the most capacitance a board may add at the VREF port. Parameter"
 cx_f = "DESIGN CHOICE 2026-12-24: with about 10 pF of pin and board capacitance per pin (AN5419 Rev 3 p.25, rough estimate) each pin has 20 pF, 10 pF in series: the crystal's rated load (OI-layout-cx: retrim after layout)"
@@ -266,6 +270,8 @@ r_drv_max_ohm = "ESTIMATE: STM32 output resistance from its VOL limit, 0.4 V at 
 c_spi_pin_f = "ASSUMPTION: input capacitance of one SPI chip; the INA229 datasheet gives none (OI-spi-edge). Parameter"
 c_spi_trace_f = "ASSUMPTION: bus wiring capacitance (OI-spi-edge). Parameter"
 c_rmii_f = "ASSUMPTION: load on each RMII output, wiring and PHY pin, for the port switching current. Parameter"
+f_frame_hz = "highest frame rate of 100 Mbit/s Ethernet: 64 byte frames with 20 byte preamble and gap, 148.8 kHz rounded up. Parameter"
+f_mdc_hz = "ASSUMPTION: Ethernet management clock at the 2.5 MHz of IEEE 802.3. Parameter"
 f_rmii_hz = "highest toggle rate of an RMII data line: 50 Mbit/s, alternating bits. Parameter"
 spi_bits = "HighSideSwitchMonitor: bits per chip per reading: CURRENT and VBUS, 8 command and 24 data bits each. Parameter"
 spi_frames = "HighSideSwitchMonitor: frames per chip per reading, one per register; spi_bits is their total. Parameter"
@@ -275,6 +281,7 @@ t_read_max_s = "engineer 2026-12-24 (/grill-block): every channel at 5 kHz, the 
 
 # Rating rows no requirement reads (split agreed by the engineer 2026-12-24). Rows still OPEN in eda.coverage are for analysis.py.
 [coverage]
+"STM32H723ZET6:cext_vcap" = "the +/-20 % is the tolerance of the part as bought (engineer 2026-12-24), and test_STM32H723Core.py checks it; owner: module"
 "STM32H723ZET6:abs_vin_ft" = "GPIO ports: the board decides what connects to them; owner: board"
 "STM32H723ZET6:abs_vin_tt" = "GPIO ports: the board decides what connects to them; owner: board"
 "STM32H723ZET6:abs_delta_vdd" = "voltage between supply or ground pins of one net: planes; owner: layout"
