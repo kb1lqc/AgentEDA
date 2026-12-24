@@ -10,7 +10,7 @@ is the example, at about 1200 words, tables included, for a two-circuit block; t
 
 ## Scripts first (docs/CLI.md, section 13)
 1. Name the circuits in `blocks/<Block>/figures/figures.toml`, then `eda.figures <Block>` draws them.
-2. `eda.readme new <Block>` writes the draft `README.in.md`. Edit only that file; `README.md` is generated.
+2. `eda.readme new <Block>` writes the drafts `README.in.md` and `ANALYSIS.in.md`. Edit only those; the `.md` pages are generated.
 3. `eda.readme <Block>` fills in every number. Never type a result: use a `{{name}}`, computed when needed in the block's
    `readme_values.py` by calling `analysis.py` or a part's `calc.py`.
 
@@ -29,7 +29,8 @@ Keep a sentence only if removing it could make someone wire, program, lay out or
 - open risks that could change a decision, and the unmet requirements.
 
 Leave out:
-- how a standard circuit works, datasheet equations, and the history of a value (the basis is in `topology.toml`);
+- equations and derivations: they go in `ANALYSIS.in.md` (`docs/BLOCK_ANALYSIS.md` has the format), linked from the README;
+- how a standard circuit works, and the history of a value (the basis is in `topology.toml`);
 - parts lists, full margin tables, block diagrams that repeat the schematic, contents, revision history;
 - margins that are comfortable, the same fact twice, and any sentence about the document itself.
 
@@ -42,6 +43,7 @@ Leave out:
 - Lead each point with its conclusion in bold, then at most two sentences of why.
 
 ## Before it is done
+- Every result the README states is in the `Claims` table of `ANALYSIS.md`, and each equation there is the one `analysis.py` runs.
 - Reread it once only to delete.
 - No TODO or PORT line is left, and each TYPED number has a source.
 - Look at the rendered page and figures.

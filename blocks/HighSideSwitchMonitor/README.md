@@ -5,8 +5,8 @@ One channel of a power distribution board: a high-side switch with overload and 
 power measurement over SPI. Both use the same shunt, R10.
 
 Draft: not reviewed, not built. Values are worst case unless called nominal, and **(E)** marks an estimate from a typical
-curve or a model. 52 of 52 [requirements](requirements.toml) are met by [analysis](analysis.py). The reason for each
-part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
+curve or a model. 52 of 52 [requirements](requirements.toml) are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows
+the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
 
 | Specification | Value |
 |---|---|
@@ -47,7 +47,8 @@ part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.
 
 ### Fault Trips
 
-Both trips read R10 and turn off Q1. The slow one catches overloads, the fast one shorts.
+Both trips read R10 and turn off Q1. The slow one catches overloads, the fast one shorts. Math: [slow trip](ANALYSIS.md#slow-trip),
+[fast trip](ANALYSIS.md#fast-trip), [cable short](ANALYSIS.md#cable-short), [Q1 temperature](ANALYSIS.md#q1-temperature).
 
 ```mermaid
 flowchart TD

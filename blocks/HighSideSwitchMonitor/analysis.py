@@ -607,6 +607,7 @@ def req_fault_id_pulse():
 
 
 def req_fault_cs():
+    """ESTIMATE: uses the cable-short model (fault_far)."""
     lim = limit(HERE, "FAULT-CS")
     return wca(lambda: lim - fault_far_worst()["i"] * r_hi(TA_MAX), unit="V")  # cable-short peak, no self-heating
 
@@ -933,7 +934,7 @@ def fault_far(vbst, vth, gfs, l_uh, l_sup, cbus, esr, n, cl, t_post=1e-4, window
             "t_on": t_off, "avg": avg}
 
 
-L_LOAD = [D["l_load_lo_uh"], 4.0, 6.0, 6.5, D["l_load_hi_uh"]]  # sweep of the load-lead inductance, uH
+L_LOAD = [D["l_load_lo_uh"], 4.0, 6.2, 6.5, D["l_load_hi_uh"]]  # sweep of the load-lead inductance, uH
 L_SUP = (D["l_supply_lo_uh"], 2.0, D["l_supply_hi_uh"])
 C_BUS = (D["cbus_f"] * (1 - D["cbus_tol"]), D["cbus_f"] * (1 + D["cbus_tol"]))
 # the other channels: how many have a load capacitor, and its size (a use limit: anything from 0 to cload_f)
@@ -946,9 +947,8 @@ def fault_far_cases():
     vth, gfs, out = fet.param("vgs_th"), fet.param("gfs"), {}
     gate = ((VBST_OFF.max, vth.min, gfs.typ), (VBST_ON.min, vth.max, gfs.min))
     for l_uh in L_LOAD:
-        others = OTHERS if l_uh in (L_LOAD[0], L_LOAD[-1]) else [OTHERS[0], OTHERS[-1]]
         r = [fault_far(*g, l_uh, ls, cb, esr, n, cl) for g in gate for ls in L_SUP for cb in C_BUS
-             for esr in (0.0, D["cbus_esr_max_ohm"]) for n, cl in others]
+             for esr in (0.0, D["cbus_esr_max_ohm"]) for n, cl in OTHERS]
         out[l_uh] = {k: max(x[k] for x in r) for k in r[0]}
     return out
 
@@ -965,6 +965,27 @@ def recharge_avg(window):
     g = (VBST_OFF.max, fet.param("vgs_th").min, fet.param("gfs").typ)
     return max(fault_far(*g, L_LOAD[0], ls, cb, 0.0, n, cl, t_post=6e-4, window=window)["avg"]
                for ls in L_SUP for cb in C_BUS for n, cl in OTHERS[1:])
+
+
+@functools.cache
+def short_cable(ft):
+    """ESTIMATE: {tj, i, recharge, pin} of a short at the end of a load cable of ft feet (12 ft: l_load_lo_uh and r_load_lead_ohm, both
+    scaled with length), strongest FET, no board-capacitor ESR. pin: current (A) into the INA229 VBUS pin."""
+    old = {k: D[k] for k in ("l_load_lo_uh", "r_load_lead_ohm")}
+    D.update({k: v * ft / 12 for k, v in old.items()})
+    try:
+        g = (VBST_OFF.max, fet.param("vgs_th").min, fet.param("gfs").typ)
+        r = [fault_far(*g, D["l_load_lo_uh"], ls, cb, 0.0, n, cl) for ls in L_SUP for cb in C_BUS for n, cl in OTHERS]
+    finally:
+        D.update(old)
+    out = {k: max(x[k] for x in r) for k in ("tj", "i", "recharge")}
+    return out | {"pin": vf_hi(out["i"]) / (D["r_vb_ohm"] * RF_BOL.min)}
+
+
+def bare_bus_peak():
+    """ESTIMATE: BUS_IN peak of a cable short with only the channels' own bypass capacitors on the bus."""
+    g = (VBST_OFF.max, fet.param("vgs_th").min, fet.param("gfs").typ)
+    return fault_far(*g, L_LOAD[0], D["l_supply_hi_uh"], D["n_ch_bus"] * D["cbyp_f"], 0.0, 0, None)["bus"]
 
 
 def req_fault_far_tj():
@@ -1037,7 +1058,7 @@ def req_vbus_neg_i():
 
 
 def req_bus_in_peak():
-    """Not a DS equation: all supply-lead energy at the highest overload current (i_fault_hi_a or the highest fast trip) into the smallest
+    """ESTIMATE, not a DS equation: all supply-lead energy at the highest overload current (i_fault_hi_a or the highest fast trip) into the smallest
     board capacitor, V = (VBUS^2 + L I^2 / C)^1/2, plus the current through its highest ESR; and the peak after the cable-short
     cut-off (fault_far), whichever is higher."""
     lim = limit(HERE, "BUS-IN-PEAK")
