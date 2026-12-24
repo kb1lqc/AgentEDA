@@ -30,12 +30,12 @@ design = {value = "c1_f", tolerance = "c_small_tolerance", voltage = "c_small_ra
 
 [role.C_VS]
 part = "GCM21B"
-mpn = "GCM21BR71H224KA37L"
+mpn = "GCM21BR71H474KA55L"
 design = {value = "cbyp_f", tolerance = "cbyp_tolerance", voltage = "cbyp_rated_v", dielectric = "cbyp_dielectric"}
 
 [role.C_SRC]
 part = "GCM21B"
-mpn = "GCM21BR71H224KA37L"
+mpn = "GCM21BR71H474KA55L"
 design = {value = "cbyp_f", tolerance = "cbyp_tolerance", voltage = "cbyp_rated_v", dielectric = "cbyp_dielectric"}
 
 [role.R_TOP]
@@ -292,7 +292,7 @@ cbst_f = 4.7e-07
 cbst_rated_v = 50.0
 cbst_dielectric = "X7R"
 cbst_tolerance = "+/-10%"
-cbyp_f = 2.2e-07
+cbyp_f = 4.7e-07
 cbyp_min_f = 1e-07
 cbyp_tolerance = "+/-10%"
 cbyp_rated_v = 50.0
@@ -363,10 +363,10 @@ cbst_f = "DESIGN CHOICE D14: one GCM21B X7R 470 nF +/-10 % 50 V"
 cbst_rated_v = "DESIGN CHOICE D14"
 cbst_dielectric = "DESIGN CHOICE D14"
 cbst_tolerance = "DESIGN CHOICE D14"
-cbyp_f = "engineer 2026-12-24: VS and SRC bypass, 220 nF X7R 0805 (was 100 nF 0603, which falls below cbyp_min_f at vbus_hi_v on Murata's typical DC bias curve)"
+cbyp_f = "engineer 2026-12-24: VS and SRC bypass, 470 nF X7R 0805, the part C_BST already uses (was 100 nF 0603, which falls below cbyp_min_f at vbus_hi_v on Murata's typical DC bias curve)"
 cbyp_min_f = "engineer 2026-12-24: least VS and SRC bypass capacitance, 0.1 uF. TPS48000 DS p.28 (layout guidelines) asks for a 0.1 uF or higher ceramic at VS only; for SRC the datasheet asks 22 nF (rec_cap_vs_src, DS p.5), so 0.1 uF there is the stricter choice"
-cbyp_tolerance = "DESIGN CHOICE: VS and SRC bypass tolerance (library part GCM21BR71H224KA37L)"
-cbyp_dielectric = "DESIGN CHOICE: VS and SRC bypass, X7R (library part GCM21BR71H224KA37L)"
+cbyp_tolerance = "DESIGN CHOICE: VS and SRC bypass tolerance (library part GCM21BR71H474KA55L)"
+cbyp_dielectric = "DESIGN CHOICE: VS and SRC bypass, X7R (library part GCM21BR71H474KA55L)"
 cbyp_rated_v = "DESIGN CHOICE: VS and SRC bypass rated voltage"
 vbus_lo_v = "engineer 2026-12-22 (accepted): 12 V nominal -10 %"
 vbus_hi_v = "engineer 2026-12-22 (accepted): 36 V nominal +5 %"

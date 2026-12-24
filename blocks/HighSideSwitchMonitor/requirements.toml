@@ -44,7 +44,7 @@
 # DECIDED 2026-12-24 BY THE ENGINEER: two trip levels. C_TMR (470 pF) removed, R_ISCP 100 kohm (was 13.3 kohm), i_alert_a 10 A (was 12 A),
 #   two 100 uF 63 V hybrid capacitors at the board input (the 200 uF the earlier analysis counted on was not on the board). Closes
 #   OI-other-channels: SC-TRIP-MIN and ALERT-RUN keep a 6 A channel on through a cable short on another one.
-# DECIDED 2026-12-24 BY THE ENGINEER: R_EN_PD, 100 kohm from EN to GND (EN-OFF); C_VS and C_SRC 220 nF 0805 (were 100 nF 0603) for the
+# DECIDED 2026-12-24 BY THE ENGINEER: R_EN_PD, 100 kohm from EN to GND (EN-OFF); C_VS and C_SRC 470 nF 0805, the same part as C_BST (were 100 nF 0603) for the
 #   capacitance lost to DC voltage (CBYP-MIN).
 # OPEN: OI-cbus (pick the two capacitors: tolerance and ESR against cbus_tol and cbus_esr_max_ohm); OI-tsc-rtmr (tSC max is printed with TMR
 #   open, R_TMR stays fitted: bench check); OI-other-ov (the BUS_IN peak of a cable short is above the lowest OV trip, so near vbus_hi_v

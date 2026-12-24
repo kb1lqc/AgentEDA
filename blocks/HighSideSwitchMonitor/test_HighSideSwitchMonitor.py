@@ -60,7 +60,7 @@ def test_host_leakage_is_the_stm32_row():
 
 
 def test_old_bypass_capacitor_was_too_small():
-    """100 nF, 50 V (GCM188) falls below cbyp_min_f at the highest bus even before tolerance: why C_VS and C_SRC are 220 nF."""
+    """100 nF, 50 V (GCM188) falls below cbyp_min_f at the highest bus even before tolerance: why C_VS and C_SRC are 470 nF."""
     assert A.gcm.select(1e-7, 50.0, "X7R", "+/-10%").capacitance_at(A.VBUS.max).typ < A.D["cbyp_min_f"]
 
 

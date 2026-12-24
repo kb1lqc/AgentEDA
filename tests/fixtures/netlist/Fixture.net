@@ -320,13 +320,13 @@
 		)
 		(comp
 			(ref "C103")
-			(value "GCM21BR71H224KA37L")
+			(value "GCM21BR71H474KA55L")
 			(footprint "AgentEDA:GCM21B")
 			(fields
 				(field
 					(name "Role") "C_SRC")
 				(field
-					(name "MPN") "GCM21BR71H224KA37L")
+					(name "MPN") "GCM21BR71H474KA55L")
 				(field
 					(name "Manufacturer") "Murata")
 				(field
@@ -353,7 +353,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "GCM21BR71H224KA37L")
+				(value "GCM21BR71H474KA55L")
 			)
 			(property
 				(name "Manufacturer")
@@ -404,13 +404,13 @@
 		)
 		(comp
 			(ref "C105")
-			(value "GCM21BR71H224KA37L")
+			(value "GCM21BR71H474KA55L")
 			(footprint "AgentEDA:GCM21B")
 			(fields
 				(field
 					(name "Role") "C_VS")
 				(field
-					(name "MPN") "GCM21BR71H224KA37L")
+					(name "MPN") "GCM21BR71H474KA55L")
 				(field
 					(name "Manufacturer") "Murata")
 				(field
@@ -437,7 +437,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "GCM21BR71H224KA37L")
+				(value "GCM21BR71H474KA55L")
 			)
 			(property
 				(name "Manufacturer")
@@ -2343,13 +2343,13 @@
 		)
 		(comp
 			(ref "C203")
-			(value "GCM21BR71H224KA37L")
+			(value "GCM21BR71H474KA55L")
 			(footprint "AgentEDA:GCM21B")
 			(fields
 				(field
 					(name "Role") "C_SRC")
 				(field
-					(name "MPN") "GCM21BR71H224KA37L")
+					(name "MPN") "GCM21BR71H474KA55L")
 				(field
 					(name "Manufacturer") "Murata")
 				(field
@@ -2376,7 +2376,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "GCM21BR71H224KA37L")
+				(value "GCM21BR71H474KA55L")
 			)
 			(property
 				(name "Manufacturer")
@@ -2427,13 +2427,13 @@
 		)
 		(comp
 			(ref "C205")
-			(value "GCM21BR71H224KA37L")
+			(value "GCM21BR71H474KA55L")
 			(footprint "AgentEDA:GCM21B")
 			(fields
 				(field
 					(name "Role") "C_VS")
 				(field
-					(name "MPN") "GCM21BR71H224KA37L")
+					(name "MPN") "GCM21BR71H474KA55L")
 				(field
 					(name "Manufacturer") "Murata")
 				(field
@@ -2460,7 +2460,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "GCM21BR71H224KA37L")
+				(value "GCM21BR71H474KA55L")
 			)
 			(property
 				(name "Manufacturer")

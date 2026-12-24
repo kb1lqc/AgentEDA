@@ -3147,7 +3147,7 @@
 		)
 		(uuid "e8d76725-6327-5d3d-9127-ca7bd31a6756")
 	)
-	(text "220nF\n0805\n50V X7R\n10%"
+	(text "470nF\n0805\n50V X7R\n10%"
 		(exclude_from_sim no)
 		(at 257.2 117.96 0)
 		(effects
@@ -3305,7 +3305,7 @@
 		)
 		(uuid "6d1e137e-f443-5405-8b51-32453ecf30ce")
 	)
-	(text "220nF\n0805\n50V X7R\n10%"
+	(text "470nF\n0805\n50V X7R\n10%"
 		(exclude_from_sim no)
 		(at 257.2 92.56 0)
 		(effects
@@ -3463,7 +3463,7 @@
 		)
 		(uuid "d135da79-3c6e-5c7e-8b8d-a8165146f846")
 	)
-	(text "C5 (C_VS): U1 VS pin 20, place at pin\nC3 (C_SRC): U1 SRC pin 13, place at pin\nC3, C5: typically 153 nF at 37.8 V, >= 117 nF with tolerance and temperature (E)\nDS: VS >= 0.1 uF (p.28), SRC >= 22 nF (p.5)\nCS_SEL to GND: high-side sensing (DS p.3, Table 4-1); SCP_TEST to GND; pins 11, 19 no connect"
+	(text "C5 (C_VS): U1 VS pin 20, place at pin\nC3 (C_SRC): U1 SRC pin 13, place at pin\nC3, C5: typically 191 nF at 37.8 V, >= 146 nF with tolerance and temperature (E)\nDS: VS >= 0.1 uF (p.28), SRC >= 22 nF (p.5)\nCS_SEL to GND: high-side sensing (DS p.3, Table 4-1); SCP_TEST to GND; pins 11, 19 no connect"
 		(exclude_from_sim no)
 		(at 127 133.22 0)
 		(effects
@@ -4789,7 +4789,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "GCM21BR71H224KA37L"
+		(property "Value" "GCM21BR71H474KA55L"
 			(at 256.54 121.92 90)
 			(hide yes)
 			(show_name no)
@@ -4847,7 +4847,7 @@
 				)
 			)
 		)
-		(property "MPN" "GCM21BR71H224KA37L"
+		(property "MPN" "GCM21BR71H474KA55L"
 			(at 254 119.38 0)
 			(hide yes)
 			(show_name no)
@@ -5642,7 +5642,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "GCM21BR71H224KA37L"
+		(property "Value" "GCM21BR71H474KA55L"
 			(at 256.54 96.52 90)
 			(hide yes)
 			(show_name no)
@@ -5700,7 +5700,7 @@
 				)
 			)
 		)
-		(property "MPN" "GCM21BR71H224KA37L"
+		(property "MPN" "GCM21BR71H474KA55L"
 			(at 254 93.98 0)
 			(hide yes)
 			(show_name no)

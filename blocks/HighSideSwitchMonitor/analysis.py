@@ -1009,9 +1009,10 @@ def short_cable(ft):
 
 
 def bare_bus_peak():
-    """ESTIMATE: BUS_IN peak of a cable short with only the channels' own bypass capacitors on the bus."""
+    """ESTIMATE: BUS_IN peak of a cable short with only the channels' own bypass capacitors on the bus, at the lowest
+    capacitance they have at vbus_hi_v (above it they lose more)."""
     g = (VBST_OFF.max, fet.param("vgs_th").min, fet.param("gfs").typ)
-    return fault_far(*g, L_LOAD[0], D["l_supply_hi_uh"], D["n_ch_bus"] * D["cbyp_f"], 0.0, 0, None)["bus"]
+    return fault_far(*g, L_LOAD[0], D["l_supply_hi_uh"], D["n_ch_bus"] * cbyp_biased(), 0.0, 0, None)["bus"]
 
 
 def req_fault_far_tj():

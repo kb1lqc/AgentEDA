@@ -178,7 +178,7 @@ V_{pk} = \sqrt{V_{BUS}^2 + \frac{L_s I^2}{C_{BUS}}} + I \cdot ESR = \sqrt{ {{des
 
 **Cable short cut off.** The [model above](#cable-short) gives {{cab4_bus:.1f}} V. This case governs: **{{most.BUS-IN-PEAK:.1f}} V**, against a limit of {{limit.BUS-IN-PEAK:g}} V.
 
-**Without the capacitors** only the channels' own {{design.cbyp_f*1e9:g}} nF bypass capacitors are left. The same model then gives {{bare_bus:.0f}} V, which destroys parts.
+**Without the capacitors** only the channels' own bypass capacitors are left, {{cbyp_lo_nf:.0f}} nF each at {{design.vbus_hi_v:g}} V ([Bypass Capacitors](#bypass-capacitors)). The same model then gives {{bare_bus:.0f}} V, which destroys parts.
 
 ## Q1 Temperature
 

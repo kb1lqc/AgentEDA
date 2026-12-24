@@ -179,7 +179,7 @@ V_{pk} = \sqrt{V_{BUS}^2 + \frac{L_s I^2}{C_{BUS}}} + I \cdot ESR = \sqrt{ 37.8^
 
 **Cable short cut off.** The [model above](#cable-short) gives 41.4 V. This case governs: **41.4 V**, against a limit of 50 V.
 
-**Without the capacitors** only the channels' own 220 nF bypass capacitors are left. The same model then gives 112 V, which destroys parts.
+**Without the capacitors** only the channels' own bypass capacitors are left, 146 nF each at 37.8 V ([Bypass Capacitors](#bypass-capacitors)). The same model then gives 142 V, which destroys parts.
 
 ## Q1 Temperature
 
@@ -325,11 +325,11 @@ The limit is 0.8 V. All leakages at their maximum and both resistors at their hi
 
 **Requirements:** `CBYP-MIN`
 
-C3 and C5 lose capacitance at DC voltage. Murata's typical curve gives 153 nF for the 220 nF part at 37.8 V **(E)**. Lowest
+C3 and C5 lose capacitance at DC voltage. Murata's typical curve gives 191 nF for the 470 nF part at 37.8 V **(E)**. Lowest
 tolerance and temperature factor on top:
 
 ```math
-C = 153.2 \cdot (1 - 0.1)(1 - 0.15) = 117\ nF
+C = 191.1 \cdot (1 - 0.1)(1 - 0.15) = 146\ nF
 ```
 
 The limit is 100 nF, which the U1 datasheet recommends at VS (C5). For SRC (C3) it asks only 22 nF. Aging is not included.
@@ -440,7 +440,7 @@ own model, inside the function. Statements are in [requirements.toml](requiremen
 | `ALERT-START` | 0 A | 0.1319 A | direct | [Soft Start](#soft-start) |
 | `EN-LEVEL` | 2 V | 1.199 V | corners of 2 | [Enable Input](#enable-input) |
 | `EN-OFF` | 800 mV | 615.7 mV | corners of 5 **(E)** | [Enable Input](#enable-input) |
-| `CBYP-MIN` | 100 nF | 17.23 nF | direct **(E)** | [Bypass Capacitors](#bypass-capacitors) |
+| `CBYP-MIN` | 100 nF | 46.2 nF | direct **(E)** | [Bypass Capacitors](#bypass-capacitors) |
 | `FAULT-FAR-TJ` | 175 degC | 24.56 degC | direct **(E)** | [Q1 Temperature](#q1-temperature) |
 | `FAULT-FAR-I` | 656 A | 516.3 A | direct **(E)** | [Cable Short](#cable-short) |
 | `TVS-STANDOFF` | 43 V | 5.2 V | direct | [analysis.py](analysis.py) |
