@@ -1,19 +1,19 @@
 (export
 	(version "E")
 	(design
-		(source "/home/user/AgentEDA/boards/DemoMonitor/DemoMonitor.kicad_sch")
-		(date "2026-12-07T12:02:44")
-		(tool "Eeschema 10.0.8-10.0.8~ubuntu24.04.1")
+		(source "Fixture.kicad_sch")
+		(date "")
+		(tool "Eeschema 10.0.9-10.0.9~ubuntu24.04.1")
 		(sheet
 			(number "1")
 			(name "/")
 			(tstamps "/")
 			(title_block
-				(title "DemoMonitor")
+				(title "Fixture")
 				(company)
 				(rev)
 				(date)
-				(source "DemoMonitor.kicad_sch")
+				(source "Fixture.kicad_sch")
 				(comment
 					(number "1")
 					(value "")
@@ -54,21 +54,21 @@
 		)
 		(sheet
 			(number "2")
-			(name "/INA1/")
-			(tstamps "/a359f6f9-d17b-5962-8a3b-ce617d0d5029/")
+			(name "/SW1/")
+			(tstamps "/5ddcfdad-947f-5c3e-9086-96b600c603c2/")
 			(title_block
-				(title "INA229HighSideMonitor")
+				(title "HighSideSwitchMonitor")
 				(company "Bryce Salmi Consulting")
 				(rev "A")
-				(date "2026-11-17")
-				(source "INA229HighSideMonitor.kicad_sch")
+				(date "2026-12-24")
+				(source "HighSideSwitchMonitor.kicad_sch")
 				(comment
 					(number "1")
-					(value "github.com/kb1lqc/AgentEDA-Blocks @ c9db49a: blocks/INA229HighSideMonitor")
+					(value "github.com/kb1lqc/AgentEDA: blocks/HighSideSwitchMonitor (draft, not committed)")
 				)
 				(comment
 					(number "2")
-					(value "Reference sheet: INA229 high-side monitor, on-block shunt, SPI, ALERT_N")
+					(value "10.8-37.8 V, 6 A high-side switch and SPI power monitor (Draft)")
 				)
 				(comment
 					(number "3")
@@ -102,21 +102,21 @@
 		)
 		(sheet
 			(number "3")
-			(name "/INA2/")
-			(tstamps "/a6991b4d-0dbe-5683-8790-ad3b9ad76b21/")
+			(name "/SW2/")
+			(tstamps "/024648ab-26ff-5008-a3ac-3e021d903164/")
 			(title_block
-				(title "INA229HighSideMonitor")
+				(title "HighSideSwitchMonitor")
 				(company "Bryce Salmi Consulting")
 				(rev "A")
-				(date "2026-11-17")
-				(source "INA229HighSideMonitor.kicad_sch")
+				(date "2026-12-24")
+				(source "HighSideSwitchMonitor.kicad_sch")
 				(comment
 					(number "1")
-					(value "github.com/kb1lqc/AgentEDA-Blocks @ c9db49a: blocks/INA229HighSideMonitor")
+					(value "github.com/kb1lqc/AgentEDA: blocks/HighSideSwitchMonitor (draft, not committed)")
 				)
 				(comment
 					(number "2")
-					(value "Reference sheet: INA229 high-side monitor, on-block shunt, SPI, ALERT_N")
+					(value "10.8-37.8 V, 6 A high-side switch and SPI power monitor (Draft)")
 				)
 				(comment
 					(number "3")
@@ -152,6 +152,258 @@
 	(components
 		(comp
 			(ref "C101")
+			(value "GCM21BR71H474KA55L")
+			(footprint "AgentEDA:GCM21B")
+			(fields
+				(field
+					(name "Role") "C_BST")
+				(field
+					(name "MPN") "GCM21BR71H474KA55L")
+				(field
+					(name "Manufacturer") "Murata")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:GCM21B")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "GCM21B")
+				(description "")
+			)
+			(property
+				(name "Role")
+				(value "C_BST")
+			)
+			(property
+				(name "MPN")
+				(value "GCM21BR71H474KA55L")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Murata")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor MLCC GCM21B")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "GCM21B")
+			)
+			(sheetpath
+				(names "/SW1/")
+				(tstamps "/5ddcfdad-947f-5c3e-9086-96b600c603c2/")
+			)
+			(tstamps "2383d53a-e01c-5669-bb3a-3d996b328a92")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C102")
+			(value "GCM1885C2A682JE02D")
+			(footprint "AgentEDA:GCM188")
+			(fields
+				(field
+					(name "Role") "C_GATE")
+				(field
+					(name "MPN") "GCM1885C2A682JE02D")
+				(field
+					(name "Manufacturer") "Murata")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:GCM188")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "GCM188")
+				(description "")
+			)
+			(property
+				(name "Role")
+				(value "C_GATE")
+			)
+			(property
+				(name "MPN")
+				(value "GCM1885C2A682JE02D")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Murata")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor MLCC GCM188")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "GCM188")
+			)
+			(sheetpath
+				(names "/SW1/")
+				(tstamps "/5ddcfdad-947f-5c3e-9086-96b600c603c2/")
+			)
+			(tstamps "768ed743-1a51-52ea-902d-2d4f26d4bf75")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C103")
+			(value "GCM188R71H104KA57D")
+			(footprint "AgentEDA:GCM188")
+			(fields
+				(field
+					(name "Role") "C_SRC")
+				(field
+					(name "MPN") "GCM188R71H104KA57D")
+				(field
+					(name "Manufacturer") "Murata")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:GCM188")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "GCM188")
+				(description "")
+			)
+			(property
+				(name "Role")
+				(value "C_SRC")
+			)
+			(property
+				(name "MPN")
+				(value "GCM188R71H104KA57D")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Murata")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor MLCC GCM188")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "GCM188")
+			)
+			(sheetpath
+				(names "/SW1/")
+				(tstamps "/5ddcfdad-947f-5c3e-9086-96b600c603c2/")
+			)
+			(tstamps "0658c639-1832-59fa-85c3-131ea3bc536a")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C105")
 			(value "GCM188R71H104KA57D")
 			(footprint "AgentEDA:GCM188")
 			(fields
@@ -201,11 +453,11 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "INA1")
+				(value "SW1")
 			)
 			(property
 				(name "Sheetfile")
-				(value "../../blocks/INA229HighSideMonitor/INA229HighSideMonitor.kicad_sch")
+				(value "HighSideSwitchMonitor.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -216,8 +468,92 @@
 				(value "GCM188")
 			)
 			(sheetpath
-				(names "/INA1/")
-				(tstamps "/a359f6f9-d17b-5962-8a3b-ce617d0d5029/")
+				(names "/SW1/")
+				(tstamps "/5ddcfdad-947f-5c3e-9086-96b600c603c2/")
+			)
+			(tstamps "731d9918-efc4-5bce-90df-7e143bb8a9ef")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C106")
+			(value "GCM188R71H104KA57D")
+			(footprint "AgentEDA:GCM188")
+			(fields
+				(field
+					(name "Role") "C_VS_MON")
+				(field
+					(name "MPN") "GCM188R71H104KA57D")
+				(field
+					(name "Manufacturer") "Murata")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:GCM188")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "GCM188")
+				(description "")
+			)
+			(property
+				(name "Role")
+				(value "C_VS_MON")
+			)
+			(property
+				(name "MPN")
+				(value "GCM188R71H104KA57D")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Murata")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor MLCC GCM188")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "GCM188")
+			)
+			(sheetpath
+				(names "/SW1/")
+				(tstamps "/5ddcfdad-947f-5c3e-9086-96b600c603c2/")
 			)
 			(tstamps "382ef552-f838-58ac-b771-3b524e90e360")
 			(units
@@ -235,16 +571,282 @@
 			)
 		)
 		(comp
+			(ref "D101")
+			(value "SMBJ43A")
+			(footprint "AgentEDA:SMBJ43A")
+			(datasheet "https://www.littelfuse.com/assetdocs/tvs-diodes-smbj-series-datasheet?assetguid=ba555e99-a12d-4f72-a0b6-86b06c67171e")
+			(description "SMBJ43A: VR 43 V, VC 69.4 V, Ipp 8.7 A, Power 600 W, Tj -65 to 150 °C")
+			(fields
+				(field
+					(name "MPN") "SMBJ43A")
+				(field
+					(name "Manufacturer") "Littelfuse")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Role") "D_OUT")
+				(field
+					(name "Footprint") "AgentEDA:SMBJ43A")
+				(field
+					(name "Datasheet") "https://www.littelfuse.com/assetdocs/tvs-diodes-smbj-series-datasheet?assetguid=ba555e99-a12d-4f72-a0b6-86b06c67171e")
+				(field
+					(name "Description") "SMBJ43A: VR 43 V, VC 69.4 V, Ipp 8.7 A, Power 600 W, Tj -65 to 150 °C")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "SMBJ43A")
+				(description "SMBJ43A: VR 43 V, VC 69.4 V, Ipp 8.7 A, Power 600 W, Tj -65 to 150 °C")
+			)
+			(property
+				(name "MPN")
+				(value "SMBJ43A")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Littelfuse")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Role")
+				(value "D_OUT")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "SMBJ43A 43V 69.4V 8.7A 600W")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SMBJSeries_LTF SMBJSeries_LTF-M SMBJSeries_LTF-L")
+			)
+			(sheetpath
+				(names "/SW1/")
+				(tstamps "/5ddcfdad-947f-5c3e-9086-96b600c603c2/")
+			)
+			(tstamps "3c09d177-9dbc-5dd5-bec1-51e7942cf4c2")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "Q101")
+			(value "ISC035N10NM5LF2")
+			(footprint "AgentEDA:ISC035N10NM5LF2")
+			(datasheet "https://www.infineon.com")
+			(description "100 V N-channel OptiMOS 5 Linear FET 2 (hot swap / e-fuse), 164 A, 3.5 mohm max, PG-TDSON-8-59")
+			(fields
+				(field
+					(name "Role") "Q1")
+				(field
+					(name "MPN") "ISC035N10NM5LF2")
+				(field
+					(name "Manufacturer") "Infineon Technologies")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:ISC035N10NM5LF2")
+				(field
+					(name "Datasheet") "https://www.infineon.com")
+				(field
+					(name "Description") "100 V N-channel OptiMOS 5 Linear FET 2 (hot swap / e-fuse), 164 A, 3.5 mohm max, PG-TDSON-8-59")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "ISC035N10NM5LF2")
+				(description "100 V N-channel OptiMOS 5 Linear FET 2 (hot swap / e-fuse), 164 A, 3.5 mohm max, PG-TDSON-8-59")
+			)
+			(property
+				(name "Role")
+				(value "Q1")
+			)
+			(property
+				(name "MPN")
+				(value "ISC035N10NM5LF2")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Infineon Technologies")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "ISC035N10NM5LF2")
+			)
+			(sheetpath
+				(names "/SW1/")
+				(tstamps "/5ddcfdad-947f-5c3e-9086-96b600c603c2/")
+			)
+			(tstamps "2490c634-95d3-59bc-97c7-60abf096003d")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "7")
+						)
+						(pin
+							(num "8")
+						)
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "R101")
-			(value "ERJ3EKF1002V")
+			(value "ERA3AEB5761V")
+			(footprint "AgentEDA:ERA-3AEB")
+			(datasheet "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+			(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			(fields
+				(field
+					(name "Role") "R_BOT")
+				(field
+					(name "MPN") "ERA3AEB5761V")
+				(field
+					(name "Manufacturer") "Panasonic")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:ERA-3AEB")
+				(field
+					(name "Datasheet") "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+				(field
+					(name "Description") "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "ERA-3AEB")
+				(description "0603 (1608 metric) 0.1 W +/-0.1 % +/-25 ppm/degC thin film chip resistor, ERA-3AEB (47 to 330 k ohm, E24/E96)")
+			)
+			(property
+				(name "Role")
+				(value "R_BOT")
+			)
+			(property
+				(name "MPN")
+				(value "ERA3AEB5761V")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Panasonic")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "resistor thick film ERA-3AEB")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "ERA-3AEB")
+			)
+			(sheetpath
+				(names "/SW1/")
+				(tstamps "/5ddcfdad-947f-5c3e-9086-96b600c603c2/")
+			)
+			(tstamps "0efd7f89-c26b-5a46-8096-dbfac281057b")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R102")
+			(value "ERJ3EKF10R0V")
 			(footprint "AgentEDA:ERJ-3EKF")
 			(datasheet "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
 			(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERJ-3EKF series (10 ohm to 1 Mohm, E24/E96)")
 			(fields
 				(field
-					(name "Role") "R_ALERT")
+					(name "Role") "R_DAMP")
 				(field
-					(name "MPN") "ERJ3EKF1002V")
+					(name "MPN") "ERJ3EKF10R0V")
 				(field
 					(name "Manufacturer") "Panasonic")
 				(field
@@ -265,11 +867,11 @@
 			)
 			(property
 				(name "Role")
-				(value "R_ALERT")
+				(value "R_DAMP")
 			)
 			(property
 				(name "MPN")
-				(value "ERJ3EKF1002V")
+				(value "ERJ3EKF10R0V")
 			)
 			(property
 				(name "Manufacturer")
@@ -285,11 +887,11 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "INA1")
+				(value "SW1")
 			)
 			(property
 				(name "Sheetfile")
-				(value "../../blocks/INA229HighSideMonitor/INA229HighSideMonitor.kicad_sch")
+				(value "HighSideSwitchMonitor.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -300,8 +902,770 @@
 				(value "ERJ-3EKF")
 			)
 			(sheetpath
-				(names "/INA1/")
-				(tstamps "/a359f6f9-d17b-5962-8a3b-ce617d0d5029/")
+				(names "/SW1/")
+				(tstamps "/5ddcfdad-947f-5c3e-9086-96b600c603c2/")
+			)
+			(tstamps "5a77c9d7-74b6-57f4-a829-12c914349e15")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R103")
+			(value "ERA3AEB103V")
+			(footprint "AgentEDA:ERA-3AEB")
+			(datasheet "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+			(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			(fields
+				(field
+					(name "Role") "R_FAULT")
+				(field
+					(name "MPN") "ERA3AEB103V")
+				(field
+					(name "Manufacturer") "Panasonic")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:ERA-3AEB")
+				(field
+					(name "Datasheet") "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+				(field
+					(name "Description") "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "ERA-3AEB")
+				(description "0603 (1608 metric) 0.1 W +/-0.1 % +/-25 ppm/degC thin film chip resistor, ERA-3AEB (47 to 330 k ohm, E24/E96)")
+			)
+			(property
+				(name "Role")
+				(value "R_FAULT")
+			)
+			(property
+				(name "MPN")
+				(value "ERA3AEB103V")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Panasonic")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "resistor thick film ERA-3AEB")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "ERA-3AEB")
+			)
+			(sheetpath
+				(names "/SW1/")
+				(tstamps "/5ddcfdad-947f-5c3e-9086-96b600c603c2/")
+			)
+			(tstamps "ed9992ff-c021-58d7-a128-1a9186bf0f74")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R104")
+			(value "ERA3AEB104V")
+			(footprint "AgentEDA:ERA-3AEB")
+			(datasheet "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+			(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			(fields
+				(field
+					(name "Role") "R_GATE")
+				(field
+					(name "MPN") "ERA3AEB104V")
+				(field
+					(name "Manufacturer") "Panasonic")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:ERA-3AEB")
+				(field
+					(name "Datasheet") "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+				(field
+					(name "Description") "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "ERA-3AEB")
+				(description "0603 (1608 metric) 0.1 W +/-0.1 % +/-25 ppm/degC thin film chip resistor, ERA-3AEB (47 to 330 k ohm, E24/E96)")
+			)
+			(property
+				(name "Role")
+				(value "R_GATE")
+			)
+			(property
+				(name "MPN")
+				(value "ERA3AEB104V")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Panasonic")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "resistor thick film ERA-3AEB")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "ERA-3AEB")
+			)
+			(sheetpath
+				(names "/SW1/")
+				(tstamps "/5ddcfdad-947f-5c3e-9086-96b600c603c2/")
+			)
+			(tstamps "e4fcf7d5-5475-5ff7-8606-a02ab6bfcd26")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R105")
+			(value "ERA3AEB104V")
+			(footprint "AgentEDA:ERA-3AEB")
+			(datasheet "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+			(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			(fields
+				(field
+					(name "Role") "R_ISCP")
+				(field
+					(name "MPN") "ERA3AEB104V")
+				(field
+					(name "Manufacturer") "Panasonic")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:ERA-3AEB")
+				(field
+					(name "Datasheet") "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+				(field
+					(name "Description") "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "ERA-3AEB")
+				(description "0603 (1608 metric) 0.1 W +/-0.1 % +/-25 ppm/degC thin film chip resistor, ERA-3AEB (47 to 330 k ohm, E24/E96)")
+			)
+			(property
+				(name "Role")
+				(value "R_ISCP")
+			)
+			(property
+				(name "MPN")
+				(value "ERA3AEB104V")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Panasonic")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "resistor thick film ERA-3AEB")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "ERA-3AEB")
+			)
+			(sheetpath
+				(names "/SW1/")
+				(tstamps "/5ddcfdad-947f-5c3e-9086-96b600c603c2/")
+			)
+			(tstamps "fd1e1865-2a00-597a-96dc-550c9f2e46ea")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R106")
+			(value "ERA3AEB1962V")
+			(footprint "AgentEDA:ERA-3AEB")
+			(datasheet "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+			(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			(fields
+				(field
+					(name "Role") "R_MID")
+				(field
+					(name "MPN") "ERA3AEB1962V")
+				(field
+					(name "Manufacturer") "Panasonic")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:ERA-3AEB")
+				(field
+					(name "Datasheet") "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+				(field
+					(name "Description") "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "ERA-3AEB")
+				(description "0603 (1608 metric) 0.1 W +/-0.1 % +/-25 ppm/degC thin film chip resistor, ERA-3AEB (47 to 330 k ohm, E24/E96)")
+			)
+			(property
+				(name "Role")
+				(value "R_MID")
+			)
+			(property
+				(name "MPN")
+				(value "ERA3AEB1962V")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Panasonic")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "resistor thick film ERA-3AEB")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "ERA-3AEB")
+			)
+			(sheetpath
+				(names "/SW1/")
+				(tstamps "/5ddcfdad-947f-5c3e-9086-96b600c603c2/")
+			)
+			(tstamps "b00e7ecd-873d-5b72-b4a5-11a2e24eae92")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R107")
+			(value "ERA3AEB103V")
+			(footprint "AgentEDA:ERA-3AEB")
+			(datasheet "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+			(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			(fields
+				(field
+					(name "Role") "R_PGOOD")
+				(field
+					(name "MPN") "ERA3AEB103V")
+				(field
+					(name "Manufacturer") "Panasonic")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:ERA-3AEB")
+				(field
+					(name "Datasheet") "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+				(field
+					(name "Description") "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "ERA-3AEB")
+				(description "0603 (1608 metric) 0.1 W +/-0.1 % +/-25 ppm/degC thin film chip resistor, ERA-3AEB (47 to 330 k ohm, E24/E96)")
+			)
+			(property
+				(name "Role")
+				(value "R_PGOOD")
+			)
+			(property
+				(name "MPN")
+				(value "ERA3AEB103V")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Panasonic")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "resistor thick film ERA-3AEB")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "ERA-3AEB")
+			)
+			(sheetpath
+				(names "/SW1/")
+				(tstamps "/5ddcfdad-947f-5c3e-9086-96b600c603c2/")
+			)
+			(tstamps "69fa7515-4045-5bdd-a932-ac81a1cd1c4f")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R108")
+			(value "ERA3AEB104V")
+			(footprint "AgentEDA:ERA-3AEB")
+			(datasheet "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+			(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			(fields
+				(field
+					(name "Role") "R_TMR")
+				(field
+					(name "MPN") "ERA3AEB104V")
+				(field
+					(name "Manufacturer") "Panasonic")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:ERA-3AEB")
+				(field
+					(name "Datasheet") "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+				(field
+					(name "Description") "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "ERA-3AEB")
+				(description "0603 (1608 metric) 0.1 W +/-0.1 % +/-25 ppm/degC thin film chip resistor, ERA-3AEB (47 to 330 k ohm, E24/E96)")
+			)
+			(property
+				(name "Role")
+				(value "R_TMR")
+			)
+			(property
+				(name "MPN")
+				(value "ERA3AEB104V")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Panasonic")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "resistor thick film ERA-3AEB")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "ERA-3AEB")
+			)
+			(sheetpath
+				(names "/SW1/")
+				(tstamps "/5ddcfdad-947f-5c3e-9086-96b600c603c2/")
+			)
+			(tstamps "e4ef5469-3af8-5b85-83af-72c810997ac0")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R109")
+			(value "ERA3AEB1693V")
+			(footprint "AgentEDA:ERA-3AEB")
+			(datasheet "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+			(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			(fields
+				(field
+					(name "Role") "R_TOP")
+				(field
+					(name "MPN") "ERA3AEB1693V")
+				(field
+					(name "Manufacturer") "Panasonic")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:ERA-3AEB")
+				(field
+					(name "Datasheet") "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+				(field
+					(name "Description") "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "ERA-3AEB")
+				(description "0603 (1608 metric) 0.1 W +/-0.1 % +/-25 ppm/degC thin film chip resistor, ERA-3AEB (47 to 330 k ohm, E24/E96)")
+			)
+			(property
+				(name "Role")
+				(value "R_TOP")
+			)
+			(property
+				(name "MPN")
+				(value "ERA3AEB1693V")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Panasonic")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "resistor thick film ERA-3AEB")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "ERA-3AEB")
+			)
+			(sheetpath
+				(names "/SW1/")
+				(tstamps "/5ddcfdad-947f-5c3e-9086-96b600c603c2/")
+			)
+			(tstamps "b3390bb3-8e5a-576a-a514-f5f808475f3e")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R110")
+			(value "WSK25125L000FEA")
+			(footprint "AgentEDA:WSK2512")
+			(datasheet "https://www.vishay.com/doc?30108")
+			(description "WSK2512 series 4-terminal (Kelvin) Power Metal Strip current-sense resistor, 2512, 0.005 to 0.2 ohm")
+			(fields
+				(field
+					(name "Role") "SHUNT")
+				(field
+					(name "MPN") "WSK25125L000FEA")
+				(field
+					(name "Manufacturer") "Vishay Dale")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:WSK2512")
+				(field
+					(name "Datasheet") "https://www.vishay.com/doc?30108")
+				(field
+					(name "Description") "WSK2512 series 4-terminal (Kelvin) Power Metal Strip current-sense resistor, 2512, 0.005 to 0.2 ohm")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "WSK2512")
+				(description "WSK2512 series 4-terminal (Kelvin) Power Metal Strip current-sense resistor, 2512, 0.005 to 0.2 ohm")
+			)
+			(property
+				(name "Role")
+				(value "SHUNT")
+			)
+			(property
+				(name "MPN")
+				(value "WSK25125L000FEA")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Vishay Dale")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "WSK2512 shunt Kelvin current sense")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "WSK2512")
+			)
+			(sheetpath
+				(names "/SW1/")
+				(tstamps "/5ddcfdad-947f-5c3e-9086-96b600c603c2/")
+			)
+			(tstamps "90c2c19a-cabb-5284-8f38-5c0a8c84dcbb")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "3")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R111")
+			(value "ERA3AEB103V")
+			(footprint "AgentEDA:ERA-3AEB")
+			(datasheet "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+			(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			(fields
+				(field
+					(name "Role") "R_ALERT")
+				(field
+					(name "MPN") "ERA3AEB103V")
+				(field
+					(name "Manufacturer") "Panasonic")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:ERA-3AEB")
+				(field
+					(name "Datasheet") "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+				(field
+					(name "Description") "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "ERA-3AEB")
+				(description "0603 (1608 metric) 0.1 W +/-0.1 % +/-25 ppm/degC thin film chip resistor, ERA-3AEB (47 to 330 k ohm, E24/E96)")
+			)
+			(property
+				(name "Role")
+				(value "R_ALERT")
+			)
+			(property
+				(name "MPN")
+				(value "ERA3AEB103V")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Panasonic")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "resistor thick film ERA-3AEB")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "ERA-3AEB")
+			)
+			(sheetpath
+				(names "/SW1/")
+				(tstamps "/5ddcfdad-947f-5c3e-9086-96b600c603c2/")
 			)
 			(tstamps "d650b0c3-c362-5f5c-ba37-ad77d19183c4")
 			(units
@@ -319,7 +1683,7 @@
 			)
 		)
 		(comp
-			(ref "R102")
+			(ref "R112")
 			(value "ERJ3EKF33R0V")
 			(footprint "AgentEDA:ERJ-3EKF")
 			(datasheet "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
@@ -369,11 +1733,11 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "INA1")
+				(value "SW1")
 			)
 			(property
 				(name "Sheetfile")
-				(value "../../blocks/INA229HighSideMonitor/INA229HighSideMonitor.kicad_sch")
+				(value "HighSideSwitchMonitor.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -384,8 +1748,8 @@
 				(value "ERJ-3EKF")
 			)
 			(sheetpath
-				(names "/INA1/")
-				(tstamps "/a359f6f9-d17b-5962-8a3b-ce617d0d5029/")
+				(names "/SW1/")
+				(tstamps "/5ddcfdad-947f-5c3e-9086-96b600c603c2/")
 			)
 			(tstamps "fdf8a6da-7fa1-5560-bdfe-07386c26f791")
 			(units
@@ -403,45 +1767,45 @@
 			)
 		)
 		(comp
-			(ref "R103")
-			(value "WSK2512R0100DEA")
-			(footprint "AgentEDA:WSK2512")
-			(datasheet "https://www.vishay.com/doc?30108")
-			(description "WSK2512 series 4-terminal (Kelvin) Power Metal Strip current-sense resistor, 2512, 0.005 to 0.2 ohm")
+			(ref "R113")
+			(value "ERA3AEB3011V")
+			(footprint "AgentEDA:ERA-3AEB")
+			(datasheet "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+			(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
 			(fields
 				(field
-					(name "Role") "SHUNT")
+					(name "Role") "R_VB")
 				(field
-					(name "MPN") "WSK2512R0100DEA")
+					(name "MPN") "ERA3AEB3011V")
 				(field
-					(name "Manufacturer") "Vishay Dale")
+					(name "Manufacturer") "Panasonic")
 				(field
 					(name "PartRev") "1")
 				(field
 					(name "Lifecycle") "Draft")
 				(field
-					(name "Footprint") "AgentEDA:WSK2512")
+					(name "Footprint") "AgentEDA:ERA-3AEB")
 				(field
-					(name "Datasheet") "https://www.vishay.com/doc?30108")
+					(name "Datasheet") "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
 				(field
-					(name "Description") "WSK2512 series 4-terminal (Kelvin) Power Metal Strip current-sense resistor, 2512, 0.005 to 0.2 ohm")
+					(name "Description") "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
 			)
 			(libsource
 				(lib "AgentEDA")
-				(part "WSK2512")
-				(description "WSK2512 series 4-terminal (Kelvin) Power Metal Strip current-sense resistor, 2512, 0.005 to 0.2 ohm")
+				(part "ERA-3AEB")
+				(description "0603 (1608 metric) 0.1 W +/-0.1 % +/-25 ppm/degC thin film chip resistor, ERA-3AEB (47 to 330 k ohm, E24/E96)")
 			)
 			(property
 				(name "Role")
-				(value "SHUNT")
+				(value "R_VB")
 			)
 			(property
 				(name "MPN")
-				(value "WSK2512R0100DEA")
+				(value "ERA3AEB3011V")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Vishay Dale")
+				(value "Panasonic")
 			)
 			(property
 				(name "PartRev")
@@ -453,25 +1817,109 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "INA1")
+				(value "SW1")
 			)
 			(property
 				(name "Sheetfile")
-				(value "../../blocks/INA229HighSideMonitor/INA229HighSideMonitor.kicad_sch")
+				(value "HighSideSwitchMonitor.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
-				(value "WSK2512 shunt Kelvin current sense")
+				(value "resistor thick film ERA-3AEB")
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "WSK2512")
+				(value "ERA-3AEB")
 			)
 			(sheetpath
-				(names "/INA1/")
-				(tstamps "/a359f6f9-d17b-5962-8a3b-ce617d0d5029/")
+				(names "/SW1/")
+				(tstamps "/5ddcfdad-947f-5c3e-9086-96b600c603c2/")
 			)
-			(tstamps "90c2c19a-cabb-5284-8f38-5c0a8c84dcbb")
+			(tstamps "899676bd-23f6-50ce-aa3f-33c1b0165338")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U101")
+			(value "TPS48000QDGXRQ1")
+			(footprint "AgentEDA:TPS48000QDGXQ1")
+			(datasheet "https://www.ti.com/lit/ds/symlink/tps4800-q1.pdf")
+			(description "TPS48000-Q1 automotive high-side N-channel MOSFET gate driver / eFuse controller with current sense and short-circuit protection, VSSOP-19 (DGX)")
+			(fields
+				(field
+					(name "Role") "U")
+				(field
+					(name "MPN") "TPS48000QDGXRQ1")
+				(field
+					(name "Manufacturer") "Texas Instruments")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:TPS48000QDGXQ1")
+				(field
+					(name "Datasheet") "https://www.ti.com/lit/ds/symlink/tps4800-q1.pdf")
+				(field
+					(name "Description") "TPS48000-Q1 automotive high-side N-channel MOSFET gate driver / eFuse controller with current sense and short-circuit protection, VSSOP-19 (DGX)")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "TPS48000QDGXQ1")
+				(description "TPS48000-Q1 automotive high-side N-channel MOSFET gate driver / eFuse controller with current sense and short-circuit protection, VSSOP-19 (DGX)")
+			)
+			(property
+				(name "Role")
+				(value "U")
+			)
+			(property
+				(name "MPN")
+				(value "TPS48000QDGXRQ1")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Texas Instruments")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "TPS48000-Q1 TPS48000 high-side driver controller VSSOP-19 DGX")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "TPS48000QDGXQ1")
+			)
+			(sheetpath
+				(names "/SW1/")
+				(tstamps "/5ddcfdad-947f-5c3e-9086-96b600c603c2/")
+			)
+			(tstamps "edaaf113-67cb-5861-aa8a-2a2c51755b13")
 			(units
 				(unit
 					(name "A")
@@ -483,24 +1931,69 @@
 							(num "2")
 						)
 						(pin
+							(num "3")
+						)
+						(pin
 							(num "4")
 						)
 						(pin
-							(num "3")
+							(num "5")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "7")
+						)
+						(pin
+							(num "8")
+						)
+						(pin
+							(num "9")
+						)
+						(pin
+							(num "20")
+						)
+						(pin
+							(num "19")
+						)
+						(pin
+							(num "18")
+						)
+						(pin
+							(num "17")
+						)
+						(pin
+							(num "15")
+						)
+						(pin
+							(num "14")
+						)
+						(pin
+							(num "13")
+						)
+						(pin
+							(num "12")
+						)
+						(pin
+							(num "11")
+						)
+						(pin
+							(num "10")
 						)
 					)
 				)
 			)
 		)
 		(comp
-			(ref "U101")
+			(ref "U102")
 			(value "INA229AIDGSR")
 			(footprint "AgentEDA:INA229AIDGS")
 			(datasheet "https://www.ti.com/lit/ds/symlink/ina229.pdf")
 			(description "85-V, 20-bit, ultra-precise digital power monitor with SPI, VSSOP-10 (DGS)")
 			(fields
 				(field
-					(name "Role") "U")
+					(name "Role") "U_MON")
 				(field
 					(name "MPN") "INA229AIDGSR")
 				(field
@@ -523,7 +2016,7 @@
 			)
 			(property
 				(name "Role")
-				(value "U")
+				(value "U_MON")
 			)
 			(property
 				(name "MPN")
@@ -543,19 +2036,19 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "INA1")
+				(value "SW1")
 			)
 			(property
 				(name "Sheetfile")
-				(value "../../blocks/INA229HighSideMonitor/INA229HighSideMonitor.kicad_sch")
+				(value "HighSideSwitchMonitor.kicad_sch")
 			)
 			(property
 				(name "ki_fp_filters")
 				(value "INA229AIDGS")
 			)
 			(sheetpath
-				(names "/INA1/")
-				(tstamps "/a359f6f9-d17b-5962-8a3b-ce617d0d5029/")
+				(names "/SW1/")
+				(tstamps "/5ddcfdad-947f-5c3e-9086-96b600c603c2/")
 			)
 			(tstamps "7fc307dd-55de-5a03-a106-8fac68e116e9")
 			(units
@@ -598,6 +2091,258 @@
 		)
 		(comp
 			(ref "C201")
+			(value "GCM21BR71H474KA55L")
+			(footprint "AgentEDA:GCM21B")
+			(fields
+				(field
+					(name "Role") "C_BST")
+				(field
+					(name "MPN") "GCM21BR71H474KA55L")
+				(field
+					(name "Manufacturer") "Murata")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:GCM21B")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "GCM21B")
+				(description "")
+			)
+			(property
+				(name "Role")
+				(value "C_BST")
+			)
+			(property
+				(name "MPN")
+				(value "GCM21BR71H474KA55L")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Murata")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor MLCC GCM21B")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "GCM21B")
+			)
+			(sheetpath
+				(names "/SW2/")
+				(tstamps "/024648ab-26ff-5008-a3ac-3e021d903164/")
+			)
+			(tstamps "2383d53a-e01c-5669-bb3a-3d996b328a92")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C202")
+			(value "GCM1885C2A682JE02D")
+			(footprint "AgentEDA:GCM188")
+			(fields
+				(field
+					(name "Role") "C_GATE")
+				(field
+					(name "MPN") "GCM1885C2A682JE02D")
+				(field
+					(name "Manufacturer") "Murata")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:GCM188")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "GCM188")
+				(description "")
+			)
+			(property
+				(name "Role")
+				(value "C_GATE")
+			)
+			(property
+				(name "MPN")
+				(value "GCM1885C2A682JE02D")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Murata")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor MLCC GCM188")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "GCM188")
+			)
+			(sheetpath
+				(names "/SW2/")
+				(tstamps "/024648ab-26ff-5008-a3ac-3e021d903164/")
+			)
+			(tstamps "768ed743-1a51-52ea-902d-2d4f26d4bf75")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C203")
+			(value "GCM188R71H104KA57D")
+			(footprint "AgentEDA:GCM188")
+			(fields
+				(field
+					(name "Role") "C_SRC")
+				(field
+					(name "MPN") "GCM188R71H104KA57D")
+				(field
+					(name "Manufacturer") "Murata")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:GCM188")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "GCM188")
+				(description "")
+			)
+			(property
+				(name "Role")
+				(value "C_SRC")
+			)
+			(property
+				(name "MPN")
+				(value "GCM188R71H104KA57D")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Murata")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor MLCC GCM188")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "GCM188")
+			)
+			(sheetpath
+				(names "/SW2/")
+				(tstamps "/024648ab-26ff-5008-a3ac-3e021d903164/")
+			)
+			(tstamps "0658c639-1832-59fa-85c3-131ea3bc536a")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C205")
 			(value "GCM188R71H104KA57D")
 			(footprint "AgentEDA:GCM188")
 			(fields
@@ -647,11 +2392,11 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "INA2")
+				(value "SW2")
 			)
 			(property
 				(name "Sheetfile")
-				(value "../../blocks/INA229HighSideMonitor/INA229HighSideMonitor.kicad_sch")
+				(value "HighSideSwitchMonitor.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -662,8 +2407,92 @@
 				(value "GCM188")
 			)
 			(sheetpath
-				(names "/INA2/")
-				(tstamps "/a6991b4d-0dbe-5683-8790-ad3b9ad76b21/")
+				(names "/SW2/")
+				(tstamps "/024648ab-26ff-5008-a3ac-3e021d903164/")
+			)
+			(tstamps "731d9918-efc4-5bce-90df-7e143bb8a9ef")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C206")
+			(value "GCM188R71H104KA57D")
+			(footprint "AgentEDA:GCM188")
+			(fields
+				(field
+					(name "Role") "C_VS_MON")
+				(field
+					(name "MPN") "GCM188R71H104KA57D")
+				(field
+					(name "Manufacturer") "Murata")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:GCM188")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "GCM188")
+				(description "")
+			)
+			(property
+				(name "Role")
+				(value "C_VS_MON")
+			)
+			(property
+				(name "MPN")
+				(value "GCM188R71H104KA57D")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Murata")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor MLCC GCM188")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "GCM188")
+			)
+			(sheetpath
+				(names "/SW2/")
+				(tstamps "/024648ab-26ff-5008-a3ac-3e021d903164/")
 			)
 			(tstamps "382ef552-f838-58ac-b771-3b524e90e360")
 			(units
@@ -681,16 +2510,282 @@
 			)
 		)
 		(comp
+			(ref "D201")
+			(value "SMBJ43A")
+			(footprint "AgentEDA:SMBJ43A")
+			(datasheet "https://www.littelfuse.com/assetdocs/tvs-diodes-smbj-series-datasheet?assetguid=ba555e99-a12d-4f72-a0b6-86b06c67171e")
+			(description "SMBJ43A: VR 43 V, VC 69.4 V, Ipp 8.7 A, Power 600 W, Tj -65 to 150 °C")
+			(fields
+				(field
+					(name "MPN") "SMBJ43A")
+				(field
+					(name "Manufacturer") "Littelfuse")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Role") "D_OUT")
+				(field
+					(name "Footprint") "AgentEDA:SMBJ43A")
+				(field
+					(name "Datasheet") "https://www.littelfuse.com/assetdocs/tvs-diodes-smbj-series-datasheet?assetguid=ba555e99-a12d-4f72-a0b6-86b06c67171e")
+				(field
+					(name "Description") "SMBJ43A: VR 43 V, VC 69.4 V, Ipp 8.7 A, Power 600 W, Tj -65 to 150 °C")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "SMBJ43A")
+				(description "SMBJ43A: VR 43 V, VC 69.4 V, Ipp 8.7 A, Power 600 W, Tj -65 to 150 °C")
+			)
+			(property
+				(name "MPN")
+				(value "SMBJ43A")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Littelfuse")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Role")
+				(value "D_OUT")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "SMBJ43A 43V 69.4V 8.7A 600W")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SMBJSeries_LTF SMBJSeries_LTF-M SMBJSeries_LTF-L")
+			)
+			(sheetpath
+				(names "/SW2/")
+				(tstamps "/024648ab-26ff-5008-a3ac-3e021d903164/")
+			)
+			(tstamps "3c09d177-9dbc-5dd5-bec1-51e7942cf4c2")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "Q201")
+			(value "ISC035N10NM5LF2")
+			(footprint "AgentEDA:ISC035N10NM5LF2")
+			(datasheet "https://www.infineon.com")
+			(description "100 V N-channel OptiMOS 5 Linear FET 2 (hot swap / e-fuse), 164 A, 3.5 mohm max, PG-TDSON-8-59")
+			(fields
+				(field
+					(name "Role") "Q1")
+				(field
+					(name "MPN") "ISC035N10NM5LF2")
+				(field
+					(name "Manufacturer") "Infineon Technologies")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:ISC035N10NM5LF2")
+				(field
+					(name "Datasheet") "https://www.infineon.com")
+				(field
+					(name "Description") "100 V N-channel OptiMOS 5 Linear FET 2 (hot swap / e-fuse), 164 A, 3.5 mohm max, PG-TDSON-8-59")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "ISC035N10NM5LF2")
+				(description "100 V N-channel OptiMOS 5 Linear FET 2 (hot swap / e-fuse), 164 A, 3.5 mohm max, PG-TDSON-8-59")
+			)
+			(property
+				(name "Role")
+				(value "Q1")
+			)
+			(property
+				(name "MPN")
+				(value "ISC035N10NM5LF2")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Infineon Technologies")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "ISC035N10NM5LF2")
+			)
+			(sheetpath
+				(names "/SW2/")
+				(tstamps "/024648ab-26ff-5008-a3ac-3e021d903164/")
+			)
+			(tstamps "2490c634-95d3-59bc-97c7-60abf096003d")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "7")
+						)
+						(pin
+							(num "8")
+						)
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "R201")
-			(value "ERJ3EKF1002V")
+			(value "ERA3AEB5761V")
+			(footprint "AgentEDA:ERA-3AEB")
+			(datasheet "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+			(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			(fields
+				(field
+					(name "Role") "R_BOT")
+				(field
+					(name "MPN") "ERA3AEB5761V")
+				(field
+					(name "Manufacturer") "Panasonic")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:ERA-3AEB")
+				(field
+					(name "Datasheet") "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+				(field
+					(name "Description") "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "ERA-3AEB")
+				(description "0603 (1608 metric) 0.1 W +/-0.1 % +/-25 ppm/degC thin film chip resistor, ERA-3AEB (47 to 330 k ohm, E24/E96)")
+			)
+			(property
+				(name "Role")
+				(value "R_BOT")
+			)
+			(property
+				(name "MPN")
+				(value "ERA3AEB5761V")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Panasonic")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "resistor thick film ERA-3AEB")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "ERA-3AEB")
+			)
+			(sheetpath
+				(names "/SW2/")
+				(tstamps "/024648ab-26ff-5008-a3ac-3e021d903164/")
+			)
+			(tstamps "0efd7f89-c26b-5a46-8096-dbfac281057b")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R202")
+			(value "ERJ3EKF10R0V")
 			(footprint "AgentEDA:ERJ-3EKF")
 			(datasheet "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
 			(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERJ-3EKF series (10 ohm to 1 Mohm, E24/E96)")
 			(fields
 				(field
-					(name "Role") "R_ALERT")
+					(name "Role") "R_DAMP")
 				(field
-					(name "MPN") "ERJ3EKF1002V")
+					(name "MPN") "ERJ3EKF10R0V")
 				(field
 					(name "Manufacturer") "Panasonic")
 				(field
@@ -711,11 +2806,11 @@
 			)
 			(property
 				(name "Role")
-				(value "R_ALERT")
+				(value "R_DAMP")
 			)
 			(property
 				(name "MPN")
-				(value "ERJ3EKF1002V")
+				(value "ERJ3EKF10R0V")
 			)
 			(property
 				(name "Manufacturer")
@@ -731,11 +2826,11 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "INA2")
+				(value "SW2")
 			)
 			(property
 				(name "Sheetfile")
-				(value "../../blocks/INA229HighSideMonitor/INA229HighSideMonitor.kicad_sch")
+				(value "HighSideSwitchMonitor.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -746,8 +2841,770 @@
 				(value "ERJ-3EKF")
 			)
 			(sheetpath
-				(names "/INA2/")
-				(tstamps "/a6991b4d-0dbe-5683-8790-ad3b9ad76b21/")
+				(names "/SW2/")
+				(tstamps "/024648ab-26ff-5008-a3ac-3e021d903164/")
+			)
+			(tstamps "5a77c9d7-74b6-57f4-a829-12c914349e15")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R203")
+			(value "ERA3AEB103V")
+			(footprint "AgentEDA:ERA-3AEB")
+			(datasheet "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+			(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			(fields
+				(field
+					(name "Role") "R_FAULT")
+				(field
+					(name "MPN") "ERA3AEB103V")
+				(field
+					(name "Manufacturer") "Panasonic")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:ERA-3AEB")
+				(field
+					(name "Datasheet") "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+				(field
+					(name "Description") "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "ERA-3AEB")
+				(description "0603 (1608 metric) 0.1 W +/-0.1 % +/-25 ppm/degC thin film chip resistor, ERA-3AEB (47 to 330 k ohm, E24/E96)")
+			)
+			(property
+				(name "Role")
+				(value "R_FAULT")
+			)
+			(property
+				(name "MPN")
+				(value "ERA3AEB103V")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Panasonic")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "resistor thick film ERA-3AEB")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "ERA-3AEB")
+			)
+			(sheetpath
+				(names "/SW2/")
+				(tstamps "/024648ab-26ff-5008-a3ac-3e021d903164/")
+			)
+			(tstamps "ed9992ff-c021-58d7-a128-1a9186bf0f74")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R204")
+			(value "ERA3AEB104V")
+			(footprint "AgentEDA:ERA-3AEB")
+			(datasheet "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+			(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			(fields
+				(field
+					(name "Role") "R_GATE")
+				(field
+					(name "MPN") "ERA3AEB104V")
+				(field
+					(name "Manufacturer") "Panasonic")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:ERA-3AEB")
+				(field
+					(name "Datasheet") "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+				(field
+					(name "Description") "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "ERA-3AEB")
+				(description "0603 (1608 metric) 0.1 W +/-0.1 % +/-25 ppm/degC thin film chip resistor, ERA-3AEB (47 to 330 k ohm, E24/E96)")
+			)
+			(property
+				(name "Role")
+				(value "R_GATE")
+			)
+			(property
+				(name "MPN")
+				(value "ERA3AEB104V")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Panasonic")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "resistor thick film ERA-3AEB")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "ERA-3AEB")
+			)
+			(sheetpath
+				(names "/SW2/")
+				(tstamps "/024648ab-26ff-5008-a3ac-3e021d903164/")
+			)
+			(tstamps "e4fcf7d5-5475-5ff7-8606-a02ab6bfcd26")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R205")
+			(value "ERA3AEB104V")
+			(footprint "AgentEDA:ERA-3AEB")
+			(datasheet "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+			(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			(fields
+				(field
+					(name "Role") "R_ISCP")
+				(field
+					(name "MPN") "ERA3AEB104V")
+				(field
+					(name "Manufacturer") "Panasonic")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:ERA-3AEB")
+				(field
+					(name "Datasheet") "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+				(field
+					(name "Description") "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "ERA-3AEB")
+				(description "0603 (1608 metric) 0.1 W +/-0.1 % +/-25 ppm/degC thin film chip resistor, ERA-3AEB (47 to 330 k ohm, E24/E96)")
+			)
+			(property
+				(name "Role")
+				(value "R_ISCP")
+			)
+			(property
+				(name "MPN")
+				(value "ERA3AEB104V")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Panasonic")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "resistor thick film ERA-3AEB")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "ERA-3AEB")
+			)
+			(sheetpath
+				(names "/SW2/")
+				(tstamps "/024648ab-26ff-5008-a3ac-3e021d903164/")
+			)
+			(tstamps "fd1e1865-2a00-597a-96dc-550c9f2e46ea")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R206")
+			(value "ERA3AEB1962V")
+			(footprint "AgentEDA:ERA-3AEB")
+			(datasheet "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+			(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			(fields
+				(field
+					(name "Role") "R_MID")
+				(field
+					(name "MPN") "ERA3AEB1962V")
+				(field
+					(name "Manufacturer") "Panasonic")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:ERA-3AEB")
+				(field
+					(name "Datasheet") "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+				(field
+					(name "Description") "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "ERA-3AEB")
+				(description "0603 (1608 metric) 0.1 W +/-0.1 % +/-25 ppm/degC thin film chip resistor, ERA-3AEB (47 to 330 k ohm, E24/E96)")
+			)
+			(property
+				(name "Role")
+				(value "R_MID")
+			)
+			(property
+				(name "MPN")
+				(value "ERA3AEB1962V")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Panasonic")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "resistor thick film ERA-3AEB")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "ERA-3AEB")
+			)
+			(sheetpath
+				(names "/SW2/")
+				(tstamps "/024648ab-26ff-5008-a3ac-3e021d903164/")
+			)
+			(tstamps "b00e7ecd-873d-5b72-b4a5-11a2e24eae92")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R207")
+			(value "ERA3AEB103V")
+			(footprint "AgentEDA:ERA-3AEB")
+			(datasheet "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+			(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			(fields
+				(field
+					(name "Role") "R_PGOOD")
+				(field
+					(name "MPN") "ERA3AEB103V")
+				(field
+					(name "Manufacturer") "Panasonic")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:ERA-3AEB")
+				(field
+					(name "Datasheet") "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+				(field
+					(name "Description") "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "ERA-3AEB")
+				(description "0603 (1608 metric) 0.1 W +/-0.1 % +/-25 ppm/degC thin film chip resistor, ERA-3AEB (47 to 330 k ohm, E24/E96)")
+			)
+			(property
+				(name "Role")
+				(value "R_PGOOD")
+			)
+			(property
+				(name "MPN")
+				(value "ERA3AEB103V")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Panasonic")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "resistor thick film ERA-3AEB")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "ERA-3AEB")
+			)
+			(sheetpath
+				(names "/SW2/")
+				(tstamps "/024648ab-26ff-5008-a3ac-3e021d903164/")
+			)
+			(tstamps "69fa7515-4045-5bdd-a932-ac81a1cd1c4f")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R208")
+			(value "ERA3AEB104V")
+			(footprint "AgentEDA:ERA-3AEB")
+			(datasheet "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+			(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			(fields
+				(field
+					(name "Role") "R_TMR")
+				(field
+					(name "MPN") "ERA3AEB104V")
+				(field
+					(name "Manufacturer") "Panasonic")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:ERA-3AEB")
+				(field
+					(name "Datasheet") "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+				(field
+					(name "Description") "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "ERA-3AEB")
+				(description "0603 (1608 metric) 0.1 W +/-0.1 % +/-25 ppm/degC thin film chip resistor, ERA-3AEB (47 to 330 k ohm, E24/E96)")
+			)
+			(property
+				(name "Role")
+				(value "R_TMR")
+			)
+			(property
+				(name "MPN")
+				(value "ERA3AEB104V")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Panasonic")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "resistor thick film ERA-3AEB")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "ERA-3AEB")
+			)
+			(sheetpath
+				(names "/SW2/")
+				(tstamps "/024648ab-26ff-5008-a3ac-3e021d903164/")
+			)
+			(tstamps "e4ef5469-3af8-5b85-83af-72c810997ac0")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R209")
+			(value "ERA3AEB1693V")
+			(footprint "AgentEDA:ERA-3AEB")
+			(datasheet "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+			(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			(fields
+				(field
+					(name "Role") "R_TOP")
+				(field
+					(name "MPN") "ERA3AEB1693V")
+				(field
+					(name "Manufacturer") "Panasonic")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:ERA-3AEB")
+				(field
+					(name "Datasheet") "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+				(field
+					(name "Description") "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "ERA-3AEB")
+				(description "0603 (1608 metric) 0.1 W +/-0.1 % +/-25 ppm/degC thin film chip resistor, ERA-3AEB (47 to 330 k ohm, E24/E96)")
+			)
+			(property
+				(name "Role")
+				(value "R_TOP")
+			)
+			(property
+				(name "MPN")
+				(value "ERA3AEB1693V")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Panasonic")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "resistor thick film ERA-3AEB")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "ERA-3AEB")
+			)
+			(sheetpath
+				(names "/SW2/")
+				(tstamps "/024648ab-26ff-5008-a3ac-3e021d903164/")
+			)
+			(tstamps "b3390bb3-8e5a-576a-a514-f5f808475f3e")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R210")
+			(value "WSK25125L000FEA")
+			(footprint "AgentEDA:WSK2512")
+			(datasheet "https://www.vishay.com/doc?30108")
+			(description "WSK2512 series 4-terminal (Kelvin) Power Metal Strip current-sense resistor, 2512, 0.005 to 0.2 ohm")
+			(fields
+				(field
+					(name "Role") "SHUNT")
+				(field
+					(name "MPN") "WSK25125L000FEA")
+				(field
+					(name "Manufacturer") "Vishay Dale")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:WSK2512")
+				(field
+					(name "Datasheet") "https://www.vishay.com/doc?30108")
+				(field
+					(name "Description") "WSK2512 series 4-terminal (Kelvin) Power Metal Strip current-sense resistor, 2512, 0.005 to 0.2 ohm")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "WSK2512")
+				(description "WSK2512 series 4-terminal (Kelvin) Power Metal Strip current-sense resistor, 2512, 0.005 to 0.2 ohm")
+			)
+			(property
+				(name "Role")
+				(value "SHUNT")
+			)
+			(property
+				(name "MPN")
+				(value "WSK25125L000FEA")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Vishay Dale")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "WSK2512 shunt Kelvin current sense")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "WSK2512")
+			)
+			(sheetpath
+				(names "/SW2/")
+				(tstamps "/024648ab-26ff-5008-a3ac-3e021d903164/")
+			)
+			(tstamps "90c2c19a-cabb-5284-8f38-5c0a8c84dcbb")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "3")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R211")
+			(value "ERA3AEB103V")
+			(footprint "AgentEDA:ERA-3AEB")
+			(datasheet "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+			(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			(fields
+				(field
+					(name "Role") "R_ALERT")
+				(field
+					(name "MPN") "ERA3AEB103V")
+				(field
+					(name "Manufacturer") "Panasonic")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:ERA-3AEB")
+				(field
+					(name "Datasheet") "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+				(field
+					(name "Description") "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "ERA-3AEB")
+				(description "0603 (1608 metric) 0.1 W +/-0.1 % +/-25 ppm/degC thin film chip resistor, ERA-3AEB (47 to 330 k ohm, E24/E96)")
+			)
+			(property
+				(name "Role")
+				(value "R_ALERT")
+			)
+			(property
+				(name "MPN")
+				(value "ERA3AEB103V")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Panasonic")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "resistor thick film ERA-3AEB")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "ERA-3AEB")
+			)
+			(sheetpath
+				(names "/SW2/")
+				(tstamps "/024648ab-26ff-5008-a3ac-3e021d903164/")
 			)
 			(tstamps "d650b0c3-c362-5f5c-ba37-ad77d19183c4")
 			(units
@@ -765,7 +3622,7 @@
 			)
 		)
 		(comp
-			(ref "R202")
+			(ref "R212")
 			(value "ERJ3EKF33R0V")
 			(footprint "AgentEDA:ERJ-3EKF")
 			(datasheet "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
@@ -815,11 +3672,11 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "INA2")
+				(value "SW2")
 			)
 			(property
 				(name "Sheetfile")
-				(value "../../blocks/INA229HighSideMonitor/INA229HighSideMonitor.kicad_sch")
+				(value "HighSideSwitchMonitor.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -830,8 +3687,8 @@
 				(value "ERJ-3EKF")
 			)
 			(sheetpath
-				(names "/INA2/")
-				(tstamps "/a6991b4d-0dbe-5683-8790-ad3b9ad76b21/")
+				(names "/SW2/")
+				(tstamps "/024648ab-26ff-5008-a3ac-3e021d903164/")
 			)
 			(tstamps "fdf8a6da-7fa1-5560-bdfe-07386c26f791")
 			(units
@@ -849,45 +3706,45 @@
 			)
 		)
 		(comp
-			(ref "R203")
-			(value "WSK2512R0100DEA")
-			(footprint "AgentEDA:WSK2512")
-			(datasheet "https://www.vishay.com/doc?30108")
-			(description "WSK2512 series 4-terminal (Kelvin) Power Metal Strip current-sense resistor, 2512, 0.005 to 0.2 ohm")
+			(ref "R213")
+			(value "ERA3AEB3011V")
+			(footprint "AgentEDA:ERA-3AEB")
+			(datasheet "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+			(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
 			(fields
 				(field
-					(name "Role") "SHUNT")
+					(name "Role") "R_VB")
 				(field
-					(name "MPN") "WSK2512R0100DEA")
+					(name "MPN") "ERA3AEB3011V")
 				(field
-					(name "Manufacturer") "Vishay Dale")
+					(name "Manufacturer") "Panasonic")
 				(field
 					(name "PartRev") "1")
 				(field
 					(name "Lifecycle") "Draft")
 				(field
-					(name "Footprint") "AgentEDA:WSK2512")
+					(name "Footprint") "AgentEDA:ERA-3AEB")
 				(field
-					(name "Datasheet") "https://www.vishay.com/doc?30108")
+					(name "Datasheet") "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
 				(field
-					(name "Description") "WSK2512 series 4-terminal (Kelvin) Power Metal Strip current-sense resistor, 2512, 0.005 to 0.2 ohm")
+					(name "Description") "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
 			)
 			(libsource
 				(lib "AgentEDA")
-				(part "WSK2512")
-				(description "WSK2512 series 4-terminal (Kelvin) Power Metal Strip current-sense resistor, 2512, 0.005 to 0.2 ohm")
+				(part "ERA-3AEB")
+				(description "0603 (1608 metric) 0.1 W +/-0.1 % +/-25 ppm/degC thin film chip resistor, ERA-3AEB (47 to 330 k ohm, E24/E96)")
 			)
 			(property
 				(name "Role")
-				(value "SHUNT")
+				(value "R_VB")
 			)
 			(property
 				(name "MPN")
-				(value "WSK2512R0100DEA")
+				(value "ERA3AEB3011V")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Vishay Dale")
+				(value "Panasonic")
 			)
 			(property
 				(name "PartRev")
@@ -899,25 +3756,109 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "INA2")
+				(value "SW2")
 			)
 			(property
 				(name "Sheetfile")
-				(value "../../blocks/INA229HighSideMonitor/INA229HighSideMonitor.kicad_sch")
+				(value "HighSideSwitchMonitor.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
-				(value "WSK2512 shunt Kelvin current sense")
+				(value "resistor thick film ERA-3AEB")
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "WSK2512")
+				(value "ERA-3AEB")
 			)
 			(sheetpath
-				(names "/INA2/")
-				(tstamps "/a6991b4d-0dbe-5683-8790-ad3b9ad76b21/")
+				(names "/SW2/")
+				(tstamps "/024648ab-26ff-5008-a3ac-3e021d903164/")
 			)
-			(tstamps "90c2c19a-cabb-5284-8f38-5c0a8c84dcbb")
+			(tstamps "899676bd-23f6-50ce-aa3f-33c1b0165338")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U201")
+			(value "TPS48000QDGXRQ1")
+			(footprint "AgentEDA:TPS48000QDGXQ1")
+			(datasheet "https://www.ti.com/lit/ds/symlink/tps4800-q1.pdf")
+			(description "TPS48000-Q1 automotive high-side N-channel MOSFET gate driver / eFuse controller with current sense and short-circuit protection, VSSOP-19 (DGX)")
+			(fields
+				(field
+					(name "Role") "U")
+				(field
+					(name "MPN") "TPS48000QDGXRQ1")
+				(field
+					(name "Manufacturer") "Texas Instruments")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:TPS48000QDGXQ1")
+				(field
+					(name "Datasheet") "https://www.ti.com/lit/ds/symlink/tps4800-q1.pdf")
+				(field
+					(name "Description") "TPS48000-Q1 automotive high-side N-channel MOSFET gate driver / eFuse controller with current sense and short-circuit protection, VSSOP-19 (DGX)")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "TPS48000QDGXQ1")
+				(description "TPS48000-Q1 automotive high-side N-channel MOSFET gate driver / eFuse controller with current sense and short-circuit protection, VSSOP-19 (DGX)")
+			)
+			(property
+				(name "Role")
+				(value "U")
+			)
+			(property
+				(name "MPN")
+				(value "TPS48000QDGXRQ1")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Texas Instruments")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "TPS48000-Q1 TPS48000 high-side driver controller VSSOP-19 DGX")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "TPS48000QDGXQ1")
+			)
+			(sheetpath
+				(names "/SW2/")
+				(tstamps "/024648ab-26ff-5008-a3ac-3e021d903164/")
+			)
+			(tstamps "edaaf113-67cb-5861-aa8a-2a2c51755b13")
 			(units
 				(unit
 					(name "A")
@@ -929,24 +3870,69 @@
 							(num "2")
 						)
 						(pin
+							(num "3")
+						)
+						(pin
 							(num "4")
 						)
 						(pin
-							(num "3")
+							(num "5")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "7")
+						)
+						(pin
+							(num "8")
+						)
+						(pin
+							(num "9")
+						)
+						(pin
+							(num "20")
+						)
+						(pin
+							(num "19")
+						)
+						(pin
+							(num "18")
+						)
+						(pin
+							(num "17")
+						)
+						(pin
+							(num "15")
+						)
+						(pin
+							(num "14")
+						)
+						(pin
+							(num "13")
+						)
+						(pin
+							(num "12")
+						)
+						(pin
+							(num "11")
+						)
+						(pin
+							(num "10")
 						)
 					)
 				)
 			)
 		)
 		(comp
-			(ref "U201")
+			(ref "U202")
 			(value "INA229AIDGSR")
 			(footprint "AgentEDA:INA229AIDGS")
 			(datasheet "https://www.ti.com/lit/ds/symlink/ina229.pdf")
 			(description "85-V, 20-bit, ultra-precise digital power monitor with SPI, VSSOP-10 (DGS)")
 			(fields
 				(field
-					(name "Role") "U")
+					(name "Role") "U_MON")
 				(field
 					(name "MPN") "INA229AIDGSR")
 				(field
@@ -969,7 +3955,7 @@
 			)
 			(property
 				(name "Role")
-				(value "U")
+				(value "U_MON")
 			)
 			(property
 				(name "MPN")
@@ -989,19 +3975,19 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "INA2")
+				(value "SW2")
 			)
 			(property
 				(name "Sheetfile")
-				(value "../../blocks/INA229HighSideMonitor/INA229HighSideMonitor.kicad_sch")
+				(value "HighSideSwitchMonitor.kicad_sch")
 			)
 			(property
 				(name "ki_fp_filters")
 				(value "INA229AIDGS")
 			)
 			(sheetpath
-				(names "/INA2/")
-				(tstamps "/a6991b4d-0dbe-5683-8790-ad3b9ad76b21/")
+				(names "/SW2/")
+				(tstamps "/024648ab-26ff-5008-a3ac-3e021d903164/")
 			)
 			(tstamps "7fc307dd-55de-5a03-a106-8fac68e116e9")
 			(units
@@ -1046,6 +4032,43 @@
 	(groups)
 	(variants)
 	(libparts
+		(libpart
+			(lib "AgentEDA")
+			(part "ERA-3AEB")
+			(description "0603 (1608 metric) 0.1 W +/-0.1 % +/-25 ppm/degC thin film chip resistor, ERA-3AEB (47 to 330 k ohm, E24/E96)")
+			(docs "panasonic-fixed-resistors-catalog-2026-12.pdf")
+			(footprints
+				(fp "ERA-3AEB")
+			)
+			(fields
+				(field
+					(name "Reference") "R")
+				(field
+					(name "Value") "ERA-3AEB")
+				(field
+					(name "Footprint") "AgentEDA:ERA-3AEB")
+				(field
+					(name "Datasheet") "panasonic-fixed-resistors-catalog-2026-12.pdf")
+				(field
+					(name "Description") "0603 (1608 metric) 0.1 W +/-0.1 % +/-25 ppm/degC thin film chip resistor, ERA-3AEB (47 to 330 k ohm, E24/E96)")
+				(field
+					(name "Manufacturer_Name") "Panasonic")
+				(field
+					(name "Manufacturer_Part_Number") "ERA-3AEB series: part number set by value (calc.mpn)")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "1")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "2")
+					(type "passive")
+				)
+			)
+		)
 		(libpart
 			(lib "AgentEDA")
 			(part "ERJ-3EKF")
@@ -1106,6 +4129,43 @@
 					(name "Manufacturer_Name") "Murata")
 				(field
 					(name "Manufacturer_Part_Number") "GCM188 family: part number per variant (variants.toml)")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "1")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "2")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "AgentEDA")
+			(part "GCM21B")
+			(docs "per catalog row: Murata reference sheet")
+			(footprints
+				(fp "GCM21B")
+			)
+			(fields
+				(field
+					(name "Reference") "C")
+				(field
+					(name "Value") "GCM21B")
+				(field
+					(name "Footprint") "AgentEDA:GCM21B")
+				(field
+					(name "Datasheet") "per catalog row: Murata reference sheet")
+				(field
+					(name "Description")
+				)
+				(field
+					(name "Manufacturer_Name") "Murata")
+				(field
+					(name "Manufacturer_Part_Number") "GCM21B family: part number per catalog row (catalog.csv)")
 			)
 			(pins
 				(pin
@@ -1199,6 +4259,253 @@
 		)
 		(libpart
 			(lib "AgentEDA")
+			(part "ISC035N10NM5LF2")
+			(description "100 V N-channel OptiMOS 5 Linear FET 2 (hot swap / e-fuse), 164 A, 3.5 mohm max, PG-TDSON-8-59")
+			(docs "https://www.infineon.com")
+			(footprints
+				(fp "ISC035N10NM5LF2")
+			)
+			(fields
+				(field
+					(name "Reference") "Q")
+				(field
+					(name "Value") "ISC035N10NM5LF2")
+				(field
+					(name "Footprint") "AgentEDA:ISC035N10NM5LF2")
+				(field
+					(name "Datasheet") "https://www.infineon.com")
+				(field
+					(name "Description") "100 V N-channel OptiMOS 5 Linear FET 2 (hot swap / e-fuse), 164 A, 3.5 mohm max, PG-TDSON-8-59")
+				(field
+					(name "Manufacturer_Name") "Infineon Technologies")
+				(field
+					(name "Manufacturer_Part_Number") "ISC035N10NM5LF2")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "S")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "S")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "S")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "G")
+					(type "passive")
+				)
+				(pin
+					(num "5")
+					(name "D")
+					(type "passive")
+				)
+				(pin
+					(num "6")
+					(name "D")
+					(type "passive")
+				)
+				(pin
+					(num "7")
+					(name "D")
+					(type "passive")
+				)
+				(pin
+					(num "8")
+					(name "D")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "AgentEDA")
+			(part "SMBJ43A")
+			(description "SMBJ43A: VR 43 V, VC 69.4 V, Ipp 8.7 A, Power 600 W, Tj -65 to 150 °C")
+			(docs "https://www.littelfuse.com/assetdocs/tvs-diodes-smbj-series-datasheet?assetguid=ba555e99-a12d-4f72-a0b6-86b06c67171e")
+			(footprints
+				(fp "SMBJSeries_LTF")
+				(fp "SMBJSeries_LTF-M")
+				(fp "SMBJSeries_LTF-L")
+			)
+			(fields
+				(field
+					(name "Reference") "CR")
+				(field
+					(name "Value") "SMBJ43A")
+				(field
+					(name "Footprint") "AgentEDA:SMBJ43A")
+				(field
+					(name "Datasheet") "https://www.littelfuse.com/assetdocs/tvs-diodes-smbj-series-datasheet?assetguid=ba555e99-a12d-4f72-a0b6-86b06c67171e")
+				(field
+					(name "Description") "SMBJ43A: VR 43 V, VC 69.4 V, Ipp 8.7 A, Power 600 W, Tj -65 to 150 °C")
+				(field
+					(name "MPN") "SMBJ43A")
+				(field
+					(name "Manufacturer") "Littelfuse")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Role")
+				)
+				(field
+					(name "VR") "43 V")
+				(field
+					(name "VC") "69.4 V")
+				(field
+					(name "Ipp") "8.7 A")
+				(field
+					(name "Power") "600 W")
+				(field
+					(name "Tj") "-65 to 150 °C")
+				(field
+					(name "Ratings source") "VR: DS p.2, Electrical Characteristics, SMBJ43A row, Reverse Stand off Voltage VR; VC: DS p.2, Electrical Characteristics, SMBJ43A row, Maximum Clamping Voltage VC @ Ipp; Ipp: DS p.2, Electrical Characteristics, SMBJ43A row, Maximum Peak Pulse Current Ipp; Power: DS p.1, Maximum Ratings and Thermal Characteristics, PPPM, Single Die Parts; Tj: DS p.1, Maximum Ratings and Thermal Characteristics, Operating Temperature Range")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "K")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "A")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "AgentEDA")
+			(part "TPS48000QDGXQ1")
+			(description "TPS48000-Q1 automotive high-side N-channel MOSFET gate driver / eFuse controller with current sense and short-circuit protection, VSSOP-19 (DGX)")
+			(docs "https://www.ti.com/lit/ds/symlink/tps4800-q1.pdf")
+			(footprints
+				(fp "TPS48000QDGXQ1")
+			)
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "TPS48000QDGXQ1")
+				(field
+					(name "Footprint") "AgentEDA:TPS48000QDGXQ1")
+				(field
+					(name "Datasheet") "https://www.ti.com/lit/ds/symlink/tps4800-q1.pdf")
+				(field
+					(name "Description") "TPS48000-Q1 automotive high-side N-channel MOSFET gate driver / eFuse controller with current sense and short-circuit protection, VSSOP-19 (DGX)")
+				(field
+					(name "Manufacturer_Name") "Texas Instruments")
+				(field
+					(name "Manufacturer_Part_Number") "TPS48000QDGXRQ1")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "EN/UVLO")
+					(type "input")
+				)
+				(pin
+					(num "2")
+					(name "OV")
+					(type "input")
+				)
+				(pin
+					(num "3")
+					(name "INP")
+					(type "input")
+				)
+				(pin
+					(num "4")
+					(name "FLT_GD")
+					(type "open_collector")
+				)
+				(pin
+					(num "5")
+					(name "FLT")
+					(type "open_collector")
+				)
+				(pin
+					(num "6")
+					(name "GND")
+					(type "power_in")
+				)
+				(pin
+					(num "7")
+					(name "CS_SEL")
+					(type "input")
+				)
+				(pin
+					(num "8")
+					(name "ISCP")
+					(type "passive")
+				)
+				(pin
+					(num "9")
+					(name "TMR")
+					(type "passive")
+				)
+				(pin
+					(num "10")
+					(name "SCP_TEST")
+					(type "input")
+				)
+				(pin
+					(num "11")
+					(name "N.C")
+					(type "no_connect")
+				)
+				(pin
+					(num "12")
+					(name "BST")
+					(type "passive")
+				)
+				(pin
+					(num "13")
+					(name "SRC")
+					(type "passive")
+				)
+				(pin
+					(num "14")
+					(name "PD")
+					(type "passive")
+				)
+				(pin
+					(num "15")
+					(name "PU")
+					(type "passive")
+				)
+				(pin
+					(num "17")
+					(name "CS-")
+					(type "input")
+				)
+				(pin
+					(num "18")
+					(name "CS+")
+					(type "input")
+				)
+				(pin
+					(num "19")
+					(name "N.C")
+					(type "no_connect")
+				)
+				(pin
+					(num "20")
+					(name "VS")
+					(type "power_in")
+				)
+			)
+		)
+		(libpart
+			(lib "AgentEDA")
 			(part "WSK2512")
 			(description "WSK2512 series 4-terminal (Kelvin) Power Metal Strip current-sense resistor, 2512, 0.005 to 0.2 ohm")
 			(docs "https://www.vishay.com/doc?30108")
@@ -1249,16 +4556,22 @@
 	(nets
 		(net
 			(code "1")
-			(name "/INA1/ALERT_N")
+			(name "/SW1/ALERT_N")
 			(class "Default")
 			(node
-				(ref "R101")
+				(ref "R111")
 				(pin "1")
 				(pinfunction "1_1")
 				(pintype "passive")
 			)
 			(node
 				(ref "U101")
+				(pin "3")
+				(pinfunction "INP_3")
+				(pintype "input")
+			)
+			(node
+				(ref "U102")
 				(pin "3")
 				(pinfunction "ALERT_3")
 				(pintype "open_collector")
@@ -1266,35 +4579,53 @@
 		)
 		(net
 			(code "2")
-			(name "/INA1/BUS_IN")
+			(name "/SW1/BST_NET")
 			(class "Default")
 			(node
-				(ref "R103")
-				(pin "4")
-				(pinfunction "I1_4")
+				(ref "C101")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U101")
+				(pin "12")
+				(pinfunction "BST_12")
 				(pintype "passive")
 			)
 		)
 		(net
 			(code "3")
-			(name "/INA1/BUS_OUT")
+			(name "/SW1/BUS_IN")
 			(class "Default")
 			(node
-				(ref "R103")
+				(ref "C105")
 				(pin "1")
-				(pinfunction "I2_1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R109")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R110")
+				(pin "4")
+				(pinfunction "I1_4")
 				(pintype "passive")
 			)
 			(node
 				(ref "U101")
-				(pin "8")
-				(pinfunction "VBUS_8")
-				(pintype "input")
+				(pin "20")
+				(pinfunction "VS_20")
+				(pintype "power_in")
 			)
 		)
 		(net
 			(code "4")
-			(name "/INA1/GND")
+			(name "/SW1/BUS_OUT")
 			(class "Default")
 			(node
 				(ref "C101")
@@ -1303,115 +4634,223 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "U101")
-				(pin "7")
-				(pinfunction "GND_7")
-				(pintype "power_in")
+				(ref "C103")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
 			)
-		)
-		(net
-			(code "5")
-			(name "/INA1/INA.MISO_SRC")
-			(class "Default")
 			(node
-				(ref "R102")
+				(ref "D101")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q101")
+				(pin "1")
+				(pinfunction "S_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q101")
+				(pin "2")
+				(pinfunction "S_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q101")
+				(pin "3")
+				(pinfunction "S_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "R113")
 				(pin "1")
 				(pinfunction "1_1")
 				(pintype "passive")
 			)
 			(node
 				(ref "U101")
-				(pin "4")
-				(pinfunction "MISO_4")
-				(pintype "output")
+				(pin "13")
+				(pinfunction "SRC_13")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "5")
+			(name "/SW1/C1_NODE")
+			(class "Default")
+			(node
+				(ref "C102")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R102")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
 			)
 		)
 		(net
 			(code "6")
-			(name "/INA1/INA.SENSE_N")
+			(name "/SW1/CS_N")
 			(class "Default")
 			(node
-				(ref "R103")
-				(pin "2")
-				(pinfunction "E2_2")
-				(pintype "passive")
-			)
-			(node
-				(ref "U101")
-				(pin "9")
-				(pinfunction "IN-_9")
-				(pintype "input")
-			)
-		)
-		(net
-			(code "7")
-			(name "/INA1/INA.SENSE_P")
-			(class "Default")
-			(node
-				(ref "R103")
-				(pin "3")
-				(pinfunction "E1_3")
-				(pintype "passive")
-			)
-			(node
-				(ref "U101")
-				(pin "10")
-				(pinfunction "IN+_10")
-				(pintype "input")
-			)
-		)
-		(net
-			(code "8")
-			(name "/INA1/SPI.CLK")
-			(class "Default")
-			(node
-				(ref "U101")
-				(pin "5")
-				(pinfunction "SCLK_5")
-				(pintype "input")
-			)
-		)
-		(net
-			(code "9")
-			(name "/INA1/SPI.CS")
-			(class "Default")
-			(node
-				(ref "U101")
+				(ref "U102")
 				(pin "1")
 				(pinfunction "CS_1")
 				(pintype "input")
 			)
 		)
 		(net
-			(code "10")
-			(name "/INA1/SPI.MISO")
+			(code "7")
+			(name "/SW1/DRAIN")
 			(class "Default")
 			(node
-				(ref "R102")
+				(ref "Q101")
+				(pin "5")
+				(pinfunction "D_5")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q101")
+				(pin "6")
+				(pinfunction "D_6")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q101")
+				(pin "7")
+				(pinfunction "D_7")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q101")
+				(pin "8")
+				(pinfunction "D_8")
+				(pintype "passive")
+			)
+			(node
+				(ref "R110")
+				(pin "1")
+				(pinfunction "I2_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "8")
+			(name "/SW1/EN")
+			(class "Default")
+			(node
+				(ref "R111")
 				(pin "2")
 				(pinfunction "2_2")
 				(pintype "passive")
 			)
 		)
 		(net
-			(code "11")
-			(name "/INA1/SPI.MOSI")
+			(code "9")
+			(name "/SW1/EN_NODE")
 			(class "Default")
 			(node
-				(ref "U101")
+				(ref "R106")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R109")
 				(pin "2")
-				(pinfunction "MOSI_2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U101")
+				(pin "1")
+				(pinfunction "EN/UVLO_1")
 				(pintype "input")
 			)
 		)
 		(net
-			(code "12")
-			(name "/INA1/V3V3")
+			(code "10")
+			(name "/SW1/FAULT_N")
 			(class "Default")
 			(node
-				(ref "C101")
+				(ref "R103")
 				(pin "1")
 				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U101")
+				(pin "5")
+				(pinfunction "FLT_5")
+				(pintype "open_collector")
+			)
+		)
+		(net
+			(code "11")
+			(name "/SW1/GATE")
+			(class "Default")
+			(node
+				(ref "Q101")
+				(pin "4")
+				(pinfunction "G_4")
+				(pintype "passive")
+			)
+			(node
+				(ref "R102")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R104")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U101")
+				(pin "14")
+				(pinfunction "PD_14")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "12")
+			(name "/SW1/GND")
+			(class "Default")
+			(node
+				(ref "C102")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C103")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C105")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C106")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D101")
+				(pin "2")
+				(pinfunction "A_2")
 				(pintype "passive")
 			)
 			(node
@@ -1421,131 +4860,161 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "U101")
-				(pin "6")
-				(pinfunction "VS_6")
-				(pintype "power_in")
-			)
-		)
-		(net
-			(code "13")
-			(name "/INA2/ALERT_N")
-			(class "Default")
-			(node
-				(ref "R201")
-				(pin "1")
-				(pinfunction "1_1")
-				(pintype "passive")
-			)
-			(node
-				(ref "U201")
-				(pin "3")
-				(pinfunction "ALERT_3")
-				(pintype "open_collector")
-			)
-		)
-		(net
-			(code "14")
-			(name "/INA2/BUS_IN")
-			(class "Default")
-			(node
-				(ref "R203")
-				(pin "4")
-				(pinfunction "I1_4")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "15")
-			(name "/INA2/BUS_OUT")
-			(class "Default")
-			(node
-				(ref "R203")
-				(pin "1")
-				(pinfunction "I2_1")
-				(pintype "passive")
-			)
-			(node
-				(ref "U201")
-				(pin "8")
-				(pinfunction "VBUS_8")
-				(pintype "input")
-			)
-		)
-		(net
-			(code "16")
-			(name "/INA2/GND")
-			(class "Default")
-			(node
-				(ref "C201")
+				(ref "R105")
 				(pin "2")
 				(pinfunction "2_2")
 				(pintype "passive")
 			)
 			(node
-				(ref "U201")
+				(ref "R108")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U101")
+				(pin "10")
+				(pinfunction "SCP_TEST_10")
+				(pintype "input")
+			)
+			(node
+				(ref "U101")
+				(pin "6")
+				(pinfunction "GND_6")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U101")
+				(pin "7")
+				(pinfunction "CS_SEL_7")
+				(pintype "input")
+			)
+			(node
+				(ref "U102")
 				(pin "7")
 				(pinfunction "GND_7")
 				(pintype "power_in")
 			)
 		)
 		(net
-			(code "17")
-			(name "/INA2/INA.MISO_SRC")
+			(code "13")
+			(name "/SW1/ISCP_NET")
 			(class "Default")
 			(node
-				(ref "R202")
+				(ref "R105")
 				(pin "1")
 				(pinfunction "1_1")
 				(pintype "passive")
 			)
 			(node
-				(ref "U201")
+				(ref "U101")
+				(pin "8")
+				(pinfunction "ISCP_8")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "14")
+			(name "/SW1/MISO")
+			(class "Default")
+			(node
+				(ref "R112")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "15")
+			(name "/SW1/MISO_SRC")
+			(class "Default")
+			(node
+				(ref "R112")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U102")
 				(pin "4")
 				(pinfunction "MISO_4")
 				(pintype "output")
 			)
 		)
 		(net
-			(code "18")
-			(name "/INA2/INA.SENSE_N")
+			(code "16")
+			(name "/SW1/MOSI")
 			(class "Default")
 			(node
-				(ref "R203")
+				(ref "U102")
 				(pin "2")
-				(pinfunction "E2_2")
+				(pinfunction "MOSI_2")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "17")
+			(name "/SW1/OV_NODE")
+			(class "Default")
+			(node
+				(ref "R101")
+				(pin "1")
+				(pinfunction "1_1")
 				(pintype "passive")
 			)
 			(node
-				(ref "U201")
-				(pin "9")
-				(pinfunction "IN-_9")
+				(ref "R106")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U101")
+				(pin "2")
+				(pinfunction "OV_2")
 				(pintype "input")
+			)
+		)
+		(net
+			(code "18")
+			(name "/SW1/PGOOD_N")
+			(class "Default")
+			(node
+				(ref "R107")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U101")
+				(pin "4")
+				(pinfunction "FLT_GD_4")
+				(pintype "open_collector")
 			)
 		)
 		(net
 			(code "19")
-			(name "/INA2/INA.SENSE_P")
+			(name "/SW1/PU_NET")
 			(class "Default")
 			(node
-				(ref "R203")
-				(pin "3")
-				(pinfunction "E1_3")
+				(ref "R104")
+				(pin "1")
+				(pinfunction "1_1")
 				(pintype "passive")
 			)
 			(node
-				(ref "U201")
-				(pin "10")
-				(pinfunction "IN+_10")
-				(pintype "input")
+				(ref "U101")
+				(pin "15")
+				(pinfunction "PU_15")
+				(pintype "passive")
 			)
 		)
 		(net
 			(code "20")
-			(name "/INA2/SPI.CLK")
+			(name "/SW1/SCLK")
 			(class "Default")
 			(node
-				(ref "U201")
+				(ref "U102")
 				(pin "5")
 				(pinfunction "SCLK_5")
 				(pintype "input")
@@ -1553,19 +5022,228 @@
 		)
 		(net
 			(code "21")
-			(name "/INA2/SPI.CS")
+			(name "/SW1/SENSE_N")
 			(class "Default")
 			(node
-				(ref "U201")
-				(pin "1")
-				(pinfunction "CS_1")
+				(ref "R110")
+				(pin "2")
+				(pinfunction "E2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U101")
+				(pin "17")
+				(pinfunction "CS-_17")
+				(pintype "input")
+			)
+			(node
+				(ref "U102")
+				(pin "9")
+				(pinfunction "IN-_9")
 				(pintype "input")
 			)
 		)
 		(net
 			(code "22")
-			(name "/INA2/SPI.MISO")
+			(name "/SW1/SENSE_P")
 			(class "Default")
+			(node
+				(ref "R110")
+				(pin "3")
+				(pinfunction "E1_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "U101")
+				(pin "18")
+				(pinfunction "CS+_18")
+				(pintype "input")
+			)
+			(node
+				(ref "U102")
+				(pin "10")
+				(pinfunction "IN+_10")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "23")
+			(name "/SW1/TMR_NET")
+			(class "Default")
+			(node
+				(ref "R108")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U101")
+				(pin "9")
+				(pinfunction "TMR_9")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "24")
+			(name "/SW1/V3V3")
+			(class "Default")
+			(node
+				(ref "C106")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R103")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R107")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U102")
+				(pin "6")
+				(pinfunction "VS_6")
+				(pintype "power_in")
+			)
+		)
+		(net
+			(code "25")
+			(name "/SW2/ALERT_N")
+			(class "Default")
+			(node
+				(ref "R211")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U201")
+				(pin "3")
+				(pinfunction "INP_3")
+				(pintype "input")
+			)
+			(node
+				(ref "U202")
+				(pin "3")
+				(pinfunction "ALERT_3")
+				(pintype "open_collector")
+			)
+		)
+		(net
+			(code "26")
+			(name "/SW2/BST_NET")
+			(class "Default")
+			(node
+				(ref "C201")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U201")
+				(pin "12")
+				(pinfunction "BST_12")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "27")
+			(name "/SW2/BUS_IN")
+			(class "Default")
+			(node
+				(ref "C205")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R209")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R210")
+				(pin "4")
+				(pinfunction "I1_4")
+				(pintype "passive")
+			)
+			(node
+				(ref "U201")
+				(pin "20")
+				(pinfunction "VS_20")
+				(pintype "power_in")
+			)
+		)
+		(net
+			(code "28")
+			(name "/SW2/BUS_OUT")
+			(class "Default")
+			(node
+				(ref "C201")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C203")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "D201")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q201")
+				(pin "1")
+				(pinfunction "S_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q201")
+				(pin "2")
+				(pinfunction "S_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q201")
+				(pin "3")
+				(pinfunction "S_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "R213")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U201")
+				(pin "13")
+				(pinfunction "SRC_13")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "29")
+			(name "/SW2/C1_NODE")
+			(class "Default")
+			(node
+				(ref "C202")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
 			(node
 				(ref "R202")
 				(pin "2")
@@ -1574,24 +5252,163 @@
 			)
 		)
 		(net
-			(code "23")
-			(name "/INA2/SPI.MOSI")
+			(code "30")
+			(name "/SW2/CS_N")
 			(class "Default")
 			(node
-				(ref "U201")
-				(pin "2")
-				(pinfunction "MOSI_2")
+				(ref "U202")
+				(pin "1")
+				(pinfunction "CS_1")
 				(pintype "input")
 			)
 		)
 		(net
-			(code "24")
-			(name "/INA2/V3V3")
+			(code "31")
+			(name "/SW2/DRAIN")
 			(class "Default")
 			(node
-				(ref "C201")
+				(ref "Q201")
+				(pin "5")
+				(pinfunction "D_5")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q201")
+				(pin "6")
+				(pinfunction "D_6")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q201")
+				(pin "7")
+				(pinfunction "D_7")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q201")
+				(pin "8")
+				(pinfunction "D_8")
+				(pintype "passive")
+			)
+			(node
+				(ref "R210")
+				(pin "1")
+				(pinfunction "I2_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "32")
+			(name "/SW2/EN")
+			(class "Default")
+			(node
+				(ref "R211")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "33")
+			(name "/SW2/EN_NODE")
+			(class "Default")
+			(node
+				(ref "R206")
 				(pin "1")
 				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R209")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U201")
+				(pin "1")
+				(pinfunction "EN/UVLO_1")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "34")
+			(name "/SW2/FAULT_N")
+			(class "Default")
+			(node
+				(ref "R203")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U201")
+				(pin "5")
+				(pinfunction "FLT_5")
+				(pintype "open_collector")
+			)
+		)
+		(net
+			(code "35")
+			(name "/SW2/GATE")
+			(class "Default")
+			(node
+				(ref "Q201")
+				(pin "4")
+				(pinfunction "G_4")
+				(pintype "passive")
+			)
+			(node
+				(ref "R202")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R204")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U201")
+				(pin "14")
+				(pinfunction "PD_14")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "36")
+			(name "/SW2/GND")
+			(class "Default")
+			(node
+				(ref "C202")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C203")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C205")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C206")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D201")
+				(pin "2")
+				(pinfunction "A_2")
 				(pintype "passive")
 			)
 			(node
@@ -1601,10 +5418,334 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "R205")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R208")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
 				(ref "U201")
+				(pin "10")
+				(pinfunction "SCP_TEST_10")
+				(pintype "input")
+			)
+			(node
+				(ref "U201")
+				(pin "6")
+				(pinfunction "GND_6")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U201")
+				(pin "7")
+				(pinfunction "CS_SEL_7")
+				(pintype "input")
+			)
+			(node
+				(ref "U202")
+				(pin "7")
+				(pinfunction "GND_7")
+				(pintype "power_in")
+			)
+		)
+		(net
+			(code "37")
+			(name "/SW2/ISCP_NET")
+			(class "Default")
+			(node
+				(ref "R205")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U201")
+				(pin "8")
+				(pinfunction "ISCP_8")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "38")
+			(name "/SW2/MISO")
+			(class "Default")
+			(node
+				(ref "R212")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "39")
+			(name "/SW2/MISO_SRC")
+			(class "Default")
+			(node
+				(ref "R212")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U202")
+				(pin "4")
+				(pinfunction "MISO_4")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "40")
+			(name "/SW2/MOSI")
+			(class "Default")
+			(node
+				(ref "U202")
+				(pin "2")
+				(pinfunction "MOSI_2")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "41")
+			(name "/SW2/OV_NODE")
+			(class "Default")
+			(node
+				(ref "R201")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R206")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U201")
+				(pin "2")
+				(pinfunction "OV_2")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "42")
+			(name "/SW2/PGOOD_N")
+			(class "Default")
+			(node
+				(ref "R207")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U201")
+				(pin "4")
+				(pinfunction "FLT_GD_4")
+				(pintype "open_collector")
+			)
+		)
+		(net
+			(code "43")
+			(name "/SW2/PU_NET")
+			(class "Default")
+			(node
+				(ref "R204")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U201")
+				(pin "15")
+				(pinfunction "PU_15")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "44")
+			(name "/SW2/SCLK")
+			(class "Default")
+			(node
+				(ref "U202")
+				(pin "5")
+				(pinfunction "SCLK_5")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "45")
+			(name "/SW2/SENSE_N")
+			(class "Default")
+			(node
+				(ref "R210")
+				(pin "2")
+				(pinfunction "E2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U201")
+				(pin "17")
+				(pinfunction "CS-_17")
+				(pintype "input")
+			)
+			(node
+				(ref "U202")
+				(pin "9")
+				(pinfunction "IN-_9")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "46")
+			(name "/SW2/SENSE_P")
+			(class "Default")
+			(node
+				(ref "R210")
+				(pin "3")
+				(pinfunction "E1_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "U201")
+				(pin "18")
+				(pinfunction "CS+_18")
+				(pintype "input")
+			)
+			(node
+				(ref "U202")
+				(pin "10")
+				(pinfunction "IN+_10")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "47")
+			(name "/SW2/TMR_NET")
+			(class "Default")
+			(node
+				(ref "R208")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U201")
+				(pin "9")
+				(pinfunction "TMR_9")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "48")
+			(name "/SW2/V3V3")
+			(class "Default")
+			(node
+				(ref "C206")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R203")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R207")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U202")
 				(pin "6")
 				(pinfunction "VS_6")
 				(pintype "power_in")
+			)
+		)
+		(net
+			(code "49")
+			(name "Net-(U102-VBUS)")
+			(class "Default")
+			(node
+				(ref "R113")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U102")
+				(pin "8")
+				(pinfunction "VBUS_8")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "50")
+			(name "Net-(U202-VBUS)")
+			(class "Default")
+			(node
+				(ref "R213")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U202")
+				(pin "8")
+				(pinfunction "VBUS_8")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "51")
+			(name "unconnected-(U101-N.C-Pad11)")
+			(class "Default")
+			(node
+				(ref "U101")
+				(pin "11")
+				(pinfunction "N.C_11")
+				(pintype "no_connect")
+			)
+		)
+		(net
+			(code "52")
+			(name "unconnected-(U101-N.C-Pad19)")
+			(class "Default")
+			(node
+				(ref "U101")
+				(pin "19")
+				(pinfunction "N.C_19")
+				(pintype "no_connect")
+			)
+		)
+		(net
+			(code "53")
+			(name "unconnected-(U201-N.C-Pad11)")
+			(class "Default")
+			(node
+				(ref "U201")
+				(pin "11")
+				(pinfunction "N.C_11")
+				(pintype "no_connect")
+			)
+		)
+		(net
+			(code "54")
+			(name "unconnected-(U201-N.C-Pad19)")
+			(class "Default")
+			(node
+				(ref "U201")
+				(pin "19")
+				(pinfunction "N.C_19")
+				(pintype "no_connect")
 			)
 		)
 	)

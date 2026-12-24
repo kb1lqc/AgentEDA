@@ -10,7 +10,7 @@ and equations come from this library (`component.toml`, `calc.py`), read through
 design; importing a part follows `CLAUDE.md`.
 
 ## Principles
-- **Worst-case analysis bounds every requirement.** Derive every value over all min/max corners (tolerance,
+- **Worst-case analysis bounds every requirement** (the standard method: `docs/BLOCK_ANALYSIS.md`). Derive every value over all min/max corners (tolerance,
   temperature, supply, part-to-part) with `eda.wca`; state requirement, result, margin. Typical-only values are never
   bounds; curve-read values are labelled ESTIMATE.
 - **Never guess a number.** A value the datasheet does not bound is an open item with a plan (IBIS, measurement). A

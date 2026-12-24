@@ -13,7 +13,7 @@ NET = BOARD / "Fixture.net"
 
 def test_fixture_board_passes_and_lock_is_current(tmp_path):
     problems, lines, summary = netcheck.check(NET)
-    assert problems == [] and summary == "10 components, 2 block instances"
+    assert problems == [] and summary == "44 components, 2 block instances"
     assert netcheck.main([str(NET), "--lock", str(tmp_path / "parts.lock")]) == 0
     assert (tmp_path / "parts.lock").read_text() == (BOARD / "parts.lock").read_text()
 
@@ -48,14 +48,14 @@ def _problems(tmp_path, edit):
 
 
 @pytest.mark.parametrize("edit, want", [
-    (lambda t: _set_field(t, "R102", "MPN", "ERJ3EKF1002V"), ["R102 (R_MISO) MPN ERJ3EKF1002V", "differs from /INA1/"]),
-    (lambda t: _set_field(t, "R102", "MPN", "NOPE123"), ["MPN 'NOPE123' is not in the library"]),
+    (lambda t: _set_field(t, "R112", "MPN", "ERJ3EKF1002V"), ["R112 (R_MISO) MPN ERJ3EKF1002V", "differs from /SW1/"]),
+    (lambda t: _set_field(t, "R112", "MPN", "NOPE123"), ["MPN 'NOPE123' is not in the library"]),
     (lambda t: _set_field(t, "C101", "PartRev", "7"), ["PartRev '7', library is at '1'"]),
-    (lambda t: _set_field(t, "R201", "Role", "R_ALERT2"), ["Role R_ALERT2, not in topology",
+    (lambda t: _set_field(t, "R211", "Role", "R_ALERT2"), ["Role R_ALERT2, not in topology",
                                                            "role R_ALERT has 0 components"]),
-    (lambda t: _move_node(t, "U201", "10", "/INA2/INA.SENSE_N"),
-     ["connect SENSE-P", "connect SENSE-N is exact but /INA2/INA.SENSE_N also has U201.IN+_10", "differs from /INA1/"]),
-    (lambda t: _move_node(t, "C101", "1", "/INA1/GND"), ["connect VS-BYPASS-VS", "differs from /INA1/"]),
+    (lambda t: _move_node(t, "U202", "10", "/SW2/SENSE_N"),
+     ["connect CS-P", "connect CS-N is exact but /SW2/SENSE_N also has U202.IN+_10", "differs from /SW1/"]),
+    (lambda t: _move_node(t, "C106", "1", "/SW1/GND"), ["connect MON-VS-BYPASS-VS", "differs from /SW1/"]),
 ])
 def test_broken_netlists_fail(tmp_path, edit, want):
     problems = _problems(tmp_path, edit)

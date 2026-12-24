@@ -237,13 +237,14 @@ promotes a lifecycle state, so the permission prompt is always your approval.
 ```
 parts/<Mfr>/<Value>/     component.toml, <Value>.kicad_sym, .kicad_mod, .step, lifecycle.toml (calc.py, catalog.csv, variants.toml)
 parts/series_used.toml   series part numbers used in designs (created when first needed)
-blocks/<Block>/          topology.toml, requirements.toml, analysis.py, tests, the schematic sheet (README.md explains the design; it is generated from README.in.md)
+blocks/<Block>/          topology.toml, requirements.toml, analysis.py, tests, the schematic sheet (README.md explains the design and ANALYSIS.md shows its math; both are generated)
 boards/<Board>/          board.toml, parts.lock, the sheet and its netlist
 eda/                     the scripts Claude runs (parts, import, review, KiCad library, lifecycle, analysis, netlist check)
 tests/                   pytest, including the documented examples and a check that every command is documented
 rules/<Manufacturer>.toml  answers about how a manufacturer prints things (created when first needed)
 docs/EXAMPLES.md         conversations showing every feature
 docs/IMPROVEMENTS.md     improvements and defects found along the way, waiting for your decision
+docs/BLOCK_ANALYSIS.md   the standard worst-case method and its write-up, for every block
 docs/CLI.md              script and API reference, for Claude
 docs/vendor/, docs/datasheets/, out/    vendor downloads, datasheet PDFs, generated output: git-ignored
 .claude/                 settings, the guard hook, the slash commands above and the design skills (`skills/`)
@@ -253,7 +254,7 @@ CLAUDE.md                the rules Claude follows here
 `component.toml` holds `[part]`, `[[pin]]`, `[param.<key>]` rows (`min`/`typ`/`max`, `unit`, `conditions`, `cite`)
 and optionally `[land]`. Series passives (ERJ, ERA, WSK resistors; GCM capacitors) are one directory per series; a part
 with `calc.py` carries its datasheet equations; a family directory with `variants.toml` holds several orderable
-values. `blocks/` holds two ported reference blocks (INA229HighSideMonitor, TPS48000HighSideSwitch) and [HighSideSwitchMonitor](blocks/HighSideSwitchMonitor/README.md), which merges them; no board ships; the tools read whatever blocks and boards you add. `tests/fixtures/` holds a netlist for the tests.
+values. `blocks/` holds [HighSideSwitchMonitor](blocks/HighSideSwitchMonitor/README.md), a high-side switch and power monitor; no board ships; the tools read whatever blocks and boards you add. `tests/fixtures/` holds a netlist for the tests.
 
 The command-line tools exist for Claude to run, and [docs/CLI.md](docs/CLI.md) documents them for Claude. You do not
 need them.
