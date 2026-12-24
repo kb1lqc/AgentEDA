@@ -11,7 +11,7 @@ import re
 import sys
 from pathlib import Path
 
-from . import kicad, ratings, resistor, series
+from . import kicad, ratings, resistor, series, simsurfing
 from .part import (MARK_RE, PRODUCTION_STATUS, ROOT, load_calc, merge_variant, part_dirs, read_toml, variants_of)
 from .units import to_si
 
@@ -269,6 +269,8 @@ def check_folder(folder):
     out += check_kicad(pins, info, folder) + check_land(data.get("land"), params) + ratings.check(folder)
     if info.get("series"):
         out += check_series(info, pins, params, folder)
+        if simsurfing.applies(info) and not any(p.startswith("catalog: ") for p in out):
+            out += simsurfing.check_folder(folder, info)
     if folder.name in resistor.SERIES:
         out += resistor.problems(folder)
     out += check_calc(folder, params, check_inputs=not variants)
