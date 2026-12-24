@@ -19,7 +19,8 @@
         Decodes each orderable PN of a series in the library (eda.series.decode) and adds it to
         parts/series_used.toml, the list the KiCad library builds one derived symbol for.
 
-Output: one `item | status | reason` line each, then a summary; exit 1 on any FAIL (then nothing is written).
+Output: one `item | status | reason` line each, then a summary; exit 1 on any FAIL (then nothing is written). pn and std
+add a WARNING line for a part number whose series has a [part] production_status (NRFND: not recommended for new designs).
 """
 
 import contextlib
@@ -31,7 +32,7 @@ from pathlib import Path
 
 from . import series
 from .extract import ds_index, pins_from_sym
-from .part import ROOT, read_toml
+from .part import ROOT, production_warning, read_toml
 
 TEMPLATE = '''# {value}: every value below is EMPTY until filled from the datasheet page images. Never guess a number.
 
@@ -46,6 +47,7 @@ datasheet_url   = "{url}"   # recorded, not fetched
 datasheet_file  = "{pdf}"   # git-ignored PDF
 datasheet_rev   = ""   # document number / revision as printed
 datasheet_date  = ""   # YYYY-MM as printed
+# production_status = "NRFND" and production_status_cite = "DS p.<n>, ...": only when the datasheet prints it
 kicad_symbol    = "{value}.kicad_sym"
 kicad_footprint = "{value}.kicad_mod"
 step            = "{step}"
@@ -156,9 +158,14 @@ def write_used(used, path=USED):
                     "# Written by `python -m eda.newpart pn <PN>`.\n" + body)
 
 
+def _warning(item, info):
+    text = production_warning(info)
+    return [f"{item} | WARNING | {text}"] if text else []
+
+
 def add_pns(pns, root=ROOT):
     """(exit code, lines): decode every PN, then add them all (none on any FAIL)."""
-    used, lines, fails = read_used(root / "parts" / "series_used.toml"), [], 0
+    used, lines, warnings, fails = read_used(root / "parts" / "series_used.toml"), [], [], 0
     for pn in pns:
         try:
             d = series.decode(pn, root)
@@ -172,8 +179,10 @@ def add_pns(pns, root=ROOT):
             what = f"{d.row.capacitance} {d.row.tolerance} {d.row.rated_voltage} {d.row.dielectric}"
         lines.append(f"{d.pn} | OK | {d.folder.parent.name}/{d.series}: {what}")
         used[d.pn] = f"{d.folder.parent.name}/{d.series}"
+        warnings += _warning(d.pn, read_toml(d.folder / "component.toml").get("part", {}))
     if not fails:
         write_used(used, root / "parts" / "series_used.toml")
+        lines += warnings
     return int(bool(fails)), lines + [f"{'FAIL' if fails else 'PASS'}: {len(pns)} part numbers, {fails} FAIL"]
 
 
@@ -182,7 +191,7 @@ def std_pns(series_names, root=ROOT):
     parts/series_used.toml. A name that is not a resistor or capacitor series is a FAIL and nothing is written."""
     from .part import part_dirs
     dirs = {d.name: d for d in part_dirs(root)}
-    new, lines, fails = {}, [], 0
+    new, lines, warnings, fails = {}, [], [], 0
     for name in series_names:
         d = dirs.get(name)
         info = read_toml(d / "component.toml").get("part", {}) if d else {}
@@ -197,11 +206,13 @@ def std_pns(series_names, root=ROOT):
         for pn in pns:
             new[pn] = f"{d.parent.name}/{d.name}"
         lines.append(f"{name} | OK | {len(pns)} part numbers")
+        warnings += _warning(name, info)
     path = root / "parts" / "series_used.toml"
     used = read_used(path)
     added = sum(pn not in used for pn in new)
     if not fails:
         write_used({**used, **new}, path)
+        lines += warnings
     return int(bool(fails)), lines + [f"{'FAIL' if fails else 'PASS'}: std {len(series_names)} series, "
                                       f"{added} part numbers added, {len(new) - added} already listed"]
 

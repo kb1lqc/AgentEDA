@@ -173,6 +173,11 @@ calls anything verified or final unless the tool's own state says so.
   where-used, board roll-up, a datasheet-change check.
 - **Blocks and analysis**: requirements, worst-case margin per requirement over every min/max corner, a ranked report
   of what moves each margin.
+- **Resistors, new and aged**: for the seven Panasonic ERA and ERJ series, the lowest and highest resistance of a part number over a temperature
+  range: as bought, after soldering, and after the datasheet's endurance test (a 1000 h test at rated load, not a lifetime
+  limit), with every datasheet row that went in. Ask "what is the worst-case value of ERA3AEB103V from 0 to 70 °C, aged?"
+- **Production status**: where the datasheet says a part is not recommended for new designs, the part records it, and Claude warns when a
+  block uses it or when you add such a part number. No warning means the datasheet does not say, not that the part is in full production.
 - **Part numbers against design numbers**: the analysis reads a shunt's resistance from the block's design values, while
   the board is built from its part number. Claude decodes each resistor and capacitor part number and fails the block
   when the two differ, so a swapped part cannot keep the old margins. You say which of the two is right.

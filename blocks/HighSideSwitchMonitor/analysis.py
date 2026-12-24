@@ -25,6 +25,7 @@ from pathlib import Path
 from eda.param import Param
 from eda.part import load, read_toml
 from eda.report import limit
+from eda.resistor import window
 from eda.wca import wca
 
 HERE = Path(__file__).parent
@@ -54,19 +55,19 @@ T_REF = D["t_ref_c"]
 
 # ---------------------------------------------------------------- resistors and capacitors
 
+_aged = window(era, TA.min, TA.max, "aged")
+
+
 def r_era(r0, tol, tcr, t_c):
-    """ERA-3AEB resistance: tolerance with no temperature term, TCR referenced to 25 degC (the TCR test start)."""
-    return era.calc.resistance_worst(r0, tol, 0.0, t_c, t_c) * (1.0 + tcr * (t_c - 25.0))
+    """ERA-3AEB resistance: tolerance and TCR, counted from the temperature the tolerance is measured at (20 degC)."""
+    return era.calc.resistance_worst(r0, tol, tcr, t_c, _aged.t_ref)
 
 
 ERA_TOL, ERA_TCR = era.param("tol"), era.param("tcr_25")
-_rf = wca(r_era, r0=1.0, tol=ERA_TOL, tcr=ERA_TCR, t_c=TA)
-RF = Param(min=_rf.min, max=_rf.max, unit="1")  # ERA-3AEB factor over tolerance and TCR, 0 to 70 degC
-BOL = era.param("perf_soldering_heat").max  # +/-0.1 % solder-heat test limit, in the judged divider windows
-RF_BOL = Param(min=RF.min - BOL, max=RF.max + BOL, unit="1")
-_j = [(1 + s * erj.param("tol").max) * (1 + s * erj.param("tcr_10r_1m").max * (TA_MAX - 25.0))
-      + s * erj.param("perf_soldering_heat").max for s in (-1, 1)]
-RJ_BOL = Param(min=_j[0], max=_j[1], unit="1")  # ERJ-3EKF factor, solder heat included (R_MISO)
+RF = window(era, TA.min, TA.max, "new").factor  # ERA-3AEB factor over tolerance and TCR, 0 to 70 degC
+# The judged factors (engineer 2026-12-24): tolerance, TCR, solder-heat and endurance test limits (eda.resistor).
+RF_AGED = _aged.factor  # ERA-3AEB
+RJ_AGED = window(erj, TA.min, TA.max, "aged").factor  # ERJ-3EKF (R_MISO)
 
 
 def cap_factors(sel):
@@ -159,9 +160,9 @@ def vscp_bound(r, side):
     return va + (vb - va) * (r - _RA) / (_RB - _RA)
 
 
-# the RISCP error (tolerance, TCR, solder heat) widens each side
-VSCP_MIN = vscp_bound(D["riscp_ohm"] * RF_BOL.min, "min")
-VSCP_MAX = vscp_bound(D["riscp_ohm"] * RF_BOL.max, "max")
+# the RISCP error (tolerance, TCR, solder-heat and endurance test limits) widens each side
+VSCP_MIN = vscp_bound(D["riscp_ohm"] * RF_AGED.min, "min")
+VSCP_MAX = vscp_bound(D["riscp_ohm"] * RF_AGED.max, "max")
 TA_GRID = [TA.min + (TA.max - TA.min) * k / 14 for k in range(15)]
 # Fast trip current. A short is over in microseconds, so the shunt is at the temperature the load left it at: from TA min
 # unloaded to the highest steady current, the highest ALERT trip, at TA max.
@@ -462,7 +463,7 @@ def req_vio_high():
 def req_miso_rout():
     lim = abs(limit(HERE, "MISO-ROUT"))
     i_test = 1e-3  # A, IOL = 1 mA: the voh_25c row condition
-    return wca(lambda f: lim - D["r_miso_ohm"] * f * i_test, unit="V", f=RJ_BOL)
+    return wca(lambda f: lim - D["r_miso_ohm"] * f * i_test, unit="V", f=RJ_AGED)
 
 
 def req_iout():
@@ -476,19 +477,19 @@ def req_iout():
 def req_uvlo_rise():
     lim = limit(HERE, "UVLO-RISE")
     return wca(lambda vth, f1, f2, f3, iu, io: lim - trip_vin(vth, 0, *_ladder(f1, f2, f3), iu, io), unit="V",
-               vth=tps.param("v_uvlor"), f1=RF_BOL, f2=RF_BOL, f3=RF_BOL, **LEAK)
+               vth=tps.param("v_uvlor"), f1=RF_AGED, f2=RF_AGED, f3=RF_AGED, **LEAK)
 
 
 def req_ov_rise():
     lim = limit(HERE, "OV-RISE")
     return wca(lambda vth, f1, f2, f3, iu, io: trip_vin(vth, 1, *_ladder(f1, f2, f3), iu, io) - lim, unit="V",
-               vth=tps.param("v_ovr"), f1=RF_BOL, f2=RF_BOL, f3=RF_BOL, **LEAK)
+               vth=tps.param("v_ovr"), f1=RF_AGED, f2=RF_AGED, f3=RF_AGED, **LEAK)
 
 
 def req_ov_release():
     lim = limit(HERE, "OV-RELEASE")
     return wca(lambda vth, f1, f2, f3, iu, io: trip_vin(vth, 1, *_ladder(f1, f2, f3), iu, io) - lim, unit="V",
-               vth=tps.param("v_ovf"), f1=RF_BOL, f2=RF_BOL, f3=RF_BOL, **LEAK)
+               vth=tps.param("v_ovf"), f1=RF_AGED, f2=RF_AGED, f3=RF_AGED, **LEAK)
 
 
 def req_en_pin_vbus_hi():
@@ -719,7 +720,7 @@ def req_trip_max():
 def req_ov_rise_max():
     lim = limit(HERE, "OV-RISE-MAX")
     return wca(lambda vth, f1, f2, f3, iu, io: lim - trip_vin(vth, 1, *_ladder(f1, f2, f3), iu, io), unit="V",
-               vth=tps.param("v_ovr"), f1=RF_BOL, f2=RF_BOL, f3=RF_BOL, **LEAK)
+               vth=tps.param("v_ovr"), f1=RF_AGED, f2=RF_AGED, f3=RF_AGED, **LEAK)
 
 
 def _i_div(vbus, f):
@@ -728,12 +729,12 @@ def _i_div(vbus, f):
 
 def req_div_i_max():
     lim = limit(HERE, "DIV-I-MAX")
-    return wca(lambda f: lim - _i_div(VBUS.max, f), unit="A", f=RF_BOL)
+    return wca(lambda f: lim - _i_div(VBUS.max, f), unit="A", f=RF_AGED)
 
 
 def req_div_i_min():
     lim = limit(HERE, "DIV-I-MIN")
-    return wca(lambda f: _i_div(VBUS.min, f) - lim, unit="A", f=RF_BOL)
+    return wca(lambda f: _i_div(VBUS.min, f) - lim, unit="A", f=RF_AGED)
 
 
 def req_start_blank():
@@ -793,7 +794,7 @@ def vbus_err():
     def err(v, g, d, o, od, t, z, f):
         return (1 + g + d * (t - T_REF) + (o + od * (t - T_REF)) / v) * corr * z / (z + D["r_vb_ohm"] * f) - 1
     e = wca(err, unit="1", v=VBUS, g=p("gberr_25c"), d=p("gb_drift_25c"), o=p("vos_bus_25c"),
-            od=p("vos_bus_drift_full"), t=TA, z=Param(min=zv.min, max=zv.max, unit="ohm"), f=RF_BOL)
+            od=p("vos_bus_drift_full"), t=TA, z=Param(min=zv.min, max=zv.max, unit="ohm"), f=RF_AGED)
     return max(abs(e.min), abs(e.max)) + lsb / VBUS.min
 
 
@@ -885,7 +886,7 @@ def req_alert_start():
 def req_en_level():
     """INP high level: the host EN port at V3V3 min (ASSUMPTION: rail-level high) less the INP leakage in R_ALERT."""
     lim = limit(HERE, "EN-LEVEL")
-    return wca(lambda f, v: v - tps.param("i_inp").max * D["r_alert_ohm"] * f - lim, unit="V", f=RF_BOL, v=V3V3)
+    return wca(lambda f, v: v - tps.param("i_inp").max * D["r_alert_ohm"] * f - lim, unit="V", f=RF_AGED, v=V3V3)
 
 
 # ---------------------------------------------------------------- short at the end of the load lead, FET on (ESTIMATE)
@@ -979,7 +980,7 @@ def short_cable(ft):
     finally:
         D.update(old)
     out = {k: max(x[k] for x in r) for k in ("tj", "i", "recharge")}
-    return out | {"pin": vf_hi(out["i"]) / (D["r_vb_ohm"] * RF_BOL.min)}
+    return out | {"pin": vf_hi(out["i"]) / (D["r_vb_ohm"] * RF_AGED.min)}
 
 
 def bare_bus_peak():
@@ -1020,7 +1021,7 @@ def req_tvs_standoff():
 def req_tvs_ov():
     """The bus can sit anywhere up to the OV trip: the TVS must not conduct there."""
     return wca(lambda vth, f1, f2, f3, iu, io: vbr(TA.min) - trip_vin(vth, 1, *_ladder(f1, f2, f3), iu, io), unit="V",
-               vth=tps.param("v_ovr"), f1=RF_BOL, f2=RF_BOL, f3=RF_BOL, **LEAK)
+               vth=tps.param("v_ovr"), f1=RF_AGED, f2=RF_AGED, f3=RF_AGED, **LEAK)
 
 
 def req_tvs_fwd_i2t():
@@ -1054,7 +1055,7 @@ def req_vbus_neg_i():
     """ESTIMATE: current out of the INA229 VBUS pin through R_VB while the TVS conducts the far-short peak current; the
     pin's own clamp voltage (not printed) is taken as 0 V."""
     lim = limit(HERE, "VBUS-NEG-I")
-    return wca(lambda f: lim - vf_hi(fault_far_worst()["i"]) / (D["r_vb_ohm"] * f), unit="A", f=RF_BOL)
+    return wca(lambda f: lim - vf_hi(fault_far_worst()["i"]) / (D["r_vb_ohm"] * f), unit="A", f=RF_AGED)
 
 
 def req_bus_in_peak():

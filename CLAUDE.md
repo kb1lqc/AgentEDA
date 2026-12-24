@@ -22,7 +22,7 @@ documented.
 ## Scripts first
 - A deterministic script does every step it can: `eda.newpart`, `eda.vendor`, `eda.fetch`, `eda.extract.*`,
   `eda.intake`, `eda.step`, `eda.check`, `eda.review`, `eda.kicad`, `eda.lc`, `eda.report`, `eda.coverage`,
-  `eda.netcheck`, `eda.figures`, `eda.readme`, `eda.simsurfing`, `eda.gates`.
+  `eda.netcheck`, `eda.resistor`, `eda.figures`, `eda.readme`, `eda.simsurfing`, `eda.gates`.
 - A repeatable step with no script gets one: write it in `eda/` with a test in `tests/`, stdlib only, then use it.
   Model judgement is for reading datasheet page images and deciding what a row means.
 - Before importing data for many parts, or writing a script that fetches, reduces or checks part data, load `library-data`.
@@ -81,7 +81,9 @@ documented.
    capacitor; inductor; connector; diode; or `misc_<kind>`): it picks the part's `AgentEDA_<Group>` library, and
    `eda.check` fails a category that names none. Say which library the part lands in when you report. Add a
    `[ratings]` table naming the rows the symbol shows as fields (field -> row key, `key.column`, or by dielectric;
-   the usual fields per kind are in docs/CLI.md section 11); it names rows only, never numbers. For each abs max or
+   the usual fields per kind are in docs/CLI.md section 11); it names rows only, never numbers. When the datasheet prints
+   that the part is not recommended for new designs, set `production_status` and `production_status_cite` in `[part]`; otherwise leave both
+   out: no field means "not stated", never "active". For each abs max or
    operating row that limits a pin voltage, list its pins in `check_pins` (with `min_ref` / `max_ref` for a row
    stated against another pin) and set `check_ambient = true` on the operating temperature row: `eda.stress` reads
    them.
@@ -123,6 +125,9 @@ documented.
   `calc.py` next to the part (only `import math`; `EXAMPLES` and `INPUTS` per `eda.check`).
 - Every block follows the method in `docs/BLOCK_ANALYSIS.md` and shows its math in `ANALYSIS.md`, in the format given there. Never
   invent another format for one block: change the standard, its scripts and every block that has the page together.
+- In new analysis code the worst-case factor of a resistor of the series in `eda.resistor.SERIES` comes from `eda.resistor`
+  (`window(part, t_lo, t_hi, stage)`), not from factors written by hand; an existing block changes only when the engineer asks. Its `aged` stage adds the "endurance test limit": use that name, never "end of life". Which stage a
+  block is judged at is the engineer's decision.
 - `eda.coverage <Block>` lists every limiting row of the block's parts and what checks it; an OPEN row is a question
   for the engineer, and a `[coverage]` exclusion in `topology.toml` is written only on their word.
 - Each resistor or capacitor role in `topology.toml` names the `[design]` keys that repeat its MPN (`design = {value =

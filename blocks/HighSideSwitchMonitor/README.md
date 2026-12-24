@@ -39,7 +39,7 @@ the math. The reason for each part value is in [topology.toml](topology.toml). [
 
 | Set by | Function | Worst case |
 |---|---|---|
-| R9, R6, R1 | Bus voltage window | On by 10.03 V. Off between 39.12 and 43.58 V, back on by 36.10 V |
+| R9, R6, R1 | Bus voltage window | On by 10.05 V. Off between 39.03 and 43.67 V, back on by 36.02 V |
 | R4, C2 | Soft start | 1.45 to 2.71 A into 200 µF |
 | R5 | Fast trip current | 36 to 54 A **(E)** |
 | R8 | Latch-off after a fast trip, no automatic retry | Cleared by taking `EN` low, then high |
@@ -158,8 +158,8 @@ forms a small divider with it. Voltage needs no calibration.
 - **Aging.** R10's life-test limit allows the current error to reach ±13 %. Recalibrate if long-term accuracy matters.
 - **MISO load.** U2's timing is specified up to 200 pF, and its datasheet gives no pin capacitance. Check the edges with all
   16 channels fitted.
-- **Layout.** The Q1 temperatures assume 6 cm² of copper. Keep the R9, R6, R1 divider clean: 0.54 µA leaking in from `BUS_IN`,
-  about 65 MΩ, is enough to stop overvoltage recovery at 36 V.
+- **Layout.** The Q1 temperatures assume 6 cm² of copper. Keep the R9, R6, R1 divider clean: 0.12 µA leaking in from `BUS_IN`,
+  about 295 MΩ, is enough to stop overvoltage recovery at 36 V.
 
 **On the first board:**
 

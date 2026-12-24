@@ -15,13 +15,13 @@ def values(A, results):
 
     def trips(row, k):
         """Every corner of the bus voltage at a divider threshold row (k: 0 EN/UVLO, 1 OV)."""
-        p, f = tps.param(row), (A.RF_BOL.min, A.RF_BOL.max)
+        p, f = tps.param(row), (A.RF_AGED.min, A.RF_AGED.max)
         return [A.trip_vin(vth, k, *A._ladder(*fs), iu, io) for vth in (p.min, p.max)
                 for fs in itertools.product(f, repeat=3) for iu in (-A.I_EN, A.I_EN) for io in (-A.I_OV, A.I_OV)]
 
     def leak_max():
         """Largest leakage current (A) into the OV node that keeps OV-RELEASE (more pulls the release below the bus)."""
-        lo, hi, p, fs = 0.0, 1e-4, tps.param("v_ovf"), (A.RF_BOL.min, A.RF_BOL.max)
+        lo, hi, p, fs = 0.0, 1e-4, tps.param("v_ovf"), (A.RF_AGED.min, A.RF_AGED.max)
         for _ in range(30):
             m = (lo + hi) / 2
             v = min(A.trip_vin(p.min, 1, *A._ladder(*f), iu, -A.I_OV - m)
@@ -65,7 +65,7 @@ def values(A, results):
 def math_values(A):
     """Inputs, steps and hand checks (h_: a closed form, see HAND_CHECKS) that only ANALYSIS.in.md prints."""
     D, tps, ina, fet, tvs = A.D, A.tps, A.ina, A.fet, A.tvs
-    p, far, lo, hi = tps.param, A.fault_far_cases(), A.RF_BOL.min, A.RF_BOL.max
+    p, far, lo, hi = tps.param, A.fault_far_cases(), A.RF_AGED.min, A.RF_AGED.max
     r9, r6, r1 = A.R_DIV
 
     def uvlo(vth, a, b, ien, iov):  # a: factor on R9, b: on R6 and R1

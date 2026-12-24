@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="235.4100mm" height="65.2300mm" viewBox="13.7400 200.4300 235.4100 65.2300">
-<title>HighSideSwitchMonitor: current-measurement</title><desc>python -m eda.figures, sheet sha256 0ce0dca652defeb30aee729d3214c8b0d4026d5f8dd6278b6bd3b7aa766f5ed1</desc><rect x="13.7400" y="200.4300" width="235.4100" height="65.2300" fill="#FFFFFF" /><g style="fill:none;  stroke:#840000; stroke-width:0.1524; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
+<title>HighSideSwitchMonitor: current-measurement</title><desc>python -m eda.figures, sheet sha256 83bf3d8a761919b3268428e871b6149b9763fd4d35ef4a104f9460f88911bc3c</desc><rect x="13.7400" y="200.4300" width="235.4100" height="65.2300" fill="#FFFFFF" /><g style="fill:none;  stroke:#840000; stroke-width:0.1524; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
 <path d="M10.0000 10.0000 L421.8000 10.0000 L421.8000 269.4000 L10.0000 269.4000 L10.0000 10.0000 " />
 <path d="M12.0000 12.0000 L419.8000 12.0000 L419.8000 267.4000 L12.0000 267.4000 L12.0000 12.0000 " />
 </g>
