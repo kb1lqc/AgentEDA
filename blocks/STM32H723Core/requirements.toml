@@ -36,7 +36,7 @@
 #
 # SUPPLY AND MANUFACTURING (search results 2026-12-24, dated snapshots): STM32H723ZET6 single source, ST Active, 10-year commitment from
 #   2026-01-01, distributor lead time 15 weeks; STM32H723ZGT6 is the likely alternate (same family and package, not checked pin by pin).
-#   Buttons, debug header, LED and crystal are chosen but not imported (topology.toml header). Capacitors and resistors are library parts.
+#   Every part is in the library (Draft, unreviewed).
 # ASSUMPTION (engineer 2026-12-24): the +/-20 % of cext_vcap is the tolerance of the 2.2 uF part as bought, which +/-10 % parts meet; loss
 #   from temperature, DC bias and low ripple is not counted against it.
 # CAPACITOR CASES (engineer 2026-12-24): 0805 for C_VCAP and C_VREF, because the 0603 parts lose about a third at low ripple. Murata

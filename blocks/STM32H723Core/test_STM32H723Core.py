@@ -1,8 +1,11 @@
 """STM32H723Core: every requirement has a function and a margin >= 0, and the board rules hold in topology.toml."""
 
+import re
+from pathlib import Path
+
 import pytest
 
-from eda import kicad, report
+from eda import kicad, readme, report
 from eda.part import load, read_toml
 
 from . import analysis as A
@@ -59,3 +62,17 @@ def test_crystal_is_across_the_oscillator_and_its_case_is_grounded():
     at = {n: (x, y) for n, x, y, _, _ in kicad.pads(A.xtal.path / "ABM8-25.000MHZ-10-D1G-T.kicad_mod")}  # y points down
     assert at["1"][0] < 0 < at["1"][1] and at["3"][1] < 0 < at["3"][0]
     assert at["2"][0] > 0 and at["2"][1] > 0 and at["4"][0] < 0 and at["4"][1] < 0
+
+
+def test_the_readme_and_the_sheet_name_the_pins_that_may_drive_a_load_enable():
+    """README I/O table: first row = ports outside the bootloader and debug lists, second row = the rest; the sheet's note lists the rest."""
+    here = Path(__file__).parent
+    sheet = (here / "STM32H723Core.kicad_sch").read_text(encoding="utf-8")
+    io = {p for p in readme.ports(sheet) if re.fullmatch(r"P[A-H]\d+(_C)?", p)}
+    never = io & {*PINS["bootloader"], *PINS["debug"]}
+    text = (here / "README.in.md").read_text(encoding="utf-8")
+    rows = [set(re.findall(r"`(P[A-H]\d+(?:_C)?)`", next(ln for ln in text.splitlines() if ln.startswith(s))))
+            for s in ("| Any signal", "| Anything but")]
+    assert rows == [io - never, never] and f"{len(io)} free I/O pins" in text
+    note = re.search(r'\(text "Never drive a load enable([^"]*)"', sheet)[1]
+    assert set(re.findall(r"P[A-H]\d+", note)) == never
