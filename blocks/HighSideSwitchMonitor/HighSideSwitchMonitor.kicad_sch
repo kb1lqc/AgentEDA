@@ -3474,7 +3474,7 @@
 		)
 		(uuid "e0ce79a9-7f27-5ab2-b5f3-44af4d08cf7c")
 	)
-	(text "FAST trip, shorts: R5 (R_ISCP): V(SCP) = 201.5-237.1 mV -> I(SC) = 36.0-53.8 A; no TMR capacitor: off in 4 us\nR8 (R_TMR) fitted = latch-off (EN low->high resets)\nSLOW trip, overload: U2 ALERT at 10 A (8.8-11.2 A), off in 1.4 ms"
+	(text "FAST trip, shorts: R5 (R_ISCP): V(SCP) = 201.3-237.4 mV -> I(SC) = 36.0-53.9 A; no TMR capacitor: off in 4 us\nR8 (R_TMR) fitted = latch-off (EN low->high resets)\nSLOW trip, overload: U2 ALERT at 10 A (8.8-11.2 A), off in 1.4 ms"
 		(exclude_from_sim no)
 		(at 127 186.34 0)
 		(effects
@@ -3496,7 +3496,7 @@
 		)
 		(uuid "e8a82a14-24e1-5f18-98a3-6ca9059e0039")
 	)
-	(text "UVLO rising 8.83-10.03 V: on at 10.8 V\nOV rising 39.12-43.58 V: no trip at 37.8 V\nOV falling 36.10 V or more: releases on a 36 V bus\n(DS Fig 7-5, eq. 12, 13)"
+	(text "UVLO rising 8.81-10.05 V: on at 10.8 V\nOV rising 39.03-43.67 V: no trip at 37.8 V\nOV falling 36.02 V or more: releases on a 36 V bus\n(DS Fig 7-5, eq. 12, 13)"
 		(exclude_from_sim no)
 		(at 63.5 184.15 0)
 		(effects
