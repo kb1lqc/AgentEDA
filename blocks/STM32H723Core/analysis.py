@@ -73,9 +73,10 @@ def cap_factors(sel):
 
 
 def r_factor():
-    """ERJ-3EKF factor over tolerance and temperature coefficient (25 degC reference)."""
-    tol, tcr = erj.param("tol"), erj.param("tcr_10r_1m")
-    return wca(lambda tol, tcr, t: erj.calc.resistance_worst(1.0, tol, tcr, t, 25.0), tol=tol, tcr=tcr, t=TA)
+    """ERJ-3EKF factor over tolerance, temperature coefficient (25 degC reference) and the solder-heat test limit."""
+    tol, tcr, sh = erj.param("tol"), erj.param("tcr_10r_1m"), erj.param("perf_soldering_heat").max
+    r = wca(lambda tol, tcr, t: erj.calc.resistance_worst(1.0, tol, tcr, t, 25.0), tol=tol, tcr=tcr, t=TA)
+    return Param(min=r.min - sh, max=r.max + sh, unit="1")
 
 
 def req_tj_max():

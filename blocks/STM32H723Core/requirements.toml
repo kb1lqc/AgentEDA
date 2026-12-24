@@ -10,7 +10,7 @@
 #   transducer simulator board with its own precision converters on SPI.
 # LEVEL: ground support equipment, not flight: commercial or industrial parts, no redundancy, worst-case analysis kept.
 # OUT OF SCOPE (owner): 3.3 V supply, USB connector with ESD and optional isolation, Ethernet PHY with its own crystal and jack
-#   (each a separate block); EN pull-downs (HighSideSwitchMonitor, after PR 22); GPIO assignment, GPIO voltages and connector ESD (board);
+#   (each a separate block); EN pull-downs (HighSideSwitchMonitor, a follow-up PR); GPIO assignment, GPIO voltages and connector ESD (board);
 #   calibration, link-loss behaviour (firmware); emergency power removal (rack: an EN pin stuck high cannot be cleared by firmware);
 #   guaranteed ADC accuracy (the datasheet gives typical figures only); layout (not started).
 #
