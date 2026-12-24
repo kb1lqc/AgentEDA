@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-from . import kicad, ratings, series
+from . import kicad, ratings, series, simsurfing
 from .part import (MARK_RE, ROOT, load_calc, merge_variant, part_dirs, read_toml, variants_of)
 from .units import to_si
 
@@ -254,6 +254,8 @@ def check_folder(folder):
     out += check_kicad(pins, info, folder) + check_land(data.get("land"), params) + ratings.check(folder)
     if info.get("series"):
         out += check_series(info, pins, params, folder)
+        if simsurfing.applies(info) and not any(p.startswith("catalog: ") for p in out):
+            out += simsurfing.check_folder(folder, info)
     out += check_calc(folder, params, check_inputs=not variants)
     for key, t in params.items():
         out += [f"param {key}: variants names unknown variant '{v}'" for v in t.get("variants", []) if v not in variants]

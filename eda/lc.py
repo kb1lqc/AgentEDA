@@ -82,13 +82,14 @@ def _no_marks(x):
 
 def content_hash(it):
     """SHA-256 over an item's canonical content. Part: component.toml and variants.toml without marks, plus the
-    bytes of its symbol, footprint, STEP, catalog.csv and calc.py. Block: requirements.toml without marks, plus the
+    bytes of its symbol, footprint, STEP, catalog.csv, simsurfing.csv and calc.py. Block: requirements.toml without marks, plus the
     bytes of topology.toml, equations.py, analysis.py and <Block>.kicad_sch."""
     d = it.folder
     if it.kind == "part":
         info = read_toml(d / "component.toml").get("part", {})
         tomls = {n: _no_marks(read_toml(d / n)) for n in ("component.toml", "variants.toml") if (d / n).exists()}
-        names = [info.get("kicad_symbol"), info.get("kicad_footprint"), info.get("step"), info.get("catalog"), "calc.py"]
+        names = [info.get("kicad_symbol"), info.get("kicad_footprint"), info.get("step"), info.get("catalog"), "calc.py",
+                 "simsurfing.csv"]
     else:
         tomls = {"requirements.toml": _no_marks(read_toml(d / "requirements.toml"))} \
             if (d / "requirements.toml").exists() else {}

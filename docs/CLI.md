@@ -8,7 +8,7 @@ reruns the ones marked (tested), so they cannot silently go stale.
 Contents: 1 Setup and status, 2 Import a part, 3 Series part numbers, 4 Review, 5 Use a part, 6 Worst-case analysis,
 7 Part equations, 8 Families and capacitor series, 9 Stamp guard, 10 When something fails, 11 The KiCad library,
 12 Lifecycle, 13 Blocks and analysis, 14 Netlist check and boards, 15 Board stress check, 16 Corroboration audit,
-17 Intake: rows, pins, land, models and graphs by script, 18 All gates at once.
+17 Intake: rows, pins, land, models and graphs by script, 18 All gates at once, 19 Capacitance under DC bias.
 
 ## 1. Setup and status
 
@@ -521,7 +521,8 @@ s.mpn          # 'GCM1885C1H101JA16D'
 s.capacitance  # Param(min=95 pF, typ=100 pF, max=105 pF)
 s.part.param("tc")   # Param(min=-3e-05 1/degC, max=3e-05 1/degC)
 ```
-Catalog rows are always `unreviewed`: no mark covers them.
+Catalog rows are always `unreviewed`: no mark covers them. `s.capacitance_at(volts)` gives the typical capacitance of a Murata X7R
+part under DC bias (section 19).
 
 ## 9. Stamp guard
 
@@ -1057,3 +1058,49 @@ the datasheet's nominal height; the footprint file does not change. Changing a f
 `.venv/bin/python -m eda.gates` runs every test file, `eda.check`, `eda.lc status`, `eda.step` (3D models) and `eda.kicad build`, up to four at a time, one
 line each, and prints the output of any that fails. It runs the same tests as `pytest`; use it before every commit.
 Its closing line is `PASS: <n> gates, 0 failed, <n> s`.
+
+## 19. Capacitance under DC bias (eda.simsurfing)
+
+The GCM datasheets print only an example DC bias curve. `parts/Murata/<Series>/simsurfing.csv` holds points of Murata's own
+SimSurfing curves for every X7R row of the catalog, read by script from the page's CSV export. They are **typical curves,
+not limits**: never use one as a min or max, and apply tolerance and temperature on top, once each. C0G rows have none
+(Murata states no DC bias loss).
+```
+.venv/bin/python -m eda.simsurfing show GCM188R71A225KE02 1.2
+GCM188R71A225KE02 | 2.2μF ±10% 10Vdc X7R
+1.2 V DC, 0.01 Vrms, 25 degC | TYPICAL 1.489 uF | -32.3% against nominal
+1.2 V DC, 0.5 Vrms, 25 degC | TYPICAL 2.36 uF | +7.3% against nominal
+source | Murata SimSurfing, exported 2026-12-25, In Production; tolerance and temperature not included
+```
+In Python (existing analyses do not read it; one opts in by calling it):
+```python
+s = part.load("GCM188").select("2.2μF", "10Vdc", "X7R", "±10%")
+s.capacitance_at(1.2)          # Param(typ=...) with typ only, at the lowest AC level held (0.01 Vrms for most, see its cite)
+s.temperature_ratio(-40)       # Param(typ=0.7558...): capacitance at -40 degC over that at 25 degC, 0 V DC, lowest AC level
+s.capacitance_at(1.2, ac=0.5)  # the curve at the page's preset AC level (0.5 or 1 Vrms, by part)
+```
+`temperature_ratio` is a factor, not farads, because both curves already hold the low-ripple loss: multiply
+`capacitance_at` at its lowest AC level by it, once. The 0 V DC curve every
+part has makes that product an approximation on a biased part; `temperature_ratio(degC, volts)` reads a curve taken at that voltage,
+which exists only for the X7R parts of a block, at its working voltages (`fetch --curves temp --dc <V>,...`), and raises for any other. At 0.01 Vrms some parts move far more than the +/-15 % of X7R, which is rated at the datasheet's test level.
+`show` takes a temperature as a third argument.
+
+A voltage or temperature outside the curve, a part SimSurfing does not list and a C0G part raise `ValueError`: nothing is extrapolated or
+taken from a similar part.
+
+- `.venv/bin/python -m eda.simsurfing check [<Series> ...]` is offline and part of `eda.check`: every X7R catalog row has a DC bias curve
+  over its whole rated voltage or a `not_listed` or `no_data` row, numbers are finite and plausible, no row is for a part outside the
+  catalog. A new X7R catalog row therefore needs a fetch.
+- `.venv/bin/python -m eda.simsurfing fetch [<Series or value> ...] [--curves dc,temp,rise] [--dc <V>,...]` drives https://ds.murata.com/simsurfing/ in
+  one browser, one part at a time (`eda/simsurfing_browser.js`; needs Node and Playwright), 5 to 15 s a curve and part. The engineer allowed up to three runs at once,
+  each with its own part names. Raw exports
+  go to the git-ignored `docs/simsurfing/`, and files that already pass are skipped. A file counts only when the part and
+  the conditions in its header match the request. When it prints `STOPPED`, the site refused or slowed down: tell the
+  engineer, do not work around it. Run it only when the engineer asks.
+- `.venv/bin/python -m eda.simsurfing reduce [<Series> ...]` writes `simsurfing.csv` from those files: DC bias at 0, 5, 10, 20 ... 100 % of
+  rated voltage, plus points wherever linear interpolation would miss the export by more than 1 % of nominal. The same
+  input gives the same bytes. It writes nothing for a series with a part missing. The file is part of the part's content
+  hash (`eda.lc`), so a new export of a frozen part needs a revision.
+
+Columns: `value, characteristic, temperature_c, ac_vrms, x, y, production_status, source_date`. `characteristic` is `dc_bias` (x in V, y in F),
+`temp` (x in degC, y in F, at 0 V DC), `temp_dc<V>V` (the same at that DC voltage), `temp_rise_<frequency>` (x in Arms, y in degC), `not_listed`, or `no_data` (Murata lists the part but exports zeros only).

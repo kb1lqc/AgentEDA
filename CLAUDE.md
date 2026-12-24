@@ -22,9 +22,10 @@ documented.
 ## Scripts first
 - A deterministic script does every step it can: `eda.newpart`, `eda.vendor`, `eda.fetch`, `eda.extract.*`,
   `eda.intake`, `eda.step`, `eda.check`, `eda.review`, `eda.kicad`, `eda.lc`, `eda.report`, `eda.coverage`,
-  `eda.netcheck`, `eda.figures`, `eda.readme`, `eda.gates`.
+  `eda.netcheck`, `eda.figures`, `eda.readme`, `eda.simsurfing`, `eda.gates`.
 - A repeatable step with no script gets one: write it in `eda/` with a test in `tests/`, stdlib only, then use it.
   Model judgement is for reading datasheet page images and deciding what a row means.
+- Before importing data for many parts, or writing a script that fetches, reduces or checks part data, load `library-data`.
 
 ## Numbers
 - Every number comes from a cited datasheet row in `parts/<Mfr>/<Value>/component.toml`, with its conditions
@@ -34,6 +35,11 @@ documented.
 - A script may write a row (`eda.intake`) only when two readers agree on its numbers, the PDF text and the rendered
   page image, or when a sister part's row is proven on the new sheet. Such a row carries `origin = "script"`, no mark,
   and is unreviewed until the engineer marks it. Never add `origin` by hand, and remove it when you rewrite the row.
+- X7R capacitance under DC bias comes from `parts/Murata/<Series>/simsurfing.csv` (`eda.simsurfing show`, `Selection.capacitance_at`, `.temperature_ratio`; docs/CLI.md
+  section 19). It is Murata's TYPICAL curve: never a min or max, never "guaranteed"; tolerance and temperature go on top, once
+  each. A part marked not listed has no curve: never fill it in from a similar part. `eda.simsurfing fetch` uses Murata's
+  site: run it only when the engineer asks, never read the site's scripts or call its internal addresses, and
+  never commit `docs/simsurfing/`.
 - What a script could not settle is a question, never a guess. Answer one that will come back as a rule
   (`eda.intake rule`), from the page and not from memory; use `--this-part` when it depends on this datasheet.
 - Never edit a reviewed row to make a test pass. If a row looks wrong, report it with the page.

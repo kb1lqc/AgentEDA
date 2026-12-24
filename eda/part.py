@@ -264,6 +264,24 @@ class Selection:
     rated_voltage: Param
     part: Part
 
+    def capacitance_at(self, volts, ac=None):
+        """TYPICAL capacitance at `volts` DC, 25 degC, from the series' simsurfing.csv (eda.simsurfing), as a Param with typ
+        only. ac: Vrms level, default the lowest held. Tolerance and temperature are not in it. ValueError when the part
+        has no curve or `volts` is outside it."""
+        from . import simsurfing
+        p = simsurfing.capacitance_at(self.part.path, self.value, volts, ac)
+        _record(p.ref, p.review)
+        return p
+
+    def temperature_ratio(self, temp_c, volts=0.0):
+        """TYPICAL capacitance at `temp_c` degC over that at 25 degC, at `volts` DC, lowest AC level, as a Param with typ only:
+        a factor for capacitance_at the same voltage. volts: 0, or a voltage the part has a curve at. ValueError outside
+        the curve or when there is none."""
+        from . import simsurfing
+        p = simsurfing.temperature_ratio(self.part.path, self.value, temp_c, volts)
+        _record(p.ref, p.review)
+        return p
+
 
 def _rail(key, rails, pin, bounds=True):
     if pin not in rails:

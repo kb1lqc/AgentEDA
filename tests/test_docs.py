@@ -44,7 +44,7 @@ def test_no_human_cli_instructions():
 def test_design_skills_load_and_are_named_in_the_rules():
     rules = (ROOT / "CLAUDE.md").read_text()
     names = {d.name for d in (ROOT / ".claude" / "skills").iterdir() if d.is_dir()}
-    assert {"agent-roles", "ee-design", "schematic-style", "reusable-blocks"} <= names
+    assert {"agent-roles", "ee-design", "schematic-style", "reusable-blocks", "library-data"} <= names
     for name in sorted(names):
         text = (ROOT / ".claude" / "skills" / name / "SKILL.md").read_text()
         head = re.match(r"---\nname: (\S+)\ndescription: (.+)\n---\n", text)
