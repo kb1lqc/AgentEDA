@@ -2,7 +2,7 @@
 from eda.wca (min = worst margin, >= 0 passes).
 
 Datasheet numbers are read from the library (load(...).param(...)); every other number is in topology.toml [design] with its
-basis. LED-I has no function: the LED datasheet prints no minimum forward voltage (requirements.toml, PENDING).
+basis.
 
 ESTIMATES and ASSUMPTIONS: theta_JB is judged from the board temperature at the package (ta_max_c); the VDD pins share the current equally; the pin's output
 resistance comes from its VOL limit; SPI and RMII load capacitances are assumed; the VREFBUF output is its 30 degC row; the
@@ -134,6 +134,11 @@ def req_boot_low():
     r = r_factor()
     return wca(lambda v3v3, r_f: mcu.calc.vil_boot0_max(v3v3) - ilkg * D["r_boot_ohm"] * r_f - lim,
                v3v3=V3V3, r_f=Param(min=r.min, max=r.max), unit="V")
+
+
+def req_led_i():
+    lim, r = min(limit(HERE, "LED-I"), mcu.param("abs_i_io").max), r_factor()
+    return wca(lambda v3v3, r_f: lim - v3v3 / (D["r_led_ohm"] * r_f), v3v3=V3V3, r_f=Param(min=r.min, max=r.max), unit="A")
 
 
 def req_xtal_start():

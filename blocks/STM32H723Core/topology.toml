@@ -138,7 +138,7 @@ design = {value = "r_boot_ohm"}
 
 [role.R_LED]
 part = "ERJ-3EKF"
-mpn = "ERJ3EKF1001V"
+mpn = "ERJ3EKF1801V"
 design = {value = "r_led_ohm"}
 
 [role.SW_BOOT]
@@ -256,7 +256,7 @@ ta_max_c = 70.0
 f_cpu_hz = 300000000.0
 i_block_max_a = 0.4
 i_led_max_a = 0.002
-r_led_ohm = 1000.0
+r_led_ohm = 1800.0
 r_boot_ohm = 10000.0
 cvref_f = 1e-06
 cvref_tolerance = "+/-10%"
@@ -289,7 +289,7 @@ ta_max_c = "engineer 2026-12-24 (/grill-block, kept at 70 degC): board temperatu
 f_cpu_hz = "engineer 2026-12-24 (/grill-block): 300 MHz at VOS1. Ethernet timing is specified at VOS1 (DS p.211). Parameter; the supply current row read depends on it"
 i_block_max_a = "DESIGN CHOICE 2026-12-24, raised from 0.35 to fit USB and port switching: the block's share of the 600 mA supply; loads on the GPIO ports are the board's"
 i_led_max_a = "engineer 2026-12-24 (/grill-block): LED biased far below 20 mA"
-r_led_ohm = "DESIGN CHOICE 2026-12-24: 0.4 to 1.4 mA with a 2.0 to 2.4 V red LED and up to 0.4 V lost in the pin (OI-led-vf: the LED datasheet prints no minimum forward voltage)"
+r_led_ohm = "engineer 2026-12-24: 1.8 kohm, so LED-I holds even with the LED shorted"
 r_boot_ohm = "DESIGN CHOICE 2026-12-24: BOOT0 pull-down, a value already in the library"
 cvref_f = "DS p.181, Table 88, CL typ: VREFBUF load capacitor"
 cvref_tolerance = "DESIGN CHOICE 2026-12-24"
@@ -410,3 +410,18 @@ t_read_max_s = "engineer 2026-12-24 (/grill-block): every channel at 5 kHz, the 
 "GCM188:ac_peak" = "rail and reset capacitors carry no AC or pulse load; the crystal capacitors swing by V3V3 at most, on a 100 V C0G part; owner: module"
 "ERJ-3EKF:v_overload" = "overload test voltage, far above the 3.3 V rail; owner: module"
 "ERJ-3EKF:rcwv_rule" = "formula rating, far above the 3.3 V rail; owner: module"
+
+# Buttons, header, LED and crystal: engineer 2026-12-24.
+"PTS810SJK250SMTRLFS:v_max" = "contacts switch the 3.3 V rail or NRST; owner: module"
+"PTS810SJK250SMTRLFS:i_max" = "the BOOT button carries V3V3 through R_BOOT; the RESET button also discharges C_NRST, a pulse the datasheet does not rate, in ST's own reset circuit (DS p.135, Figure 18); owner: module"
+"PTS810SJK250SMTRLFS:v_dielectric" = "factory test voltage; owner: module"
+"FTSH-105-01-L-DV-K-P:v_max" = "3.3 V debug signals; owner: module"
+"FTSH-105-01-L-DV-K-P:i_max" = "debug signals and the probe's voltage sense only, no power through the header; owner: module"
+"150060RS75000:p_diss" = "LED-I limits the current far below the rating; owner: module"
+"150060RS75000:if_peak" = "LED-I limits the current, no pulsed drive above it; owner: module"
+"150060RS75000:if_max" = "LED-I limits the current far below the rating, also derated at ta_max_c (DS p.4, Derating Curve); owner: module"
+"150060RS75000:vr" = "the pin and the LED return never reverse it: PG0 drives between GND and V3V3; owner: module"
+"150060RS75000:esd_hbm" = "handling; owner: module"
+"150060RS75000:tj_max" = "LED-I limits the heat; no thermal resistance is printed; owner: module"
+"ABM8-25.000MHZ-10-D1G-T:drive" = "depends on the oscillator swing: measured on the first board (OI-xtal-drive); owner: module"
+"ABM8-25.000MHZ-10-D1G-T:t_stg" = "storage; owner: module"

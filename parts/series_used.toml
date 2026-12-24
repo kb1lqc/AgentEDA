@@ -2478,6 +2478,10 @@ pn = "ERJ3EKF17R8V"
 series = "Panasonic/ERJ-3EKF"
 
 [[part]]
+pn = "ERJ3EKF1801V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
 pn = "ERJ3EKF1820V"
 series = "Panasonic/ERJ-3EKF"
 
