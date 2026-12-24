@@ -25,7 +25,7 @@ import sys
 from pathlib import Path
 
 from . import series
-from .part import ROOT, read_toml
+from .part import ROOT, find, merge_variant, production_warning, read_toml, variants_of
 
 PROPERTIES = ("value", "tolerance", "voltage", "dielectric")
 
@@ -111,6 +111,23 @@ def check(block_dir, root=ROOT, changes=None):
     for extra in sorted((loaded or set()) - {r.get("part") for r in roles.values()}):
         problems.append(f"analysis.py loads {extra}, which no role uses")
     return lines, problems
+
+
+def production_warnings(block_dir, root=ROOT):
+    """One text per role whose part has a [part] production_status (eda.part.PRODUCTION_STATUS)."""
+    out = []
+    for name, r in read_toml(Path(block_dir) / "topology.toml").get("role", {}).items():
+        try:
+            folder, variant = find(r.get("part", ""), root)
+        except FileNotFoundError:
+            continue  # check() reports it
+        raw, variants = read_toml(folder / "component.toml"), variants_of(folder)
+        infos = [raw.get("part", {})]
+        if variants:
+            infos = [merge_variant(raw, variants, v)["part"] for v, own in variants.items()
+                     if v == variant or (variant is None and r.get("mpn") in (own.get("mpn"), *own.get("alternates", [])))]
+        out += [f"role {name}: {r.get('mpn') or r['part']} is {w}" for w in map(production_warning, infos) if w]
+    return out
 
 
 def blocks(root=ROOT):

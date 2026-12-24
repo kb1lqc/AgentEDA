@@ -21,7 +21,8 @@ The `/status` command runs `eda.gates` (section 18) and `eda.review list`. `eda.
 PASS: 34 parts, 2 blocks, 0 errors, 0 without datasheet_url (open items)
 ```
 `FAIL` lines name the part and the problem (`parts/<Mfr>/<Value>: pin 1: missing 'cite'`). One part only:
-`.venv/bin/python -m eda.check INA821IDGK`.
+`.venv/bin/python -m eda.check INA821IDGK`. A `WARNING: <Block>: role ...` line names a block role whose part the datasheet marks as not for new
+designs (section 3, production status); it is not an error, and the closing line counts them when there are any.
 
 ## 2. Import a part
 
@@ -230,6 +231,20 @@ GCM188 | OK | 40 part numbers
 PASS: std 4 series, 1050 part numbers added, 8 already listed
 ```
 A name that is not a resistor or capacitor series is a FAIL and nothing is written.
+
+**Production status.** Where a datasheet prints that a part is not recommended for new designs, its `[part]` table says so:
+```toml
+production_status      = "NRFND"
+production_status_cite = "DS p.10, Ratings <+/-1 %>, ERJ8EN row: ..."
+```
+No field means "not stated", never "active": nobody checked more than the datasheet. `eda.check` accepts only the words in
+`eda.part.PRODUCTION_STATUS` and needs the cite. `pn` and `std` add a line when they add such a part number:
+```
+ERJ8ENF1002V | OK | Panasonic/ERJ-8ENF: 10000 ohm
+ERJ8ENF1002V | WARNING | NRFND: not recommended for new designs (DS p.10, Ratings <+/-1 %>, ERJ8EN row: NRFND mark, legend 'Not recommended for new design' (also pp.9 and 11))
+PASS: 1 part numbers, 0 FAIL
+```
+Tell the engineer about every WARNING.
 
 In Python: `eda.series.decode("ERJ3EKF1002V")` returns an object with `.pn`, `.series` (`ERJ-3EKF`), `.value`
 (`10000.0` ohm), `.code` and `.folder`.
@@ -489,6 +504,50 @@ for x, p in sweep(vout, "vin", [4.5, 5, 5.5], r1=r1, r2=r2):
 `wca(..., samples=N)` also tries N interior points per input, for a function that is not monotonic. An input with no
 `min` or `max` (a typical-only or text rating) raises an error that names it: give it a bound explicitly. Inputs read
 through `part.param(...)` carry their row, so an analysis can report which rows it used and whether they are reviewed.
+
+### Worst-case resistor (eda.resistor)
+
+One factor R / R_nominal for a Panasonic ERA or ERJ resistor, from the rows of its series, at one of three stages:
+
+| Stage | Holds |
+|---|---|
+| `new` | (1 ± tolerance)(1 ± TCR x (t - t_ref)); t_ref is the first temperature of the T.C.R. test, read from the row (25 degC) |
+| `soldered` | `new`, plus the soldering heat test limit |
+| `aged` | `soldered`, plus the endurance test limit |
+
+```
+.venv/bin/python -m eda.resistor show ERA3AEB103V 0 70
+ERA3AEB103V | ERA-3AEB | 10000 ohm | resistor at 0 to 70 degC
+new | 9978.761 to 10021.26 ohm | -0.2124 % to +0.2126 % | factor 0.997876 to 1.002126
+soldered | 9968.761 to 10031.26 ohm | -0.3124 % to +0.3126 % | factor 0.996876 to 1.003126
+aged | 9958.761 to 10041.26 ohm | -0.4124 % to +0.4126 % | factor 0.995876 to 1.004126
+new adds:
+  tolerance | +/-0.1 % | ERA-3AEB:tol | unreviewed | ...
+  ...
+aged adds:
+  endurance test limit | +/-0.1 % | ERA-3AEB:perf_endurance_85c | unreviewed | 85 degC, rated voltage, 1.5 h ON / 0.5 h OFF, 1000 h | ...
+not in any window (separate tests on separate samples):
+  overload test limit | +/-0.1 % | ERA-3AEB:perf_overload | unreviewed | ...
+  ...
+```
+In code:
+```python
+from eda.resistor import window
+w = window("ERA-3AEB", 0, 70, "aged")   # or a loaded part; the temperature of the resistor itself, self-heating included
+w.factor    # Param, typ = 1, min 0.995876, max 1.004126: an input for eda.wca
+w.terms     # the rows in it: .name, .ref, .param, .cite, .review, .conditions
+w.others    # the five other performance tests, which are not in it
+```
+- **Endurance test limit** is its only name. It is the change allowed after the hours, temperature and load in the row. It is not a limit for
+  the life of a product, and a longer or hotter use is not covered.
+- The seven performance tests run on separate samples, so they are never all added. When a board really sees one of the other
+  five (damp heat, say), that is a decision for the engineer.
+- `ValueError`: a part outside the seven series, a temperature outside `category_temp`, a missing, doubled or uncited row, an unexpected
+  unit. WSK shunts are refused because their limits add a fixed resistance to the percentage.
+- `.venv/bin/python -m eda.resistor check` tests the rows of all seven series offline, and `eda.check` runs the same test.
+
+HighSideSwitchMonitor does not use it: its hand-written `RF_BOL` and `RJ_BOL` equal the `soldered` stage
+(`tests/test_resistor.py`). Taking endurance into a block is the engineer's decision.
 
 ## 7. Part equations (tested)
 

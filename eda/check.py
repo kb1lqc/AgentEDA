@@ -1,7 +1,8 @@
 """Structural checks of parts/<Mfr>/<Value>/: python -m eda.check [part dirs or Values...]
 
 Prints one line per problem, then `PASS` or `FAIL` with counts; exit 1 on any error. A missing datasheet file is
-not a problem (PDFs are not committed); an empty datasheet_url is counted as an open item, not an error.
+not a problem (PDFs are not committed); an empty datasheet_url is counted as an open item, not an error. A block role
+whose part has a [part] production_status (NRFND) gives a WARNING line, which is no error either.
 """
 
 import ast
@@ -10,8 +11,8 @@ import re
 import sys
 from pathlib import Path
 
-from . import kicad, ratings, series
-from .part import (MARK_RE, ROOT, load_calc, merge_variant, part_dirs, read_toml, variants_of)
+from . import kicad, ratings, resistor, series
+from .part import (MARK_RE, PRODUCTION_STATUS, ROOT, load_calc, merge_variant, part_dirs, read_toml, variants_of)
 from .units import to_si
 
 PART_FIELDS = ["value", "mpn", "manufacturer", "description", "category", "package", "datasheet_url",
@@ -47,6 +48,20 @@ def check_part(info, folder, family=False):
     url = info.get("datasheet_url", "")
     if url and not str(url).startswith(("http://", "https://")):
         out.append(f"datasheet_url must start with http:// or https:// (got '{url}')")
+    return out + check_production(info)
+
+
+def check_production(info):
+    """production_status: a known printed status, with its cite. Absent means the datasheet states none."""
+    status, cite = info.get("production_status"), info.get("production_status_cite")
+    if status is None and cite is None:
+        return []
+    out = []
+    if status not in PRODUCTION_STATUS:
+        out.append(f"[part] production_status '{status}' is not one of {', '.join(PRODUCTION_STATUS)}; leave the field out "
+                   "when the datasheet states none")
+    if not CITE_RE.match(str(cite or "")):
+        out.append(f"[part] production_status_cite '{cite}' is not 'DS p.<n>, <table>, <row>'")
     return out
 
 
@@ -254,12 +269,15 @@ def check_folder(folder):
     out += check_kicad(pins, info, folder) + check_land(data.get("land"), params) + ratings.check(folder)
     if info.get("series"):
         out += check_series(info, pins, params, folder)
+    if folder.name in resistor.SERIES:
+        out += resistor.problems(folder)
     out += check_calc(folder, params, check_inputs=not variants)
     for key, t in params.items():
         out += [f"param {key}: variants names unknown variant '{v}'" for v in t.get("variants", []) if v not in variants]
     for name, own in sorted(variants.items()):
         merged = merge_variant(data, variants, name)
         found = [f"must set its own {f}" for f in ("mpn", "alternates", "temp_grade") if f not in own]
+        found += check_production(own)
         for key, t in own.get("param", {}).items():
             found += check_param(key, t, names)
         found += check_calc(folder, merged["param"])
@@ -271,7 +289,7 @@ def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
     from .part import find
     folders = [find(a)[0] for a in args] if args else part_dirs()
-    errors, open_items = 0, 0
+    errors, open_items, warnings = 0, 0, 0
     for folder in folders:
         problems = check_folder(folder)
         info = read_toml(folder / "component.toml").get("part", {})
@@ -285,12 +303,18 @@ def main(argv=None):
         for p in roles.check(b)[1]:
             print(f"{b.relative_to(ROOT)}: {p}")
             errors += 1
+        for w in roles.production_warnings(b):
+            print(f"WARNING: {b.name}: {w}")
+            warnings += 1
+    for name in [] if args else sorted(set(resistor.SERIES) - {f.name for f in folders}):
+        print(f"eda.resistor: series {name} is not in parts/")
+        errors += 1
     pdfs = sorted(p for p in (ROOT / "parts").rglob("*") if p.suffix.lower() == ".pdf")
     for p in pdfs:
         print(f"{p.relative_to(ROOT)}: datasheet PDFs are never committed; keep them in docs/datasheets/")
     errors += len(pdfs)
     verdict = "PASS" if errors == 0 and folders else "FAIL"
-    print(f"{verdict}: {len(folders)} parts, {f'{len(blocks)} blocks, ' if blocks else ''}{errors} errors, {open_items} without datasheet_url (open items)")
+    print(f"{verdict}: {len(folders)} parts, {f'{len(blocks)} blocks, ' if blocks else ''}{errors} errors, {f'{warnings} warnings, ' if warnings else ''}{open_items} without datasheet_url (open items)")
     return 0 if verdict == "PASS" else 1
 
 

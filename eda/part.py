@@ -25,6 +25,8 @@ PARTS = ROOT / "parts"
 META = ("name", "symbol", "kind", "scope", "conditions", "cite", "note", "min_ref", "max_ref", "typ_ref", "curve", "text")
 MARK_RE = re.compile(r"^(\S+) (\d{4}-\d{2}-\d{2}) ([0-9a-f]{12})\Z")
 NOT_HASHED = ("verified", "reviewed")
+# [part] production_status as a datasheet prints it -> its meaning. No field means "not stated", never "active".
+PRODUCTION_STATUS = {"NRFND": "not recommended for new designs"}
 USED = {}  # "<Value>:<key>" -> review state, for every row an analysis read in this process
 
 
@@ -339,6 +341,12 @@ def merge_variant(raw, variants, name):
               if name in t.get("variants", [name])}
     params.update(own.get("param", {}))
     return {**raw, "part": part, "param": params}
+
+
+def production_warning(info):
+    """'NRFND: not recommended for new designs (<cite>)' for a [part] table with a production_status, else None."""
+    status = info.get("production_status")
+    return status and f"{status}: {PRODUCTION_STATUS.get(status, 'unknown status')} ({info.get('production_status_cite')})"
 
 
 def part_dirs(root=None):
