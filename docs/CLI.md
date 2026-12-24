@@ -526,7 +526,7 @@ new adds:
   ...
 aged adds:
   endurance test limit | +/-0.1 % | ERA-3AEB:perf_endurance_85c | unreviewed | 85 degC, rated voltage, 1.5 h ON / 0.5 h OFF, 1000 h | ...
-not in any window (separate tests on separate samples):
+not in any window (separate tests):
   overload test limit | +/-0.1 % | ERA-3AEB:perf_overload | unreviewed | ...
   ...
 ```
@@ -540,7 +540,9 @@ w.others    # the five other performance tests, which are not in it
 ```
 - **Endurance test limit** is its only name. It is the change allowed after the hours, temperature and load in the row. It is not a limit for
   the life of a product, and a longer or hotter use is not covered.
-- The seven performance tests run on separate samples, so they are never all added. When a board really sees one of the other
+- The two test limits are added. Each is printed as a change (ΔR) in its test, so multiplying the terms would put the
+  maximum slightly higher (ERJ-3EKF, 0 to 70 degC, aged: 1.045184, not 1.044545).
+- The seven performance tests are separate tests, so they are never all added. When a board really sees one of the other
   five (damp heat, say), that is a decision for the engineer.
 - `ValueError`: a part outside the seven series, a temperature outside `category_temp`, a missing, doubled or uncited row, an unexpected
   unit. WSK shunts are refused because their limits add a fixed resistance to the percentage.

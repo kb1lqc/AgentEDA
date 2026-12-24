@@ -15,8 +15,10 @@ Stages, each holding the one before it:
     soldered   + the soldering heat test limit
     aged       + the endurance test limit: the change allowed after a test of the hours, temperature and load its row
                states. It says nothing about a longer time or another load.
-The performance tests are separate tests on separate samples, so they are never all added: the other five are returned
-beside the window (Window.others), not in it. t_ref is the first temperature of the T.C.R. test, read from the row.
+The performance tests are separate tests, so they are never all added: the other five are returned beside the window
+(Window.others), not in it. The test limits are added, as in the hand-written factors of HighSideSwitchMonitor; each is
+printed as a change (delta R) in its test, so multiplying them would put the maximum slightly higher. t_ref is the first
+temperature of the T.C.R. test, read from the row.
 
 In scope are the series of SERIES only. Another resistor is refused with a ValueError, WSK because its test limits add a
 fixed resistance to the percentage, which no factor for every value can hold. So are a temperature outside the category
@@ -118,10 +120,10 @@ def _rows(p):
              Term("soldering heat test limit", "perf_soldering_heat", "soldered", _row(p, "perf_soldering_heat", "1")),
              Term("endurance test limit", endurance, "aged", _row(p, endurance, "1"))]
     others = [Term(name, key, None, _row(p, key, "1")) for key, name in OTHER_TESTS.items()]
-    ref = T_REF.search(terms[1].conditions or "")
+    ref = T_REF.search(str(terms[1].conditions))
     if not ref:
         raise ValueError(f"{p.path.name}:{tcr}: conditions do not state 'T.C.R. test at <t> degC / <t> degC'")
-    if not HOURS.search(terms[3].conditions or ""):
+    if not HOURS.search(str(terms[3].conditions)):
         raise ValueError(f"{p.path.name}:{endurance}: conditions do not state the hours of the test")
     if not callable(getattr(p.calc, "resistance_worst", None)):
         raise ValueError(f"{p.path.name}: calc.py has no resistance_worst")
@@ -197,7 +199,7 @@ def show(pn, t_lo, t_hi, root=None):
                      f"{(f.max - 1) * 100:+.4f} % | factor {f.min:.6f} to {f.max:.6f}")
     for s in STAGES:
         lines += [f"{s} adds:"] + [_term_line(t) for t in w["aged"].terms if t.stage == s]
-    lines += ["not in any window (separate tests on separate samples):"] + [_term_line(t) for t in w["aged"].others]
+    lines += ["not in any window (separate tests):"] + [_term_line(t) for t in w["aged"].others]
     return lines
 
 

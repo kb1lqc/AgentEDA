@@ -76,6 +76,7 @@ def test_a_temperature_outside_the_category_range_is_refused(tmp_path, lo, hi):
     ({"tcr_x": (1000, "%", "T.C.R. test at +30 degC / +90 degC")}, "need '1/degC'"),
     ({"tcr_x": (1000, "ppm/degC", "")}, "conditions do not state"),
     ({"perf_endurance_60c": (5, "%", "60 degC")}, "do not state the hours"),
+    ({"perf_endurance_60c": 'min = -5\nmax = 5\nunit = "%"\nconditions = 500\ncite = "DS p.1, T, R"'}, "do not state the hours"),
     ({"tol": 'min = -1\nmax = 2\nunit = "%"\ncite = "DS p.1, T, R"'}, "not symmetric"),
     ({"tol": 'max = 2\nunit = "%"\ncite = "DS p.1, T, R"'}, "needs min and max"),
     ({"tol": 'min = -2\nmax = 2\nunit = "%"'}, "no cite"),
@@ -112,6 +113,15 @@ def test_the_library_passes_and_soldered_is_the_factor_of_the_block():
         assert (got.min, got.max) == pytest.approx((f.min, f.max), abs=1e-12)
 
 
+def test_the_multiplied_maximum_quoted_in_the_reference():
+    w = resistor.window("ERJ-3EKF", 0, 70, "aged")
+    high = resistor.window("ERJ-3EKF", 0, 70, "new").factor.max
+    for t in w.terms[2:]:
+        high *= 1 + t.param.max
+    text = (part.ROOT / "docs" / "CLI.md").read_text(encoding="utf-8")
+    assert f"aged: {high:.6f}, not {w.factor.max:.6f}" in text
+
+
 def test_show(capsys):
     assert resistor.main(["show", "ERA3AEB103V", "0", "70"]) == 0
     out = capsys.readouterr().out
@@ -134,6 +144,19 @@ def test_the_status_needs_a_known_word_and_a_cite():
     assert "not one of NRFND" in eda_check.check_production({"production_status": "active", "production_status_cite": cite})[0]
     assert "production_status_cite" in eda_check.check_production({"production_status": "NRFND"})[0]
     assert "production_status 'None'" in eda_check.check_production({"production_status_cite": cite})[0]
+
+
+def test_a_family_warns_for_the_variant_that_has_it_and_for_a_role_that_names_none(tmp_path):
+    d = tmp_path / "parts" / "Acme" / "FAM"
+    d.mkdir(parents=True)
+    part_table = '[part]\nvalue = "FAM"\n'
+    mark = 'production_status = "NRFND"\nproduction_status_cite = "DS p.1, T, R"\n'
+    topo = '[role.A]\npart = "FAM"\nmpn = "V1R"\n[role.B]\npart = "FAM"\nmpn = "V2R"\n[role.C]\npart = "FAM"\n'
+    (tmp_path / "topology.toml").write_text(topo)
+    for family, variant, want in (("", mark, "A"), (mark, "", "ABC")):
+        (d / "component.toml").write_text(part_table + family)
+        (d / "variants.toml").write_text(f'[variant.V1]\nmpn = "V1R"\n{variant}[variant.V2]\nmpn = "V2R"\n')
+        assert "".join(w[5] for w in roles.production_warnings(tmp_path, tmp_path)) == want
 
 
 def test_a_block_role_on_such_a_part_is_a_warning_not_an_error(tmp_path, monkeypatch, capsys):

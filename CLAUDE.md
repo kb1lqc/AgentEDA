@@ -119,8 +119,8 @@ documented.
   `calc.py` next to the part (only `import math`; `EXAMPLES` and `INPUTS` per `eda.check`).
 - Every block follows the method in `docs/BLOCK_ANALYSIS.md` and shows its math in `ANALYSIS.md`, in the format given there. Never
   invent another format for one block: change the standard, its scripts and every block that has the page together.
-- The worst-case factor of a Panasonic ERA or ERJ resistor comes from `eda.resistor` (`window(part, t_lo, t_hi, stage)`), not from factors
-  written by hand. Its `aged` stage adds the "endurance test limit": use that name, never "end of life". Which stage a
+- In new analysis code the worst-case factor of a resistor of the series in `eda.resistor.SERIES` comes from `eda.resistor`
+  (`window(part, t_lo, t_hi, stage)`), not from factors written by hand; an existing block changes only when the engineer asks. Its `aged` stage adds the "endurance test limit": use that name, never "end of life". Which stage a
   block is judged at is the engineer's decision.
 - `eda.coverage <Block>` lists every limiting row of the block's parts and what checks it; an OPEN row is a question
   for the engineer, and a `[coverage]` exclusion in `topology.toml` is written only on their word.

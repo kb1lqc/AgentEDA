@@ -125,7 +125,7 @@ def production_warnings(block_dir, root=ROOT):
         infos = [raw.get("part", {})]
         if variants:
             infos = [merge_variant(raw, variants, v)["part"] for v, own in variants.items()
-                     if v == variant or (variant is None and r.get("mpn") in (own.get("mpn"), *own.get("alternates", [])))]
+                     if v == variant or (variant is None and r.get("mpn") in (own.get("mpn"), *own.get("alternates", [])))] or infos
         out += [f"role {name}: {r.get('mpn') or r['part']} is {w}" for w in map(production_warning, infos) if w]
     return out
 
