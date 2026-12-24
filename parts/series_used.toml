@@ -2478,6 +2478,10 @@ pn = "ERJ3EKF17R8V"
 series = "Panasonic/ERJ-3EKF"
 
 [[part]]
+pn = "ERJ3EKF1801V"
+series = "Panasonic/ERJ-3EKF"
+
+[[part]]
 pn = "ERJ3EKF1820V"
 series = "Panasonic/ERJ-3EKF"
 
@@ -4226,11 +4230,23 @@ pn = "GCM1885C1H822JA16D"
 series = "Murata/GCM188"
 
 [[part]]
+pn = "GCM1885C2A100JA16D"
+series = "Murata/GCM188"
+
+[[part]]
 pn = "GCM1885C2A471JA16D"
 series = "Murata/GCM188"
 
 [[part]]
 pn = "GCM1885C2A682JE02D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM188R71A225KE02D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM188R71C105KA64D"
 series = "Murata/GCM188"
 
 [[part]]
@@ -4294,8 +4310,20 @@ pn = "GCM188R71H683KA57D"
 series = "Murata/GCM188"
 
 [[part]]
+pn = "GCM21BR71C225KA64L"
+series = "Murata/GCM21B"
+
+[[part]]
+pn = "GCM21BR71E105KA56L"
+series = "Murata/GCM21B"
+
+[[part]]
 pn = "GCM21BR71H474KA55L"
 series = "Murata/GCM21B"
+
+[[part]]
+pn = "GCM31CR71C475KA37L"
+series = "Murata/GCM31C"
 
 [[part]]
 pn = "WSK25125L000FEA"

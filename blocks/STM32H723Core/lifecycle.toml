@@ -1,0 +1,13 @@
+# Lifecycle of STM32H723Core (python -m eda.lc). Edited only by eda.lc; promote is the engineer's.
+
+[[rev]]
+n = 1
+hash = "0f4ff3df8a3756c55d39612611a9d39157f54e92c37bf9096b8563bcee0db7ed"
+state = "Draft"
+
+[[rev.history]]
+from = ""
+to = "Draft"
+who = "eda.lc"
+date = "2026-12-24"
+reason = "new block from /grill-block 2026-12-24: requirements and topology approved; no analysis or sheet yet"

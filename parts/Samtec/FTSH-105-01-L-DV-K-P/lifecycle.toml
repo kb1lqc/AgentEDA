@@ -1,0 +1,14 @@
+# Lifecycle of FTSH-105-01-L-DV-K-P (python -m eda.lc). Edited only by eda.lc; promote is the engineer's.
+
+[[rev]]
+n = 1
+hash = "ad7892b364f8cc0225a00418636ca4552200194aa03c75f5a89de66716ae6092"
+state = "Draft"
+datasheet_sha256 = "f918233908dd8d2fc733c6bbf6582018be9acad50f1e193c27f8dc1e734ee754"
+
+[[rev.history]]
+from = ""
+to = "Draft"
+who = "eda.lc"
+date = "2026-12-24"
+reason = "python -m eda.newpart"

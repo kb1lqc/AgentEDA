@@ -1,0 +1,142 @@
+# STM32H723Core requirements (grill 2026-12-24, approved by the engineer the same day; unreviewed, /review stamps them).
+# limit: a number in `unit`, a library row "<Value>:<key>.<min|typ|max>" or "design:<key>" (topology.toml [design]).
+# Margin >= 0 passes (eda.report).
+#
+# FUNCTION: runs one STM32H723ZET6 from a 3.3 V rail and brings out its I/O, SPI, USB, Ethernet, debug and reference signals.
+# PORTS: V3V3 (in), GND; SCLK, MOSI (out), MISO (in); USB_DP, USB_DM, USB_VBUS_SENSE (in, divided by the USB block); RMII_REF_CLK,
+#   RMII_CRS_DV, RMII_RXD0, RMII_RXD1 (in), RMII_TX_EN, RMII_TXD0, RMII_TXD1, RMII_MDC (out), RMII_MDIO, PHY_RST_N (out); VREF
+#   (in or out); every other GPIO under its pin name. Pins: topology.toml [pinmap].
+# FIRST USE: a card of 16 HighSideSwitchMonitor channels, all five signals of each channel direct. SECOND CASE: an RTD, 4-20 mA and
+#   transducer simulator board with its own precision converters on SPI.
+# LEVEL: ground support equipment, not flight: commercial or industrial parts, no redundancy, worst-case analysis kept.
+# OUT OF SCOPE (owner): 3.3 V supply, USB connector with ESD and optional isolation, Ethernet PHY with its own crystal and jack
+#   (each a separate block); EN pull-downs (HighSideSwitchMonitor, a follow-up PR); GPIO assignment, GPIO voltages and connector ESD (board);
+#   calibration, link-loss behaviour (firmware); emergency power removal (rack: an EN pin stuck high cannot be cleared by firmware);
+#   guaranteed ADC accuracy (the datasheet gives typical figures only); layout (not started).
+#
+# BOARD RULES
+#   No load enable (EN) on a pin listed in topology.toml [pinmap] bootloader or debug: the ROM bootloader's pull-ups can switch a load
+#     on during a firmware update. A script is to check each board's pin map (OI-en-pins).
+#   VREF as an output (2.5 V, internal reference): at most 4 mA in total and cvref_board_max_f of added capacitance. VREF as an input: at
+#     most V3V3, and firmware keeps the internal reference off.
+#   USB_VBUS_SENSE never sees more than 4.0 V, the PA9 limit with the board unpowered. USB never powers the card.
+#   Heat path: the board carries the chip's heat, no heatsink. Board at the package edge at or below 70 degC with every other heat source
+#     running. The chip gives off at most 0.96 W while its junction is at or below 105 degC (datasheet current rows), so its copper needs
+#     (70 - air temperature) / 0.96 W: 31 degC/W at 40 degC air, 20 at 50, 10 at 60.
+#     TJ-MAX itself uses the higher 125 degC current row (1.23 W), so it stays on the safe side. The 16 switch channels add about 5 W at 6 A each
+#     (ESTIMATE), so keep them apart from the MCU. The package has no thermal pad: heat leaves through its pins into the
+#     ground and 3.3 V planes. Measure the board temperature on the first board (OI-board-temp).
+# FIRMWARE RULES: VOS1, 300 MHz at most; brown-out level 3; watchdog on; clock security on, fall back to the internal oscillator if the
+#   crystal stops; all channels off after any reset and restarted one at a time; all channels off when the SPI bus is jammed; slowest
+#   drive on CS_N, which have no series resistors (engineer 2026-12-24, departs from the ee-design termination rule).
+# SUPPLY BLOCK MUST PROVIDE (engineer 2026-12-24): 3.3 V +/-3 % with ripple and load steps, 600 mA or more;
+#   operate from 10.8 to 37.8 V, survive 45 V; stay in range during a cable short on one channel. The 600 mA is a DESIGN CHOICE
+#   (raised from 500 mA at the engineer's request to update it): this block 400 mA, 16 switch channels about 35 mA, Ethernet PHY 64 mA
+#   (TI DP83825I maximum: 50 mA analog and 14 mA I/O), the rest spare.
+#
+# SUPPLY AND MANUFACTURING (search results 2026-12-24, dated snapshots): STM32H723ZET6 single source, ST Active, 10-year commitment from
+#   2026-01-01, distributor lead time 15 weeks; STM32H723ZGT6 is the likely alternate (same family and package, not checked pin by pin).
+#   Every part is in the library (Draft, unreviewed).
+# ASSUMPTION (engineer 2026-12-24): the +/-20 % of cext_vcap is the tolerance of the 2.2 uF part as bought, which +/-10 % parts meet; loss
+#   from temperature, DC bias and low ripple is not counted against it.
+# CAPACITOR CASES (engineer 2026-12-24): 0805 for C_VCAP and C_VREF, because the 0603 parts lose about a third at low ripple. Murata
+#   SimSurfing, typical, 25 degC, 0.01 Vrms: C_VCAP 2.12 uF at 1.2 V, C_VREF 0.96 uF at 2.5 V, C_BULK 4.53 uF at 3.3 V. One C_BULK: ST asks
+#   for one 4.7 uF ceramic (AN5419 Rev 3), read as the nominal value like cext_vcap; add a second if the supply block needs it.
+# AMBIENT (engineer 2026-12-24): ta_max_c, 70 degC, is the board temperature at the package edge with the chip running. TJ-MAX therefore uses
+#   theta JB (24.4 degC/W), not theta JA, which would count the board's own rise twice. The board must hold that temperature (BOARD RULES).
+# NOT A ROW: VCAP resistance (engineer 2026-12-24: X7R ceramics at the pins, no added resistance; DS maximum is 100 mohm).
+# ACCEPTED RISKS (engineer 2026-12-24): one jammed SPI chip blocks every reading; an EN pin stuck high; a failed VCAP capacitor; BOOT held
+#   at reset starts the bootloader with the loads off.
+# OPEN: OI-spi-edge (chip and wiring capacitance assumed: measure SCLK on the first board before raising spi_hz); OI-cap-bias (no DC bias data in the library yet; a separate PR adds it);
+#   OI-xtal-drive (drive level against the crystal's 100 uW: measure);
+#   OI-layout-cx (retrim the crystal capacitors after layout); OI-en-pins; OI-board-temp.
+
+[[req]]
+id = "TJ-MAX"
+statement = "Junction temperature from the board at ta_max_c (datasheet junction-to-board resistance), V3V3 max, 300 MHz at VOS1, all peripherals on: run, USB, SPI and RMII port switching, full VREF port load and LED heat in the chip (GPIO load power not included)"
+limit = "STM32H723ZET6:abs_tj_range6.max"
+unit = "degC"
+
+[[req]]
+id = "IDD-SUM"
+statement = "Total current into the supply pins at the TJ-MAX conditions: run, USB, SPI and RMII port switching, full VREF port load and the LED"
+limit = "STM32H723ZET6:abs_i_sum_vdd.max"
+unit = "mA"
+
+[[req]]
+id = "IDD-PIN"
+statement = "Current into each VDD pin: run, SPI and RMII port switching and the LED (ASSUMPTION: the VDD pins share it equally; USB has its own supply pin)"
+limit = "STM32H723ZET6:abs_i_vdd_pin.max"
+unit = "mA"
+
+[[req]]
+id = "I-BLOCK"
+statement = "V3V3 current of the block at the TJ-MAX conditions, LED on, no other load on the ports: VDD run current (includes VDDA: DS p.88, Figure 11), the USB block's maximum (iout_usb), SPI and RMII port switching, and the full VREF port load"
+limit = "design:i_block_max_a"
+unit = "A"
+
+[[req]]
+id = "CLK-MAX"
+statement = "CPU clock f_cpu_hz at or below the VOS1 limit"
+limit = "STM32H723ZET6:fcpu_vos1.max"
+unit = "MHz"
+
+[[req]]
+id = "START-UP"
+statement = "V3V3 min at or above the highest rising brown-out level 3 threshold: the MCU always leaves reset"
+limit = "STM32H723ZET6:vbor3_rise.max"
+unit = "V"
+
+[[req]]
+id = "USB-SUPPLY"
+statement = "V3V3 min at or above the VDD33USB minimum with USB in use"
+limit = "STM32H723ZET6:vdd33usb_op_usb.min"
+unit = "V"
+
+[[req]]
+id = "VREF-SUPPLY"
+statement = "V3V3 min at or above the VDDA minimum of the internal reference in normal mode at 2.5 V, with VREF as an output"
+limit = "STM32H723ZET6:vrefbuf_vdda_normal_v000.min"
+unit = "V"
+
+[[req]]
+id = "VREF-CAP-MAX"
+statement = "Highest VREF capacitance (C_VREF tolerance and temperature, plus cvref_board_max_f) at or below the internal reference's load limit"
+limit = "STM32H723ZET6:vrefbuf_cl.max"
+unit = "uF"
+
+[[req]]
+id = "VREF-CAP-MIN"
+statement = "Lowest VREF capacitance (C_VREF tolerance and temperature, nothing added by the board; DC bias and low ripple loss not included, OI-cap-bias) at or above the internal reference's load minimum"
+limit = "STM32H723ZET6:vrefbuf_cl.min"
+unit = "uF"
+
+[[req]]
+id = "BOOT-LOW"
+statement = "BOOT0 low threshold (0.19 VDD + 0.1 V, V3V3 min) less the pin voltage with the button released (highest R_BOOT, highest BOOT0 leakage); the threshold is a printed formula, io_vil_boot0_max (DS p.126), so the limit is zero margin"
+limit = 0.0
+unit = "V"
+
+[[req]]
+id = "SPI-READ"
+statement = "Bus time to read all n_spi chips once at spi_hz (spi_bits per chip in total, plus t_spi_gap_s for each of its spi_frames; firmware overhead not included)"
+limit = "design:t_read_max_s"
+unit = "s"
+
+[[req]]
+id = "SPI-EDGE"
+statement = "SCLK high time left at spi_hz, 50 % duty, after one 10 to 90 % edge through the pin's resistance plus R_SCLK into n_spi chips and the wiring (ESTIMATE: driver resistance; ASSUMPTION: chip and wiring capacitance)"
+limit = "design:t_sclk_high_min_s"
+unit = "s"
+
+[[req]]
+id = "XTAL-START"
+statement = "Oscillator transconductance the crystal needs, 4 ESR (2 pi f)^2 (C0 + CL + cl_extra_f)^2 with maximum ESR and C0, at or below the most the STM32 starts (ASSUMPTION: cl_extra_f)"
+limit = "STM32H723ZET6:hse_xtal_gm_critmax.max"
+unit = "mA/V"
+
+[[req]]
+id = "LED-I"
+statement = "Highest LED current: V3V3 max, lowest R_LED, no drop in the pin, and the LED taken as a short because its datasheet prints no minimum forward voltage"
+limit = "design:i_led_max_a"
+unit = "A"

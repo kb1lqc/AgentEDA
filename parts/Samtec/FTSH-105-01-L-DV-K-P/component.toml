@@ -1,0 +1,178 @@
+# FTSH-105-01-L-DV-K-P: Samtec 2 x 5 header, 1.27 mm, SMT, keying shroud, pick and place pad. Sources: FTSH SMT catalog page F-226, recommended PCB layout rev H, product drawing rev FZ; read from the page images 2026-12-24.
+# Symbol Conn_02x05_Odd_Even from the KiCad library (NOTICE.md). Footprint from Ultra Librarian (FTSH-105-01-L-DV), pads edited from 0.762 x 2.794 to the drawing: Table 1 gives no alignment hole for -K or -P.
+# Open item: the 3D model is the plain FTSH-105-01-L-DV, without the keying shroud and the pick and place pad.
+
+[part]
+value           = "FTSH-105-01-L-DV-K-P"
+mpn             = "FTSH-105-01-L-DV-K-P"
+manufacturer    = "Samtec"
+description     = "Header, 2 x 5, 1.27 mm pitch, vertical SMT, keying shroud, 10-pin Arm debug size"
+category        = "connector_header"
+package         = "FTSH-105-DV, 2 x 5, 1.27 mm"
+datasheet_url   = "https://suddendocs.samtec.com/catalog_english/ftsh_smt.pdf"
+datasheet_file  = "docs/datasheets/ftsh_smt.pdf"
+datasheet_rev   = "F-226"
+datasheet_date  = "not printed"
+kicad_symbol    = "FTSH-105-01-L-DV-K-P.kicad_sym"
+kicad_footprint = "FTSH-105-01-L-DV-K-P.kicad_mod"
+step            = "FTSH-105-01-L-DV-K-P.step"
+
+[ratings]
+Voltage = "v_max"
+Current = "i_max"
+
+[[pin]]
+number   = "1"
+name     = "Pin_1"
+type     = "passive"
+function = "Contact 1, odd row"
+cite     = "DS p.1 (ftsh-1xx-xx-xxx-dv-xxx-footprint.pdf), Fig 1, pad numbers 01, 02, 03 (odd row opposite even row)"
+
+[[pin]]
+number   = "2"
+name     = "Pin_2"
+type     = "passive"
+function = "Contact 2, even row"
+cite     = "DS p.1 (ftsh-1xx-xx-xxx-dv-xxx-footprint.pdf), Fig 1, pad numbers 01, 02, 03 (odd row opposite even row)"
+
+[[pin]]
+number   = "3"
+name     = "Pin_3"
+type     = "passive"
+function = "Contact 3, odd row"
+cite     = "DS p.1 (ftsh-1xx-xx-xxx-dv-xxx-footprint.pdf), Fig 1, pad numbers 01, 02, 03 (odd row opposite even row)"
+
+[[pin]]
+number   = "4"
+name     = "Pin_4"
+type     = "passive"
+function = "Contact 4, even row"
+cite     = "DS p.1 (ftsh-1xx-xx-xxx-dv-xxx-footprint.pdf), Fig 1, pad numbers 01, 02, 03 (odd row opposite even row)"
+
+[[pin]]
+number   = "5"
+name     = "Pin_5"
+type     = "passive"
+function = "Contact 5, odd row"
+cite     = "DS p.1 (ftsh-1xx-xx-xxx-dv-xxx-footprint.pdf), Fig 1, pad numbers 01, 02, 03 (odd row opposite even row)"
+
+[[pin]]
+number   = "6"
+name     = "Pin_6"
+type     = "passive"
+function = "Contact 6, even row"
+cite     = "DS p.1 (ftsh-1xx-xx-xxx-dv-xxx-footprint.pdf), Fig 1, pad numbers 01, 02, 03 (odd row opposite even row)"
+
+[[pin]]
+number   = "7"
+name     = "Pin_7"
+type     = "passive"
+function = "Contact 7, odd row"
+cite     = "DS p.1 (ftsh-1xx-xx-xxx-dv-xxx-footprint.pdf), Fig 1, pad numbers 01, 02, 03 (odd row opposite even row)"
+
+[[pin]]
+number   = "8"
+name     = "Pin_8"
+type     = "passive"
+function = "Contact 8, even row"
+cite     = "DS p.1 (ftsh-1xx-xx-xxx-dv-xxx-footprint.pdf), Fig 1, pad numbers 01, 02, 03 (odd row opposite even row)"
+
+[[pin]]
+number   = "9"
+name     = "Pin_9"
+type     = "passive"
+function = "Contact 9, odd row"
+cite     = "DS p.1 (ftsh-1xx-xx-xxx-dv-xxx-footprint.pdf), Fig 1, pad numbers 01, 02, 03 (odd row opposite even row)"
+
+[[pin]]
+number   = "10"
+name     = "Pin_10"
+type     = "passive"
+function = "Contact 10, even row"
+cite     = "DS p.1 (ftsh-1xx-xx-xxx-dv-xxx-footprint.pdf), Fig 1, pad numbers 01, 02, 03 (odd row opposite even row)"
+
+[land]
+pitch = "land_pitch"
+pad_w = "land_w"
+pad_l = "land_l"
+row_outer = "land_outer"
+
+[sources]
+"ftsh-1xx-xx-xxx-dv-xxx-footprint.pdf" = { url = "https://suddendocs.samtec.com/prints/ftsh-1xx-xx-xxx-dv-xxx-footprint.pdf", sha256 = "caa205b92560423f3b0aea9c69d6c38340d1b7f01b0655092994450e935edcb3" }
+"ftsh-1xx-xx-xxx-dv-xxx-xxx-x-xx-mkt.pdf" = { url = "https://suddendocs.samtec.com/prints/ftsh-1xx-xx-xxx-dv-xxx-xxx-x-xx-mkt.pdf", sha256 = "af7cf92f6c7aea3dade5ed54c60e3668b833f5da6372df0124bed651692e1e05" }
+
+[param.v_max]
+name       = "Voltage rating"
+kind       = "abs_max"
+scope      = "na"
+max        = 396
+unit       = "V"
+conditions = "DC (280 VAC)"
+cite       = "DS p.1, Specifications, Voltage Rating"
+unchecked  = "contact to contact; owner: module"
+
+[param.i_max]
+name       = "Current rating per pin"
+kind       = "abs_max"
+scope      = "na"
+max        = 3.4
+unit       = "A"
+conditions = "FTSH/CLP, 2 pins powered; the keyed cable mate (FFSD) is not rated on this page"
+cite       = "DS p.1, Specifications, Current Rating (FTSH/CLP)"
+unchecked  = "not a voltage; owner: module"
+
+[param.t_op]
+name       = "Operating temperature"
+kind       = "rec_op"
+scope      = "na"
+min        = -55
+max        = 125
+unit       = "degC"
+conditions = ""
+cite       = "DS p.1, Specifications, Operating Temp Range"
+check_ambient = true
+
+[param.coplanarity]
+name       = "SMT lead coplanarity"
+kind       = "mechanical"
+scope      = "na"
+max        = 0.1
+unit       = "mm"
+conditions = "-DV tail, 02 to 25 positions"
+cite       = "DS p.1, Processing, SMT Lead Coplanarity"
+
+[param.land_pitch]
+name       = "Pad pitch"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.27
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1 (ftsh-1xx-xx-xxx-dv-xxx-footprint.pdf), Fig 1, .050 [1.27]"
+
+[param.land_w]
+name       = "Pad width"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.74
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1 (ftsh-1xx-xx-xxx-dv-xxx-footprint.pdf), Fig 1, .029 [0.74]"
+
+[param.land_l]
+name       = "Pad length"
+kind       = "mechanical"
+scope      = "na"
+typ        = 2.79
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1 (ftsh-1xx-xx-xxx-dv-xxx-footprint.pdf), Fig 1, .110 [2.79]"
+
+[param.land_outer]
+name       = "Outer span over both pad rows"
+kind       = "mechanical"
+scope      = "na"
+typ        = 6.86
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1 (ftsh-1xx-xx-xxx-dv-xxx-footprint.pdf), Fig 1, .270 [6.86]"
