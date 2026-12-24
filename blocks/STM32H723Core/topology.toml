@@ -1,11 +1,6 @@
 # STM32H723Core: one STM32H723ZET6 on a 3.3 V rail, with its I/O, SPI, USB, RMII, debug and reference brought out as ports.
 # Scope, ports, board rules and firmware rules: requirements.toml header. Approved by the engineer 2026-12-24 (/grill-block).
 # `design` of a role: the [design] keys that repeat what its MPN says (eda.roles compares them; {} = the analysis uses none).
-# PARTS CHOSEN BUT NOT IN THE LIBRARY YET (OI-import-*; each gets its [role.*] and [[connect]] terms when imported):
-#   SW_BOOT, SW_RESET  C&K PTS810SJK250SMTR LFS           BOOT0 to V3V3; NRST to GND
-#   J_DEBUG            Samtec FTSH-105-01-L-DV-K-P        10-pin Arm debug: SWDIO, SWCLK, SWO, NRST, V3V3, GND
-#   D_LED              Wurth 150060RS75000 (red 0603)     PG0, R_LED, D_LED, GND
-#   Y1                 Abracon ABM8-25.000MHZ-10-D1G-T    PH0-OSC_IN and PH1-OSC_OUT
 
 [role.U]
 part = "STM32H723ZET6"
@@ -119,12 +114,12 @@ design = {}
 [role.C_X1]
 part = "GCM188"
 mpn = "GCM1885C2A100JA16D"
-design = {}  # value = "cx_f" once XTAL-START is restored
+design = {}  # cx_f: XTAL-START uses the crystal rated load; the block test compares the MPN
 
 [role.C_X2]
 part = "GCM188"
 mpn = "GCM1885C2A100JA16D"
-design = {}  # value = "cx_f" once XTAL-START is restored
+design = {}  # cx_f: XTAL-START uses the crystal rated load; the block test compares the MPN
 
 [role.R_SCLK]
 part = "ERJ-3EKF"
@@ -146,15 +141,35 @@ part = "ERJ-3EKF"
 mpn = "ERJ3EKF1001V"
 design = {value = "r_led_ohm"}
 
+[role.SW_BOOT]
+part = "PTS810SJK250SMTRLFS"
+mpn = "PTS810SJK250SMTR LFS"
+
+[role.SW_RESET]
+part = "PTS810SJK250SMTRLFS"
+mpn = "PTS810SJK250SMTR LFS"
+
+[role.J_DEBUG]
+part = "FTSH-105-01-L-DV-K-P"
+mpn = "FTSH-105-01-L-DV-K-P"
+
+[role.D_LED]
+part = "150060RS75000"
+mpn = "150060RS75000"
+
+[role.Y1]
+part = "ABM8-25.000MHZ-10-D1G-T"
+mpn = "ABM8-25.000MHZ-10-D1G-T"
+
 [[connect]]
 id = "V3V3"
 what = "every supply pin, PDR_ON (internal reset enabled), VDDA, VBAT and VDD33USB on V3V3 with their capacitors"
-contains = ["U.17", "U.30", "U.39", "U.52", "U.62", "U.72", "U.84", "U.108", "U.121", "U.131", "U.144", "U.33", "U.6", "U.95", "U.143", "C_VDD1.1", "C_VDD2.1", "C_VDD3.1", "C_VDD4.1", "C_VDD5.1", "C_VDD6.1", "C_VDD7.1", "C_VDD8.1", "C_VDD9.1", "C_VDD10.1", "C_VDD11.1", "C_BULK.1", "C_VDDA.1", "C_VDDA_HF.1", "C_USB.1", "C_USB_HF.1", "C_VBAT.1"]
+contains = ["U.17", "U.30", "U.39", "U.52", "U.62", "U.72", "U.84", "U.108", "U.121", "U.131", "U.144", "U.33", "U.6", "U.95", "U.143", "C_VDD1.1", "C_VDD2.1", "C_VDD3.1", "C_VDD4.1", "C_VDD5.1", "C_VDD6.1", "C_VDD7.1", "C_VDD8.1", "C_VDD9.1", "C_VDD10.1", "C_VDD11.1", "C_BULK.1", "C_VDDA.1", "C_VDDA_HF.1", "C_USB.1", "C_USB_HF.1", "C_VBAT.1", "SW_BOOT.1", "J_DEBUG.1"]
 
 [[connect]]
 id = "GND"
 what = "every ground pin and every capacitor return on GND"
-contains = ["U.16", "U.38", "U.51", "U.61", "U.83", "U.94", "U.107", "U.120", "U.130", "U.31", "C_VDD1.2", "C_VDD2.2", "C_VDD3.2", "C_VDD4.2", "C_VDD5.2", "C_VDD6.2", "C_VDD7.2", "C_VDD8.2", "C_VDD9.2", "C_VDD10.2", "C_VDD11.2", "C_BULK.2", "C_VDDA.2", "C_VDDA_HF.2", "C_USB.2", "C_USB_HF.2", "C_VBAT.2", "C_VREF.2", "C_VCAP1.2", "C_VCAP2.2", "C_NRST.2", "C_X1.2", "C_X2.2", "R_BOOT.2"]
+contains = ["U.16", "U.38", "U.51", "U.61", "U.83", "U.94", "U.107", "U.120", "U.130", "U.31", "C_VDD1.2", "C_VDD2.2", "C_VDD3.2", "C_VDD4.2", "C_VDD5.2", "C_VDD6.2", "C_VDD7.2", "C_VDD8.2", "C_VDD9.2", "C_VDD10.2", "C_VDD11.2", "C_BULK.2", "C_VDDA.2", "C_VDDA_HF.2", "C_USB.2", "C_USB_HF.2", "C_VBAT.2", "C_VREF.2", "C_VCAP1.2", "C_VCAP2.2", "C_NRST.2", "C_X1.2", "C_X2.2", "R_BOOT.2", "SW_RESET.2", "J_DEBUG.3", "J_DEBUG.5", "J_DEBUG.9", "D_LED.1", "Y1.2", "Y1.4"]
 
 [[connect]]
 id = "VCAP"
@@ -168,23 +183,23 @@ contains = ["U.32", "C_VREF.1"]
 
 [[connect]]
 id = "NRST"
-what = "reset pin and its 100 nF (DS p.135, Figure 18)"
-contains = ["U.25", "C_NRST.1"]
+what = "reset pin, its 100 nF (DS p.135, Figure 18), the reset button and debug header pin 10"
+contains = ["U.25", "C_NRST.1", "SW_RESET.1", "J_DEBUG.10"]
 
 [[connect]]
 id = "BOOT"
-what = "BOOT0 pulled down: runs from flash unless the button is held at reset"
-contains = ["U.138", "R_BOOT.1"]
+what = "BOOT0 pulled down; the button takes it to V3V3: runs from flash unless the button is held at reset"
+contains = ["U.138", "R_BOOT.1", "SW_BOOT.2"]
 
 [[connect]]
 id = "XTAL-IN"
-what = "crystal load capacitor at OSC_IN"
-contains = ["U.23", "C_X1.1"]
+what = "crystal and its load capacitor at OSC_IN"
+contains = ["U.23", "C_X1.1", "Y1.1"]
 
 [[connect]]
 id = "XTAL-OUT"
-what = "crystal load capacitor at OSC_OUT"
-contains = ["U.24", "C_X2.1"]
+what = "crystal and its load capacitor at OSC_OUT"
+contains = ["U.24", "C_X2.1", "Y1.3"]
 
 [[connect]]
 id = "SPI-SCLK"
@@ -200,6 +215,26 @@ exact = ["U.21", "R_MOSI.1"]
 id = "LED"
 what = "PG0 drives the LED resistor (LED on when high)"
 exact = ["U.56", "R_LED.1"]
+
+[[connect]]
+id = "LED-A"
+what = "LED resistor to the LED anode"
+exact = ["R_LED.2", "D_LED.2"]
+
+[[connect]]
+id = "SWDIO"
+what = "PA13 to debug header pin 2 (10-pin Arm Cortex debug pinout; pins 7 and 8 unconnected)"
+contains = ["U.105", "J_DEBUG.2"]
+
+[[connect]]
+id = "SWCLK"
+what = "PA14 to debug header pin 4"
+contains = ["U.109", "J_DEBUG.4"]
+
+[[connect]]
+id = "SWO"
+what = "PB3 to debug header pin 6"
+contains = ["U.133", "J_DEBUG.6"]
 
 # Port to pin of the fixed functions (checked against DS Table 7). Every other GPIO is a port named after its pin.
 [pinmap]
@@ -254,7 +289,7 @@ ta_max_c = "engineer 2026-12-24 (/grill-block, kept at 70 degC): board temperatu
 f_cpu_hz = "engineer 2026-12-24 (/grill-block): 300 MHz at VOS1. Ethernet timing is specified at VOS1 (DS p.211). Parameter; the supply current row read depends on it"
 i_block_max_a = "DESIGN CHOICE 2026-12-24, raised from 0.35 to fit USB and port switching: the block's share of the 600 mA supply; loads on the GPIO ports are the board's"
 i_led_max_a = "engineer 2026-12-24 (/grill-block): LED biased far below 20 mA"
-r_led_ohm = "DESIGN CHOICE 2026-12-24: 0.4 to 1.4 mA with a 2.0 to 2.4 V red LED and up to 0.4 V lost in the pin (OI-import-led: forward voltage row)"
+r_led_ohm = "DESIGN CHOICE 2026-12-24: 0.4 to 1.4 mA with a 2.0 to 2.4 V red LED and up to 0.4 V lost in the pin (OI-led-vf: the LED datasheet prints no minimum forward voltage)"
 r_boot_ohm = "DESIGN CHOICE 2026-12-24: BOOT0 pull-down, a value already in the library"
 cvref_f = "DS p.181, Table 88, CL typ: VREFBUF load capacitor"
 cvref_tolerance = "DESIGN CHOICE 2026-12-24"

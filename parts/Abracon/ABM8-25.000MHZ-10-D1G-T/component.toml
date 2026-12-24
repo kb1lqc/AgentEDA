@@ -1,0 +1,225 @@
+# ABM8-25.000MHZ-10-D1G-T: Abracon ABM8 25 MHz crystal, 10 pF, +/-10 ppm, +/-15 ppm over -40 to +85 degC. Source: ABM8 datasheet revised 07-29-20, read from the page images 2026-12-24.
+# Symbol Crystal_GND24 and footprint from the KiCad library (NOTICE.md), pads edited to the datasheet land pattern; 3D model from the KiCad library (the Ultra Librarian model is 3.60 mm long, over the 3.40 mm maximum).
+# The Ultra Librarian footprint was NOT used: its pads 1 and 3 sit where the datasheet top view has the ground pads (2 and 4), which would short the crystal to ground.
+
+[part]
+value           = "ABM8-25.000MHZ-10-D1G-T"
+mpn             = "ABM8-25.000MHZ-10-D1G-T"
+manufacturer    = "Abracon"
+description     = "Crystal, 25 MHz, 10 pF, +/-10 ppm, 50 ohm max ESR, -40 to 85 degC, 3.2 x 2.5 mm"
+category        = "misc_crystal"
+package         = "ABM8 ceramic SMD, 3.2 x 2.5 x 0.8 mm, 4 pads"
+datasheet_url   = "https://abracon.com/Resonators/ABM8.pdf"
+datasheet_file  = "docs/datasheets/ABM8.pdf"
+datasheet_rev   = "07-29-20"
+datasheet_date  = "2020-07"
+kicad_symbol    = "ABM8-25.000MHZ-10-D1G-T.kicad_sym"
+kicad_footprint = "ABM8-25.000MHZ-10-D1G-T.kicad_mod"
+step            = "ABM8-25.000MHZ-10-D1G-T.step"
+
+[ratings]
+Frequency = "f_nom"
+CL = "cl"
+ESR = "esr"
+Tolerance = "f_tol"
+
+[[pin]]
+number   = "1"
+name     = "1"
+type     = "passive"
+function = "Crystal terminal"
+cite     = "DS p.2, Outline Drawing, TOP VIEW, pad 1"
+
+[[pin]]
+number   = "2"
+name     = "G"
+type     = "passive"
+function = "Case ground"
+cite     = "DS p.2, Outline Drawing, TOP VIEW, pad 2 (GND)"
+
+[[pin]]
+number   = "3"
+name     = "3"
+type     = "passive"
+function = "Crystal terminal"
+cite     = "DS p.2, Outline Drawing, TOP VIEW, pad 3"
+
+[[pin]]
+number   = "4"
+name     = "G"
+type     = "passive"
+function = "Case ground"
+cite     = "DS p.2, Outline Drawing, TOP VIEW, pad 4 (GND)"
+
+[land]
+pad_l = "land_x"
+pad_w = "land_y"
+row_gap = "land_gap_x"
+pad_gap = "land_gap_y"
+
+[param.f_nom]
+name       = "Frequency"
+kind       = "electrical"
+scope      = "25C"
+typ        = 25.0
+unit       = "MHz"
+conditions = "ordering code 25.000MHZ"
+cite       = "DS p.1, Options and Part Identification, Frequency in MHz"
+
+[param.cl]
+name       = "Load capacitance"
+symbol     = "CL"
+kind       = "electrical"
+scope      = "na"
+typ        = 10
+unit       = "pF"
+conditions = "ordering code 10"
+cite       = "DS p.1, Options and Part Identification, Load Capacitance (pF)"
+
+[param.f_tol]
+name       = "Frequency tolerance"
+kind       = "electrical"
+scope      = "25C"
+max        = 10
+unit       = "ppm"
+conditions = "ordering code 1"
+cite       = "DS p.1, Options and Part Identification, Freq. Tolerance, 1: +/-10 ppm"
+sym        = true
+
+[param.f_stab]
+name       = "Frequency stability over the operating temperature"
+kind       = "electrical"
+scope      = "full"
+max        = 15
+unit       = "ppm"
+conditions = "ref. to 25 degC, ordering code G"
+cite       = "DS p.1, Options and Part Identification, Freq. Stability, G: +/-15 ppm"
+sym        = true
+
+[param.aging]
+name       = "Aging, first year"
+kind       = "electrical"
+scope      = "25C"
+max        = 2
+unit       = "ppm"
+conditions = "25 degC +/-3 degC, first year"
+cite       = "DS p.1, Standard Specifications, Aging"
+sym        = true
+
+[param.esr]
+name       = "Equivalent series resistance"
+symbol     = "R1"
+kind       = "electrical"
+scope      = "na"
+max        = 50
+unit       = "ohm"
+conditions = "20.000 to 29.999 MHz, fundamental"
+cite       = "DS p.1, Table 1 Standard ESR, 20.000 - 29.999 (Fund)"
+
+[param.c0]
+name       = "Shunt capacitance"
+symbol     = "C0"
+kind       = "electrical"
+scope      = "na"
+max        = 3.0
+unit       = "pF"
+conditions = ""
+cite       = "DS p.1, Standard Specifications, Shunt capacitance (C0)"
+
+[param.drive]
+name       = "Drive level"
+kind       = "abs_max"
+scope      = "na"
+typ        = 10
+max        = 100
+unit       = "uW"
+conditions = ""
+cite       = "DS p.1, Standard Specifications, Drive Level"
+unchecked  = "set by the oscillator and the load capacitors; owner: module"
+
+[param.t_op]
+name       = "Operating temperature"
+kind       = "rec_op"
+scope      = "na"
+min        = -40
+max        = 85
+unit       = "degC"
+conditions = "ordering code D"
+cite       = "DS p.1, Options and Part Identification, Operating Temp., D: -40 to +85 degC"
+check_ambient = true
+
+[param.t_stg]
+name       = "Storage temperature"
+kind       = "abs_max"
+scope      = "na"
+min        = -55
+max        = 125
+unit       = "degC"
+conditions = ""
+cite       = "DS p.1, Standard Specifications, Storage Temperature"
+unchecked  = "storage; owner: module"
+
+[param.dim_l]
+name       = "Length"
+kind       = "mechanical"
+scope      = "na"
+min        = 3.0
+max        = 3.4
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, Outline Drawing, 3.2 +/-0.20"
+
+[param.dim_w]
+name       = "Width"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.3
+max        = 2.7
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, Outline Drawing, 2.5 +/-0.20"
+
+[param.height]
+name       = "Height"
+kind       = "mechanical"
+scope      = "na"
+max        = 0.8
+unit       = "mm"
+conditions = "ABM8"
+cite       = "DS p.2, Table 2, Height, ABM8"
+
+[param.land_x]
+name       = "Pad length along the part"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.3
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, Outline Drawing, Recommended land pattern, (1.3)"
+
+[param.land_y]
+name       = "Pad width across the part"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.05
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, Outline Drawing, Recommended land pattern, (1.05)"
+
+[param.land_gap_x]
+name       = "Gap between the pads along the part"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.0
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, Outline Drawing, Recommended land pattern, (1.0)"
+
+[param.land_gap_y]
+name       = "Gap between the pads across the part"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.7
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, Outline Drawing, Recommended land pattern, (0.7)"

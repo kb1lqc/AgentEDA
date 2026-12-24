@@ -2,7 +2,7 @@
 from eda.wca (min = worst margin, >= 0 passes).
 
 Datasheet numbers are read from the library (load(...).param(...)); every other number is in topology.toml [design] with its
-basis. LED-I and XTAL-START have no function: their parts are not in the library yet (requirements.toml, PENDING).
+basis. LED-I has no function: the LED datasheet prints no minimum forward voltage (requirements.toml, PENDING).
 
 ESTIMATES and ASSUMPTIONS: theta_JB is judged from the board temperature at the package (ta_max_c); the VDD pins share the current equally; the pin's output
 resistance comes from its VOL limit; SPI and RMII load capacitances are assumed; the VREFBUF output is its 30 degC row; the
@@ -22,6 +22,7 @@ D = read_toml(HERE / "topology.toml")["design"]
 
 mcu = load("STM32H723ZET6")
 erj = load("ERJ-3EKF")
+xtal = load("ABM8-25.000MHZ-10-D1G-T")
 SEL_VREF = load("GCM21B").select(D["cvref_f"], D["cvref_rated_v"], D["cvref_dielectric"], D["cvref_tolerance"])
 
 V3V3 = Param(min=D["v3v3_nom_v"] * (1 - D["v3v3_tol"]), typ=D["v3v3_nom_v"], max=D["v3v3_nom_v"] * (1 + D["v3v3_tol"]), unit="V")
@@ -133,6 +134,14 @@ def req_boot_low():
     r = r_factor()
     return wca(lambda v3v3, r_f: mcu.calc.vil_boot0_max(v3v3) - ilkg * D["r_boot_ohm"] * r_f - lim,
                v3v3=V3V3, r_f=Param(min=r.min, max=r.max), unit="V")
+
+
+def req_xtal_start():
+    """4 ESR (2 pi f)^2 (C0 + CL)^2 with CL the crystal's rated load plus cl_extra_f (AN2867, gm critical)."""
+    lim, f, cl = limit(HERE, "XTAL-START"), xtal.param("f_nom").typ, xtal.param("cl").typ
+    esr, c0 = xtal.param("esr").max, xtal.param("c0").max
+    return wca(lambda extra: lim - 4 * esr * (2 * math.pi * f) ** 2 * (c0 + cl + extra) ** 2,
+               extra=Param(min=0.0, max=D["cl_extra_f"]), unit="A/V")
 
 
 def req_spi_read():

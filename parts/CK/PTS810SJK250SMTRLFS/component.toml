@@ -1,0 +1,167 @@
+# PTS810SJK250SMTR LFS: C&K (Littelfuse) PTS810 tactile switch, 4.2 x 3.2 mm. Source: PTS810 series datasheet VL 02/02/26, read from the page image 2026-12-24.
+# Symbol SW_Push, footprint SW_SPST_PTS810 and 3D model from the KiCad library (NOTICE.md); the pads match the datasheet layout as drawn.
+# The datasheet numbers four terminals: 1 and 2 are joined, 3 and 4 are joined. The symbol has two pins: pad 1 (both pads of the 1-2 side), pad 2 (3-4 side).
+# Land check: the sheet prints spans, not the pad width, so eda.kicad.land_check stays incomplete. By hand 2026-12-24: (2.8 - 1.5) / 2 = 0.65 mm, as drawn.
+# Open item: the actuation force and life of the SJK 250 option are not on this one-page sheet.
+
+[part]
+value           = "PTS810SJK250SMTRLFS"
+mpn             = "PTS810SJK250SMTR LFS"
+manufacturer    = "C&K (Littelfuse)"
+description     = "Tactile switch, SPST normally open, top actuated, 16 V, 50 mA, SMT"
+category        = "misc_tactile_switch"
+package         = "PTS810, 4.2 x 3.2 x 2.5 mm, J type SMT terminals"
+datasheet_url   = ""   # open item: no download link confirmed; the engineer supplied the PDF
+datasheet_file  = "docs/datasheets/littelfuse-c-k-tactile-pts810-series-datasheet.pdf"
+datasheet_rev   = "VL 02/02/26"
+datasheet_date  = "2026-02"
+kicad_symbol    = "PTS810SJK250SMTRLFS.kicad_sym"
+kicad_footprint = "PTS810SJK250SMTRLFS.kicad_mod"
+step            = "PTS810SJK250SMTRLFS.step"
+
+[ratings]
+Voltage = "v_max"
+Current = "i_max"
+
+[[pin]]
+number   = "1"
+name     = "1"
+type     = "passive"
+function = "Contact side 1: datasheet terminals 1 and 2, joined inside"
+cite     = "DS p.1, Schematic, terminals 1 and 2"
+
+[[pin]]
+number   = "2"
+name     = "2"
+type     = "passive"
+function = "Contact side 2: datasheet terminals 3 and 4, joined inside; connected to side 1 while pressed"
+cite     = "DS p.1, Schematic, terminals 3 and 4"
+
+[land]
+pad_gap = "land_row_gap"
+row_gap = "land_col_gap"
+row_outer = "land_col_outer"
+
+[param.v_max]
+name       = "Maximum voltage"
+kind       = "abs_max"
+scope      = "na"
+max        = 16
+unit       = "V"
+conditions = "DC"
+cite       = "DS p.1, Electrical Characteristics, Max. Voltage"
+unchecked  = "contact rating between the two sides, not a pin to ground limit; owner: module"
+
+[param.i_max]
+name       = "Maximum current"
+kind       = "abs_max"
+scope      = "na"
+max        = 50
+unit       = "mA"
+conditions = "DC"
+cite       = "DS p.1, Electrical Characteristics, Max. Current DC"
+unchecked  = "not a voltage; owner: module"
+
+[param.r_contact]
+name       = "Contact resistance"
+kind       = "electrical"
+scope      = "na"
+max        = 500
+unit       = "mohm"
+conditions = ""
+cite       = "DS p.1, Electrical Characteristics, Contact Resistance"
+
+[param.r_insulation]
+name       = "Insulation resistance"
+kind       = "electrical"
+scope      = "na"
+min        = 100
+unit       = "Mohm"
+conditions = ""
+cite       = "DS p.1, Electrical Characteristics, Insulation Resistance"
+
+[param.t_bounce]
+name       = "Bounce time"
+kind       = "electrical"
+scope      = "na"
+max        = 10
+unit       = "ms"
+conditions = ""
+cite       = "DS p.1, Electrical Characteristics, Bounce Time"
+
+[param.v_dielectric]
+name       = "Dielectric strength"
+kind       = "abs_max"
+scope      = "na"
+max        = 250
+unit       = "V"
+conditions = "AC, 1 minute; printed \"250 vA C (1mn)\""
+cite       = "DS p.1, Electrical Characteristics, Dielectric Strength"
+unchecked  = "test voltage; owner: module"
+
+[param.t_op]
+name       = "Operating temperature"
+kind       = "rec_op"
+scope      = "na"
+min        = -40
+max        = 85
+unit       = "degC"
+conditions = ""
+cite       = "DS p.1, Environmental Characteristics, Operating Temperature"
+check_ambient = true
+
+[param.height]
+name       = "Height over the actuator"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.4
+max        = 2.7
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Dimensions (mm), side view, 2.5 +0.2/-0.1"
+
+[param.dim_l]
+name       = "Length over the terminals"
+kind       = "mechanical"
+scope      = "na"
+min        = 4.4
+max        = 4.8
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Dimensions (mm), top view, 4.6 +/-0.2"
+
+[param.land_col_gap]
+name       = "Gap between the pad columns"
+kind       = "mechanical"
+scope      = "na"
+typ        = 3.1
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Recommended PCB Layout, 3.1"
+
+[param.land_col_outer]
+name       = "Outer span of the pad columns"
+kind       = "mechanical"
+scope      = "na"
+typ        = 5.2
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Recommended PCB Layout, 5.2"
+
+[param.land_row_gap]
+name       = "Gap between the pads of a column"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.5
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Recommended PCB Layout, 1.5"
+
+[param.land_row_outer]
+name       = "Outer span of the pads of a column"
+kind       = "mechanical"
+scope      = "na"
+typ        = 2.8
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Recommended PCB Layout, 2.8"

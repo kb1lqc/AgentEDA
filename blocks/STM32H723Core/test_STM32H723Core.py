@@ -2,7 +2,7 @@
 
 import pytest
 
-from eda import report
+from eda import kicad, report
 from eda.part import load, read_toml
 
 from . import analysis as A
@@ -43,3 +43,19 @@ def test_pinmap_uses_each_pin_once_and_only_real_pins():
     used = [p for group in PINS.values() if isinstance(group, dict) for p in group.values()]
     real = {p["name"].split("-")[0] for p in A.mcu.raw["pin"]}
     assert len(used) == len(set(used)) and set(used) | set(PINS["bootloader"]) | set(PINS["debug"]) <= real
+
+
+def test_crystal_capacitors_are_the_design_value():
+    for role in ("C_X1", "C_X2"):
+        mpn = TOPO["role"][role]["mpn"]
+        c = next(r for r in load(TOPO["role"][role]["part"]).catalog() if mpn.startswith(r.value))
+        assert c.c == pytest.approx(A.D["cx_f"])
+
+
+def test_crystal_is_across_the_oscillator_and_its_case_is_grounded():
+    """The datasheet's top view: crystal on pads 1 and 3, ground on 2 and 4; pads 1 and 3 bottom left and top right."""
+    nets = {c["id"]: c.get("contains") or c["exact"] for c in TOPO["connect"]}
+    assert "Y1.1" in nets["XTAL-IN"] and "Y1.3" in nets["XTAL-OUT"] and {"Y1.2", "Y1.4"} <= set(nets["GND"])
+    at = {n: (x, y) for n, x, y, _, _ in kicad.pads(A.xtal.path / "ABM8-25.000MHZ-10-D1G-T.kicad_mod")}  # y points down
+    assert at["1"][0] < 0 < at["1"][1] and at["3"][1] < 0 < at["3"][0]
+    assert at["2"][0] > 0 and at["2"][1] > 0 and at["4"][0] < 0 and at["4"][1] < 0
