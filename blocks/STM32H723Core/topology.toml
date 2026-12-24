@@ -97,18 +97,18 @@ mpn = "GCM188R71H104KA57D"
 design = {}
 
 [role.C_VREF]
-part = "GCM188"
-mpn = "GCM188R71C105KA64D"
+part = "GCM21B"
+mpn = "GCM21BR71E105KA56L"
 design = {value = "cvref_f", tolerance = "cvref_tolerance", dielectric = "cvref_dielectric"}
 
 [role.C_VCAP1]
-part = "GCM188"
-mpn = "GCM188R71A225KE02D"
+part = "GCM21B"
+mpn = "GCM21BR71C225KA64L"
 design = {}
 
 [role.C_VCAP2]
-part = "GCM188"
-mpn = "GCM188R71A225KE02D"
+part = "GCM21B"
+mpn = "GCM21BR71C225KA64L"
 design = {}
 
 [role.C_NRST]

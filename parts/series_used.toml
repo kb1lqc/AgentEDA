@@ -4306,6 +4306,14 @@ pn = "GCM188R71H683KA57D"
 series = "Murata/GCM188"
 
 [[part]]
+pn = "GCM21BR71C225KA64L"
+series = "Murata/GCM21B"
+
+[[part]]
+pn = "GCM21BR71E105KA56L"
+series = "Murata/GCM21B"
+
+[[part]]
 pn = "GCM21BR71H474KA55L"
 series = "Murata/GCM21B"
 

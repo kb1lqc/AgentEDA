@@ -33,15 +33,16 @@
 #   Buttons, debug header, LED and crystal are chosen but not imported (topology.toml header). Capacitors and resistors are library parts.
 # ASSUMPTION (engineer 2026-12-24): the +/-20 % of cext_vcap is the tolerance of the 2.2 uF part as bought, which +/-10 % parts meet; loss
 #   from temperature, DC bias and low ripple is not counted against it.
+# CAPACITOR CASES (engineer 2026-12-24): 0805 for C_VCAP and C_VREF, because the 0603 parts lose about a third at low ripple. Murata
+#   SimSurfing, typical, 25 degC, 0.01 Vrms: C_VCAP 2.12 uF at 1.2 V, C_VREF 0.96 uF at 2.5 V, C_BULK 4.53 uF at 3.3 V. One C_BULK: ST asks
+#   for one 4.7 uF ceramic (AN5419 Rev 3), read as the nominal value like cext_vcap; add a second if the supply block needs it.
 # AMBIENT (engineer 2026-12-24): 70 degC stays, with almost no junction temperature margin (draft: 124.9 against 125 degC).
 # NOT A ROW: VCAP resistance (engineer 2026-12-24: X7R ceramics at the pins, no added resistance; DS maximum is 100 mohm).
 # ACCEPTED RISKS (engineer 2026-12-24): one jammed SPI chip blocks every reading; an EN pin stuck high; a failed VCAP capacitor; BOOT held
 #   at reset starts the bootloader with the loads off.
 # OPEN: OI-import-button, OI-import-header, OI-import-led, OI-import-crystal (parts to import, with their files from the engineer);
-#   OI-spi-edge (chip and wiring capacitance assumed: measure SCLK on the first board before raising spi_hz); OI-cap-bias (Murata SimSurfing
-#   2026-12-24, typical, 25 degC, 0.01 Vrms: C_VCAP 1.50 uF at 1.2 V, C_VREF 0.68 uF at 2.5 V, C_BULK 4.53 uF at 3.3 V. With tolerance and
-#   temperature C_VREF is at 0.52 uF against 0.5 uF. Engineer to choose larger cases; the approved 10 uF 1206 for C_BULK,
-#   GCM31CR71C106KA64, has no data at Murata, so C_BULK stays 4.7 uF until then); OI-xtal-drive (drive level against the crystal's 100 uW: measure);
+#   OI-spi-edge (chip and wiring capacitance assumed: measure SCLK on the first board before raising spi_hz); OI-cap-bias (no DC bias data in the library yet; a separate PR adds it);
+#   OI-xtal-drive (drive level against the crystal's 100 uW: measure);
 #   OI-layout-cx (retrim the crystal capacitors after layout); OI-en-pins.
 
 [[req]]
@@ -94,7 +95,7 @@ unit = "uF"
 
 [[req]]
 id = "VREF-CAP-MIN"
-statement = "Lowest VREF capacitance (C_VREF tolerance and temperature, nothing added by the board; DC bias loss not included, OI-cap-bias) at or above the internal reference's load minimum"
+statement = "Lowest VREF capacitance (C_VREF tolerance and temperature, nothing added by the board; DC bias and low ripple loss not included, OI-cap-bias) at or above the internal reference's load minimum"
 limit = "STM32H723ZET6:vrefbuf_cl.min"
 unit = "uF"
 
