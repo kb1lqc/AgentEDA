@@ -273,11 +273,11 @@ part and which pin numbers differ. To take the library out again, ask: "remove A
 ```
 > /lifecycle where is INA229AIDGS used?
 
-INA229AIDGS is used by 1 place: the block INA229HighSideMonitor.
+INA229AIDGS is used by 1 place: the block HighSideSwitchMonitor.
 
 > /lifecycle status
 
-PASS: 36 items, 0 frozen revisions changed, 0 without lifecycle.toml. Every part and block is Draft, revision 1.
+PASS: 37 items, 0 frozen revisions changed, 0 without lifecycle.toml. Every part and block is Draft, revision 1.
 ```
 Moving to the next state is your decision:
 ```
@@ -301,14 +301,14 @@ Released item is frozen: if its content changes, `/lifecycle status` fails until
 ## 10. Block analysis
 
 ```
-> /block-report INA229HighSideMonitor
+> /block-report HighSideSwitchMonitor
 
-PASS: INA229HighSideMonitor 8 of 8 requirements met.
-- DIFF-SHORT has a margin of 0 V: it passes with no headroom.
-- CAL-ERROR has 0.6253 % of margin against its 1 % limit.
-- SHUNT-ELEMENT-T (63.72 degC of margin) is an ESTIMATE: the datasheet gives no thermal resistance, so it comes from
+PASS: HighSideSwitchMonitor 52 of 52 requirements met.
+- TURNON-VMAX has a margin of 0 V: it passes with no headroom.
+- ALERT-START has 0.1322 A of margin: a full load plus the inrush current comes close to the slow trip.
+- SHUNT-ELEM-T (79.89 degC of margin) is an ESTIMATE: the datasheet gives no thermal resistance, so it comes from
   the derating curve.
-- All 8 requirements are unreviewed; the report is at out/report/INA229HighSideMonitor.md.
+- All 52 requirements are unreviewed; the report is at out/report/HighSideSwitchMonitor.md.
 - <n> input rows the analysis reads are not reviewed; the biggest movers are listed in the report.
 Next: /review for those rows, then /lifecycle when the block is ready.
 ```
@@ -346,9 +346,9 @@ hazards with no requirement, and values that tie the block to one board. Neither
 ## 11. Check a schematic or board
 
 ```
-> /check-board INA229HighSideMonitor
+> /check-board HighSideSwitchMonitor
 
-PASS: INA229HighSideMonitor netlist: 5 components, 1 block instances, 0 problems.
+PASS: HighSideSwitchMonitor netlist: 22 components, 1 block instances, 0 problems.
 ```
 Claude has KiCad export the sheet's netlist and checks every component's MPN and revision against the library, that
 each block instance has exactly its roles and connections, and that repeated instances are identical. On a failure it
@@ -356,13 +356,13 @@ lists the problems as printed (for example a part that is not in the library) an
 it pass.
 
 The same check compares part numbers with the numbers the analysis uses. If the shunt in the block were changed to a
-50 mohm part and its design value left at 10 mohm, the block would fail even though every margin still looks fine:
+50 mohm part and its design value left at 5 mohm, the block would fail even though every margin still looks fine:
 ```
-> I changed the shunt to WSK2512R0500DEA, is the block still good?
+> I changed the shunt to WSK2512R0500FEA, is the block still good?
 
-FAIL: INA229HighSideMonitor 8 of 8 requirements met, but the margins are not for the parts of the block (1 problems).
-- role SHUNT: MPN WSK2512R0500DEA has value 0.05, [design] rshunt_ohm is 0.01
-Which is right, the 50 mohm part or the 10 mohm design value? I will change the other and rerun the margins.
+FAIL: HighSideSwitchMonitor 52 of 52 requirements met, but the margins are not for the parts of the block (1 problems).
+- role SHUNT: MPN WSK2512R0500FEA has value 0.05, [design] rshunt_ohm is 0.005
+Which is right, the 50 mohm part or the 5 mohm design value? I will change the other and rerun the margins.
 ```
 
 Then the stress check: every part against its datasheet ratings at the board's voltages. The first time, Claude
@@ -370,23 +370,26 @@ proposes the operating conditions and waits:
 ```
 > /check-board Fixture
 
-Netlist: PASS, 10 components, 2 block instances.
-There is no stress.toml for this board yet. From INA229HighSideMonitor [design] I propose:
+Netlist: PASS, 44 components, 2 block instances.
+There is no stress.toml for this board yet. From HighSideSwitchMonitor [design] I propose:
 - ambient 0 to 70 degC (ta_min_c, ta_max_c)
-- bus 12 to 40 V (vbus_lo_v, vbus_hi_v); the shunt's far side within 61 mV of the near side (6 A x 10 mohm +0.5 %)
-- logic 3.3 V +/-3 % (vs_nom_v, vs_tol); SPI and ALERT lines between GND and that rail
+- bus 10.8 to 37.8 V (vbus_lo_v, vbus_hi_v); the shunt's far side within 34 mV of the near side (6 A x 5.6 mohm)
+- output from 0 V (off) to the bus; gate up to 13.86 V above it (TPS48000 gate drive maximum)
+- logic 3.3 V +/-3 % (v3v3_nom_v, v3v3_tol); SPI, EN, ALERT and fault lines between GND and that rail
 - derating: resistors 50 % power and 80 % voltage, capacitors 80 % voltage (your policy: change any of these)
 - assumption: R_MISO's two ends within 0.1 V (it feeds a high-impedance input)
+- no rail for the ISCP and TMR nets: their resistors stay OPEN
 OK to write it?
 
 > yes, use that
 
-Stress: PASS, 48 checks, 0 FAIL, 4 OPEN, 44 PASS.
-- Shunt R103: 374 mW of 500 mW allowed (1 W at 70 degC x 0.5) and 61 mV of 80 mV allowed, both rows reviewed.
-- INA229 VIO pins: 300 mV inside abs max (DS p.3), reviewed.
-- OPEN: CS and MISO on both INA229s: no datasheet row limits them (the part notes the DS omission).
-- The board relies on 15 rows; 1 is not reviewed: GCM188R71H104KA57's rated voltage (catalog row).
-Report: out/stress/Fixture.md. Want to review that capacitor row?
+Stress: PASS, 160 checks, 0 FAIL, 8 OPEN, 152 PASS.
+- Shunt R110: 233.5 mW of 500 mW allowed (1 W at 70 degC x 0.5) and 34 mV of 56.57 mV allowed, both rows reviewed.
+- Tightest capacitors: C103 and C105, 37.8 V of 40 V allowed (50 V x 0.8).
+- OPEN: CS and MISO on both INA229s (no datasheet row limits them), and the ISCP and TMR resistors (no rail).
+- The board relies on 34 rows; 7 are not reviewed: 3 for the ERA-3AEB resistors, 3 capacitor catalog rows and the
+  TPS48000 temperature grade.
+Report: out/stress/Fixture.md. Want to review those rows?
 ```
 A FAIL comes with the part, the applied voltage or power, the limit, the margin and the datasheet row with its page.
 Claude never changes a rail or a derating factor to make a FAIL pass; those are yours.

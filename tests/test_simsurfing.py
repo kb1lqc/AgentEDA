@@ -100,6 +100,8 @@ def test_parse_reads_curves_side_by_side():
     a, b = S.parse(text)
     assert (a.characteristic, b.characteristic, a.status) == ("temp_rise_100kHz", "temp_rise_1MHz", "NRND")
     assert b.points[-1] == (10, 25)
+    blank = "\n".join(head + ["Current[Arms],Temperature[degC],Current[Arms],Temperature[degC],"] + [f",,{i},{i * i}," for i in range(1, 6)])
+    assert [c.freq for c in S.parse(blank)] == ["1MHz"]  # a frequency Murata leaves blank is left out
 
 
 @pytest.mark.parametrize("text", [

@@ -2,8 +2,8 @@
 # limit: a number in `unit`, a library row "<Value>:<key>.<min|typ|max>" or "design:<key>" (topology.toml [design]).
 # Margin >= 0 passes (eda.report).
 #
-# FUNCTION: one channel that switches a variable 10.8 to 37.8 V high-side bus with a TPS48000 and an N-FET, trips on a
-# short, clamps its own turn-off, and reports calibrated load current, load-side bus voltage and power over SPI. The
+# FUNCTION: one channel that switches a variable 10.8 to 37.8 V high-side bus with a TPS48000 and an N-FET, trips at two levels
+# (TRIP LEVELS below), clamps its own turn-off, and reports calibrated load current, load-side bus voltage and power over SPI. The
 # switch and the INA229 both read ONE 5 mohm Kelvin shunt. 6 A per channel, both directions. Up to 16 channels per board.
 # PORTS (sheet names): BUS_IN (in), BUS_OUT (out), V3V3 (in), GND, EN (in, 3.3 V logic only), CS_N/SCLK/MOSI (in), MISO (out, tri-state, shared),
 #   ALERT_N, FAULT_N, PGOOD_N (open drain).
@@ -14,6 +14,12 @@
 #   started); 3.3 V or 5 V switched rails and a separate regulated VS rail (OI-VS-rail); energy, charge and die-temperature
 #   accuracy; the board's supply budget (all 16 at 2 A is 32 A; one at 6 A plus 15 at 2 A is 36 A against a 40 A supply
 #   limit; channel starts are staggered by firmware, n_simul_start).
+# TRIP LEVELS (engineer 2026-12-24), both on the one shunt:
+#   SLOW, overload: the INA229 alert, SOVL at i_alert_a, compared on every shunt conversion; pulls INP low. Up to analysis.T_ALERT_RUN.
+#   FAST, short: the TPS48000 comparator, V(SCP) set by R_ISCP, no timer capacitor: PD low within tSC max. Blind until V(G_GOOD).
+#   Between the two only the INA229 acts, so its registers have to be right (FIRMWARE MUST, below).
+# THE BOARD MUST PROVIDE at BUS_IN, once for all channels: cbus_f, ESR up to cbus_esr_max_ohm, 63 V. It has no other bus capacitance.
+# USE LIMIT: load capacitance 0 to cload_f per channel, any ESR. Every cable-short row is judged with 0 to 15 other loads fitted.
 # SUPPLY AND MANUFACTURING (looked at 2026-12-19/21; stock figures are search snippets): INA229AIDGSR single source (TI
 #   Active, SLYS023A May 2022, MSL 2 260 degC, 2500 reel, 12 wk; INA239 is lower accuracy and not imported; check US
 #   stock before release). WSK25125L000FEA single source for Kelvin; its solder-heat limit +/-(0.5 % + 0.5 mohm) is +/-10.5 %
@@ -26,19 +32,23 @@
 # NOT A ROW (checked 2026-12-23): MISO timing: spi_hz is at the INA229 fSPI maximum, and at 50 % duty its 50 ns half period clears the
 #   40 ns tSCLK_H / tSCLK_L minimums; firmware leaves tCS_MISO_HIZ between channels; the pin capacitance is not printed, so the
 #   200 pF tMISO_RF load is a bench check (OI-miso-timing). MISO leakage: 15 idle drivers at io_leak are 15 uA against the 1 mA VOH
-#   row. SHUNT-PULSE: the WSK2512 datasheet prints no pulse limit, it points to a Vishay web tool (OI-shunt-pulse).
-# CHOSEN 2026-12-22 WHILE THE ENGINEER WAS AWAY (all for review): R_ISCP 13.3 kohm (since accepted by the engineer) in place of the approved 28 kohm
-#   (OI-riscp: 28 kohm fails SOFT-SHUNT-P, SOFT-FET-TJ, FAULT-TJ and TRIP-MAX); ladder 169 k / 19.6 k / 5.76 k, 0.1 % (engineer 2026-12-23, OV-RELEASE); the rows that
+#   row. SHUNT-PULSE: the WSK2512 datasheet prints no pulse limit, it points to a Vishay
+#   web tool. analysis.shunt_pulse checks against that tool, as an estimate; not a row, because Vishay guarantees no limit (OI-shunt-pulse:
+#   ask Vishay to confirm it and to say how many pulses).
+# CHOSEN 2026-12-22 WHILE THE ENGINEER WAS AWAY (all for review): ladder 169 k / 19.6 k / 5.76 k, 0.1 % (engineer 2026-12-23, OV-RELEASE); the rows that
 #   said 40 degC are judged at 70 degC; new rows OV-RISE-MAX, DIV-I-MAX, DIV-I-MIN, START-BLANK, CUR/VBUS/PWR-ERR-BOL.
 # KNOWN FAILS: none.
-# OPEN 2026-12-23, OI-other-channels (no row): after a cable short the other channels' load capacitors recharge through their switches
-#   (analysis.fault_far_worst, fourth value), above the trip level for longer than the shortest trip delay when no capacitor
-#   resistance is counted. A bench check, or a row once the capacitors are known.
-# DECIDED 2026-12-23 BY THE ENGINEER: R_VB 3.01 kohm (cable short now fed by the board's 200 uF, the supply's own output capacitor and
+# DECIDED 2026-12-24 BY THE ENGINEER: two trip levels. C_TMR (470 pF) removed, R_ISCP 100 kohm (was 13.3 kohm), i_alert_a 10 A (was 12 A),
+#   two 100 uF 63 V hybrid capacitors at the board input (the 200 uF the earlier analysis counted on was not on the board). Closes
+#   OI-other-channels: SC-TRIP-MIN and ALERT-RUN keep a 6 A channel on through a cable short on another one.
+# OPEN: OI-cbus (pick the two capacitors: tolerance and ESR against cbus_tol and cbus_esr_max_ohm); OI-tsc-rtmr (tSC max is printed with TMR
+#   open, R_TMR stays fitted: bench check); OI-other-ov (the BUS_IN peak of a cable short is above the lowest OV trip, so near vbus_hi_v
+#   it can turn other channels off; they return below the OV release).
+# DECIDED 2026-12-23 BY THE ENGINEER: R_VB 3.01 kohm (cable short fed by the board's 200 uF, the supply's own output capacitor and
 #   the 200 uF at each of the other 15 loads).
 # DECIDED 2026-12-22 BY THE ENGINEER: R_VB 2.49 kohm (superseded) with VBUS-ERR-BOL 0.25 % and PWR-ERR-BOL 0.75 %; no coverage exclusions for the TVS;
 #   36 V nominal high bus (was 40 V; closes OI-diff-short); a shorted MISO is not a judged
-#   case (closes OI-miso-short); R_ISCP 13.3 kohm. Bus 10.8 to 37.8 V; calibrate at 3 A, 25 +/-5 degC, 0.1 %;
+#   case (closes OI-miso-short); R_ISCP 13.3 kohm (superseded). Bus 10.8 to 37.8 V; calibrate at 3 A, 25 +/-5 degC, 0.1 %;
 #   voltage read at the load side; ALERT pulls INP low (EN drives INP through R_ALERT); 200 uF on the bus; 0.1 % resistors except 10 and 33 ohm (not made in ERA-3AEB).
 #   Leads: 5 ft supply to board, 15 ft board to load.
 # FIRMWARE MUST, before every turn-on: set ADCRANGE 0, 50 us shunt-only conversions, SOVL at i_alert_a, ALATCH on. SHORT-ON-TJ
@@ -46,7 +56,7 @@
 #   change only ADC_CONFIG, to a measurement setting in README.md; ADCRANGE stays 0 and SOVL stays at i_alert_a (engineer
 #   2026-12-23: wide range only). Never set CNVR (ALERT drives INP) and never read DIAG_ALRT while EN is high. After any ALERT or FAULT_N: drive EN low BEFORE reading DIAG_ALRT (the read
 #   releases ALERT, and the INP edge resets the TPS48000 latch, so EN still high would switch the FET back into the short).
-# OUT OF SCOPE BY THE ENGINEER 2026-12-22: a dead short right at the board output (the 200 uF overheats the FET, estimate).
+# OUT OF SCOPE BY THE ENGINEER 2026-12-22: a dead short right at the board output (nothing limits the current before the trip, estimate).
 # OPEN: OI-tvs-peak (the far-short peak is above the 100 A IFSM rating and the end of the VF curve: TVS-FWD-I2T, TVS-FWD-E and
 #   VBUS-NEG-I scale past the datasheet), OI-alert-time (no printed maximum; analysis.alert_time_max is the bench limit).
 # OTHER OPEN ITEMS: OI-trip-time, OI-inrush, OI-board-leak, OI-eol (current accuracy after the shunt load-life test limit is
@@ -120,19 +130,25 @@ unit = "V"
 
 [[req]]
 id = "SC-TRIP-MIN"
-statement = "Short-circuit trip minimum (V(SCP) min with the RISCP error, highest shunt R self-heated, ESTIMATE) above the design current"
-limit = "design:i_design_a"
+statement = "Fast trip minimum (V(SCP) min with the RISCP error, highest shunt R, ESTIMATE) at or above the design current plus the highest recharge current that a cable short on another channel causes: a channel at the design current stays on"
+limit = 0.0
+unit = "A"
+
+[[req]]
+id = "ALERT-RUN"
+statement = "Lowest INA229 ALERT trip with the channel on, at or above the design current plus the highest recharge current of a cable short on another channel, averaged over one shunt conversion, telemetry up to 1 kHz (ESTIMATE)"
+limit = 0.0
 unit = "A"
 
 [[req]]
 id = "SOFT-SHUNT-P"
-statement = "Soft short: shunt power at the highest non-tripping current, 70 degC, highest R self-heated (ESTIMATE), at or below p70 x derate"
+statement = "Overload: shunt power at the highest current that does not trip the ALERT, 70 degC, highest R self-heated (ESTIMATE), at or below p70 x derate"
 limit = "WSK2512:p70.max"
 unit = "W"
 
 [[req]]
 id = "SOFT-FET-TJ"
-statement = "Soft short: FET Tj at the highest non-tripping current, 70 degC (ESTIMATE: Rds(on) below VGS 10 V and thermal from typical curves)"
+statement = "Overload: FET Tj at the highest current that does not trip the ALERT, 70 degC (ESTIMATE: Rds(on) below VGS 10 V and thermal from typical curves)"
 limit = "ISC035N10NM5LF2:tj_tstg.max"
 unit = "degC"
 
@@ -180,31 +196,31 @@ unit = "V"
 
 [[req]]
 id = "FAULT-TJ"
-statement = "FET Tj after the fault current for the longest latch-off time (eq. 8 with V(TMR_SC) max, plus t_sc_hard), from the soft-short state (ESTIMATE)"
+statement = "Overload between the trip levels: FET Tj after the highest fast-trip current (or i_fault_hi_a if higher) for the longest ALERT time (two shunt and one bus conversion plus t_alert_extra_s), from the SOFT-FET-TJ state (ESTIMATE)"
 limit = "ISC035N10NM5LF2:tj_tstg.max"
 unit = "degC"
 
 [[req]]
 id = "FAULT-I-LIMIT"
-statement = "Fault current that brings the FET to its Tj limit in the same fault, at or above the highest supply limit i_fault_hi_a (ESTIMATE)"
+statement = "Current that brings the FET to its Tj limit in the same time, at or above the highest supply limit i_fault_hi_a (ESTIMATE)"
 limit = "design:i_fault_hi_a"
 unit = "A"
 
 [[req]]
 id = "FAULT-ID-PULSE"
-statement = "Fault current at or below the FET pulsed drain current"
+statement = "Highest fast-trip current, or i_fault_hi_a if higher, at or below the FET pulsed drain current"
 limit = "ISC035N10NM5LF2:id_pulse.max"
 unit = "A"
 
 [[req]]
 id = "FAULT-CS"
-statement = "CS+ to CS- at the fault current through the highest shunt R at 70 degC, within its absolute maximum"
+statement = "CS+ to CS- at the cable-short peak current through the highest shunt R at 70 degC, within its absolute maximum"
 limit = "TPS48000QDGXQ1:abs_cs_pair.max"
 unit = "V"
 
 [[req]]
 id = "AVALANCHE-E"
-statement = "Avalanche energy at turn-off, worst of the lead-inductance sweep, fault and highest non-tripping current, 10.8 and 37.8 V, at or below eas (ESTIMATE: eas is printed at 50 A only, OI-AVALANCHE)"
+statement = "Avalanche energy at turn-off, worst of the lead-inductance sweep, from the highest ALERT trip to the highest fast-trip current, 10.8 and 37.8 V, at or below eas (ESTIMATE: eas is printed at 50 A only, OI-AVALANCHE)"
 limit = "ISC035N10NM5LF2:eas.max"
 unit = "J"
 
@@ -238,7 +254,7 @@ unit = ""
 
 [[req]]
 id = "TRIP-MAX"
-statement = "Short-circuit trip maximum (V(SCP) max with the RISCP error, lowest shunt R, ESTIMATE) stays below trip_max_a, the lowest supply limit: the switch trips instead of the supply limiting"
+statement = "Highest ALERT trip current (uncalibrated shunt and gain error) stays below trip_max_a, the lowest supply limit: the switch trips instead of the supply limiting"
 limit = "design:trip_max_a"
 unit = "A"
 
@@ -304,7 +320,7 @@ unit = "V"
 
 [[req]]
 id = "FAULT-FAR-TJ"
-statement = "FET Tj peak for a short at the end of a 12 ft or longer load lead with the channel on, fed by the 200 uF bus, the supply's output capacitor and the other channels' load capacitors: low lead inductance and resistance, until latch-off (ESTIMATE)"
+statement = "FET Tj peak for a short at the end of a 12 ft or longer load lead with the channel on, fed by the board capacitor, the supply's output capacitor and 0 to 15 other channels' load capacitors: low lead inductance and resistance, until the fast trip turns it off (ESTIMATE)"
 limit = "ISC035N10NM5LF2:tj_tstg.max"
 unit = "degC"
 
@@ -340,7 +356,7 @@ unit = "A"
 
 [[req]]
 id = "BUS-IN-PEAK"
-statement = "BUS_IN peak when i_fault_hi_a in the 5 ft supply lead, or the lead currents of a cable short, are cut off into the 200 uF bus capacitance, within the VS bypass rated voltage"
+statement = "BUS_IN peak when the highest overload current in the 5 ft supply lead, or the lead currents of a cable short with 0 to 15 other loads fitted, are cut off into the board capacitor (cbus_tol low, any ESR up to cbus_esr_max_ohm), within the VS bypass rated voltage"
 limit = "design:cbyp_rated_v"
 unit = "V"
 

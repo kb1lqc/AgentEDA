@@ -6,7 +6,7 @@
 	(paper "USLedger")
 	(title_block
 		(title "HighSideSwitchMonitor")
-		(date "2026-12-22")
+		(date "2026-12-24")
 		(rev "A")
 		(company "Bryce Salmi Consulting")
 		(comment 1 "github.com/kb1lqc/AgentEDA: blocks/HighSideSwitchMonitor (draft, not committed)")
@@ -3350,7 +3350,7 @@
 		)
 		(uuid "8435bc71-87b5-53a9-a2ff-3f7e6f40de72")
 	)
-	(text "Any load, 10.8-37.8 V, <= 6 A, with 200 uF: inrush 1.45-2.71 A at turn-on\nTurn-on ramp 0.80-1.49 ms at 10.8 V, 2.79-5.22 ms at 37.8 V\nStart one channel at a time (firmware)\nTurn-on into a short: U2 ALERT pulls INP low; firmware sets the limit first"
+	(text "Any load, 10.8-37.8 V, <= 6 A, with 0-200 uF: inrush 1.45-2.71 A at turn-on\nTurn-on ramp 0.80-1.49 ms at 10.8 V, 2.79-5.22 ms at 37.8 V\nStart one channel at a time (firmware)\nTurn-on into a short: U2 ALERT pulls INP low; firmware sets the limit first"
 		(exclude_from_sim no)
 		(at 129.2214 53.44 0)
 		(effects
@@ -3372,7 +3372,7 @@
 		)
 		(uuid "a7c80639-593a-5079-999a-6d85dd8b8582")
 	)
-	(text "13.3kΩ\n0603\n0.1%"
+	(text "100kΩ\n0603\n0.1%"
 		(exclude_from_sim no)
 		(at 150.52 167.245 0)
 		(effects
@@ -3428,6 +3428,17 @@
 		)
 		(uuid "c61fc3c1-265e-5803-85e3-61c0f7a58a98")
 	)
+	(text "BUS_IN: the board must add input capacitance (not in this block):\n2x 100 uF, 63 V hybrid where the supply enters, <= 30 mohm as a pair\nOne pair serves the whole bus, 1 to 16 channels\nHolds BUS_IN to 41.4 V when a load cable short is cut off (C5: 50 V)\nWithout it that peak destroys parts"
+		(exclude_from_sim no)
+		(at 19.05 43.18 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "0d5e44a7-b122-50c7-ab52-33c805b3a738")
+	)
 	(text "POWER PATH"
 		(exclude_from_sim no)
 		(at 16.51 19.37 0)
@@ -3452,17 +3463,6 @@
 		)
 		(uuid "d135da79-3c6e-5c7e-8b8d-a8165146f846")
 	)
-	(text "470pF\n0603\n100V C0G\n5%"
-		(exclude_from_sim no)
-		(at 183.54 166.48 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left top)
-		)
-		(uuid "d59e4185-09b1-5602-a10d-937baef7fd0e")
-	)
 	(text "C5 (C_VS): U1 VS pin 20, place at pin\nC3 (C_SRC): U1 SRC pin 13, place at pin\nDS p.5: VS, SRC to GND >= 22 nF\nCS_SEL to GND: high-side sensing (DS p.3, Table 4-1); SCP_TEST to GND; pins 11, 19 no connect"
 		(exclude_from_sim no)
 		(at 127 133.22 0)
@@ -3474,7 +3474,7 @@
 		)
 		(uuid "e0ce79a9-7f27-5ab2-b5f3-44af4d08cf7c")
 	)
-	(text "R5 (R_ISCP): V(SCP) = 35.4-55.8 mV -> I(SC) = 6.34-12.68 A; soft short: R10 <= 0.90 W\nC4 (C_TMR): tSC = 3.8-10.7 us (timer); R8 (R_TMR) fitted = latch-off (EN low->high resets)"
+	(text "FAST trip, shorts: R5 (R_ISCP): V(SCP) = 201.5-237.1 mV -> I(SC) = 36.0-53.8 A; no TMR capacitor: off in 4 us\nR8 (R_TMR) fitted = latch-off (EN low->high resets)\nSLOW trip, overload: U2 ALERT at 10 A (8.8-11.2 A), off in 1.4 ms"
 		(exclude_from_sim no)
 		(at 127 186.34 0)
 		(effects
@@ -3577,12 +3577,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "ad3bcd7e-242b-53ad-938a-33bd47a6224f")
-	)
-	(junction
-		(at 213.36 162.56)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "ada7aef3-fde8-5561-a6b3-60cb36ed70ce")
 	)
 	(no_connect
 		(at 218.44 101.6)
@@ -3944,16 +3938,6 @@
 	)
 	(wire
 		(pts
-			(xy 180.34 170.18) (xy 180.34 180.34)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "874a6520-805f-5ee0-bce8-3e9a962e7abe")
-	)
-	(wire
-		(pts
 			(xy 320.04 96.52) (xy 358.14 96.52)
 		)
 		(stroke
@@ -3994,7 +3978,7 @@
 	)
 	(wire
 		(pts
-			(xy 180.34 162.56) (xy 238.76 162.56)
+			(xy 213.36 162.56) (xy 238.76 162.56)
 		)
 		(stroke
 			(width 0)
@@ -4551,16 +4535,6 @@
 			(justify left bottom)
 		)
 		(uuid "75830ab3-e5ae-5b4c-9b12-033211688f84")
-	)
-	(label "GND"
-		(at 180.34 180.34 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "80a5f743-cdb9-5cd7-98cc-57c7307f8c81")
 	)
 	(label "BST_NET"
 		(at 248.92 116.84 180)
@@ -5361,146 +5335,6 @@
 			(project "HighSideSwitchMonitor"
 				(path "/a961d0c3-6595-5b6f-88ce-f6fc661d4eea"
 					(reference "Q1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "AgentEDA:GCM188")
-		(at 180.34 165.1 270)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "40b2fab0-0e38-5a03-b04e-ad80b48dde4a")
-		(property "Reference" "C4"
-			(at 183.54 165.1 90)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "GCM1885C2A471JA16D"
-			(at 182.88 167.64 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "AgentEDA:GCM188"
-			(at 180.34 165.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-					(italic yes)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 180.34 165.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-					(italic yes)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 180.34 165.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Role" "C_TMR"
-			(at 180.34 165.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" "GCM1885C2A471JA16D"
-			(at 180.34 165.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Manufacturer" "Murata"
-			(at 180.34 165.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "PartRev" "1"
-			(at 180.34 165.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Lifecycle" "Draft"
-			(at 180.34 165.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "2fc07748-25e9-5609-8589-5d5e0ad03bfb")
-		)
-		(pin "2"
-			(uuid "0ffd447d-0656-523f-8113-fb541dee9872")
-		)
-		(instances
-			(project "HighSideSwitchMonitor"
-				(path "/a961d0c3-6595-5b6f-88ce-f6fc661d4eea"
-					(reference "C4")
 					(unit 1)
 				)
 			)
@@ -6975,7 +6809,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "ERA3AEB1332V"
+		(property "Value" "ERA3AEB104V"
 			(at 149.86 170.18 90)
 			(hide yes)
 			(show_name no)
@@ -7033,7 +6867,7 @@
 				)
 			)
 		)
-		(property "MPN" "ERA3AEB1332V"
+		(property "MPN" "ERA3AEB104V"
 			(at 147.32 170.18 0)
 			(hide yes)
 			(show_name no)

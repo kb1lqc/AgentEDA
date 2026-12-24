@@ -147,12 +147,16 @@ def parse(text):
         if tuple(rows[5][i:i + 2]) != AXES[kind]:
             raise ValueError(f"columns {rows[5][i:i + 2]}, expected {list(AXES[kind])}")
         pts = [(float(r[i]), float(r[i + 1])) for r in rows[6:] if len(r) > i + 1 and r[i].strip()]
+        if not pts and kind == "temp_rise":  # Murata leaves a frequency's column blank when it has no data for it
+            continue
         if len(pts) < 2 or not all(math.isfinite(v) for p in pts for v in p):
             raise ValueError(f"{len(pts)} points, or a number that is not finite")
         if any(a[0] >= b[0] for a, b in zip(pts, pts[1:])):
             raise ValueError("x does not increase from row to row")
         c.points = tuple(pts)
         out.append(c)
+    if not out:
+        raise ValueError("no curve has points")
     return out
 
 
