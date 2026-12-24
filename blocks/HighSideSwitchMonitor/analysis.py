@@ -2,7 +2,7 @@
 as a Param from eda.wca (min = worst margin, >= 0 passes).
 
 Ported from blocks/TPS48000HighSideSwitch/analysis.py (switch stage) and blocks/INA229HighSideMonitor/analysis.py
-(monitor stage) of this repository, in plain Python. The equations are the old ones; what changed is only what the new
+(monitor stage), in plain Python. This block replaced both; they were deleted 2026-12-24 and are in git history (4790ddd). The equations are the old ones; what changed is only what the new
 topology.toml [design] requires: a 10.8 to 37.8 V bus (vbus_lo_v, vbus_hi_v), 0 to 70 degC (ta_min_c, ta_max_c), the
 3.3 V rail for the INA229 VS pin (v3v3_nom_v, v3v3_tol), an R_ISCP between two V(SCP) rows, the 6 A design current (i_design_a),
 the 20 to 40 A supply window (trip_max_a, i_fault_hi_a) and the divider as a placeholder ladder (r_top_ohm, r_mid_ohm,

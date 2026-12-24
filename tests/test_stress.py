@@ -27,24 +27,25 @@ def test_fixture_board_passes_with_every_row_cited(cond):
     assert problems == [] and rep.count("FAIL") == 0
     assert all(x["cite"] for x in _lines(rep, "PASS"))
     opens = sorted(x["what"] for x in _lines(rep, "OPEN"))
-    assert opens == ["pin CS", "pin CS", "pin MISO", "pin MISO"]  # no row covers them; their notes say why
+    # no row covers CS and MISO (their notes say why); the ISCP and TMR nets have no rail
+    assert opens == ["pin CS", "pin CS", "pin MISO", "pin MISO"] + ["voltage across 1-2"] * 4
     vbus = _lines(rep, "PASS", "vbus_abs VBUS")[0]
-    assert vbus["applied"] == "11.94 V to 40.06 V" and vbus["margin"] == "12.24 V" and vbus["state"] == "reviewed"
+    assert vbus["applied"] == "-150 mV to 37.8 V" and vbus["margin"] == "150 mV" and vbus["state"] == "reviewed"
     shunt = _lines(rep, "PASS", "resistor power")
-    assert any(x["where"].endswith("WSK2512R0100DEA") and x["applied"].startswith("374 mW") for x in shunt)
+    assert any(x["where"].endswith("WSK25125L000FEA") and x["applied"].startswith("233.5 mW") for x in shunt)
     assert rep.rows["GCM188[GCM188R71H104KA57]"] == "unreviewed"  # catalog rows carry no mark
     assert stress.main([str(NET), str(BOARD / "stress.toml")]) == 0
     text = stress.render(rep, problems, "tests/fixtures/netlist/Fixture.net").splitlines()  # quoted in docs/CLI.md
-    assert text[-3:] == ["rows the board relies on: 15, reviewed 14, not reviewed 1",
-                         "not reviewed: GCM188[GCM188R71H104KA57]",
-                         "PASS: tests/fixtures/netlist/Fixture.net: 48 checks, 0 FAIL, 4 OPEN, 44 PASS"]
-    assert ("PASS | /INA1/U101 INA229AIDGSR | vbus_abs VBUS | 11.94 V to 40.06 V | abs_max min -300 mV, max 85 V | "
-            "margin 12.24 V | reviewed | DS p.3, 6.1 Absolute Maximum Ratings, VBUS") in text
+    assert text[-3] == "rows the board relies on: 34, reviewed 27, not reviewed 7"
+    assert text[-2].startswith("not reviewed: ERA-3AEB:category_temp, ") and "GCM188[GCM188R71H104KA57]" in text[-2]
+    assert text[-1] == "PASS: tests/fixtures/netlist/Fixture.net: 160 checks, 0 FAIL, 8 OPEN, 152 PASS"
+    assert ("PASS | /SW1/U102 INA229AIDGSR | vbus_abs VBUS | -150 mV to 37.8 V | abs_max min -300 mV, max 85 V | "
+            "margin 150 mV | reviewed | DS p.3, 6.1 Absolute Maximum Ratings, VBUS") in text
 
 
 def test_a_higher_bus_fails_the_inputs_it_reaches(cond):
     hot = copy.deepcopy(cond)
-    hot["rails"]["*/BUS_IN"] = [12, 90]
+    hot["rails"]["*/BUS_IN"] = [10.8, 90]
     rep, _ = stress.check(NET, hot)
     failed = {x["what"] for x in _lines(rep, "FAIL")}
     assert {"vbus_abs VBUS", "vcm_abs IN+", "vcm_abs IN-", "vcm_rec IN+"} <= failed
@@ -57,7 +58,7 @@ def test_the_ambient_and_derating_policy_apply(cond):
     rep, _ = stress.check(NET, hot)
     failed = {(x["where"].split()[1], x["what"]) for x in _lines(rep, "FAIL")}
     assert ("INA229AIDGSR", "ta_rec ambient") in failed and ("GCM188R71H104KA57D", "op_temp_x7r ambient") in failed
-    assert ("WSK2512R0100DEA", "resistor power") in failed  # 1 W at 70 degC derated to 0.6 W at 130 degC, x 0.25
+    assert ("WSK25125L000FEA", "resistor power") in failed  # 1 W at 70 degC derated to 0.6 W at 130 degC, x 0.25
 
 
 def test_a_net_with_no_rail_is_open_not_passed(cond):

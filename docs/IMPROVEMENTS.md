@@ -14,8 +14,8 @@ is deleted when it is done or declined. Numbers come from the script or page nam
 
 3. **STM32H723 rows still open.** `eda.intake questions STM32H723ZET6` lists them: most are package drawings of the
    sheet, limits printed as formulas of a clock period, or cells such as `80/66`. They need a decision each.
-4. **Faster block tests.** The TPS48000HighSideSwitch tests take 10 of the 14 s of `eda.gates`; most of it is one repeated
-   thermal sum (`zth`) in `analysis.py`. Editing that file changes the block's content hash, so it is a revision.
+4. **Faster block analysis.** One full run of the HighSideSwitchMonitor analysis takes several seconds, and tests, README and report each
+   repeat it. A shared cache would help, but editing `analysis.py` changes the block's content hash, so it is a revision.
 5. **Reread the other graph rows** (WSK) with `eda.extract.curves` where the graph is drawn as lines.
 6. **Symbol-font units.** onsemi datasheets give `m` for a printed µ and `W` for Ω in their text. The page image shows the
    difference, and today each such row is a question; the script could take the unit from the image.

@@ -16,7 +16,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from .part import ROOT
 
-SLOW_FIRST = ("test_TPS48000HighSideSwitch.py", "test_examples.py", "test_review.py", "test_kicad.py")
+SLOW_FIRST = ("test_HighSideSwitchMonitor.py", "test_examples.py", "test_review.py", "test_kicad.py")
 CHECKS = [("eda.check", ["-m", "eda.check"]), ("eda.lc status", ["-m", "eda.lc", "status"]), ("eda.step", ["-m", "eda.step"])]
 WORKERS = min(4, os.cpu_count() or 1)
 

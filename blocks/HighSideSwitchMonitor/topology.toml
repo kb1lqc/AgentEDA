@@ -1,6 +1,6 @@
 # HighSideSwitchMonitor: one channel of a variable-bus (10.8 to 37.8 V) high-side switch with a shared 5 mohm Kelvin shunt.
 # Roles: the TPS48000 switch stage (ported from TPS48000HighSideSwitch) and the INA229 monitor stage (ported from
-# INA229HighSideMonitor) both read ONE shunt (role SHUNT). The monitor's VBUS pin reads BUS_OUT (FET source, the load side).
+# INA229HighSideMonitor; both deleted 2026-12-24, in git history at 4790ddd) both read ONE shunt (role SHUNT). The monitor's VBUS pin reads BUS_OUT (FET source, the load side).
 # `design` of a role: the [design] keys that repeat what its MPN says (eda.roles compares them; {} = the analysis uses none).
 # [design]: every non-datasheet number with its basis in [basis]. Values marked "Claude 2026-12-22, for review"
 # were chosen by the analysis while the engineer was away.
