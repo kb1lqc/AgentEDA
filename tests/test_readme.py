@@ -38,7 +38,7 @@ def test_typed_numbers_are_found_but_not_names_and_labels():
     assert found == ["15 ft", "0.5 %", "36 V"]
 
 
-@pytest.mark.parametrize("block", sorted(p.parent.name for p in (ROOT / "blocks").glob("*/topology.toml")))
+@pytest.mark.parametrize("block", sorted(p.stem for p in (ROOT / "blocks").glob("*/*.kicad_sch")))  # a new block has no sheet yet
 def test_the_first_draft_has_a_figure_per_circuit_a_row_per_port_and_only_known_tags(block):
     d = ROOT / "blocks" / block
     text, names = R.template(d), set(R.figures.circuits(d / f"{block}.kicad_sch"))

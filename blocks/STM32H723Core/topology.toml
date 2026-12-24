@@ -1,0 +1,366 @@
+# STM32H723Core: one STM32H723ZET6 on a 3.3 V rail, with its I/O, SPI, USB, RMII, debug and reference brought out as ports.
+# Scope, ports, board rules and firmware rules: requirements.toml header. Approved by the engineer 2026-12-24 (/grill-block).
+# `design` of a role: the [design] keys that repeat what its MPN says (eda.roles compares them; {} = the analysis uses none).
+# PARTS CHOSEN BUT NOT IN THE LIBRARY YET (OI-import-*; each gets its [role.*] and [[connect]] terms when imported):
+#   SW_BOOT, SW_RESET  C&K PTS810SJK250SMTR LFS           BOOT0 to V3V3; NRST to GND
+#   J_DEBUG            Samtec FTSH-105-01-L-DV-K-P        10-pin Arm debug: SWDIO, SWCLK, SWO, NRST, V3V3, GND
+#   D_LED              Wurth 150060RS75000 (red 0603)     PG0, R_LED, D_LED, GND
+#   Y1                 Abracon ABM8-25.000MHZ-10-D1G-T    PH0-OSC_IN and PH1-OSC_OUT
+
+[role.U]
+part = "STM32H723ZET6"
+mpn = "STM32H723ZET6"
+
+[role.C_VDD1]
+part = "GCM188"
+mpn = "GCM188R71H104KA57D"
+design = {}
+
+[role.C_VDD2]
+part = "GCM188"
+mpn = "GCM188R71H104KA57D"
+design = {}
+
+[role.C_VDD3]
+part = "GCM188"
+mpn = "GCM188R71H104KA57D"
+design = {}
+
+[role.C_VDD4]
+part = "GCM188"
+mpn = "GCM188R71H104KA57D"
+design = {}
+
+[role.C_VDD5]
+part = "GCM188"
+mpn = "GCM188R71H104KA57D"
+design = {}
+
+[role.C_VDD6]
+part = "GCM188"
+mpn = "GCM188R71H104KA57D"
+design = {}
+
+[role.C_VDD7]
+part = "GCM188"
+mpn = "GCM188R71H104KA57D"
+design = {}
+
+[role.C_VDD8]
+part = "GCM188"
+mpn = "GCM188R71H104KA57D"
+design = {}
+
+[role.C_VDD9]
+part = "GCM188"
+mpn = "GCM188R71H104KA57D"
+design = {}
+
+[role.C_VDD10]
+part = "GCM188"
+mpn = "GCM188R71H104KA57D"
+design = {}
+
+[role.C_VDD11]
+part = "GCM188"
+mpn = "GCM188R71H104KA57D"
+design = {}
+
+[role.C_BULK]
+part = "GCM31C"
+mpn = "GCM31CR71C475KA37L"
+design = {}
+
+[role.C_VDDA_HF]
+part = "GCM188"
+mpn = "GCM188R71H104KA57D"
+design = {}
+
+[role.C_VDDA]
+part = "GCM188"
+mpn = "GCM188R71C105KA64D"
+design = {}
+
+[role.C_USB_HF]
+part = "GCM188"
+mpn = "GCM188R71H104KA57D"
+design = {}
+
+[role.C_USB]
+part = "GCM188"
+mpn = "GCM188R71C105KA64D"
+design = {}
+
+[role.C_VBAT]
+part = "GCM188"
+mpn = "GCM188R71H104KA57D"
+design = {}
+
+[role.C_VREF]
+part = "GCM188"
+mpn = "GCM188R71C105KA64D"
+design = {value = "cvref_f", tolerance = "cvref_tolerance", dielectric = "cvref_dielectric"}
+
+[role.C_VCAP1]
+part = "GCM188"
+mpn = "GCM188R71A225KE02D"
+design = {}
+
+[role.C_VCAP2]
+part = "GCM188"
+mpn = "GCM188R71A225KE02D"
+design = {}
+
+[role.C_NRST]
+part = "GCM188"
+mpn = "GCM188R71H104KA57D"
+design = {}
+
+[role.C_X1]
+part = "GCM188"
+mpn = "GCM1885C2A100JA16D"
+design = {value = "cx_f"}
+
+[role.C_X2]
+part = "GCM188"
+mpn = "GCM1885C2A100JA16D"
+design = {value = "cx_f"}
+
+[role.R_SCLK]
+part = "ERJ-3EKF"
+mpn = "ERJ3EKF33R0V"
+design = {value = "r_spi_ohm"}
+
+[role.R_MOSI]
+part = "ERJ-3EKF"
+mpn = "ERJ3EKF33R0V"
+design = {value = "r_spi_ohm"}
+
+[role.R_BOOT]
+part = "ERJ-3EKF"
+mpn = "ERJ3EKF1002V"
+design = {value = "r_boot_ohm"}
+
+[role.R_LED]
+part = "ERJ-3EKF"
+mpn = "ERJ3EKF1001V"
+design = {value = "r_led_ohm"}
+
+[[connect]]
+id = "V3V3"
+what = "every supply pin, PDR_ON (internal reset enabled), VDDA, VBAT and VDD33USB on V3V3 with their capacitors"
+contains = ["U.17", "U.30", "U.39", "U.52", "U.62", "U.72", "U.84", "U.108", "U.121", "U.131", "U.144", "U.33", "U.6", "U.95", "U.143", "C_VDD1.1", "C_VDD2.1", "C_VDD3.1", "C_VDD4.1", "C_VDD5.1", "C_VDD6.1", "C_VDD7.1", "C_VDD8.1", "C_VDD9.1", "C_VDD10.1", "C_VDD11.1", "C_BULK.1", "C_VDDA.1", "C_VDDA_HF.1", "C_USB.1", "C_USB_HF.1", "C_VBAT.1"]
+
+[[connect]]
+id = "GND"
+what = "every ground pin and every capacitor return on GND"
+contains = ["U.16", "U.38", "U.51", "U.61", "U.83", "U.94", "U.107", "U.120", "U.130", "U.31", "C_VDD1.2", "C_VDD2.2", "C_VDD3.2", "C_VDD4.2", "C_VDD5.2", "C_VDD6.2", "C_VDD7.2", "C_VDD8.2", "C_VDD9.2", "C_VDD10.2", "C_VDD11.2", "C_BULK.2", "C_VDDA.2", "C_VDDA_HF.2", "C_USB.2", "C_USB_HF.2", "C_VBAT.2", "C_VREF.2", "C_VCAP1.2", "C_VCAP2.2", "C_NRST.2", "C_X1.2", "C_X2.2", "R_BOOT.2"]
+
+[[connect]]
+id = "VCAP"
+what = "both VCAP pins joined, one capacitor at each (DS p.92, Table 14)"
+exact = ["U.71", "U.106", "C_VCAP1.1", "C_VCAP2.1"]
+
+[[connect]]
+id = "VREF"
+what = "VREF+ with its 1 uF, out to the VREF port"
+contains = ["U.32", "C_VREF.1"]
+
+[[connect]]
+id = "NRST"
+what = "reset pin and its 100 nF (DS p.135, Figure 18)"
+contains = ["U.25", "C_NRST.1"]
+
+[[connect]]
+id = "BOOT"
+what = "BOOT0 pulled down: runs from flash unless the button is held at reset"
+contains = ["U.138", "R_BOOT.1"]
+
+[[connect]]
+id = "XTAL-IN"
+what = "crystal load capacitor at OSC_IN"
+contains = ["U.23", "C_X1.1"]
+
+[[connect]]
+id = "XTAL-OUT"
+what = "crystal load capacitor at OSC_OUT"
+contains = ["U.24", "C_X2.1"]
+
+[[connect]]
+id = "SPI-SCLK"
+what = "SPI5_SCK (PF7) through its source resistor"
+exact = ["U.19", "R_SCLK.1"]
+
+[[connect]]
+id = "SPI-MOSI"
+what = "SPI5_MOSI (PF9) through its source resistor"
+exact = ["U.21", "R_MOSI.1"]
+
+[[connect]]
+id = "LED"
+what = "PG0 drives the LED resistor (LED on when high)"
+exact = ["U.56", "R_LED.1"]
+
+# Port to pin of the fixed functions (checked against DS Table 7). Every other GPIO is a port named after its pin.
+[pinmap]
+SPI5 = {SCLK = "PF7", MISO = "PF8", MOSI = "PF9"}
+USB = {USB_DM = "PA11", USB_DP = "PA12", USB_VBUS_SENSE = "PA9"}
+RMII = {RMII_REF_CLK = "PA1", RMII_MDIO = "PA2", RMII_CRS_DV = "PA7", RMII_MDC = "PC1", RMII_RXD0 = "PC4", RMII_RXD1 = "PC5", RMII_TX_EN = "PG11", RMII_TXD0 = "PG13", RMII_TXD1 = "PG12", PHY_RST_N = "PG15"}
+DEBUG = {SWDIO = "PA13", SWCLK = "PA14", SWO = "PB3"}
+LED = {LED = "PG0"}
+XTAL = {OSC_IN = "PH0", OSC_OUT = "PH1"}
+# Never a load enable (EN): the ROM bootloader (AN2606 Rev 71, Table 143) or the debug port pulls or drives these.
+bootloader = ["PA2", "PA3", "PA4", "PA5", "PA6", "PA7", "PA8", "PA9", "PA10", "PA11", "PA12", "PA15", "PB6", "PB9", "PB10", "PB11", "PC9", "PC10", "PC11", "PC12", "PD0", "PD1", "PD8", "PD9", "PE11", "PE12", "PE13", "PE14", "PF0", "PF1"]
+debug = ["PA13", "PA14", "PA15", "PB3", "PB4"]
+
+[design]
+v3v3_nom_v = 3.3
+v3v3_tol = 0.03
+ta_min_c = 0.0
+ta_max_c = 70.0
+f_cpu_hz = 300000000.0
+i_block_max_a = 0.35
+i_led_max_a = 0.002
+r_led_ohm = 1000.0
+r_boot_ohm = 10000.0
+cvref_f = 1e-06
+cvref_tolerance = "+/-10%"
+cvref_dielectric = "X7R"
+cvref_board_max_f = 2e-07
+cx_f = 1e-11
+cl_extra_f = 2e-12
+spi_hz = 7000000.0
+n_spi = 16
+r_spi_ohm = 33.0
+r_drv_max_ohm = 50.0
+c_spi_pin_f = 5e-12
+c_spi_trace_f = 6e-11
+spi_bits = 64
+spi_frames = 2
+t_spi_gap_s = 7e-08
+t_sclk_high_min_s = 4e-08
+t_read_max_s = 0.0002
+
+[basis]
+v3v3_nom_v = "engineer 2026-12-24 (/grill-block): 3.3 V +/-3 % from the supply block, the same rail as HighSideSwitchMonitor"
+v3v3_tol = "engineer 2026-12-24 (/grill-block): includes ripple and load steps"
+ta_min_c = "engineer 2026-12-24 (/grill-block): local board temperature at the part. Parameter"
+ta_max_c = "engineer 2026-12-24 (/grill-block): local board temperature at the part. Parameter"
+f_cpu_hz = "engineer 2026-12-24 (/grill-block): 300 MHz at VOS1. Ethernet timing is specified at VOS1 (DS p.211). Parameter; the supply current row read depends on it"
+i_block_max_a = "DESIGN CHOICE 2026-12-24: the block's share of the 500 mA supply; loads on the ports are the board's"
+i_led_max_a = "engineer 2026-12-24 (/grill-block): LED biased far below 20 mA"
+r_led_ohm = "DESIGN CHOICE 2026-12-24: 0.4 to 1.4 mA with a 2.0 to 2.4 V red LED and up to 0.4 V lost in the pin (OI-import-led: forward voltage row)"
+r_boot_ohm = "DESIGN CHOICE 2026-12-24: BOOT0 pull-down, a value already in the library"
+cvref_f = "DS p.181, Table 88, CL typ: VREFBUF load capacitor"
+cvref_tolerance = "DESIGN CHOICE 2026-12-24"
+cvref_dielectric = "DESIGN CHOICE 2026-12-24"
+cvref_board_max_f = "DESIGN CHOICE 2026-12-24: the most capacitance a board may add at the VREF port. Parameter"
+cx_f = "DESIGN CHOICE 2026-12-24: with about 10 pF of pin and board capacitance per pin (AN5419 Rev 3 p.25, rough estimate) each pin has 20 pF, 10 pF in series: the crystal's rated load (OI-layout-cx: retrim after layout)"
+cl_extra_f = "ASSUMPTION: load capacitance above the crystal's rated CL if the stray is higher than estimated, for XTAL-START"
+spi_hz = "engineer 2026-12-24 (/grill-block): 7 MHz, so one bus serves 16 chips at 5 kHz; 10 MHz only after the edges are measured (OI-spi-edge). Parameter"
+n_spi = "engineer 2026-12-24 (/grill-block): one SPI bus, 16 chips. Parameter"
+r_spi_ohm = "DESIGN CHOICE 2026-12-24: source series termination, as R_MISO of HighSideSwitchMonitor"
+r_drv_max_ohm = "ESTIMATE: STM32 output resistance from its VOL limit, 0.4 V at 8 mA (STM32H723ZET6:io_vol_cmos_8ma, DS p.129); not a printed resistance"
+c_spi_pin_f = "ASSUMPTION: input capacitance of one SPI chip; the INA229 datasheet gives none (OI-spi-edge). Parameter"
+c_spi_trace_f = "ASSUMPTION: bus wiring capacitance (OI-spi-edge). Parameter"
+spi_bits = "HighSideSwitchMonitor: bits per chip per reading: CURRENT and VBUS, 8 command and 24 data bits each. Parameter"
+spi_frames = "HighSideSwitchMonitor: frames per chip per reading, one per register; spi_bits is their total. Parameter"
+t_spi_gap_s = "INA229AIDGS:tfrm_dly_na, tcsf_sclkr_na and tsclkf_csr_na minimums added (INA229 DS p.7); firmware overhead not included. Parameter"
+t_sclk_high_min_s = "INA229AIDGS:tsclk_h_na min (INA229 DS p.7), the strictest chip on the first board's bus. Parameter"
+t_read_max_s = "engineer 2026-12-24 (/grill-block): every channel at 5 kHz, the fastest telemetry setting of HighSideSwitchMonitor. Parameter"
+
+# Rating rows no requirement reads (split agreed by the engineer 2026-12-24). Rows still OPEN in eda.coverage are for analysis.py.
+[coverage]
+"STM32H723ZET6:abs_vin_ft" = "GPIO ports: the board decides what connects to them; owner: board"
+"STM32H723ZET6:abs_vin_tt" = "GPIO ports: the board decides what connects to them; owner: board"
+"STM32H723ZET6:abs_delta_vdd" = "voltage between supply or ground pins of one net: planes; owner: layout"
+"STM32H723ZET6:abs_delta_vss" = "voltage between supply or ground pins of one net: planes; owner: layout"
+"STM32H723ZET6:abs_i_sum_vss" = "ground return of the supply current that IDD-SUM and IDD-PIN limit, plus GPIO sink current; owner: board"
+"STM32H723ZET6:abs_i_vss_pin" = "ground return of the supply current that IDD-SUM and IDD-PIN limit, plus GPIO sink current; owner: board"
+"STM32H723ZET6:abs_i_io_pxyc" = "GPIO ports: the board decides what connects to them; owner: board"
+"STM32H723ZET6:abs_i_sum_sink" = "GPIO ports: the board decides what connects to them; owner: board"
+"STM32H723ZET6:abs_i_sum_source" = "GPIO ports: the board decides what connects to them; owner: board"
+"STM32H723ZET6:abs_i_inj_pin" = "GPIO ports: the board decides what connects to them; owner: board"
+"STM32H723ZET6:abs_i_inj_pa4_pa5" = "GPIO ports: the board decides what connects to them; owner: board"
+"STM32H723ZET6:abs_i_inj_sum" = "GPIO ports: the board decides what connects to them; owner: board"
+"STM32H723ZET6:abs_tstg" = "storage, ESD or latch-up rating; owner: assembly"
+"STM32H723ZET6:esd_hbm" = "storage, ESD or latch-up rating; owner: assembly"
+"STM32H723ZET6:esd_cdm_lqfp" = "storage, ESD or latch-up rating; owner: assembly"
+"STM32H723ZET6:vdd_op_pdr_on" = "looser than the 3.201 V lowest rail that START-UP and USB-SUPPLY use; owner: supply block"
+"STM32H723ZET6:vos_cfg_vos0_ldo_vdd_min" = "mode not used: the block runs at VOS1 from the internal regulator; owner: firmware"
+"STM32H723ZET6:vos_cfg_vos0_bypass_vdd_min" = "mode not used: the block runs at VOS1 from the internal regulator; owner: firmware"
+"STM32H723ZET6:vos_cfg_vos1_ldo_vdd_min" = "looser than the 3.201 V lowest rail that START-UP and USB-SUPPLY use; owner: supply block"
+"STM32H723ZET6:vos_cfg_vos23_ldo_vdd_min" = "mode not used: the block runs at VOS1 from the internal regulator; owner: firmware"
+"STM32H723ZET6:vos_cfg_svos45_ldo_125_vdd_min" = "mode not used: the block runs at VOS1 from the internal regulator; owner: firmware"
+"STM32H723ZET6:vos_cfg_svos45_ldo_105_vdd_min" = "mode not used: the block runs at VOS1 from the internal regulator; owner: firmware"
+"STM32H723ZET6:vos_cfg_svos45_bypass_vdd_min" = "mode not used: the block runs at VOS1 from the internal regulator; owner: firmware"
+"STM32H723ZET6:vddldo_op" = "no package pin, follows VDD; owner: not a design value"
+"STM32H723ZET6:vdda_op_dac" = "V3V3 min to max lies inside the range, and the block does not use the DAC or op-amps; owner: board"
+"STM32H723ZET6:vdda_op_opamp" = "V3V3 min to max lies inside the range, and the block does not use the DAC or op-amps; owner: board"
+"STM32H723ZET6:vdda_op_none" = "V3V3 min to max lies inside the range, and the block does not use the DAC or op-amps; owner: board"
+"STM32H723ZET6:vin_tt_op" = "GPIO ports: the board decides what connects to them; owner: board"
+"STM32H723ZET6:vin_pxyc_op" = "GPIO ports: the board decides what connects to them; owner: board"
+"STM32H723ZET6:vin_boot0_op" = "same span as abs_vin_boot0, checked by board stress; owner: board stress check"
+"STM32H723ZET6:vin_other_op" = "GPIO ports: the board decides what connects to them; owner: board"
+"STM32H723ZET6:vcore_ldo_vos3" = "mode not used: the block runs at VOS1 from the internal regulator; owner: firmware"
+"STM32H723ZET6:vcore_ldo_vos2" = "mode not used: the block runs at VOS1 from the internal regulator; owner: firmware"
+"STM32H723ZET6:vcore_ldo_vos1" = "internal node set by the regulator; owner: not a design value"
+"STM32H723ZET6:vcore_ldo_vos0" = "mode not used: the block runs at VOS1 from the internal regulator; owner: firmware"
+"STM32H723ZET6:vcore_ext_vos3" = "external core supply not used; owner: not used"
+"STM32H723ZET6:vcore_ext_vos2" = "external core supply not used; owner: not used"
+"STM32H723ZET6:vcore_ext_vos1" = "external core supply not used; owner: not used"
+"STM32H723ZET6:vcore_ext_vos0" = "external core supply not used; owner: not used"
+"STM32H723ZET6:fcpu_vos3" = "mode not used: the block runs at VOS1 from the internal regulator; owner: firmware"
+"STM32H723ZET6:fcpu_vos2" = "mode not used: the block runs at VOS1 from the internal regulator; owner: firmware"
+"STM32H723ZET6:fcpu_vos0" = "mode not used: the block runs at VOS1 from the internal regulator; owner: firmware"
+"STM32H723ZET6:fcpu_boost" = "mode not used: the block runs at VOS1 from the internal regulator; owner: firmware"
+"STM32H723ZET6:faclk_vos3" = "mode not used: the block runs at VOS1 from the internal regulator; owner: firmware"
+"STM32H723ZET6:faclk_vos2" = "mode not used: the block runs at VOS1 from the internal regulator; owner: firmware"
+"STM32H723ZET6:faclk_vos1" = "clock divider setting; owner: firmware"
+"STM32H723ZET6:faclk_vos0" = "mode not used: the block runs at VOS1 from the internal regulator; owner: firmware"
+"STM32H723ZET6:fhclk_vos3" = "mode not used: the block runs at VOS1 from the internal regulator; owner: firmware"
+"STM32H723ZET6:fhclk_vos2" = "mode not used: the block runs at VOS1 from the internal regulator; owner: firmware"
+"STM32H723ZET6:fhclk_vos1" = "clock divider setting; owner: firmware"
+"STM32H723ZET6:fhclk_vos0" = "mode not used: the block runs at VOS1 from the internal regulator; owner: firmware"
+"STM32H723ZET6:fpclk_vos3" = "mode not used: the block runs at VOS1 from the internal regulator; owner: firmware"
+"STM32H723ZET6:fpclk_vos2" = "mode not used: the block runs at VOS1 from the internal regulator; owner: firmware"
+"STM32H723ZET6:fpclk_vos1" = "clock divider setting; owner: firmware"
+"STM32H723ZET6:fpclk_vos0" = "mode not used: the block runs at VOS1 from the internal regulator; owner: firmware"
+"STM32H723ZET6:ta_range6_lowpower" = "covered by ta_range6_max_power, checked by board stress, or another ordering suffix; owner: board stress check"
+"STM32H723ZET6:ta_range3" = "covered by ta_range6_max_power, checked by board stress, or another ordering suffix; owner: board stress check"
+"STM32H723ZET6:esr_vcap" = "X7R ceramic at the pins; the engineer dropped VCAP-ESR 2026-12-24, no resistance row in the capacitor data; owner: module"
+"STM32H723ZET6:tvdd_rise" = "rail ramp rate; owner: supply block"
+"STM32H723ZET6:tvdd_fall" = "rail ramp rate; owner: supply block"
+"STM32H723ZET6:tvdda_rise" = "rail ramp rate; owner: supply block"
+"STM32H723ZET6:tvdda_fall" = "rail ramp rate; owner: supply block"
+"STM32H723ZET6:tvddusb_rise" = "rail ramp rate; owner: supply block"
+"STM32H723ZET6:tvddusb_fall" = "rail ramp rate; owner: supply block"
+"STM32H723ZET6:tvcore_rise" = "external core supply not used; owner: not used"
+"STM32H723ZET6:tvcore_fall" = "external core supply not used; owner: not used"
+"STM32H723ZET6:lu_static_class" = "storage, ESD or latch-up rating; owner: assembly"
+"STM32H723ZET6:adc16_vdda" = "same span as the VDDA and VREF+ rows checked by board stress, or VREF- tied to VSSA in the package; owner: board stress check"
+"STM32H723ZET6:adc16_vref_plus_lt2" = "same span as the VDDA and VREF+ rows checked by board stress, or VREF- tied to VSSA in the package; owner: board stress check"
+"STM32H723ZET6:adc16_vref_minus" = "same span as the VDDA and VREF+ rows checked by board stress, or VREF- tied to VSSA in the package; owner: board stress check"
+"STM32H723ZET6:adc16_fadc_boost11" = "clock divider setting; owner: firmware"
+"STM32H723ZET6:adc16_fadc_boost10" = "clock divider setting; owner: firmware"
+"STM32H723ZET6:adc16_fadc_boost01" = "clock divider setting; owner: firmware"
+"STM32H723ZET6:adc16_fadc_boost00" = "clock divider setting; owner: firmware"
+"STM32H723ZET6:adc16_vain" = "GPIO ports: the board decides what connects to them; owner: board"
+"STM32H723ZET6:adc16_vcmiv" = "GPIO ports: the board decides what connects to them; owner: board"
+"STM32H723ZET6:adc12_vdda" = "same span as the VDDA and VREF+ rows checked by board stress, or VREF- tied to VSSA in the package; owner: board stress check"
+"STM32H723ZET6:adc12_vref_plus" = "same span as the VDDA and VREF+ rows checked by board stress, or VREF- tied to VSSA in the package; owner: board stress check"
+"STM32H723ZET6:adc12_vref_minus" = "same span as the VDDA and VREF+ rows checked by board stress, or VREF- tied to VSSA in the package; owner: board stress check"
+"STM32H723ZET6:adc12_fadc" = "clock divider setting; owner: firmware"
+"STM32H723ZET6:adc12_vain" = "GPIO ports: the board decides what connects to them; owner: board"
+"STM32H723ZET6:adc12_vcmiv" = "GPIO ports: the board decides what connects to them; owner: board"
+"STM32H723ZET6:vrefbuf_vdda_normal_v001" = "reference setting or degraded mode not used: VSCALE 000 (2.5 V), rail above 2.8 V; owner: firmware"
+"STM32H723ZET6:vrefbuf_vdda_normal_v010" = "reference setting or degraded mode not used: VSCALE 000 (2.5 V), rail above 2.8 V; owner: firmware"
+"STM32H723ZET6:vrefbuf_vdda_normal_v011" = "reference setting or degraded mode not used: VSCALE 000 (2.5 V), rail above 2.8 V; owner: firmware"
+"STM32H723ZET6:vrefbuf_vdda_degraded_v000" = "reference setting or degraded mode not used: VSCALE 000 (2.5 V), rail above 2.8 V; owner: firmware"
+"STM32H723ZET6:vrefbuf_vdda_degraded_v001" = "reference setting or degraded mode not used: VSCALE 000 (2.5 V), rail above 2.8 V; owner: firmware"
+"STM32H723ZET6:vrefbuf_vdda_degraded_v010" = "reference setting or degraded mode not used: VSCALE 000 (2.5 V), rail above 2.8 V; owner: firmware"
+"STM32H723ZET6:vrefbuf_vdda_degraded_v011" = "reference setting or degraded mode not used: VSCALE 000 (2.5 V), rail above 2.8 V; owner: firmware"
+"GCM188:self_heating" = "rail and reset capacitors carry no AC or pulse load; the crystal capacitors swing by V3V3 at most, on a 100 V C0G part; owner: module"
+"GCM188:ac_peak" = "rail and reset capacitors carry no AC or pulse load; the crystal capacitors swing by V3V3 at most, on a 100 V C0G part; owner: module"
+"ERJ-3EKF:v_overload" = "overload test voltage, far above the 3.3 V rail; owner: module"
+"ERJ-3EKF:rcwv_rule" = "formula rating, far above the 3.3 V rail; owner: module"

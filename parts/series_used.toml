@@ -4226,11 +4226,23 @@ pn = "GCM1885C1H822JA16D"
 series = "Murata/GCM188"
 
 [[part]]
+pn = "GCM1885C2A100JA16D"
+series = "Murata/GCM188"
+
+[[part]]
 pn = "GCM1885C2A471JA16D"
 series = "Murata/GCM188"
 
 [[part]]
 pn = "GCM1885C2A682JE02D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM188R71A225KE02D"
+series = "Murata/GCM188"
+
+[[part]]
+pn = "GCM188R71C105KA64D"
 series = "Murata/GCM188"
 
 [[part]]
@@ -4296,6 +4308,10 @@ series = "Murata/GCM188"
 [[part]]
 pn = "GCM21BR71H474KA55L"
 series = "Murata/GCM21B"
+
+[[part]]
+pn = "GCM31CR71C475KA37L"
+series = "Murata/GCM31C"
 
 [[part]]
 pn = "WSK25125L000FEA"
