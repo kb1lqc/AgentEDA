@@ -235,7 +235,7 @@ promotes a lifecycle state, so the permission prompt is always your approval.
 ## What is in the repository
 
 ```
-parts/<Mfr>/<Value>/     component.toml, <Value>.kicad_sym, .kicad_mod, .step, lifecycle.toml (calc.py, catalog.csv, variants.toml)
+parts/<Mfr>/<Value>/     component.toml, <Value>.kicad_sym, .kicad_mod, .step, lifecycle.toml (calc.py, catalog.csv, simsurfing.csv, variants.toml)
 parts/series_used.toml   series part numbers used in designs (created when first needed)
 blocks/<Block>/          topology.toml, requirements.toml, analysis.py, tests, the schematic sheet (README.md explains the design; it is generated from README.in.md)
 boards/<Board>/          board.toml, parts.lock, the sheet and its netlist
@@ -245,14 +245,15 @@ rules/<Manufacturer>.toml  answers about how a manufacturer prints things (creat
 docs/EXAMPLES.md         conversations showing every feature
 docs/IMPROVEMENTS.md     improvements and defects found along the way, waiting for your decision
 docs/CLI.md              script and API reference, for Claude
-docs/vendor/, docs/datasheets/, out/    vendor downloads, datasheet PDFs, generated output: git-ignored
+docs/vendor/, docs/datasheets/, docs/simsurfing/, out/    vendor downloads, datasheet PDFs, raw Murata curves, generated output: git-ignored
 .claude/                 settings, the guard hook, the slash commands above and the design skills (`skills/`)
 CLAUDE.md                the rules Claude follows here
 ```
 
 `component.toml` holds `[part]`, `[[pin]]`, `[param.<key>]` rows (`min`/`typ`/`max`, `unit`, `conditions`, `cite`)
 and optionally `[land]`. Series passives (ERJ, ERA, WSK resistors; GCM capacitors) are one directory per series; a part
-with `calc.py` carries its datasheet equations; a family directory with `variants.toml` holds several orderable
+with `calc.py` carries its datasheet equations; a Murata series has `simsurfing.csv`, typical X7R capacitance against DC bias from
+Murata SimSurfing (typical curves, never limits; ask Claude "what is GCM188R71A225KE02 at 1.2 V?"); a family directory with `variants.toml` holds several orderable
 values. `blocks/` holds two ported reference blocks (INA229HighSideMonitor, TPS48000HighSideSwitch) and [HighSideSwitchMonitor](blocks/HighSideSwitchMonitor/README.md), which merges them; no board ships; the tools read whatever blocks and boards you add. `tests/fixtures/` holds a netlist for the tests.
 
 The command-line tools exist for Claude to run, and [docs/CLI.md](docs/CLI.md) documents them for Claude. You do not
