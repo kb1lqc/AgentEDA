@@ -26,6 +26,3 @@ is deleted when it is done or declined. Numbers come from the script or page nam
    0.4 x 0.825 mm instead of the copper 0.5 x 0.925 mm), so `eda.extract.landdraw` refuses them.
 9. **Current-sense resistors (WSK2512):** the sister reader finds 1 of 39 rows for WSK2512 and 1 of 42 for WSK2512-LOW. Their
     sheet needs its own rule; worth it only if more parts of that kind are coming.
-10. **Resistor tolerance is measured at 20 degC, the TCR from 25 degC.** The Panasonic sheets state the resistance test at 20 degC (ERA catalog p.21,
-    ERJ p.11) and the T.C.R. test from +25 degC. `eda.resistor` and HighSideSwitchMonitor take both at 25 degC, which leaves out 5 degC x TCR: 0.0125 % for
-    ERA, 0.05 % for ERJ. Counting from 20 degC would widen every window by that much and change the block's margins, so it is the engineer's decision.

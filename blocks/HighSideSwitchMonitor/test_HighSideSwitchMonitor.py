@@ -42,7 +42,7 @@ def test_shorter_load_cable():
 
 def test_latch_off_without_a_timer_capacitor():
     """DS 7.3.3.2: with R_TMR the first charge must pass V(TMR_SC), and the retry charge must stay below it (latch-off)."""
-    r = [A.D["rtmr_ohm"] * f for f in (A.RF_BOL.min, A.RF_BOL.max)]
+    r = [A.D["rtmr_ohm"] * f for f in (A.RF_AGED.min, A.RF_AGED.max)]
     assert A.tps.param("i_tmr_src_cb").min * r[0] > A.VTMR.max
     assert A.tps.param("i_tmr_src_flt").max * r[1] < A.VTMR.min
 

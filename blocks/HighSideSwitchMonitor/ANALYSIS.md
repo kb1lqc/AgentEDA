@@ -23,8 +23,8 @@ The math behind the numbers in the [README](README.md). [analysis.py](analysis.p
 | Longest `ALERT_N` delay in the first-board test | 99 µs | [Q1 Temperature](#q1-temperature) |
 | R10 pulse | 23 mJ | [R10 Pulse](#r10-pulse) |
 | D1 and the U2 voltage input | 140 A, 2.54 mA | [Output Clamp](#output-clamp) |
-| Voltage window | Off between 39.12 and 43.58 V | [Voltage Window](#voltage-window) |
-| Leakage that stops overvoltage recovery | 0.54 µA | [Voltage Window](#voltage-window) |
+| Voltage window | Off between 39.03 and 43.67 V | [Voltage Window](#voltage-window) |
+| Leakage that stops overvoltage recovery | 0.12 µA | [Voltage Window](#voltage-window) |
 | First turn-on delay | 64 ms | [Soft Start](#soft-start) |
 | Soft start | 1.45 to 2.71 A | [Soft Start](#soft-start) |
 | Current error | ±0.48 % | [Current Error](#current-error) |
@@ -91,11 +91,11 @@ V_{SCP} = V_{28k} + (V_{140k5} - V_{28k})\,\frac{R_5 - 28\,k\Omega}{140.5\,k\Ome
 
 | | At 28 kΩ | At 140.5 kΩ | At R5, with its error |
 |---|---|---|---|
-| Lowest | 58.4 mV | 283 mV | 201.5 mV |
-| Highest | 91.6 mV | 318 mV | 237.1 mV |
+| Lowest | 58.4 mV | 283 mV | 201.3 mV |
+| Highest | 91.6 mV | 318 mV | 237.4 mV |
 
 ```math
-I_{fast} = \frac{V_{SCP}}{R_{10}} = \frac{ 201.5 }{ 5.60 }\ to\ \frac{ 237.1 }{ 4.41 } = \mathbf{ 36.0\ to\ 53.8\ A}
+I_{fast} = \frac{V_{SCP}}{R_{10}} = \frac{ 201.3 }{ 5.60 }\ to\ \frac{ 237.4 }{ 4.41 } = \mathbf{ 36.0\ to\ 53.9\ A}
 ```
 
 The 4 µs turn-off is a datasheet limit, specified with nothing on the TMR pin.
@@ -114,7 +114,7 @@ L\,\frac{di}{dt} = V_{BUS} - i\,R \qquad R = R_{cable} + R_{10} + R_{Q1} = 35.8\
 ```
 
 ```math
-I_{pk} = \frac{V_{BUS}}{R} - \left(\frac{V_{BUS}}{R} - I_{fast}\right)e^{-t_{off} R/L} = 1057 - (1057 - 53.8)\,e^{-4/43.6} = 142\ A
+I_{pk} = \frac{V_{BUS}}{R} - \left(\frac{V_{BUS}}{R} - I_{fast}\right)e^{-t_{off} R/L} = 1057 - (1057 - 53.9)\,e^{-4/43.6} = 142\ A
 ```
 
 That hand check holds the bus at 37.8 V. The model lets the bus sag as it feeds the short, and gives **140 A**.
@@ -139,11 +139,11 @@ to 30 mΩ, and strongest and weakest Q1. The worst result at each load cable ind
 
 | Cable | Peak current | On-time | Q1 peak | `BUS_IN` peak | Recharge, per channel |
 |---|---|---|---|---|---|
-| 1.56 µH | 140 A | 6.1 µs | 146 °C | 40.5 V | 20.3 A |
+| 1.56 µH | 140 A | 6.1 µs | 146 °C | 40.5 V | 20.4 A |
 | 4 µH | 88 A | 9.4 µs | 146 °C | 40.4 V | 19.8 A |
 | 6.2 µH | 76 A | 12.4 µs | 150 °C | 40.8 V | 22.3 A |
 | 6.5 µH | 75 A | 12.8 µs | 114 °C | 40.8 V | 22.7 A |
-| 9 µH | 69 A | 16.3 µs | 114 °C | 41.4 V | 26.1 A |
+| 9 µH | 70 A | 16.3 µs | 114 °C | 41.4 V | 26.1 A |
 
 Recharge current is highest with one other loaded channel, which then takes all of it. Q1 is hottest at 6.2 µH, the longest on-time for which
 a weak Q1 is still held at its saturation current.
@@ -152,14 +152,14 @@ a weak Q1 is still held at its saturation current.
 
 - Fast trip: 6 A load + 26.1 A recharge = 32.1 A, below the lowest fast trip, 36.0 A.
 - Slow trip at 1 kHz or slower: the recharge averages 0.66 A over a 535 µs conversion. 6 A plus that is below 8.85 A.
-- Slow trip at 5 kHz: it averages 5.13 A over 83 µs, so the load must stay below 8.85 − 5.13 = **3.7 A**.
+- Slow trip at 5 kHz: it averages 5.16 A over 83 µs, so the load must stay below 8.85 − 5.16 = **3.7 A**.
 
 **Shorter cables.** Same model, with cable inductance and resistance scaled by length:
 
 | Cable | Peak current | Q1 peak | Recharge, limit 30.0 A | U2 voltage input, limit 5 mA |
 |---|---|---|---|---|
-| 9 ft | 169 A | 116 °C | 26.1 A | 2.99 mA |
-| 6 ft | 226 A | 118 °C | **39.4 A** | 3.86 mA |
+| 9 ft | 169 A | 116 °C | 26.1 A | 3.00 mA |
+| 6 ft | 226 A | 118 °C | **39.4 A** | 3.87 mA |
 | 3 ft | 389 A | 127 °C | **80.5 A** | **6.36 mA** |
 
 Bold is over the limit.
@@ -173,7 +173,7 @@ Two cases, and the higher one counts **(E)**.
 **Overload cut off.** The energy in the supply cable goes into the smallest `BUS_IN` capacitance, plus the voltage across its ESR:
 
 ```math
-V_{pk} = \sqrt{V_{BUS}^2 + \frac{L_s I^2}{C_{BUS}}} + I \cdot ESR = \sqrt{ 37.8^2 + \frac{ 3 \cdot 53.8^2}{ 160 }} + 1.61 = 40.1\ V
+V_{pk} = \sqrt{V_{BUS}^2 + \frac{L_s I^2}{C_{BUS}}} + I \cdot ESR = \sqrt{ 37.8^2 + \frac{ 3 \cdot 53.9^2}{ 160 }} + 1.62 = 40.1\ V
 ```
 
 **Cable short cut off.** The [model above](#cable-short) gives 41.4 V. This case governs: **41.4 V**, against a limit of 50 V.
@@ -198,7 +198,7 @@ T_J = T_A + R_{\theta JA}\,I^2\,R_{on}(T_J)
 **Overload between the trips.** The highest fast-trip current for the longest slow-trip time:
 
 ```math
-T_J = T_{J0} + I^2\,R_{on}(T_J)\,Z_{\theta JC}(t_{slow}) = 113.9 + 53.8^2 \cdot 7.18\,m\Omega \cdot 0.223 = \mathbf{ 119\ ^\circ C}
+T_J = T_{J0} + I^2\,R_{on}(T_J)\,Z_{\theta JC}(t_{slow}) = 113.9 + 53.9^2 \cdot 7.18\,m\Omega \cdot 0.223 = \mathbf{ 119\ ^\circ C}
 ```
 
 **Cable short.** The worst case is not the highest current. It is a weak Q1 at the end of its on-time, unable to carry more than its
@@ -236,7 +236,7 @@ same model allows U2 at most 99 µs: the limit for the first-board test.
 **Overload.** The highest fast-trip current for the longest slow-trip time, with R10 already at 140 °C **(E)**:
 
 ```math
-E = I^2 R\,t = 53.8^2 \cdot 5.60\,m\Omega \cdot 1.40\,ms = \mathbf{ 23\ mJ}
+E = I^2 R\,t = 53.9^2 \cdot 5.60\,m\Omega \cdot 1.40\,ms = \mathbf{ 23\ mJ}
 ```
 
 **What Vishay's calculator allows (E).** 31.64 J/Ω at 25 °C, falling in a straight line to zero 325 °C higher:
@@ -273,17 +273,17 @@ V_{on} = V_{th} + R_9\left(\frac{V_{th} + I_{OV} R_1}{R_6 + R_1} + I_{EN}\right)
 V_{off} = V_{th}\left(1 + \frac{R_9 + R_6}{R_1}\right) + I_{OV}(R_9 + R_6) + I_{EN} R_9
 ```
 
-Each resistor varies ±0.31 %. Leakage is up to 490 nA (EN/UVLO) and 205 nA (OV), in either direction.
+Each resistor varies ±0.43 %: tolerance, TCR from 20 °C, and the datasheet's limits for soldering heat and the 1000 h endurance test. Leakage is up to 490 nA (EN/UVLO) and 205 nA (OV), in either direction.
 
 | Result | Threshold used | Bus voltage |
 |---|---|---|
-| On by | 1.29 V | 10.03 V |
-| Off, lowest | 1.17 V | 39.12 V |
-| Off, highest | 1.28 V | 43.58 V |
-| Back on, lowest | 1.08 V | 36.10 V |
+| On by | 1.29 V | 10.05 V |
+| Off, lowest | 1.17 V | 39.03 V |
+| Off, highest | 1.28 V | 43.67 V |
+| Back on, lowest | 1.08 V | 36.02 V |
 
-**Board leakage.** The lowest release level is only 0.10 V above 36 V. Leakage into the divider that uses it up:
-0.101 V / (R9 + R6) = **0.54 µA**, which is 65 MΩ from `BUS_IN`.
+**Board leakage.** The lowest release level is only 0.02 V above 36 V. Leakage into the divider that uses it up:
+0.022 V / (R9 + R6) = **0.12 µA**, which is 295 MΩ from `BUS_IN`.
 
 ## Soft Start
 
@@ -342,11 +342,11 @@ No calibration. Worst case at 10.8 V, where fixed errors weigh most:
 | U2 gain | 0.050 % |
 | Gain drift, 25 to 70 °C | 0.090 % |
 | Offset and its drift | 0.031 % |
-| R13 against the U2 input resistance, 800 kΩ to 1.2 MΩ | 0.076 % |
+| R13 against the U2 input resistance, 800 kΩ to 1.2 MΩ | 0.077 % |
 | Register step | 0.002 % |
-| **Sum, a hand check** | **0.249 %** |
+| **Sum, a hand check** | **0.250 %** |
 
-The analysis gives **±0.249 %**. R13's nominal effect is removed by the reading factor 1 + 3.01 kΩ / 1 MΩ = 1.00301.
+The analysis gives **±0.250 %**. R13's nominal effect is removed by the reading factor 1 + 3.01 kΩ / 1 MΩ = 1.00301.
 
 **Power** is the product of the two readings:
 
@@ -371,15 +371,15 @@ own model, inside the function. Statements are in [requirements.toml](requiremen
 | `INA-TJ` | 150 degC | 78.99 degC | corners of 7 **(E)** | [analysis.py](analysis.py) |
 | `DIFF-SHORT` | 40 V | 2.2 V | direct | [analysis.py](analysis.py) |
 | `VIO-HIGH` | 300 mV | 102 mV | corners of 2 | [analysis.py](analysis.py) |
-| `MISO-ROUT` | -400 mV | 366.2 mV | corners of 1 | [analysis.py](analysis.py) |
+| `MISO-ROUT` | -400 mV | 365.5 mV | corners of 1 | [analysis.py](analysis.py) |
 | `IOUT` | 10 mA | 9.659 mA | corners of 3 | [analysis.py](analysis.py) |
-| `UVLO-RISE` | 10.6 V | 0.5685 V | corners of 6 | [Voltage Window](#voltage-window) |
-| `OV-RISE` | 37.8 V | 1.32 V | corners of 6 | [Voltage Window](#voltage-window) |
-| `OV-RELEASE` | 36 V | 101.1 mV | corners of 6 | [Voltage Window](#voltage-window) |
+| `UVLO-RISE` | 10.6 V | 0.5489 V | corners of 6 | [Voltage Window](#voltage-window) |
+| `OV-RISE` | 37.8 V | 1.234 V | corners of 6 | [Voltage Window](#voltage-window) |
+| `OV-RELEASE` | 36 V | 22.23 mV | corners of 6 | [Voltage Window](#voltage-window) |
 | `EN-PIN-VBUS-HI` | 65 V | 60.04 V | corners of 5 | [analysis.py](analysis.py) |
 | `OV-PIN-VBUS-HI` | 70 V | 68.87 V | corners of 5 | [analysis.py](analysis.py) |
-| `SC-TRIP-MIN` | 0 A | 3.87 A | direct **(E)** | [Cable Short](#cable-short) |
-| `ALERT-RUN` | 0 A | 2.187 A | direct **(E)** | [Cable Short](#cable-short) |
+| `SC-TRIP-MIN` | 0 A | 3.83 A | direct **(E)** | [Cable Short](#cable-short) |
+| `ALERT-RUN` | 0 A | 2.183 A | direct **(E)** | [Cable Short](#cable-short) |
 | `SOFT-SHUNT-P` | 1 W | 303.8 mW | direct **(E)** | [Shunt Resistance](#shunt-resistance) |
 | `SOFT-FET-TJ` | 175 degC | 61.11 degC | direct **(E)** | [Q1 Temperature](#q1-temperature) |
 | `FET-TJ` | 175 degC | 94.11 degC | direct **(E)** | [Q1 Temperature](#q1-temperature) |
@@ -389,9 +389,9 @@ own model, inside the function. Statements are in [requirements.toml](requiremen
 | `TURNON-TJ` | 175 degC | 53.51 degC | direct **(E)** | [analysis.py](analysis.py) |
 | `TURNON-SOA` | 1 | 0.206 | direct **(E)** | [analysis.py](analysis.py) |
 | `TURNON-VMAX` | 45 V | 0 V | direct **(E)** | [analysis.py](analysis.py) |
-| `FAULT-TJ` | 175 degC | 56.48 degC | direct **(E)** | [Q1 Temperature](#q1-temperature) |
+| `FAULT-TJ` | 175 degC | 56.47 degC | direct **(E)** | [Q1 Temperature](#q1-temperature) |
 | `FAULT-I-LIMIT` | 40 A | 133 A | direct **(E)** | [Q1 Temperature](#q1-temperature) |
-| `FAULT-ID-PULSE` | 656 A | 602.2 A | direct | [Q1 Temperature](#q1-temperature) |
+| `FAULT-ID-PULSE` | 656 A | 602.1 A | direct | [Q1 Temperature](#q1-temperature) |
 | `FAULT-CS` | 100 V | 99.22 V | direct **(E)** | [Cable Short](#cable-short) |
 | `AVALANCHE-E` | 398 mJ | 370 mJ | corners of 3 **(E)** | [analysis.py](analysis.py) |
 | `CBST-MIN` | 470 nF | 200 nF | direct | [analysis.py](analysis.py) |
@@ -399,23 +399,23 @@ own model, inside the function. Statements are in [requirements.toml](requiremen
 | `C1-VOLTAGE` | 100 V | 48.34 V | corners of 1 | [analysis.py](analysis.py) |
 | `RATINGS` | 0 | 0.244 | direct | [analysis.py](analysis.py) |
 | `TRIP-MAX` | 20 A | 8.845 A | direct | [Slow Trip](#slow-trip) |
-| `OV-RISE-MAX` | 45 V | 1.424 V | corners of 6 | [Voltage Window](#voltage-window) |
-| `DIV-I-MAX` | 200 uA | 4.906 uA | corners of 1 | [analysis.py](analysis.py) |
-| `DIV-I-MIN` | 20 uA | 35.39 uA | corners of 1 | [analysis.py](analysis.py) |
-| `START-BLANK` | 5.32 V | 214.5 mV | direct **(E)** | [analysis.py](analysis.py) |
+| `OV-RISE-MAX` | 45 V | 1.329 V | corners of 6 | [Voltage Window](#voltage-window) |
+| `DIV-I-MAX` | 200 uA | 4.686 uA | corners of 1 | [analysis.py](analysis.py) |
+| `DIV-I-MIN` | 20 uA | 35.33 uA | corners of 1 | [analysis.py](analysis.py) |
+| `START-BLANK` | 5.32 V | 214.4 mV | direct **(E)** | [analysis.py](analysis.py) |
 | `CUR-ERR-BOL` | 0.005 | 0.0001544 | direct | [Current Error](#current-error) |
-| `VBUS-ERR-BOL` | 0.0025 | 7.018e-06 | direct | [Voltage and Power Error](#voltage-and-power-error) |
-| `PWR-ERR-BOL` | 0.0075 | 0.0001494 | direct | [Voltage and Power Error](#voltage-and-power-error) |
-| `SHORT-ON-TJ` | 175 degC | 6.107 degC | direct **(E)** | [Q1 Temperature](#q1-temperature) |
-| `ALERT-START` | 0 A | 0.1322 A | direct | [Soft Start](#soft-start) |
+| `VBUS-ERR-BOL` | 0.0025 | 2.811e-06 | direct | [Voltage and Power Error](#voltage-and-power-error) |
+| `PWR-ERR-BOL` | 0.0075 | 0.0001452 | direct | [Voltage and Power Error](#voltage-and-power-error) |
+| `SHORT-ON-TJ` | 175 degC | 6.085 degC | direct **(E)** | [Q1 Temperature](#q1-temperature) |
+| `ALERT-START` | 0 A | 0.1319 A | direct | [Soft Start](#soft-start) |
 | `EN-LEVEL` | 2 V | 1.199 V | corners of 2 | [analysis.py](analysis.py) |
-| `FAULT-FAR-TJ` | 175 degC | 24.6 degC | direct **(E)** | [Q1 Temperature](#q1-temperature) |
+| `FAULT-FAR-TJ` | 175 degC | 24.56 degC | direct **(E)** | [Q1 Temperature](#q1-temperature) |
 | `FAULT-FAR-I` | 656 A | 516.3 A | direct **(E)** | [Cable Short](#cable-short) |
 | `TVS-STANDOFF` | 43 V | 5.2 V | direct | [analysis.py](analysis.py) |
-| `TVS-OV` | 0 V | 3.029 V | corners of 6 | [analysis.py](analysis.py) |
+| `TVS-OV` | 0 V | 2.934 V | corners of 6 | [analysis.py](analysis.py) |
 | `TVS-FWD-I2T` | 0 | 0.9621 | direct **(E)** | [Output Clamp](#output-clamp) |
-| `VBUS-NEG-I` | 5 mA | 2.459 mA | corners of 1 **(E)** | [Output Clamp](#output-clamp) |
-| `BUS-IN-PEAK` | 50 V | 8.647 V | direct **(E)** | [BUS_IN Peak](#bus_in-peak) |
+| `VBUS-NEG-I` | 5 mA | 2.456 mA | corners of 1 **(E)** | [Output Clamp](#output-clamp) |
+| `BUS-IN-PEAK` | 50 V | 8.64 V | direct **(E)** | [BUS_IN Peak](#bus_in-peak) |
 | `TVS-FWD-E` | 0 | 0.9436 | direct **(E)** | [Output Clamp](#output-clamp) |
 | `TVS-IDLE` | 0 | 0.5333 | direct **(E)** | [analysis.py](analysis.py) |
-| `TURNON-SOA-25` | 1 | 0.3836 | direct **(E)** | [analysis.py](analysis.py) |
+| `TURNON-SOA-25` | 1 | 0.3835 | direct **(E)** | [analysis.py](analysis.py) |

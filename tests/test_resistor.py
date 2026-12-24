@@ -8,7 +8,7 @@ from eda.report import load_analysis
 
 CALC = "def resistance_worst(r0, tol, tcr, t_c, t_ref_c):\n    return r0 * (1.0 + tol) * (1.0 + tcr * (t_c - t_ref_c))\n"
 ROWS = {  # key: (limit, unit, conditions)
-    "tol": (2, "%", ""), "tcr_x": (1000, "ppm/degC", "T.C.R. test at +30 degC / +90 degC"),
+    "tol": (2, "%", "Resistance measured at 30 degC (DS)"), "tcr_x": (1000, "ppm/degC", "T.C.R. test at +35 degC / +90 degC"),
     "perf_soldering_heat": (3, "%", "9 s"), "perf_endurance_60c": (5, "%", "60 degC, 500 h"),
     "perf_overload": (7, "%", ""), "perf_rapid_change": (11, "%", ""), "perf_high_temp_exposure": (13, "%", ""),
     "perf_damp_heat": (17, "%", ""), "perf_load_life_humidity": (19, "%", "")}
@@ -73,8 +73,8 @@ def test_a_temperature_outside_the_category_range_is_refused(tmp_path, lo, hi):
     ({"drop": ["perf_endurance_60c"]}, r"0 rows perf_endurance_\* \(none\)"),
     ({"tcr_y": ROWS["tcr_x"]}, r"2 rows tcr_\*"),
     ({"tol": (2, "", "")}, "tol: unit is '' in SI, need '1'"),
-    ({"tcr_x": (1000, "%", "T.C.R. test at +30 degC / +90 degC")}, "need '1/degC'"),
-    ({"tcr_x": (1000, "ppm/degC", "")}, "conditions do not state"),
+    ({"tcr_x": (1000, "%", "")}, "need '1/degC'"),
+    ({"tol": (2, "%", "")}, "tol: conditions do not state"),
     ({"perf_endurance_60c": (5, "%", "60 degC")}, "do not state the hours"),
     ({"perf_endurance_60c": 'min = -5\nmax = 5\nunit = "%"\nconditions = 500\ncite = "DS p.1, T, R"'}, "do not state the hours"),
     ({"tol": 'min = -1\nmax = 2\nunit = "%"\ncite = "DS p.1, T, R"'}, "not symmetric"),
@@ -105,12 +105,17 @@ def test_wsk_unknown_parts_and_stages_are_refused(tmp_path):
         resistor.window("ERA-3AEB", 0, 70, "eol")
 
 
-def test_the_library_passes_and_soldered_is_the_factor_of_the_block():
+def test_the_library_passes_and_the_block_uses_the_aged_factor():
+    """By a second route: the printed limits (catalog pp.10, 11, 20, 21) typed here, 50 degC from the 20 degC measurement."""
     assert resistor.main(["check"]) == 0
     block = load_analysis(part.ROOT / "blocks" / "HighSideSwitchMonitor")
-    for name, f in (("ERA-3AEB", block.RF_BOL), ("ERJ-3EKF", block.RJ_BOL)):
-        got = resistor.window(name, 0, 70, "soldered").factor
-        assert (got.min, got.max) == pytest.approx((f.min, f.max), abs=1e-12)
+    for name, f, tol, tcr, solder, endurance in (("ERA-3AEB", block.RF_AGED, 0.001, 25e-6, 0.001, 0.001),
+                                                 ("ERJ-3EKF", block.RJ_AGED, 0.01, 100e-6, 0.01, 0.02)):
+        new = [(1 + s * tol) * (1 + s * tcr * 50) for s in (-1, 1)]
+        for stage, add in (("new", 0), ("soldered", solder), ("aged", solder + endurance)):
+            got = resistor.window(name, 0, 70, stage).factor
+            assert (got.min, got.max) == pytest.approx((new[0] - add, new[1] + add), abs=1e-12)
+        assert (f.min, f.max) == (got.min, got.max)
 
 
 def test_the_multiplied_maximum_quoted_in_the_reference():
@@ -125,7 +130,7 @@ def test_the_multiplied_maximum_quoted_in_the_reference():
 def test_show(capsys):
     assert resistor.main(["show", "ERA3AEB103V", "0", "70"]) == 0
     out = capsys.readouterr().out
-    assert "aged | 9958.761 to 10041.26 ohm | -0.4124 % to +0.4126 % | factor 0.995876 to 1.004126" in out
+    assert "aged | 9957.512 to 10042.51 ohm | -0.4249 % to +0.4251 % | factor 0.995751 to 1.004251" in out
     assert "endurance test limit | +/-0.1 % | ERA-3AEB:perf_endurance_85c" in out and "1000 h" in out
     assert "WARNING" not in out
     assert resistor.main(["show", "ERJ8ENF1002V", "0", "70"]) == 0

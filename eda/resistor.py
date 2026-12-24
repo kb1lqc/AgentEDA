@@ -16,9 +16,9 @@ Stages, each holding the one before it:
     aged       + the endurance test limit: the change allowed after a test of the hours, temperature and load its row
                states. It says nothing about a longer time or another load.
 The performance tests are separate tests, so they are never all added: the other five are returned beside the window
-(Window.others), not in it. The test limits are added, as in the hand-written factors of HighSideSwitchMonitor; each is
-printed as a change (delta R) in its test, so multiplying them would put the maximum slightly higher. t_ref is the first
-temperature of the T.C.R. test, read from the row.
+(Window.others), not in it. The test limits are added; each is printed as a change (delta R) in its test, so multiplying
+them would put the maximum slightly higher. t_ref is the temperature the tolerance row states for its resistance
+measurement: from there on only the TCR moves the value.
 
 In scope are the series of SERIES only. Another resistor is refused with a ValueError, WSK because its test limits add a
 fixed resistance to the percentage, which no factor for every value can hold. So are a temperature outside the category
@@ -40,7 +40,7 @@ STAGES = ("new", "soldered", "aged")
 OTHER_TESTS = {"perf_overload": "overload test limit", "perf_rapid_change": "rapid change of temperature test limit",
                "perf_high_temp_exposure": "high temperature exposure test limit",
                "perf_damp_heat": "damp heat test limit", "perf_load_life_humidity": "load life in humidity test limit"}
-T_REF = re.compile(r"T\.C\.R\. test at ([+-]?\d+(?:\.\d+)?) degC / ")
+T_REF = re.compile(r"Resistance measured at ([+-]?\d+(?:\.\d+)?) degC")
 HOURS = re.compile(r"\b\d+ h\b")
 
 
@@ -76,6 +76,7 @@ class Window:
     stage: str
     terms: list  # the Terms in the factor
     others: list  # the Terms of the other performance tests, not in the factor
+    t_ref: float  # degC, where the tolerance holds and the TCR term is zero
 
 
 def _in_scope(p):
@@ -120,9 +121,9 @@ def _rows(p):
              Term("soldering heat test limit", "perf_soldering_heat", "soldered", _row(p, "perf_soldering_heat", "1")),
              Term("endurance test limit", endurance, "aged", _row(p, endurance, "1"))]
     others = [Term(name, key, None, _row(p, key, "1")) for key, name in OTHER_TESTS.items()]
-    ref = T_REF.search(str(terms[1].conditions))
+    ref = T_REF.search(str(terms[0].conditions))
     if not ref:
-        raise ValueError(f"{p.path.name}:{tcr}: conditions do not state 'T.C.R. test at <t> degC / <t> degC'")
+        raise ValueError(f"{p.path.name}:tol: conditions do not state 'Resistance measured at <t> degC'")
     if not HOURS.search(str(terms[3].conditions)):
         raise ValueError(f"{p.path.name}:{endurance}: conditions do not state the hours of the test")
     if not callable(getattr(p.calc, "resistance_worst", None)):
@@ -157,7 +158,7 @@ def window(part, t_lo, t_hi, stage):
 
     f = wca(factor, unit="1", t_c=Param(min=t_lo, max=t_hi, unit="degC"), **rows)
     f.typ = 1.0
-    return Window(f, stage, terms, others)
+    return Window(f, stage, terms, others, t_ref)
 
 
 def problems(folder):

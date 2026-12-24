@@ -272,7 +272,7 @@ V_{on} = V_{th} + R_9\left(\frac{V_{th} + I_{OV} R_1}{R_6 + R_1} + I_{EN}\right)
 V_{off} = V_{th}\left(1 + \frac{R_9 + R_6}{R_1}\right) + I_{OV}(R_9 + R_6) + I_{EN} R_9
 ```
 
-Each resistor varies ±{{rf_pct:.2f}} %. Leakage is up to {{ien_na:.0f}} nA (EN/UVLO) and {{iov_na:.0f}} nA (OV), in either direction.
+Each resistor varies ±{{rf_pct:.2f}} %: tolerance, TCR from 20 °C, and the datasheet's limits for soldering heat and the 1000 h endurance test. Leakage is up to {{ien_na:.0f}} nA (EN/UVLO) and {{iov_na:.0f}} nA (OV), in either direction.
 
 | Result | Threshold used | Bus voltage |
 |---|---|---|

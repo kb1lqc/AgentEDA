@@ -38,6 +38,9 @@
 # CHOSEN 2026-12-22 WHILE THE ENGINEER WAS AWAY (all for review): ladder 169 k / 19.6 k / 5.76 k, 0.1 % (engineer 2026-12-23, OV-RELEASE); the rows that
 #   said 40 degC are judged at 70 degC; new rows OV-RISE-MAX, DIV-I-MAX, DIV-I-MIN, START-BLANK, CUR/VBUS/PWR-ERR-BOL.
 # KNOWN FAILS: none.
+# DECIDED 2026-12-24 BY THE ENGINEER: the ERA-3AEB and ERJ-3EKF factors that held the solder-heat limit now also hold the endurance test
+#   limit (1000 h at rated voltage; eda.resistor, stage aged), and TCR counts from 20 degC, where the tolerance is measured. The shunt is not
+#   part of this (OI-eol).
 # DECIDED 2026-12-24 BY THE ENGINEER: two trip levels. C_TMR (470 pF) removed, R_ISCP 100 kohm (was 13.3 kohm), i_alert_a 10 A (was 12 A),
 #   two 100 uF 63 V hybrid capacitors at the board input (the 200 uF the earlier analysis counted on was not on the board). Closes
 #   OI-other-channels: SC-TRIP-MIN and ALERT-RUN keep a 6 A channel on through a cable short on another one.
@@ -100,7 +103,7 @@ unit = "A"
 
 [[req]]
 id = "UVLO-RISE"
-statement = "UVLO rising trip, worst corner (thresholds, ERA-3AEB tolerance, TCR and solder-heat shift, pin leakage), at or below vbus_lo_v (10.8 V) less 0.2 V margin: turn-on guaranteed"
+statement = "UVLO rising trip, worst corner (thresholds, ERA-3AEB tolerance, TCR, solder-heat and endurance test limits, pin leakage), at or below vbus_lo_v (10.8 V) less 0.2 V margin: turn-on guaranteed"
 limit = 10.6
 unit = "V"
 

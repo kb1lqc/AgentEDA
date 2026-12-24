@@ -511,16 +511,16 @@ One factor R / R_nominal for a Panasonic ERA or ERJ resistor, from the rows of i
 
 | Stage | Holds |
 |---|---|
-| `new` | (1 ± tolerance)(1 ± TCR x (t - t_ref)); t_ref is the first temperature of the T.C.R. test, read from the row (25 degC) |
+| `new` | (1 ± tolerance)(1 ± TCR x (t - t_ref)); t_ref is where the tolerance is measured, read from its row (20 degC) |
 | `soldered` | `new`, plus the soldering heat test limit |
 | `aged` | `soldered`, plus the endurance test limit |
 
 ```
 .venv/bin/python -m eda.resistor show ERA3AEB103V 0 70
 ERA3AEB103V | ERA-3AEB | 10000 ohm | resistor at 0 to 70 degC
-new | 9978.761 to 10021.26 ohm | -0.2124 % to +0.2126 % | factor 0.997876 to 1.002126
-soldered | 9968.761 to 10031.26 ohm | -0.3124 % to +0.3126 % | factor 0.996876 to 1.003126
-aged | 9958.761 to 10041.26 ohm | -0.4124 % to +0.4126 % | factor 0.995876 to 1.004126
+new | 9977.512 to 10022.51 ohm | -0.2249 % to +0.2251 % | factor 0.997751 to 1.002251
+soldered | 9967.512 to 10032.51 ohm | -0.3249 % to +0.3251 % | factor 0.996751 to 1.003251
+aged | 9957.512 to 10042.51 ohm | -0.4249 % to +0.4251 % | factor 0.995751 to 1.004251
 new adds:
   tolerance | +/-0.1 % | ERA-3AEB:tol | unreviewed | ...
   ...
@@ -534,22 +534,22 @@ In code:
 ```python
 from eda.resistor import window
 w = window("ERA-3AEB", 0, 70, "aged")   # or a loaded part; the temperature of the resistor itself, self-heating included
-w.factor    # Param, typ = 1, min 0.995876, max 1.004126: an input for eda.wca
+w.factor    # Param, typ = 1, min 0.995751, max 1.004251: an input for eda.wca
 w.terms     # the rows in it: .name, .ref, .param, .cite, .review, .conditions
 w.others    # the five other performance tests, which are not in it
 ```
 - **Endurance test limit** is its only name. It is the change allowed after the hours, temperature and load in the row. It is not a limit for
   the life of a product, and a longer or hotter use is not covered.
 - The two test limits are added. Each is printed as a change (ΔR) in its test, so multiplying the terms would put the
-  maximum slightly higher (ERJ-3EKF, 0 to 70 degC, aged: 1.045184, not 1.044545).
+  maximum slightly higher (ERJ-3EKF, 0 to 70 degC, aged: 1.045705, not 1.045050).
 - The seven performance tests are separate tests, so they are never all added. When a board really sees one of the other
   five (damp heat, say), that is a decision for the engineer.
 - `ValueError`: a part outside the seven series, a temperature outside `category_temp`, a missing, doubled or uncited row, an unexpected
   unit. WSK shunts are refused because their limits add a fixed resistance to the percentage.
 - `.venv/bin/python -m eda.resistor check` tests the rows of all seven series offline, and `eda.check` runs the same test.
 
-HighSideSwitchMonitor does not use it: its hand-written `RF_BOL` and `RJ_BOL` equal the `soldered` stage
-(`tests/test_resistor.py`). Taking endurance into a block is the engineer's decision.
+HighSideSwitchMonitor uses it: `RF_AGED` and `RJ_AGED` are the `aged` factors, and `RF` is the `new` one, for the rows that never held the
+soldering limit (engineer, 2026-12-24). Which stage another block is judged at is the engineer's decision.
 
 ## 7. Part equations (tested)
 
