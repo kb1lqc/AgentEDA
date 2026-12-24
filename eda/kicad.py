@@ -530,6 +530,8 @@ def known_group(category):
     """The library group a part's [part] category names, or None when it names none (misc_<kind> names Misc)."""
     text = str(category).lower().replace("-", "_")
     words = text.split("_")
+    if words[0] == "misc":
+        return "Misc"
     for group, keys in _KEYWORDS:
         if any(k in text if len(k) > 3 else k in words for k in keys):
             return group

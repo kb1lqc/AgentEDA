@@ -74,5 +74,9 @@ def test_group_of_category():
 
 def test_every_real_part_lands_in_a_named_group_not_misc():
     from eda.part import part_dirs, read_toml
-    misc = [d.name for d in part_dirs(ROOT) if kicad.group_of(read_toml(d / "component.toml")["part"].get("category", "")) == "Misc"]
-    assert misc == []
+    cats = {d.name: read_toml(d / "component.toml")["part"].get("category", "") for d in part_dirs(ROOT)}
+    assert [n for n, c in cats.items() if kicad.group_of(c) == "Misc" and not c.startswith("misc_")] == []
+
+
+def test_a_misc_category_stays_in_misc_whatever_word_follows():
+    assert kicad.group_of("misc_tactile_switch") == "Misc" and kicad.group_of("load_switch") == "ICs"

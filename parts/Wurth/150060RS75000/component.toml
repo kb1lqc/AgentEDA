@@ -1,0 +1,229 @@
+# 150060RS75000: Wurth Elektronik WL-SMCW red 0603 chip LED. Source: datasheet revision 002.009, read from the page images 2026-12-24.
+# Symbol LED and footprint LED_0603_1608Metric from the KiCad library (NOTICE.md), pads edited to the datasheet land pattern; 3D model from Wurth.
+# No minimum forward voltage is printed; the low-current value is read off the typical curve.
+
+[part]
+value           = "150060RS75000"
+mpn             = "150060RS75000"
+manufacturer    = "Wurth Elektronik"
+description     = "Red LED, 0603, 625 nm, 250 mcd at 20 mA, 2.0 V typical"
+category        = "diode_led"
+package         = "0603 (1.6 x 0.8 x 0.7 mm)"
+datasheet_url   = "https://www.we-online.com/components/products/datasheet/150060RS75000.pdf"   # the site refused a scripted download (403): the engineer supplied the PDF
+datasheet_file  = "docs/datasheets/150060RS75000.pdf"
+datasheet_rev   = "002.009"
+datasheet_date  = "2019-02"
+kicad_symbol    = "150060RS75000.kicad_sym"
+kicad_footprint = "150060RS75000.kicad_mod"
+step            = "150060RS75000.step"
+
+[ratings]
+VF = "vf"
+IF = "if_max"
+VR = "vr"
+Iv = "iv"
+
+[[pin]]
+number   = "1"
+name     = "K"
+type     = "passive"
+function = "Cathode, the end with the polarity mark"
+cite     = "DS p.1, Schematic, terminal 1 (-) and Dimensions, Polarity Mark"
+
+[[pin]]
+number   = "2"
+name     = "A"
+type     = "passive"
+function = "Anode"
+cite     = "DS p.1, Schematic, terminal 2 (+)"
+
+[land]
+pad_gap = "land_gap"
+outer_len = "land_outer"
+pad_l = "land_w"
+
+[param.p_diss]
+name       = "Power dissipation"
+symbol     = "PDiss"
+kind       = "abs_max"
+scope      = "25C"
+max        = 72
+unit       = "mW"
+conditions = "ambient 25 degC"
+cite       = "DS p.1, Absolute Maximum Ratings, Power Dissipation"
+unchecked  = "not a voltage; owner: module"
+
+[param.if_peak]
+name       = "Peak forward current"
+symbol     = "IF Peak"
+kind       = "abs_max"
+scope      = "25C"
+max        = 100
+unit       = "mA"
+conditions = "duty / 10 at 1 kHz, ambient 25 degC"
+cite       = "DS p.1, Absolute Maximum Ratings, Peak Forward Current"
+unchecked  = "not a voltage; owner: module"
+
+[param.if_max]
+name       = "Continuous forward current"
+symbol     = "IF"
+kind       = "abs_max"
+scope      = "25C"
+max        = 30
+unit       = "mA"
+conditions = "ambient 25 degC; derated when hot (DS p.4, Derating Curve)"
+cite       = "DS p.1, Absolute Maximum Ratings, Continuous Forward Current"
+unchecked  = "not a voltage; owner: module"
+
+[param.vr]
+name       = "Reverse voltage"
+symbol     = "VREV"
+kind       = "abs_max"
+scope      = "25C"
+max        = 5
+unit       = "V"
+conditions = "ambient 25 degC"
+cite       = "DS p.1, Absolute Maximum Ratings, Reverse Voltage"
+unchecked  = "reverse voltage across the LED; owner: module"
+
+[param.esd_hbm]
+name       = "ESD threshold, human body model"
+symbol     = "VESD HBM"
+kind       = "abs_max"
+scope      = "25C"
+max        = 2000
+unit       = "V"
+conditions = ""
+cite       = "DS p.1, Absolute Maximum Ratings, ESD Threshold/ Human Body Model"
+unchecked  = "handling; owner: module"
+
+[param.tj_max]
+name       = "Junction temperature"
+symbol     = "TJ"
+kind       = "abs_max"
+scope      = "na"
+max        = 95
+unit       = "degC"
+conditions = ""
+cite       = "DS p.1, Absolute Maximum Ratings, Junction Temperature"
+unchecked  = "no thermal resistance is printed; owner: module"
+
+[param.t_op]
+name       = "Operating temperature"
+kind       = "rec_op"
+scope      = "na"
+min        = -40
+max        = 85
+unit       = "degC"
+conditions = ""
+cite       = "DS p.1, General Information, Operating Temperature"
+check_ambient = true
+
+[param.vf]
+name       = "Forward voltage"
+symbol     = "VF"
+kind       = "electrical"
+scope      = "25C"
+typ        = 2.0
+max        = 2.4
+unit       = "V"
+conditions = "20 mA"
+cite       = "DS p.2, Electrical & Optical Properties, Forward Voltage"
+
+[param.ir]
+name       = "Reverse current"
+symbol     = "IREV"
+kind       = "electrical"
+scope      = "25C"
+max        = 10
+unit       = "uA"
+conditions = "5 V"
+cite       = "DS p.2, Electrical & Optical Properties, Reverse Current"
+
+[param.iv]
+name       = "Luminous intensity"
+symbol     = "IV"
+kind       = "electrical"
+scope      = "25C"
+text       = "120 mcd min, 250 mcd typ"
+unit       = ""
+conditions = "20 mA"
+cite       = "DS p.2, Electrical & Optical Properties, Luminous Intensity"
+
+[param.lambda_dom]
+name       = "Dominant wavelength"
+kind       = "electrical"
+scope      = "25C"
+text       = "625 nm typ"
+unit       = ""
+conditions = "20 mA"
+cite       = "DS p.2, Electrical & Optical Properties, Dominant Wavelength"
+
+[param.vf_typ_1ma]
+name       = "Forward voltage, typical, 1 mA"
+symbol     = "VF"
+kind       = "electrical"
+scope      = "25C"
+typ        = 1.75
+unit       = "V"
+conditions = "1 mA"
+cite       = "DS p.3, Forward Current vs. Forward Voltage"
+curve      = true
+note       = "Read off the graph to about 0.05 V. A typical value, not a bound."
+
+[param.dim_l]
+name       = "Length"
+kind       = "mechanical"
+scope      = "na"
+min        = 1.5
+max        = 1.7
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Dimensions, 1,6 +/-0,1"
+
+[param.dim_w]
+name       = "Width"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.7
+max        = 0.9
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Dimensions, 0,8 +/-0,1"
+
+[param.height]
+name       = "Height"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.6
+max        = 0.8
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Dimensions, 0,7 +/-0,1"
+
+[param.land_gap]
+name       = "Gap between the pads"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.8
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Recommended Land Pattern, 0,8"
+
+[param.land_outer]
+name       = "Outer span of the pads"
+kind       = "mechanical"
+scope      = "na"
+typ        = 2.4
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Recommended Land Pattern, 2,4"
+
+[param.land_w]
+name       = "Pad width across the part"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.8
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Recommended Land Pattern, 0,8 (side dimension)"

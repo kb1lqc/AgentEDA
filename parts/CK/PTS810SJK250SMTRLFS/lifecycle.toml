@@ -1,0 +1,14 @@
+# Lifecycle of PTS810SJK250SMTRLFS (python -m eda.lc). Edited only by eda.lc; promote is the engineer's.
+
+[[rev]]
+n = 1
+hash = "2940679e1a7ad246751c4057246192bd3aae957a6c96dc2123d8dbab50cd752b"
+state = "Draft"
+datasheet_sha256 = "feccf90f1aeccbbb3996ad2ea46d0f6493914bb5c066f9d230739249dc313175"
+
+[[rev.history]]
+from = ""
+to = "Draft"
+who = "eda.lc"
+date = "2026-12-24"
+reason = "python -m eda.newpart"

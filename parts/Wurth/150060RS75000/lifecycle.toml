@@ -1,0 +1,14 @@
+# Lifecycle of 150060RS75000 (python -m eda.lc). Edited only by eda.lc; promote is the engineer's.
+
+[[rev]]
+n = 1
+hash = "c0a83b8849b7c6477175147affb1c1462e07cf6b6bd37625cc3956793af67975"
+state = "Draft"
+datasheet_sha256 = "53fc6e5139c3738e3b8880e67a004a68b9d66627272a534ae81cb7ff6ffbdbbb"
+
+[[rev.history]]
+from = ""
+to = "Draft"
+who = "eda.lc"
+date = "2026-12-24"
+reason = "python -m eda.newpart"
