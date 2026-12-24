@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="234.1400mm" height="96.9800mm" viewBox="11.2000 161.0600 234.1400 96.9800">
-<title>STM32H723Core: support</title><desc>python -m eda.figures, sheet sha256 2195b50723d571c3ab90c768c4172dcd3e6031529e0d0994049f26864accc61d</desc><rect x="11.2000" y="161.0600" width="234.1400" height="96.9800" fill="#FFFFFF" /><g style="fill:none;  stroke:#840000; stroke-width:0.1524; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
+<title>STM32H723Core: support</title><desc>python -m eda.figures, sheet sha256 da8f828e5430a680f01d14b447c60dcd382785f399f8bf1f99be4548b3961ea2</desc><rect x="11.2000" y="161.0600" width="234.1400" height="96.9800" fill="#FFFFFF" /><g style="fill:none;  stroke:#840000; stroke-width:0.1524; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
 <path d="M10.0000 10.0000 L421.8000 10.0000 L421.8000 269.4000 L10.0000 269.4000 L10.0000 10.0000 " />
 <path d="M12.0000 12.0000 L419.8000 12.0000 L419.8000 267.4000 L12.0000 267.4000 L12.0000 12.0000 " />
 <path d="M10.0000 210.0000 L12.0000 210.0000 " />
@@ -5275,8 +5275,8 @@
 <path d="M30.3538 165.1606 L31.1521 165.1606 " />
 </g></g>
 <g style="fill:none;  stroke:#0000C2; stroke-width:0.1524; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
-<text x="171.4500" y="248.6700" textLength="59.4693" font-size="1.6933" lengthAdjust="spacingAndGlyphs" text-anchor="start" opacity="0" stroke-opacity="0">Red, on when PG0 is high. V3V3 max / R4 min = 1.936 mA</text>
-<g class="stroked-text"><desc>Red, on when PG0 is high. V3V3 max / R4 min = 1.936 mA</desc>
+<text x="171.4500" y="248.6700" textLength="59.4693" font-size="1.6933" lengthAdjust="spacingAndGlyphs" text-anchor="start" opacity="0" stroke-opacity="0">Red, on when PG0 is high. V3V3 max / R4 min = 1.977 mA</text>
+<g class="stroked-text"><desc>Red, on when PG0 is high. V3V3 max / R4 min = 1.977 mA</desc>
 <path d="M172.5782 248.7224 L172.1549 248.1177 " />
 <path d="M171.8525 248.7224 L171.8525 247.4524 " />
 <path d="M171.8525 247.4524 L172.3363 247.4524 " />
@@ -5610,40 +5610,10 @@
 <path d="M224.1640 248.2386 L224.2849 248.1781 " />
 <path d="M224.2849 248.1781 L224.3454 248.1177 " />
 <path d="M224.3454 248.1177 L224.4059 247.9967 " />
-<path d="M224.8292 247.4524 L225.6154 247.4524 " />
-<path d="M225.6154 247.4524 L225.1920 247.9362 " />
-<path d="M225.1920 247.9362 L225.3735 247.9362 " />
-<path d="M225.3735 247.9362 L225.4944 247.9967 " />
-<path d="M225.4944 247.9967 L225.5549 248.0572 " />
-<path d="M225.5549 248.0572 L225.6154 248.1781 " />
-<path d="M225.6154 248.1781 L225.6154 248.4805 " />
-<path d="M225.6154 248.4805 L225.5549 248.6015 " />
-<path d="M225.5549 248.6015 L225.4944 248.6620 " />
-<path d="M225.4944 248.6620 L225.3735 248.7224 " />
-<path d="M225.3735 248.7224 L225.0106 248.7224 " />
-<path d="M225.0106 248.7224 L224.8897 248.6620 " />
-<path d="M224.8897 248.6620 L224.8292 248.6015 " />
-<path d="M226.7039 247.4524 L226.4620 247.4524 " />
-<path d="M226.4620 247.4524 L226.3411 247.5129 " />
-<path d="M226.3411 247.5129 L226.2806 247.5734 " />
-<path d="M226.2806 247.5734 L226.1596 247.7548 " />
-<path d="M226.1596 247.7548 L226.0992 247.9967 " />
-<path d="M226.0992 247.9967 L226.0992 248.4805 " />
-<path d="M226.0992 248.4805 L226.1596 248.6015 " />
-<path d="M226.1596 248.6015 L226.2201 248.6620 " />
-<path d="M226.2201 248.6620 L226.3411 248.7224 " />
-<path d="M226.3411 248.7224 L226.5830 248.7224 " />
-<path d="M226.5830 248.7224 L226.7039 248.6620 " />
-<path d="M226.7039 248.6620 L226.7644 248.6015 " />
-<path d="M226.7644 248.6015 L226.8249 248.4805 " />
-<path d="M226.8249 248.4805 L226.8249 248.1781 " />
-<path d="M226.8249 248.1781 L226.7644 248.0572 " />
-<path d="M226.7644 248.0572 L226.7039 247.9967 " />
-<path d="M226.7039 247.9967 L226.5830 247.9362 " />
-<path d="M226.5830 247.9362 L226.3411 247.9362 " />
-<path d="M226.3411 247.9362 L226.2201 247.9967 " />
-<path d="M226.2201 247.9967 L226.1596 248.0572 " />
-<path d="M226.1596 248.0572 L226.0992 248.1781 " />
+<path d="M224.8292 247.4524 L225.6758 247.4524 " />
+<path d="M225.6758 247.4524 L225.1316 248.7224 " />
+<path d="M226.0387 247.4524 L226.8853 247.4524 " />
+<path d="M226.8853 247.4524 L226.3411 248.7224 " />
 <path d="M228.3367 248.7224 L228.3367 247.8758 " />
 <path d="M228.3367 247.9967 L228.3972 247.9362 " />
 <path d="M228.3972 247.9362 L228.5182 247.8758 " />

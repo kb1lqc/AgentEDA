@@ -7720,7 +7720,7 @@
 		)
 		(uuid "60a47948-b595-51ad-9a8d-152ef7a6093b")
 	)
-	(text "Red, on when PG0 is high. V3V3 max / R4 min = 1.936 mA\neven with D1 shorted"
+	(text "Red, on when PG0 is high. V3V3 max / R4 min = 1.977 mA\neven with D1 shorted"
 		(exclude_from_sim no)
 		(at 171.45 247.65 0)
 		(effects

@@ -89,7 +89,7 @@ Capacitance lost to DC voltage and aging is not included.
 With SW1 released, pin leakage through R3 must not lift `BOOT0` above its low threshold:
 
 ```math
-V_{IL} - I_{leak} R_3 = (0.19 \cdot 3.201 + 0.1) - 0.015\,µA \cdot 10\,k\Omega \cdot 1.0245 = \mathbf{ 0.708\ V}
+V_{IL} - I_{leak} R_3 = (0.19 \cdot 3.201 + 0.1) - 0.015\,µA \cdot 10\,k\Omega \cdot 1.0451 = \mathbf{ 0.708\ V}
 ```
 
 Lowest supply voltage and highest R3 are worst.
@@ -111,10 +111,10 @@ t = n\left(\frac{bits}{f} + frames \cdot t_{gap}\right) = 16\left(\frac{ 64 }{ 7
 `SCLK` must stay high long enough for the chips after its rising edge **(E)**. The edge charges the bus through the pin and R1:
 
 ```math
-C = 16 \cdot 5 + 60 + 5 = 145\ pF \qquad t_{edge} = \ln 9\,(R_{pin} + R_1)\,C = 2.197 \cdot 83.8 \cdot 145\,pF = 26.7\ ns
+C = 16 \cdot 5 + 60 + 5 = 145\ pF \qquad t_{edge} = \ln 9\,(R_{pin} + R_1)\,C = 2.197 \cdot 84.5 \cdot 145\,pF = 26.9\ ns
 ```
 ```math
-t_{high} = \frac{1}{2f} - t_{edge} = 71.4 - 26.7 = \mathbf{ 44.7\ ns}
+t_{high} = \frac{1}{2f} - t_{edge} = 71.4 - 26.9 = \mathbf{ 44.5\ ns}
 ```
 
 The chips need 40 ns. Chip and wiring capacitance are assumed, so measure the edge on the first board.
@@ -138,7 +138,7 @@ The chip starts crystals that need up to 1.5 mA/V. The extra 2 pF covers wiring 
 The LED datasheet gives no minimum forward voltage, so D1 is taken as a short:
 
 ```math
-I = \frac{V}{R_4} = \frac{ 3.399 }{ 1.8\,k\Omega \cdot 0.9755 } = \mathbf{ 1.94\ mA}
+I = \frac{V}{R_4} = \frac{ 3.399 }{ 1.8\,k\Omega \cdot 0.9550 } = \mathbf{ 1.98\ mA}
 ```
 
 ## All Requirements
@@ -160,6 +160,6 @@ own model, inside the function. Statements are in [requirements.toml](requiremen
 | `VREF-CAP-MIN` | 500 nF | 265 nF | corners of 1 | [Reference Capacitor](#reference-capacitor) |
 | `BOOT-LOW` | 0 V | 0.708 V | corners of 2 | [Boot Level](#boot-level) |
 | `SPI-READ` | 200 us | 51.47 us | direct | [SPI Time](#spi-time) |
-| `SPI-EDGE` | 40 ns | 4.727 ns | corners of 1 **(E)** | [SPI Edges](#spi-edges) |
+| `SPI-EDGE` | 40 ns | 4.511 ns | corners of 1 **(E)** | [SPI Edges](#spi-edges) |
 | `XTAL-START` | 1.5 mA/V | 389.7 uA/V | corners of 1 | [Crystal Start-Up](#crystal-start-up) |
-| `LED-I` | 2 mA | 64.33 uA | corners of 2 | [LED Current](#led-current) |
+| `LED-I` | 2 mA | 22.79 uA | corners of 2 | [LED Current](#led-current) |
