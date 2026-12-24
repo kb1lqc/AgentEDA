@@ -724,7 +724,7 @@ current-measurement = ["INA229 MONITOR", "SPI"]
 ```
 ```
 .venv/bin/python -m eda.figures HighSideSwitchMonitor
-blocks/HighSideSwitchMonitor/figures/sheet.svg | 1550 KiB
+blocks/HighSideSwitchMonitor/figures/sheet.svg | 1671 KiB
 ...
 PASS: 3 figures
 ```

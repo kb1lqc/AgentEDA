@@ -22,7 +22,7 @@ part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.
 
 | Port | Function |
 |---|---|
-| `BUS_IN` | Supply. **The board must provide 200 µF where the supply enters**: two 100 µF, 63 V hybrid capacitors for all channels together, at most 30 mΩ as a pair |
+| `BUS_IN` | Supply. **The board must provide 200 µF where the supply enters**: two 100 µF, 63 V hybrid capacitors, at most 30 mΩ as a pair. One pair serves the whole bus, up to 16 channels |
 | `BUS_OUT` | Switched output |
 | `V3V3`, `GND` | 3.3 V logic supply and ground |
 | `EN` | Turns the channel on when high. Drive it only from 3.3 V logic on the `V3V3` rail |
@@ -145,7 +145,7 @@ forms a small divider with it. Voltage needs no calibration.
   They still hold at 9 ft. At 6 ft it can trip other channels, and at 3 ft the current into U2 through R13 passes its
   5 mA rating **(E)**.
 - **The `BUS_IN` capacitors are not optional.** Without them the supply cable's inductance drives `BUS_IN` past the ratings of U2, Q1 and U1
-  when a short is cut off. With them it peaks at 41.4 V **(E)**. Their part number is not chosen yet.
+  when a short is cut off. With one pair on the bus it peaks at 41.4 V **(E)**, for 1 to 16 channels and one cable short at a time. Their part number is not chosen yet.
 - **A cable short can still trip other channels on overvoltage.** That peak is above the lowest overvoltage threshold, so with the bus near
   37.8 V they can turn off, and stay off until it falls to their release level.
 - **Do not plug the supply in live.** The cable and the capacitors can ring to nearly twice the supply voltage. Not analyzed.

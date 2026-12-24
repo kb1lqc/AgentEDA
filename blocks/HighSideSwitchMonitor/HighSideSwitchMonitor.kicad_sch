@@ -3350,7 +3350,7 @@
 		)
 		(uuid "8435bc71-87b5-53a9-a2ff-3f7e6f40de72")
 	)
-	(text "Any load, 10.8-37.8 V, <= 6 A, with 0-200 uF: inrush 1.45-2.71 A at turn-on\nTurn-on ramp 0.80-1.49 ms at 10.8 V, 2.79-5.22 ms at 37.8 V\nStart one channel at a time. Board: 2x 100 uF 63 V hybrid at BUS_IN\nTurn-on into a short: U2 ALERT pulls INP low; firmware sets the limit first"
+	(text "Any load, 10.8-37.8 V, <= 6 A, with 0-200 uF: inrush 1.45-2.71 A at turn-on\nTurn-on ramp 0.80-1.49 ms at 10.8 V, 2.79-5.22 ms at 37.8 V\nStart one channel at a time (firmware)\nTurn-on into a short: U2 ALERT pulls INP low; firmware sets the limit first"
 		(exclude_from_sim no)
 		(at 129.2214 53.44 0)
 		(effects
@@ -3427,6 +3427,17 @@
 			(justify left top)
 		)
 		(uuid "c61fc3c1-265e-5803-85e3-61c0f7a58a98")
+	)
+	(text "BUS_IN: the board must add input capacitance (not in this block):\n2x 100 uF, 63 V hybrid where the supply enters, <= 30 mohm as a pair\nOne pair serves the whole bus, 1 to 16 channels\nHolds BUS_IN to 41.4 V when a load cable short is cut off (C5: 50 V)\nWithout it that peak destroys parts"
+		(exclude_from_sim no)
+		(at 19.05 43.18 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "0d5e44a7-b122-50c7-ab52-33c805b3a738")
 	)
 	(text "POWER PATH"
 		(exclude_from_sim no)
