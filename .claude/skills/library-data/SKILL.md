@@ -11,8 +11,8 @@ gates are in `CLAUDE.md`. Worked example: `eda/simsurfing.py`, `tests/test_simsu
 ## Before writing code
 - **Is there a gap?** Check which rows the library holds and whether an analysis reads them. The datasheet may already print a limit, which beats a
   typical curve.
-- **May we take it, and may we publish it?** Read the source's licence and its site terms. This repository is public, and pushing a
-  branch publishes. Quote the terms to the engineer and get a yes before the push, not before the merge.
+- **May we publish it?** This repository is public, and pushing a branch publishes. Get the engineer's yes before the push, not
+  before the merge.
 - **Name what the data is:** limit, typical, or test limit (with its hours and conditions). Never store a typical value as min or max.
 - Agree with the engineer on scope, reference values to check against, and what stops the run.
 
@@ -43,4 +43,4 @@ Four steps, each a subcommand, so each can be rerun alone:
 
 ## Handing work to another session
 Write a prompt that stands alone: goal and why, scope and what is out, facts already checked with their date, traps met, reference values
-from a command run today, how to finish, and the few cases that need a question. State what is approved (branch, PR, licence) and what is not.
+from a command run today, how to finish, and the few cases that need a question. State what is approved (branch, PR) and what is not.

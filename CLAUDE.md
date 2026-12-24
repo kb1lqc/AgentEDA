@@ -37,8 +37,8 @@ documented.
   and is unreviewed until the engineer marks it. Never add `origin` by hand, and remove it when you rewrite the row.
 - X7R capacitance under DC bias comes from `parts/Murata/<Series>/simsurfing.csv` (`eda.simsurfing show`, `Selection.capacitance_at`, `.temperature_ratio`; docs/CLI.md
   section 19). It is Murata's TYPICAL curve: never a min or max, never "guaranteed"; tolerance and temperature go on top, once
-  each. A part marked not listed has no curve: never fill it in from a similar part. `eda.simsurfing fetch` uses Murata's site under
-  its licence: run it only when the engineer asks, never read the site's scripts or call its internal addresses, and
+  each. A part marked not listed has no curve: never fill it in from a similar part. `eda.simsurfing fetch` uses Murata's
+  site: run it only when the engineer asks, never read the site's scripts or call its internal addresses, and
   never commit `docs/simsurfing/`.
 - What a script could not settle is a question, never a guess. Answer one that will come back as a rule
   (`eda.intake rule`), from the page and not from memory; use `--this-part` when it depends on this datasheet.

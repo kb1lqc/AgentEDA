@@ -1096,7 +1096,7 @@ taken from a similar part.
   each with its own part names. Raw exports
   go to the git-ignored `docs/simsurfing/`, and files that already pass are skipped. A file counts only when the part and
   the conditions in its header match the request. When it prints `STOPPED`, the site refused or slowed down: tell the
-  engineer, do not work around it. Using the page accepts Murata's licence agreement, so run it only when the engineer asks.
+  engineer, do not work around it. Run it only when the engineer asks.
 - `.venv/bin/python -m eda.simsurfing reduce [<Series> ...]` writes `simsurfing.csv` from those files: DC bias at 0, 5, 10, 20 ... 100 % of
   rated voltage, plus points wherever linear interpolation would miss the export by more than 1 % of nominal. The same
   input gives the same bytes. It writes nothing for a series with a part missing. The file is part of the part's content

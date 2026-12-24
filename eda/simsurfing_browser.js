@@ -23,7 +23,7 @@ async function open() {
   });
   page.on('dialog', async (d) => { said = d.message(); await d.dismiss(); });
   await page.goto(URL, { waitUntil: 'load', timeout: 90000 });
-  // The cookie bar covers the page, so it goes first. The licence was accepted on the engineer's word.
+  // The cookie bar covers the page, so it goes first, then the page's agree button.
   await page.locator('#onetrust-reject-all-handler').click({ timeout: 30000 });
   await page.locator('#simsurfing_btn_agree').click();
   await page.waitForTimeout(2000);
