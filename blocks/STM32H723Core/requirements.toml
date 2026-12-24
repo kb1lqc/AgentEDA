@@ -23,8 +23,10 @@
 # FIRMWARE RULES: VOS1, 300 MHz at most; brown-out level 3; watchdog on; clock security on, fall back to the internal oscillator if the
 #   crystal stops; all channels off after any reset and restarted one at a time; all channels off when the SPI bus is jammed; slowest
 #   drive on CS_N, which have no series resistors (engineer 2026-12-24, departs from the ee-design termination rule).
-# SUPPLY BLOCK MUST PROVIDE (engineer 2026-12-24): 3.3 V +/-3 % with ripple and load steps, 500 mA or more; operate from 10.8 to 37.8 V, survive
-#   45 V; stay in range during a cable short on one channel.
+# SUPPLY BLOCK MUST PROVIDE (engineer 2026-12-24): 3.3 V +/-3 % with ripple and load steps, 600 mA or more;
+#   operate from 10.8 to 37.8 V, survive 45 V; stay in range during a cable short on one channel. The 600 mA is a DESIGN CHOICE
+#   (raised from 500 mA at the engineer's request to update it): this block 400 mA, 16 switch channels about 35 mA, Ethernet PHY 64 mA
+#   (TI DP83825I maximum: 50 mA analog and 14 mA I/O), the rest spare.
 #
 # SUPPLY AND MANUFACTURING (search results 2026-12-24, dated snapshots): STM32H723ZET6 single source, ST Active, 10-year commitment from
 #   2026-01-01, distributor lead time 15 weeks; STM32H723ZGT6 is the likely alternate (same family and package, not checked pin by pin).
@@ -34,14 +36,14 @@
 #   at reset starts the bootloader with the loads off.
 # OPEN: OI-import-button, OI-import-header, OI-import-led, OI-import-crystal (parts to import, with their files from the engineer);
 #   OI-spi-edge (chip and wiring capacitance assumed: measure SCLK on the first board before raising spi_hz); OI-vref-bias (DC bias loss of
-#   the VREF capacitor); OI-vcap-tol (cext_vcap allows 2.2 uF +/-20 %: C_VCAP at +/-10 % and X7R +/-15 % reaches 1.68 uF against 1.76 uF before
-#   DC bias loss, so the part or the reading of the row must change);
-#   OI-idd-other (whether the run-current row includes VDDA and USB; I-BLOCK has little room); OI-xtal-drive (drive level against the crystal's 100 uW: measure);
-#   OI-layout-cx (retrim the crystal capacitors after layout); OI-phy-current (Ethernet PHY maximum, for the 500 mA supply); OI-en-pins.
+#   the VREF capacitor); OI-vcap-tol (cext_vcap allows 2.2 uF +/-20 %, 1.76 to 2.64 uF; C_VCAP at +/-10 % and X7R
+#   +/-15 % spans 1.68 to 2.78 uF before DC bias loss, wider than the window, so a larger nominal alone cannot fix it:
+#   decide how to read the row); OI-xtal-drive (drive level against the crystal's 100 uW: measure);
+#   OI-layout-cx (retrim the crystal capacitors after layout); OI-en-pins.
 
 [[req]]
 id = "TJ-MAX"
-statement = "Junction temperature at ta_max_c and V3V3 max, 300 MHz at VOS1, all peripherals on, datasheet theta JA of 44.8 degC/W, which the datasheet prints without a board condition (GPIO load power not included)"
+statement = "Junction temperature at ta_max_c and V3V3 max, 300 MHz at VOS1, all peripherals on, USB and port switching current counted as heat in the chip, datasheet theta JA of 44.8 degC/W, which the datasheet prints without a board condition (GPIO load power not included)"
 limit = "STM32H723ZET6:abs_tj_range6.max"
 unit = "degC"
 
@@ -59,7 +61,7 @@ unit = "mA"
 
 [[req]]
 id = "I-BLOCK"
-statement = "V3V3 current of the block at the TJ-MAX conditions, LED on, nothing loading the ports: VDD run current plus the VDDA, VREFBUF and USB transceiver currents the run row does not include (OI-idd-other)"
+statement = "V3V3 current of the block at the TJ-MAX conditions, LED on, no other load on the ports: VDD run current (includes VDDA: DS p.88, Figure 11), the USB block's maximum (iout_usb), SPI and RMII port switching, and the full VREF port load"
 limit = "design:i_block_max_a"
 unit = "A"
 
