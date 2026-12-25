@@ -1,0 +1,1529 @@
+# LM656x5-Q1: Texas Instruments 65 V automotive synchronous buck converters, 2.5 / 3.5 / 4.5 A. Source: SNVSCH2A, May 2025, read 2026-12-25.
+# The three current options are in variants.toml (current limits and output current); all other rows are shared.
+# Symbol and footprint drawn by script from this datasheet (Ultra Librarian files not available), not vendor files: Figure 5-1 and Table 5-1,
+# land pattern p.61, stencil p.62. The pads were compared with the drawing's own vector outlines. No thermal vias in the footprint (p.61 shows six).
+# Open items: no 3D model; the graphs of pp.10-11 are not stored; RDS(on) and most supply currents are printed as typical only, with no maximum.
+
+[part]
+value           = "LM656x5-Q1"
+manufacturer    = "Texas Instruments"
+description     = "3 V to 65 V automotive synchronous buck converter family, 2.5 A, 3.5 A and 4.5 A, 300 kHz to 2.2 MHz"
+category        = "buck_regulator"
+package         = "RZT (WQFN-FCRLF, 20 pins + exposed pad), RZT0020A"
+datasheet_url   = "https://www.ti.com/lit/ds/symlink/lm65635-q1.pdf"   # recorded, not fetched
+datasheet_file  = "docs/datasheets/lm65635-q1.pdf"   # git-ignored PDF
+datasheet_rev   = "SNVSCH2A"
+datasheet_date  = "2025-05"
+# production_status = "NRFND" and production_status_cite = "DS p.<n>, ...": only when the datasheet prints it
+kicad_symbol    = "LM656x5-Q1.kicad_sym"
+kicad_footprint = "LM656x5-Q1.kicad_mod"
+step            = "none"
+
+[ratings]
+Supply = "rec_vin"
+"Supply abs max" = "abs_vin"
+"Output current" = "rec_iout"
+Temperature = "ta_grade_1"
+Tj = "rec_tj"
+
+# One [[pin]] per package pin, matching the symbol; fill function and cite from the DS pin table.
+
+[[pin]]
+number   = "1"
+name     = "NC"
+type     = "no_connect"
+function = "No connect pin. Leave floating"
+cite     = "DS p.4, Table 5-1. Pin Functions, NC (pin 1)"
+
+[[pin]]
+number   = "2"
+name     = "PG"
+type     = "open_collector"
+function = "Power Good flag output. Open drain output that goes low if VOUT is outside of the specified regulation window. Use a 100kohm pull-up resistor on this pin"
+cite     = "DS p.4, Table 5-1. Pin Functions, PG (pin 2)"
+
+[[pin]]
+number   = "3"
+name     = "FB"
+type     = "input"
+function = "Feedback configuration pin. Connect to GND to configure 3.3V fixed output voltage. Connect to VCC to configure 5V fixed output voltage. Connect this pin to a feedback divider for adjustable output options. The regulation threshold is 0.8V"
+cite     = "DS p.4, Table 5-1. Pin Functions, FB (pin 3)"
+
+[[pin]]
+number   = "4"
+name     = "VCC"
+type     = "power_out"
+function = "Internal LDO output. Used as supply to internal control circuits. Do not connect this pin to any external loads. Can be used for logic pull-up to control or flag pins. Connect a high quality 1uF capacitor from this pin to GND"
+cite     = "DS p.4, Table 5-1. Pin Functions, VCC (pin 4)"
+
+[[pin]]
+number   = "5"
+name     = "MODE/SYNC"
+type     = "bidirectional"
+function = "Mode and synchronization input pin. Connect to GND, or drive the pin low to operate in AUTO mode. Connect to VCC, or drive the pin high, or send a synchronization clock signal to operate in FPWM mode. When synchronized to an external clock, use the RT pin to set the internal frequency close to the synchronized frequency"
+cite     = "DS p.4, Table 5-1. Pin Functions, MODE/SYNC (pin 5)"
+
+[[pin]]
+number   = "6"
+name     = "RT"
+type     = "passive"
+function = "Switching frequency programming pin. Connect this pin to VCC for 400kHz operation, or to GND for 2.2MHz operation. Connect this pin to ground through a resistor to set the switching frequency between 300kHz and 2200kHz. Do not float"
+cite     = "DS p.4, Table 5-1. Pin Functions, RT (pin 6)"
+
+[[pin]]
+number   = "7"
+name     = "EN/UVLO"
+type     = "input"
+function = "Precision enable pin. High = ON, Low = OFF. This pin can be directly connected to VIN. The precision threshold on this input enables use as an adjustable UVLO. Do not float"
+cite     = "DS p.4, Table 5-1. Pin Functions, EN/UVLO (pin 7)"
+
+[[pin]]
+number   = "8"
+name     = "NC"
+type     = "no_connect"
+function = "No connect pin. Leave floating"
+cite     = "DS p.4, Table 5-1. Pin Functions, NC (pin 8)"
+
+[[pin]]
+number   = "9"
+name     = "PGND1"
+type     = "power_in"
+function = "Power ground to low-side MOSFET. Connect to system ground. Connect a high-quality bypass capacitor or capacitors between this pin and VIN1"
+cite     = "DS p.4, Table 5-1. Pin Functions, PGND1 (pin 9)"
+
+[[pin]]
+number   = "10"
+name     = "NC"
+type     = "no_connect"
+function = "No connect pin. Leave floating"
+cite     = "DS p.4, Table 5-1. Pin Functions, NC (pin 10)"
+
+[[pin]]
+number   = "11"
+name     = "VIN1"
+type     = "power_in"
+function = "Input supply to the regulator. Connect high-quality bypass capacitors from this pin to PGND1"
+cite     = "DS p.4, Table 5-1. Pin Functions, VIN1 (pin 11)"
+
+[[pin]]
+number   = "12"
+name     = "NC"
+type     = "no_connect"
+function = "No connect pin. Leave floating"
+cite     = "DS p.4, Table 5-1. Pin Functions, NC (pin 12)"
+
+[[pin]]
+number   = "13"
+name     = "SW1"
+type     = "passive"
+function = "Device switch pin. Connect to the output inductor"
+cite     = "DS p.4, Table 5-1. Pin Functions, SW1, SW2 (pins 13, 14); SW1 per Figure 5-1"
+
+[[pin]]
+number   = "14"
+name     = "SW2"
+type     = "passive"
+function = "Device switch pin. Connect to the output inductor"
+cite     = "DS p.4, Table 5-1. Pin Functions, SW1, SW2 (pins 13, 14); SW2 per Figure 5-1"
+
+[[pin]]
+number   = "15"
+name     = "BOOT"
+type     = "passive"
+function = "High-side driver upper supply rail. Connect a high quality 100nF capacitor between the SW node and BOOT. An internal diode charges the capacitor while SW node is low"
+cite     = "DS p.4, Table 5-1. Pin Functions, BOOT (pin 15)"
+
+[[pin]]
+number   = "16"
+name     = "NC"
+type     = "no_connect"
+function = "No connect pin. Leave floating"
+cite     = "DS p.4, Table 5-1. Pin Functions, NC (pin 16)"
+
+[[pin]]
+number   = "17"
+name     = "VIN2"
+type     = "power_in"
+function = "Input supply to the regulator. Connect high-quality bypass capacitors from this pin to PGND2"
+cite     = "DS p.4, Table 5-1. Pin Functions, VIN2 (pin 17)"
+
+[[pin]]
+number   = "18"
+name     = "NC"
+type     = "no_connect"
+function = "No connect pin. Leave floating"
+cite     = "DS p.4, Table 5-1. Pin Functions, NC (pin 18)"
+
+[[pin]]
+number   = "19"
+name     = "PGND2"
+type     = "power_in"
+function = "Power ground to internal low-side MOSFET. Connect to system ground. Connect high- quality bypass capacitors between this pin and VIN2"
+cite     = "DS p.5, Table 5-1. Pin Functions, PGND2 (pin 19)"
+
+[[pin]]
+number   = "20"
+name     = "BIAS"
+type     = "power_in"
+function = "Input to internal voltage regulator. If configured for fixed VOUT, connect this pin to the VOUT node to close the control loop. If configured for an adjustable VOUT, connect this pin to the VOUT node or an external bias supply from 3.3V to 30V. If output voltage is above 30V and no external supply is used, tie the pin to GND"
+cite     = "DS p.5, Table 5-1. Pin Functions, BIAS (pin 20)"
+
+[[pin]]
+number   = "21"
+name     = "DAP"
+type     = "power_in"
+function = "Exposed ground pad. Connect to system GND; main heat path, solder to the ground copper with thermal vias"
+cite     = "DS p.5, Table 5-1. Pin Functions, DAP; pad 21 in the RZT0020A drawing, p.60"
+
+
+# One [param.<key>] table per datasheet row: name, kind (abs_max|rec_op|electrical|thermal|mechanical),
+# scope (25C|full|partial|na), unit, conditions, cite ("DS p.<n>, <table>, <row>"), and min/typ/max or text.
+
+# ---- rows written by eda.intake (origin = script): unreviewed
+
+[param.abs_vin]
+name       = "VIN to PGND"
+symbol     = "Input voltage"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.3
+max        = 72
+unit       = "V"
+conditions = ""
+cite       = "DS p.6, 6.1 Absolute Maximum Ratings, VIN to PGND, Input voltage"
+origin     = "script"
+check_pins = ["VIN1", "VIN2"]
+
+[param.abs_en]
+name       = "EN/UVLO TO PGND"
+symbol     = "Input voltage"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.3
+max        = 72
+unit       = "V"
+conditions = ""
+cite       = "DS p.6, 6.1 Absolute Maximum Ratings, EN/UVLO TO PGND, Input voltage"
+origin     = "script"
+check_pins = ["EN/UVLO"]
+
+[param.abs_rt]
+name       = "RT to PGND"
+symbol     = "Input voltage"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.3
+max        = 72
+unit       = "V"
+conditions = ""
+cite       = "DS p.6, 6.1 Absolute Maximum Ratings, RT to PGND, Input voltage"
+origin     = "script"
+check_pins = ["RT"]
+
+[param.abs_bias]
+name       = "BIAS TO PGND"
+symbol     = "Input voltage"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.3
+max        = 40
+unit       = "V"
+conditions = ""
+cite       = "DS p.6, 6.1 Absolute Maximum Ratings, BIAS TO PGND, Input voltage"
+origin     = "script"
+check_pins = ["BIAS"]
+
+[param.abs_mode]
+name       = "MODE/CLKIN to PGND"
+symbol     = "Input voltage"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.3
+max        = 5.5
+unit       = "V"
+conditions = ""
+cite       = "DS p.6, 6.1 Absolute Maximum Ratings, MODE/CLKIN to PGND, Input voltage"
+origin     = "script"
+check_pins = ["MODE/SYNC"]
+
+[param.abs_fb]
+name       = "FB to PGND"
+symbol     = "Input voltage"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.3
+max        = 5.5
+unit       = "V"
+conditions = ""
+cite       = "DS p.6, 6.1 Absolute Maximum Ratings, FB to PGND, Input voltage"
+origin     = "script"
+check_pins = ["FB"]
+
+[param.abs_pg]
+name       = "PGOOD to PGND"
+symbol     = "Output voltage"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.3
+max        = 40
+unit       = "V"
+conditions = ""
+cite       = "DS p.6, 6.1 Absolute Maximum Ratings, PGOOD to PGND, Output voltage"
+origin     = "script"
+check_pins = ["PG"]
+
+[param.abs_boot_sw]
+name       = "BST to SW"
+symbol     = "Output voltage"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.3
+max        = 5.5
+unit       = "V"
+conditions = ""
+cite       = "DS p.6, 6.1 Absolute Maximum Ratings, BST to SW, Output voltage"
+origin     = "script"
+min_ref    = "SW1"
+max_ref    = "SW1"
+check_pins = ["BOOT"]
+
+[param.abs_vcc]
+name       = "VCC to PGND"
+symbol     = "Output voltage"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.3
+max        = 5.5
+unit       = "V"
+conditions = ""
+cite       = "DS p.6, 6.1 Absolute Maximum Ratings, VCC to PGND, Output voltage"
+origin     = "script"
+check_pins = ["VCC"]
+
+[param.abs_tj]
+name       = "Operating junction temperature TJ"
+symbol     = "Temperature"
+kind       = "abs_max"
+scope      = "na"
+min        = -40
+max        = 150
+unit       = "degC"
+conditions = ""
+cite       = "DS p.6, 6.1 Absolute Maximum Ratings, Operating junction temperature TJ, Temperature"
+origin     = "script"
+
+[param.abs_tstg]
+name       = "Storage temperature Tstg"
+symbol     = "Temperature"
+kind       = "abs_max"
+scope      = "na"
+min        = -65
+max        = 150
+unit       = "degC"
+conditions = ""
+cite       = "DS p.6, 6.1 Absolute Maximum Ratings, Storage temperature Tstg, Temperature"
+origin     = "script"
+unchecked  = "owner: assembly"
+
+[param.esd_cdm_other]
+name       = "Electrostatic discharge"
+symbol     = "V(ESD)"
+kind       = "abs_max"
+scope      = "na"
+min        = -500
+max        = 500
+unit       = "V"
+conditions = "Charged device model (CDM), per AEC Q100-011 Other Pins"
+cite       = "DS p.6, 6.2 ESD Ratings, Electrostatic discharge, V(ESD), Charged device model (CDM), per AEC Q100-011 Other Pins"
+origin     = "script"
+unchecked  = "owner: assembly"
+
+[param.rec_tj]
+name       = "Temperature"
+kind       = "rec_op"
+scope      = "na"
+min        = -40
+max        = 150
+unit       = "degC"
+conditions = "Operating junction temperature TJ"
+cite       = "DS p.7, 6.3 Recommended Operating Conditions, Temperature, Operating junction temperature TJ"
+origin     = "script"
+
+[param.rth_ja_evm]
+name       = "Junction-to-ambient thermal resistance"
+symbol     = "RthetaJA"
+kind       = "thermal"
+scope      = "na"
+typ        = 24
+unit       = "degC/W"
+conditions = ""
+cite       = "DS p.7, 6.4 Thermal Information, Junction-to-ambient thermal resistance, RthetaJA"
+origin     = "script"
+note       = "Note 3: on the LM65645EVM board, not a JEDEC board. It is not a property of another layout."
+
+[param.rth_ja_jesd51_7]
+name       = "Junction-to-ambient thermal resistance (JESD 51-7)"
+symbol     = "RthetaJA"
+kind       = "thermal"
+scope      = "na"
+typ        = 43.4
+unit       = "degC/W"
+conditions = ""
+cite       = "DS p.7, 6.4 Thermal Information, Junction-to-ambient thermal resistance (JESD 51-7), RthetaJA"
+origin     = "script"
+note       = "Note 2: only for comparison with other packages, not for design; simulated on a 4-layer JEDEC board."
+
+[param.rth_jc_top]
+name       = "Junction-to-case (top) thermal resistance"
+symbol     = "RthetaJC(top)"
+kind       = "thermal"
+scope      = "na"
+typ        = 14.9
+unit       = "degC/W"
+conditions = ""
+cite       = "DS p.7, 6.4 Thermal Information, Junction-to-case (top) thermal resistance, RthetaJC(top)"
+origin     = "script"
+
+[param.rth_jb]
+name       = "Junction-to-board thermal resistance"
+symbol     = "RthetaJB"
+kind       = "thermal"
+scope      = "na"
+typ        = 12
+unit       = "degC/W"
+conditions = ""
+cite       = "DS p.7, 6.4 Thermal Information, Junction-to-board thermal resistance, RthetaJB"
+origin     = "script"
+
+[param.psi_jt]
+name       = "Junction-to-top characterization parameter"
+symbol     = "PsiJT"
+kind       = "thermal"
+scope      = "na"
+typ        = 1
+unit       = "degC/W"
+conditions = ""
+cite       = "DS p.7, 6.4 Thermal Information, Junction-to-top characterization parameter, PsiJT"
+origin     = "script"
+
+[param.psi_jb]
+name       = "Junction-to-board characterization parameter"
+symbol     = "PsiJB"
+kind       = "thermal"
+scope      = "na"
+typ        = 11.9
+unit       = "degC/W"
+conditions = ""
+cite       = "DS p.7, 6.4 Thermal Information, Junction-to-board characterization parameter, PsiJB"
+origin     = "script"
+
+[param.rth_jc_bot]
+name       = "Junction-to-case (bottom) thermal resistance"
+symbol     = "RthetaJC(bot)"
+kind       = "thermal"
+scope      = "na"
+typ        = 6
+unit       = "degC/W"
+conditions = ""
+cite       = "DS p.7, 6.4 Thermal Information, Junction-to-case (bottom) thermal resistance, RthetaJC(bot)"
+origin     = "script"
+
+[param.vinuvlo_r_full]
+name       = "VIN UVLO rising threshold"
+symbol     = "VINUVLO_R"
+kind       = "electrical"
+scope      = "full"
+min        = 3.25
+typ        = 3.5
+max        = 3.65
+unit       = "V"
+conditions = "VIN rising (needed to start up), IVCC = 0A; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.7, 6.5 Electrical Characteristics, VIN UVLO rising threshold, VINUVLO_R, VIN rising (needed to start up), IVCC = 0A"
+origin     = "script"
+
+[param.vinuvlo_f_full]
+name       = "VIN UVLO falling threshold"
+symbol     = "VINUVLO_F"
+kind       = "electrical"
+scope      = "full"
+typ        = 2.5
+max        = 2.6
+unit       = "V"
+conditions = "VIN falling (once operating), IVCC = 0A; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.7, 6.5 Electrical Characteristics, VIN UVLO falling threshold, VINUVLO_F, VIN falling (once operating), IVCC = 0A"
+origin     = "script"
+
+[param.vinuvlo_h_25c]
+name       = "VIN UVLO hysteresis"
+symbol     = "VINUVLO_H"
+kind       = "electrical"
+scope      = "25C"
+typ        = 0.9
+unit       = "V"
+conditions = "Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.7, 6.5 Electrical Characteristics, VIN UVLO hysteresis, VINUVLO_H"
+origin     = "script"
+
+[param.iq_sd_25c]
+name       = "VIN shutdown supply current"
+symbol     = "IQ_SD"
+kind       = "electrical"
+scope      = "25C"
+max        = 0.85
+unit       = "uA"
+conditions = "VEN = 0V, TJ = 25degC; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.7, 6.5 Electrical Characteristics, VIN shutdown supply current, IQ_SD, VEN = 0V, TJ = 25degC"
+origin     = "script"
+
+[param.ivin_25c]
+name       = "VIN pin input current, no switching"
+symbol     = "IVIN"
+kind       = "electrical"
+scope      = "25C"
+typ        = 0.83
+unit       = "uA"
+conditions = "VBIAS = 3.3V + 2%; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.7, 6.5 Electrical Characteristics, VIN pin input current, no switching, IVIN, VBIAS = 3.3V + 2%"
+origin     = "script"
+
+[param.ibias_fix_3_3v_25c]
+name       = "BIAS pin input current, fixed 3.3V output, no switching"
+symbol     = "IBIAS(FIX-3.3V)"
+kind       = "electrical"
+scope      = "25C"
+typ        = 8
+unit       = "uA"
+conditions = "VBIAS = 3.3V + 2%, Auto Mode enabled; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.7, 6.5 Electrical Characteristics, BIAS pin input current, fixed 3.3V output, no switching, IBIAS(FIX-3.3V), VBIAS = 3.3V + 2%, Auto Mode enabled"
+origin     = "script"
+
+[param.iq_fix_3_3v_25c]
+name       = "Total VIN quiescent current, fixed 3.3V output, no switching"
+symbol     = "IQ(FIX-3.3V)"
+kind       = "electrical"
+scope      = "25C"
+typ        = 2.1
+max        = 2.5
+unit       = "uA"
+conditions = "VIN = 24V, VBIAS = 3.3V + 2%, TJ = 25degC, Auto Mode enabled; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.7, 6.5 Electrical Characteristics, Total VIN quiescent current, fixed 3.3V output, no switching, IQ(FIX-3.3V), VIN = 24V, VBIAS = 3.3V + 2%, TJ = 25degC, Auto Mode enabled"
+origin     = "script"
+
+[param.iq_fix_3_3v_partial]
+name       = "Total VIN quiescent current, fixed 3.3V output, no switching"
+symbol     = "IQ(FIX-3.3V)"
+kind       = "electrical"
+scope      = "partial"
+max        = 3.4
+unit       = "uA"
+conditions = "TJ = 125degC; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.7, 6.5 Electrical Characteristics, Total VIN quiescent current, fixed 3.3V output, no switching, IQ(FIX-3.3V), TJ = 125degC"
+origin     = "script"
+
+[param.ibias_adj_3_3v_25c]
+name       = "BIAS pin input current, adjustable 3.3V output, no switching"
+symbol     = "IBIAS(ADJ-3.3V)"
+kind       = "electrical"
+scope      = "25C"
+typ        = 6.5
+unit       = "uA"
+conditions = "VFB = 0.8V + 2%, Auto Mode; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.7, 6.5 Electrical Characteristics, BIAS pin input current, adjustable 3.3V output, no switching, IBIAS(ADJ-3.3V), VFB = 0.8V + 2%, Auto Mode"
+origin     = "script"
+
+[param.iq_adj_3_3v_25c]
+name       = "Total VIN quiescent current, adjustable 3.3V output, no switching"
+symbol     = "IQ(ADJ-3.3V)"
+kind       = "electrical"
+scope      = "25C"
+typ        = 2.5
+unit       = "uA"
+conditions = "VIN = 24.0V, VFB = 0.8V + 2%, Auto Mode; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.7, 6.5 Electrical Characteristics, Total VIN quiescent current, adjustable 3.3V output, no switching, IQ(ADJ-3.3V), VIN = 24.0V, VFB = 0.8V + 2%, Auto Mode"
+origin     = "script"
+
+[param.ven_th_r_full]
+name       = "Enable voltage rising threshold"
+symbol     = "VEN_TH_R"
+kind       = "electrical"
+scope      = "full"
+min        = 1.15
+typ        = 1.25
+max        = 1.35
+unit       = "V"
+conditions = "VEN rising; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.7, 6.5 Electrical Characteristics, Enable voltage rising threshold, VEN_TH_R, VEN rising"
+origin     = "script"
+
+[param.ven_th_f_full]
+name       = "Enable input low threshold"
+symbol     = "VEN_TH_F"
+kind       = "electrical"
+scope      = "full"
+min        = 0.9
+typ        = 1
+max        = 1.1
+unit       = "V"
+conditions = "VEN falling; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.7, 6.5 Electrical Characteristics, Enable input low threshold, VEN_TH_F, VEN falling"
+origin     = "script"
+
+[param.ven_hys_25c]
+name       = "Enable voltage hysteresis"
+symbol     = "VEN_HYS"
+kind       = "electrical"
+scope      = "25C"
+typ        = 250
+unit       = "mV"
+conditions = "Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.7, 6.5 Electrical Characteristics, Enable voltage hysteresis, VEN_HYS"
+origin     = "script"
+
+[param.ien_lkg_full]
+name       = "Enable input leakage current"
+symbol     = "IEN_LKG"
+kind       = "electrical"
+scope      = "full"
+typ        = 0.2
+max        = 1
+unit       = "uA"
+conditions = "VEN = VIN; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.7, 6.5 Electrical Characteristics, Enable input leakage current, IEN_LKG, VEN = VIN"
+origin     = "script"
+
+[param.vvcc_25c]
+name       = "Internal LDO output voltage"
+symbol     = "VVCC"
+kind       = "electrical"
+scope      = "25C"
+typ        = 3.35
+unit       = "V"
+conditions = "3.4V <= VIN <= 65V, VBIAS = 0V; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.8, 6.5 Electrical Characteristics, Internal LDO output voltage, VVCC, 3.4V <= VIN <= 65V, VBIAS = 0V"
+origin     = "script"
+
+[param.vvcc_25c_x2]
+name       = "Internal LDO output voltage"
+symbol     = "VVCC"
+kind       = "electrical"
+scope      = "25C"
+typ        = 3.35
+unit       = "V"
+conditions = "3.4V <= VBIAS <= 30V; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.8, 6.5 Electrical Characteristics, Internal LDO output voltage, VVCC, 3.4V <= VBIAS <= 30V"
+origin     = "script"
+
+[param.vvcc_uvlo_r_full]
+name       = "VCC UVLO rising threshold"
+symbol     = "VVCC-UVLO_R"
+kind       = "electrical"
+scope      = "full"
+min        = 3.2
+typ        = 3.5
+max        = 3.65
+unit       = "V"
+conditions = "VCC rising under voltage threshold, IVCC = 0A; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.8, 6.5 Electrical Characteristics, VCC UVLO rising threshold, VVCC-UVLO_R, VCC rising under voltage threshold, IVCC = 0A"
+origin     = "script"
+
+[param.vvcc_uvlo_h_25c]
+name       = "VCC UVLO hysteresis"
+symbol     = "VVCC-UVLO_H"
+kind       = "electrical"
+scope      = "25C"
+typ        = 0.9
+unit       = "V"
+conditions = "Hysteresis below VVCC-UVLO_R; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.8, 6.5 Electrical Characteristics, VCC UVLO hysteresis, VVCC-UVLO_H, Hysteresis below VVCC-UVLO_R"
+origin     = "script"
+
+[param.vfb_full]
+name       = "Internal feedback reference voltage"
+symbol     = "VFB"
+kind       = "electrical"
+scope      = "full"
+min        = 0.792
+typ        = 0.8
+max        = 0.808
+unit       = "V"
+conditions = "FPWM Mode; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.8, 6.5 Electrical Characteristics, Internal feedback reference voltage, VFB, FPWM Mode"
+origin     = "script"
+
+[param.ifb_lkg_25c]
+name       = "Feedback pin input leakage current"
+symbol     = "IFB-LKG"
+kind       = "electrical"
+scope      = "25C"
+typ        = 0.025
+unit       = "nA"
+conditions = "VFB = 0.8V, adjustable version; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.8, 6.5 Electrical Characteristics, Feedback pin input leakage current, IFB-LKG, VFB = 0.8V, adjustable version"
+origin     = "script"
+
+[param.rfb_sel_5v_full]
+name       = "Resistance for fixed 5.0V setting from FB pin to VCC"
+symbol     = "RFB-SEL-5V"
+kind       = "electrical"
+scope      = "full"
+max        = 200
+unit       = "ohm"
+conditions = "Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.8, 6.5 Electrical Characteristics, Resistance for fixed 5.0V setting from FB pin to VCC, RFB-SEL-5V"
+origin     = "script"
+
+[param.rfb_sel_3v_full]
+name       = "Resistance for fixed 3.3V setting from FB pin to GND"
+symbol     = "RFB-SEL-3V"
+kind       = "electrical"
+scope      = "full"
+max        = 200
+unit       = "ohm"
+conditions = "Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.8, 6.5 Electrical Characteristics, Resistance for fixed 3.3V setting from FB pin to GND, RFB-SEL-3V"
+origin     = "script"
+
+[param.rfb_sel_adj_full]
+name       = "Thevenin equivalent resistance of external FB divider on FB pin to select adjustable output voltage setting"
+symbol     = "RFB-SEL-ADJ"
+kind       = "electrical"
+scope      = "full"
+min        = 4
+max        = 100
+unit       = "kohm"
+conditions = "Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.8, 6.5 Electrical Characteristics, Thevenin equivalent resistance of external FB divider on FB pin to select adjustable output voltage setting, RFB-SEL-ADJ"
+origin     = "script"
+
+[param.vout_3_3v_full]
+name       = "3.3V fixed output voltage"
+symbol     = "VOUT(3.3V)"
+kind       = "electrical"
+scope      = "full"
+min        = 3.267
+typ        = 3.3
+max        = 3.333
+unit       = "V"
+conditions = "FB shorted to GND; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.8, 6.5 Electrical Characteristics, 3.3V fixed output voltage, VOUT(3.3V), FB shorted to GND"
+origin     = "script"
+
+[param.vout_5v_full]
+name       = "5.0V fixed output voltage"
+symbol     = "VOUT(5V)"
+kind       = "electrical"
+scope      = "full"
+min        = 4.95
+typ        = 5
+max        = 5.05
+unit       = "V"
+conditions = "FB shorted to VCC; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.8, 6.5 Electrical Characteristics, 5.0V fixed output voltage, VOUT(5V), FB shorted to VCC"
+origin     = "script"
+
+[param.ten_high_25c]
+name       = "Enable HIGH to start of switching delay"
+symbol     = "tEN_HIGH"
+kind       = "electrical"
+scope      = "25C"
+typ        = 3
+unit       = "ms"
+conditions = "VFB = VRT = VMODE = GND, VBIAS = VOUT; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.8, 6.5 Electrical Characteristics, Enable HIGH to start of switching delay, tEN_HIGH, VFB = VRT = VMODE = GND, VBIAS = VOUT"
+origin     = "script"
+
+[param.tss_full]
+name       = "Internal fixed soft-start time"
+symbol     = "tSS"
+kind       = "electrical"
+scope      = "full"
+min        = 2.9
+typ        = 5.3
+max        = 8.1
+unit       = "ms"
+conditions = "Time from first SW pulse to VREF at 90% of set point; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.8, 6.5 Electrical Characteristics, Internal fixed soft-start time, tSS, Time from first SW pulse to VREF at 90% of set point"
+origin     = "script"
+
+[param.vpg_ovp_r_full]
+name       = "PG overvoltage rising threshold"
+symbol     = "VPG-OVP-R"
+kind       = "electrical"
+scope      = "full"
+min        = 103
+typ        = 105
+max        = 107
+unit       = "%"
+conditions = "% of FB voltage (Adj) or bias voltage (fixed); Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.9, 6.5 Electrical Characteristics, PG overvoltage rising threshold, VPG-OVP-R, % of FB voltage (Adj) or bias voltage (fixed)"
+origin     = "script"
+
+[param.vpg_ovp_f_full]
+name       = "PG overvoltage falling threshold"
+symbol     = "VPG-OVP-F"
+kind       = "electrical"
+scope      = "full"
+min        = 101
+typ        = 104
+max        = 106
+unit       = "%"
+conditions = "% of FB voltage (Adj) or bias voltage (fixed); Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.9, 6.5 Electrical Characteristics, PG overvoltage falling threshold, VPG-OVP-F, % of FB voltage (Adj) or bias voltage (fixed)"
+origin     = "script"
+
+[param.vpg_uvp_r_full]
+name       = "PG undervoltage rising threshold"
+symbol     = "VPG-UVP-R"
+kind       = "electrical"
+scope      = "full"
+min        = 94
+typ        = 96
+max        = 98
+unit       = "%"
+conditions = "% of FB voltage (Adj) or bias voltage (fixed); Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.9, 6.5 Electrical Characteristics, PG undervoltage rising threshold, VPG-UVP-R, % of FB voltage (Adj) or bias voltage (fixed)"
+origin     = "script"
+
+[param.vpg_uvp_f_full]
+name       = "PG undervoltage falling threshold"
+symbol     = "VPG-UVP-F"
+kind       = "electrical"
+scope      = "full"
+min        = 93
+typ        = 95
+max        = 97
+unit       = "%"
+conditions = "% of FB voltage (Adj) or bias voltage (fixed); Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.9, 6.5 Electrical Characteristics, PG undervoltage falling threshold, VPG-UVP-F, % of FB voltage (Adj) or bias voltage (fixed)"
+origin     = "script"
+
+[param.tpg_deglitch_f_full]
+name       = "Deglitch filter delay on PG falling edge"
+symbol     = "tPG-DEGLITCH-F"
+kind       = "electrical"
+scope      = "full"
+min        = 55
+typ        = 120
+max        = 175
+unit       = "us"
+conditions = "Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.9, 6.5 Electrical Characteristics, Deglitch filter delay on PG falling edge, tPG-DEGLITCH-F"
+origin     = "script"
+
+[param.tpg_deglitch_r_full]
+name       = "Deglitch filter delay on PG rising edge"
+symbol     = "tPG-DEGLITCH-R"
+kind       = "electrical"
+scope      = "full"
+min        = 1.4
+typ        = 2
+max        = 4.5
+unit       = "ms"
+conditions = "Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.9, 6.5 Electrical Characteristics, Deglitch filter delay on PG rising edge, tPG-DEGLITCH-R"
+origin     = "script"
+
+[param.vin_pg_valid_full]
+name       = "Minimum VIN for valid PG output"
+symbol     = "VIN-PG-VALID"
+kind       = "electrical"
+scope      = "full"
+max        = 1.25
+unit       = "V"
+conditions = "VOL(PG) < 0.4V, RPU = 50kohm, VPU = 5V; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.9, 6.5 Electrical Characteristics, Minimum VIN for valid PG output, VIN-PG-VALID, VOL(PG) < 0.4V, RPU = 50kohm, VPU = 5V"
+origin     = "script"
+
+[param.vol_pg_full]
+name       = "Output low voltage"
+symbol     = "VOL-PG"
+kind       = "electrical"
+scope      = "full"
+max        = 0.4
+unit       = "V"
+conditions = "IOL = 1mA, VIN = 1.2V; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.9, 6.5 Electrical Characteristics, Output low voltage, VOL-PG, IOL = 1mA, VIN = 1.2V"
+origin     = "script"
+
+[param.ron_pg_full]
+name       = "PGOOD ON resistance"
+symbol     = "RON-PG"
+kind       = "electrical"
+scope      = "full"
+typ        = 40
+max        = 125
+unit       = "ohm"
+conditions = "IPG = 1mA; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.9, 6.5 Electrical Characteristics, PGOOD ON resistance, RON-PG, IPG = 1mA"
+origin     = "script"
+
+[param.fsw1_fpwm_full]
+name       = "Switching frequency, FPWM operation"
+symbol     = "fSW1(FPWM)"
+kind       = "electrical"
+scope      = "full"
+min        = 1.98
+typ        = 2.2
+max        = 2.42
+unit       = "MHz"
+conditions = "RRT = GND; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.9, 6.5 Electrical Characteristics, Switching frequency, FPWM operation, fSW1(FPWM), RRT = GND"
+origin     = "script"
+
+[param.fsw2_fpwm_full]
+name       = "Switching frequency, FPWM operation"
+symbol     = "fSW2(FPWM)"
+kind       = "electrical"
+scope      = "full"
+min        = 900
+typ        = 1000
+max        = 1100
+unit       = "kHz"
+conditions = "RRT = 15.8kohm, 1%; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.9, 6.5 Electrical Characteristics, Switching frequency, FPWM operation, fSW2(FPWM), RRT = 15.8kohm, 1%"
+origin     = "script"
+
+[param.fsw3_fpwm_full]
+name       = "Switching frequency, FPWM operation"
+symbol     = "fSW3(FPWM)"
+kind       = "electrical"
+scope      = "full"
+min        = 360
+typ        = 400
+max        = 440
+unit       = "kHz"
+conditions = "RRT = VCC; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.9, 6.5 Electrical Characteristics, Switching frequency, FPWM operation, fSW3(FPWM), RRT = VCC"
+origin     = "script"
+
+[param.vih_mode_clkin_full]
+name       = "MODE/CLKIN input high level threshold"
+symbol     = "VIH(MODE/CLKIN)"
+kind       = "electrical"
+scope      = "full"
+max        = 1.3
+unit       = "V"
+conditions = "Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.9, 6.5 Electrical Characteristics, MODE/CLKIN input high level threshold, VIH(MODE/CLKIN)"
+origin     = "script"
+
+[param.vil_mode_clkin_full]
+name       = "MODE/CLKIN input low level threshold"
+symbol     = "VIL(MODE/CLKIN)"
+kind       = "electrical"
+scope      = "full"
+min        = 0.45
+unit       = "V"
+conditions = "Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.9, 6.5 Electrical Characteristics, MODE/CLKIN input low level threshold, VIL(MODE/CLKIN)"
+origin     = "script"
+
+[param.fclkin_range_fpwm_full]
+name       = "Synchronization frequency range for set 2.2MHz fSW"
+symbol     = "fCLKIN-RANGE(FPWM)"
+kind       = "electrical"
+scope      = "full"
+min        = 1.76
+max        = 2.64
+unit       = "MHz"
+conditions = "RRT = 6.81kohm, 1%; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.9, 6.5 Electrical Characteristics, Synchronization frequency range for set 2.2MHz fSW, fCLKIN-RANGE(FPWM), RRT = 6.81kohm, 1%"
+origin     = "script"
+
+[param.tclkin_ton_full]
+name       = "Minimum positive pulse width of external sync signal"
+symbol     = "tCLKIN(TON)"
+kind       = "electrical"
+scope      = "full"
+max        = 80
+unit       = "ns"
+conditions = "Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.9, 6.5 Electrical Characteristics, Minimum positive pulse width of external sync signal, tCLKIN(TON)"
+origin     = "script"
+
+[param.tclkin_toff_full]
+name       = "Minimum negative pulse width of external sync signal"
+symbol     = "tCLKIN(TOFF)"
+kind       = "electrical"
+scope      = "full"
+max        = 80
+unit       = "ns"
+conditions = "Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.9, 6.5 Electrical Characteristics, Minimum negative pulse width of external sync signal, tCLKIN(TOFF)"
+origin     = "script"
+
+[param.tclkin_sw_dly_full]
+name       = "CLKIN to SW delay time"
+symbol     = "tCLKIN-SW-DLY"
+kind       = "electrical"
+scope      = "full"
+min        = -15
+max        = 15
+unit       = "ns"
+conditions = "Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.9, 6.5 Electrical Characteristics, CLKIN to SW delay time, tCLKIN-SW-DLY"
+origin     = "script"
+
+[param.dfss1_lf_25c]
+name       = "Low-frequency triangular spread spectrum modulation range - standard"
+symbol     = "dfSS1-LF"
+kind       = "electrical"
+scope      = "25C"
+typ        = 8.5
+unit       = "%"
+conditions = "Mode pin short to ground; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.9, 6.5 Electrical Characteristics, Low-frequency triangular spread spectrum modulation range - standard, dfSS1-LF, Mode pin short to ground"
+origin     = "script"
+
+[param.dfss2_lf_25c]
+name       = "Low-frequency triangular spread spectrum modulation range - extended"
+symbol     = "dfSS2-LF"
+kind       = "electrical"
+scope      = "25C"
+typ        = 17
+unit       = "%"
+conditions = "RMODE = 149.9kohm, 1%; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.9, 6.5 Electrical Characteristics, Low-frequency triangular spread spectrum modulation range - extended, dfSS2-LF, RMODE = 149.9kohm, 1%"
+origin     = "script"
+
+[param.fm1_lf_full]
+name       = "Triangular modulation frequency - standard"
+symbol     = "fm1-LF"
+kind       = "electrical"
+scope      = "full"
+min        = 7.2
+typ        = 12
+max        = 16.8
+unit       = "kHz"
+conditions = "Mode pin short to ground; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.9, 6.5 Electrical Characteristics, Triangular modulation frequency - standard, fm1-LF, Mode pin short to ground"
+origin     = "script"
+
+[param.fm2_lf_full]
+name       = "Triangular modulation frequency - extended"
+symbol     = "fm2-LF"
+kind       = "electrical"
+scope      = "full"
+min        = 3.6
+typ        = 6
+max        = 8.4
+unit       = "kHz"
+conditions = "RMODE = 149.9kohm, 1%; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.9, 6.5 Electrical Characteristics, Triangular modulation frequency - extended, fm2-LF, RMODE = 149.9kohm, 1%"
+origin     = "script"
+
+[param.dfss_hf_25c]
+name       = "High-frequency pseudo-random spread spectrum modulation range"
+symbol     = "dfSS-HF"
+kind       = "electrical"
+scope      = "25C"
+typ        = 2
+unit       = "%"
+conditions = "RMODE= 149.9kohm, 1%; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.9, 6.5 Electrical Characteristics, High-frequency pseudo-random spread spectrum modulation range, dfSS-HF, RMODE= 149.9kohm, 1%"
+origin     = "script"
+
+[param.rds_on_hs_25c]
+name       = "High-side FET ON resistance"
+symbol     = "RDS-ON-HS"
+kind       = "electrical"
+scope      = "25C"
+typ        = 99
+unit       = "mohm"
+conditions = "ISW = 500mA, VBOOT-SW = 3.3V; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.9, 6.5 Electrical Characteristics, High-side FET ON resistance, RDS-ON-HS, ISW = 500mA, VBOOT-SW = 3.3V"
+origin     = "script"
+
+[param.rds_on_ls_25c]
+name       = "Low-side FET ON resistance"
+symbol     = "RDS-ON-LS"
+kind       = "electrical"
+scope      = "25C"
+typ        = 50
+unit       = "mohm"
+conditions = "ISW = 500mA, VBOOT-SW = 3.3V; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.9, 6.5 Electrical Characteristics, Low-side FET ON resistance, RDS-ON-LS, ISW = 500mA, VBOOT-SW = 3.3V"
+origin     = "script"
+
+[param.ton_min_fpwm_full]
+name       = "Minimum on time"
+symbol     = "tON-MIN(FPWM)"
+kind       = "electrical"
+scope      = "full"
+typ        = 30
+max        = 40
+unit       = "ns"
+conditions = "FPWM: IOUT = 0A, VIN = 36V, RT = GND; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.9, 6.5 Electrical Characteristics, Minimum on time, tON-MIN(FPWM), FPWM: IOUT = 0A, VIN = 36V, RT = GND"
+origin     = "script"
+
+[param.ton_min_auto_full]
+name       = "Minimum on time"
+symbol     = "tON-MIN(AUTO)"
+kind       = "electrical"
+scope      = "full"
+typ        = 28
+max        = 40
+unit       = "ns"
+conditions = "AUTO: IOUT = 2A, VIN = 36V, RT = GND; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.9, 6.5 Electrical Characteristics, Minimum on time, tON-MIN(AUTO), AUTO: IOUT = 2A, VIN = 36V, RT = GND"
+origin     = "script"
+
+[param.toff_min_full]
+name       = "Minimum off-time"
+symbol     = "tOFF-MIN"
+kind       = "electrical"
+scope      = "full"
+typ        = 80
+max        = 110
+unit       = "ns"
+conditions = "VIN = 4V; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.9, 6.5 Electrical Characteristics, Minimum off-time, tOFF-MIN, VIN = 4V"
+origin     = "script"
+
+[param.ton_max_25c]
+name       = "Maximum on-time"
+symbol     = "tON-MAX"
+kind       = "electrical"
+scope      = "25C"
+typ        = 13.3
+unit       = "us"
+conditions = "fSW = 400kHz, RRT= 40.2kohm; Limits apply over the recommended operating junction temperature (TJ) range of -40degC to +150degC, unless otherwise stated. Minimum and Maximum limits are specified through test, design or statistical correlation. Typical values represent the most likely parametric norm at TJ = 25degC, and are provided for reference purposes only. Unless otherwise stated, the following conditions apply: VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.9, 6.5 Electrical Characteristics, Maximum on-time, tON-MAX, fSW = 400kHz, RRT= 40.2kohm"
+origin     = "script"
+
+[param.abs_sw]
+name       = "SW to PGND"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.6
+max        = 0
+unit       = "V"
+conditions = ""
+cite       = "DS p.6, 6.1 Absolute Maximum Ratings, Output voltage, SW to PGND"
+note       = "MAX is printed VIN: stored as VIN + 0 V."
+max_ref    = "VIN1"
+check_pins = ["SW1", "SW2"]
+
+[param.abs_sw_10ns]
+name       = "SW to PGND, transient below 10 ns"
+kind       = "abs_max"
+scope      = "na"
+min        = -5.0
+max        = 0
+unit       = "V"
+conditions = "less than 10 ns transient"
+cite       = "DS p.6, 6.1 Absolute Maximum Ratings, Output voltage, SW to PGND less than 10ns transient"
+note       = "MAX is printed VIN: stored as VIN + 0 V."
+max_ref    = "VIN1"
+unchecked  = "transient; owner: module"
+
+[param.esd_hbm]
+name       = "Electrostatic discharge, human body model"
+kind       = "abs_max"
+scope      = "na"
+min        = -2000
+max        = 2000
+unit       = "V"
+conditions = "HBM per AEC Q100-002"
+cite       = "DS p.6, 6.2 ESD Ratings, V(ESD), Human body model (HBM)"
+note       = "Printed +/-2000."
+unchecked  = "owner: assembly"
+
+[param.esd_cdm_corner]
+name       = "Electrostatic discharge, charged device model, corner pins"
+kind       = "abs_max"
+scope      = "na"
+min        = -750
+max        = 750
+unit       = "V"
+conditions = "CDM per AEC Q100-011, pins 1, 7, 11 and 17"
+cite       = "DS p.6, 6.2 ESD Ratings, V(ESD), Charged device model (CDM), Corner Pins (1, 7, 11, 17)"
+note       = "Printed +/-750."
+unchecked  = "owner: assembly"
+
+[param.rec_vin]
+name       = "Input voltage, VIN (DC)"
+kind       = "rec_op"
+scope      = "na"
+min        = 3
+max        = 65
+unit       = "V"
+conditions = "over operating junction temperature range -40 to 150 degC"
+cite       = "DS p.6, 6.3 Recommended Operating Conditions, Input voltage, VIN (DC)"
+check_pins = ["VIN1", "VIN2"]
+
+[param.rec_vin_100ms]
+name       = "Input voltage, VIN transient"
+kind       = "rec_op"
+scope      = "na"
+min        = 3
+max        = 70
+unit       = "V"
+conditions = "below 100 ms"
+cite       = "DS p.6, 6.3 Recommended Operating Conditions, Input voltage, VIN transient voltage (<100ms)"
+note       = "Note 1: at the maximum transient voltage for less than 1 % of the operating lifetime."
+unchecked  = "transient; owner: module"
+
+[param.rec_en]
+name       = "EN voltage (DC)"
+kind       = "rec_op"
+scope      = "na"
+min        = 0
+max        = 65
+unit       = "V"
+conditions = "over operating junction temperature range -40 to 150 degC"
+cite       = "DS p.6, 6.3 Recommended Operating Conditions, Input voltage, EN(DC)"
+check_pins = ["EN/UVLO"]
+
+[param.rec_en_100ms]
+name       = "EN voltage, transient"
+kind       = "rec_op"
+scope      = "na"
+min        = 0
+max        = 70
+unit       = "V"
+conditions = "below 100 ms"
+cite       = "DS p.6, 6.3 Recommended Operating Conditions, Input voltage, EN transient voltage (<100ms)"
+note       = "Note 1: at the maximum transient voltage for less than 1 % of the operating lifetime."
+unchecked  = "transient; owner: module"
+
+[param.rec_bias_pg]
+name       = "BIAS and PG voltage"
+kind       = "rec_op"
+scope      = "na"
+min        = 0
+max        = 30
+unit       = "V"
+conditions = "over operating junction temperature range -40 to 150 degC"
+cite       = "DS p.6, 6.3 Recommended Operating Conditions, Input voltage, BIAS, PG"
+check_pins = ["BIAS", "PG"]
+
+[param.rec_fb]
+name       = "FB voltage"
+kind       = "rec_op"
+scope      = "na"
+min        = 0
+max        = 5.5
+unit       = "V"
+conditions = "over operating junction temperature range -40 to 150 degC"
+cite       = "DS p.6, 6.3 Recommended Operating Conditions, Input voltage, FB"
+check_pins = ["FB"]
+
+[param.rec_mode_rt]
+name       = "MODE/SYNC and RT voltage"
+kind       = "rec_op"
+scope      = "na"
+min        = 0
+max        = 5.5
+unit       = "V"
+conditions = "over operating junction temperature range -40 to 150 degC"
+cite       = "DS p.6, 6.3 Recommended Operating Conditions, Input voltage, MODE/SYNC, RT"
+note       = "RT is limited to 5.5 V here although its absolute maximum is 72 V."
+check_pins = ["MODE/SYNC", "RT"]
+
+[param.rec_rpu_pg]
+name       = "PG pull-up resistance"
+symbol     = "RPU(PG)"
+kind       = "rec_op"
+scope      = "na"
+min        = 4
+unit       = "kohm"
+conditions = "over operating junction temperature range -40 to 150 degC"
+cite       = "DS p.6, 6.3 Recommended Operating Conditions, Pullup resistance, RPU(PG)"
+
+[param.rec_vpu_pg]
+name       = "PG pull-up voltage"
+symbol     = "VPU(PGOOD)"
+kind       = "rec_op"
+scope      = "na"
+min        = 0.8
+max        = 30
+unit       = "V"
+conditions = "over operating junction temperature range -40 to 150 degC"
+cite       = "DS p.6, 6.3 Recommended Operating Conditions, Pullup reference voltage, VPU(PGOOD)"
+unchecked  = "the pull-up rail, not a pin; the PG pin is checked by rec_bias_pg; owner: module"
+
+[param.rec_vout]
+name       = "Output voltage"
+symbol     = "VOUT"
+kind       = "rec_op"
+scope      = "na"
+min        = 0.8
+unit       = "V"
+conditions = "over operating junction temperature range -40 to 150 degC"
+cite       = "DS p.6, 6.3 Recommended Operating Conditions, Output voltage, VOUT"
+note       = "No maximum is printed."
+
+[param.ta_grade_1]
+name       = "Ambient temperature, AEC-Q100 grade 1"
+kind       = "rec_op"
+scope      = "na"
+min        = -40
+max        = 125
+unit       = "degC"
+conditions = ""
+cite       = "DS p.1, 1 Features, Temperature grade 1: -40 degC to +125 degC, TA"
+note       = "The Recommended Operating Conditions print a junction range only (rec_tj)."
+check_ambient = true
+
+[param.ils_neg_lim_full]
+name       = "Low side negative current limit"
+symbol     = "ILS-NEG-LIM"
+kind       = "electrical"
+scope      = "full"
+min        = -6
+typ        = -4.3
+max        = -2.8
+unit       = "A"
+conditions = "Sinking current limit on LS FET, FPWM mode; TJ = -40 to 150 degC, VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.8, 6.5 Electrical Characteristics, ILS-NEG-LIM, Low side negative current limit, All current limit trim options"
+
+[param.il_zc_lim_25c]
+name       = "Zero-cross current limit"
+symbol     = "IL-ZC-LIM"
+kind       = "electrical"
+scope      = "25C"
+typ        = 45
+unit       = "mA"
+conditions = "VVCC = 3.3V, auto mode; TJ = 25 degC (typical), VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.8, 6.5 Electrical Characteristics, IL-ZC-LIM, Zero-cross current limit"
+
+[param.vhic_25c]
+name       = "Overcurrent hiccup threshold on FB pin"
+symbol     = "VHIC"
+kind       = "electrical"
+scope      = "25C"
+typ        = 0.32
+unit       = "V"
+conditions = "LS FET on-time > 165ns, not during soft start; TJ = 25 degC (typical), VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.8, 6.5 Electrical Characteristics, VHIC, Overcurrent hiccup threshold on FB pin"
+
+[param.thic_dly_25c]
+name       = "Hiccup mode activation delay"
+symbol     = "tHIC_DLY"
+kind       = "electrical"
+scope      = "25C"
+typ        = 64
+unit       = "cycles"
+conditions = "TJ = 25 degC (typical), VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.8, 6.5 Electrical Characteristics, tHIC_DLY, Hiccup mode activation delay"
+
+[param.thic_25c]
+name       = "Hiccup mode duration time"
+symbol     = "tHIC"
+kind       = "electrical"
+scope      = "25C"
+typ        = 45
+unit       = "ms"
+conditions = "TJ = 25 degC (typical), VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.8, 6.5 Electrical Characteristics, tHIC, Hiccup mode duration time"
+
+[param.tsd_full]
+name       = "Thermal shutdown threshold"
+symbol     = "TSD"
+kind       = "electrical"
+scope      = "full"
+min        = 155
+typ        = 165
+max        = 177
+unit       = "degC"
+conditions = "TJ = -40 to 150 degC, VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.9, 6.5 Electrical Characteristics, TSD, Thermal shutdown, Shutdown threshold"
+note       = "Specified by design (footnote 1)."
+
+[param.tsd_rec_25c]
+name       = "Thermal shutdown recovery threshold"
+symbol     = "TSD"
+kind       = "electrical"
+scope      = "25C"
+typ        = 156
+unit       = "degC"
+conditions = ""
+cite       = "DS p.9, 6.5 Electrical Characteristics, TSD, Thermal shutdown, Recovery threshold"
+note       = "Typical only; specified by design (footnote 1)."
+
+[param.sys_vout_5v_fpwm]
+name       = "Output voltage error, typical application, 5 V, FPWM"
+kind       = "electrical"
+scope      = "full"
+min        = -1.5
+max        = 1.5
+unit       = "%"
+conditions = "VIN = 7V to 65V, IOUT = 0A to full load, FPWM"
+cite       = "DS p.48, Table 8-7. Typical System Specifications, Vout = 5V, FPWM"
+note       = "Typical application circuit with nominal components, TJ = -40 to 150 degC; the page says it is not production tested. Not a guaranteed limit."
+
+[param.sys_vout_5v_auto]
+name       = "Output voltage error, typical application, 5 V, AUTO"
+kind       = "electrical"
+scope      = "full"
+min        = -1.5
+max        = 2.5
+unit       = "%"
+conditions = "VIN = 7V to 65V, IOUT = 0A to full load, AUTO"
+cite       = "DS p.48, Table 8-7. Typical System Specifications, Vout = 5V, AUTO"
+note       = "Typical application circuit with nominal components, TJ = -40 to 150 degC; the page says it is not production tested. Not a guaranteed limit."
+
+[param.sys_vout_3_3v_fpwm]
+name       = "Output voltage error, typical application, 3.3 V, FPWM"
+kind       = "electrical"
+scope      = "full"
+min        = -1.5
+max        = 1.5
+unit       = "%"
+conditions = "VIN = 5V to 65V, IOUT = 0A to full load, FPWM"
+cite       = "DS p.48, Table 8-7. Typical System Specifications, Vout = 3.3V, FPWM"
+note       = "Typical application circuit with nominal components, TJ = -40 to 150 degC; the page says it is not production tested. Not a guaranteed limit."
+
+[param.sys_vout_3_3v_auto]
+name       = "Output voltage error, typical application, 3.3 V, AUTO"
+kind       = "electrical"
+scope      = "full"
+min        = -1.5
+max        = 2.5
+unit       = "%"
+conditions = "VIN = 5V to 65V, IOUT = 0A to full load, AUTO"
+cite       = "DS p.48, Table 8-7. Typical System Specifications, Vout = 3.3V, AUTO"
+note       = "Typical application circuit with nominal components, TJ = -40 to 150 degC; the page says it is not production tested. Not a guaranteed limit."
+
+[param.sys_isupply]
+name       = "Input supply current, typical application"
+kind       = "electrical"
+scope      = "25C"
+typ        = 2.4
+unit       = "uA"
+conditions = "VIN = 24V, VOUT = 3.3V, IOUT = 0A, LM65635, 2.2MHz, TJ = 25 degC"
+cite       = "DS p.48, Table 8-7. Typical System Specifications, Isupply, Input supply current"
+note       = "Not production tested."
+
+[param.sys_eff_12v]
+name       = "Peak efficiency, typical application"
+kind       = "electrical"
+scope      = "25C"
+typ        = 95
+unit       = "%"
+conditions = "VIN = 12V, VOUT = 5V, IOUT = 1.5A, LM65645, 400kHz, TJ = 25 degC"
+cite       = "DS p.48, Table 8-7. Typical System Specifications, Peak efficiency, Vin = 12V"
+note       = "Not production tested."
+
+[param.sys_eff_24v]
+name       = "Peak efficiency, typical application"
+kind       = "electrical"
+scope      = "25C"
+typ        = 93.6
+unit       = "%"
+conditions = "VIN = 24V, VOUT = 5V, IOUT = 1.5A, LM65645, 400kHz, TJ = 25 degC"
+cite       = "DS p.48, Table 8-7. Typical System Specifications, Peak efficiency, Vin = 24V"
+note       = "Not production tested."
+
+[param.width]
+name       = "Body width"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.5
+max        = 2.7
+unit       = "mm"
+conditions = ""
+cite       = "DS p.60, RZT0020A Package Outline (4228518/C), 2.7 / 2.5"
+
+[param.length]
+name       = "Body length"
+kind       = "mechanical"
+scope      = "na"
+min        = 3.5
+max        = 3.7
+unit       = "mm"
+conditions = ""
+cite       = "DS p.60, RZT0020A Package Outline (4228518/C), 3.7 / 3.5"
+
+[param.height]
+name       = "Height"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.6
+max        = 0.7
+unit       = "mm"
+conditions = ""
+cite       = "DS p.60, RZT0020A Package Outline (4228518/C), 0.7 / 0.6"
+
+[param.land_pad_w]
+name       = "Pad width"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.25
+unit       = "mm"
+conditions = ""
+cite       = "DS p.61, RZT0020A Example Board Layout (4228518/C), 24X (0.25)"
+
+[param.land_pad_l]
+name       = "Pad length"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.6
+unit       = "mm"
+conditions = ""
+cite       = "DS p.61, RZT0020A Example Board Layout (4228518/C), 16X (0.6)"
+
+[param.land_corner_x]
+name       = "Corner pad size across the package"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.575
+unit       = "mm"
+conditions = ""
+cite       = "DS p.61, RZT0020A Example Board Layout (4228518/C), 4X 0.575"
+
+[param.land_corner_y]
+name       = "Corner pad size along the package"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.625
+unit       = "mm"
+conditions = ""
+cite       = "DS p.61, RZT0020A Example Board Layout (4228518/C), 4X 0.625"
+
+[param.land_col_x]
+name       = "Centre of the side pad columns from the package centre"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.2
+unit       = "mm"
+conditions = ""
+cite       = "DS p.61, RZT0020A Example Board Layout (4228518/C), (1.2)"
+
+[param.land_row_y]
+name       = "Centre of the end pad rows from the package centre"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.7
+unit       = "mm"
+conditions = ""
+cite       = "DS p.61, RZT0020A Example Board Layout (4228518/C), (1.7)"
+
+[param.land_ep_w]
+name       = "Exposed pad width"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.95
+unit       = "mm"
+conditions = ""
+cite       = "DS p.61, RZT0020A Example Board Layout (4228518/C), (0.95)"
+
+[param.land_ep_l]
+name       = "Exposed pad length"
+kind       = "mechanical"
+scope      = "na"
+typ        = 2.1
+unit       = "mm"
+conditions = ""
+cite       = "DS p.61, RZT0020A Example Board Layout (4228518/C), (2.1)"
+
+[param.land_via_d]
+name       = "Thermal via hole"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.2
+unit       = "mm"
+conditions = ""
+cite       = "DS p.61, RZT0020A Example Board Layout (4228518/C), (dia. 0.2) TYP VIA"

@@ -1,0 +1,193 @@
+# LM656x5-Q1 orderables, DS p.3 Device Comparison Table and Package Option Addendum (p.56). One package, one reel; no alternates.
+
+
+[variant."LM65625-Q1"]
+mpn         = "LM65625SRZTRQ1"
+alternates  = []
+temp_grade  = "-40 to 125 degC"
+description = "65 V automotive synchronous buck converter, 2.5 A, WQFN-FCRLF-20"
+
+[variant."LM65625-Q1".param.rec_iout]
+name       = "Output current"
+symbol     = "IOUT"
+kind       = "rec_op"
+scope      = "na"
+min        = 0
+max        = 2.5
+unit       = "A"
+conditions = "over operating junction temperature range -40 to 150 degC"
+cite       = "DS p.6, 6.3 Recommended Operating Conditions, Output current, LM65625/LM65625-Q1"
+
+[variant."LM65625-Q1".param.ihs_lim_full]
+name       = "High side peak current limit"
+symbol     = "IHS-LIM"
+kind       = "electrical"
+scope      = "full"
+min        = 3.75
+typ        = 4.1
+max        = 4.9
+unit       = "A"
+conditions = "Duty cycle approaches 0%; TJ = -40 to 150 degC, VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.8, 6.5 Electrical Characteristics, IHS-LIM, High side peak current limit, 2.5A trim option"
+
+[variant."LM65625-Q1".param.ils_lim_full]
+name       = "Low side valley current limit"
+symbol     = "ILS-LIM"
+kind       = "electrical"
+scope      = "full"
+min        = 2.4
+typ        = 3.0
+max        = 3.4
+unit       = "A"
+conditions = "Valley current limit on low-side FET; TJ = -40 to 150 degC, VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.8, 6.5 Electrical Characteristics, ILS-LIM, Low side valley current limit, 2.5A trim option"
+
+[variant."LM65625-Q1".param.il_peak_min_full]
+name       = "Minimum peak inductor current at minimum duty cycle"
+symbol     = "IL-PEAK-MIN"
+kind       = "electrical"
+scope      = "full"
+min        = 0.8
+typ        = 1.1
+max        = 1.35
+unit       = "A"
+conditions = "VVCC = 3.3V, tpulse <= 100ns, auto mode; TJ = -40 to 150 degC, VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.8, 6.5 Electrical Characteristics, IL-PEAK-MIN, 2.5A trim option"
+
+[variant."LM65625-Q1".param.il_peak_max_25c]
+name       = "Minimum peak inductor current at maximum duty cycle"
+symbol     = "IL-PEAK-MAX"
+kind       = "electrical"
+scope      = "25C"
+typ        = 0.43
+unit       = "A"
+conditions = "VVCC = 3.3V, tpulse >= 1us, auto mode; TJ = 25 degC (typical), VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.8, 6.5 Electrical Characteristics, IL-PEAK-MAX, 2.5A trim option"
+
+
+[variant."LM65635-Q1"]
+mpn         = "LM65635SRZTRQ1"
+alternates  = []
+temp_grade  = "-40 to 125 degC"
+description = "65 V automotive synchronous buck converter, 3.5 A, WQFN-FCRLF-20"
+
+[variant."LM65635-Q1".param.rec_iout]
+name       = "Output current"
+symbol     = "IOUT"
+kind       = "rec_op"
+scope      = "na"
+min        = 0
+max        = 3.5
+unit       = "A"
+conditions = "over operating junction temperature range -40 to 150 degC"
+cite       = "DS p.6, 6.3 Recommended Operating Conditions, Output current, LM65635/LM65635-Q1"
+
+[variant."LM65635-Q1".param.ihs_lim_full]
+name       = "High side peak current limit"
+symbol     = "IHS-LIM"
+kind       = "electrical"
+scope      = "full"
+min        = 4.8
+typ        = 5.45
+max        = 5.9
+unit       = "A"
+conditions = "Duty cycle approaches 0%; TJ = -40 to 150 degC, VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.8, 6.5 Electrical Characteristics, IHS-LIM, High side peak current limit, 3.5A trim option"
+
+[variant."LM65635-Q1".param.ils_lim_full]
+name       = "Low side valley current limit"
+symbol     = "ILS-LIM"
+kind       = "electrical"
+scope      = "full"
+min        = 3.5
+typ        = 4.4
+max        = 4.85
+unit       = "A"
+conditions = "Valley current limit on low-side FET; TJ = -40 to 150 degC, VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.8, 6.5 Electrical Characteristics, ILS-LIM, Low side valley current limit, 3.5A trim option"
+
+[variant."LM65635-Q1".param.il_peak_min_full]
+name       = "Minimum peak inductor current at minimum duty cycle"
+symbol     = "IL-PEAK-MIN"
+kind       = "electrical"
+scope      = "full"
+min        = 0.8
+typ        = 1.29
+max        = 1.58
+unit       = "A"
+conditions = "VVCC = 3.3V, tpulse <= 100ns, auto mode; TJ = -40 to 150 degC, VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.8, 6.5 Electrical Characteristics, IL-PEAK-MIN, 3.5A trim option"
+
+[variant."LM65635-Q1".param.il_peak_max_25c]
+name       = "Minimum peak inductor current at maximum duty cycle"
+symbol     = "IL-PEAK-MAX"
+kind       = "electrical"
+scope      = "25C"
+typ        = 0.52
+unit       = "A"
+conditions = "VVCC = 3.3V, tpulse >= 1us, auto mode; TJ = 25 degC (typical), VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.8, 6.5 Electrical Characteristics, IL-PEAK-MAX, 3.5A trim option"
+
+
+[variant."LM65645-Q1"]
+mpn         = "LM65645SRZTRQ1"
+alternates  = []
+temp_grade  = "-40 to 125 degC"
+description = "65 V automotive synchronous buck converter, 4.5 A, WQFN-FCRLF-20"
+
+[variant."LM65645-Q1".param.rec_iout]
+name       = "Output current"
+symbol     = "IOUT"
+kind       = "rec_op"
+scope      = "na"
+min        = 0
+max        = 4.5
+unit       = "A"
+conditions = "over operating junction temperature range -40 to 150 degC"
+cite       = "DS p.6, 6.3 Recommended Operating Conditions, Output current, LM65645/LM65645-Q1"
+
+[variant."LM65645-Q1".param.ihs_lim_full]
+name       = "High side peak current limit"
+symbol     = "IHS-LIM"
+kind       = "electrical"
+scope      = "full"
+min        = 5.4
+typ        = 6.6
+max        = 7.25
+unit       = "A"
+conditions = "Duty cycle approaches 0%; TJ = -40 to 150 degC, VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.8, 6.5 Electrical Characteristics, IHS-LIM, High side peak current limit, 4.5A trim option"
+
+[variant."LM65645-Q1".param.ils_lim_full]
+name       = "Low side valley current limit"
+symbol     = "ILS-LIM"
+kind       = "electrical"
+scope      = "full"
+min        = 4.1
+typ        = 5.2
+max        = 5.65
+unit       = "A"
+conditions = "Valley current limit on low-side FET; TJ = -40 to 150 degC, VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.8, 6.5 Electrical Characteristics, ILS-LIM, Low side valley current limit, 4.5A trim option"
+
+[variant."LM65645-Q1".param.il_peak_min_full]
+name       = "Minimum peak inductor current at minimum duty cycle"
+symbol     = "IL-PEAK-MIN"
+kind       = "electrical"
+scope      = "full"
+min        = 1.21
+typ        = 1.57
+max        = 1.92
+unit       = "A"
+conditions = "VVCC = 3.3V, tpulse <= 100ns, auto mode; TJ = -40 to 150 degC, VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.8, 6.5 Electrical Characteristics, IL-PEAK-MIN, 4.5A trim option"
+
+[variant."LM65645-Q1".param.il_peak_max_25c]
+name       = "Minimum peak inductor current at maximum duty cycle"
+symbol     = "IL-PEAK-MAX"
+kind       = "electrical"
+scope      = "25C"
+typ        = 0.66
+unit       = "A"
+conditions = "VVCC = 3.3V, tpulse >= 1us, auto mode; TJ = 25 degC (typical), VIN = 13.5V, VEN = VIN, VOUT = 3.3V, fSW = 2.2MHz (table header)"
+cite       = "DS p.8, 6.5 Electrical Characteristics, IL-PEAK-MAX, 4.5A trim option"

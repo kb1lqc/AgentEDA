@@ -47,6 +47,7 @@ ASCII = [("\u00b0", "deg"), ("\u2103", "degC"), ("\u00b1", "+/-"), ("\u00b5", "u
          ("\u2013", "-"), ("\u2212", "-"), ("\u2010", "-"), ("\u2011", "-"), ("\u2014", "-"), ("\u00d7", "x"), ("\u201c", "'"), ("\u201d", "'"), ("\u2019", "'"), ('"', "'"), ("\\", "/")]
 TEMP = re.compile(r"T([AJC]|amb|case)?\s*=\s*([-+]?\d+)\s*(?:degC)?\s*(?:to|\.\.\.?)\s*([-+]?\d+)\s*degC", re.I)
 TEMP2 = re.compile(r"([-+]?\d+)\s*(?:degC)?\s*<=?\s*T([AJC]|amb)?\s*<=?\s*([-+]?\d+)\s*degC", re.I)
+TEMP3 = re.compile(r"temperature\s*(?:\(T([AJC])\)\s*)?range\s*(?:of|from|:)?\s*([-+]?\d+)\s*(?:degC)?\s*to\s*([-+]?\d+)\s*degC", re.I)
 AT25 = re.compile(r"T(?:[AJC]|amb|case|pcb)?\s*=\s*\+?25\s*degC", re.I)
 ALONE = re.compile(r"T([AJC]|amb|case)?\s*=\s*([-+]?\d+)\s*degC(?!\s*to)", re.I)
 
@@ -99,7 +100,7 @@ def scope_of(row, kind, rules, span):
         return "na"
     own, table = plain(row["conditions"]), plain(row["table_conditions"])
     for text in (own, table):
-        m, n = TEMP.search(text), TEMP2.search(text)
+        m, n = TEMP.search(text) or TEMP3.search(text), TEMP2.search(text)
         if m or n:
             lo, hi = (int(m[2]), int(m[3])) if m else (int(n[1]), int(n[3]))
             if text is table and AT25.search(text) and re.search(r"(?i)typical", text) and \

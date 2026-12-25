@@ -1,0 +1,14 @@
+# Lifecycle of XAL6030 (python -m eda.lc). Edited only by eda.lc; promote is the engineer's.
+
+[[rev]]
+n = 1
+hash = "f0933c255ed840b672e54d5be024ed31b2a815639ef7a23f12cba980081bb459"
+state = "Draft"
+datasheet_sha256 = "236888dabe560055e7eb40e24b8bf938db132b66a0e9f1a3c512fb3b04361681"
+
+[[rev.history]]
+from = ""
+to = "Draft"
+who = "eda.lc"
+date = "2026-12-25"
+reason = "python -m eda.newpart"
