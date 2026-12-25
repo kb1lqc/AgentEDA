@@ -1115,7 +1115,9 @@ GCM188 | OK | 1.60 x 0.81 x 0.89 mm | ...
 ERJ-2RKF | OK | 1.05 x 0.50 x 0.35 mm | -
 ```
 `OK`, `DIFF` with what is wrong (too tall, on its edge, not on the board), or `UNCHECKED` (no model, or no rows). Exit 1
-on any DIFF. `.venv/bin/python -m eda.step fit <Value>` scales a block model drawn at a generic height (chip resistors) to
+on any DIFF. A part with stakes or pins through the board names the row of their length below it, `[model] below_board = "<param key>"`:
+the lowest point must lie within that row's min and max below the board, and the height is counted from the board surface.
+`.venv/bin/python -m eda.step fit <Value>` scales a block model drawn at a generic height (chip resistors) to
 the datasheet's nominal height; the footprint file does not change. Changing a footprint's model line makes a reviewed footprint `stale`: ask the engineer first.
 
 ## 18. All gates at once

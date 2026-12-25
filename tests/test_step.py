@@ -48,6 +48,20 @@ def test_a_model_on_its_edge_is_a_diff_with_the_turn_that_lays_it_flat(tmp_path)
     assert state == "DIFF" and "rotate (xyz 90 0 90)" in " ".join(why)
 
 
+def test_stakes_through_the_board_need_their_datasheet_length(tmp_path):
+    state, _, why = step.check(find("USB4105-GF-A")[0])
+    assert state == "OK", why
+    folder = broken(tmp_path, "USB4105-GF-A", "component.toml", 'below_board = "stake_below"\n', "")
+    state, _, why = step.check(folder)
+    assert state == "DIFF" and "not on the board" in " ".join(why)
+
+
+def test_stakes_of_another_length_are_a_diff(tmp_path):
+    folder = broken(tmp_path, "USB4105-GF-A", "USB4105-GF-A.kicad_mod", "(xyz 0 0 0)", "(xyz 0 0 0.5)")
+    state, _, why = step.check(folder)
+    assert state == "DIFF" and "datasheet" in " ".join(why)
+
+
 def test_no_model_is_unchecked(tmp_path):
     folder = find("BSC040N10NS5")[0]
     assert step.check(folder)[0] == "UNCHECKED"
