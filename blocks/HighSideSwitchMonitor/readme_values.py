@@ -44,13 +44,24 @@ def values(A, results):
                 f"{name}_avg": n, f"{name}_noise_ma": noise * 1e3}
         i = out[f"{name}_err_i"] = err_i + noise / 2 / A.I_DES * 100
         out[f"{name}_err_p"] = ((1 + i / 100) * (1 + A.vbus_err()) - 1) * 100
+    uv, k_vb = trips("v_uvlof", 0), 1 + D["r_vb_ohm"] / ina.param("zvbus_25c").typ
+    rc = [D["c1_f"] * c * D["r1_ohm"] * r for c, r in ((A.C1_LO, A.RF.min), (A.C1_HI, A.RF.max))]
     return out | math_values(A) | dict(
+        vgs_lo=A.VGS_START[0], vgs_hi=A.VGS_START[1], rc_lo_ms=rc[0] * 1e3, rc_hi_ms=rc[1] * 1e3, start_v_max=A.largest_pass(),
+        # what the limit registers compare is the uncorrected VBUS register, which reads low by k_vb
+        buvl_hex=f"{round(D['v_buvl_v'] / k_vb / A.BUS_LIMIT_LSB):X}h", bovl_hex=f"{round(D['v_bovl_v'] / k_vb / A.BUS_LIMIT_LSB):X}h",
+        buvl_lo=A.bus_alert(D["v_buvl_v"])[0], buvl_hi=A.bus_alert(D["v_buvl_v"])[1], bovl_lo=A.bus_alert(D["v_bovl_v"])[0], bovl_hi=A.bus_alert(D["v_bovl_v"])[1],
+        # C1 charge, the slowest ramp at the highest bus, then five time constants for the gate to settle; rounded up to 10 ms
+        t_on_wait_ms=math.ceil((tps.calc.t_drv_en(D["cbst_f"] * A.CB_HI, tps.param("v_bst_uvlor").max, tps.param("i_bst").min)
+                                + A.VBUS.max / A.SLEW["slow"] + 5 * rc[1]) * 100) * 10,
+        v_drop_mv=A.v_drop_run() * 1e3, r_sh_mohm=A.R0 * 1e3, i_fs=ina.param("vdiff_adcr0_full").max / A.R0,
         inp_off=tps.param("v_inp_l").min - results["EN-OFF"]["margin"].min,
         uv_on_hi=max(trips("v_uvlor", 0)), ov_off_lo=min(trips("v_ovr", 1)), ov_off_hi=max(trips("v_ovr", 1)),
         ov_release_lo=min(trips("v_ovf", 1)),
         trip_lo=A.I_TRIP[0], trip_hi=A.I_TRIP[1], t_off=A.T_FAULT, alert_lo=A.I_ALERT[0], alert_hi=A.I_ALERT[1],
         t_alert_run_ms=A.T_ALERT_RUN * 1e3, i_far=far["i"], i_other=far["recharge"],
         i_ok_5k=A.I_ALERT[0] - A.recharge_avg(ina.param(f"tct_{A.RATES['r5000'][0]}h_25c").typ / A.FOSC), tvs_surge=A.tvs.param("ifsm").max,
+        uv_off_lo=min(uv), uv_off_hi=max(uv),
         inrush_slow=A.SLEW["slow"] * D["cload_f"], inrush_fast=A.SLEW["fast"] * D["cload_f"],
         t_drv_hi=tps.calc.t_drv_en(D["cbst_f"] * A.CB_HI, tps.param("v_bst_uvlor").max, tps.param("i_bst").min),
         sovl_hex=f"{sovl:X}h", shunt_cal=f"{round(ina.calc.shunt_cal(A.LSB, A.R0, D['adcrange'])):X}h", i_lsb_ua=A.LSB * 1e6,
@@ -60,7 +71,7 @@ def values(A, results):
         t_alert_max_us=A.alert_time_max() * 1e6, t_alert_plan_us=1.5 * A.T_CONV * 1e6,
         leak_ua=leak * 1e6, leak_mohm=(D["vbus_nom_v"] - tps.param("v_ovf").min) / leak / 1e6,
         t_cs_gap_ns=ina.param("tcs_miso_hiz_na").max * 1e9, err_i_aged=A.cur_err(A.LIFE) * 100,
-        err_i=err_i, err_v=A.vbus_err() * 100, k_vb=1 + D["r_vb_ohm"] / ina.param("zvbus_25c").typ,
+        err_i=err_i, err_v=A.vbus_err() * 100, k_vb=k_vb,
         solder_pct=A.BOLP * 100, solder_mohm=A.BOLO * 1e3, solder_offset_share=A.BOLO / A.R0 * 100)
 
 

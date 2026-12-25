@@ -10,6 +10,11 @@
         (flat, square faces, standing on z = 0), such as a chip resistor drawn at a generic height. The footprint, and
         so its review mark, does not change.
 
+    python -m eda.step draw <Value>
+        Draws the part's .step from its datasheet rows and checks it. The part names the shape in [model] draw; the one shape is
+        "stacked_frame" (two chip capacitors in a metal frame). Nominal length and width, HIGHEST height (for clearance), and
+        the foot of row `term_l`. For a part whose maker's model may not be shared here. It never replaces a file it did not draw.
+
 Checks:
   seated    the lowest point is at the board surface (SEAT_TOL_MM): a model on edge or sunk into the board fails. The
             finding names the quarter turns that lay it flat. A part whose pins or shell stakes go through the board
@@ -32,7 +37,7 @@ import re
 import sys
 from pathlib import Path
 
-from . import kicad
+from . import kicad, step_draw
 from .part import find, part_dirs, read_toml
 
 SEAT_TOL_MM = 0.15  # DESIGN CHOICE: package standoff and vendor rounding stay below this
@@ -320,6 +325,30 @@ def fit(value):
     return box[1][2] - box[0][2], want
 
 
+def draw(value):
+    """Write the part's STEP model from its datasheet rows; return (file, (x, y, z) in mm)."""
+    folder = find(value)[0]
+    data = read_toml(folder / "component.toml")
+    params, rows = data.get("param") or {}, size_rows(data)
+    shape = (data.get("model") or {}).get("draw")
+    if shape not in step_draw.SHAPES:
+        raise ValueError(f"[model] draw = {shape!r}: name one of {', '.join(step_draw.SHAPES)}")
+
+    def one(what, keys, column):
+        found = [params[k] for k in keys if isinstance(params.get(k), dict)]
+        if len(found) != 1 or column not in found[0] or found[0].get("unit") != "mm":
+            raise ValueError(f"needs one {what} row in mm with a {column}")
+        return float(found[0][column])
+
+    size = one("length", rows["length"], "typ"), one("width", rows["width"], "typ"), one("height", rows["height"], "max")
+    text = step_draw.SHAPES[shape](folder.name, *size, one("foot", ["term_l"], "typ"))
+    file = folder / f"{folder.name}.step"
+    if file.exists() and step_draw.DRAWN not in file.read_text(encoding="utf-8", errors="replace")[:1000]:
+        raise ValueError(f"{file.name} is not a model this script drew: remove it first")
+    file.write_text(text, encoding="utf-8", newline="\n")
+    return file, size
+
+
 def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
     if args[:1] in (["-h"], ["--help"]):
@@ -335,6 +364,17 @@ def main(argv=None):
             print(f"FAIL: {args[1]}: {e}; nothing written")
             return 1
         print(f"{args[1]} | height {was:.3f} -> {now:.3f} mm | footprint unchanged")
+        args = args[1:]
+    if args[:1] == ["draw"]:
+        if len(args) != 2:
+            print("give one part: eda.step draw <Value>")
+            return 2
+        try:
+            file, size = draw(args[1])
+        except (ValueError, KeyError, OSError) as e:
+            print(f"FAIL: {args[1]}: {e}; nothing written")
+            return 1
+        print(f"{args[1]} | drew {file.name} | {' x '.join(f'{c:.2f}' for c in size)} mm, highest height")
         args = args[1:]
     counts = {"OK": 0, "DIFF": 0, "UNCHECKED": 0}
     for d in [find(a)[0] for a in args] if args else part_dirs():

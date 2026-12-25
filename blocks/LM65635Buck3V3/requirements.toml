@@ -18,19 +18,23 @@
 #
 # DECIDED BY THE ENGINEER 2026-12-24/25: no electrolytic, TVS or damping parts in the block; fixed-frequency mode, because 0 to 5 kHz ADCs
 #   must not see light-load ripple in their band (they use their own references); this
-#   strapping keeps the regulator's +/-5 % spread spectrum on, swept above that band (DS p.15, Table 7-2; LM65635-Q1:fm1_lf_full); automatic retry on overload; the library's 22 uF output
+#   strapping keeps the regulator's +/-5 % spread spectrum on, swept above that band (DS p.15, Table 7-2; LM65635-Q1:fm1_lf_full); automatic retry on overload; an output
 #   capacitor without soft terminations: keep it away from board edges, connectors and screw holes.
-# INPUT CAPACITORS: C_IN1 and C_IN2 are GCM32DC72A475KE02L (part chosen by the engineer 2026-12-25), the datasheet's minimum of 2 x 4.7 uF (DS p.31,
-#   8.2.2.6), which it states without a DC bias condition. CIN-RIPPLE and CIN-RMS were added with them (proposed, for the engineer's review).
-# SUPPLY AND MANUFACTURING: LM65635SRZTRQ1 single source, Active (DS packaging addendum); leadless with a thermal pad: hot-air rework, X-ray for
+# INPUT CAPACITORS: C_IN1 and C_IN2, one on each side of U, are stacked TDK CKG57NX7R2A106M500JJ, 10 uF 100 V X7R (engineer 2026-12-25; were 4.7 uF X7S, below
+#   the datasheet's effective minimum). Up to 5.5 mm tall. Their metal frame takes up board flex. CIN-RIPPLE, CIN-RMS, CIN-EFF and COUT-EFF are proposed, for the engineer's review.
+# SUPPLY AND MANUFACTURING: C_IN1 and C_IN2: reflow only, at most 250 degC at the part, or the solder of their metal frame may melt (CKG57NX7R2A106M500JJ:reflow);
+#   LM65635SRZTRQ1 single source, Active (DS packaging addendum); leadless with a thermal pad: hot-air rework, X-ray for
 #   voids. XAL6060-682ME single source, no second source checked. Everything else is a commodity part.
 # ACCEPTED RISKS (engineer 2026-12-25): a shorted high-side FET in the regulator puts VIN on V3V3; EN divider bottom resistor open: the block
 #   runs but starts at a few volts; input capacitor short: the board fuse opens; output short: retries until it clears;
 #   a cable short on a switch channel may pull a 12 V bus low enough to stop this block and reset the MCU (engineer 2026-12-25: industrial
 #   hardware, no fault tolerance requirement);
+#   VIN falling below V3V3 (a shorted or collapsing supply) discharges C_OUT through U and may damage it; TI suggests a Schottky diode where that is
+#   likely (DS p.49): accepted without one (engineer 2026-12-25);
 #   self-heating of the 100 nF input capacitors by pulse current is not checked (the datasheet gives no limit for a 100 V part).
 #
-# OPEN: OI-fb-open (output voltage if FB loses its ground: not found in the datasheet); OI-loop (the load-step results assume a loop crossover, TI
+# OPEN: OI-cin-aging (TDK prints no aging rate for C_IN: ask TDK, and for the delivery specification of the automotive part; the self-heating limit, the
+#     reflow limit and the land pattern come from the 2017 commercial grade specification of the same series); OI-fb-open (output voltage if FB loses its ground: not found in the datasheet); OI-loop (the load-step results assume a loop crossover, TI
 #     gives none: measure); OI-stock (no distributor stock found for LM65635SRZTRQ1); OI-3d (no 3D model of the regulator; its footprint was
 #     drawn from the datasheet: review it).
 
@@ -78,9 +82,21 @@ unit = "V"
 
 [[req]]
 id = "CIN-RMS"
-statement = "Self-heating of one input capacitor carrying the whole input ripple current at iout_max_a, within 20 degC, the limit Murata prints for ratings below 100 V DC (this 100 V part's sheet gives no number, DS p.14; ESTIMATE: typical curve at 100 kHz)"
-limit = 20.0
+statement = "Self-heating of one input capacitor carrying the whole input ripple current at iout_max_a, within the limit TDK prints for the series (ESTIMATE: typical curve at 1 MHz, above the curves for lower frequencies)"
+limit = "CKG57NX7R2A106M500JJ:t_rise_max.max"
 unit = "degC"
+
+[[req]]
+id = "CIN-EFF"
+statement = "Capacitance of each input capacitor at vin_hi_v, at or above the 4.7 uF per side the regulator asks for after DC bias (LM656x5-Q1 DS p.26, 8.1 note, p.31, 8.2.2.6; ESTIMATE: typical DC bias curve, tolerance and temperature on top; aging not included, OI-cin-aging)"
+limit = 4.7
+unit = "uF"
+
+[[req]]
+id = "COUT-EFF"
+statement = "Lowest capacitance of all output capacitors at the output voltage, at or above TI's design value of 94 uF for 3.3 V at 400 kHz, counted after bias and tolerance (LM656x5-Q1 DS p.28, Table 8-1, p.31, 8.2.2.5; ESTIMATE: typical DC bias curve, tolerance and temperature on top)"
+limit = 94.0
+unit = "uF"
 
 [[req]]
 id = "VIN-PK"

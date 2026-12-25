@@ -19,14 +19,18 @@ The math behind the numbers in the [README](README.md). [analysis.py](analysis.p
 | Load current that survives another channel's short at 5 kHz | 3.7 A | [Cable Short](#cable-short) |
 | Cables shorter than 12 ft | Holds at 9 ft, not at 6 ft or 3 ft | [Cable Short](#cable-short) |
 | `BUS_IN` peak | 41.4 V | [BUS_IN Peak](#bus_in-peak) |
-| Q1 peak temperatures | 119 to 169 °C | [Q1 Temperature](#q1-temperature) |
-| Longest `ALERT_N` delay in the first-board test | 99 µs | [Q1 Temperature](#q1-temperature) |
+| Q1 peak temperatures | 119 to 139 °C | [Q1 Temperature](#q1-temperature) |
+| Longest `ALERT_N` delay in the first-board test | 129 µs | [Q1 Temperature](#q1-temperature) |
 | R10 pulse | 23 mJ | [R10 Pulse](#r10-pulse) |
 | D1 and the U2 voltage input | 140 A, 2.54 mA | [Output Clamp](#output-clamp) |
 | Voltage window | Off between 39.03 and 43.67 V | [Voltage Window](#voltage-window) |
 | Leakage that stops overvoltage recovery | 0.12 µA | [Voltage Window](#voltage-window) |
 | First turn-on delay | 64 ms | [Soft Start](#soft-start) |
-| Soft start | 1.45 to 2.71 A | [Soft Start](#soft-start) |
+| Soft start | 0.57 to 2.54 A | [Soft Start](#soft-start) |
+| Load current plus inrush, highest | 8.54 A | [Soft Start](#soft-start) |
+| Start with 6 A of constant-current load | Proven to 39.5 V | [Soft Start](#soft-start) |
+| Bus voltage alert | Below 9.92 to 9.98 V, above 38.30 to 38.50 V | [Bus Voltage Alert](#bus-voltage-alert) |
+| Undervoltage turn-off | 8.20 to 9.28 V | [Voltage Window](#voltage-window) |
 | U1 input while `EN` floats | 0.184 V | [Enable Input](#enable-input) |
 | Current error | ±0.48 % | [Current Error](#current-error) |
 | Voltage error | ±0.25 % | [Voltage and Power Error](#voltage-and-power-error) |
@@ -227,8 +231,8 @@ T_J(t) = T_A + \sum_k \Delta P_k\,Z_{\theta JC}(t - t_k) \qquad P = v_{BUS}\,i
 ```
 
 U2 ends it once the average over one 50 µs conversion passes the slow trip, and never sooner than 1.5 conversions after the current
-itself does, as its datasheet advises. The worst gate, Q1 and timing combination gives **169 °C**. Run backwards to exactly 175 °C, the
-same model allows U2 at most 99 µs: the limit for the first-board test.
+itself does, as its datasheet advises. The worst gate, Q1 and timing combination gives **139 °C**. Run backwards to exactly 175 °C, the
+same model allows U2 at most 129 µs: the limit for the first-board test.
 
 ## R10 Pulse
 
@@ -286,22 +290,48 @@ Each resistor varies ±0.43 %: tolerance, TCR from 20 °C, and the datasheet's l
 **Board leakage.** The lowest release level is only 0.02 V above 36 V. Leakage into the divider that uses it up:
 0.022 V / (R9 + R6) = **0.12 µA**, which is 295 MΩ from `BUS_IN`.
 
-## Soft Start
+## Bus Voltage Alert
 
-**Requirements:** `ALERT-START`
+**Requirements:** `BUS-UV-LATCH`, `BUS-UV-RUN`, `BUS-OV-LATCH`, `BUS-OV-RUN`
 
-R4 and C2 set how fast `BUS_OUT` rises. The inrush current is that rate times the load capacitance:
+U2 also compares every `BUS_OUT` reading with two limits. A limit set to V<sub>set</sub> trips within the reading error and half a register step:
 
 ```math
-I_{inrush} = C_{load}\,\frac{0.63\,V_{BST}}{R_4 C_2}
+V_{trip} = V_{set}\,(1 \pm 0.25\,\%) \pm 1.6\,mV
 ```
 
-| | Gate drive | Rise rate | Inrush into 200 µF |
+| Limit | Set to | Trips between | Must lie between |
 |---|---|---|---|
-| Slowest | 8.24 V | 7.2 V/ms | 1.45 A |
-| Fastest | 13.86 V | 13.6 V/ms | 2.71 A |
+| Undervoltage | 9.95 V | 9.92 and 9.98 V | U1 turn-off at 9.28 V, and 10.8 V less 141 mV of drop in R10 and Q1 **(E)** |
+| Overvoltage | 38.4 V | 38.30 and 38.50 V | 37.8 V, and U1 turn-off at 39.03 V |
 
-With a 6 A load the fastest start draws 8.71 A, just below the lowest slow trip, 8.85 A.
+The register values in the README include the 1.00301 divider factor of R13, because U2 compares before firmware can correct it.
+
+## Soft Start
+
+**Requirements:** `ALERT-START`, `START-BLANK`, `TURNON-TJ`, `TURNON-SOA`, `TURNON-SOA-25`, `TURNON-VMAX`
+
+While `BUS_OUT` follows the gate, C1 rides up with it. R4 therefore keeps the same voltage across it, the drive V<sub>BST</sub> less the gate-to-source voltage of
+Q1, and charges C2 with a constant current. That sets the rise rate, and the rate sets the inrush current:
+
+```math
+\frac{dV}{dt} = \frac{V_{BST} - V_{GS}}{R_4 C_2} \qquad I_{inrush} = C_{load}\,\frac{dV}{dt}
+```
+
+| | Gate drive | V<sub>GS</sub> of Q1 **(E)** | R4 × C2 | Rise rate | Inrush into 200 µF |
+|---|---|---|---|---|---|
+| Slowest | 8.24 V | 5.16 V | 1.076 ms | 2.9 V/ms | 0.57 A |
+| Fastest | 13.86 V | 1.58 V | 0.966 ms | 12.7 V/ms | 2.54 A |
+
+With a 6 A load the fastest start draws 8.54 A, below the lowest slow trip, 8.85 A.
+
+V<sub>GS</sub> is lowest at the lowest threshold with Q1 hot: the 25 °C minimum, less the fall of the datasheet's typical curve up to 175 °C. It is highest at the highest
+threshold, raised the same way to 0 °C, plus what the load and inrush current need. TI's own formula (datasheet equation 3) has 0.63 V<sub>BST</sub> on top. That is the average of a gate that charges from ground,
+and gives a ramp up to 1.4 times slower.
+
+**Heat in Q1.** Q1 carries the load and inrush current with the falling difference between `BUS_IN` and `BUS_OUT` across it. The analysis steps through the ramp, adds up the junction
+temperature from the transient thermal impedance curve, and compares each step with the safe operating area. With a constant 6 A load the slowest ramp is worst. It passes at
+37.8 V and up to 39.5 V. `TURNON-VMAX` asks for 39 V. U1 can still turn on up to 43.67 V. Only a resistive load is proven there, up to 45 V.
 
 **First turn-on delay.** U1 charges C1 first: C1 V / I = 595 nF × 10.81 V / 100 µA = 64 ms.
 
@@ -416,9 +446,9 @@ own model, inside the function. Statements are in [requirements.toml](requiremen
 | `SHUNT-P` | 1 W | 798.9 mW | direct **(E)** | [Shunt Resistance](#shunt-resistance) |
 | `SHUNT-ELEM-T` | 170 degC | 79.89 degC | direct **(E)** | [Shunt Resistance](#shunt-resistance) |
 | `TPS-TJ` | 150 degC | 79.8 degC | corners of 4 **(E)** | [analysis.py](analysis.py) |
-| `TURNON-TJ` | 175 degC | 53.51 degC | direct **(E)** | [analysis.py](analysis.py) |
-| `TURNON-SOA` | 1 | 0.206 | direct **(E)** | [analysis.py](analysis.py) |
-| `TURNON-VMAX` | 45 V | 0 V | direct **(E)** | [analysis.py](analysis.py) |
+| `TURNON-TJ` | 175 degC | 45.96 degC | direct **(E)** | [Soft Start](#soft-start) |
+| `TURNON-SOA` | 1 | 0.06014 | direct **(E)** | [Soft Start](#soft-start) |
+| `TURNON-VMAX` | 39 V | 500 mV | direct **(E)** | [Soft Start](#soft-start) |
 | `FAULT-TJ` | 175 degC | 56.47 degC | direct **(E)** | [Q1 Temperature](#q1-temperature) |
 | `FAULT-I-LIMIT` | 40 A | 133 A | direct **(E)** | [Q1 Temperature](#q1-temperature) |
 | `FAULT-ID-PULSE` | 656 A | 602.1 A | direct | [Q1 Temperature](#q1-temperature) |
@@ -432,12 +462,12 @@ own model, inside the function. Statements are in [requirements.toml](requiremen
 | `OV-RISE-MAX` | 45 V | 1.329 V | corners of 6 | [Voltage Window](#voltage-window) |
 | `DIV-I-MAX` | 200 uA | 4.686 uA | corners of 1 | [analysis.py](analysis.py) |
 | `DIV-I-MIN` | 20 uA | 35.33 uA | corners of 1 | [analysis.py](analysis.py) |
-| `START-BLANK` | 5.32 V | 214.4 mV | direct **(E)** | [analysis.py](analysis.py) |
+| `START-BLANK` | 5.32 V | 110.1 mV | direct **(E)** | [Soft Start](#soft-start) |
 | `CUR-ERR-BOL` | 0.005 | 0.0001544 | direct | [Current Error](#current-error) |
 | `VBUS-ERR-BOL` | 0.0025 | 2.811e-06 | direct | [Voltage and Power Error](#voltage-and-power-error) |
 | `PWR-ERR-BOL` | 0.0075 | 0.0001452 | direct | [Voltage and Power Error](#voltage-and-power-error) |
-| `SHORT-ON-TJ` | 175 degC | 6.085 degC | direct **(E)** | [Q1 Temperature](#q1-temperature) |
-| `ALERT-START` | 0 A | 0.1319 A | direct | [Soft Start](#soft-start) |
+| `SHORT-ON-TJ` | 175 degC | 36.13 degC | direct **(E)** | [Q1 Temperature](#q1-temperature) |
+| `ALERT-START` | 0 A | 0.3013 A | direct **(E)** | [Soft Start](#soft-start) |
 | `EN-LEVEL` | 2 V | 1.199 V | corners of 2 | [Enable Input](#enable-input) |
 | `EN-OFF` | 800 mV | 615.7 mV | corners of 5 **(E)** | [Enable Input](#enable-input) |
 | `CBYP-MIN` | 100 nF | 46.2 nF | direct **(E)** | [Bypass Capacitors](#bypass-capacitors) |
@@ -450,4 +480,8 @@ own model, inside the function. Statements are in [requirements.toml](requiremen
 | `BUS-IN-PEAK` | 50 V | 8.64 V | direct **(E)** | [BUS_IN Peak](#bus_in-peak) |
 | `TVS-FWD-E` | 0 | 0.9436 | direct **(E)** | [Output Clamp](#output-clamp) |
 | `TVS-IDLE` | 0 | 0.5333 | direct **(E)** | [analysis.py](analysis.py) |
-| `TURNON-SOA-25` | 1 | 0.3835 | direct **(E)** | [analysis.py](analysis.py) |
+| `TURNON-SOA-25` | 1 | 0.3341 | direct **(E)** | [Soft Start](#soft-start) |
+| `BUS-UV-LATCH` | 0 V | 0.6446 V | corners of 6 | [Bus Voltage Alert](#bus-voltage-alert) |
+| `BUS-UV-RUN` | 10.8 V | 682.5 mV | direct **(E)** | [Bus Voltage Alert](#bus-voltage-alert) |
+| `BUS-OV-LATCH` | 0 V | 0.5367 V | corners of 6 | [Bus Voltage Alert](#bus-voltage-alert) |
+| `BUS-OV-RUN` | 37.8 V | 502.5 mV | direct | [Bus Voltage Alert](#bus-voltage-alert) |

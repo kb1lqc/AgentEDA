@@ -19,14 +19,14 @@ Every block is analyzed this way and written up in this format. `blocks/HighSide
    - give each model a closed-form hand check.
 6. **Label estimates.** A result that uses a typical curve, an assumed value or a simplified model has `ESTIMATE` in its requirement statement or
    in the function's docstring. The pages show it as **(E)**.
-7. **Close the gaps.** `eda.coverage` must show no open rating row, and `eda.report` every requirement met.
+7. **Close the gaps.** `eda.coverage` must show no open rating row, and `eda.report` every requirement met, or named on the `# KNOWN FAILS:` line of `requirements.toml` and in the README.
 8. **A failed requirement stays failed** until the design changes or the engineer changes the requirement.
 
 ## Documents
 
 | File | Holds | Written by |
 |---|---|---|
-| `README.md` | What the user of the block needs, with results only | generated from `README.in.md` |
+| `README.md` | The application note: how the block works, and what its user needs, with results only | generated from `README.in.md` |
 | `ANALYSIS.md` | The math behind each result | generated from `ANALYSIS.in.md` |
 | `out/report/<Block>.md` | Every margin and the inputs that move it | `eda.report` |
 
@@ -55,6 +55,7 @@ HAND_CHECKS = (("h_i_far", "cab0_i", 0.03),)  # closed form, analysis result, re
 
 `eda.readme`, and with it the gates, fails when:
 
+- a block has a schematic but no README, or the README lacks a standard table or section, theory of operation included (docs/CLI.md section 13);
 - a block has a README but no `ANALYSIS.md`, or the README does not link to it;
 - a section has no `**Requirements:**` line, or names a requirement that does not exist;
 - the `Claims` or `All Requirements` section is missing;
@@ -62,4 +63,4 @@ HAND_CHECKS = (("h_i_far", "cab0_i", 0.03),)  # closed form, analysis result, re
 - a page is not what the current analysis gives, or a link goes nowhere.
 
 They cannot tell whether an equation in the text is the one the code runs, or whether every README claim is in the table. Whoever writes the page
-checks both, and an independent verifier checks them again.
+checks both, and an independent reviewer checks them again (`eda.peer`). The gates fail without a current record of that review.

@@ -89,3 +89,28 @@ def test_fit_scales_a_block_model_and_refuses_others(tmp_path, monkeypatch):
     file.write_text(file.read_text() + "#9999=CYLINDRICAL_SURFACE('',#1,1.0);")
     with pytest.raises(ValueError, match="flat faces"):
         step.fit("ERJ-2RKF")
+
+
+def test_draw_makes_closed_solids_at_the_datasheet_size_and_never_replaces_another_file(tmp_path, monkeypatch):
+    value = "CKG57NX7R2A106M500JJ"
+    folder = tmp_path / value
+    shutil.copytree(find(value)[0], folder)
+    monkeypatch.setattr(step, "find", lambda v: (folder, None))
+    file = folder / f"{value}.step"
+    committed = file.read_text()
+    assert step.draw(value) == (file, (6.0, 5.0, 5.5))
+    text = file.read_text()
+    assert text == committed  # the library holds exactly what the script draws
+    (x0, y0, z0), (x1, y1, z1) = step.bbox(step.Step(text).points())
+    assert (x1 - x0, y1 - y0, z0, z1) == pytest.approx((6.0, 5.0, 0.0, 5.5), abs=1e-6)
+    assert text.count("MANIFOLD_SOLID_BREP") == 8
+    curves = step.re.findall(r"#(\d+)=EDGE_CURVE", text)
+    used = step.re.findall(r"ORIENTED_EDGE\('',\*,\*,#(\d+),\.([TF])\.\)", text)
+    assert sorted(used) == sorted((c, way) for c in curves for way in "TF")  # each edge once each way: no gap, no flipped face
+    file.write_text("ISO-10303-21; a maker's model")
+    with pytest.raises(ValueError, match="not a model this script drew"):
+        step.draw(value)
+    toml = folder / "component.toml"
+    toml.write_text(toml.read_text().replace('draw = "stacked_frame"', 'draw = "box"'))
+    with pytest.raises(ValueError, match="name one of stacked_frame"):
+        step.draw(value)

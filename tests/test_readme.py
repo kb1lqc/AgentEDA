@@ -28,7 +28,7 @@ def test_figures_and_tables_are_numbered_and_referenced():
     assert out.endswith("*Table 1: T* Figure 2")
 
 
-@pytest.mark.parametrize("tag", ["{{nothing}}", "{{a:.1f}} {{b*2:g}}", "{{figure nothing | x}}", "{{figure sheet}}", "{{ref table t}}",
+@pytest.mark.parametrize("tag", ["{{nothing}}", "{{2*a}}", "{{1/a:g}}", "{{a:.1f}} {{b*2:g}}", "{{figure nothing | x}}", "{{figure sheet}}", "{{ref table t}}",
                                  "{{caption chart c | x}}", "{{caption table t | x}} {{caption table t | y}}"])
 def test_a_tag_that_means_nothing_is_an_error(tag):
     with pytest.raises(ValueError):
@@ -46,7 +46,25 @@ def test_the_first_draft_has_a_figure_per_circuit_a_row_per_port_and_only_known_
     text, names = R.template(d), set(R.figures.circuits(d / f"{block}.kicad_sch"))
     assert set(re.findall(r"\{\{figure ([\w-]+) ", text)) == names
     assert all(f"| `{p}` |" in text for p in R.ports((d / f"{block}.kicad_sch").read_text(encoding="utf-8")))
-    R.fill(text, dict(n_req=1, n_met=1), names)
+    R.fill(text, dict(n_req=1, n_met=1, status="x"), names)
+    assert all("words of prose" in b or "math" in b for b in R.readme_problems(text))  # only the prose and the equations are left to write
+
+
+WORDS = "word " * 130 + "\n\n"
+EQUATION = "```math\nI = {{a}}\n```\n"
+DIAGRAM = "```mermaid\nflowchart LR\n```\n"
+README = ("# B\n{{status}}\n| Specification | Value |\n\n## Theory of Operation\n" + DIAGRAM + WORDS + "## Ports\n{{figure io | x}}\n| Port | Function |\n\n"
+          "## Clock\n{{figure clock | x}}\n### How It Works\n" + EQUATION + WORDS + "| Set by | Function | Worst case |\n\n## Open Risks\n")
+
+
+@pytest.mark.parametrize("old, says", [
+    ("", None), ("| Specification | Value |", "no '| Specification"), ("| Port | Function |", "no '| Port"), ("## Open Risks\n", "Open Risks"),
+    ("| Set by | Function | Worst case |", "section 'Clock' has a figure"), ("## Theory of Operation\n" + DIAGRAM + WORDS + "## Ports\n", "above the first"),
+    ("{{status}}\n", "{{status}}"), (DIAGRAM, "mermaid"), (EQUATION, "math"),
+    ("## Theory of Operation\n" + DIAGRAM + WORDS, "'## Theory of Operation' has 0 words"), ("### How It Works\n", "section 'Clock' has 0 words")])
+def test_a_readme_that_lacks_part_of_the_standard_form_is_found(old, says):
+    bad = R.readme_problems(README.replace(old, "") if old else README)
+    assert not bad if says is None else any(says in b for b in bad)
 
 
 def test_links_to_a_file_or_a_heading_that_does_not_exist_are_found(tmp_path):
@@ -96,6 +114,12 @@ def test_the_requirement_table_says_how_and_where_each_one_is_judged():
 def test_the_first_analysis_draft_has_every_fixed_section(block):
     text = R.analysis_template(ROOT / "blocks" / block)
     assert R.analysis_problems(text, {"ID"}) == []
+
+
+def test_a_block_with_a_schematic_needs_a_readme(tmp_path):
+    (tmp_path / "blocks" / "B").mkdir(parents=True)
+    (tmp_path / "blocks" / "B" / "B.kicad_sch").write_text("")
+    assert R.check(tmp_path)[1] == ["B: a schematic but no README.in.md: eda.readme new B writes one"]
 
 
 def test_every_block_readme_is_current():

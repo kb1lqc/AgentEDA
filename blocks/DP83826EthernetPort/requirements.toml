@@ -13,7 +13,8 @@
 # MODES, set by resistors at reset (DS p.49 and 50): ENHANCED, RMII follower, CRS_DV on pin 18, auto-negotiation on, auto-MDIX on, PHY address
 #   0, LED1 on pin 31 (this last one is read at power-up only, DS p.49 and 50). The oscillator clocks the PHY and the MCU.
 # BOARD RULES: bond CHASSIS to the enclosure near the jack. V3V3 rises from below 0.3 V in 0.5 to 50 ms. RMII_REF_CLK goes to one MCU pin.
-# FIRMWARE RULES: no MCU pull-up on RMII_RXD0, RMII_RXD1 or RMII_CRS_DV, ever: it would change the strapped modes. After power-up wait 50 ms,
+# FIRMWARE RULES: MCU RMII, MDC and MDIO pins at output speed OSPEEDR = 10 with the I/O compensation cell on, core at VOS1: the MCU rows of the RMII- and MDIO-
+#   requirements hold only then (STM32H723 DS p.211), at 20 pF. No MCU pull-up on RMII_RXD0, RMII_RXD1 or RMII_CRS_DV, ever: it would change the strapped modes. After power-up wait 50 ms,
 #   pull PHY_RST_N low for 25 us or more, then wait 2 ms before the first RMII_MDC clock (DS p.15 to 17, p.34).
 # SUPPLY: this block may take 100 mA of the 600 mA board supply (it replaces the 70 mA PHY line in STM32H723Core requirements.toml).
 #

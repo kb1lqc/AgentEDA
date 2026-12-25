@@ -1,4 +1,4 @@
-"""HighSideSwitchMonitor: every requirement has a function, and every margin is >= 0."""
+"""HighSideSwitchMonitor: every requirement has a function, and every margin is >= 0 but the known fails in requirements.toml."""
 
 import importlib.util
 import pytest
@@ -10,6 +10,12 @@ from . import analysis as A
 
 HERE = A.HERE
 RESULTS = {r["id"]: r for r in report.evaluate(HERE)}
+
+
+def test_a_full_load_start_is_proven_over_the_bus_range():
+    """What README.md says of a start: full load is proven above the bus range, and a resistive load passes to ov_top_v."""
+    assert A.D["vbus_hi_v"] < A.D["v_start_max_v"] < A.largest_pass() < A.D["ov_top_v"]
+    assert all(A.case_ok(A.turn_on(A.D["ov_top_v"], s, "R")) for s in A.SLEW.values())
 
 
 @pytest.mark.parametrize("rid", sorted(RESULTS))

@@ -55,7 +55,7 @@ design = {value = "r_bot_ohm"}
 
 [role.R_GATE]
 part = "ERA-3AEB"
-mpn = "ERA3AEB104V"
+mpn = "ERA3AEB154V"
 design = {value = "r1_ohm"}
 
 [role.R_DAMP]
@@ -277,7 +277,7 @@ rshunt_ohm = 0.005
 rshunt_tol = "F"
 riscp_ohm = 100000.0
 rtmr_ohm = 100000.0
-r1_ohm = 100000.0
+r1_ohm = 150000.0
 c1_f = 6.8e-09
 r2_ohm = 10.0
 r_top_ohm = 169000.0
@@ -317,7 +317,10 @@ cbus_tol = 0.2
 cbus_esr_max_ohm = 0.03
 i_alert_a = 10.0
 t_alert_extra_s = 2.5e-05
+v_buvl_v = 9.95
+v_bovl_v = 38.4
 ov_top_v = 45.0
+v_start_max_v = 39.0
 cload_f = 0.0002
 n_simul_start = 1
 n_ch_bus = 16
@@ -348,7 +351,7 @@ rshunt_ohm = "DESIGN CHOICE 2026-12-21: 5 mohm WSK2512, supply and ADC range; Ke
 rshunt_tol = "DESIGN CHOICE 2026-12-21: tolerance code F (+/-1 %); the one-point gain calibration removes the post-reflow shift"
 riscp_ohm = "engineer 2026-12-24: 100 kohm (was 13.3 kohm). U1 is the fast trip for shorts only, set above the recharge current a cable short on another channel causes; the INA229 alert covers overloads. Bounds on the line between the 28 and 140.5 kohm V(SCP) rows (OI-riscp)"
 rtmr_ohm = "DESIGN CHOICE: latch-off resistor (DS p.19)"
-r1_ohm = "DESIGN CHOICE: gate ramp R1 (DS p.16 suggestion)"
+r1_ohm = "engineer 2026-12-25: a gentler start. 150 kohm (was 100 kohm, the DS p.16 suggestion): at the steepest ramp the inrush into cload_f on top of i_design_a stays below the lowest slow trip (ALERT-START)"
 c1_f = "DESIGN CHOICE D12, D13: gate ramp C1 to GND, GCM188 C0G 6.8 nF +/-5 % 100 V"
 r2_ohm = "DESIGN CHOICE: damping R2 (DS p.16, about 10 ohm)"
 r_top_ohm = "engineer 2026-12-23: E96 ladder re-solved so that OV releases at 36 V or above (OV-RELEASE), with UVLO-RISE, OV-RISE and OV-RISE-MAX; 0.1 % resistors as the engineer asked"
@@ -383,7 +386,8 @@ trip_min_a = "design: the switch must not trip at the design current"
 trip_max_a = "engineer 2026-12-21: lowest supply limit the block is proven for (parameter: 40 A for the 16-channel board); the INA229 alert has to trip below it"
 i_fault_lo_a = "engineer 2026-12-21: the supply may limit anywhere in 20 to 40 A, no specification"
 i_fault_hi_a = "engineer 2026-12-21: highest supply limit; hard-short turn-off current"
-ov_top_v = "design: highest bus the turn-on is proven for (TURNON-VMAX at 0-70 degC, 6 A); the OV trip can sit higher (OV-RISE-MAX, OI-OV-window)"
+v_start_max_v = "engineer 2026-12-25: highest bus a start with i_design_a of constant-current load must be proven for; above vbus_hi_v (was ov_top_v)"
+ov_top_v = "design: highest bus a turn-on into a resistive load is proven for (0-70 degC, 6 A); the OV trip can sit higher (OV-RISE-MAX, OI-OV-window)"
 cload_f = "engineer 2026-12-21, 2026-12-24: load capacitance is a use limit, 0 to 200 uF per channel at any ESR"
 n_simul_start = "DESIGN CHOICE 2026-12-21: channels starting together; firmware owns sequencing"
 n_ch_bus = "engineer 2026-12-21: up to 16 channels on one SPI bus, one CS_N each (parameter 1 to 16)"
@@ -404,6 +408,8 @@ cbus_tol = "DESIGN CHOICE 2026-12-24: +/-20 %, the usual tolerance of the hybrid
 cbus_esr_max_ohm = "DESIGN CHOICE 2026-12-24: highest ESR of the pair, 30 mohm: twice the 15 mohm of two 30 mohm parts, for aging; the lowest is taken as 0 (OI-cbus)"
 i_alert_a = "engineer 2026-12-24: INA229 SOVL limit, 10 A (was 12 A), one setting for turn-on and running: above load plus inrush, and low enough that R10 stays within its rating at the highest trip"
 t_alert_extra_s = "ASSUMPTION: conversion end to ALERT low, no datasheet number (OI-alert-time); the analysis also applies the INA229 DS 8.2 guidance of 1.5 conversions from the fault and takes the later"
+v_buvl_v = "engineer 2026-12-25: no restart by itself after a bus voltage fault. INA229 bus undervoltage limit, about half way between the highest TPS48000 UVLO falling level and the lowest BUS_OUT of a good bus (BUS-UV-LATCH, BUS-UV-RUN)"
+v_bovl_v = "engineer 2026-12-25: as v_buvl_v. INA229 bus overvoltage limit, about half way between vbus_hi_v and the lowest TPS48000 OV rising level (BUS-OV-LATCH, BUS-OV-RUN)"
 
 r_vb_ohm = "engineer 2026-12-23 (resistor change accepted): 3.01 kohm, the largest E96 value that holds VBUS-ERR-BOL (was 2.49 kohm, then 1 kohm) in series with the INA229 VBUS pin; firmware multiplies the bus reading by 1 + R_VB / ZVBUS typ"
 l_load_lo_uh = "ESTIMATE: 12 ft load lead at 0.13 uH/ft (close wire pair), the shortest the block is analyzed for (was 15 ft; R_VB 3.01 kohm covers it); layout of the harness not known"

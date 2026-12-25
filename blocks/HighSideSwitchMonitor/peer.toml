@@ -1,0 +1,46 @@
+# Independent reviews of HighSideSwitchMonitor (python -m eda.peer record). Not an engineer's review mark.
+
+[design]
+date = "2026-12-25"
+reviewer = "fresh read-only agent"
+checked = [
+    "TURNON-VMAX 39 V: largest_pass() = 39.5 V; CC slow corner I_eq/SOA 0.982 at 39 V, 0.999 at 39.5 V, 1.017 at 40 V (same at n=m=400); margin 0.5 V: analysis.py, eda.report",
+    "resistive load passes both ramp corners at 45 V; only the slow constant-current case fails above 39.5 V: analysis.turn_on",
+    "39 V above vbus_hi_v 37.8 V; v_start_max_v, basis, statement, test and KNOWN FAILS removal consistent; eda.report 58 of 58",
+    "FLT asserts on input UVLO and OV (and short circuit), so the FAULT_N firmware rule sees each automatic turn-off: tps4800-q1 p.4 Table 4-1, p.19 7.3.4",
+    "short-circuit latch with R_TMR, reset by INP or EN/UVLO toggle: tps4800-q1 p.19 Fig 7-10",
+    "OV rising 39.03 to 43.67 V and release 36.02 to 40.61 V against the new start limit: analysis.trip_vin (restart after OV is covered by the EN-low rule and the stated use limit)",
+    "schematic notes against the new decisions (no note states a TURNON-VMAX fail or a hardware latch): HighSideSwitchMonitor.kicad_sch",
+    "requirements.toml header comments (OV trip below ov_top_v; no automatic restart after a bus voltage fault) against eda.report OV-RISE-MAX and the README firmware steps",
+    "tests/test_roles.py updated expectations (58 of 58, what-if returns 0): 20 tests pass",
+    "requirements.toml retry rule (SHNTOL without BUSOL/BUSUL and FAULT_N high) consistent with the README step 6: ina229 p.25-26 Table 7-16",
+]
+risks = []
+
+[design.files]
+"requirements.toml" = "6da2fad4a600086113744e813b89c0b5271b672cb1d9386d9a5f03bcc51d9d3b"
+"topology.toml" = "331fe93aa299d986b2bd628840683e463ca23ce57011003d7bca7c363c481ae0"
+"analysis.py" = "7709a9b6292eba5b5c06a5f7db4fab1ba8121eb1a58cb9abeb49367363a5766c"
+"test_HighSideSwitchMonitor.py" = "ec494f7c51d69d71cca831bcefa345cf6ee71de799ba992542c2c5031c749254"
+"HighSideSwitchMonitor.kicad_sch" = "9cb83fe6b0f48dba238652663852eebff7770c86399f2caa2353ce5a9c89d512"
+
+[page]
+date = "2026-12-25"
+reviewer = "fresh read-only agent"
+checked = [
+    "Open Risks start entry, ANALYSIS soft-start paragraph and Claims row against analysis.largest_pass and turn_on at 37.8 to 45 V",
+    "Open Risks restart entry, theory step 4, voltage window text and fault table: no hardware latch, step 6 required: tps4800-q1 p.4, p.19",
+    "firmware steps 1-8, including the new step 4 and step 6 wording, against the engineer's rule in requirements.toml",
+    "FAULT_N port row (wire to an interrupt input) against step 6",
+    "'U1 can still turn on up to 43.67 V' and 'a resistive load passes to 45 V' in README and ANALYSIS against analysis.trip_vin and turn_on",
+    "eda.readme --check: 0 problems; eda.report: 58 of 58",
+    "DIAG_ALRT bits SHNTOL 6, BUSOL 4, BUSUL 3, cleared by a read when latched: ina229 p.25-26 Table 7-16",
+    "step 6 retry rule: an INA229 trip leaves FAULT_N high, a U1 trip or bus fault pulls it low, a PGOOD_N timeout without SHNTOL stays off; 'After a trip' bullet, step 7 and requirements.toml agree",
+]
+risks = []
+
+[page.files]
+"README.in.md" = "e6ec63f58c0c80c2ca40b882191f53c745969cf1430bb7e247dfc9eca1993e70"
+"ANALYSIS.in.md" = "c5c519b03bb8551b1708a4e43da138a2da66baa4eb53f87a54f55e9de01e2825"
+"readme_values.py" = "b0f2a3efb3e39a3fe5891edafdd89ee073ce0ed8db629bdf5b951f39e3231261"
+"figures/figures.toml" = "ca9f84e53dad78517a1aa193dd86275ebab92808d491c8cfa905dc157d28b833"

@@ -7551,7 +7551,7 @@
 		)
 		(uuid "1b4d6b14-e265-58df-8433-2aadd0ed123a")
 	)
-	(text "Never drive a load enable (EN) from these: the ROM bootloader or debug port pulls or drives them:\nPA3, PA4, PA5, PA6, PA8, PA10, PA15, PB6, PB9, PB10, PB11, PC9, PC10, PC11, PC12, PD0,\nPD1, PD8, PD9, PE11, PE12, PE13, PE14, PF0, PF1, PB4"
+	(text "Never drive a load enable (EN) from these: the ROM bootloader or debug port pulls or drives them:\nPA3, PA4, PA5, PA6, PA8, PA10, PA15, PB6, PB9, PB10, PB11, PC9, PC10, PC11, PC12, PD0,\nPD1, PD8, PD9, PE11, PE12, PE13, PE14, PF0, PF1, PB4. Nor PC2_C, PC3_C: analog, 1 mA (DS p.89)"
 		(exclude_from_sim no)
 		(at 15.24 113.03 0)
 		(effects
@@ -7642,9 +7642,9 @@
 		)
 		(uuid "37dcd1d5-5f0d-5388-ba9d-ba0bbaf93524")
 	)
-	(text "Output: 2.5 V, up to 4 mA,\nadd at most 0.2 uF at the port\nInput: at most V3V3, with the\ninternal reference off"
+	(text "Output: 2.5 V, up to 4 mA,\nadd at most 0.1 uF at the port\nInput: at most V3V3, with the\ninternal reference off"
 		(exclude_from_sim no)
-		(at 204.47 143.51 0)
+		(at 208.28 143.51 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -7686,7 +7686,7 @@
 		)
 		(uuid "4c288900-6b67-5e70-93df-ea05148577d8")
 	)
-	(text "Board: keep the package edge at or below 70 degC with every heat source running; keep power switches away from U1\nBoard: pull every load enable low; firmware cannot clear an EN pin that is stuck high\nFirmware: VOS1, 300 MHz at most; brown-out level 3; watchdog on\nFirmware: clock security on, fall back to the internal oscillator if the crystal stops\nFirmware: every channel off after any reset, then on one at a time; all off if the SPI bus jams\nFirmware: slowest pin drive on CS_N, which have no series resistors\nFirst board: measure board temperature at U1, SCLK edges and crystal drive"
+	(text "Board: keep the package edge at or below 70 degC with every heat source running; keep power switches away from U1\nBoard: pull every load enable low; firmware cannot clear an EN pin that is stuck high\nFirmware: VOS1, 300 MHz at most; brown-out level 3; watchdog on\nFirmware: clock security on, fall back to the internal oscillator if the crystal stops\nFirmware: every channel off after any reset, then on one at a time; all off if the SPI bus jams\nFirmware: SCLK, MOSI, RMII pins: OSPEEDR = 10, I/O compensation cell on (DS p.131, p.211); CS_N: slowest drive, no series resistors\nFirmware: before turning on the internal reference write ENVR = 0, HIZ = 0 and let VREF discharge (erratum 2.12.1); VREF driven from outside: leave HIZ = 1\nFirst board: measure board temperature at U1, SCLK edges and crystal drive"
 		(exclude_from_sim no)
 		(at 250.19 168.91 0)
 		(effects
@@ -11313,13 +11313,273 @@
 	)
 	(wire
 		(pts
-			(xy 187.96 133.35) (xy 213.36 133.35)
+			(xy 187.96 133.35) (xy 203.2 133.35)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "f56d007d-2379-5fa6-8d79-5dd1533999c3")
+	)
+	(symbol
+		(lib_id "AgentEDA_Capacitors:GCM188R71H104KA57D")
+		(at 203.2 138.43 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "8754fca7-5706-4cb6-ae4a-088852fb8640")
+		(property "Reference" "C24"
+			(at 207.01 138.43 90)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "0.1μF X7R"
+			(at 207.01 140.97 90)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "AgentEDA:GCM188"
+			(at 203.2 138.43 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM188R71H104KA57-01A-EN_PDF_CERAMICCAPACITORSMD"
+			(at 203.2 138.43 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "0.1μF X7R: Capacitance 0.1μF, Tolerance ±10%, Voltage 50Vdc, Dielectric X7R, TC ±15 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 1608M (0603), AEC-Q200 (GCM series)"
+			(at 203.2 138.43 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "GCM188R71H104KA57D"
+			(at 203.2 138.43 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Murata"
+			(at 203.2 138.43 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "PartRev" "1"
+			(at 203.2 138.43 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Lifecycle" "Draft"
+			(at 203.2 138.43 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Role" "C_VREF_HF"
+			(at 203.2 138.43 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Capacitance" "0.1μF"
+			(at 203.2 138.43 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Tolerance" "±10%"
+			(at 203.2 138.43 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Voltage" "50Vdc"
+			(at 203.2 138.43 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Dielectric" "X7R"
+			(at 203.2 138.43 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TC" "±15 %"
+			(at 203.2 138.43 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Temperature" "-55 to 125 °C"
+			(at 203.2 138.43 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Ratings source" "Capacitance: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Tolerance: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Voltage: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Dielectric: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; TC: DS p.2, Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %); Temperature: DS p.2, Rated Value, Operating Temp. Range (-55 to 125 degC)"
+			(at 203.2 138.43 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "fecc49f2-ca2c-4fda-a5f3-65e6c8ca9b04")
+		)
+		(pin "2"
+			(uuid "6952a8f5-743b-405e-81fa-4749e2524e15")
+		)
+		(instances
+			(project ""
+				(path "/65089a8a-cff2-50a5-af03-c3d114c2de6f"
+					(reference "C24")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 203.2 143.51) (xy 203.2 144.78)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2ee9bc00-aa27-49dc-a7d7-f54190274046")
+	)
+	(wire
+		(pts
+			(xy 203.2 133.35) (xy 203.2 135.89)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ade8640a-705c-420b-8266-b687c6252dc8")
+	)
+	(junction
+		(at 203.2 133.35)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "b4fb8c31-2549-48fc-99a8-acc8b7cf0039")
+	)
+	(hierarchical_label "GND"
+		(shape passive)
+		(at 203.2 144.78 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "24390be8-9b5e-4b8f-9d13-a93a8604a5e4")
+	)
+	(wire
+		(pts
+			(xy 203.2 133.35) (xy 213.36 133.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bffcb91c-4045-426e-a0a8-8f30e038b0e5")
 	)
 	(wire
 		(pts

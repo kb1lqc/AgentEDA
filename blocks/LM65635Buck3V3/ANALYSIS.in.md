@@ -13,12 +13,14 @@ The math behind the numbers in the [README](README.md). [analysis.py](analysis.p
 |---|---|---|
 | Output voltage, constant load | ±{{steady_pct:.1f}} % | [Output Voltage](#output-voltage) |
 | Output voltage, {{design.istep_core_a:g}} A and {{design.istep_max_a:g}} A steps | ±{{core_pct:.1f}} %, ±{{max_pct:.1f}} % | [Output Voltage](#output-voltage) |
-| Output capacitance left | {{c_lo_uf:.0f}} µF | [Output Capacitance](#output-capacitance) |
+| Output capacitance left, and TI's design value | {{c_lo_uf:.0f}} µF, {{limit.COUT-EFF*1e6:g}} µF | [Output Capacitance](#output-capacitance) |
 | Lowest loop crossover that meets ±{{v_dev_max_pct:g}} %, and the assumed one | {{fc_min_khz:.0f}} kHz, {{fc_khz:.0f}} kHz | [Output Voltage](#output-voltage) |
 | Time below the `PGOOD` threshold | {{t_dip_us:.1f}} µs | [Power Good During a Load Step](#power-good-during-a-load-step) |
 | Start and stop voltage | {{rise_lo:.2f}} to {{rise_hi:.2f}} V, {{fall_lo:.2f}} to {{fall_hi:.2f}} V | [Supply Voltage Lockout](#supply-voltage-lockout) |
 | `EN` voltage | {{en_hi:.1f}} V, {{en_pk:.1f}} V | [Supply Voltage Lockout](#supply-voltage-lockout) |
 | Input ripple | {{ci_worst*2:.2f}} V | [Input Capacitors](#input-capacitors) |
+| Input capacitance left at {{design.vin_hi_v:g}} V, each | {{ci_min_uf:.1f}} µF | [Input Capacitors](#input-capacitors) |
+| Inductor current triangle | {{di_hi:.2f}} A | [Inductor Current](#inductor-current) |
 | Peak inductor current | {{i_pk:.2f}} A | [Inductor Current](#inductor-current) |
 | Input current | {{i_in:.2f}} A | [Heat](#heat) |
 | Heat, and junction temperature | {{p_loss:.2f}} W, {{tj_hi:.0f}} °C | [Heat](#heat) |
@@ -29,7 +31,7 @@ Part numbers such as C5 are in the README's [regulator figure](README.md#regulat
 
 ## Output Capacitance
 
-**Requirements:** none, an input to the output voltage
+**Requirements:** `COUT-EFF`
 
 A ceramic capacitor loses capacitance with DC voltage. Murata's typical curve gives {{c_one_uf:.2f}} µF for one capacitor at the highest output voltage
 **(E)**. Tolerance and temperature come on top:
@@ -37,6 +39,8 @@ A ceramic capacitor loses capacitance with DC voltage. Murata's typical curve gi
 ```math
 C_{min} = n\,C(V_{OUT})\,(1 - tol)(1 - |tc|) = {{design.n_cout:g}} \cdot {{c_one_uf:.2f}} \cdot {{k_lo:.3f}} = {{c_typ_uf:.1f}} \cdot {{k_lo:.3f}} = \mathbf{ {{c_lo_uf:.1f}}\ µF}
 ```
+
+TI's design value for this output is {{limit.COUT-EFF*1e6:g}} µF, counted after the same losses.
 
 ## Output Voltage
 
@@ -120,10 +124,19 @@ the divider puts {{en_hi:.2f}} V on `EN` at {{design.vin_hi_v:g}} V in, and {{en
 
 ## Input Capacitors
 
-**Requirements:** `CIN-RIPPLE`, `CIN-RMS`, `VIN-PK`
+**Requirements:** `CIN-EFF`, `CIN-RIPPLE`, `CIN-RMS`, `VIN-PK`
+
+The regulator asks for {{limit.CIN-EFF*1e6:g}} µF on each side after the loss to DC voltage. TDK's typical curve leaves {{ci_hi_uf:.2f}} µF of 10 µF at {{design.vin_hi_v:g}} V, with tolerance and
+temperature on top **(E)**:
+
+```math
+C_{side} = C({{design.vin_hi_v:g}}\,V)\,(1 - tol)(1 - |tc|) = {{ci_hi_uf:.2f}} \cdot {{ci_k:.3f}} = \mathbf{ {{ci_min_uf:.2f}}\ µF}
+```
+
+Aging is not included, because TDK prints no rate.
 
 The input ripple must not carry the lowest supply voltage down to the turn-off point, so half of it must fit in the 0.2 V that
-the [lockout](#supply-voltage-lockout) keeps clear. The capacitance is Murata's typical curve with tolerance and temperature on top **(E)**:
+the [lockout](#supply-voltage-lockout) keeps clear. At the lowest input voltage the capacitance is:
 
 ```math
 C_{IN} = n\,C(V_{IN})\,(1 - tol)(1 - |tc|) = {{design.n_cin:g}} \cdot {{ci_one_uf:.3f}} \cdot {{ci_k:.3f}} = {{ci_lo_uf:.2f}}\ µF
@@ -132,8 +145,7 @@ C_{IN} = n\,C(V_{IN})\,(1 - tol)(1 - |tc|) = {{design.n_cin:g}} \cdot {{ci_one_u
 \frac{\Delta V_{IN}}{2} = \frac{I_{OUT} D (1 - D)}{2 f C_{IN}} = \frac{ {{design.iout_max_a:g}} \cdot {{ci_d:.4f}}\,(1 - {{ci_d:.4f}})}{2 \cdot {{ci_f_khz:.1f}}\,kHz \cdot {{ci_lo_uf:.2f}}\,µF} = \mathbf{ {{ci_half:.3f}}\ V}
 ```
 
-D is the output voltage over the input voltage. The analysis sweeps the input voltage, because D and the capacitance both fall as it rises, to
-{{ci_hi_uf:.2f}} µF typical for each capacitor at {{design.vin_hi_v:g}} V. The lowest input voltage is worst. The capacitors are taken to supply all the ripple current, and their
+D is the output voltage over the input voltage. The analysis sweeps the input voltage, because D and the capacitance both fall as it rises. The lowest input voltage is worst. The capacitors are taken to supply all the ripple current, and their
 series resistance and inductance are neglected.
 
 The regulator's datasheet puts the ripple current at half the load current. As if one capacitor carried all of it:
@@ -142,8 +154,8 @@ The regulator's datasheet puts the ripple current at half the load current. As i
 I_{RMS} = \frac{I_{OUT}}{2} = {{ci_rms:g}}\ A \qquad T_{rise} = \mathbf{ {{ci_rise:.1f}}\ °C},\ limit\ {{limit.CIN-RMS:g}}\ °C
 ```
 
-The rise is read from Murata's typical curve at 100 kHz **(E)**, which is higher than its curve at 500 kHz. The limit is the one Murata prints for capacitors rated
-below 100 V. The sheet of this 100 V part prints none.
+The rise is read from TDK's typical curve at 1 MHz **(E)**, which is above its curves for 100 and 500 kHz. The limit comes from TDK's 2017 commercial-grade specification
+of the same series. The one for the automotive part is not on hand.
 
 ## Inductor Current
 

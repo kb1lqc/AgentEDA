@@ -1,0 +1,52 @@
+# Independent reviews of LM65635Buck3V3 (python -m eda.peer record). Not an engineer's review mark.
+
+[design]
+date = "2026-12-25"
+reviewer = "fresh read-only agent"
+checked = [
+    "CKG57NX7R2A106M500JJ rows capacitance, tolerance, rated_v, tc, op_temp, df, ir, AEC-Q200, dimensions: ckg57nx7r2a106m500jj.pdf p.1",
+    "DC bias points 10 to 65 V and temperature rise points 1, 1.5, 2 A against the curves; calc.py interpolation: ckg57nx7r2a106m500jj.pdf p.1",
+    "t_rise_max 20 degC, rated voltage zero-to-peak rule: 0900766b815e1023.pdf p.11 (printed 10)",
+    "land rows A, B, C and footprint pads (gap 4.1, pad 1.75 x 4.75): 0900766b815e1023.pdf p.12 (printed 11)",
+    "10 uF 100 V X7R stacked listing: mlcc_automotive_megacap_en.pdf p.9; sha256 of the three PDFs",
+    "CIN-EFF 4.7 uF per side effective: lm65635-q1.pdf p.26 note, p.31 8.2.2.6",
+    "COUT-EFF 94 uF counted after bias and tolerance, max capacitance limit not exceeded: lm65635-q1.pdf p.28 Table 8-1, p.31 8.2.2.5",
+    "VIN collapse through U1 (accepted, not reported): lm65635-q1.pdf p.49",
+    "reflow row (reflow only, 250 degC), board rule, requirements header and coverage exclusion: 0900766b815e1023.pdf p.10, p.16",
+    "aging row, CIN-EFF statement, OI-cin-aging, ANALYSIS and Open Risks: 0900766b815e1023.pdf p.20",
+    "self-heating rows name the 1 MHz line: ckg57nx7r2a106m500jj.pdf p.1",
+    "eda.report 21/21, coverage 0 OPEN, block tests, eda.check, eda.lc status, eda.readme and eda.figures --check pass; sheet notes against requirements and analysis",
+    "INPUT note on the re-exported sheet ('5.07 uF at 37.8 V when new, aging not counted', 4.7 uF on its own line): rendered picture, netcheck PASS, eda.report 21/21, eda.readme and eda.figures --check PASS",
+]
+risks = [
+    "Aging of C1 and C2 is not counted",
+]
+
+[design.files]
+"requirements.toml" = "28c47575ac939de6584783d8fd9dbae81dc46ec9c45a2a3986a1f513af18ca8a"
+"topology.toml" = "595173c33222c472bc2573fc1cb3f9bc9d4b9ddb8d2e23767ce0ac041832c44e"
+"analysis.py" = "0ec3a61d2cd9fbbcad7c2d1b4c2300255c7b96e1057767d4d0274273032ae7eb"
+"test_LM65635Buck3V3.py" = "62a4b9c37bde9b76245435ce307267fef3846301c8accb349bc42fe889c0b67c"
+"LM65635Buck3V3.kicad_sch" = "7cc23e0e807a310d4df190c539d1afce297186298bd401658eb39a180172d5ca"
+
+[page]
+date = "2026-12-25"
+reviewer = "fresh read-only agent"
+checked = [
+    "input capacitor text, table row, claims table, C_side, C_IN, ripple and rise equations against analysis.py, readme_values.py and the rendered pages",
+    "2 x 4.7 uF effective and X7R: lm65635-q1.pdf p.26, p.31",
+    "output capacitance 141.6 typical, 108.3 uF lowest, 94 uF: lm65635-q1.pdf p.28, p.31",
+    "collapsing VIN bullet and diode direction: lm65635-q1.pdf p.49",
+    "part heights, land pattern origin, self-heating limit: ckg57nx7r2a106m500jj.pdf p.1, 0900766b815e1023.pdf p.11-12",
+    "exported sheet notes (INPUT, OUTPUT, CONVERTER) against the README; eda.readme --check and eda.figures --check PASS",
+    "C1/C2 stacked-part sentence: ckg57nx7r2a106m500jj.pdf p.1",
+    "reflow board bullet and aging Open Risk, ANALYSIS aging and 20 degC source sentences: 0900766b815e1023.pdf p.10, p.16, p.20, p.11",
+    "regenerated pages and figures after the INPUT note change: eda.readme and eda.figures --check PASS",
+]
+risks = []
+
+[page.files]
+"README.in.md" = "ae3c06c5fbd987085dad7add608cc7ce75b193696ee53b7695fdf0286f058aa9"
+"ANALYSIS.in.md" = "399ce99fb40d92ef2b29d36c146fbd3022256686435aa69724a9794049387b70"
+"readme_values.py" = "e272a67925b677a39b0c30ae71847e0428c67dc5047f6fc54de2da11fb04f865"
+"figures/figures.toml" = "7726d30a83e97ceaa2d9d7f3963943256750bb85ae438c60ed9d2f4918395453"

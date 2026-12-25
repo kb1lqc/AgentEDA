@@ -27,5 +27,9 @@ def values(A, results):
         "r_hi": r_hi, "rpd_lo": rpd.min, "rpd_hi": rpd.max, "i_phy_ua": leak * 1e6, "i_mcu_ua": mcu("io_ilkg_ft_u_in_range").max * 1e6,
         "h_strap": (A.V3V3.min / r_hi - leak) / (1 / r_hi + 1 / rpd.min), "strap_hi": results["STRAP-HIGH"]["margin"].min + results["STRAP-HIGH"]["limit_si"],
         "rbias_pct": 100 * max(ra.max - 1, 1 - ra.min), "erj_pct": 100 * max(r.max - 1, 1 - r.min),
+        "t_ramp_lo_ms": phy("t_pwrup_vddio_ramp").min * 1e3, "t_ramp_hi_ms": phy("t_pwrup_vddio_ramp").max * 1e3,
+        "v_pedestal": phy("t_pwrup_pedestal").max, "t_pwr_ms": phy("t_pwrup_smi_ready").max * 1e3, "t_osc_ms": osc("t_start").max * 1e3,
+        "t_rst_us": phy("t_reset_pulse").min * 1e6, "t_smi_ms": phy("t_reset_smi_ready").max * 1e3,
+        "mdc_mhz": 1e-6 / D["t_mdc_s"], "t_flp_s": phy("t_reset_flp").typ, "v_iso": A.jack.param("v_iso").typ,
         "v_ch": v_ch, "c_avg_nf": c_avg * 1e9, "h_ch": D["c_esd_f"] * D["v_esd_v"] / (c_avg + D["c_esd_f"]),
     }

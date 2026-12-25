@@ -239,13 +239,23 @@ def tj_nt(ta):
 VBST_ON, VBST_OFF = tps.param("v_bst_src_on"), tps.param("v_bst_src_off")
 
 
-def slew_rate(vbst, c1, r1):
-    """Gate ramp dV/dt of BUS_OUT: DS eq. 3 solved for IINRUSH / CLOAD, 0.63 V(BST-SRC) / (R1 C1)."""
-    return 0.63 * vbst / (r1 * c1)
+K_LO = fet.param("gfs").min ** 2 / (4 * 50.0)  # square law ID = K (VGS - Vth)^2 from gfs min at its 50 A row condition
 
 
-SLEW = {"slow": slew_rate(VBST_ON.min, D["c1_f"] * C1_HI, D["r1_ohm"] * RF.max),
-        "fast": slew_rate(VBST_OFF.max, D["c1_f"] * C1_LO, D["r1_ohm"] * RF.min)}
+def slew_rate(vbst, vgs, c1, r1):
+    """Ramp dV/dt of BUS_OUT while Q1 follows its gate: the bootstrap supply rides on BUS_OUT, so R1 keeps V(BST-SRC) - VGS across it all the way
+    and charges C1 with a constant current. DS eq. 3 has 0.63 V(BST-SRC) there, the average of a gate that rises from ground: up to 1.4 times less."""
+    return (vbst - vgs) / (r1 * c1)
+
+
+# VGS while Q1 carries the start current. Lowest: Vth min less its typical fall from 25 to 175 degC (ESTIMATE, curve), nothing added for the current.
+# Highest: Vth max plus its typical rise from 25 to 0 degC (ESTIMATE, curve), ta_min_c, plus what the design current and 2 A of inrush need at gfs min.
+VGS_START = (fet.param("vgs_th").min - (fet.param("vgs_th_typ_25c").typ - fet.param("vgs_th_typ_175c").typ),
+             fet.param("vgs_th").max + (fet.param("vgs_th_typ_0c").typ - fet.param("vgs_th_typ_25c").typ) + math.sqrt((I_DES + 2.0) / K_LO))
+assert D["ta_min_c"] >= 0.0  # the curve is read from 0 degC up
+SLEW = {"slow": slew_rate(VBST_ON.min, VGS_START[1], D["c1_f"] * C1_HI, D["r1_ohm"] * RF.max),
+        "fast": slew_rate(VBST_OFF.max, VGS_START[0], D["c1_f"] * C1_LO, D["r1_ohm"] * RF.min)}
+assert D["cload_f"] * SLEW["slow"] <= 2.0  # what VGS_START allows for at the slow corner
 SOA_LAY125 = [(1e-6, "1us", [12, 20, 40, 50, 80]), (1e-5, "10us", [20, 40, 80]), (1e-4, "100us", [12, 40, 50, 80]),
               (1e-3, "1ms", [12, 40, 50, 80]), (1e-2, "10ms", [12, 20, 40, 50, 80]),
               (1e-1, "100ms", [12, 20, 40, 50, 80]), (math.inf, "dc", [12, 20, 40, 50, 80])]
@@ -739,12 +749,12 @@ def req_div_i_min():
 
 def req_start_blank():
     """MODEL, ESTIMATE: square law ID = K (VGS - Vth)^2 with K from gfs min at its 50 A row condition (gfs = 2 (K ID)^1/2)
-    and Vth max at 25 degC; ID = design current plus the fast-corner inrush into cload_f. The SCP comparator is watched
+    and Vth max plus its typical rise to 0 degC (curve); ID = design current plus the fast-corner inrush into cload_f. The SCP comparator is watched
     only after PD-SRC passes V(G_GOOD) (DS 7.3.3), so VGS below its min during the ramp means the inrush cannot trip."""
     lim = limit(HERE, "START-BLANK")
-    k = fet.param("gfs").min ** 2 / (4 * 50.0)
     i = I_DES + D["cload_f"] * SLEW["fast"]
-    return wca(lambda vth: lim - (vth + math.sqrt(i / k)), unit="V", vth=fet.param("vgs_th").max)
+    cold = fet.param("vgs_th_typ_0c").typ - fet.param("vgs_th_typ_25c").typ
+    return wca(lambda vth: lim - (vth + cold + math.sqrt(i / K_LO)), unit="V", vth=fet.param("vgs_th").max)
 
 
 # ---------------------------------------------------------------- accuracy (one-point gain calibration at cal_i_a, cal_ta_c)
@@ -796,6 +806,43 @@ def vbus_err():
     e = wca(err, unit="1", v=VBUS, g=p("gberr_25c"), d=p("gb_drift_25c"), o=p("vos_bus_25c"),
             od=p("vos_bus_drift_full"), t=TA, z=Param(min=zv.min, max=zv.max, unit="ohm"), f=RF_AGED)
     return max(abs(e.min), abs(e.max)) + lsb / VBUS.min
+
+
+def bus_alert(v):
+    """(lowest, highest) BUS_OUT at which a bus voltage limit of the INA229 set to v trips: the reading error, and half a step of the limit register."""
+    e, half = vbus_err(), 0.5 * BUS_LIMIT_LSB / v
+    return v * (1 - e - half), v * (1 + e + half)
+
+
+BUS_LIMIT_LSB = 3.125e-3  # V, BUVL and BOVL registers (INA229 DS p.26 and p.27, Tables 7-19 and 7-20)
+
+
+def v_drop_run():
+    """Highest drop from BUS_IN to BUS_OUT while the slow trip allows it: shunt and FET, both hot."""
+    i = I_ALERT[1]
+    return i * (r_hi(sh_elem(i, TA_MAX)) + rds8(tj_steady(i, TA_MAX)))
+
+
+def req_bus_uv_latch():
+    lim = limit(HERE, "BUS-UV-LATCH")
+    return wca(lambda vth, f1, f2, f3, iu, io: bus_alert(D["v_buvl_v"])[0] - trip_vin(vth, 0, *_ladder(f1, f2, f3), iu, io) - lim, unit="V",
+               vth=tps.param("v_uvlof"), f1=RF_AGED, f2=RF_AGED, f3=RF_AGED, **LEAK)
+
+
+def req_bus_uv_run():
+    lim = limit(HERE, "BUS-UV-RUN")
+    return wca(lambda: lim - v_drop_run() - bus_alert(D["v_buvl_v"])[1], unit="V")
+
+
+def req_bus_ov_latch():
+    lim = limit(HERE, "BUS-OV-LATCH")
+    return wca(lambda vth, f1, f2, f3, iu, io: trip_vin(vth, 1, *_ladder(f1, f2, f3), iu, io) - bus_alert(D["v_bovl_v"])[1] - lim, unit="V",
+               vth=tps.param("v_ovr"), f1=RF_AGED, f2=RF_AGED, f3=RF_AGED, **LEAK)
+
+
+def req_bus_ov_run():
+    lim = limit(HERE, "BUS-OV-RUN")
+    return wca(lambda: bus_alert(D["v_bovl_v"])[0] - lim, unit="V")
 
 
 def _pwr(aging):

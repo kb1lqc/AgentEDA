@@ -26,6 +26,10 @@ The math behind the numbers in the [README](README.md). [analysis.py](analysis.p
 | Leakage that stops overvoltage recovery | {{leak_ua:.2f}} µA | [Voltage Window](#voltage-window) |
 | First turn-on delay | {{t_drv_hi*1e3:.0f}} ms | [Soft Start](#soft-start) |
 | Soft start | {{inrush_slow:.2f}} to {{inrush_fast:.2f}} A | [Soft Start](#soft-start) |
+| Load current plus inrush, highest | {{i_start:.2f}} A | [Soft Start](#soft-start) |
+| Start with {{design.i_design_a:g}} A of constant-current load | Proven to {{start_v_max:.1f}} V | [Soft Start](#soft-start) |
+| Bus voltage alert | Below {{buvl_lo:.2f}} to {{buvl_hi:.2f}} V, above {{bovl_lo:.2f}} to {{bovl_hi:.2f}} V | [Bus Voltage Alert](#bus-voltage-alert) |
+| Undervoltage turn-off | {{uv_off_lo:.2f}} to {{uv_off_hi:.2f}} V | [Voltage Window](#voltage-window) |
 | U1 input while `EN` floats | {{inp_off:.3f}} V | [Enable Input](#enable-input) |
 | Current error | ±{{err_i:.2f}} % | [Current Error](#current-error) |
 | Voltage error | ±{{err_v:.2f}} % | [Voltage and Power Error](#voltage-and-power-error) |
@@ -285,22 +289,48 @@ Each resistor varies ±{{rf_pct:.2f}} %: tolerance, TCR from 20 °C, and the dat
 **Board leakage.** The lowest release level is only {{margin.OV-RELEASE:.2f}} V above {{design.vbus_nom_v:g}} V. Leakage into the divider that uses it up:
 {{margin.OV-RELEASE:.3f}} V / (R9 + R6) = **{{leak_ua:.2f}} µA**, which is {{leak_mohm:.0f}} MΩ from `BUS_IN`.
 
-## Soft Start
+## Bus Voltage Alert
 
-**Requirements:** `ALERT-START`
+**Requirements:** `BUS-UV-LATCH`, `BUS-UV-RUN`, `BUS-OV-LATCH`, `BUS-OV-RUN`
 
-R4 and C2 set how fast `BUS_OUT` rises. The inrush current is that rate times the load capacitance:
+U2 also compares every `BUS_OUT` reading with two limits. A limit set to V<sub>set</sub> trips within the reading error and half a register step:
 
 ```math
-I_{inrush} = C_{load}\,\frac{0.63\,V_{BST}}{R_4 C_2}
+V_{trip} = V_{set}\,(1 \pm {{err_v:.2f}}\,\%) \pm 1.6\,mV
 ```
 
-| | Gate drive | Rise rate | Inrush into {{design.cload_f*1e6:g}} µF |
+| Limit | Set to | Trips between | Must lie between |
 |---|---|---|---|
-| Slowest | {{vbst_lo:g}} V | {{slew_lo*1e-3:.1f}} V/ms | {{inrush_slow:.2f}} A |
-| Fastest | {{vbst_hi:g}} V | {{slew_hi*1e-3:.1f}} V/ms | {{inrush_fast:.2f}} A |
+| Undervoltage | {{design.v_buvl_v:g}} V | {{buvl_lo:.2f}} and {{buvl_hi:.2f}} V | U1 turn-off at {{uv_off_hi:.2f}} V, and {{design.vbus_lo_v:g}} V less {{v_drop_mv:.0f}} mV of drop in R10 and Q1 **(E)** |
+| Overvoltage | {{design.v_bovl_v:g}} V | {{bovl_lo:.2f}} and {{bovl_hi:.2f}} V | {{design.vbus_hi_v:g}} V, and U1 turn-off at {{ov_off_lo:.2f}} V |
 
-With a {{design.i_design_a:g}} A load the fastest start draws {{i_start:.2f}} A, just below the lowest slow trip, {{alert_lo:.2f}} A.
+The register values in the README include the {{k_vb:.5f}} divider factor of R13, because U2 compares before firmware can correct it.
+
+## Soft Start
+
+**Requirements:** `ALERT-START`, `START-BLANK`, `TURNON-TJ`, `TURNON-SOA`, `TURNON-SOA-25`, `TURNON-VMAX`
+
+While `BUS_OUT` follows the gate, C1 rides up with it. R4 therefore keeps the same voltage across it, the drive V<sub>BST</sub> less the gate-to-source voltage of
+Q1, and charges C2 with a constant current. That sets the rise rate, and the rate sets the inrush current:
+
+```math
+\frac{dV}{dt} = \frac{V_{BST} - V_{GS}}{R_4 C_2} \qquad I_{inrush} = C_{load}\,\frac{dV}{dt}
+```
+
+| | Gate drive | V<sub>GS</sub> of Q1 **(E)** | R4 × C2 | Rise rate | Inrush into {{design.cload_f*1e6:g}} µF |
+|---|---|---|---|---|---|
+| Slowest | {{vbst_lo:g}} V | {{vgs_hi:.2f}} V | {{rc_hi_ms:.3f}} ms | {{slew_lo*1e-3:.1f}} V/ms | {{inrush_slow:.2f}} A |
+| Fastest | {{vbst_hi:g}} V | {{vgs_lo:.2f}} V | {{rc_lo_ms:.3f}} ms | {{slew_hi*1e-3:.1f}} V/ms | {{inrush_fast:.2f}} A |
+
+With a {{design.i_design_a:g}} A load the fastest start draws {{i_start:.2f}} A, below the lowest slow trip, {{alert_lo:.2f}} A.
+
+V<sub>GS</sub> is lowest at the lowest threshold with Q1 hot: the 25 °C minimum, less the fall of the datasheet's typical curve up to 175 °C. It is highest at the highest
+threshold, raised the same way to 0 °C, plus what the load and inrush current need. TI's own formula (datasheet equation 3) has 0.63 V<sub>BST</sub> on top. That is the average of a gate that charges from ground,
+and gives a ramp up to 1.4 times slower.
+
+**Heat in Q1.** Q1 carries the load and inrush current with the falling difference between `BUS_IN` and `BUS_OUT` across it. The analysis steps through the ramp, adds up the junction
+temperature from the transient thermal impedance curve, and compares each step with the safe operating area. With a constant {{design.i_design_a:g}} A load the slowest ramp is worst. It passes at
+{{design.vbus_hi_v:g}} V and up to {{start_v_max:.1f}} V. `TURNON-VMAX` asks for {{design.v_start_max_v:g}} V. U1 can still turn on up to {{ov_off_hi:.2f}} V. Only a resistive load is proven there, up to {{design.ov_top_v:g}} V.
 
 **First turn-on delay.** U1 charges C1 first: C1 V / I = {{cbst_hi_nf:.0f}} nF × {{v_uvb:g}} V / {{ibst_ua:.0f}} µA = {{t_drv_hi*1e3:.0f}} ms.
 

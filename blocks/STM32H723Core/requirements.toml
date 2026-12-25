@@ -28,7 +28,11 @@
 #     ground and 3.3 V planes. Measure the board temperature on the first board (OI-board-temp).
 # FIRMWARE RULES: VOS1, 300 MHz at most; brown-out level 3; watchdog on; clock security on, fall back to the internal oscillator if the
 #   crystal stops; all channels off after any reset and restarted one at a time; all channels off when the SPI bus is jammed; slowest
-#   drive on CS_N, which have no series resistors (engineer 2026-12-24, departs from the ee-design termination rule).
+#   drive on CS_N, which have no series resistors (engineer 2026-12-24, departs from the ee-design termination rule). SCLK, MOSI and the Ethernet outputs at output
+#   speed OSPEEDR = 10 with the I/O compensation cell on: SPI-EDGE and the Ethernet block's timing hold only then (DS p.131 Table 54, p.211). Before the internal
+#   reference is turned on after any reset, write ENVR = 0 and HIZ = 0 (HIZ is 1 after a reset, RM0468 VREFBUF_CSR), wait until VREF is 1 V or more below its target,
+#   then enable it, or it can overshoot (erratum ES0491 2.12.1). ST prints no wait time: measure it on the first board (OI-vref-discharge). With VREF driven from
+#   outside leave HIZ at 1: HIZ = 0 pulls VREF to ground.
 # SUPPLY BLOCK MUST PROVIDE (engineer 2026-12-24): 3.3 V +/-3 % with ripple and load steps, 600 mA or more;
 #   operate from 10.8 to 37.8 V, survive 45 V. It may drop out during a cable short on a channel (engineer 2026-12-25: no fault
 #   tolerance requirement). The 600 mA is a DESIGN CHOICE
@@ -104,7 +108,7 @@ unit = "V"
 
 [[req]]
 id = "VREF-CAP-MAX"
-statement = "Highest VREF capacitance (C_VREF tolerance and temperature, plus cvref_board_max_f) at or below the internal reference's load limit"
+statement = "Highest VREF capacitance (C_VREF and C_VREF_HF tolerance and temperature, plus cvref_board_max_f) at or below the internal reference's load limit"
 limit = "STM32H723ZET6:vrefbuf_cl.max"
 unit = "uF"
 

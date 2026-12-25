@@ -65,14 +65,16 @@ def test_crystal_is_across_the_oscillator_and_its_case_is_grounded():
 
 
 def test_the_readme_and_the_sheet_name_the_pins_that_may_drive_a_load_enable():
-    """README I/O table: first row = ports outside the bootloader and debug lists, second row = the rest; the sheet's note lists the rest."""
+    """README I/O table: first row = ports outside the bootloader and debug lists, second row = the rest, third row =
+    the analog Pxy_C pins (1 mA, DS p.89); the sheet's note lists every pin outside the first row."""
     here = Path(__file__).parent
     sheet = (here / "STM32H723Core.kicad_sch").read_text(encoding="utf-8")
     io = {p for p in readme.ports(sheet) if re.fullmatch(r"P[A-H]\d+(_C)?", p)}
+    analog = {p for p in io if p.endswith("_C")}
     never = io & {*PINS["bootloader"], *PINS["debug"]}
     text = (here / "README.in.md").read_text(encoding="utf-8")
     rows = [set(re.findall(r"`(P[A-H]\d+(?:_C)?)`", next(ln for ln in text.splitlines() if ln.startswith(s))))
-            for s in ("| Any signal", "| Anything but")]
-    assert rows == [io - never, never] and f"{len(io)} free I/O pins" in text
+            for s in ("| Any signal", "| Anything but", "| Analog inputs")]
+    assert rows == [io - never - analog, never, analog] and f"{len(io - analog)} free I/O pins" in text
     note = re.search(r'\(text "Never drive a load enable([^"]*)"', sheet)[1]
-    assert set(re.findall(r"P[A-H]\d+", note)) == never
+    assert set(re.findall(r"P[A-H]\d+(?:_C)?", note)) == never | analog

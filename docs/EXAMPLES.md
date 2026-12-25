@@ -303,12 +303,12 @@ Released item is frozen: if its content changes, `/lifecycle status` fails until
 ```
 > /block-report HighSideSwitchMonitor
 
-PASS: HighSideSwitchMonitor 54 of 54 requirements met.
-- TURNON-VMAX has a margin of 0 V: it passes with no headroom.
-- ALERT-START has 0.1322 A of margin: a full load plus the inrush current comes close to the slow trip.
+PASS: HighSideSwitchMonitor 58 of 58 requirements met.
+- TURNON-VMAX has 500 mV of margin: a start with 6 A of constant load is proven to 39.5 V, 39 V is asked for.
+- ALERT-START has 0.3013 A of margin: a full load plus the inrush current comes close to the slow trip.
 - SHUNT-ELEM-T (79.89 degC of margin) is an ESTIMATE: the datasheet gives no thermal resistance, so it comes from
   the derating curve.
-- All 54 requirements are unreviewed; the report is at out/report/HighSideSwitchMonitor.md.
+- All 58 requirements are unreviewed; the report is at out/report/HighSideSwitchMonitor.md.
 - <n> input rows the analysis reads are not reviewed; the biggest movers are listed in the report.
 Next: /review for those rows, then /lifecycle when the block is ready.
 ```
@@ -343,6 +343,12 @@ written only when you approve. `/grill-block-review <Block>` does the same for a
 report and reads the topology first, then asks about FAILs, near-zero margins, open items, inputs without a range,
 hazards with no requirement, and values that tie the block to one board. Neither marks anything reviewed.
 
+After your approval Claude builds the rest without being asked: analysis, schematic, figures, the README as an application note, and two reviews by agents that did
+not write the block, one of the design and one of the page. It reports the block as done only when their findings are fixed or listed for you:
+```
+DONE: SoftStartSwitch, 10 of 10 steps; the engineer's review marks come next
+```
+
 ## 11. Check a schematic or board
 
 ```
@@ -360,7 +366,7 @@ The same check compares part numbers with the numbers the analysis uses. If the 
 ```
 > I changed the shunt to WSK2512R0500FEA, is the block still good?
 
-FAIL: HighSideSwitchMonitor 54 of 54 requirements met, but the margins are not for the parts of the block (1 problems).
+FAIL: HighSideSwitchMonitor 58 of 58 requirements met, but the margins are not for the parts of the block (1 problems).
 - role SHUNT: MPN WSK2512R0500FEA has value 0.05, [design] rshunt_ohm is 0.005
 Which is right, the 50 mohm part or the 5 mohm design value? I will change the other and rerun the margins.
 ```

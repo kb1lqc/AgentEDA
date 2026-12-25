@@ -1576,6 +1576,42 @@ unit       = "V"
 conditions = "VDS = VGS, ID = 115 uA"
 cite       = "DS p.5, Table 4 Static characteristics, Gate threshold voltage VGS(th)"
 
+[param.vgs_th_typ_0c]
+name       = "Gate threshold voltage at Tj = 0 degC, typical (curve)"
+symbol     = "VGS(th)"
+kind       = "electrical"
+scope      = "na"
+typ        = 3.27
+unit       = "V"
+conditions = "VGS = VDS, ID = 115 uA, Tj = 0 degC"
+cite       = "DS p.9, Diagram 11 Typ. gate threshold voltage (figure), curve ID = 115 uA"
+curve      = true
+note       = "Read off the drawn line with eda.extract.curves (page 9, graph 3, curve 1, the lower one). Typical: no limit line printed."
+
+[param.vgs_th_typ_25c]
+name       = "Gate threshold voltage at Tj = 25 degC, typical (curve)"
+symbol     = "VGS(th)"
+kind       = "electrical"
+scope      = "na"
+typ        = 3.15
+unit       = "V"
+conditions = "VGS = VDS, ID = 115 uA, Tj = 25 degC"
+cite       = "DS p.9, Diagram 11 Typ. gate threshold voltage (figure), curve ID = 115 uA"
+curve      = true
+note       = "Read off the drawn line with eda.extract.curves (page 9, graph 3, curve 1, the lower one). Typical: no limit line printed."
+
+[param.vgs_th_typ_175c]
+name       = "Gate threshold voltage at Tj = 175 degC, typical (curve)"
+symbol     = "VGS(th)"
+kind       = "electrical"
+scope      = "na"
+typ        = 1.93
+unit       = "V"
+conditions = "VGS = VDS, ID = 115 uA, Tj = 175 degC"
+cite       = "DS p.9, Diagram 11 Typ. gate threshold voltage (figure), curve ID = 115 uA"
+curve      = true
+note       = "Read off the drawn line with eda.extract.curves (page 9, graph 3, curve 1, the lower one). Typical: no limit line printed."
+
 [param.idss_25c]
 name       = "Zero gate voltage drain current, Tj = 25 degC"
 symbol     = "IDSS"

@@ -1,0 +1,388 @@
+# CKG57NX7R2A106M500JJ: TDK CKG57N MEGACAP, two stacked X7R MLCCs in a metal frame, 10 uF, 100 V, AEC-Q200. Read from the page images 2026-12-25.
+# Sheets: the characterization sheet of this part (datasheet_file, supplied by the engineer), TDK's automotive MEGACAP catalog of December 2026
+#   (supplied by the engineer) and TDK specification C-MEGA-d of August 2017 for the CKG series, commercial grade (an RS Components copy), the only one
+#   found that prints the land pattern and the self-heating rule. TDK asks for the delivery specification of the automotive part: not on hand (open item).
+# Symbol: the capacitor symbol of this library (GCM32E). Footprint drawn by script to the midpoints of TDK's land table. 3D model drawn by `eda.step draw` from the rows below, in the form of TDK's structure drawing (0900766b815e1023.pdf, DS p.9).
+# The curves are TYPICAL and are never a bound: tolerance and temperature go on top. Values were read by eda.extract.curves from the drawn lines.
+
+[part]
+value           = "CKG57NX7R2A106M500JJ"
+mpn             = "CKG57NX7R2A106M500JJ"
+manufacturer    = "TDK"
+description     = "Stacked multilayer ceramic capacitor with metal frame, 10 uF, +/-20 %, 100 V, X7R, 2220 (5750), AEC-Q200"
+category        = "capacitor_mlcc"
+package         = "CKG57N(5750) [EIA 2220], 6.0 x 5.0 x 5.0 mm"
+datasheet_url   = "https://product.tdk.com/system/files/dam/doc/product/capacitor/ceramic/mlcc/charasheet/ckg57nx7r2a106m500jj.pdf"
+datasheet_file  = "docs/datasheets/ckg57nx7r2a106m500jj.pdf"
+datasheet_rev   = "March 19, 2022"
+datasheet_date  = "2022-03"
+kicad_symbol    = "CKG57NX7R2A106M500JJ.kicad_sym"
+kicad_footprint = "CKG57NX7R2A106M500JJ.kicad_mod"
+step            = "CKG57NX7R2A106M500JJ.step"
+
+[ratings]
+Capacitance = "capacitance"
+Voltage = "rated_v"
+Tolerance = "tolerance"
+TC = "tc"
+Temperature = "op_temp"
+
+[[pin]]
+number   = "1"
+name     = "1"
+type     = "passive"
+function = "Capacitor terminal (non-polarized), metal frame"
+cite     = "DS p.1, Dimensions, outline drawing"
+
+[[pin]]
+number   = "2"
+name     = "2"
+type     = "passive"
+function = "Capacitor terminal (non-polarized), metal frame"
+cite     = "DS p.1, Dimensions, outline drawing"
+
+[land]
+pad_gap = "land_a"
+pad_l = "land_c"
+pad_w = "land_b"
+
+[param.capacitance]
+name       = "Capacitance"
+symbol     = "C"
+kind       = "electrical"
+scope      = "25C"
+typ        = 10
+unit       = "uF"
+conditions = "nominal"
+cite       = "DS p.1, Capacitance, 10 uF"
+
+[param.tolerance]
+name       = "Capacitance tolerance"
+symbol     = ""
+kind       = "electrical"
+scope      = "25C"
+min        = -20
+max        = 20
+unit       = "%"
+conditions = "code M"
+cite       = "DS p.1, Capacitance Tolerance, M (+/-20 %)"
+
+[param.rated_v]
+name       = "Rated voltage"
+symbol     = ""
+kind       = "abs_max"
+scope      = "na"
+max        = 100
+unit       = "V"
+conditions = "DC; with AC on top, zero to peak below it (C-MEGA-d p.11, 2-2)"
+cite       = "DS p.1, Rated Voltage, 2A (100 Vdc)"
+unchecked  = "voltage between the two terminals, not a pin to ground limit: eda.stress checks it across the part; owner: this library"
+
+[param.tc]
+name       = "Temperature characteristic X7R"
+symbol     = ""
+kind       = "electrical"
+scope      = "full"
+min        = -15
+max        = 15
+unit       = "%"
+conditions = "-55 to 125 degC, no DC bias"
+cite       = "DS p.1, Temperature Characteristic, X7R (-55 to +125 degC, +/-15 %)"
+
+[param.op_temp]
+name       = "Operating temperature range"
+symbol     = ""
+kind       = "rec_op"
+scope      = "na"
+min        = -55
+max        = 125
+unit       = "degC"
+conditions = "self-heating included (C-MEGA-d p.11, 2-1)"
+cite       = "DS p.1, Temperature Characteristic, X7R (-55 to +125 degC, +/-15 %)"
+check_ambient = true
+
+[param.df]
+name       = "Dissipation factor"
+symbol     = "DF"
+kind       = "electrical"
+scope      = "25C"
+max        = 3
+unit       = "%"
+conditions = ""
+cite       = "DS p.1, DF, 3 % max."
+
+[param.ir]
+name       = "Insulation resistance"
+symbol     = "IR"
+kind       = "electrical"
+scope      = "25C"
+min        = 50
+unit       = "Mohm"
+conditions = ""
+cite       = "DS p.1, Insulation Resistance, 50 Mohm min."
+
+[param.aec_q200]
+name       = "Qualification"
+symbol     = ""
+kind       = "mechanical"
+scope      = "na"
+text       = "Qualified based on AEC-Q200"
+unit       = ""
+conditions = ""
+cite       = "DS p.1, AEC-Q200, Yes"
+
+[param.c_dc_10v]
+name       = "Capacitance change at 10 V DC (curve)"
+symbol     = "dC/C"
+kind       = "electrical"
+scope      = "25C"
+typ        = 0.5
+unit       = "%"
+conditions = "DC bias 10 V"
+cite       = "DS p.1, DC Bias Characteristic graph, red line, read at 10 V"
+curve      = true
+note       = "Read by eda.extract.curves from the drawn line. Typical, not a bound."
+
+[param.c_dc_16v]
+name       = "Capacitance change at 16 V DC (curve)"
+symbol     = "dC/C"
+kind       = "electrical"
+scope      = "25C"
+typ        = -2.7
+unit       = "%"
+conditions = "DC bias 16 V"
+cite       = "DS p.1, DC Bias Characteristic graph, red line, read at 16 V"
+curve      = true
+note       = "Read by eda.extract.curves from the drawn line. Typical, not a bound."
+
+[param.c_dc_25v]
+name       = "Capacitance change at 25 V DC (curve)"
+symbol     = "dC/C"
+kind       = "electrical"
+scope      = "25C"
+typ        = -10.5
+unit       = "%"
+conditions = "DC bias 25 V"
+cite       = "DS p.1, DC Bias Characteristic graph, red line, read at 25 V"
+curve      = true
+note       = "Read by eda.extract.curves from the drawn line. Typical, not a bound."
+
+[param.c_dc_30v]
+name       = "Capacitance change at 30 V DC (curve)"
+symbol     = "dC/C"
+kind       = "electrical"
+scope      = "25C"
+typ        = -16.1
+unit       = "%"
+conditions = "DC bias 30 V"
+cite       = "DS p.1, DC Bias Characteristic graph, red line, read at 30 V"
+curve      = true
+note       = "Read by eda.extract.curves from the drawn line. Typical, not a bound."
+
+[param.c_dc_40v]
+name       = "Capacitance change at 40 V DC (curve)"
+symbol     = "dC/C"
+kind       = "electrical"
+scope      = "25C"
+typ        = -28.0
+unit       = "%"
+conditions = "DC bias 40 V"
+cite       = "DS p.1, DC Bias Characteristic graph, red line, read at 40 V"
+curve      = true
+note       = "Read by eda.extract.curves from the drawn line. Typical, not a bound."
+
+[param.c_dc_50v]
+name       = "Capacitance change at 50 V DC (curve)"
+symbol     = "dC/C"
+kind       = "electrical"
+scope      = "25C"
+typ        = -39.8
+unit       = "%"
+conditions = "DC bias 50 V"
+cite       = "DS p.1, DC Bias Characteristic graph, red line, read at 50 V"
+curve      = true
+note       = "Read by eda.extract.curves from the drawn line. Typical, not a bound."
+
+[param.c_dc_65v]
+name       = "Capacitance change at 65 V DC (curve)"
+symbol     = "dC/C"
+kind       = "electrical"
+scope      = "25C"
+typ        = -54.2
+unit       = "%"
+conditions = "DC bias 65 V"
+cite       = "DS p.1, DC Bias Characteristic graph, red line, read at 65 V"
+curve      = true
+note       = "Read by eda.extract.curves from the drawn line. Typical, not a bound."
+
+[param.t_rise_1a]
+name       = "Self-heating at 1 A rms and 1 MHz (curve)"
+symbol     = "dT"
+kind       = "thermal"
+scope      = "na"
+typ        = 4.0
+unit       = "degC"
+conditions = "1 A rms, 1 MHz"
+cite       = "DS p.1, Ripple Temperature Rise Characteristics graph, green line (1 MHz), read at 1 A"
+curve      = true
+note       = "The highest of the three lines (100 kHz red, 500 kHz blue, 1 MHz green), so it reads high at a lower frequency. Typical, not a bound."
+
+[param.t_rise_1a5]
+name       = "Self-heating at 1.5 A rms and 1 MHz (curve)"
+symbol     = "dT"
+kind       = "thermal"
+scope      = "na"
+typ        = 9.0
+unit       = "degC"
+conditions = "1.5 A rms, 1 MHz"
+cite       = "DS p.1, Ripple Temperature Rise Characteristics graph, green line (1 MHz), read at 1.5 A"
+curve      = true
+note       = "The highest of the three lines (100 kHz red, 500 kHz blue, 1 MHz green), so it reads high at a lower frequency. Typical, not a bound."
+
+[param.t_rise_2a]
+name       = "Self-heating at 2 A rms and 1 MHz (curve)"
+symbol     = "dT"
+kind       = "thermal"
+scope      = "na"
+typ        = 16.0
+unit       = "degC"
+conditions = "2 A rms, 1 MHz"
+cite       = "DS p.1, Ripple Temperature Rise Characteristics graph, green line (1 MHz), read at 2 A"
+curve      = true
+note       = "The highest of the three lines (100 kHz red, 500 kHz blue, 1 MHz green), so it reads high at a lower frequency. Typical, not a bound."
+
+[param.t_rise_max]
+name       = "Highest self-heating at the surface"
+symbol     = ""
+kind       = "rec_op"
+scope      = "na"
+max        = 20
+unit       = "degC"
+conditions = "AC or pulse load; the surface stays below the maximum operating temperature too"
+cite       = "DS p.11 (0900766b815e1023.pdf), 11. Caution, 2-1 2), below 20 degC"
+unchecked  = "depends on the ripple current, not a DC net voltage; owner: module"
+note       = "Printed page 10, from the commercial grade specification C-MEGA-d of the same CKG series."
+
+[param.reflow]
+name       = "Highest soldering temperature, reflow only"
+symbol     = ""
+kind       = "abs_max"
+scope      = "na"
+max        = 250
+unit       = "degC"
+conditions = "at the metal cap surface; reflow soldering only"
+cite       = "DS p.10 (0900766b815e1023.pdf), 10. Soldering condition, 250 degC or less"
+unchecked  = "assembly, not a net voltage: above it the solder joint of the metal frame may melt; owner: assembly"
+note       = "Also p.16, 5-2 3). From the commercial grade specification C-MEGA-d of the same CKG series."
+
+[param.aging]
+name       = "Capacitance aging"
+symbol     = ""
+kind       = "electrical"
+scope      = "na"
+text       = "The capacitors have aging in the capacitance: no rate printed"
+unit       = ""
+conditions = ""
+cite       = "DS p.20 (0900766b815e1023.pdf), 11. Caution, 10 Capacitance aging"
+note       = "From the commercial grade specification C-MEGA-d of the same CKG series. Open item: ask TDK for the rate."
+
+[param.land_a]
+name       = "Land pattern dimension A: gap between the lands"
+symbol     = "A"
+kind       = "mechanical"
+scope      = "na"
+min        = 3.9
+max        = 4.3
+unit       = "mm"
+conditions = "Reflow soldering, CKG57N"
+cite       = "DS p.12 (0900766b815e1023.pdf), 3 Designing P.C. board, 3) recommended land dimensions, CKG57N, A"
+note       = "Printed page 11, from the commercial grade specification C-MEGA-d; the case size CKG57N is the same."
+
+[param.land_b]
+name       = "Land pattern dimension B: land length, outward"
+symbol     = "B"
+kind       = "mechanical"
+scope      = "na"
+min        = 1.5
+max        = 2.0
+unit       = "mm"
+conditions = "Reflow soldering, CKG57N"
+cite       = "DS p.12 (0900766b815e1023.pdf), 3 Designing P.C. board, 3) recommended land dimensions, CKG57N, B"
+note       = "Printed page 11, from the commercial grade specification C-MEGA-d; the case size CKG57N is the same."
+
+[param.land_c]
+name       = "Land pattern dimension C: land width across the part"
+symbol     = "C"
+kind       = "mechanical"
+scope      = "na"
+min        = 4.5
+max        = 5.0
+unit       = "mm"
+conditions = "Reflow soldering, CKG57N"
+cite       = "DS p.12 (0900766b815e1023.pdf), 3 Designing P.C. board, 3) recommended land dimensions, CKG57N, C"
+note       = "Printed page 11, from the commercial grade specification C-MEGA-d; the case size CKG57N is the same."
+
+[param.length]
+name       = "Length"
+symbol     = "L"
+kind       = "mechanical"
+scope      = "na"
+min        = 5.5
+typ        = 6.0
+max        = 6.5
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Dimensions, L"
+
+[param.width]
+name       = "Width"
+symbol     = "W"
+kind       = "mechanical"
+scope      = "na"
+min        = 4.5
+typ        = 5.0
+max        = 5.5
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Dimensions, W"
+
+[param.height]
+name       = "Height"
+symbol     = "T"
+kind       = "mechanical"
+scope      = "na"
+min        = 4.5
+typ        = 5.0
+max        = 5.5
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Dimensions, T"
+
+[param.term_l]
+name       = "Metal frame width"
+symbol     = "E"
+kind       = "mechanical"
+scope      = "na"
+min        = 1.3
+typ        = 1.6
+max        = 1.9
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Dimensions, E"
+
+[param.case_catalog]
+name       = "Listed in the current automotive catalog"
+symbol     = ""
+kind       = "mechanical"
+scope      = "na"
+text       = "10 uF, 5750, stacked, 5.00 +/-0.50 mm, +/-20 %, 100 V, X7R: CKG57NX7R2A106M500JJ"
+unit       = ""
+conditions = "catalog of December 2026"
+cite       = "DS p.9 (mlcc_automotive_megacap_en.pdf), Capacitance range table, X7R, 10 uF row, 100 V"
+
+[model]
+draw = "stacked_frame"
+
+[sources]
+"0900766b815e1023.pdf" = { url = "https://nonprod.docs.rs-online.com/98f0/0900766b815e1023.pdf", sha256 = "e7d3bbd2a1c74ec023a17aba666ca849eb1463e9145b5d363b0b92bcaa6c504c" }
+"mlcc_automotive_megacap_en.pdf" = { url = "https://product.tdk.com/system/files/dam/doc/product/capacitor/ceramic/mlcc/catalog/mlcc_automotive_megacap_en.pdf", sha256 = "0d908790222b7e64d9f878c7dabf0ab9db1d36e41d9cbdf5254537285ab44919" }
