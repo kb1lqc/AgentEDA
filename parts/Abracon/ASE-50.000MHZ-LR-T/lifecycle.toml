@@ -1,0 +1,13 @@
+# Lifecycle of ASE-50.000MHZ-LR-T (python -m eda.lc). Edited only by eda.lc; promote is the engineer's.
+
+[[rev]]
+n = 1
+hash = "a2726b98eefdc15b8ec045bb34567e2e38b14b5cb7b13f65561028faa18821a4"
+state = "Draft"
+
+[[rev.history]]
+from = ""
+to = "Draft"
+who = "eda.lc"
+date = "2026-12-25"
+reason = "python -m eda.newpart"

@@ -16,6 +16,7 @@ themselves keeps this licence and this notice. Each file was renamed to its part
 | `GCT/USB4105-GF-A` | `USB_C_Receptacle_USB2.0_16P`, 10.0.9 | `USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal`, 10.0.9 | `USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal`, 10.0.9 |
 | `Abracon/ARJM11A1-009-AB-EW2` | `RJ45_Bel_SI-60062-F`, 10.0.9, pins renumbered and named | `RJ45_Bel_SI-60062-F`, 10.0.9, edited | none |
 | `Abracon/ABM8-25.000MHZ-20-D1X-T` | `Crystal_GND24` | `Crystal_SMD_Abracon_ABM8G-4Pin_3.2x2.5mm`, edited | `Crystal_SMD_Abracon_ABM8G-4Pin_3.2x2.5mm` |
+| `Abracon/ASE-50.000MHZ-LR-T` | `ASE-xxxMHz` | `Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm` | none |
 | `Coilcraft/XAL6060` | `L`, 10.0.9, pin 1 dot added | `L_Coilcraft_XAL6060-XXX`, 10.0.9, pin 1 bar added | `L_Coilcraft_XAL6060-XXX`, 10.0.9 |
 | `Coilcraft/XAL6030` | `L`, 10.0.9, pin 1 dot added | `L_Coilcraft_XAL6030-XXX`, 10.0.9, pin 1 bar added | `L_Coilcraft_XAL6030-XXX`, 10.0.9 |
 | `TexasInstruments/LM5164` | `LM5164DDA`, 10.0.9 | `SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.71x3.4mm`, 10.0.9, edited | `SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.05mm`, 10.0.9 |
