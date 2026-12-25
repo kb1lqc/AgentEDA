@@ -19,7 +19,7 @@ Every block is analyzed this way and written up in this format. `blocks/HighSide
    - give each model a closed-form hand check.
 6. **Label estimates.** A result that uses a typical curve, an assumed value or a simplified model has `ESTIMATE` in its requirement statement or
    in the function's docstring. The pages show it as **(E)**.
-7. **Close the gaps.** `eda.coverage` must show no open rating row, and `eda.report` every requirement met.
+7. **Close the gaps.** `eda.coverage` must show no open rating row, and `eda.report` every requirement met, or named on the `# KNOWN FAILS:` line of `requirements.toml` and in the README.
 8. **A failed requirement stays failed** until the design changes or the engineer changes the requirement.
 
 ## Documents
@@ -63,4 +63,4 @@ HAND_CHECKS = (("h_i_far", "cab0_i", 0.03),)  # closed form, analysis result, re
 - a page is not what the current analysis gives, or a link goes nowhere.
 
 They cannot tell whether an equation in the text is the one the code runs, or whether every README claim is in the table. Whoever writes the page
-checks both, and an independent verifier checks them again.
+checks both, and an independent reviewer checks them again (`eda.peer`). The gates fail without a current record of that review.

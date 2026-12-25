@@ -759,8 +759,9 @@ Here: `HighSideSwitchMonitor`, a high-side switch and power monitor on one shunt
   PASS VSENSE-HEADROOM: margin 113.9 mV
   PASS INA-TJ: margin 78.99 degC
   ...
-  PASS TURNON-SOA-25: margin 0.3836
-PASS: HighSideSwitchMonitor 54 of 54 requirements met; <repo>/out/report/HighSideSwitchMonitor.md
+  PASS TURNON-SOA-25: margin 0.3341
+  ...
+FAIL: HighSideSwitchMonitor 57 of 58 requirements met; <repo>/out/report/HighSideSwitchMonitor.md
 ```
 `out/report/<Block>.md` has a table of limits, worst margins and results, then per requirement the inputs ranked by
 how far they move the margin, each with its library row and review state (`reviewed` / `unreviewed`). `eda.review list
@@ -773,7 +774,7 @@ R | HighSideSwitchMonitor:VSENSE-HEADROOM | unreviewed | - | requirement: Self-h
 ...
 2 | GCM188 | 61 rows | - | not used by any analysis: not needed for release; 31 corroborated
 ...
-168 rows due for release: 54 block requirements, 6 pins/footprint, 108 used by an analysis; 317 other rows, not used by any analysis, not needed for release; 150 of them corroborated
+176 rows due for release: 58 block requirements, 6 pins/footprint, 112 used by an analysis; 316 other rows, not used by any analysis, not needed for release; 149 of them corroborated
 ```
 
 ### Part numbers and design numbers (eda.roles)
@@ -791,7 +792,7 @@ HighSideSwitchMonitor:
   ...
 PASS: 1 blocks, 0 problems
 ```
-It also fails when an MPN is not of the role's `part`, when `analysis.py` does not load a compared part, and when it loads
+It also fails when a `[[connect]]` group names a role that does not exist, when an MPN is not of the role's `part`, when `analysis.py` does not load a compared part, and when it loads
 a part no role uses. A part on the other side of the block's ports whose rows the analysis reads (the MCU of an interface)
 goes in `topology.toml` as `[external]`, `<part> = "why"`; `eda.coverage` leaves its limits to the block that holds it. `eda.check` (all blocks), `eda.report`, `eda.netcheck` and `eda.lc promote` of a block run it, so a
 swapped part cannot keep the old margins. On a disagreement ask the engineer which of the two is right; never change
@@ -807,7 +808,7 @@ current-measurement = ["INA229 MONITOR", "SPI"]
 ```
 ```
 .venv/bin/python -m eda.figures HighSideSwitchMonitor
-blocks/HighSideSwitchMonitor/figures/sheet.svg | 1671 KiB
+blocks/HighSideSwitchMonitor/figures/sheet.svg | 1762 KiB
 ...
 PASS: 3 figures
 ```
@@ -824,15 +825,17 @@ A group box with no bold title at its top-left corner, or two, is an error.
 `blocks/<Block>/README.md` is generated from `README.in.md`, which holds the prose; the `block-readme` skill says what
 belongs in it. `ANALYSIS.md`, the math behind the README, is generated from `ANALYSIS.in.md` in the same run; its format is in
 [BLOCK_ANALYSIS.md](BLOCK_ANALYSIS.md). Draw the figures first. `eda.readme new <Block>` writes a first template of each: the ports, a
-section and figure per circuit, and `TODO` where prose is due (one that exists is kept). Every README needs the `Specification`/`Value`
-and `Port`/`Function` tables, a `## Theory of Operation` of at least 120 words, `## Open Risks`, and in each section with a circuit's figure
-a `### How It Works` of at least 80 words and a `Set by`/`Function`/`Worst case` table (the section with the port table needs neither).
+section and figure per circuit, and `TODO` where prose is due (one that exists is kept). The template also draws a block diagram from the
+sheet's connections and lists the `Set by` parts. Every README needs `{{status}}`, the `Specification`/`Value`
+and `Port`/`Function` tables, a `## Theory of Operation` of at least 120 words with a `mermaid` block diagram, `## Open Risks`, and in each section with a circuit's figure
+a `### How It Works` of at least 80 words, a `math` block with numbers from tags, and a `Set by`/`Function`/`Worst case` table (the section with the port table needs neither).
+A designator the sheet does not have, or an unmet requirement not named under Open Risks, is an error too.
 Without one of them nothing is written and the gates fail, and they fail on a block that has a schematic but no `README.in.md`. `eda.readme <Block>` renders it:
 ```
 .venv/bin/python -m eda.readme HighSideSwitchMonitor
 TYPED | line 14: 12 ft
 ...
-PASS: wrote blocks/HighSideSwitchMonitor/README.md, blocks/HighSideSwitchMonitor/ANALYSIS.md; 0 to write, 53 typed numbers to check
+PASS: wrote blocks/HighSideSwitchMonitor/README.md, blocks/HighSideSwitchMonitor/ANALYSIS.md; 0 to write, 61 typed numbers to check
 ```
 `TODO` and `PORT` lines (a sheet port the text never names) are work left; `TYPED` lines are numbers typed into the prose,
 to be looked at: a constant with a source, or something that should be a tag. The tags:
@@ -843,6 +846,7 @@ to be looked at: a constant with a source, or something that should be a tag. Th
 | `{{figure <circuit> \| <caption>}}` | the figure of a circuit with its numbered caption |
 | `{{caption figure <label> \| <caption>}}`, `{{caption table ...}}` | the numbered caption of any other figure or table |
 | `{{ref figure <label>}}`, `{{ref table <label>}}` | "Figure 3" |
+| `{{status}}` | the state line: lifecycle state, requirements met, links |
 | `{{requirements}}` (ANALYSIS.in.md only) | the table of every requirement: limit, margin, method, math section |
 
 Names: `design.<key>`; per requirement `limit.<ID>`, `margin.<ID>`, `most.<ID>` (limit less margin, the worst case under an
@@ -851,6 +855,31 @@ upper limit) and `least.<ID>` (limit plus margin); `n_req`, `n_met`; and what `v
 cannot be read (`{{2*name}}`), or a value the text does not use, is an error and nothing is written. `eda.readme --check` fails when a README is not what its
 template renders to now, so a changed margin shows up in the gates (`tests/test_readme.py`); rerun `eda.readme <Block>`
 and reread the prose around it.
+
+### Building a block (eda.block)
+
+`eda.block <Block>` runs the steps of a block in order, does each that a script can do, and stops at the first that needs a person or an agent: requirements, topology,
+analysis, coverage, schematic, figures, drafts, design review, pages, page review. Run it again after each step; it exits 0 only with `DONE`. For a block just changed:
+```
+.venv/bin/python -m eda.block LM65635Buck3V3
+ok | requirements
+...
+design review | give out/peer/LM65635Buck3V3-design.md to a fresh agent, fix what it finds, then eda.peer record
+NEXT: LM65635Buck3V3: design review, 7 of 10 steps done
+```
+An unmet requirement stops it, unless the engineer has it on the `# KNOWN FAILS:` line of `requirements.toml` (ids up to the first full stop or bracket).
+
+### Independent reviews (eda.peer)
+
+Every block has two, each by a fresh agent that wrote none of it: `design` (requirements, topology, analysis, tests, schematic) and `page` (README, ANALYSIS, figures).
+```
+.venv/bin/python -m eda.peer brief LM65635Buck3V3 design      # writes out/peer/LM65635Buck3V3-design.md: parts, datasheets, what to check, the report format
+.venv/bin/python -m eda.peer record LM65635Buck3V3 out/peer/LM65635Buck3V3-design.json
+.venv/bin/python -m eda.peer --check
+```
+`record` writes `blocks/<Block>/peer.toml` with the sha256 of every file reviewed. It refuses a report on older content, and one with a finding left. A finding only the
+engineer can settle goes under Open Risks, and its `risk` field repeats words of that entry. After any later change the record is out of date, `--check` and the gates
+(`tests/test_peer.py`) fail, and the next brief names the changed files. It is not an engineer's review mark, and marks do not make it out of date.
 
 ### What-if on another board (eda.report --design)
 
@@ -861,12 +890,12 @@ number the changed values no longer describe; it does not fail the what-if.
 ```
 .venv/bin/python -m eda.report HighSideSwitchMonitor --design vbus_hi_v=48.0
   ...
-  FAIL TURNON-SOA: margin -0.07983
-  FAIL SHORT-ON-TJ: margin -20.63 degC
+  FAIL TURNON-SOA: margin -0.3443
+  FAIL BUS-IN-PEAK: margin -1.147 V
   ...
-FAIL: HighSideSwitchMonitor what-if (vbus_hi_v = 48.0): 46 of 54 requirements met; nothing written
+FAIL: HighSideSwitchMonitor what-if (vbus_hi_v = 48.0): 50 of 58 requirements met; nothing written
 ```
-At 37.8 V TURNON-SOA has 0.206 of margin; at 48 V the turn-on breaks the FET's SOA and a turn-on into a short overheats it.
+At 37.8 V TURNON-SOA has 0.0601 of margin; at 48 V the turn-on breaks the FET's SOA and a cable short takes the bus past a rating.
 So the block as designed does not carry to a 48 V board.
 
 ### Rating coverage (eda.coverage)

@@ -1,0 +1,46 @@
+# Independent reviews of HighSideSwitchMonitor (python -m eda.peer record). Not an engineer's review mark.
+
+[design]
+date = "2026-12-25"
+reviewer = "fresh read-only agent"
+checked = [
+    "ramp dV/dt = (V(BST-SRC) - VGS)/(R4 C2) against eq. 3 and the netlist (PU-R4-gate, PD on gate, R2-C2 to GND): tps4800-q1 p.15-16",
+    "pin wiring of U1 (PD/PU, INP, OV, EN/UVLO, FLT, FLT_GD, CS_SEL, SCP_TEST): tps4800-q1 p.3-4 and exported netlist",
+    "V(BST-SRC), V(G_GOOD), V(SCP) rows: tps4800-q1 p.6-7",
+    "Vth typ 3.27 V at 0 degC, 3.15 V at 25 degC, 1.93 V at 175 degC, 115 uA curve: ISC035N10NM5LF2 p.9 Diagram 11",
+    "slow corner and START-BLANK with the 0 degC threshold rise: analysis.py; eda.report 57 of 58, TURNON-VMAX the only fail; block tests pass",
+    "BUVL/BOVL/SOVL LSBs, SLOWALERT and ALATCH: ina229 p.25-27",
+    "schematic notes (inrush 0.57-2.54 A, ramp times, UVLO/OV rule) against analysis.py",
+    "KNOWN FAILS, OI-restart, OI-other-ov and the FAULT_N firmware rule in requirements.toml against README.in.md",
+    "START-BLANK statement matches req_start_blank (Vth max plus its typical rise to 0 degC): analysis.py, ISC035N10NM5LF2 p.9",
+]
+risks = [
+    "After a bus voltage jump the channel can still turn itself back on.",
+    "A start into full load is not proven above",
+]
+
+[design.files]
+"requirements.toml" = "7863b9f374d54db0270a3367663a31f22b5bcc7bbcbfcb5986031f165265de7d"
+"topology.toml" = "4282b7c192952217f88f15e6820fb9a1da507125c9ef5c92a26d3c3b0ee7170a"
+"analysis.py" = "7709a9b6292eba5b5c06a5f7db4fab1ba8121eb1a58cb9abeb49367363a5766c"
+"test_HighSideSwitchMonitor.py" = "ba1771cbd911c04b9b78080253162071c33f493663226bff3f9d56660333d378"
+"HighSideSwitchMonitor.kicad_sch" = "9cb83fe6b0f48dba238652663852eebff7770c86399f2caa2353ce5a9c89d512"
+
+[page]
+date = "2026-12-25"
+reviewer = "fresh read-only agent"
+checked = [
+    "theory step 4, How It Works voltage window, fault table and Open Risks restart entry against tps4800-q1 p.3-4 and ina229 p.25",
+    "firmware steps 1-8, including the step 2 timeout (90 ms) and ALERT_N abort and step 6, against readme_values.py and ina229 p.25-27",
+    "BUVL C66h and BOVL 2FDBh with the R13 factor: ina229 p.26-27",
+    "cable-short overvoltage risk: both outcomes stated",
+    "soft start text, equations and slow-corner values against analysis.py; tps4800-q1 p.15-16",
+    "eda.readme --check: 0 problems (rendered pages and figures current)",
+]
+risks = []
+
+[page.files]
+"README.in.md" = "25682da15c8f1902341606b56d52bb91589f966eaa653516f4d8db95b9a6268d"
+"ANALYSIS.in.md" = "52acfd4df4c8ed9e7df90a79f61bd0da25704cba4183a38d722cdaf8e946f517"
+"readme_values.py" = "b0f2a3efb3e39a3fe5891edafdd89ee073ce0ed8db629bdf5b951f39e3231261"
+"figures/figures.toml" = "ca9f84e53dad78517a1aa193dd86275ebab92808d491c8cfa905dc157d28b833"

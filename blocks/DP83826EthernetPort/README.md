@@ -4,9 +4,7 @@
 One isolated 10/100 Mbit/s Ethernet port: a DP83826E transceiver (PHY), its 50 MHz oscillator, and an RJ45 jack with a built-in transformer. It
 connects to the RMII pins of an [STM32H723Core](../STM32H723Core/README.md) block and clocks both chips.
 
-Draft: not reviewed, not built. Values are worst case unless called nominal, and **(E)** marks an estimate from a typical value, an assumption or a
-model. 26 of 26 [requirements](requirements.toml) are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The
-reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
+**Draft, revision 1.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 26 of 26 [requirements](requirements.toml) are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
 
 > **The jack J1 is accepted for now, not for release** (engineer, 2026-12-25). See [Open Risks](#open-risks).
 
@@ -70,9 +68,21 @@ flowchart LR
 **One clock.** RMII sends no clock with the data, so both chips must run from the same one. Y1 feeds each chip through its own resistor, R9 and R10, which keeps
 reflections on one line off the other. TI calls this follower mode: U1 takes the 50 MHz instead of making it.
 
+**Data rate.** Two data lines carry one bit each per clock cycle:
+
+```math
+2\ bits \cdot 50\ MHz = 100\ Mbit/s
+```
+
 **Mode resistors.** At power-up, and again at every reset, U1 reads some of its pins as high or low. Weak resistors inside U1 pull these pins down, and R2, R3 and R4
 pull three of them up. The yellow LED pin is the exception: it is pulled up inside U1 and must read high, or RMII is not possible. That pin and the R4 pin are read
-only at power-up. After that the same pins carry signals. Anything else that pulls on them during reset changes the mode, and that is why the MCU's pull-ups must stay off.
+only at power-up. Each pull-up and the pull-down inside U1 form a divider that must land above the level U1 reads as high. At worst, with leakage:
+
+```math
+V_{pin} = \frac{V/R - I_{leak}}{1/R + 1/R_{pd}} = \frac{ 3.20/2602 - 25\,µA}{1/2602 + 1/7500 } = 2.33\ V, \qquad needed\ 1.3\ V
+```
+
+After that the same pins carry signals. Anything else that pulls on them during reset changes the mode, and that is why the MCU's pull-ups must stay off.
 
 **Bias.** R1 is the bias resistor of U1. TI asks for this value within ±1 %. U1 makes its internal supplies from 3.3 V by itself.
 
@@ -89,7 +99,8 @@ only at power-up. After that the same pins carry signals. Anything else that pul
 ### RMII Timing
 
 Both chips send and read on the same clock edge, so clock and data must arrive together. **The board must keep them within 1 ns of each
-other, and all 50 MHz wiring together below 8 pF.** Route RMII as 50 Ω traces, under 5 cm if possible and never over 15 cm. Route the cable
+other, and all 50 MHz wiring together below 8 pF.** That limit covers the wiring from Y1 to both chips, so keep those two traces to a few
+centimeters in total. Route the data lines as 50 Ω traces, under 5 cm if possible and never over 15 cm. Route the cable
 pairs as 100 Ω differential pairs. Time left after that ([math](ANALYSIS.md#rmii-timing)):
 
 | Direction | Setup time left | Hold time left |
@@ -111,6 +122,13 @@ voltage, not a current.
 
 **Discharge.** D1 sits on the U1 side of the transformer and shunts a spike on the pairs to `GND`. A discharge into the shield takes another way: from `CHASSIS` to the
 enclosure. C2 joins `CHASSIS` to `GND` for fast signals only, which holds down radiated noise, and R8 and R11 let slow charge leak away.
+If the enclosure bond is missing, C2 takes the whole discharge. The charge of the test generator spreads over both capacitors **(E)**:
+
+```math
+V_{C2} = V_{ESD}\,\frac{C_{ESD}}{C_{ESD} + C_{2,avg}} = 8\,kV \cdot \frac{ 150\,pF}{ 150\,pF + 5.95\,nF} = 197\ V, \qquad rated\ 630\ V
+```
+
+C2 loses capacitance as its voltage rises, so the equation uses its average over the charge-up and not its printed value.
 
 **LEDs.** The two LEDs are wired in opposite directions because their pins are also read at start-up: the green one keeps its pin low, the yellow one
 keeps its pin high.
@@ -140,7 +158,8 @@ keeps its pin high.
 flowchart TD
     P["V3V3 up"] -->|"wait 50 ms"| R["PHY_RST_N low for 25 µs or more"]
     R -->|"wait 2 ms"| C["Check the mode registers"]
-    C -->|"wrong"| R
+    C -->|"wrong, first time"| R
+    C -->|"wrong again"| F["Report a fault:<br/>power cycle needed"]
     C -->|"right"| V["Write 4A40h to register 030Eh"]
     V --> L["Poll register 10h"]
     L -->|"link up, auto-negotiation done"| M["Set the MCU to the same speed and duplex"]
@@ -150,10 +169,11 @@ flowchart TD
 
 *Start-up and link. The resistors set every mode. The one register write is for 10 Mbit/s.*
 
-1. **Keep the MCU's pull-ups off** on `RMII_RXD0`, `RMII_RXD1` and `RMII_CRS_DV`, always.
+1. **Set up the MCU pins first.** Set all RMII, `RMII_MDC` and `RMII_MDIO` pins to output speed 10 (OSPEEDR) and turn on the I/O compensation cell. The timing above is specified only that way,
+   and at the lowest speed setting the MCU cannot drive 50 MHz data. **Keep its pull-ups off** on `RMII_RXD0`, `RMII_RXD1` and `RMII_CRS_DV`, always.
 2. **Always reset the PHY after power-up.** Y1 can take 2 ms to start, and the PHY needs a reset when its clock comes late.
-3. Check that the PHY read its modes correctly. If it did not, reset it again. If that does not help, switch `V3V3` off until it is
-   below 0.3 V, because two pins are read only at power-up. Then report a fault.
+3. Check that the PHY read its modes correctly. If it did not, reset it once more. If that does not help, report a fault:
+   two pins are read only at power-up, so the board must be powered down until `V3V3` is below 0.3 V. This block cannot do that itself.
 
    | Register | Expect | Meaning |
    |---|---|---|

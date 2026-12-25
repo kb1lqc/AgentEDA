@@ -109,6 +109,9 @@ def check(block_dir, root=ROOT, changes=None):
                 problems.append(f"role {name}: {key} is not in [design]")
             elif not agrees(prop, states[prop], design[key]):
                 problems.append(f"role {name}: MPN {mpn} has {prop} {show(states[prop])}, [design] {key} is {show(design[key])}")
+    named = {(str(m).split(".")[0], c.get("net") or c.get("name") or "a [[connect]] group")
+             for c in topo.get("connect", []) for k in ("contains", "exact") for m in c.get(k, []) if "." in str(m)}
+    problems += [f"[[connect]] names {r}, which is no role ({where})" for r, where in sorted(named) if r not in roles]
     external = topo.get("external", {})
     for name, why in external.items():
         try:

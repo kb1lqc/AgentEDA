@@ -96,6 +96,11 @@ part = "GCM21B"
 mpn = "GCM21BR71E105KA56L"
 design = {value = "cvref_f", tolerance = "cvref_tolerance", dielectric = "cvref_dielectric", voltage = "cvref_rated_v"}
 
+[role.C_VREF_HF]
+part = "GCM188"
+mpn = "GCM188R71H104KA57D"
+design = {value = "cvref_hf_f", tolerance = "cvref_tolerance", dielectric = "cvref_dielectric", voltage = "cvref_hf_rated_v"}
+
 [role.C_VCAP1]
 part = "GCM21B"
 mpn = "GCM21BR71C225KA64L"
@@ -169,7 +174,7 @@ contains = ["U.17", "U.30", "U.39", "U.52", "U.62", "U.72", "U.84", "U.108", "U.
 [[connect]]
 id = "GND"
 what = "every ground pin and every capacitor return on GND"
-contains = ["U.16", "U.38", "U.51", "U.61", "U.83", "U.94", "U.107", "U.120", "U.130", "U.31", "C_VDD1.2", "C_VDD2.2", "C_VDD3.2", "C_VDD4.2", "C_VDD5.2", "C_VDD6.2", "C_VDD7.2", "C_VDD8.2", "C_VDD9.2", "C_VDD10.2", "C_VDD11.2", "C_BULK.2", "C_VDDA.2", "C_VDDA_HF.2", "C_USB.2", "C_USB_HF.2", "C_VBAT.2", "C_VREF.2", "C_VCAP1.2", "C_VCAP2.2", "C_NRST.2", "C_X1.2", "C_X2.2", "R_BOOT.2", "SW_RESET.2", "J_DEBUG.3", "J_DEBUG.5", "J_DEBUG.9", "D_LED.1", "Y1.2", "Y1.4"]
+contains = ["U.16", "U.38", "U.51", "U.61", "U.83", "U.94", "U.107", "U.120", "U.130", "U.31", "C_VDD1.2", "C_VDD2.2", "C_VDD3.2", "C_VDD4.2", "C_VDD5.2", "C_VDD6.2", "C_VDD7.2", "C_VDD8.2", "C_VDD9.2", "C_VDD10.2", "C_VDD11.2", "C_BULK.2", "C_VDDA.2", "C_VDDA_HF.2", "C_USB.2", "C_USB_HF.2", "C_VBAT.2", "C_VREF.2", "C_VREF_HF.2", "C_VCAP1.2", "C_VCAP2.2", "C_NRST.2", "C_X1.2", "C_X2.2", "R_BOOT.2", "SW_RESET.2", "J_DEBUG.3", "J_DEBUG.5", "J_DEBUG.9", "D_LED.1", "Y1.2", "Y1.4"]
 
 [[connect]]
 id = "VCAP"
@@ -178,8 +183,8 @@ exact = ["U.71", "U.106", "C_VCAP1.1", "C_VCAP2.1"]
 
 [[connect]]
 id = "VREF"
-what = "VREF+ with its 1 uF, out to the VREF port"
-contains = ["U.32", "C_VREF.1"]
+what = "VREF+ with its 1 uF and 100 nF (DS p.170, Figure 38), out to the VREF port"
+contains = ["U.32", "C_VREF.1", "C_VREF_HF.1"]
 
 [[connect]]
 id = "NRST"
@@ -262,7 +267,9 @@ cvref_f = 1e-06
 cvref_tolerance = "+/-10%"
 cvref_rated_v = 25.0
 cvref_dielectric = "X7R"
-cvref_board_max_f = 2e-07
+cvref_hf_f = 1e-07
+cvref_hf_rated_v = 50.0
+cvref_board_max_f = 1e-07
 cx_f = 1e-11
 cl_extra_f = 2e-12
 spi_hz = 7000000.0
@@ -295,7 +302,9 @@ cvref_f = "DS p.181, Table 88, CL typ: VREFBUF load capacitor"
 cvref_tolerance = "DESIGN CHOICE 2026-12-24"
 cvref_rated_v = "DESIGN CHOICE 2026-12-24: 25 V part in 0805, little loss at 2.5 V"
 cvref_dielectric = "DESIGN CHOICE 2026-12-24"
-cvref_board_max_f = "DESIGN CHOICE 2026-12-24: the most capacitance a board may add at the VREF port. Parameter"
+cvref_hf_f = "STM32H723 DS p.170, Figure 38: 1 uF in parallel with 100 nF where VREF+ is not tied to VDDA (added 2026-12-25, found by independent review)"
+cvref_hf_rated_v = "library part GCM188R71H104KA57D"
+cvref_board_max_f = "DESIGN CHOICE 2026-12-25 (was 0.2 uF): the most capacitance a board may add at the VREF port, lowered to make room for C_VREF_HF under the 1.5 uF limit. Parameter"
 cx_f = "DESIGN CHOICE 2026-12-24: with about 10 pF of pin and board capacitance per pin (AN5419 Rev 3 p.25, rough estimate) each pin has 20 pF, 10 pF in series: the crystal's rated load (OI-layout-cx: retrim after layout)"
 cl_extra_f = "ASSUMPTION: load capacitance above the crystal's rated CL if the stray is higher than estimated, for XTAL-START"
 spi_hz = "engineer 2026-12-24 (/grill-block): 7 MHz, so one bus serves 16 chips at 5 kHz; 10 MHz only after the edges are measured (OI-spi-edge). Parameter"

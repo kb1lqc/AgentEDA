@@ -3192,7 +3192,7 @@
 		)
 		(uuid "1b53dc36-28e6-529e-ab2c-5c57b21e89cd")
 	)
-	(text "R4 (R_GATE), C2 (C_GATE) set inrush 1.45-2.71 A into 200 uF (DS eq. 3)\nR2 (R_DAMP) ~10 ohm damping (DS p.16)\nPD tied to the gate: fast turn-off (DS p.16)"
+	(text "R4 (R_GATE), C2 (C_GATE) set inrush 0.57-2.54 A into 200 uF (E)\nR2 (R_DAMP) ~10 ohm damping (DS p.16)\nPD tied to the gate: fast turn-off (DS p.16)"
 		(exclude_from_sim no)
 		(at 289.56 138.08 0)
 		(effects
@@ -3261,7 +3261,7 @@
 		)
 		(uuid "3cb7256e-8d30-57e9-b1ef-1f7b000b1b41")
 	)
-	(text "INP: active high, from EN through R11; U2 ALERT pulls it low\nEN low-high toggle clears a latch (DS p.19)"
+	(text "INP: active high, from EN through R11; U2 ALERT pulls it low\nEN low-high toggle clears a latch (DS p.19). UVLO/OV do not latch: on FAULT_N firmware takes EN low"
 		(exclude_from_sim no)
 		(at 127 80.8 0)
 		(effects
@@ -3283,7 +3283,7 @@
 		)
 		(uuid "58cce737-09bb-5c91-910f-6fb7e499f9fe")
 	)
-	(text "100kΩ\n0603\n0.1%"
+	(text "150kΩ\n0603\n0.1%"
 		(exclude_from_sim no)
 		(at 307.34 86.81 0)
 		(effects
@@ -3350,7 +3350,7 @@
 		)
 		(uuid "8435bc71-87b5-53a9-a2ff-3f7e6f40de72")
 	)
-	(text "Any load, 10.8-37.8 V, <= 6 A, with 0-200 uF: inrush 1.45-2.71 A at turn-on\nTurn-on ramp 0.80-1.49 ms at 10.8 V, 2.79-5.22 ms at 37.8 V\nStart one channel at a time (firmware)\nTurn-on into a short: U2 ALERT pulls INP low; firmware sets the limit first"
+	(text "Any load, 10.8-37.8 V, <= 6 A, with 0-200 uF: inrush 0.57-2.54 A at turn-on (E)\nTurn-on ramp 0.8-3.8 ms at 10.8 V, 3.0-13.2 ms at 37.8 V\nStart one channel at a time (firmware)\nTurn-on into a short: U2 ALERT pulls INP low; firmware sets the limit first"
 		(exclude_from_sim no)
 		(at 129.2214 53.44 0)
 		(effects
@@ -6342,7 +6342,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "ERA3AEB104V"
+		(property "Value" "ERA3AEB154V"
 			(at 316.23 92.71 0)
 			(hide yes)
 			(show_name no)
@@ -6399,7 +6399,7 @@
 				)
 			)
 		)
-		(property "MPN" "ERA3AEB104V"
+		(property "MPN" "ERA3AEB154V"
 			(at 314.96 96.52 0)
 			(hide yes)
 			(show_name no)

@@ -89,5 +89,5 @@ The session is done when the frontier is empty. Then show the agreed changes as 
 
 Ask whether this is the shared understanding. Only on the engineer's approval edit `requirements.toml`,
 `topology.toml` and `analysis.py`, then run `eda.report <Block>`, `eda.coverage <Block>` and the "After every change"
-gates and quote the new margins and coverage line. Never loosen a limit, a corner or a derating to turn a FAIL into a PASS without the engineer naming that
+gates and quote the new margins and coverage line. The change makes the independent reviews out of date: run `eda.block <Block>` and do what it names until it prints `DONE`. Never loosen a limit, a corner or a derating to turn a FAIL into a PASS without the engineer naming that
 change; an answer in a grill is not a review mark, and reviewed requirements are stamped only through `/review`.

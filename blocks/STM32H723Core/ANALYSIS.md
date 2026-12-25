@@ -16,15 +16,15 @@ The math behind the numbers in the [README](README.md). [analysis.py](analysis.p
 | Junction temperature | 100 °C | [Junction Temperature](#junction-temperature) |
 | Heat with the junction at or below 105 °C | 0.96 W | [Board Cooling](#board-cooling) |
 | Board to air at 40, 50 and 60 °C air, rounded down | 31, 20, 10 °C/W | [Board Cooling](#board-cooling) |
-| Capacitance a board may add at `VREF` | 0.2 µF | [Reference Capacitor](#reference-capacitor) |
-| `VREF` capacitance | 0.77 to 1.46 µF | [Reference Capacitor](#reference-capacitor) |
+| Capacitance a board may add at `VREF` | 0.1 µF | [Reference Capacitor](#reference-capacitor) |
+| `VREF` capacitance | 0.77 to 1.49 µF | [Reference Capacitor](#reference-capacitor) |
 | Boot pin below its limit | 0.71 V | [Boot Level](#boot-level) |
 | `SCLK` high time | 44.5 ns | [SPI Edges](#spi-edges) |
 | Crystal start-up | 1.11 mA/V | [Crystal Start-Up](#crystal-start-up) |
 | LED current | 1.98 mA | [LED Current](#led-current) |
 | Reading 16 SPI chips | 149 µs | [SPI Time](#spi-time) |
 
-Part numbers such as R3 are in the README's figures: C20 with the [ports](README.md#ports), the others with the
+Part numbers such as R3 are in the README's figures: C20 and C24 with the [ports](README.md#ports), the others with the
 [clock, reset, boot, debug and SPI circuits](README.md#clock-reset-boot-debug-and-spi).
 
 ## Supply Current
@@ -82,10 +82,10 @@ The internal reference is stable only with 0.5 to 1.5 µF on `VREF`. Tolerance a
 C_{min} = C_{20}\,(1 - tol)(1 - tc) = 1 \cdot 0.765 = \mathbf{ 0.765\ µF}
 ```
 ```math
-C_{max} = C_{20}\,(1 + tol)(1 + tc) + C_{board} = 1 \cdot 1.265 + 0.2 = \mathbf{ 1.465\ µF}
+C_{max} = (C_{20} + C_{24})(1 + tol)(1 + tc) + C_{board} = (1 + 0.1) \cdot 1.265 + 0.1 = \mathbf{ 1.491\ µF}
 ```
 
-Capacitance lost to DC voltage and aging is not included.
+C24 is left out of the minimum, which is on the safe side. Capacitance lost to DC voltage and aging is not included.
 
 ## Boot Level
 
@@ -161,7 +161,7 @@ own model, inside the function. Statements are in [requirements.toml](requiremen
 | `START-UP` | 2.78 V | 421 mV | corners of 1 | [analysis.py](analysis.py) |
 | `USB-SUPPLY` | 3 V | 201 mV | corners of 1 | [analysis.py](analysis.py) |
 | `VREF-SUPPLY` | 2.8 V | 401 mV | corners of 1 | [analysis.py](analysis.py) |
-| `VREF-CAP-MAX` | 1.5 uF | 35 nF | corners of 1 | [Reference Capacitor](#reference-capacitor) |
+| `VREF-CAP-MAX` | 1.5 uF | 8.5 nF | corners of 1 | [Reference Capacitor](#reference-capacitor) |
 | `VREF-CAP-MIN` | 500 nF | 265 nF | corners of 1 | [Reference Capacitor](#reference-capacitor) |
 | `BOOT-LOW` | 0 V | 0.708 V | corners of 2 | [Boot Level](#boot-level) |
 | `SPI-READ` | 200 us | 51.47 us | direct | [SPI Time](#spi-time) |

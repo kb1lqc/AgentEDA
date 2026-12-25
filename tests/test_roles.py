@@ -27,6 +27,10 @@ def test_the_block_agrees_and_every_series_role_is_listed():
     assert problems == [] and len(lines) == 19  # 23 roles less U, U_MON, Q1 and D_OUT
 
 
+def test_a_connection_to_a_role_that_is_gone_is_found(tmp_path):
+    assert any("[[connect]] names GONE" in p for p in edited(tmp_path, ('"R_GATE.2"', '"GONE.2"')))
+
+
 @pytest.mark.parametrize("old, new, want", [
     ("rshunt_ohm = 0.005", "rshunt_ohm = 0.01", "WSK25125L000FEA has value 0.005, [design] rshunt_ohm is 0.01"),
     ("WSK25125L000FEA", "WSK2512R0500FEA", "WSK2512R0500FEA has value 0.05, [design] rshunt_ohm is 0.005"),
@@ -73,12 +77,12 @@ def test_a_swapped_shunt_fails_the_report_and_the_netlist_check(tmp_path, monkey
     monkeypatch.setattr(report, "ROOT", root)
     assert report.main([BLOCK.name]) == 1
     out = capsys.readouterr().out
-    assert "FAIL parts: role SHUNT" in out and re.search(r"FAIL: \S+ 54 of 54 requirements met, but the margins are not for", out)
+    assert "FAIL parts: role SHUNT" in out and re.search(r"FAIL: \S+ 57 of 58 requirements met, but the margins are not for", out)
     assert "not for the parts of the block" in (root / "out/report" / f"{BLOCK.name}.md").read_text()
 
 
 def test_a_what_if_only_notes_it(capsys):
-    assert report.main([BLOCK.name, "--design", "r_alert_ohm=12000.0"]) == 0
+    assert report.main([BLOCK.name, "--design", "r_alert_ohm=12000.0"]) == 1  # TURNON-VMAX, a known fail
     assert "NOTE role R_ALERT" in capsys.readouterr().out
 
 

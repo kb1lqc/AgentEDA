@@ -63,6 +63,44 @@ def circuits(sheet):
     return out
 
 
+def symbols(sch):
+    """{designator: (role, (x, y) in mm)} of the parts on a sheet, power symbols left out."""
+    out = {}
+    for m in re.finditer(r"\n\t\(symbol\n(.*?)\n\t\)", sch, re.S):
+        ref = re.search(r'\(property "Reference" "([^"]+)"', m[1])[1]
+        role = re.search(r'\(property "Role" "([^"]*)"', m[1])
+        at = re.search(rf"\(at {NUM} {NUM}", m[1])
+        if ref[0] != "#":
+            out.setdefault(ref, (role[1] if role else "", (float(at[1]), float(at[2]))))
+    return out
+
+
+def nets(sch, circuits):
+    """({port: [circuit, ...]}, {local label: [circuit, ...]}): the circuits each named net shows up in."""
+    home = {b: c for c, titles in circuits.items() for b in titles}
+    at = {home[t]: [] for t in home}
+    for t, r in boxes(sch).items():
+        if t in home:
+            at[home[t]].append(r)
+    out = {"hierarchical_label": {}, "label": {}}
+    for m in re.finditer(rf'\n\t\((hierarchical_label|label) "([^"]+)"\s*(?:\(shape \w+\)\s*)?\(at {NUM} {NUM}', sch):
+        x, y = float(m[3]), float(m[4])
+        for c, rs in at.items():
+            if any(r[0] <= x <= r[2] and r[1] <= y <= r[3] for r in rs) and c not in out[m[1]].setdefault(m[2], []):
+                out[m[1]][m[2]].append(c)
+    return out["hierarchical_label"], out["label"]
+
+
+def parts_of(sch, circuits):
+    """{circuit: [(designator, role), ...]} by the group box each part stands in, in designator order."""
+    where, out = boxes(sch), {c: [] for c in circuits}
+    for ref, (role, (x, y)) in sorted(symbols(sch).items(), key=lambda i: (i[0].rstrip("0123456789"), int(re.sub(r"\D", "", i[0]) or 0))):
+        for c, titles in circuits.items():
+            if any(where[t][0] <= x <= where[t][2] and where[t][1] <= y <= where[t][3] for t in titles):
+                out[c].append((ref, role))
+    return out
+
+
 def _extent(el):
     """(x0, y0, x1, y1) of a drawn element, or None (KiCad plots in mm, absolute coordinates)."""
     tag = el.tag.split("}")[1]

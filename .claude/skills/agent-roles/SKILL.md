@@ -22,7 +22,8 @@ them. Every brief states "schematic phase: no layout work".
 | Read library entries or datasheets and return the rows, equations and cites a question needs (a compact table, not the files) | Haiku |
 | First draft of a scratch option-study script from an exact brief | Haiku |
 | Approved requirements and topology files, `analysis.py`, `calc.py`, notes, file moves, tool probes | Haiku |
-| Verification of any deliverable (numbers trace to library or analysis, connections, gates rerun) | fresh read-only Haiku, never the author |
+| Independent review of a block, `design` and `page` (always, before it is done) | fresh Sonnet with the brief of `eda.peer brief`, at most two at once; it wrote none of the block |
+| Verification of any other deliverable (numbers trace to library or analysis, connections, gates rerun) | fresh read-only Haiku, never the author |
 | Deep adversarial review (re-derive equations, hunt unit, sign and typ-as-bound errors); schematic placement | Sonnet |
 | Review marks and lifecycle promotions | the engineer's decision only, by the procedure in `CLAUDE.md` |
 

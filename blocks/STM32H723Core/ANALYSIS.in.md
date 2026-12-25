@@ -23,7 +23,7 @@ The math behind the numbers in the [README](README.md). [analysis.py](analysis.p
 | LED current | {{most.LED-I*1e3:.2f}} mA | [LED Current](#led-current) |
 | Reading {{design.n_spi:g}} SPI chips | {{most.SPI-READ*1e6:.0f}} µs | [SPI Time](#spi-time) |
 
-Part numbers such as R3 are in the README's figures: C20 with the [ports](README.md#ports), the others with the
+Part numbers such as R3 are in the README's figures: C20 and C24 with the [ports](README.md#ports), the others with the
 [clock, reset, boot, debug and SPI circuits](README.md#clock-reset-boot-debug-and-spi).
 
 ## Supply Current
@@ -81,10 +81,10 @@ The internal reference is stable only with {{limit.VREF-CAP-MIN*1e6:g}} to {{lim
 C_{min} = C_{20}\,(1 - tol)(1 - tc) = {{design.cvref_f*1e6:g}} \cdot {{k_lo:.3f}} = \mathbf{ {{least.VREF-CAP-MIN*1e6:.3f}}\ µF}
 ```
 ```math
-C_{max} = C_{20}\,(1 + tol)(1 + tc) + C_{board} = {{design.cvref_f*1e6:g}} \cdot {{k_hi:.3f}} + {{design.cvref_board_max_f*1e6:g}} = \mathbf{ {{most.VREF-CAP-MAX*1e6:.3f}}\ µF}
+C_{max} = (C_{20} + C_{24})(1 + tol)(1 + tc) + C_{board} = ({{design.cvref_f*1e6:g}} + {{design.cvref_hf_f*1e6:g}}) \cdot {{k_hi:.3f}} + {{design.cvref_board_max_f*1e6:g}} = \mathbf{ {{most.VREF-CAP-MAX*1e6:.3f}}\ µF}
 ```
 
-Capacitance lost to DC voltage and aging is not included.
+C24 is left out of the minimum, which is on the safe side. Capacitance lost to DC voltage and aging is not included.
 
 ## Boot Level
 

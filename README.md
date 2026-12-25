@@ -260,7 +260,7 @@ CLAUDE.md                the rules Claude follows here
 and optionally `[land]`. Series passives (ERJ, ERA, WSK resistors; GCM capacitors) are one directory per series; a part
 with `calc.py` carries its datasheet equations; a Murata series has `simsurfing.csv`, typical X7R capacitance against DC bias from
 Murata SimSurfing (typical curves, never limits; ask Claude "what is GCM188R71A225KE02 at 1.2 V?"); a family directory with `variants.toml` holds several orderable
-values. `blocks/` holds [HighSideSwitchMonitor](blocks/HighSideSwitchMonitor/README.md), a high-side switch and power monitor; no board ships; the tools read whatever blocks and boards you add. `tests/fixtures/` holds a netlist for the tests.
+values. `blocks/` holds [HighSideSwitchMonitor](blocks/HighSideSwitchMonitor/README.md), a high-side switch and power monitor, and the other blocks. Each has a README that is its application note, and `peer.toml`, the record of the independent reviews every block gets before it is called done; no board ships; the tools read whatever blocks and boards you add. `tests/fixtures/` holds a netlist for the tests.
 
 The command-line tools exist for Claude to run, and [docs/CLI.md](docs/CLI.md) documents them for Claude. You do not
 need them.

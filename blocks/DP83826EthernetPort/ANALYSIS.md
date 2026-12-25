@@ -43,7 +43,8 @@ to\ the\ PHY: \quad 19.9994 - 10.5 - 1 - 4 = \mathbf{ 4.50\ ns}, \qquad 7 - 1 - 
 to\ the\ MCU: \quad 19.9994 - 14 - 1 - 2 = \mathbf{ 3.00\ ns}, \qquad 4 - 1 - 2 = \mathbf{ 1.00\ ns}
 ```
 
-Hold time at the MCU is the tightest. The MCU's output times hold with 20 pF on the pin.
+Hold time at the MCU is the tightest. The MCU's output times hold only with 20 pF on the pin, output speed setting 10,
+the I/O compensation cell on and core voltage setting VOS1 (STM32H723 datasheet page 211). The register bus has the same conditions.
 
 ## Register Bus
 

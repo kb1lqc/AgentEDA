@@ -22,7 +22,7 @@ documented.
 ## Scripts first
 - A deterministic script does every step it can: `eda.newpart`, `eda.vendor`, `eda.fetch`, `eda.extract.*`,
   `eda.intake`, `eda.step`, `eda.check`, `eda.review`, `eda.kicad`, `eda.lc`, `eda.report`, `eda.coverage`,
-  `eda.netcheck`, `eda.resistor`, `eda.figures`, `eda.readme`, `eda.simsurfing`, `eda.catalog`, `eda.gates`.
+  `eda.netcheck`, `eda.resistor`, `eda.figures`, `eda.readme`, `eda.simsurfing`, `eda.catalog`, `eda.peer`, `eda.block`, `eda.gates`.
 - A repeatable step with no script gets one: write it in `eda/` with a test in `tests/`, stdlib only, then use it.
   Model judgement is for reading datasheet page images and deciding what a row means.
 - Before importing data for many parts, or writing a script that fetches, reduces or checks part data, load `library-data`.
@@ -149,9 +149,14 @@ documented.
 - A schematic is not done until it carries engineering notes and titled group boxes, with numbers only from the
   block's `requirements.toml`, its `[design]` values and the `eda.report` margin report.
 - A block's `README.md` is generated: `eda.figures` and `eda.readme` write everything a script can, and `block-readme`
-  covers the prose in `README.in.md`; `ANALYSIS.md` is generated the same way from `ANALYSIS.in.md`. After a change to a block that has one, rerun both and reread the affected prose.
+  covers the prose in `README.in.md`, in the form of the engineer's Fox-1 MPPT document; `ANALYSIS.md` is generated the same way from `ANALYSIS.in.md`. After a change to a block that has one, rerun both and reread the affected prose.
 - The README is the block's application note, theory of operation included, and part of making the block: a block is not done, and is not
   reported as done, until its README follows `block-readme` and a fresh verifier has checked it against the datasheets. The gates fail on a schematic without one.
+- Build a block with `eda.block <Block>` from approved requirements on: it runs every scripted step, names the next one, and prints `DONE` only when all are done.
+  Go on without being asked, and never report a block as made or changed before it says `DONE`.
+- Every block gets two independent reviews, `design` and `page`, each by a fresh agent that wrote none of it: `eda.peer brief` writes its brief, `eda.peer record`
+  refuses a report with an open finding. A later change makes the record out of date and the gates fail. This standing order of the engineer covers starting those agents. It is not a review mark.
+- A requirement that is not met stays in place: name it on the `# KNOWN FAILS:` line of `requirements.toml` and under Open Risks, and ask the engineer.
 - No PCB layout until the engineer says layout has started.
 
 ## Review marks

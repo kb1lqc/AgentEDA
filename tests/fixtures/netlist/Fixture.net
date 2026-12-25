@@ -1006,7 +1006,7 @@
 		)
 		(comp
 			(ref "R104")
-			(value "ERA3AEB104V")
+			(value "ERA3AEB154V")
 			(footprint "AgentEDA:ERA-3AEB")
 			(datasheet "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
 			(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
@@ -1014,7 +1014,7 @@
 				(field
 					(name "Role") "R_GATE")
 				(field
-					(name "MPN") "ERA3AEB104V")
+					(name "MPN") "ERA3AEB154V")
 				(field
 					(name "Manufacturer") "Panasonic")
 				(field
@@ -1039,7 +1039,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "ERA3AEB104V")
+				(value "ERA3AEB154V")
 			)
 			(property
 				(name "Manufacturer")
@@ -3029,7 +3029,7 @@
 		)
 		(comp
 			(ref "R204")
-			(value "ERA3AEB104V")
+			(value "ERA3AEB154V")
 			(footprint "AgentEDA:ERA-3AEB")
 			(datasheet "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
 			(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
@@ -3037,7 +3037,7 @@
 				(field
 					(name "Role") "R_GATE")
 				(field
-					(name "MPN") "ERA3AEB104V")
+					(name "MPN") "ERA3AEB154V")
 				(field
 					(name "Manufacturer") "Panasonic")
 				(field
@@ -3062,7 +3062,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "ERA3AEB104V")
+				(value "ERA3AEB154V")
 			)
 			(property
 				(name "Manufacturer")

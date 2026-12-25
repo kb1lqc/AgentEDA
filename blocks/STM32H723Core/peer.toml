@@ -1,0 +1,62 @@
+# Independent reviews of STM32H723Core (python -m eda.peer record). Not an engineer's review mark.
+
+[design]
+date = "2026-12-25"
+reviewer = "fresh read-only agent"
+checked = [
+    "datasheet: stm32h723ze.pdf; bootloader list: AN2606 Rev 71 Table 143; erratum: ES0491 2.12.1; VREFBUF modes: RM0468 Rev 3 p.1255-1256 (the last three downloaded from st.com)",
+    "abs max and supply current limits: p.88-89",
+    "operating conditions, VOS1 fCPU, VDD33USB: p.90-91",
+    "VCAP 2 x 2.2 uF: p.92",
+    "BOR3 thresholds: p.94",
+    "power sequencing: p.24-25",
+    "run current VOS1 300 MHz 330 mA at 125 degC, 250 mA at 105 degC: p.99",
+    "HSE gm crit 1.5 mA/V: p.113; crystal ESR 50 ohm, C0 3 pF: ABM8.pdf",
+    "BOOT0 VIL and leakage: p.126",
+    "VOL/VOH: p.129-130",
+    "output speed 10 with compensation cell, Ethernet condition: p.131-132, p.211",
+    "NRST 100 nF: p.135",
+    "VREF+ 1 uF // 100 nF: p.170; C24 on the sheet and in topology",
+    "VREF-CAP-MAX with C20, C24 and 0.1 uF board (margin 8.5 nF), VREF-CAP-MIN: p.181",
+    "theta JB 24.4: p.229",
+    "supply, ground, VCAP, debug connections against the pin table",
+    "PTS810 datasheet not on disk: switches not checked against it",
+    "VREF discharge rule (ENVR = 0, HIZ = 0, HIZ left at 1 with an outside source, wait time unknown) against ES0491 2.12.1 and RM0468 Rev 3 p.1255-1256",
+    "requirements.toml firmware rules and the sheet note agree (read from a plot of the schematic)",
+    "eda.report: 15 of 15 pass; block tests pass; eda.netcheck: 0 problems",
+]
+risks = []
+
+[design.files]
+"requirements.toml" = "68bd87576d940c0e47de610710fd5cbc67975f5c8cb7ca78f5a2cee7309533dd"
+"topology.toml" = "915b70eb4da44df5ba2609708aff624a021ab6590d4a43d689a7ca2caa44f171"
+"analysis.py" = "a153062c8a7da1f00eaf0abf8e16bdfbf15b46824ffa5f7d930c0dafad6adeeb"
+"test_STM32H723Core.py" = "7b19dbd8d3e6e66420bd6d9d6fc8907d1ad801fc344cc796287d9cafe37a6831"
+"STM32H723Core.kicad_sch" = "0c50394f0a19dacf15465c15ae27e03fe219bcbc21f5d87c8a0f3e214bcdaa3d"
+
+[page]
+date = "2026-12-25"
+reviewer = "fresh read-only agent"
+checked = [
+    "datasheet: stm32h723ze.pdf; bootloader list: AN2606 Rev 71 Table 143; erratum: ES0491 2.12.1; VREFBUF modes: RM0468 Rev 3 p.1255-1256 (the last three downloaded from st.com)",
+    "README and ANALYSIS equations against analysis.py, including Cmin/Cmax with C24",
+    "5 V tolerance and power-off pin limits: p.89-91",
+    "TT pin list against the pin table",
+    "pin current limits: p.89, p.130",
+    "bootloader and debug pins",
+    "supply supervisor and BOR: p.24, p.94",
+    "reference decoupling and VREFBUF: p.170, p.181",
+    "firmware step 5 output speed: p.131-132, p.211",
+    "crystal drive 100 uW: ABM8.pdf",
+    "SVG figure images not viewed one by one",
+    "VREF discharge rule (ENVR = 0, HIZ = 0, HIZ left at 1 with an outside source, wait time unknown) against ES0491 2.12.1 and RM0468 Rev 3 p.1255-1256",
+    "README firmware step 6 and the first-board discharge measurement",
+    "eda.readme --check: 4 block READMEs, 0 problems",
+]
+risks = []
+
+[page.files]
+"README.in.md" = "da60c07c4f31dd1df30b7d9943d0c7ae05ab2d3423e5cc0fb9ecf84dd47670b9"
+"ANALYSIS.in.md" = "6db3c8ef8867c239b88d10d526414dd79ddcc05dd868cd24dcf6f1fcee1dde40"
+"readme_values.py" = "96e42e07345226a4ec944a174ca79f601620697dcc7ca18b7b8bba4940c04c9d"
+"figures/figures.toml" = "585397645097089f3dd28c092b39869c310003b0bdb508754fff7e468120108c"

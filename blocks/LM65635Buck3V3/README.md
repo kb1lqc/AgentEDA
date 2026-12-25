@@ -3,8 +3,7 @@
 
 A buck converter that makes 3.3 V at up to 3 A from the switched channels' bus or from a separate 12 V or 24 V rail.
 
-**Draft:** not reviewed, not built. Values are worst case, and **(E)** marks an estimate. 19 of 19 [requirements](requirements.toml) are met by [analysis](analysis.py), and
-[ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
+**Draft, revision 1.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 19 of 19 [requirements](requirements.toml) are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
 
 | Specification | Value |
 |---|---|
@@ -12,8 +11,8 @@ A buck converter that makes 3.3 V at up to 3 A from the switched channels' bus o
 | Input current at 10.8 V and full load **(E)** | 1.09 A |
 | Output current | 0 to 3 A |
 | Output voltage, constant load **(E)** | 3.3 V ±1.1 %, ripple included |
-| Output voltage, 0.6 A load step **(E)** | 3.3 V ±2.2 %, limit ±3 % |
-| Output voltage, 1.5 A load step **(E)** | 3.3 V ±3.9 %, limit ±5 % |
+| Output voltage, 0.6 A load step **(E)** | 3.3 V ±2.1 %, limit ±3 % |
+| Output voltage, 1.5 A load step **(E)** | 3.3 V ±3.6 %, limit ±5 % |
 | Switching frequency | 400 kHz ±10 %, plus about ±5 % spread spectrum, always on |
 | Board temperature at the regulator and inductor | 0 to 70 °C |
 
@@ -28,13 +27,24 @@ A buck converter that makes 3.3 V at up to 3 A from the switched channels' bus o
 
 A buck converter lowers a voltage by switching, not by burning the difference as heat. U1 connects L1 to the input, then to ground, 400,000 times a
 second. L1 and the output capacitors smooth these pulses into their average, so the output is the input voltage times the share of time the input
-switch is on: about 9 % at 37.8 V in and 31 % at 10.8 V. U1 adjusts that share all the time to hold 3.3 V.
+switch is on, the duty cycle. U1 adjusts that share all the time to hold 3.3 V.
+
+```mermaid
+flowchart LR
+    VIN["VIN"] ==> CIN["C1 to C4<br/>input capacitors"] ==> U1["U1<br/>two switches<br/>and control"]
+    U1 ==>|"SW: pulses"| L1["L1"] ==> COUT["C5 to C8<br/>output capacitors"] ==> V["V3V3"]
+    V -.->|"measured output"| U1
+    EN["EN<br/>R1, R2"] --> U1
+    U1 --> PG["PGOOD"]
+```
+
+*Block diagram. Thick lines carry the load current, the dashed line is the measurement.*
 
 1. **Start-up.** U1 stays off until R1 and R2 say the input is high enough. Switching starts about 3 ms later. The output then rises in
    2.9 to 8.1 ms, slowly on purpose, so the output capacitors do not draw a surge. `PGOOD` goes high 1.4 to 4.5 ms after
    the output reaches its good range.
 2. **Running.** Once started, the switching frequency stays the same at every load, down to none.
-3. **Load step.** The current in L1 cannot jump, so C5 to C10 supply the difference until U1 catches up. The output dips a little and recovers.
+3. **Load step.** The current in L1 cannot jump, so C5 to C8 supply the difference until U1 catches up. The output dips a little and recovers.
 4. **Overload.** U1 limits the current in every switching cycle. If the output collapses, it stops, waits and tries again from the start, so a lasting
    short heats it much less.
 5. **Shutdown.** When the input falls too low or `EN` is pulled low, switching stops and `PGOOD` goes low. The load then drains the output.
@@ -48,10 +58,19 @@ switch is on: about 9 % at 37.8 V in and 31 % at 10.8 V. U1 adjusts that share a
 ### How It Works
 
 **Control.** U1 controls the peak current in L1. Each cycle its upper switch turns on and the current ramps up to the level the voltage loop asks for.
-The lower switch then carries the current until the next cycle. The current in L1 is a triangle of up to 1.64 A peak to peak on top of the load current. The
+The lower switch then carries the current until the next cycle. The duty cycle D and the ripple current in L1 follow from the two voltages:
+
+```math
+D = \frac{V_{OUT}}{V_{IN}} = \frac{ 3.3 }{ 37.8 }\ to\ \frac{ 3.3 }{ 10.8 } = 9\ to\ 31\ \%
+```
+```math
+\Delta I = \frac{V_{OUT}\,(1 - D)}{L\,f} = 1.64\ A\ at\ most, \qquad I_{peak} = 3 + \frac{ 1.64 }{2} = 3.82\ A
+```
+
+The current in L1 is a triangle on top of the load current, highest at the highest input voltage. The
 `BIAS` pin senses the output and also powers U1 from it. Grounding `FB` selects the built-in 3.3 V setting.
 
-**Capacitors.** U1 draws its input current in pulses. C1 and C2 supply them, and C3 and C4 take the fast edges. C5 to C10 absorb the ripple of L1 and carry load steps.
+**Capacitors.** U1 draws its input current in pulses. C1 and C2 supply them, and C3 and C4 take the fast edges. C5 to C8 absorb the ripple of L1 and carry load steps.
 C11 lifts the driver of the upper switch above the input voltage, and C12 holds the internal supply `VCC`.
 
 **Fixed frequency.** With `MODE/SYNC` high, U1 does not skip pulses at light load. The current in L1 may briefly run backwards instead. This wastes some power at
@@ -64,13 +83,13 @@ light load and keeps the ripple frequency where a filter can remove it. Spread s
 | R1, R2 | Supply voltage lockout | Starts at 8.75 to 10.53 V rising, stops at 6.85 to 8.60 V falling |
 | C1, C2 | Input ripple | 0.34 V peak to peak at full load **(E)** |
 | L1 | Inductor current | 3.82 A peak at full load. U1 limits it at 4.8 to 5.9 A |
-| C5 to C10 | Load-step response | 76 µF left at 3.3 V **(E)** |
+| C5 to C8 | Load-step response | 87 µF left at 3.3 V **(E)** |
 
 - **Give ADC inputs a low-pass filter that removes everything above 5 kHz.** The spread spectrum sweeps the switching frequency at 7.2 to 16.8 kHz, which can leave ripple at
   that rate on `V3V3`. Without a filter it can alias into a 5 kHz band.
 - **Drive `EN` only with an open-drain transistor.** R1 and R2 hold the pin at 4.9 V nominal with 37.8 V in, and 7.8 V at the
   60 V peak. That is above what a 3.3 V logic pin is made for.
-- **A load increase should not trip `PGOOD` (E).** The 1.5 A step passes below its threshold for 8.5 µs, and `PGOOD` ignores
+- **A load increase should not trip `PGOOD` (E).** The 1.5 A step passes below its threshold for 6.8 µs, and `PGOOD` ignores
   the first 55 µs.
 
 | Fault | What happens |
@@ -79,6 +98,7 @@ light load and keeps the ripple frequency where a filter can remove it. Spread s
 | Overload that leaves the output above about 40 % | U1 keeps running at its current limit, with the output low. Only its overheating shutdown stops it |
 | Overheating | U1 turns off at about 165 °C and restarts by itself |
 | Cable short on a switch channel | The bus may sag enough to stop the converter and reset the processor. This is accepted |
+| Short at `VIN` | U1 may be damaged, see [Open Risks](#open-risks) |
 | Shorted transistor inside U1 | Up to the full input voltage on `V3V3`. This is accepted |
 
 ## What the Board Must Provide
@@ -99,17 +119,21 @@ light load and keeps the ripple frequency where a filter can remove it. Spread s
 These figures cover the converter alone.
 
 - **Short input loops.** C3 and C4 sit right at the two `VIN` and ground pin pairs of U1, then C1 and C2, one on each side.
-- **Capacitors C5 to C10 away from board edges, connectors and screw holes.** They have no soft terminations, and a cracked one can short the output.
+- **Capacitors C5 to C8 away from board edges, connectors and screw holes.** They have no soft terminations, and a cracked one can short the output.
 
 ## Open Risks
 
 - **C1 and C2 are below the minimum U1's datasheet asks for (E).** It wants 2 × 4.7 µF left after the loss to DC voltage (pages 26 and 31). These
-  keep 3.9 µF each at 10.8 V and 1.95 µF at 37.8 V, nominal. They are also X7S, and it asks for X7R or better. The calculated input ripple still passes. **Decide before
-  layout whether to add capacitors:** the schematic has no places for more.
+  keep 3.9 µF each at 10.8 V and 1.95 µF at 37.8 V, nominal. They are also X7S, and it asks for X7R or better. The calculated input ripple still passes. **The plan is one stacked
+  capacitor on each side of U1 in their place**, TDK CKG57NX7R2A106M500JJ (10 µF, 100 V, X7R). It has to be imported first, and its capacitance at 37.8 V checked.
+- **The lowest output capacitance is under TI's design value (E).** C5 to C8 keep 113 µF at 3.3 V typically, but only 87 µF with tolerance and temperature. TI's example design uses
+  94 µF after all losses (page 28). The load-step limits still pass. A fifth capacitor would close the gap.
+- **A shorted or collapsing `VIN` may damage U1.** If `VIN` falls below `V3V3`, the output capacitors discharge back through U1 with no current limit (page 49). TI suggests a Schottky diode from
+  `V3V3` to `VIN` where this is likely, and the block has none. **Decide before release:** accept it, or add the diode.
 - **`PGOOD` may drop for a moment when load is removed (E).** The overshoot can pass the lowest upper limit of `PGOOD`, 3.40 V. Only the dip after a
   load increase has been checked against the time `PGOOD` ignores.
 - **Load-step results assume the control loop's speed (E).** The datasheet does not state it. The ±5 % limit needs a
-  crossover above 25 kHz, and 34 kHz is assumed at worst. Measure the step itself on the first board: TI
+  crossover above 21 kHz, and 34 kHz is assumed at worst. Measure the step itself on the first board: TI
   says a loop plot (Bode plot) is not reliable with the fixed output used here.
 - **An open `FB` connection has an unknown result.** The datasheet does not say what the output does.
 - **Self-heating of C3 and C4 by pulse current is not checked.** Their datasheet gives no limit for a 100 V part. This is accepted.

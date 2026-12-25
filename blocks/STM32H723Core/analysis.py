@@ -25,6 +25,7 @@ mcu = load("STM32H723ZET6")
 erj = load("ERJ-3EKF")
 xtal = load("ABM8-25.000MHZ-10-D1G-T")
 SEL_VREF = load("GCM21B").select(D["cvref_f"], D["cvref_rated_v"], D["cvref_dielectric"], D["cvref_tolerance"])
+SEL_VREF_HF = load("GCM188").select(D["cvref_hf_f"], D["cvref_hf_rated_v"], D["cvref_dielectric"], D["cvref_tolerance"])
 
 V3V3 = Param(min=D["v3v3_nom_v"] * (1 - D["v3v3_tol"]), typ=D["v3v3_nom_v"], max=D["v3v3_nom_v"] * (1 + D["v3v3_tol"]), unit="V")
 TA = Param(min=D["ta_min_c"], max=D["ta_max_c"], unit="degC")
@@ -119,11 +120,12 @@ def req_vref_supply():
 
 
 def req_vref_cap_max():
-    lim, (_, hi) = limit(HERE, "VREF-CAP-MAX"), cap_factors(SEL_VREF)
-    return wca(lambda c_board: lim - (D["cvref_f"] * hi + c_board), c_board=Param(min=0.0, max=D["cvref_board_max_f"]), unit="F")
+    lim, (_, hi), (_, hi_hf) = limit(HERE, "VREF-CAP-MAX"), cap_factors(SEL_VREF), cap_factors(SEL_VREF_HF)
+    return wca(lambda c_board: lim - (D["cvref_f"] * hi + D["cvref_hf_f"] * hi_hf + c_board), c_board=Param(min=0.0, max=D["cvref_board_max_f"]), unit="F")
 
 
 def req_vref_cap_min():
+    """C_VREF_HF is left out, which is on the safe side."""
     lim, (lo, hi) = limit(HERE, "VREF-CAP-MIN"), cap_factors(SEL_VREF)
     return wca(lambda factor: D["cvref_f"] * factor - lim, factor=Param(min=lo, max=hi), unit="F")
 
@@ -155,7 +157,8 @@ def req_spi_read():
 
 
 def req_spi_edge():
-    """High time left = half a period - ln(9) x R x C, the 10 to 90 % edge of one RC."""
+    """SCLK pin at output speed 10 or faster (firmware rule): at the slowest setting the driver, not the RC, sets the edge (DS p.131, Table 54).
+    High time left = half a period - ln(9) x R x C, the 10 to 90 % edge of one RC."""
     lim, r = limit(HERE, "SPI-EDGE"), r_factor()
     half = 0.5 / D["spi_hz"]
     return wca(lambda r_f: half - math.log(9.0) * (D["r_drv_max_ohm"] + D["r_spi_ohm"] * r_f) * C_BUS - lim,

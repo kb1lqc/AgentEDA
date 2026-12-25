@@ -2,9 +2,7 @@
 
 An STM32H723ZET6 microcontroller that runs from one 3.3 V rail, with SPI, USB, Ethernet, debug, a voltage reference and 90 free I/O pins and two analog inputs.
 
-Draft: not reviewed, not built. Values are worst case, and **(E)** marks an estimate. {{n_met}} of {{n_req}} [requirements](requirements.toml)
-are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in
-[topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
+{{status}}
 
 ```mermaid
 flowchart LR
@@ -60,6 +58,20 @@ pins of the second row, which can turn a load on.
 The block is the processor and what it needs to run: power, a clock, reset and a way to load firmware. It makes no decisions of its own, so how the rack
 behaves is up to firmware. What the hardware guarantees is the state before firmware runs.
 
+```mermaid
+flowchart LR
+    V["V3V3"] ==> P["Supply capacitors"] ==> U1["U1<br/>STM32H723"]
+    U1 --- CORE["C18, C19<br/>core supply"]
+    U1 --> REF["C20, C24<br/>VREF 2.5 V"]
+    Y1["Y1<br/>25 MHz crystal"] --> U1
+    SW["SW1 boot<br/>SW2 reset"] --> U1
+    J1["J1<br/>debug"] <--> U1
+    U1 <-->|"R1, R2"| SPI["SPI bus"]
+    U1 <--> IO["I/O pins, USB, RMII"]
+```
+
+*Block diagram.*
+
 1. **Power-up.** The chip holds itself in reset until `V3V3` is high enough. An internal regulator makes the lower core voltage from the same rail.
 2. **Boot.** When reset ends, the chip looks at the `BOOT0` pin. It runs the firmware in flash, or the built-in loader if SW1 is held.
 3. **Before firmware takes over.** The chip runs on its internal oscillator and its I/O pins drive nothing, except the debug pins. This is why a
@@ -82,16 +94,23 @@ current, and more heat.
 
 **Supply capacitors.** The chip draws current in short bursts on every clock edge. The capacitor at each supply pin delivers them, and C12 refills the small ones.
 
-**Reference.** Once firmware turns it on, the chip makes 2.5 V for its analog converters and for `VREF`. C20 is part of that circuit, so capacitance added on the board counts against its limit.
+**Reference.** Once firmware turns it on, the chip makes 2.5 V for its analog converters and for `VREF`. C20 is part of that circuit and C24 handles the fast
+part of its load, so capacitance added on the board counts against its limit.
 
 | Set by | Function | Worst case |
 |---|---|---|
 | C18, C19 | Core supply inside the chip. **Connect nothing else to it** | |
-| C20 | Keeps the 2.5 V reference stable (drawn under Ports) | {{least.VREF-CAP-MIN*1e6:.2f}} to {{most.VREF-CAP-MAX*1e6:.2f}} µF with the board's share, allowed {{limit.VREF-CAP-MIN*1e6:g}} to {{limit.VREF-CAP-MAX*1e6:g}} µF. Loss to DC voltage is not counted |
+| C20, C24 | Keep the 2.5 V reference stable (drawn under Ports) | {{least.VREF-CAP-MIN*1e6:.2f}} to {{most.VREF-CAP-MAX*1e6:.2f}} µF with the board's share, allowed {{limit.VREF-CAP-MIN*1e6:g}} to {{limit.VREF-CAP-MAX*1e6:g}} µF. Loss to DC voltage is not counted |
 | C1 to C17 | Supply capacitors, one at each supply pin and a bulk capacitor | |
 
-**The board is the heatsink.** The chip has no thermal pad, so its heat leaves through the pins into the ground and 3.3 V planes. Keep the board at
-the chip at or below {{design.ta_max_c:g}} °C with every other heat source running; the junction then reaches {{tj_hi:.0f}} °C, limit {{limit.TJ-MAX:g}} °C.
+**The board is the heatsink.** The chip has no thermal pad, so its heat leaves through the pins into the ground and 3.3 V planes. Its junction sits above the board by the
+heat times the thermal resistance:
+
+```math
+T_J = T_{board} + \theta_{JB}\,P = {{design.ta_max_c:g}} + {{theta_jb:g}} \cdot {{p_hi:.2f}} = {{h_tj:.0f}}\ °C, \qquad limit\ {{limit.TJ-MAX:g}}\ °C
+```
+
+Keep the board at the chip at or below {{design.ta_max_c:g}} °C with every other heat source running.
 That uses the chip's highest current, {{p_hi:.2f}} W **(E)**. At or below 105 °C the datasheet's limit is lower, {{p105:.2f}} W **(E)**, and
 this is what the board must carry away:
 
@@ -116,7 +135,11 @@ the crystal's losses, or the clock may not start when cold.
 flash unless SW1 is pressed.
 
 **SPI.** One clock and two data lines serve every channel, and a separate chip select picks the one that answers. R1 and R2 sit at the chip and soften the edges, which
-would otherwise ring along the bus.
+would otherwise ring along the bus. The edge time is set by the resistance that drives the line and the bus capacitance:
+
+```math
+t_{edge} = 2.2\,(R_{pin} + R_1)\,C_{bus} = 2.2 \cdot {{r_edge:.0f}}\,Ω \cdot {{c_bus_pf:.0f}}\,pF = {{t_edge_ns:.1f}}\ ns, \qquad half\ a\ clock\ period\ is\ {{t_half_ns:.0f}}\ ns
+```
 
 | Set by | Function | Worst case |
 |---|---|---|
@@ -124,7 +147,7 @@ would otherwise ring along the bus.
 | SW2, C21 | Reset. A debug probe on J1 can also reset the chip | |
 | SW1, R3 | Hold SW1 during a reset to load firmware, over USB or one of the serial buses. Otherwise the chip runs from flash | Released, the pin sits {{margin.BOOT-LOW:.2f}} V below its limit |
 | J1 | 10-pin Arm debug connector. **The probe must not power the board** | |
-| R1, R2 | Damp `SCLK` and `MOSI` | `SCLK` stays high for {{least.SPI-EDGE*1e9:.1f}} ns, the switch channels need {{limit.SPI-EDGE*1e9:g}} ns **(E)** |
+| R1, R2 | Damp `SCLK` and `MOSI` | With the pin speed of firmware step 5, `SCLK` stays high for {{least.SPI-EDGE*1e9:.1f}} ns, the switch channels need {{limit.SPI-EDGE*1e9:g}} ns **(E)** |
 | R4 | Current of the red LED D1, on when `PG0` is high | {{most.LED-I*1e3:.2f}} mA, even with D1 shorted |
 
 | Fault | What happens |
@@ -142,8 +165,11 @@ would otherwise ring along the bus.
 2. Turn on clock security, and fall back to the internal oscillator if the crystal stops. Set the bus speeds again then: the chip runs slower.
 3. After any reset keep every load off, then turn loads on one at a time.
 4. If the SPI bus jams, turn every load off.
-5. Use the slowest pin drive on the chip selects, which have no series resistors.
-6. Turn on the internal 2.5 V reference only if nothing outside drives `VREF`.
+5. Set `SCLK`, `MOSI` and all Ethernet outputs to output speed 10 (OSPEEDR) and turn on the I/O compensation cell. **At the slowest setting their edges are too slow**, and the SPI and Ethernet
+   timing is not met. Use the slowest setting on the chip selects, which have no series resistors.
+6. Turn on the internal 2.5 V reference only if nothing outside drives `VREF`. After a reset `VREF` can still hold charge, and the reference then overshoots (erratum 2.12.1).
+   So first write ENVR = 0 and HIZ = 0, which discharges `VREF`: HIZ is 1 after a reset, and then nothing discharges it. Wait until `VREF` is at least 1 V below its target, then turn the
+   reference on. ST gives no wait time, so measure it on the first board. **If something outside drives `VREF`, leave HIZ at 1:** at 0 the chip pulls `VREF` to ground.
 
 ## Open Risks
 
@@ -156,5 +182,6 @@ would otherwise ring along the bus.
 **On the first board:**
 
 - Measure `SCLK` at the farthest SPI chip, with every chip fitted. It must stay high for at least {{limit.SPI-EDGE*1e9:g}} ns.
+- With the full board capacitance on `VREF`, measure how long it takes to fall by 1 V after ENVR = 0 and HIZ = 0. Use a longer wait than that in firmware step 6.
 - Measure the crystal drive: at most 100 µW.
 - Measure the board temperature at the chip with everything running: at most {{design.ta_max_c:g}} °C.

@@ -1,0 +1,51 @@
+# Independent reviews of LM65635Buck3V3 (python -m eda.peer record). Not an engineer's review mark.
+
+[design]
+date = "2026-12-25"
+reviewer = "fresh read-only agent"
+checked = [
+    "pin wiring from the exported netlist, netcheck PASS: lm65635-q1.pdf p.4-5",
+    "fixed 3.3 V strap, BIAS, EN divider, MODE/SYNC and RT to VCC: p.14-17",
+    "soft start, VCC and BOOT capacitors, PGOOD, current limit, hiccup, thermal shutdown: p.18-21",
+    "output and input capacitors, CBOOT: p.26, p.28, p.31-32; FPWM: p.23; input below output: p.49",
+    "EN thresholds, leakage, frequency, VOUT, PG thresholds and delays against component.toml rows citing p.7-9",
+    "eda.report 19/19, eda.coverage 0 open, eda.roles and block tests pass; output capacitance from analysis.cout()",
+    "OUTPUT note on the exported sheet and both figures: C5 to C8, 113 uF typical, 87 uF lowest, as analysis.cout()",
+    "cout_f basis and OI-cout: lm65635-q1.pdf p.28 Table 8-1, p.31 8.2.2.5; fifth 47 uF reaches 94 uF per analysis.cout()",
+    "OI-vin-collapse: lm65635-q1.pdf p.49 8.4",
+    "netcheck on the re-exported netlist PASS",
+]
+risks = [
+    "The lowest output capacitance is under TI's design value",
+    "the output capacitors discharge back through U1 with no current limit",
+]
+
+[design.files]
+"requirements.toml" = "d47e8225f9670e55cbb269e1ff19131c1c3820c83d73ac85ec196e8832394620"
+"topology.toml" = "8bce6304fb0708c0db980e2b9a5ca33c4f694a2a870a213c43e7923835bf8769"
+"analysis.py" = "ade3c6b55d4b0e75ce8ed8deb931f5ed8e2582396f5bf93cec2c669afbb3fdf7"
+"test_LM65635Buck3V3.py" = "6794f5af32039c653f561c4658e16bd0e9213c8f6232a54ce4b088b9834f28e3"
+"LM65635Buck3V3.kicad_sch" = "c00b2fd5a114ce923063838fe0b38304787d593a90ee4a67c9561510b6c9f6cf"
+
+[page]
+date = "2026-12-25"
+reviewer = "fresh read-only agent"
+checked = [
+    "theory: control, start-up, FPWM, spread spectrum, PGOOD, fault table: lm65635-q1.pdf p.14-23",
+    "output voltage, capacitance, PG dip, lockout, ripple and heat equations against analysis.py and readme_values.py",
+    "claims table and README numbers against rendered ANALYSIS.md and eda.report",
+    "external components and input capacitance statements: p.26, p.28, p.31-32",
+    "inductor operating voltage and current ratings: xal60xx.pdf",
+    "figure labels against the exported schematic",
+    "OUTPUT note in figures/sheet.svg and regulator.svg against analysis.cout()",
+    "Open Risks bullet on output capacitance against lm65635-q1.pdf p.28, p.31 and analysis.cout()",
+    "Open Risks bullet on collapsing VIN and fault row 'Short at VIN': lm65635-q1.pdf p.49 (diode direction V3V3 to VIN)",
+    "OI-cout, OI-vin-collapse and cout_f basis agree with the page",
+]
+risks = []
+
+[page.files]
+"README.in.md" = "a9ddf10fd40e1a30e8e03390c2db7cf2df9e5febd41beb38e9b4cdbc95e08336"
+"ANALYSIS.in.md" = "b2f99f8f6efd21b637ffb4d2a1abf831f92ad20d89a00c3f67704d6ccd7977ca"
+"readme_values.py" = "98c2a64645e1fe5ab53935dd8db350a73e2f2cf38da2123461f7b30ded565763"
+"figures/figures.toml" = "7726d30a83e97ceaa2d9d7f3963943256750bb85ae438c60ed9d2f4918395453"

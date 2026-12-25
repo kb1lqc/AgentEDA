@@ -13,10 +13,10 @@ The math behind the numbers in the [README](README.md). [analysis.py](analysis.p
 | README claim | Value | Math |
 |---|---|---|
 | Output voltage, constant load | ±1.1 % | [Output Voltage](#output-voltage) |
-| Output voltage, 0.6 A and 1.5 A steps | ±2.2 %, ±3.9 % | [Output Voltage](#output-voltage) |
-| Output capacitance left | 76 µF | [Output Capacitance](#output-capacitance) |
-| Lowest loop crossover that meets ±5 %, and the assumed one | 25 kHz, 34 kHz | [Output Voltage](#output-voltage) |
-| Time below the `PGOOD` threshold | 8.5 µs | [Power Good During a Load Step](#power-good-during-a-load-step) |
+| Output voltage, 0.6 A and 1.5 A steps | ±2.1 %, ±3.6 % | [Output Voltage](#output-voltage) |
+| Output capacitance left | 87 µF | [Output Capacitance](#output-capacitance) |
+| Lowest loop crossover that meets ±5 %, and the assumed one | 21 kHz, 34 kHz | [Output Voltage](#output-voltage) |
+| Time below the `PGOOD` threshold | 6.8 µs | [Power Good During a Load Step](#power-good-during-a-load-step) |
 | Start and stop voltage | 8.75 to 10.53 V, 6.85 to 8.60 V | [Supply Voltage Lockout](#supply-voltage-lockout) |
 | `EN` voltage | 4.9 V, 7.8 V | [Supply Voltage Lockout](#supply-voltage-lockout) |
 | Input ripple | 0.34 V | [Input Capacitors](#input-capacitors) |
@@ -34,11 +34,11 @@ Part numbers such as C5 are in the README's [regulator figure](README.md#regulat
 
 **Requirements:** none, an input to the output voltage
 
-A ceramic capacitor loses capacitance with DC voltage. Murata's typical curve gives 16.56 µF for one capacitor at the highest output voltage
+A ceramic capacitor loses capacitance with DC voltage. Murata's typical curve gives 28.32 µF for one capacitor at the highest output voltage
 **(E)**. Tolerance and temperature come on top:
 
 ```math
-C_{min} = n\,C(V_{OUT})\,(1 - tol)(1 - |tc|) = 6 \cdot 16.56 \cdot 0.765 = 99.4 \cdot 0.765 = \mathbf{ 76.0\ µF}
+C_{min} = n\,C(V_{OUT})\,(1 - tol)(1 - |tc|) = 4 \cdot 28.32 \cdot 0.765 = 113.3 \cdot 0.765 = \mathbf{ 86.6\ µF}
 ```
 
 ## Output Voltage
@@ -50,7 +50,7 @@ the 1.5 A step. Ripple current and voltage:
 
 ```math
 \Delta I = \frac{V_{OUT}(1 - V_{OUT}/V_{IN})}{L f} = \frac{ 3.333\,(1 - 3.333/37.8)}{ 5.44\,µH \cdot 341.1\,kHz} = 1.638\ A
-\qquad \Delta V = \frac{\Delta I}{8 f C} = 7.90\ mV
+\qquad \Delta V = \frac{\Delta I}{8 f C} = 6.93\ mV
 ```
 
 The frequency corners include the spread spectrum, ±5.25 % on top of the tolerance **(E)**.
@@ -59,24 +59,24 @@ After a step in either direction, the capacitors carry the difference until the 
 0.1 of the switching frequency:
 
 ```math
-V_{step} = \frac{I_{step}}{2\pi f_c C} = \frac{ 1.5 }{2\pi \cdot 0.1 \cdot 341.1\,kHz \cdot 76.0\,µF} = 92.1\ mV
+V_{step} = \frac{I_{step}}{2\pi f_c C} = \frac{ 1.5 }{2\pi \cdot 0.1 \cdot 341.1\,kHz \cdot 86.6\,µF} = 80.8\ mV
 ```
 
 When the load drops, the inductor's extra current flows into the output capacitors whatever the loop does. The analysis uses this overshoot when it is
 the larger one. Here it is not, even at its own worst corner, highest inductance and lowest output voltage:
 
 ```math
-V_{up} = \frac{L\,(I_{step} + \Delta I/2)^2}{2\,V_{OUT}\,C} = \frac{ 8.16\,µH \cdot (1.5 + 1.072/2)^2}{2 \cdot 3.267 \cdot 76.0\,µF} = 68.1\ mV
+V_{up} = \frac{L\,(I_{step} + \Delta I/2)^2}{2\,V_{OUT}\,C} = \frac{ 8.16\,µH \cdot (1.5 + 1.072/2)^2}{2 \cdot 3.267 \cdot 86.6\,µF} = 59.8\ mV
 ```
 
 ```math
-V_{dev} = (V_{OUT} - 3.3) + \Delta V/2 + V_{step} = (3.333 - 3.3) + 7.90/2\,mV + 92.1\,mV = \mathbf{ 129.0\ mV} = 3.91\ \%
+V_{dev} = (V_{OUT} - 3.3) + \Delta V/2 + V_{step} = (3.333 - 3.3) + 6.93/2\,mV + 80.8\,mV = \mathbf{ 117.2\ mV} = 3.55\ \%
 ```
 
 Lowest output capacitance and frequency are worst. Solved for the crossover, the ±5 % limit needs:
 
 ```math
-f_c \ge \frac{I_{step}}{2\pi C\,(V_{lim} - (V_{OUT} - 3.3) - \Delta V/2)} = \mathbf{ 24.5\ kHz} \qquad assumed: 34.1\ kHz
+f_c \ge \frac{I_{step}}{2\pi C\,(V_{lim} - (V_{OUT} - 3.3) - \Delta V/2)} = \mathbf{ 21.4\ kHz} \qquad assumed: 34.1\ kHz
 ```
 
 Ripple from the capacitors' series resistance is not included.
@@ -89,7 +89,7 @@ Ripple from the capacitors' series resistance is not included.
 falling threshold is 3.201 V. The room before a dip reaches it is:
 
 ```math
-V_{room} = V_{OUT} - \Delta V/2 - V_{PG} = 3.2670 - 3.88\,mV - 3.201 = 62.1\ mV
+V_{room} = V_{OUT} - \Delta V/2 - V_{PG} = 3.2670 - 3.40\,mV - 3.201 = 62.6\ mV
 ```
 
 The dip is modeled **(E)** as a pulse that peaks at V<sub>step</sub> after one loop time constant, τ = 1/(2πf<sub>c</sub>) = 4.67 µs:
@@ -98,11 +98,11 @@ The dip is modeled **(E)** as a pulse that peaks at V<sub>step</sub> after one l
 v(t) = V_{step}\,\frac{t}{\tau}\,e^{1 - t/\tau}
 ```
 
-The analysis solves for the two crossings of V<sub>room</sub> at every corner and finds **8.46 µs** at worst, limit 55 µs. Lowest
+The analysis solves for the two crossings of V<sub>room</sub> at every corner and finds **6.76 µs** at worst, limit 55 µs. Lowest
 frequency, output voltage and capacitance are worst. Hand check, treating the logarithm of the pulse as a parabola around its peak:
 
 ```math
-t = 2\tau\sqrt{2\ln(V_{step}/V_{room})} = 8.28\ µs
+t = 2\tau\sqrt{2\ln(V_{step}/V_{room})} = 6.66\ µs
 ```
 
 ## Supply Voltage Lockout
@@ -191,10 +191,10 @@ own model, inside the function. Statements are in [requirements.toml](requiremen
 
 | Requirement | Limit | Worst margin | Method | Math |
 |---|---|---|---|---|
-| `VOUT-STEADY` | 0.03 | 0.0188 | corners of 5 **(E)** | [Output Voltage](#output-voltage) |
-| `VOUT-STEP-CORE` | 0.03 | 0.007643 | corners of 5 **(E)** | [Output Voltage](#output-voltage) |
-| `VOUT-STEP-MAX` | 0.05 | 0.0109 | corners of 5 **(E)** | [Output Voltage](#output-voltage) |
-| `PG-STEP` | 55 us | 46.54 us | corners of 5 **(E)** | [Power Good During a Load Step](#power-good-during-a-load-step) |
+| `VOUT-STEADY` | 0.03 | 0.01895 | corners of 5 **(E)** | [Output Voltage](#output-voltage) |
+| `VOUT-STEP-CORE` | 0.03 | 0.009159 | corners of 5 **(E)** | [Output Voltage](#output-voltage) |
+| `VOUT-STEP-MAX` | 0.05 | 0.01447 | corners of 5 **(E)** | [Output Voltage](#output-voltage) |
+| `PG-STEP` | 55 us | 48.24 us | corners of 5 **(E)** | [Power Good During a Load Step](#power-good-during-a-load-step) |
 | `UVLO-RISE` | 10.6 V | 0.07275 V | corners of 4 | [Supply Voltage Lockout](#supply-voltage-lockout) |
 | `UVLO-FALL` | 10.6 V | 2.004 V | corners of 4 | [Supply Voltage Lockout](#supply-voltage-lockout) |
 | `CIN-RIPPLE` | 0.2 V | 0.03035 V | corners of 2 **(E)** | [Input Capacitors](#input-capacitors) |
@@ -209,4 +209,4 @@ own model, inside the function. Statements are in [requirements.toml](requiremen
 | `TON-MIN` | 40 ns | 146.6 ns | corners of 3 | [analysis.py](analysis.py) |
 | `TJ-MAX` | 125 degC | 33.83 degC | corners of 1 **(E)** | [Heat](#heat) |
 | `PG-PULLUP` | 4 kohm | 5.958 kohm | corners of 1 | [analysis.py](analysis.py) |
-| `PG-VPU` | 30 V | 26.57 V | corners of 5 | [analysis.py](analysis.py) |
+| `PG-VPU` | 30 V | 26.58 V | corners of 5 | [analysis.py](analysis.py) |

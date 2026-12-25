@@ -163,7 +163,7 @@ assumed. Then show, in this order:
 
 Ask whether this is the shared understanding. Only on the engineer's approval write `blocks/<Block>/requirements.toml`
 (the scope, out-of-scope list and the supply and manufacturing decisions as its header comment) and `topology.toml` (`[role.*]`, `[design]`, `[basis]`,
-`[coverage]`; each resistor or capacitor role with its `design = {...}` keys, checked by `eda.roles`); `analysis.py`, its test and the schematic sheet come after, then `eda.coverage <Block>` (no OPEN line
-left), then the figures, `README.in.md` and `ANALYSIS.in.md`, and the "After every change" gates. Load `block-readme` before the README: it is the
-block's application note, with a theory of operation. The block is not done until a fresh verifier has checked that page and its findings are fixed. Nothing said in a
+`[coverage]`; each resistor or capacitor role with its `design = {...}` keys, checked by `eda.roles`); `analysis.py`, its test and the schematic sheet come after. Go straight on, without being asked: run
+`eda.block <Block>`, do the step it names, and run it again until it prints `DONE`, then the "After every change" gates. That includes both independent reviews
+(`eda.peer`) and the README, the block's application note (load `block-readme`). Stop early only for a question that is the engineer's. Nothing said in a
 grill is a review mark: requirements end `unreviewed`, and `/review` stamps them.

@@ -12,32 +12,22 @@ mpn = "XAL6060-682MEC"
 
 [role.C_OUT1]
 part = "GCM32E"
-mpn = "GCM32ER71C226KE19L"
+mpn = "GCM32ER70J476KE19L"
 design = {value = "cout_f", tolerance = "cout_tolerance", voltage = "cout_rated_v", dielectric = "cout_dielectric"}
 
 [role.C_OUT2]
 part = "GCM32E"
-mpn = "GCM32ER71C226KE19L"
+mpn = "GCM32ER70J476KE19L"
 design = {value = "cout_f", tolerance = "cout_tolerance", voltage = "cout_rated_v", dielectric = "cout_dielectric"}
 
 [role.C_OUT3]
 part = "GCM32E"
-mpn = "GCM32ER71C226KE19L"
+mpn = "GCM32ER70J476KE19L"
 design = {value = "cout_f", tolerance = "cout_tolerance", voltage = "cout_rated_v", dielectric = "cout_dielectric"}
 
 [role.C_OUT4]
 part = "GCM32E"
-mpn = "GCM32ER71C226KE19L"
-design = {value = "cout_f", tolerance = "cout_tolerance", voltage = "cout_rated_v", dielectric = "cout_dielectric"}
-
-[role.C_OUT5]
-part = "GCM32E"
-mpn = "GCM32ER71C226KE19L"
-design = {value = "cout_f", tolerance = "cout_tolerance", voltage = "cout_rated_v", dielectric = "cout_dielectric"}
-
-[role.C_OUT6]
-part = "GCM32E"
-mpn = "GCM32ER71C226KE19L"
+mpn = "GCM32ER70J476KE19L"
 design = {value = "cout_f", tolerance = "cout_tolerance", voltage = "cout_rated_v", dielectric = "cout_dielectric"}
 
 [role.C_IN1]
@@ -93,7 +83,7 @@ contains = ["U.VIN1", "U.VIN2", "C_IN1.1", "C_IN2.1", "C_INHF1.1", "C_INHF2.1", 
 [[connect]]
 id = "GND"
 what = "grounds, thermal pad and capacitor returns; FB tied to ground selects the fixed 3.3 V output"
-contains = ["U.PGND1", "U.PGND2", "U.DAP", "U.FB", "C_IN1.2", "C_IN2.2", "C_INHF1.2", "C_INHF2.2", "R_ENB.2", "C_VCC.2", "C_OUT1.2", "C_OUT2.2", "C_OUT3.2", "C_OUT4.2", "C_OUT5.2", "C_OUT6.2"]
+contains = ["U.PGND1", "U.PGND2", "U.DAP", "U.FB", "C_IN1.2", "C_IN2.2", "C_INHF1.2", "C_INHF2.2", "R_ENB.2", "C_VCC.2", "C_OUT1.2", "C_OUT2.2", "C_OUT3.2", "C_OUT4.2"]
 
 [[connect]]
 id = "SW"
@@ -108,7 +98,7 @@ exact = ["U.BOOT", "C_BOOT.1"]
 [[connect]]
 id = "V3V3"
 what = "inductor output, output capacitors, BIAS (senses the output in fixed mode) and the PGOOD pull-up"
-contains = ["L1.2", "U.BIAS", "R_PG.2", "C_OUT1.1", "C_OUT2.1", "C_OUT3.1", "C_OUT4.1", "C_OUT5.1", "C_OUT6.1"]
+contains = ["L1.2", "U.BIAS", "R_PG.2", "C_OUT1.1", "C_OUT2.1", "C_OUT3.1", "C_OUT4.1"]
 
 [[connect]]
 id = "EN"
@@ -143,11 +133,11 @@ cin_tolerance = "+/-10%"
 cin_rated_v = 100.0
 cin_dielectric = "X7S"
 n_cin = 2
-cout_f = 2.2e-05
+cout_f = 4.7e-05
 cout_tolerance = "+/-10%"
-cout_rated_v = 16.0
+cout_rated_v = 6.3
 cout_dielectric = "X7R"
-n_cout = 6
+n_cout = 4
 r_ent_ohm = 100000.0
 r_enb_ohm = 15000.0
 r_pg_ohm = 10000.0
@@ -172,10 +162,10 @@ cin_tolerance = "library part GCM32DC72A475KE02L"
 cin_rated_v = "library part GCM32DC72A475KE02L; DS 8.2.2.6: preferably twice the highest input voltage"
 cin_dielectric = "library part GCM32DC72A475KE02L"
 n_cin = "DESIGN CHOICE 2026-12-25: number of C_IN roles; CIN-RIPPLE and CIN-RMS pass with two, the DS minimum does not (OI-cin)"
-cout_f = "DESIGN CHOICE 2026-12-25: six 22 uF; their typical capacitance at 3.3 V reaches the 94 uF of LM656x5-Q1 DS Table 8-1 (3.3 V, 400 kHz, LM6xx35)"
-cout_tolerance = "library part GCM32ER71C226KE19L"
-cout_rated_v = "library part GCM32ER71C226KE19L"
-cout_dielectric = "library part GCM32ER71C226KE19L"
+cout_f = "engineer 2026-12-25: fewer, larger capacitors: four 47 uF 1210 (were six 22 uF 1210); typically above the 94 uF of LM65635-Q1 DS p.28, Table 8-1 (3.3 V, 400 kHz, LM6xx35) at 3.3 V, but below it with tolerance and temperature, which TI counts too (DS p.31, 8.2.2.5): OI-cout"
+cout_tolerance = "library part GCM32ER70J476KE19L"
+cout_rated_v = "library part GCM32ER70J476KE19L"
+cout_dielectric = "library part GCM32ER70J476KE19L"
 n_cout = "DESIGN CHOICE 2026-12-25: number of C_OUT roles"
 r_ent_ohm = "DESIGN CHOICE 2026-12-25: E96 divider that holds UVLO-RISE with 0.1 % resistors"
 r_enb_ohm = "DESIGN CHOICE 2026-12-25: as r_ent_ohm; DS 8.2.2.8 asks for 10 to 100 kohm"

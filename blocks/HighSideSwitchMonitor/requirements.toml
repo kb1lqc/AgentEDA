@@ -37,7 +37,9 @@
 #   ask Vishay to confirm it and to say how many pulses).
 # CHOSEN 2026-12-22 WHILE THE ENGINEER WAS AWAY (all for review): ladder 169 k / 19.6 k / 5.76 k, 0.1 % (engineer 2026-12-23, OV-RELEASE); the rows that
 #   said 40 degC are judged at 70 degC; new rows OV-RISE-MAX, DIV-I-MAX, DIV-I-MIN, START-BLANK, CUR/VBUS/PWR-ERR-BOL.
-# KNOWN FAILS: none.
+# KNOWN FAILS: TURNON-VMAX (found 2026-12-25; the engineer decides). It passed with 0 V of margin only because the ramp came from DS eq. 3, which averages the
+#   gate's rise. At the real slope the slow corner is slower: a start with 6 A of constant-current load is proven over the whole bus range
+#   (TURNON-SOA), but not up to ov_top_v. Faster ramps break ALERT-START, so the ways out are a smaller cload_f, less load at start, or a higher i_alert_a.
 # DECIDED 2026-12-24 BY THE ENGINEER: the ERA-3AEB and ERJ-3EKF factors that held the solder-heat limit now also hold the endurance test
 #   limit (1000 h at rated voltage; eda.resistor, stage aged), and TCR counts from 20 degC, where the tolerance is measured. The shunt is not
 #   part of this (OI-eol).
@@ -48,7 +50,7 @@
 #   capacitance lost to DC voltage (CBYP-MIN).
 # OPEN: OI-cbus (pick the two capacitors: tolerance and ESR against cbus_tol and cbus_esr_max_ohm); OI-tsc-rtmr (tSC max is printed with TMR
 #   open, R_TMR stays fitted: bench check); OI-other-ov (the BUS_IN peak of a cable short is above the lowest OV trip, so near vbus_hi_v
-#   it can turn other channels off; they return below the OV release).
+#   it can turn other channels off, by BOVL (latched) or by the TPS48000 (back on by itself below the OV release)).
 # DECIDED 2026-12-23 BY THE ENGINEER: R_VB 3.01 kohm (cable short fed by the board's 200 uF, the supply's own output capacitor and
 #   the 200 uF at each of the other 15 loads).
 # DECIDED 2026-12-22 BY THE ENGINEER: R_VB 2.49 kohm (superseded) with VBUS-ERR-BOL 0.25 % and PWR-ERR-BOL 0.75 %; no coverage exclusions for the TVS;
@@ -56,6 +58,13 @@
 #   case (closes OI-miso-short); R_ISCP 13.3 kohm (superseded). Bus 10.8 to 37.8 V; calibrate at 3 A, 25 +/-5 degC, 0.1 %;
 #   voltage read at the load side; ALERT pulls INP low (EN drives INP through R_ALERT); 200 uF on the bus; 0.1 % resistors except 10 and 33 ohm (not made in ERA-3AEB).
 #   Leads: 5 ft supply to board, 15 ft board to load.
+# DECIDED 2026-12-25 BY THE ENGINEER: a gentler start (R_GATE 150 kohm), and no restart by itself after a bus voltage fault. The TPS48000 does restart by itself
+#   when the bus returns, so the INA229 holds it off: its latched alert also watches BUS_OUT (v_buvl_v, v_bovl_v; the four BUS- rows). The
+#   latch needs BUS_OUT outside v_buvl_v to v_bovl_v at one bus conversion. A slow drift always does that. A step need not, however long it lasts: when the TPS48000
+#   cuts off first and the load leaves BUS_OUT between the two limits, or the bus is back before U_MON converts, Q1 turns back on: OI-restart (the engineer: accept
+#   with the firmware rule, or add a hardware latch on FAULT_N; found 2026-12-25 by independent review).
+#   FIRMWARE MUST: take EN low as soon as FAULT_N goes low (interrupt), read DIAG_ALRT, and start again only from the first step.
+#   FIRMWARE MUST: BUVL 0 and BOVL at reset before every turn-on; the two limits only after the first full telemetry cycle.
 # FIRMWARE MUST, before every turn-on: set ADCRANGE 0, 50 us shunt-only conversions, SOVL at i_alert_a, ALATCH on. SHORT-ON-TJ
 #   has no protection without it: read every one of these registers back and refuse to raise EN when any differs. After PGOOD_N
 #   change only ADC_CONFIG, to a measurement setting in README.md; ADCRANGE stays 0 and SOVL stays at i_alert_a (engineer
@@ -183,7 +192,7 @@ unit = "degC"
 
 [[req]]
 id = "TURNON-TJ"
-statement = "FET Tj peak during turn-on into 200 uF, 10.8 and 37.8 V, constant-current and resistive loads, slow and fast ramp corners (ESTIMATE: Zth and SOA curve rows, typical)"
+statement = "FET Tj peak during turn-on into 200 uF, 10.8 and 37.8 V, constant-current and resistive loads, slow and fast ramp corners (ESTIMATE: Zth, SOA and hot gate threshold curve rows, typical)"
 limit = "ISC035N10NM5LF2:tj_tstg.max"
 unit = "degC"
 
@@ -283,7 +292,7 @@ unit = "uA"
 
 [[req]]
 id = "START-BLANK"
-statement = "FET VGS during the ramp at the design current plus fast-corner inrush stays below V(G_GOOD) min, so the short-circuit comparator stays unwatched (DS 7.3.3) and the inrush cannot trip it (ESTIMATE: square law from gfs min, Vth max at 25 degC)"
+statement = "FET VGS during the ramp at the design current plus fast-corner inrush stays below V(G_GOOD) min, so the short-circuit comparator stays unwatched (DS 7.3.3) and the inrush cannot trip it (ESTIMATE: square law from gfs min, Vth max plus its typical rise to 0 degC (curve))"
 limit = "TPS48000QDGXQ1:v_g_good.min"
 unit = "V"
 
@@ -313,7 +322,7 @@ unit = "degC"
 
 [[req]]
 id = "ALERT-START"
-statement = "Lowest real ALERT trip current during turn-on (i_alert_a with uncalibrated shunt and gain error) above the design current plus fast-corner inrush"
+statement = "Lowest real ALERT trip current during turn-on (i_alert_a with uncalibrated shunt and gain error) above the design current plus the inrush at the steepest ramp (ESTIMATE: lowest gate threshold from the typical temperature curve)"
 limit = 0.0
 unit = "A"
 
@@ -394,3 +403,27 @@ id = "TURNON-SOA-25"
 statement = "Turn-on equivalent current over the TC 25 degC SOA limit at the ramp time, same cases as TURNON-SOA, at or below 1 (ESTIMATE; the TC 125 degC curve in TURNON-SOA is the stricter one)"
 limit = 1.0
 unit = ""
+
+[[req]]
+id = "BUS-UV-LATCH"
+statement = "Lowest BUS_OUT at which the INA229 bus undervoltage limit v_buvl_v trips, above the highest bus voltage at which the TPS48000 turns off on undervoltage: a sagging bus trips the latched alert first, so Q1 does not turn back on by itself"
+limit = 0.0
+unit = "V"
+
+[[req]]
+id = "BUS-UV-RUN"
+statement = "Highest BUS_OUT at which v_buvl_v trips, below the lowest BUS_OUT of a good bus: vbus_lo_v less the hot shunt and FET drop at the highest slow trip current (ESTIMATE: typical Rds(on) temperature curve)"
+limit = "design:vbus_lo_v"
+unit = "V"
+
+[[req]]
+id = "BUS-OV-LATCH"
+statement = "Highest BUS_OUT at which the INA229 bus overvoltage limit v_bovl_v trips, below the lowest bus voltage at which the TPS48000 turns off on overvoltage: a rising bus trips the latched alert first"
+limit = 0.0
+unit = "V"
+
+[[req]]
+id = "BUS-OV-RUN"
+statement = "Lowest BUS_OUT at which v_bovl_v trips, above the highest bus: a good bus never trips it"
+limit = "design:vbus_hi_v"
+unit = "V"

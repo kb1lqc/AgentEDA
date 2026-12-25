@@ -1,0 +1,46 @@
+# Independent reviews of DP83826EthernetPort (python -m eda.peer record). Not an engineer's review mark.
+
+[design]
+date = "2026-12-25"
+reviewer = "fresh read-only agent"
+checked = [
+    "RMII follower setup 4 ns / hold 2 ns / output delay 4 to 14 ns; SMI delay 0 to 13 ns, setup and hold 10 ns: DP83826 p.16",
+    "MCU RMII and SMI rows, MDIO driven from the falling MDC edge: STM32H723 p.211-212",
+    "Fixed: FIRMWARE RULES (OSPEEDR = 10, compensation cell, VOS1, 20 pF) against STM32H723 p.211 and Table 54 p.131; VOS1 matches the STM32H723Core firmware rule; sheet note 3 rendered",
+    "Pin functions, open pins, CEXT 2 nF, RBIAS 6.49 kohm: DP83826 p.5-6",
+    "Strap defaults, pull-ups on RX_D2, TX_CLK, RX_ER, POR-only straps, 2.49 kohm: DP83826 p.47-50; strap thresholds p.13",
+    "Logic levels, leakage, internal resistors, pin capacitance: DP83826 p.14; supply currents p.12-13; power-up and reset timing p.15, p.17",
+    "MDIO pull-up and 50 ms / 2 ms waits: DP83826 p.34; centre-tap capacitors p.95; chassis layout p.97; decoupling Figure 9-6 p.99",
+    "TPD4E05U06 DQA pinout: p.4; ARJM11 009 schematic (pins, LED polarity, 1000 pF to pin 8) p.16; LED forward voltage p.19; turns ratio and crosstalk p.1",
+    "Netlist eda.netcheck 0 problems (first round; only a note text changed on the sheet since); eda.report 26/26 PASS; block tests pass; figures --check PASS",
+]
+risks = []
+
+[design.files]
+"requirements.toml" = "b1907d6102e679e41582f2de660735ed4c3d4275cd2572c182091f2216a794aa"
+"topology.toml" = "fb803319d2bf54636c18d7b7e7b26c778e5321aa187fee00e469a719cd49c5c7"
+"analysis.py" = "9018cd07753516659607f5fa5a36e90fb0809d4d36d97a8e3ddfa7bf2de518a7"
+"test_DP83826EthernetPort.py" = "7ba1e979155f3c6828504e8e7908eddd39360c7bf38dba1e033dd20d28b3e13e"
+"DP83826EthernetPort.kicad_sch" = "45abd0425112a3cc1af1ac6f1e5a4f3f505e81525cf045c9d5294f45313f78fd"
+
+[page]
+date = "2026-12-25"
+reviewer = "fresh read-only agent"
+checked = [
+    "Fixed: firmware step 1 and ANALYSIS RMII Timing conditions: STM32H723 p.211; lowest speed setting Fmax: p.131 Table 54",
+    "Fixed: step 3 and flowchart (one retry, then fault; power-down left to the board): DP83826 p.6, p.49 (POR-only straps), p.15 (0.3 V pedestal)",
+    "Fixed: RMII wiring text (clock traces inside 8 pF, 5/15 cm for data lines): DP83826 p.97 and CLK-LOAD",
+    "Fixed: V_C2 equation with average capacitance, rendered 5.95 nF and 197 V, against readme_values.py h_ch and c_avg_nf",
+    "Modes, straps, LED strap polarity: DP83826 p.6, p.47-50; reset and power-up timing p.15, p.17; MDIO rules p.34",
+    "Register 030Eh note: DP83826 p.14, p.40; PHYIDR2, PHYSTS, RCSR, PHYCR bits: p.56-72",
+    "Voltage-mode driver and integrated terminations: DP83826 p.1; centre taps and transformer table p.95; routing and chassis gap p.97",
+    "ARJM11 009 schematic p.16 and electrical table p.1; Open Risks against requirements.toml",
+    "eda.readme --check 4 READMEs 0 problems; figures --check PASS; eda.report 26/26 PASS",
+]
+risks = []
+
+[page.files]
+"README.in.md" = "b1729fc11a2a332179fa1c2cf012319f0f0879f5c59fa60800456995e68d98e7"
+"ANALYSIS.in.md" = "dbbdd8fbc2b1508f5068a7d21de52434fae11723ba2e62cc7574823a829e1316"
+"readme_values.py" = "6b97dde422369bd43db37ed36a9a2404256cab56e1c2e40477a191de6a088440"
+"figures/figures.toml" = "e259ae93de43bc65c0eee87c96ae1484b2304065410beb9d2df06a88b99f71c1"

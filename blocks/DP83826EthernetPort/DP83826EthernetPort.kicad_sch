@@ -7858,7 +7858,7 @@
 		)
 		(uuid "1780655c-15f0-507a-9cb4-80fd92aa6dfb")
 	)
-	(text "1. Never turn on MCU pull-ups on RMII_RXD0, RMII_RXD1 or RMII_CRS_DV: they would change the modes the PHY reads at reset.\n2. After power-up wait 50 ms, hold PHY_RST_N low for 25 us or more, then wait 2 ms before the first RMII_MDC clock.\n3. PHY address 0. RMII_MDC at 2.5 MHz or slower.\n4. After every reset write 4A40h to register 030Eh: needed for 10 Mbit/s (DS p.14, p.40).\n5. PHY junction: 78 degC with the board at 70 degC (estimate)."
+	(text "1. Never turn on MCU pull-ups on RMII_RXD0, RMII_RXD1 or RMII_CRS_DV: they would change the modes the PHY reads at reset.\n2. After power-up wait 50 ms, hold PHY_RST_N low for 25 us or more, then wait 2 ms before the first RMII_MDC clock.\n3. MCU RMII and MDC/MDIO pins: OSPEEDR = 10, I/O compensation cell on (MCU DS p.211). PHY address 0. RMII_MDC at 2.5 MHz or slower.\n4. After every reset write 4A40h to register 030Eh: needed for 10 Mbit/s (DS p.14, p.40).\n5. PHY junction: 78 degC with the board at 70 degC (estimate)."
 		(exclude_from_sim no)
 		(at 13.97 200.66 0)
 		(effects
