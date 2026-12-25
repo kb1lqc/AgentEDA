@@ -1,0 +1,665 @@
+# HDRA-EC68LFDT2+: Honda (HTK, now MinebeaMitsumi) 68-way VHDCI receptacle, right angle. Sources: HDRA series catalog and drawing HDRA-EC68LFDT-( )+ (July 6, 2008), read from the page images 2026-12-25.
+# Decode (DS PDF p.16): LFD = right angle through hole female, T = with board lock pin, 2 = 2.08 mm contacts, 2.28 mm board locks, 1.4 mm location pegs; no -SL = no lock screws.
+# NI names this part as the board connector for its 68-pin 0.8 mm VHDCI cables (NI 785633-01; ni.com, "NI DAQ Device Custom Cables, Replacement Connectors, and Screws", read 2026-12-25).
+#   It takes the VHDCI plug of an SHC68-C68 cable. The SHC68-68-EPM cable ends in a 0.050 inch D-type at the far side: that end needs another connector.
+# Symbol and footprint drawn for this library from the maker's drawing (NOTICE.md). Footprint origin: middle of the line between the two board locks.
+# Holes are drawn at the finished size, 0.65 mm in a 1.0 mm pad: a ring of 0.175 mm. Check the board maker's limit.
+# Footprint differs from the drawing in one place: the hold-down pads have a corner cut away, 0.25 mm clear of the peg holes, which the drawing lets overlap.
+# Lock screws are ordered apart: the cable's M2 thumbscrews need them (DS PDF p.16, components 6).
+# Ratings: the series catalog prints 30 V AC, 0.3 A and 250 V AC; the maker's product table (product.minebeamitsumi.com) lists 0.5 A and 350 V AC for a minute for its HDRA parts. The lower, printed values are here.
+# Open item: neither PDF prints an operating temperature. The product table lists -55 to 85 degC; ask the maker for the specification sheet.
+# Open item: the drawings do not say that board locks and hold-downs connect to the shell. Check with a meter before relying on them for the shield.
+# Open item: no 3D model.
+
+[part]
+value           = "HDRA-EC68LFDT2+"
+mpn             = "HDRA-EC68LFDT2+"
+manufacturer    = "Honda"
+description     = "VHDCI receptacle, 68 contacts, 0.8 mm pitch, right angle, through hole, board locks, 1.4 mm location pegs, no lock screws"
+category        = "connector_vhdci"
+package         = "HDRA-EC68LFDT( ), 68 positions, right angle, through hole"
+datasheet_url   = "https://datasheet.octopart.com/HDRA-E68MT%2B-Honda-datasheet-137792351.pdf"
+datasheet_file  = "docs/datasheets/HDRA-series-catalog.pdf"
+datasheet_rev   = "not printed"
+datasheet_date  = "not printed"
+kicad_symbol    = "HDRA-EC68LFDT2+.kicad_sym"
+kicad_footprint = "HDRA-EC68LFDT2+.kicad_mod"
+step            = "none"
+
+[ratings]
+Voltage = "v_max"
+Current = "i_max"
+
+[[pin]]
+number   = "1"
+name     = "Pin_1"
+type     = "passive"
+function = "Contact 1, contact row 1 to 34"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "2"
+name     = "Pin_2"
+type     = "passive"
+function = "Contact 2, contact row 1 to 34"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "3"
+name     = "Pin_3"
+type     = "passive"
+function = "Contact 3, contact row 1 to 34"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "4"
+name     = "Pin_4"
+type     = "passive"
+function = "Contact 4, contact row 1 to 34"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "5"
+name     = "Pin_5"
+type     = "passive"
+function = "Contact 5, contact row 1 to 34"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "6"
+name     = "Pin_6"
+type     = "passive"
+function = "Contact 6, contact row 1 to 34"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "7"
+name     = "Pin_7"
+type     = "passive"
+function = "Contact 7, contact row 1 to 34"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "8"
+name     = "Pin_8"
+type     = "passive"
+function = "Contact 8, contact row 1 to 34"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "9"
+name     = "Pin_9"
+type     = "passive"
+function = "Contact 9, contact row 1 to 34"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "10"
+name     = "Pin_10"
+type     = "passive"
+function = "Contact 10, contact row 1 to 34"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "11"
+name     = "Pin_11"
+type     = "passive"
+function = "Contact 11, contact row 1 to 34"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "12"
+name     = "Pin_12"
+type     = "passive"
+function = "Contact 12, contact row 1 to 34"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "13"
+name     = "Pin_13"
+type     = "passive"
+function = "Contact 13, contact row 1 to 34"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "14"
+name     = "Pin_14"
+type     = "passive"
+function = "Contact 14, contact row 1 to 34"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "15"
+name     = "Pin_15"
+type     = "passive"
+function = "Contact 15, contact row 1 to 34"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "16"
+name     = "Pin_16"
+type     = "passive"
+function = "Contact 16, contact row 1 to 34"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "17"
+name     = "Pin_17"
+type     = "passive"
+function = "Contact 17, contact row 1 to 34"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "18"
+name     = "Pin_18"
+type     = "passive"
+function = "Contact 18, contact row 1 to 34"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "19"
+name     = "Pin_19"
+type     = "passive"
+function = "Contact 19, contact row 1 to 34"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "20"
+name     = "Pin_20"
+type     = "passive"
+function = "Contact 20, contact row 1 to 34"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "21"
+name     = "Pin_21"
+type     = "passive"
+function = "Contact 21, contact row 1 to 34"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "22"
+name     = "Pin_22"
+type     = "passive"
+function = "Contact 22, contact row 1 to 34"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "23"
+name     = "Pin_23"
+type     = "passive"
+function = "Contact 23, contact row 1 to 34"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "24"
+name     = "Pin_24"
+type     = "passive"
+function = "Contact 24, contact row 1 to 34"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "25"
+name     = "Pin_25"
+type     = "passive"
+function = "Contact 25, contact row 1 to 34"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "26"
+name     = "Pin_26"
+type     = "passive"
+function = "Contact 26, contact row 1 to 34"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "27"
+name     = "Pin_27"
+type     = "passive"
+function = "Contact 27, contact row 1 to 34"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "28"
+name     = "Pin_28"
+type     = "passive"
+function = "Contact 28, contact row 1 to 34"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "29"
+name     = "Pin_29"
+type     = "passive"
+function = "Contact 29, contact row 1 to 34"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "30"
+name     = "Pin_30"
+type     = "passive"
+function = "Contact 30, contact row 1 to 34"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "31"
+name     = "Pin_31"
+type     = "passive"
+function = "Contact 31, contact row 1 to 34"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "32"
+name     = "Pin_32"
+type     = "passive"
+function = "Contact 32, contact row 1 to 34"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "33"
+name     = "Pin_33"
+type     = "passive"
+function = "Contact 33, contact row 1 to 34"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "34"
+name     = "Pin_34"
+type     = "passive"
+function = "Contact 34, contact row 1 to 34"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "35"
+name     = "Pin_35"
+type     = "passive"
+function = "Contact 35, contact row 35 to 68"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "36"
+name     = "Pin_36"
+type     = "passive"
+function = "Contact 36, contact row 35 to 68"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "37"
+name     = "Pin_37"
+type     = "passive"
+function = "Contact 37, contact row 35 to 68"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "38"
+name     = "Pin_38"
+type     = "passive"
+function = "Contact 38, contact row 35 to 68"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "39"
+name     = "Pin_39"
+type     = "passive"
+function = "Contact 39, contact row 35 to 68"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "40"
+name     = "Pin_40"
+type     = "passive"
+function = "Contact 40, contact row 35 to 68"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "41"
+name     = "Pin_41"
+type     = "passive"
+function = "Contact 41, contact row 35 to 68"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "42"
+name     = "Pin_42"
+type     = "passive"
+function = "Contact 42, contact row 35 to 68"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "43"
+name     = "Pin_43"
+type     = "passive"
+function = "Contact 43, contact row 35 to 68"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "44"
+name     = "Pin_44"
+type     = "passive"
+function = "Contact 44, contact row 35 to 68"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "45"
+name     = "Pin_45"
+type     = "passive"
+function = "Contact 45, contact row 35 to 68"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "46"
+name     = "Pin_46"
+type     = "passive"
+function = "Contact 46, contact row 35 to 68"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "47"
+name     = "Pin_47"
+type     = "passive"
+function = "Contact 47, contact row 35 to 68"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "48"
+name     = "Pin_48"
+type     = "passive"
+function = "Contact 48, contact row 35 to 68"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "49"
+name     = "Pin_49"
+type     = "passive"
+function = "Contact 49, contact row 35 to 68"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "50"
+name     = "Pin_50"
+type     = "passive"
+function = "Contact 50, contact row 35 to 68"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "51"
+name     = "Pin_51"
+type     = "passive"
+function = "Contact 51, contact row 35 to 68"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "52"
+name     = "Pin_52"
+type     = "passive"
+function = "Contact 52, contact row 35 to 68"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "53"
+name     = "Pin_53"
+type     = "passive"
+function = "Contact 53, contact row 35 to 68"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "54"
+name     = "Pin_54"
+type     = "passive"
+function = "Contact 54, contact row 35 to 68"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "55"
+name     = "Pin_55"
+type     = "passive"
+function = "Contact 55, contact row 35 to 68"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "56"
+name     = "Pin_56"
+type     = "passive"
+function = "Contact 56, contact row 35 to 68"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "57"
+name     = "Pin_57"
+type     = "passive"
+function = "Contact 57, contact row 35 to 68"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "58"
+name     = "Pin_58"
+type     = "passive"
+function = "Contact 58, contact row 35 to 68"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "59"
+name     = "Pin_59"
+type     = "passive"
+function = "Contact 59, contact row 35 to 68"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "60"
+name     = "Pin_60"
+type     = "passive"
+function = "Contact 60, contact row 35 to 68"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "61"
+name     = "Pin_61"
+type     = "passive"
+function = "Contact 61, contact row 35 to 68"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "62"
+name     = "Pin_62"
+type     = "passive"
+function = "Contact 62, contact row 35 to 68"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "63"
+name     = "Pin_63"
+type     = "passive"
+function = "Contact 63, contact row 35 to 68"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "64"
+name     = "Pin_64"
+type     = "passive"
+function = "Contact 64, contact row 35 to 68"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "65"
+name     = "Pin_65"
+type     = "passive"
+function = "Contact 65, contact row 35 to 68"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "66"
+name     = "Pin_66"
+type     = "passive"
+function = "Contact 66, contact row 35 to 68"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "67"
+name     = "Pin_67"
+type     = "passive"
+function = "Contact 67, contact row 35 to 68"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "68"
+name     = "Pin_68"
+type     = "passive"
+function = "Contact 68, contact row 35 to 68"
+cite     = "DS PDF p.16, Recommended PCB layout, position numbers"
+
+[[pin]]
+number   = "SH"
+name     = "Shield"
+type     = "passive"
+function = "Board locks and hold-down pads, for the shell and the cable shield"
+cite     = "DS PDF p.16, Recommended PCB layout, 2 lock holes and 2 hatched pads"
+
+[sources]
+"HDRA-E_LFDT.pdf" = { url = "https://product.minebeamitsumi.com/en/product/category/connector/io-connector/parts_spec/__icsFiles/afieldfile/2025/12/24/53_list_13.pdf", sha256 = "c7393f826051a655d0a6090c5ac645c6717f81e2b6f73806e48f810db813e823" }
+
+[param.v_max]
+name       = "Rated voltage"
+kind       = "abs_max"
+scope      = "na"
+max        = 30
+unit       = "V"
+conditions = "AC r.m.s., HDRA series; no DC rating is printed"
+cite       = "DS PDF p.1, Electrical Characteristics, Rated voltage"
+unchecked  = "contact to contact rating, not a pin voltage; owner: module"
+
+[param.i_max]
+name       = "Rated current"
+kind       = "abs_max"
+scope      = "na"
+max        = 0.3
+unit       = "A"
+conditions = "HDRA series; the number of powered contacts is not printed"
+cite       = "DS PDF p.1, Electrical Characteristics, Rated current"
+unchecked  = "not a voltage; owner: module"
+
+[param.v_withstand]
+name       = "Dielectric withstanding voltage"
+kind       = "abs_max"
+scope      = "na"
+typ        = 250
+unit       = "V"
+conditions = "AC r.m.s., HDRA series; duration not printed"
+cite       = "DS PDF p.1, Electrical Characteristics, Dielectric withstanding voltage"
+unchecked  = "isolation test voltage; owner: module"
+
+[param.r_ins]
+name       = "Insulation resistance"
+kind       = "electrical"
+scope      = "na"
+min        = 500
+unit       = "Mohm"
+conditions = "100 V DC, HDRA series"
+cite       = "DS PDF p.1, Electrical Characteristics, Insulation resistance"
+
+[param.r_contact]
+name       = "Contact resistance"
+kind       = "electrical"
+scope      = "na"
+max        = 70
+unit       = "mohm"
+conditions = "mated with Honda MA or MA1 cable connector; the NI cable plug is another make"
+cite       = "DS PDF p.1, Electrical Characteristics, Contact resistance (MA or MA1 and LFDT)"
+
+[param.l_contact]
+name       = "Contact length below the board face"
+kind       = "mechanical"
+scope      = "na"
+typ        = 2.08
+unit       = "mm"
+conditions = "suffix 2"
+cite       = "DS PDF p.16, Configuration of product Part No., 2: A"
+
+[param.l_lock]
+name       = "Board lock length below the board face"
+kind       = "mechanical"
+scope      = "na"
+typ        = 2.28
+unit       = "mm"
+conditions = "suffix 2"
+cite       = "DS PDF p.16, Configuration of product Part No., 2: B"
+
+[param.l_peg]
+name       = "Location peg length below the board face"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.4
+unit       = "mm"
+conditions = "suffix 2"
+cite       = "DS PDF p.16, Configuration of product Part No., 2: C"
+
+[param.t_board]
+name       = "Board thickness of the recommended layout"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.6
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.16, Recommended PCB layout, t=1.6mm"
+
+[param.edge_max]
+name       = "Board edge to board lock centre line"
+kind       = "mechanical"
+scope      = "na"
+max        = 6.3
+unit       = "mm"
+conditions = "mating side"
+cite       = "DS PDF p.16, Recommended PCB layout, 6.3 MAX."
+
+[param.land_pitch]
+name       = "Hole pitch within a row"
+kind       = "mechanical"
+scope      = "na"
+min        = 1.57
+typ        = 1.6
+max        = 1.63
+unit       = "mm"
+conditions = "4 rows of 17"
+cite       = "DS PDF p.16, Recommended PCB layout, 1.6"
+
+[param.land_hole]
+name       = "Contact hole, finished"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.6
+typ        = 0.65
+max        = 0.7
+unit       = "mm"
+conditions = "68 plated holes; drill 0.7 mm on the drawing"
+cite       = "DS p.3 (HDRA-E_LFDT.pdf), RECOMMENDED P.C.B. LAYOUT, 68-dia 0.65"
+
+[param.land_pad]
+name       = "Contact pad diameter"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.95
+typ        = 1.0
+max        = 1.05
+unit       = "mm"
+conditions = ""
+cite       = "DS p.3 (HDRA-E_LFDT.pdf), RECOMMENDED P.C.B. LAYOUT, dia 1 PAD"
+
+[param.land_lock_span]
+name       = "Board lock hole spacing"
+kind       = "mechanical"
+scope      = "na"
+min        = 32.3
+typ        = 32.35
+max        = 32.4
+unit       = "mm"
+conditions = "2 plated holes, 1.2 mm"
+cite       = "DS PDF p.16, Recommended PCB layout, 32.35"
+
+[param.land_peg_span]
+name       = "Location peg hole spacing"
+kind       = "mechanical"
+scope      = "na"
+min        = 41.85
+typ        = 41.9
+max        = 41.95
+unit       = "mm"
+conditions = "2 holes, 1.75 mm"
+cite       = "DS PDF p.16, Recommended PCB layout, 41.9"

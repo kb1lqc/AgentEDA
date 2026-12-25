@@ -1,0 +1,13 @@
+# Lifecycle of HDRA-EC68LFDT2+ (python -m eda.lc). Edited only by eda.lc; promote is the engineer's.
+
+[[rev]]
+n = 1
+hash = "4bb11e9bc4569a7a2edb3029bb1dc33944745706dee129291796f23204065236"
+state = "Draft"
+
+[[rev.history]]
+from = ""
+to = "Draft"
+who = "eda.lc"
+date = "2026-12-25"
+reason = "python -m eda.newpart"
