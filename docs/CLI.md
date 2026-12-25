@@ -1268,6 +1268,7 @@ A board is a folder with a `board.toml`, normally its own repository. `/grill-bo
 .venv/bin/python -m eda.board draw <folder>     # the KiCad project
 .venv/bin/python -m eda.board check <folder>    # block sheets unchanged? top sheet fits? documents current?
 .venv/bin/python -m eda.board docs <folder>     # schematic PDF, figures and README.md (needs kicad-cli)
+.venv/bin/python -m eda.board updates <folder>  # what changed in AgentEDA for this board since its sheets were drawn
 ```
 
 | File | Whose |
@@ -1306,6 +1307,11 @@ The page gets an independent review, as a block's does: `check` notes when it is
 .venv/bin/python -m eda.peer brief <folder> board             # out/peer/<name>-board.md, for a fresh agent
 .venv/bin/python -m eda.peer record <folder> <report.json>    # <folder>/peer.toml, only without an open finding
 ```
+
+`updates` compares the last commit here with the one in `locked/blocks.lock`, for the board's blocks and the parts in `parts.lock`: ports, sheets, requirements, `[design]` values, README
+sections, datasheet rows, footprints, lifecycle. Review marks and notes do not count. It writes `out/board/<name>-updates.md` when there is something and changes nothing on the board.
+`.github/workflows/agenteda-updates.yml` in the board's repository runs it every Monday against `main` and keeps one issue open until the board has taken the changes over (`draw`, then `docs` and
+the review). It can be started by hand on GitHub, against another AgentEDA branch too. The locked commit has to stay in AgentEDA's history: merge with a merge commit, not a squash.
 
 `check` ignores reference numbers. An edited block sheet is a PROBLEM: it is saved in `edited/` and restored. A block that is newer in AgentEDA than
 on the board is a NOTE; `draw` takes it over. If the sheet was edited and the block has changed since, it is not restored: use the board's git history.

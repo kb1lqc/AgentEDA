@@ -1,0 +1,50 @@
+name: agenteda-updates
+# Once a week: has a block or part of this board changed in AgentEDA since its sheets were taken from it? Keeps one issue open while the
+# answer is yes, and closes it when the board has taken the changes over. Never changes the board.
+on:
+  schedule:
+    - cron: "17 13 * * 1"
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: AgentEDA branch to compare with
+        default: main
+permissions:
+  contents: read
+  issues: write
+concurrency: agenteda-updates
+jobs:
+  updates:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: board
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: kb1lqc/AgentEDA
+          ref: ${{ inputs.ref || 'main' }}
+          path: agenteda
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - working-directory: agenteda
+        run: python -m eda.board updates ../board
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          title="AgentEDA has changes for this board"
+          number=$(gh issue list --state open --limit 200 --json number,title --jq "[.[] | select(.title == \"$title\")][0].number // empty")
+          file=$(ls agenteda/out/board/*-updates.md 2>/dev/null || true)
+          if [ -z "$file" ]; then
+            if [ -n "$number" ]; then gh issue close "$number" --comment "The board is up to date with AgentEDA."; fi
+          elif [ -z "$number" ]; then
+            gh issue create --title "$title" --body-file "$file"
+          elif [ "$(gh issue view "$number" --json body --jq .body | tr -d '\r' | grep '^[#-]')" != "$(grep '^[#-]' "$file")" ]; then
+            gh issue edit "$number" --body-file "$file"
+            gh issue comment "$number" --body "The list above has changed."
+          fi

@@ -3,6 +3,7 @@
     python -m eda.board draw <folder>      <folder>/board.toml -> the KiCad project in that folder
     python -m eda.board check <folder>     compare locked/ with what was drawn; restore a sheet that was edited
     python -m eda.board docs <folder>      the schematic PDF, the figures and README.md (needs kicad-cli; eda.board_docs)
+    python -m eda.board updates <folder>   what changed in AgentEDA for the board since its sheets were drawn (changes nothing; eda.board_updates)
     python -m eda.board pins <folder>      propose processor pins for the repeated signals (prints, writes nothing)
 
 The folder is the board's own repository, or any folder; `name` in board.toml is the project's name (default: the folder's). `draw` writes <name>.kicad_sch (the top sheet)
@@ -452,7 +453,8 @@ def draw(folder, root=ROOT):
         text, alone = b.draw_top()
         b.top.write_text(text, encoding="utf-8")
         for f, content in ((f"{b.name}.kicad_pro", json.dumps({"meta": {"filename": f"{b.name}.kicad_pro", "version": 3}}, indent=2) + "\n"),
-                           (".github/workflows/schematic-pdf.yml", (Path(__file__).parent / "board_pdf.yml").read_text(encoding="utf-8")),
+                           *((f".github/workflows/{f}", (Path(__file__).parent / src).read_text(encoding="utf-8"))
+                             for f, src in (("schematic-pdf.yml", "board_pdf.yml"), ("agenteda-updates.yml", "board_updates.yml"))),
                            (".gitignore", "edited/\n_autosave*\n*-backups/\n*.kicad_prl\nfp-info-cache\n~*.lck\n")):
             if not (b.dir / f).exists():
                 (b.dir / f).parent.mkdir(parents=True, exist_ok=True)
@@ -515,12 +517,17 @@ def propose_pins(folder, root=ROOT):
 
 def main(argv=None):
     args = list(sys.argv[1:] if argv is None else argv)
-    if len(args) != 2 or args[0] not in ("draw", "check", "docs", "pins"):
+    if len(args) != 2 or args[0] not in ("draw", "check", "docs", "updates", "pins"):
         print(__doc__)
         return 2
     try:
         if args[0] == "pins":
             print("nets = {" + ", ".join(f'{p} = "{n}"' for p, n in propose_pins(args[1]).items()) + "}")
+            return 0
+        if args[0] == "updates":
+            from . import board_updates
+            name, n, text = board_updates.run(args[1])
+            print(f"{text}PASS: {name}, {n} blocks and parts with changes in AgentEDA")
             return 0
         if args[0] == "docs":
             from . import board_docs

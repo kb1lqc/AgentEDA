@@ -6,7 +6,7 @@ import subprocess
 
 import pytest
 
-from eda import board, board_docs, kicad, netcheck, peer
+from eda import board, board_docs, board_updates, kicad, netcheck, peer
 
 TOML = """
 title = "Test board"
@@ -214,3 +214,39 @@ def test_kicad_joins_the_channels(folder):
     assert {"U2001", "U3001", "U1001", "U1101", "R1"} <= refs("GND")
     problems, _, _, notes = netcheck.check(folder / "b.net")
     assert problems == [] and len(notes) == 1
+
+
+def test_updates_name_what_matters_to_the_board(tmp_path):
+    """A small library with one block and one part, changed after the board was drawn."""
+    root, folder = tmp_path / "lib", tmp_path / "B"
+    git = lambda *a: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *a], cwd=root, check=True, capture_output=True, text=True).stdout.strip()  # noqa: E731
+    blk, prt = root / "blocks" / "Blk", root / "parts" / "Mfr" / "P1"
+    blk.mkdir(parents=True), prt.mkdir(parents=True), (folder / "locked").mkdir(parents=True)
+    sheet = '(kicad_sch (hierarchical_label "IN" (shape input) (at 0 0 0)){})'
+    (blk / "Blk.kicad_sch").write_text(sheet.format(""))
+    (blk / "topology.toml").write_text('[role.U]\npart = "P1"\nmpn = "P1"\n[design]\ni_a = 6\n')
+    (blk / "requirements.toml").write_text('[[req]]\nid = "A"\nstatement = "a"\nlimit = 1\nunit = "V"\n')
+    (blk / "README.in.md").write_text("# Blk\n\n## Firmware\n\nx\n\n## Open Risks\n\ny\n")
+    (prt / "component.toml").write_text('[part]\nmpn = "P1"\n[param.v_max]\nmax = 40\nunit = "V"\nnote = "a"\n')
+    git("init", "-q"), git("add", "-A"), git("commit", "-qm", "one")
+    (folder / "board.toml").write_text('name = "Brd"\n[[block]]\nname = "Blk"\nas = "X"\n')
+    (folder / "parts.lock").write_text("# x\nP1@1 /X/ U1\nGONE LFS@1 / J1\n")
+    lock = folder / "locked" / "blocks.lock"
+    lock.write_text('{"agenteda": "%s"}' % git("rev-parse", "HEAD"))
+    assert board_updates.updates(folder, root)[3] == {"Part GONE LFS": ["no longer in the library"]}
+    (folder / "parts.lock").write_text("P1@1 /X/ U1\n")
+    edit(prt / "component.toml", 'note = "a"', 'note = "b"\nreviewed = "x 2026-01-01"')
+    git("commit", "-qam", "a mark and a note")
+    assert board_updates.run(folder, root)[1] == 0 and not list((root / "out").rglob("*.md"))
+    edit(prt / "component.toml", "max = 40", "max = 36")
+    edit(blk / "topology.toml", "i_a = 6", "i_a = 5")
+    edit(blk / "requirements.toml", "limit = 1", "limit = 2")
+    edit(blk / "README.in.md", "\nx\n", "\nz\n")
+    (blk / "Blk.kicad_sch").write_text(sheet.format(' (hierarchical_label "EN" (shape input) (at 0 9 0))'))
+    git("commit", "-qam", "two")
+    text = board_updates.run(folder, root)[2]
+    for want in ("port `EN` added", "`v_max` changed: max 40 V → max 36 V", "`i_a` changed: 6 → 5", "`A` changed: 1 → 2 V", "README changed in: Firmware\n"):
+        assert want in text
+    lock.write_text('{"agenteda": "%s"}' % ("0" * 40))
+    with pytest.raises(ValueError, match="not in this AgentEDA clone"):
+        board_updates.updates(folder, root)

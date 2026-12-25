@@ -155,11 +155,15 @@ def part_for_mpn(mpn, root=ROOT, index=None):
 
 def lock_entries(board, root=ROOT):
     """[(mpn, rev, sheet path, reference)] of boards/<Board>/parts.lock (lines '<MPN>@<rev> <sheet> <ref>')."""
-    f = Path(root) / "boards" / board / "parts.lock"
+    return read_lock(Path(root) / "boards" / board / "parts.lock")
+
+
+def read_lock(f):
+    """[(mpn, rev, sheet path, reference)] of a parts.lock. An MPN can hold a space (PTS810SJK250SMTR LFS)."""
     out = []
     for line in f.read_text(encoding="utf-8").splitlines() if f.exists() else []:
         if line.strip() and not line.startswith("#"):
-            pin, sheet, ref = line.split()
+            pin, sheet, ref = line.rsplit(maxsplit=2)
             mpn, _, rev = pin.rpartition("@")
             out.append((mpn, rev, sheet, ref))
     return out

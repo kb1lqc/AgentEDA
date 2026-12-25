@@ -136,7 +136,7 @@ def check(path, root=ROOT):
             problems.append(f"{sheet} ({block}) differs from {seen[block][0]}: repeated instances must be identical")
         seen.setdefault(block, (sheet, sig))
     summary = f"{len(comps)} components, {len(insts)} block instances"
-    return problems, sorted(lock, key=lambda s: (s.split()[1], s.split()[2])), summary, notes
+    return problems, sorted(lock, key=lambda s: s.rsplit(maxsplit=2)[1:]), summary, notes
 
 
 def main(argv=None):
