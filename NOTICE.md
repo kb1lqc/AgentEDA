@@ -11,4 +11,5 @@ themselves keeps this licence and this notice. Each file was renamed to its part
 | `Wurth/150060RS75000` | `LED` | `LED_0603_1608Metric`, edited | from Wurth |
 | `Abracon/ABM8-25.000MHZ-10-D1G-T` | `Crystal_GND24` | `Crystal_SMD_Abracon_ABM8G-4Pin_3.2x2.5mm`, edited | `Crystal_SMD_Abracon_ABM8G-4Pin_3.2x2.5mm` |
 | `Samtec/FTSH-105-01-L-DV-K-P` | `Conn_02x05_Odd_Even` | from Ultra Librarian, edited | from Ultra Librarian |
-| `Coilcraft/XAL6060` | `L`, 10.0.9 | `L_Coilcraft_XAL6060-XXX`, 10.0.9 | `L_Coilcraft_XAL6060-XXX`, 10.0.9 |
+| `Coilcraft/XAL6060` | `L`, 10.0.9, pin 1 dot added | `L_Coilcraft_XAL6060-XXX`, 10.0.9, pin 1 bar added | `L_Coilcraft_XAL6060-XXX`, 10.0.9 |
+| `Coilcraft/XAL6030` | `L`, 10.0.9, pin 1 dot added | `L_Coilcraft_XAL6030-XXX`, 10.0.9, pin 1 bar added | `L_Coilcraft_XAL6030-XXX`, 10.0.9 |

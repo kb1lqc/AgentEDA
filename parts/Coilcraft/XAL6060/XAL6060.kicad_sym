@@ -91,6 +91,17 @@
 			)
 		)
 		(symbol "XAL6060_0_1"
+			(circle
+				(center -0.889 2.794)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
 			(arc
 				(start 0 2.54)
 				(mid 0.6323 1.905)

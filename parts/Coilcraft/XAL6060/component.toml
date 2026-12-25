@@ -1,6 +1,8 @@
 # XAL6060: Coilcraft shielded power inductors, 6.36 x 6.56 mm, 4.7 to 33 uH. Source: Document 887, revised 02/25/26, read from the
 # page images 2026-12-25. The eight values are in variants.toml; the XAL6030 values on the same sheet (3.1 mm high) are another part.
 # Symbol L, footprint L_Coilcraft_XAL6060-XXX and 3D model from the KiCad library (NOTICE.md); the pads are the datasheet land pattern.
+# The bar beside pad 1 is ours: pin 1 is the start lead (engineer, 2026-12-25). The part itself is marked only by the line on its top. The dot at pin 1 in
+# the symbol is ours too.
 # Open item: the typical L vs current curves (DS p.3) are not stored; only the 30 % drop point (isat) is.
 
 [part]
@@ -35,14 +37,14 @@ pitch = "land_pitch"
 number   = "1"
 name     = "1"
 type     = "passive"
-function = "Winding end 1. The datasheet does not number the terminals; the line on the body marks the start lead, to connect to the high dv/dt node for lowest EMI"
+function = "Start (short) lead, the end with the line on the body: connect to the high dv/dt node (a buck's switch node) for lowest EMI. The datasheet does not number the terminals; pin 1 is the library's choice"
 cite     = "DS p.4, outline drawing, top view, note 'Indicates direction of terminals and start (short) lead'"
 
 [[pin]]
 number   = "2"
 name     = "2"
 type     = "passive"
-function = "Winding end 2. The datasheet does not number the terminals; the line on the body marks the start lead, to connect to the high dv/dt node for lowest EMI"
+function = "Other winding end"
 cite     = "DS p.4, outline drawing, top view, note 'Indicates direction of terminals and start (short) lead'"
 
 [param.l_tol]
