@@ -1,0 +1,579 @@
+# XAL6060 values, DS p.1 specification table (rows read by script from the text layer and compared with the page image).
+# mpn ends in C (7 inch machine-ready reel). Alternate D is the 13 inch reel, factory order only (DS p.1, Packaging). Code B (less than
+# a full reel) is left out: Coilcraft is eliminating it. Isat, Irms and SRF are printed as typical or reference values, never limits.
+
+
+[variant."XAL6060-472ME"]
+mpn         = "XAL6060-472MEC"
+alternates  = ["XAL6060-472MED"]
+temp_grade  = "-40 to 125 degC"
+description = "Shielded power inductor, 4.7 uH +/-20 %, AEC-Q200, 6.4 x 6.6 x 6.1 mm"
+
+[variant."XAL6060-472ME".param.l]
+name       = "Inductance"
+symbol     = "L"
+kind       = "electrical"
+scope      = "25C"
+typ        = 4.7
+unit       = "uH"
+conditions = "1 MHz, 0.1 Vrms, 0 Adc, 25 degC"
+cite       = "DS p.1, specification table, XAL6060-472ME_, Inductance"
+note       = "Nominal; the tolerance is row l_tol."
+
+[variant."XAL6060-472ME".param.dcr]
+name       = "DC resistance"
+symbol     = "DCR"
+kind       = "electrical"
+scope      = "25C"
+typ        = 13.10
+max        = 14.40
+unit       = "mohm"
+conditions = "25 degC"
+cite       = "DS p.1, specification table, XAL6060-472ME_, DCR"
+
+[variant."XAL6060-472ME".param.srf]
+name       = "Self-resonant frequency"
+symbol     = "SRF"
+kind       = "electrical"
+scope      = "25C"
+typ        = 21
+unit       = "MHz"
+conditions = "25 degC"
+cite       = "DS p.1, specification table, XAL6060-472ME_, SRF typ"
+
+[variant."XAL6060-472ME".param.isat]
+name       = "Saturation current, 30 % inductance drop"
+symbol     = "Isat"
+kind       = "electrical"
+scope      = "25C"
+typ        = 10.5
+unit       = "A"
+conditions = "DC current that drops the inductance 30 % (typ) from its value without current, 25 degC"
+cite       = "DS p.1, specification table, XAL6060-472ME_, Isat"
+note       = "Typical, not a limit."
+
+[variant."XAL6060-472ME".param.irms_20c]
+name       = "RMS current, 20 degC rise"
+symbol     = "Irms"
+kind       = "electrical"
+scope      = "25C"
+typ        = 8.0
+unit       = "A"
+conditions = "20 degC temperature rise from 25 degC ambient"
+cite       = "DS p.1, specification table, XAL6060-472ME_, Irms, 20 degC rise"
+note       = "Note 6: for reference only, not an absolute maximum rating; depends on the board and airflow."
+
+[variant."XAL6060-472ME".param.irms_40c]
+name       = "RMS current, 40 degC rise"
+symbol     = "Irms"
+kind       = "electrical"
+scope      = "25C"
+typ        = 11
+unit       = "A"
+conditions = "40 degC temperature rise from 25 degC ambient"
+cite       = "DS p.1, specification table, XAL6060-472ME_, Irms, 40 degC rise"
+note       = "Note 6: for reference only, not an absolute maximum rating; depends on the board and airflow."
+
+
+[variant."XAL6060-562ME"]
+mpn         = "XAL6060-562MEC"
+alternates  = ["XAL6060-562MED"]
+temp_grade  = "-40 to 125 degC"
+description = "Shielded power inductor, 5.6 uH +/-20 %, AEC-Q200, 6.4 x 6.6 x 6.1 mm"
+
+[variant."XAL6060-562ME".param.l]
+name       = "Inductance"
+symbol     = "L"
+kind       = "electrical"
+scope      = "25C"
+typ        = 5.6
+unit       = "uH"
+conditions = "1 MHz, 0.1 Vrms, 0 Adc, 25 degC"
+cite       = "DS p.1, specification table, XAL6060-562ME_, Inductance"
+note       = "Nominal; the tolerance is row l_tol."
+
+[variant."XAL6060-562ME".param.dcr]
+name       = "DC resistance"
+symbol     = "DCR"
+kind       = "electrical"
+scope      = "25C"
+typ        = 14.46
+max        = 15.90
+unit       = "mohm"
+conditions = "25 degC"
+cite       = "DS p.1, specification table, XAL6060-562ME_, DCR"
+
+[variant."XAL6060-562ME".param.srf]
+name       = "Self-resonant frequency"
+symbol     = "SRF"
+kind       = "electrical"
+scope      = "25C"
+typ        = 20
+unit       = "MHz"
+conditions = "25 degC"
+cite       = "DS p.1, specification table, XAL6060-562ME_, SRF typ"
+
+[variant."XAL6060-562ME".param.isat]
+name       = "Saturation current, 30 % inductance drop"
+symbol     = "Isat"
+kind       = "electrical"
+scope      = "25C"
+typ        = 9.9
+unit       = "A"
+conditions = "DC current that drops the inductance 30 % (typ) from its value without current, 25 degC"
+cite       = "DS p.1, specification table, XAL6060-562ME_, Isat"
+note       = "Typical, not a limit."
+
+[variant."XAL6060-562ME".param.irms_20c]
+name       = "RMS current, 20 degC rise"
+symbol     = "Irms"
+kind       = "electrical"
+scope      = "25C"
+typ        = 7.5
+unit       = "A"
+conditions = "20 degC temperature rise from 25 degC ambient"
+cite       = "DS p.1, specification table, XAL6060-562ME_, Irms, 20 degC rise"
+note       = "Note 6: for reference only, not an absolute maximum rating; depends on the board and airflow."
+
+[variant."XAL6060-562ME".param.irms_40c]
+name       = "RMS current, 40 degC rise"
+symbol     = "Irms"
+kind       = "electrical"
+scope      = "25C"
+typ        = 10
+unit       = "A"
+conditions = "40 degC temperature rise from 25 degC ambient"
+cite       = "DS p.1, specification table, XAL6060-562ME_, Irms, 40 degC rise"
+note       = "Note 6: for reference only, not an absolute maximum rating; depends on the board and airflow."
+
+
+[variant."XAL6060-682ME"]
+mpn         = "XAL6060-682MEC"
+alternates  = ["XAL6060-682MED"]
+temp_grade  = "-40 to 125 degC"
+description = "Shielded power inductor, 6.8 uH +/-20 %, AEC-Q200, 6.4 x 6.6 x 6.1 mm"
+
+[variant."XAL6060-682ME".param.l]
+name       = "Inductance"
+symbol     = "L"
+kind       = "electrical"
+scope      = "25C"
+typ        = 6.8
+unit       = "uH"
+conditions = "1 MHz, 0.1 Vrms, 0 Adc, 25 degC"
+cite       = "DS p.1, specification table, XAL6060-682ME_, Inductance"
+note       = "Nominal; the tolerance is row l_tol."
+
+[variant."XAL6060-682ME".param.dcr]
+name       = "DC resistance"
+symbol     = "DCR"
+kind       = "electrical"
+scope      = "25C"
+typ        = 18.90
+max        = 20.80
+unit       = "mohm"
+conditions = "25 degC"
+cite       = "DS p.1, specification table, XAL6060-682ME_, DCR"
+
+[variant."XAL6060-682ME".param.srf]
+name       = "Self-resonant frequency"
+symbol     = "SRF"
+kind       = "electrical"
+scope      = "25C"
+typ        = 18
+unit       = "MHz"
+conditions = "25 degC"
+cite       = "DS p.1, specification table, XAL6060-682ME_, SRF typ"
+
+[variant."XAL6060-682ME".param.isat]
+name       = "Saturation current, 30 % inductance drop"
+symbol     = "Isat"
+kind       = "electrical"
+scope      = "25C"
+typ        = 9.2
+unit       = "A"
+conditions = "DC current that drops the inductance 30 % (typ) from its value without current, 25 degC"
+cite       = "DS p.1, specification table, XAL6060-682ME_, Isat"
+note       = "Typical, not a limit."
+
+[variant."XAL6060-682ME".param.irms_20c]
+name       = "RMS current, 20 degC rise"
+symbol     = "Irms"
+kind       = "electrical"
+scope      = "25C"
+typ        = 7.0
+unit       = "A"
+conditions = "20 degC temperature rise from 25 degC ambient"
+cite       = "DS p.1, specification table, XAL6060-682ME_, Irms, 20 degC rise"
+note       = "Note 6: for reference only, not an absolute maximum rating; depends on the board and airflow."
+
+[variant."XAL6060-682ME".param.irms_40c]
+name       = "RMS current, 40 degC rise"
+symbol     = "Irms"
+kind       = "electrical"
+scope      = "25C"
+typ        = 9.0
+unit       = "A"
+conditions = "40 degC temperature rise from 25 degC ambient"
+cite       = "DS p.1, specification table, XAL6060-682ME_, Irms, 40 degC rise"
+note       = "Note 6: for reference only, not an absolute maximum rating; depends on the board and airflow."
+
+
+[variant."XAL6060-822ME"]
+mpn         = "XAL6060-822MEC"
+alternates  = ["XAL6060-822MED"]
+temp_grade  = "-40 to 125 degC"
+description = "Shielded power inductor, 8.2 uH +/-20 %, AEC-Q200, 6.4 x 6.6 x 6.1 mm"
+
+[variant."XAL6060-822ME".param.l]
+name       = "Inductance"
+symbol     = "L"
+kind       = "electrical"
+scope      = "25C"
+typ        = 8.2
+unit       = "uH"
+conditions = "1 MHz, 0.1 Vrms, 0 Adc, 25 degC"
+cite       = "DS p.1, specification table, XAL6060-822ME_, Inductance"
+note       = "Nominal; the tolerance is row l_tol."
+
+[variant."XAL6060-822ME".param.dcr]
+name       = "DC resistance"
+symbol     = "DCR"
+kind       = "electrical"
+scope      = "25C"
+typ        = 24.00
+max        = 26.40
+unit       = "mohm"
+conditions = "25 degC"
+cite       = "DS p.1, specification table, XAL6060-822ME_, DCR"
+
+[variant."XAL6060-822ME".param.srf]
+name       = "Self-resonant frequency"
+symbol     = "SRF"
+kind       = "electrical"
+scope      = "25C"
+typ        = 16
+unit       = "MHz"
+conditions = "25 degC"
+cite       = "DS p.1, specification table, XAL6060-822ME_, SRF typ"
+
+[variant."XAL6060-822ME".param.isat]
+name       = "Saturation current, 30 % inductance drop"
+symbol     = "Isat"
+kind       = "electrical"
+scope      = "25C"
+typ        = 8.4
+unit       = "A"
+conditions = "DC current that drops the inductance 30 % (typ) from its value without current, 25 degC"
+cite       = "DS p.1, specification table, XAL6060-822ME_, Isat"
+note       = "Typical, not a limit."
+
+[variant."XAL6060-822ME".param.irms_20c]
+name       = "RMS current, 20 degC rise"
+symbol     = "Irms"
+kind       = "electrical"
+scope      = "25C"
+typ        = 6.0
+unit       = "A"
+conditions = "20 degC temperature rise from 25 degC ambient"
+cite       = "DS p.1, specification table, XAL6060-822ME_, Irms, 20 degC rise"
+note       = "Note 6: for reference only, not an absolute maximum rating; depends on the board and airflow."
+
+[variant."XAL6060-822ME".param.irms_40c]
+name       = "RMS current, 40 degC rise"
+symbol     = "Irms"
+kind       = "electrical"
+scope      = "25C"
+typ        = 8.0
+unit       = "A"
+conditions = "40 degC temperature rise from 25 degC ambient"
+cite       = "DS p.1, specification table, XAL6060-822ME_, Irms, 40 degC rise"
+note       = "Note 6: for reference only, not an absolute maximum rating; depends on the board and airflow."
+
+
+[variant."XAL6060-103ME"]
+mpn         = "XAL6060-103MEC"
+alternates  = ["XAL6060-103MED"]
+temp_grade  = "-40 to 125 degC"
+description = "Shielded power inductor, 10 uH +/-20 %, AEC-Q200, 6.4 x 6.6 x 6.1 mm"
+
+[variant."XAL6060-103ME".param.l]
+name       = "Inductance"
+symbol     = "L"
+kind       = "electrical"
+scope      = "25C"
+typ        = 10
+unit       = "uH"
+conditions = "1 MHz, 0.1 Vrms, 0 Adc, 25 degC"
+cite       = "DS p.1, specification table, XAL6060-103ME_, Inductance"
+note       = "Nominal; the tolerance is row l_tol."
+
+[variant."XAL6060-103ME".param.dcr]
+name       = "DC resistance"
+symbol     = "DCR"
+kind       = "electrical"
+scope      = "25C"
+typ        = 27.00
+max        = 29.82
+unit       = "mohm"
+conditions = "25 degC"
+cite       = "DS p.1, specification table, XAL6060-103ME_, DCR"
+
+[variant."XAL6060-103ME".param.srf]
+name       = "Self-resonant frequency"
+symbol     = "SRF"
+kind       = "electrical"
+scope      = "25C"
+typ        = 14
+unit       = "MHz"
+conditions = "25 degC"
+cite       = "DS p.1, specification table, XAL6060-103ME_, SRF typ"
+
+[variant."XAL6060-103ME".param.isat]
+name       = "Saturation current, 30 % inductance drop"
+symbol     = "Isat"
+kind       = "electrical"
+scope      = "25C"
+typ        = 7.6
+unit       = "A"
+conditions = "DC current that drops the inductance 30 % (typ) from its value without current, 25 degC"
+cite       = "DS p.1, specification table, XAL6060-103ME_, Isat"
+note       = "Typical, not a limit."
+
+[variant."XAL6060-103ME".param.irms_20c]
+name       = "RMS current, 20 degC rise"
+symbol     = "Irms"
+kind       = "electrical"
+scope      = "25C"
+typ        = 5.0
+unit       = "A"
+conditions = "20 degC temperature rise from 25 degC ambient"
+cite       = "DS p.1, specification table, XAL6060-103ME_, Irms, 20 degC rise"
+note       = "Note 6: for reference only, not an absolute maximum rating; depends on the board and airflow."
+
+[variant."XAL6060-103ME".param.irms_40c]
+name       = "RMS current, 40 degC rise"
+symbol     = "Irms"
+kind       = "electrical"
+scope      = "25C"
+typ        = 7.0
+unit       = "A"
+conditions = "40 degC temperature rise from 25 degC ambient"
+cite       = "DS p.1, specification table, XAL6060-103ME_, Irms, 40 degC rise"
+note       = "Note 6: for reference only, not an absolute maximum rating; depends on the board and airflow."
+
+
+[variant."XAL6060-153ME"]
+mpn         = "XAL6060-153MEC"
+alternates  = ["XAL6060-153MED"]
+temp_grade  = "-40 to 125 degC"
+description = "Shielded power inductor, 15 uH +/-20 %, AEC-Q200, 6.4 x 6.6 x 6.1 mm"
+
+[variant."XAL6060-153ME".param.l]
+name       = "Inductance"
+symbol     = "L"
+kind       = "electrical"
+scope      = "25C"
+typ        = 15
+unit       = "uH"
+conditions = "1 MHz, 0.1 Vrms, 0 Adc, 25 degC"
+cite       = "DS p.1, specification table, XAL6060-153ME_, Inductance"
+note       = "Nominal; the tolerance is row l_tol."
+
+[variant."XAL6060-153ME".param.dcr]
+name       = "DC resistance"
+symbol     = "DCR"
+kind       = "electrical"
+scope      = "25C"
+typ        = 39.77
+max        = 43.75
+unit       = "mohm"
+conditions = "25 degC"
+cite       = "DS p.1, specification table, XAL6060-153ME_, DCR"
+
+[variant."XAL6060-153ME".param.srf]
+name       = "Self-resonant frequency"
+symbol     = "SRF"
+kind       = "electrical"
+scope      = "25C"
+typ        = 11
+unit       = "MHz"
+conditions = "25 degC"
+cite       = "DS p.1, specification table, XAL6060-153ME_, SRF typ"
+
+[variant."XAL6060-153ME".param.isat]
+name       = "Saturation current, 30 % inductance drop"
+symbol     = "Isat"
+kind       = "electrical"
+scope      = "25C"
+typ        = 5.8
+unit       = "A"
+conditions = "DC current that drops the inductance 30 % (typ) from its value without current, 25 degC"
+cite       = "DS p.1, specification table, XAL6060-153ME_, Isat"
+note       = "Typical, not a limit."
+
+[variant."XAL6060-153ME".param.irms_20c]
+name       = "RMS current, 20 degC rise"
+symbol     = "Irms"
+kind       = "electrical"
+scope      = "25C"
+typ        = 4.5
+unit       = "A"
+conditions = "20 degC temperature rise from 25 degC ambient"
+cite       = "DS p.1, specification table, XAL6060-153ME_, Irms, 20 degC rise"
+note       = "Note 6: for reference only, not an absolute maximum rating; depends on the board and airflow."
+
+[variant."XAL6060-153ME".param.irms_40c]
+name       = "RMS current, 40 degC rise"
+symbol     = "Irms"
+kind       = "electrical"
+scope      = "25C"
+typ        = 6.0
+unit       = "A"
+conditions = "40 degC temperature rise from 25 degC ambient"
+cite       = "DS p.1, specification table, XAL6060-153ME_, Irms, 40 degC rise"
+note       = "Note 6: for reference only, not an absolute maximum rating; depends on the board and airflow."
+
+
+[variant."XAL6060-223ME"]
+mpn         = "XAL6060-223MEC"
+alternates  = ["XAL6060-223MED"]
+temp_grade  = "-40 to 125 degC"
+description = "Shielded power inductor, 22 uH +/-20 %, AEC-Q200, 6.4 x 6.6 x 6.1 mm"
+
+[variant."XAL6060-223ME".param.l]
+name       = "Inductance"
+symbol     = "L"
+kind       = "electrical"
+scope      = "25C"
+typ        = 22
+unit       = "uH"
+conditions = "1 MHz, 0.1 Vrms, 0 Adc, 25 degC"
+cite       = "DS p.1, specification table, XAL6060-223ME_, Inductance"
+note       = "Nominal; the tolerance is row l_tol."
+
+[variant."XAL6060-223ME".param.dcr]
+name       = "DC resistance"
+symbol     = "DCR"
+kind       = "electrical"
+scope      = "25C"
+typ        = 55.12
+max        = 60.63
+unit       = "mohm"
+conditions = "25 degC"
+cite       = "DS p.1, specification table, XAL6060-223ME_, DCR"
+
+[variant."XAL6060-223ME".param.srf]
+name       = "Self-resonant frequency"
+symbol     = "SRF"
+kind       = "electrical"
+scope      = "25C"
+typ        = 9.0
+unit       = "MHz"
+conditions = "25 degC"
+cite       = "DS p.1, specification table, XAL6060-223ME_, SRF typ"
+
+[variant."XAL6060-223ME".param.isat]
+name       = "Saturation current, 30 % inductance drop"
+symbol     = "Isat"
+kind       = "electrical"
+scope      = "25C"
+typ        = 5.6
+unit       = "A"
+conditions = "DC current that drops the inductance 30 % (typ) from its value without current, 25 degC"
+cite       = "DS p.1, specification table, XAL6060-223ME_, Isat"
+note       = "Typical, not a limit."
+
+[variant."XAL6060-223ME".param.irms_20c]
+name       = "RMS current, 20 degC rise"
+symbol     = "Irms"
+kind       = "electrical"
+scope      = "25C"
+typ        = 3.6
+unit       = "A"
+conditions = "20 degC temperature rise from 25 degC ambient"
+cite       = "DS p.1, specification table, XAL6060-223ME_, Irms, 20 degC rise"
+note       = "Note 6: for reference only, not an absolute maximum rating; depends on the board and airflow."
+
+[variant."XAL6060-223ME".param.irms_40c]
+name       = "RMS current, 40 degC rise"
+symbol     = "Irms"
+kind       = "electrical"
+scope      = "25C"
+typ        = 5.0
+unit       = "A"
+conditions = "40 degC temperature rise from 25 degC ambient"
+cite       = "DS p.1, specification table, XAL6060-223ME_, Irms, 40 degC rise"
+note       = "Note 6: for reference only, not an absolute maximum rating; depends on the board and airflow."
+
+
+[variant."XAL6060-333ME"]
+mpn         = "XAL6060-333MEC"
+alternates  = ["XAL6060-333MED"]
+temp_grade  = "-40 to 125 degC"
+description = "Shielded power inductor, 33 uH +/-20 %, AEC-Q200, 6.4 x 6.6 x 6.1 mm"
+
+[variant."XAL6060-333ME".param.l]
+name       = "Inductance"
+symbol     = "L"
+kind       = "electrical"
+scope      = "25C"
+typ        = 33
+unit       = "uH"
+conditions = "1 MHz, 0.1 Vrms, 0 Adc, 25 degC"
+cite       = "DS p.1, specification table, XAL6060-333ME_, Inductance"
+note       = "Nominal; the tolerance is row l_tol."
+
+[variant."XAL6060-333ME".param.dcr]
+name       = "DC resistance"
+symbol     = "DCR"
+kind       = "electrical"
+scope      = "25C"
+typ        = 95.68
+max        = 105.0
+unit       = "mohm"
+conditions = "25 degC"
+cite       = "DS p.1, specification table, XAL6060-333ME_, DCR"
+
+[variant."XAL6060-333ME".param.srf]
+name       = "Self-resonant frequency"
+symbol     = "SRF"
+kind       = "electrical"
+scope      = "25C"
+typ        = 7.0
+unit       = "MHz"
+conditions = "25 degC"
+cite       = "DS p.1, specification table, XAL6060-333ME_, SRF typ"
+
+[variant."XAL6060-333ME".param.isat]
+name       = "Saturation current, 30 % inductance drop"
+symbol     = "Isat"
+kind       = "electrical"
+scope      = "25C"
+typ        = 3.7
+unit       = "A"
+conditions = "DC current that drops the inductance 30 % (typ) from its value without current, 25 degC"
+cite       = "DS p.1, specification table, XAL6060-333ME_, Isat"
+note       = "Typical, not a limit."
+
+[variant."XAL6060-333ME".param.irms_20c]
+name       = "RMS current, 20 degC rise"
+symbol     = "Irms"
+kind       = "electrical"
+scope      = "25C"
+typ        = 2.7
+unit       = "A"
+conditions = "20 degC temperature rise from 25 degC ambient"
+cite       = "DS p.1, specification table, XAL6060-333ME_, Irms, 20 degC rise"
+note       = "Note 6: for reference only, not an absolute maximum rating; depends on the board and airflow."
+
+[variant."XAL6060-333ME".param.irms_40c]
+name       = "RMS current, 40 degC rise"
+symbol     = "Irms"
+kind       = "electrical"
+scope      = "25C"
+typ        = 3.6
+unit       = "A"
+conditions = "40 degC temperature rise from 25 degC ambient"
+cite       = "DS p.1, specification table, XAL6060-333ME_, Irms, 40 degC rise"
+note       = "Note 6: for reference only, not an absolute maximum rating; depends on the board and airflow."

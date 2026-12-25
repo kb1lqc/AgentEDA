@@ -125,8 +125,10 @@ def page_note(lines):
 
 
 def said(cond):
-    """The condition lines among the lines between a title and its header, top to bottom (column heads left out)."""
-    return " ".join(reversed([c for c in cond if re.search(r"unless otherwise|=|temperature range|\u00b0C", c)]))
+    """The condition lines among the lines between a title and its header, top to bottom (column heads left out). A line
+    between two condition lines belongs to the same paragraph and stays."""
+    at = [i for i, c in enumerate(cond) if re.search(r"unless otherwise|=|temperature range|\u00b0C", c)]
+    return " ".join(reversed(cond[at[0]:at[-1] + 1])) if at else ""
 
 
 def title_above(lines, head, before=""):

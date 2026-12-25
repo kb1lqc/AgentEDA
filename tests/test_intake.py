@@ -49,6 +49,10 @@ def test_temperature_scope():
     assert s("TA = \u201340\u00b0C to +125\u00b0C", "at TA = 25 \u00b0C") == "full"
     assert s("TA = 0\u00b0C to 70\u00b0C") == "partial" and s("", "at TA = 25 \u00b0C") == "25C" and s("") is None
     assert s("", "All typical values refer to TJ = 25 \u00b0C") is None  # says nothing about the limits
+    ti = ("Limits apply over the recommended operating junction temperature (TJ) range of \u201340\u00b0C to +150\u00b0C, unless otherwise "
+          "stated. Typical values represent the most likely parametric norm at TJ = 25\u00b0C")
+    assert s("", ti) == "full" and s("TJ = 25\u00b0C", ti) == "25C" and s("TJ = 125\u00b0C", ti) == "partial"
+    assert intake.scope_of(printed(cells={"typ": "5"}, table_conditions=ti), "electrical", NONE, (-40, 150)) == "25C"
 
 
 @pytest.fixture

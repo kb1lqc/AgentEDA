@@ -96,3 +96,8 @@ def test_pin_functions_come_from_the_row_that_holds_number_and_name(tmp_path):
     assert done == 2 and got[1]["function"] == "Signal output. Connect a capacitor to GND"
     assert got[1]["cite"].endswith("Table 5-1. Pin Functions, OUT (pin 2)")
     assert "function" not in got[2] and "names pin 3 'GND', the symbol 'VEE'" in ask[0]["why"]
+
+
+def test_a_line_inside_the_condition_paragraph_is_kept():
+    top_down = ["PARAMETER", "Limits apply over the temperature range", "Typical values are the most", "likely at TJ = 25 \u00b0C", "heads"]
+    assert rows.said(top_down[::-1]) == " ".join(top_down[1:4])

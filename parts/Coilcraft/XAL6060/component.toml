@@ -1,0 +1,243 @@
+# XAL6060: Coilcraft shielded power inductors, 6.36 x 6.56 mm, 4.7 to 33 uH. Source: Document 887, revised 02/25/26, read from the
+# page images 2026-12-25. The eight values are in variants.toml; the XAL6030 values on the same sheet (3.1 mm high) are another part.
+# Symbol L, footprint L_Coilcraft_XAL6060-XXX and 3D model from the KiCad library (NOTICE.md); the pads are the datasheet land pattern.
+# Open item: the typical L vs current curves (DS p.3) are not stored; only the 30 % drop point (isat) is.
+
+[part]
+value           = "XAL6060"
+manufacturer    = "Coilcraft"
+description     = "Shielded power inductor family, 4.7 to 33 uH +/-20 %, 60 V, AEC-Q200, 6.4 x 6.6 x 6.1 mm"
+category        = "inductor_power"
+package         = "XAL6060 (6.36 x 6.56 x 6.1 mm max)"
+datasheet_url   = "https://www.coilcraft.com/pdfs/xal60xx.pdf"
+datasheet_file  = "docs/datasheets/xal60xx.pdf"
+datasheet_rev   = "Document 887, revised 02/25/26"
+datasheet_date  = "2026-02"
+kicad_symbol    = "XAL6060.kicad_sym"
+kicad_footprint = "XAL6060.kicad_mod"
+step            = "XAL6060.step"
+
+[ratings]
+Inductance = "l"
+Tolerance = "l_tol"
+DCR = "dcr.max"
+Isat = "isat"
+Irms = "irms_40c"
+Voltage = "v_op"
+Temperature = "t_amb"
+
+[land]
+pad_w = "land_w"
+pad_l = "land_l"
+pitch = "land_pitch"
+
+[[pin]]
+number   = "1"
+name     = "1"
+type     = "passive"
+function = "Winding end 1. The datasheet does not number the terminals; the line on the body marks the start lead, to connect to the high dv/dt node for lowest EMI"
+cite     = "DS p.4, outline drawing, top view, note 'Indicates direction of terminals and start (short) lead'"
+
+[[pin]]
+number   = "2"
+name     = "2"
+type     = "passive"
+function = "Winding end 2. The datasheet does not number the terminals; the line on the body marks the start lead, to connect to the high dv/dt node for lowest EMI"
+cite     = "DS p.4, outline drawing, top view, note 'Indicates direction of terminals and start (short) lead'"
+
+[param.l_tol]
+name       = "Inductance tolerance"
+kind       = "electrical"
+scope      = "25C"
+min        = -20
+max        = 20
+unit       = "%"
+conditions = "1 MHz, 0.1 Vrms, 0 Adc, 25 degC"
+cite       = "DS p.1, specification table, Inductance +/-20 % column"
+note       = "The table prints one tolerance for every value; code M in the part number."
+
+[param.v_op]
+name       = "Operating voltage"
+kind       = "rec_op"
+scope      = "na"
+max        = 60
+unit       = "V"
+conditions = ""
+cite       = "DS p.1, front page, Operating voltage: 60 V (note 7)"
+note       = "Note 7: voltage capability varies by part number and in many cases may be higher than the listed voltage."
+unchecked  = "voltage across the winding, not a pin against ground; owner: module"
+
+[param.t_amb]
+name       = "Ambient temperature"
+kind       = "rec_op"
+scope      = "na"
+min        = -40
+max        = 125
+unit       = "degC"
+conditions = "with (40 degC rise) Irms current"
+cite       = "DS p.1, front page, Ambient temperature"
+check_ambient = true
+
+[param.t_part]
+name       = "Maximum part temperature"
+kind       = "abs_max"
+scope      = "na"
+max        = 165
+unit       = "degC"
+conditions = "ambient + temperature rise"
+cite       = "DS p.1, front page, Maximum part temperature"
+unchecked  = "not a voltage; owner: module"
+
+[param.t_stg]
+name       = "Storage temperature, component"
+kind       = "abs_max"
+scope      = "na"
+min        = -55
+max        = 165
+unit       = "degC"
+conditions = ""
+cite       = "DS p.1, front page, Storage temperature, Component"
+unchecked  = "owner: assembly"
+
+[param.t_stg_tape]
+name       = "Storage temperature, tape and reel packaging"
+kind       = "abs_max"
+scope      = "na"
+min        = -55
+max        = 80
+unit       = "degC"
+conditions = ""
+cite       = "DS p.1, front page, Storage temperature, Tape and reel packaging"
+unchecked  = "owner: assembly"
+
+[param.reflow]
+name       = "Resistance to soldering heat"
+kind       = "abs_max"
+scope      = "na"
+text       = "Max three 40 second reflows at +260 degC, parts cooled to room temperature between cycles"
+unit       = ""
+conditions = ""
+cite       = "DS p.1, front page, Resistance to soldering heat"
+unchecked  = "owner: assembly"
+
+[param.msl]
+name       = "Moisture sensitivity level"
+kind       = "mechanical"
+scope      = "na"
+text       = "1 (unlimited floor life at <30 degC / 85 % relative humidity)"
+unit       = ""
+conditions = ""
+cite       = "DS p.1, front page, Moisture Sensitivity Level (MSL)"
+
+[param.aec_q200]
+name       = "Qualification"
+kind       = "mechanical"
+scope      = "na"
+text       = "AEC-Q200 qualified"
+unit       = ""
+conditions = ""
+cite       = "DS p.1, front page, feature list, AEC-Q200 qualified"
+
+[param.weight]
+name       = "Weight"
+kind       = "mechanical"
+scope      = "na"
+min        = 1.0
+max        = 1.6
+unit       = "g"
+conditions = ""
+cite       = "DS p.1, front page, Weight, XAL6060"
+
+[param.width]
+name       = "Body size along the terminals' axis"
+kind       = "mechanical"
+scope      = "na"
+min        = 6.16
+typ        = 6.36
+max        = 6.56
+unit       = "mm"
+conditions = ""
+cite       = "DS p.4, outline drawing, 6,36 +/-0,2"
+note       = "Limits are the printed nominal and tolerance."
+
+[param.length]
+name       = "Body size across the terminals' axis"
+kind       = "mechanical"
+scope      = "na"
+min        = 6.36
+typ        = 6.56
+max        = 6.76
+unit       = "mm"
+conditions = ""
+cite       = "DS p.4, outline drawing, 6,56 +/-0,2"
+note       = "Limits are the printed nominal and tolerance."
+
+[param.height]
+name       = "Height"
+kind       = "mechanical"
+scope      = "na"
+max        = 6.1
+unit       = "mm"
+conditions = "tin-silver over copper termination (E)"
+cite       = "DS p.4, Height max table, -472 to -333"
+note       = "The optional tin-lead and tin-silver-copper terminations can add 0.13 mm before mounting."
+
+[param.term_w]
+name       = "Terminal width"
+kind       = "mechanical"
+scope      = "na"
+min        = 1.2
+typ        = 1.25
+max        = 1.3
+unit       = "mm"
+conditions = ""
+cite       = "DS p.4, outline drawing, 1,25 +/-0,05"
+note       = "Limits are the printed nominal and tolerance."
+
+[param.term_gap]
+name       = "Gap between the terminals"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.54
+typ        = 2.79
+max        = 3.04
+unit       = "mm"
+conditions = ""
+cite       = "DS p.4, outline drawing, 2,79 +/-0,25"
+note       = "Limits are the printed nominal and tolerance."
+
+[param.term_l]
+name       = "Terminal length"
+kind       = "mechanical"
+scope      = "na"
+typ        = 5.0
+unit       = "mm"
+conditions = ""
+cite       = "DS p.4, outline drawing, 5,0 typ"
+
+[param.land_w]
+name       = "Pad width"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.43
+unit       = "mm"
+conditions = ""
+cite       = "DS p.4, Recommended Land Pattern, 1,43"
+
+[param.land_l]
+name       = "Pad length"
+kind       = "mechanical"
+scope      = "na"
+typ        = 5.5
+unit       = "mm"
+conditions = ""
+cite       = "DS p.4, Recommended Land Pattern, 5,50"
+
+[param.land_pitch]
+name       = "Pad centre to centre"
+kind       = "mechanical"
+scope      = "na"
+typ        = 4.04
+unit       = "mm"
+conditions = ""
+cite       = "DS p.4, Recommended Land Pattern, 4,04"

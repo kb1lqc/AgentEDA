@@ -645,6 +645,10 @@ symbols per library: AgentEDA_ICs 23, AgentEDA_MOSFETs 3, AgentEDA_Resistors 964
   | capacitor series | `Temperature = { X7R = "op_temp_x7r", C0G = "op_temp_c0g" }` (the rest come from the catalog) |
   | MOSFET | `VDS`, `VGS`, `ID`, `RDS(on)` (`rds_on_10v.max`), `Qg`, `Tj` |
   | IC | `Supply`, `Supply abs max`, `Common mode` (an amplifier), `Temperature`, `Tj` |
+  | inductor family | `Inductance`, `Tolerance`, `DCR` (`dcr.max`), `Isat`, `Irms`, `Voltage`, `Temperature` |
+
+  In a family (`variants.toml`) a field may name a row that every variant carries: each variant's symbol shows its own value
+  and the family's symbol leaves the field out. A variant with an inductance row `l` also gets the keywords `6.8u 6.8uH 6.8µH`.
 
   `eda.check` fails a `[ratings]` entry naming a row the part does not have, or a column the row does not print.
 - `AgentEDA.pretty/`: the footprints, with the 3D model pointed at `${AGENTEDA_KICAD}/AgentEDA.3dshapes/<Value>.step`.

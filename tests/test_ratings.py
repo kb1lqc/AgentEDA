@@ -85,3 +85,20 @@ def test_build_writes_fields_description_and_keywords(lib):
     assert c["Voltage"] == "50Vdc" and {"100n", "100nF", "0603"} <= set(c["ki_keywords"].split())
     m = {p[1]: p[2] for p in syms["ISC750P10LM"] if isinstance(p, list) and p[0] == "property"}
     assert m["RDS(on)"].startswith("75 mΩ") and m["VDS"].startswith("-100 V")
+
+
+def test_family_field_reads_the_row_each_variant_carries(tmp_path):
+    src = ROOT / "parts" / "Coilcraft" / "XAL6060"
+    d = shutil.copytree(src, tmp_path / "XAL6060")
+    assert ratings.check(d) == []
+    shown = {f: t for f, t, _, _ in ratings.fields(d, variant="XAL6060-682ME")}
+    assert shown["Inductance"] == "6.8 µH typ" and shown["DCR"] == "20.8 mΩ" and shown["Tolerance"] == "±20 %"
+    assert "Inductance" not in {f for f, _, _, _ in ratings.fields(d)}
+    f = d / "variants.toml"
+    f.write_text(f.read_text().replace('[variant."XAL6060-333ME".param.l]', '[variant."XAL6060-333ME".param.other]'))
+    assert ratings.check(d) == ["[ratings] Inductance: no row 'l'"]
+
+
+def test_inductor_variant_gets_its_value_as_search_words():
+    assert kicad._inductance_words({"param": {"l": {"typ": 6.8, "unit": "uH"}}}).split()[:2] == ["6.8u", "6.8uH"]
+    assert kicad._inductance_words({"param": {}}) == ""
