@@ -38,7 +38,7 @@ from .part import ROOT, read_toml
 
 TAG = re.compile(r"\{\{([A-Za-z_][\w.-]*)(?:\*([\d.e+-]+))?(?::([^{}]+))?\}\}")
 CMD = re.compile(r"\{\{(figure|caption|ref) ([^{}]+)\}\}")
-TYPED = re.compile(r"(?<![\w.{])[±-]?\d[\d.,]*(?: to \d[\d.]*)?\s?(?:[munpkMµ]?(?:V|A|W|Ω|F|J|H|Hz|s)|°C|%|ft|cm²)(?![\w/])")
+TYPED = re.compile(r"(?<![\w.{])[±-]?\d[\d.,]*(?: to \d[\d.]*)?\s?(?:[munpkMµ]?(?:V|A|W|Ω|F|J|H|Hz|s)|°C|%|ft|mil|cm²)(?![\w/])")
 SETS = "| Set by | Function | Worst case |"  # the table of a circuit's section in the README
 THEORY, HOW = "Theory of Operation", "### How It Works"  # the block as a whole, and one circuit
 THEORY_WORDS, HOW_WORDS = 120, 80  # fewest words of prose: a heading with one line under it explains nothing

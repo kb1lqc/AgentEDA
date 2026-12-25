@@ -31,7 +31,7 @@ The reader must understand and debug the circuit without the designer. No layout
 - Every label sits on a wire long enough for it.
 - Replace crossings with labelled stubs, no wire between. Junction dot at every T, no four-way junctions.
 - No text overlaps a wire, pin, symbol or other text; leave clearance between parallel wires.
-- Everything on the 1.27 mm grid; `(paper "USLedger")` on every sheet.
+- Everything on the 50 mil grid (1.27 mm in the file); `(paper "USLedger")` on every sheet.
 
 ## Names
 - Names state role, not pin: `BUS_IN`/`BUS_OUT`, `V3V3`, `SENSE_P`/`SENSE_N`; active-low `_N`; pairs `_P`/`_N`.

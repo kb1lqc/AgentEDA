@@ -3,7 +3,7 @@
 A unit is [prefix]base[suffix]: prefix f p n u m k M G, base V A S ohm W F H Hz s C J,
 suffix pp /rtHz /degC /us /MHz /V (/MHz -> /Hz: 23.4 uA/MHz -> 2.34e-11 A/Hz; /V is
 transconductance, mA/V -> A/V; uV/V and mV/V are converted first, to fractions). A few units
-are converted (mm, g, mg, %, ppm, ppm/degC, ppm/V, kcycles -> cycles) and a few are kept as printed
+are converted (mm, in, g, mg, %, ppm, ppm/degC, ppm/V, kcycles -> cycles) and a few are kept as printed
 (degC, degC/W, dB, bits, LSB, cycles, years, ""). The SI base A/Hz also takes prefixes (pA/Hz).
 """
 
@@ -39,6 +39,8 @@ def to_si(value, unit):
     """
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ValueError(f"value {value!r} is not a number")
+    if unit == "in":  # the one unit that is not a power of ten
+        return round(value * 0.0254, 12), "m"
     if unit in UNSCALED:
         power, base = 0, unit
     elif unit in CONVERTED:

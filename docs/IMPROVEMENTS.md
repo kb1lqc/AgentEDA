@@ -47,3 +47,5 @@ is deleted when it is done or declined. Numbers come from the script or page nam
     `ALERT_N` can also turn a load on, so the rule should name both. `eda.board pins` already keeps every switch signal off those pins.
 19. **STM32H723ZET6 notes name functions that do not exist** in its `calc.py`: `vin_ft_max`, `vin_io_max`, `vih_cmos_min`, `vil_cmos_max`.
 20. **Boards in their own repositories and `eda.lc`.** `where-used` and `board` read `boards/` of this repository only, so they do not see such a board.
+21. **Metric board dimensions on three block pages.** Board dimensions are now in mils and copper area in square inches. DP83826EthernetPort (trace lengths in cm), HighSideSwitchMonitor
+    (copper in cm²) and LM65635Buck3V3 (capacitor height in mm) still use metric. Changing them needs a new `page` review of each block.

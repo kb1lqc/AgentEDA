@@ -29,7 +29,7 @@ changes the drawing, name a real hazard once, and do not turn it into a rule. Bu
 3. **Power.** Where each supply input comes from, what stays on when another is off, what shares ground. Check that each block's input range covers it.
 4. **Connectors.** For every net that leaves the board: the part (in the library, or `/import-part`), the pins, contacts per current.
 5. **What each block leaves to the board** (its README and sheet notes: input capacitors, pull-ups, strap pins): who adds it, and when.
-6. **Chassis and mounting.** Holes, connector shells, how chassis meets ground.
+6. **Chassis and mounting.** Holes (board dimensions in mils), board thickness the connectors need, connector shells, how chassis meets ground.
 7. **Processor pins.** Propose them with `eda.board pins`; show the table. Never an enable or a line that can switch a load on a bootloader or debug pin.
 8. **Ports left open.** List them; the engineer confirms.
 
@@ -41,8 +41,8 @@ your own choices apart) and:
 1. `.venv/bin/python -m eda.kicad build`, then `.venv/bin/python -m eda.board draw <folder>`.
 2. Export the netlist and run `eda.netcheck <netlist> --lock <folder>/parts.lock`; run `kicad-cli sch erc --severity-all`. Explain every finding.
 3. Render the top and repeat sheets, look at them, fix `board.toml` placement and draw again. Only before the engineer has the top sheet: after that it is theirs.
-4. Write `README.in.md` and `readme_values.py` (load `block-readme`; docs/CLI.md section 20) and run `.venv/bin/python -m eda.board docs <folder>`: PDF, figures, README. A fresh
-   agent that wrote none of it checks the page against the netlist, the blocks and the part rows before the engineer sees it; fix what it finds.
+4. Load `board-readme` and follow it to its end: schematic PDF, figures, README, and the recorded independent review. Go on without being asked, until
+   `.venv/bin/python -m eda.board check <folder>` prints PASS with no note. Only then is the board done.
 5. Show the picture, the processor pin table, the ports left open and what is left to the engineer.
 
 Tell the engineer: the top sheet is theirs to edit in KiCad; the sheets in `locked/` are not, and an edit there is undone at the next check (their

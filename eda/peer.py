@@ -1,7 +1,9 @@
-"""Independent review of a block by an agent that did not write it: the brief, the record, and the gate.
+"""Independent review of a block or a board's README by an agent that did not write it: the brief, the record, and the gate.
 
     python -m eda.peer brief <Block> <design|page>    writes out/peer/<Block>-<scope>.md, everything a fresh reviewer needs
     python -m eda.peer record <Block> <report.json>   records a clean report in blocks/<Block>/peer.toml
+    python -m eda.peer brief <folder> board           the same for a board drawn by eda.board, in its own folder: its README against the board
+    python -m eda.peer record <folder> <report.json>  records it in <folder>/peer.toml (eda.board check says when it is due)
     python -m eda.peer --check                        every block with a schematic has a current clean record of both scopes
 
 Scope `design` is the requirements, topology, analysis, tests and schematic; `page` is README.in.md, ANALYSIS.in.md, their
@@ -26,7 +28,17 @@ from .part import ROOT, file_hash, find, read_toml
 
 SCOPES = {"design": ("requirements.toml", "topology.toml", "analysis.py", "test_{}.py", "{}.kicad_sch"),
           "page": ("README.in.md", "ANALYSIS.in.md", "readme_values.py", "figures/figures.toml")}
+BOARD = {"board": ("README.in.md", "readme_values.py", "board.toml", "{}.kicad_sch")}  # a board has one scope: its page against the board
 CHECKS = {
+    "board": """- Each statement is true for THIS board: export its netlist (`kicad-cli sch export netlist --format kicadsexpr`) and compare connectors, pins and nets.
+- Each statement about a block agrees with that block's README, ANALYSIS and topology.toml. What a block leaves to the board, warns about or asks of
+  firmware (its ports, "what the board must provide", firmware steps, Open Risks) is on this page when it applies here.
+- Every order in which supplies can come, go, dip and return: what do the chips' rating rows allow, what turns on by itself, what does firmware see?
+- `readme_values.py`: right rows, right corners, sums over all copies, ratings quoted with their conditions. A limit is not rounded to the safe-looking side.
+- What only a board can get wrong: current through a shared connector below every trip, return and shield paths, live plugging, swapped or reversed
+  plugs, connector orientation, board thickness the connectors need, how firmware is loaded.
+- Would each first-board test fail if the thing it tests were broken?
+- Is an assumption of a block's analysis (cable, source, cooling) different on this board?""",
     "design": """- Each requirement is the right one for its hazard, its limit is the right row, and `analysis.py` checks the corner the statement names.
 - Re-derive each equation from the datasheet. Hunt unit and sign errors, a typical value used as a bound, a formula used outside its conditions.
 - What can damage a part or surprise the user that no requirement covers: start-up, each fault, recovery and automatic restart, power removal.
@@ -41,10 +53,16 @@ CHECKS = {
 - Could a reader who has never seen the circuit follow it?"""}
 
 
+def name_of(d):
+    """A block's folder name; a board's name is in its board.toml, because its repository can have any folder name."""
+    f = d / "board.toml"
+    return read_toml(f).get("name", d.name) if f.is_file() else d.name
+
+
 def files(block_dir, scope):
     """{name: sha256} of a scope's files. requirements.toml counts without the engineer's marks."""
     out = {}
-    for n in (n.format(block_dir.name) for n in SCOPES[scope]):
+    for n in (n.format(name_of(block_dir)) for n in (SCOPES | BOARD)[scope]):
         f = block_dir / n
         if f.is_file():
             out[n] = file_hash(f) if n != "requirements.toml" else \
@@ -64,6 +82,19 @@ def changed(block_dir, scope):
         return None
     now = files(block_dir, scope)
     return sorted(n for n in now.keys() | old["files"].keys() if now.get(n) != old["files"].get(n))
+
+
+def _report_form(name, scope, now, root):
+    return f"""## Report
+Write `{Path(root) / 'out' / 'peer' / f'{name}-{scope}.json'}`, then answer with its findings only. `severity` is "must" (wrong, unsafe or misleading) or
+"should" (a gap that matters). An empty list is a good answer when nothing is wrong. `checked` says what you compared with which page.
+
+```json
+{{"block": "{name}", "scope": "{scope}", "sha": "{digest(now)}", "reviewer": "fresh read-only agent",
+ "checked": ["<claim or equation>: <datasheet> p.<n>"],
+ "findings": [{{"severity": "must", "where": "<file:line>", "problem": "...", "evidence": "...", "fix": "..."}}]}}
+```
+"""
 
 
 def brief(block_dir, scope, root=ROOT):
@@ -103,22 +134,42 @@ A finding needs evidence: a datasheet page you looked at (render it: `pdftoppm -
 Datasheets:
 {chr(10).join(sheets)}
 
-## Report
-Write `{Path(root) / 'out' / 'peer' / f'{name}-{scope}.json'}`, then answer with its findings only. `severity` is "must" (wrong, unsafe or misleading) or
-"should" (a gap that matters). An empty list is a good answer when nothing is wrong. `checked` says what you compared with which page.
+{_report_form(name, scope, now, root)}"""
 
-```json
-{{"block": "{name}", "scope": "{scope}", "sha": "{digest(now)}", "reviewer": "fresh read-only agent",
- "checked": ["<claim or equation>: <datasheet> p.<n>"],
- "findings": [{{"severity": "must", "where": "<file:line>", "problem": "...", "evidence": "...", "fix": "..."}}]}}
-```
-"""
+
+def board_brief(d, root=ROOT):
+    """The brief for a board's README."""
+    name, now, diff = name_of(d), files(d, "board"), changed(d, "board")
+    blocks = sorted({b["name"] for b in read_toml(d / "board.toml")["block"]})
+    parts = sorted({p["part"] for p in read_toml(d / "board.toml").get("part", []) if "part" in p})
+    todo = "No record yet: review everything." if diff is None else \
+        f"Reviewed before. Changed since: {', '.join(diff) or 'nothing'}. Review those changes and whatever rests on them (`git log -p` in the board's repository)."
+    return f"""# Independent review: {name}, board README
+
+You did not write this page. Find what is wrong with it. Change no file of either repository; write only the report. Schematic phase: no layout work.
+Read `{Path(root) / 'CLAUDE.md'}` first, then in `{d}`:
+{chr(10).join(f'- `{n}`' for n in now)}
+- the rendered `README.md` and `figures/`
+
+The blocks: {', '.join(f'`{Path(root) / "blocks" / b}`' for b in blocks)}
+The board's own parts: {', '.join(f'`{find(p, root)[0] / "component.toml"}`' for p in parts) or 'none from the library'}
+
+{todo}
+
+The header of `board.toml` holds the engineer's decisions. They are not findings; what follows from them and is not on the page is.
+
+## Check
+{CHECKS["board"]}
+
+A finding needs evidence: a file and line, a datasheet row, or the output of a run. Never compute in prose. Leave out taste and wording.
+
+{_report_form(name, "board", now, root)}"""
 
 
 def refusals(block_dir, rep):
     """Why a report cannot be recorded ([] when it can)."""
     scope = rep.get("scope")
-    if rep.get("block") != block_dir.name or scope not in SCOPES:
+    if rep.get("block") != name_of(block_dir) or scope not in (BOARD if (block_dir / "board.toml").is_file() else SCOPES):
         return [f"the report is for {rep.get('block')} {scope}"]
     bad = []
     if rep.get("sha") != digest(files(block_dir, scope)):
@@ -138,8 +189,8 @@ def record(block_dir, rep):
     all_ = read_toml(f) if f.is_file() else {}
     all_[rep["scope"]] = {"date": datetime.date.today().isoformat(), "reviewer": rep["reviewer"], "checked": rep["checked"],
                           "risks": [x["risk"] for x in rep["findings"]], "files": files(block_dir, rep["scope"])}
-    out = [f"# Independent reviews of {block_dir.name} (python -m eda.peer record). Not an engineer's review mark."]
-    for scope in (s for s in SCOPES if s in all_):
+    out = [f"# Independent reviews of {name_of(block_dir)} (python -m eda.peer record). Not an engineer's review mark."]
+    for scope in (s for s in SCOPES | BOARD if s in all_):
         r = all_[scope]
         out += ["", f"[{scope}]", *(f"{k} = {json.dumps(r[k], ensure_ascii=False)}" for k in ("date", "reviewer")),
                 *(f"{k} = [" + "".join(f"\n    {json.dumps(x, ensure_ascii=False)}," for x in r[k]) + ("\n]" if r[k] else "]") for k in ("checked", "risks")),
@@ -170,11 +221,18 @@ def main(argv=None, root=ROOT):
         n, bad = check(root)
         print("\n".join([*bad, f"{'FAIL' if bad else 'PASS'}: {n} blocks, {len(bad)} independent reviews due"]))
         return int(bool(bad))
-    if len(args) != 3 or args[0] not in ("brief", "record") or not (Path(root) / "blocks" / args[1] / "topology.toml").is_file() \
-            or args[0] == "brief" and args[2] not in SCOPES:
+    board = Path(args[1]).resolve() if len(args) == 3 and (Path(args[1]) / "board.toml").is_file() else None
+    if board and args[0] == "brief" and args[2] == "board":
+        out = Path(root) / "out" / "peer" / f"{name_of(board)}-board.md"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(board_brief(board, root), encoding="utf-8")
+        print(f"PASS: wrote {out.relative_to(root)}: give it to a fresh agent that wrote none of the page")
+        return 0
+    if len(args) != 3 or args[0] not in ("brief", "record") or not board and not (Path(root) / "blocks" / args[1] / "topology.toml").is_file() \
+            or args[0] == "brief" and (board or args[2] not in SCOPES):
         print(__doc__)
         return 2
-    d = Path(root) / "blocks" / args[1]
+    d = board or Path(root) / "blocks" / args[1]
     if args[0] == "brief":
         out = Path(root) / "out" / "peer" / f"{d.name}-{args[2]}.md"
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -186,7 +244,7 @@ def main(argv=None, root=ROOT):
         print("\n".join([*bad, "FAIL: not recorded"]))
         return 1
     record(d, rep)
-    print(f"PASS: recorded the {rep['scope']} review of {d.name}; {len(rep['findings'])} findings are open risks")
+    print(f"PASS: recorded the {rep['scope']} review of {name_of(d)}; {len(rep['findings'])} findings are open risks")
     return 0
 
 

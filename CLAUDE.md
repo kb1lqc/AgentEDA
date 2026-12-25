@@ -30,6 +30,7 @@ documented.
 ## Numbers
 - Every number comes from a cited datasheet row in `parts/<Mfr>/<Value>/component.toml`, with its conditions
   (`DS p.<n>, <table>, <row>`). A number lives in one place: analysis code reads it through `eda.part`.
+- Board dimensions are in mils (thickness, traces, spacing, holes), copper area in square inches, cable in feet. A datasheet row keeps the unit it is printed in.
 - Never compute in prose: run the code and quote its output.
 - Never guess a number. A missing row is an open item, not an estimate.
 - A script may write a row (`eda.intake`) only when two readers agree on its numbers, the PDF text and the rendered
@@ -141,7 +142,8 @@ documented.
   block topologies (netlists come from `kicad-cli sch export netlist --format kicadsexpr`).
 - A board is drawn from blocks by `/grill-board` and `eda.board` (docs/CLI.md section 20) in its own folder, normally its own repository. Its top sheet is the
   engineer's once drawn: never write to it unasked. Never edit a sheet in `locked/`: change the block here, then `eda.board draw`. After any change to a board run `eda.board docs`:
-  the schematic PDF, figures and README in its repository always match the schematic, and its README has the form of a block's (`block-readme`).
+  the schematic PDF, figures and README in its repository always match the schematic. The README follows `board-readme` and has a recorded independent review, as a block's does: a board is not
+  done, and is not reported as done, until `eda.board check` prints PASS with no note. The standing order for block reviews covers that agent.
 - `eda.stress <netlist> <stress.toml>` checks every part on the netlist against its cited ratings at the board's
   operating conditions (pin voltages against `check_pins` rows, ambient against `check_ambient` rows, resistor power
   and voltage through the part's `calc.py`, capacitor voltage against the catalog). `stress.toml` (ambient, derating,
@@ -152,7 +154,7 @@ documented.
 ## Electronics design skills (`.claude/skills/`)
 - For circuit, board, schematic or library-part work load `agent-roles` first (always, including discussion-only
   turns): who does what, who verifies, how to brief subagents. Give each subagent the skill paths it needs.
-- Then `ee-design` (design rules), `schematic-style` (any schematic) and `reusable-blocks` (blocks) as the work needs.
+- Then `ee-design` (design rules), `schematic-style` (any schematic), `reusable-blocks` (blocks) and `board-readme` (boards) as the work needs.
   Where a skill and this file differ, this file wins.
 - A schematic is not done until it carries engineering notes and titled group boxes, with numbers only from the
   block's `requirements.toml`, its `[design]` values and the `eda.report` margin report.

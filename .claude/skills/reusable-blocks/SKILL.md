@@ -26,4 +26,4 @@ Engineering rules: `ee-design`. Drawing rules: `schematic-style`. The files of a
   the part's `calc.py`; a block's own equation is a function in its `analysis.py`. When a second block needs it, move it
   to a shared home instead of copying it.
 - A design selection (a value found by search) is a `[design]` value whose `[basis]` says how it was chosen.
-- The board's top sheet is a block diagram; see `schematic-style`.
+- The board's top sheet is a block diagram; see `schematic-style`. Its README is part of the board; see `board-readme`.

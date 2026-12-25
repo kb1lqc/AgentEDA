@@ -69,6 +69,7 @@ Leave out:
 - Mark a result that rests on a typical curve or a model with **(E)**. Never say a margin covers an effect nobody has
   quantified, and never call an analysis a test.
 - Something no requirement covers goes to the engineer as a question. Do not add a requirement or change the design.
+- Board dimensions are in mils, copper area in square inches, cable length in feet.
 - Lead each point with its conclusion in bold, then at most two sentences of why.
 
 ## Before it is done

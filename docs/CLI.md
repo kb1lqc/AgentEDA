@@ -1295,10 +1295,17 @@ rule check knows they are fed). `at` is in 2.54 mm grid units on a USLedger shee
 `[[part]]`: `ref`, `part` (a library part) or `plain` (`"hole"`, `"resistor"`: KiCad's own symbols, no library part), `value`, `at`, `nets` by pin number, `notes`,
 `note_dy`. A pin alone on its net gets a no-connect mark, and `draw` lists it.
 
-`docs` renders `README.in.md`, in the form of a block README (the `block-readme` skill), with the tags of `eda.readme`. A block's numbers carry its sheet name: `{{CH.design.i_design_a}}`,
+`docs` renders `README.in.md`, in the form of a block README (the `board-readme` skill), with the tags of `eda.readme`. A block's numbers carry its sheet name: `{{CH.design.i_design_a}}`,
 `{{MCU.most.TJ-MAX}}`. `values(blocks, find)` in the board's `readme_values.py` computes the board's own. `{{connector J1}}` and `{{processor MCU}}` are pin tables from the netlist, so they
 follow the engineer's edits. `{{agenteda}}` links to the block pages at the locked commit. `[figures]` in `board.toml` names what each figure shows of the top sheet: `power = ["J1", "J2", "Supply"]`. The first run takes under a minute, because it runs every
 block's analysis; the results are kept in `out/board/` until a file they depend on changes. LOOK lines are numbers typed into the prose: check each one's source.
+Without a `README.in.md`, `docs` writes a draft with a TODO wherever prose is due. A TODO left, a part the board does not have, or a length in mm or cm (board dimensions are in mils) stops it.
+
+The page gets an independent review, as a block's does: `check` notes when it is missing or out of date.
+```
+.venv/bin/python -m eda.peer brief <folder> board             # out/peer/<name>-board.md, for a fresh agent
+.venv/bin/python -m eda.peer record <folder> <report.json>    # <folder>/peer.toml, only without an open finding
+```
 
 `check` ignores reference numbers. An edited block sheet is a PROBLEM: it is saved in `edited/` and restored. A block that is newer in AgentEDA than
 on the board is a NOTE; `draw` takes it over. If the sheet was edited and the block has changed since, it is not restored: use the board's git history.

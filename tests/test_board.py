@@ -6,7 +6,7 @@ import subprocess
 
 import pytest
 
-from eda import board, board_docs, kicad, netcheck
+from eda import board, board_docs, kicad, netcheck, peer
 
 TOML = """
 title = "Test board"
@@ -145,6 +145,33 @@ def test_connector_and_processor_tables_follow_the_netlist(folder):
 
 
 @pytest.mark.skipif(not shutil.which("kicad-cli"), reason="needs KiCad")
+def test_the_first_docs_writes_a_draft(folder):
+    edit(folder / "board.toml", "[[block]]", '[figures]\npower = ["Supply"]\n\n[[block]]')
+    board_docs.docs(board.Board(folder))
+    text = (folder / "README.in.md").read_text()
+    assert "1000 to 1100 for CH0 to CH1" in text and "{{figure power |" in text and "{{processor MCU}}" in text
+    with pytest.raises(ValueError, match="still to write"):
+        board_docs.docs(board.Board(folder))
+
+
+def test_metric_board_dimensions_are_refused():
+    bad = lambda text: [p for p in board_docs.problems(text, {}) if "mils" in p]  # noqa: E731
+    assert bad("a {{t:g}} mm board") and bad("6 cm² of copper") and not bad("a 62 mil board, 5 mA, 30 mΩ")
+
+
+def test_board_review_is_recorded_and_goes_out_of_date(folder):
+    (folder / "README.in.md").write_text("# T\n\n## Open Risks\n\n- The bus capacitors are missing.\n")
+    assert any("no independent review" in n for n in board.check(folder)[1])
+    assert "HighSideSwitchMonitor" in peer.board_brief(folder)
+    rep = {"block": "TestBoard", "scope": "board", "sha": peer.digest(peer.files(folder, "board")), "reviewer": "x", "checked": ["y"], "findings": []}
+    assert peer.refusals(folder, rep) == [] and peer.refusals(folder, rep | {"findings": [{"severity": "must"}]})
+    peer.record(folder, rep)
+    assert peer.changed(folder, "board") == []
+    edit(folder / "README.in.md", "missing", "absent")
+    assert any("changed since" in n for n in board.check(folder)[1])
+
+
+@pytest.mark.skipif(not shutil.which("kicad-cli"), reason="needs KiCad")
 def test_docs_follow_the_schematic(folder, monkeypatch):
     monkeypatch.setattr(board_docs, "block_numbers", lambda b: ({"CH": {"design.i_design_a": 6.0}}, [("CH", "HighSideSwitchMonitor", 58, 58)]))
     monkeypatch.setattr(board_docs, "problems", lambda text, comps: [])
@@ -152,9 +179,9 @@ def test_docs_follow_the_schematic(folder, monkeypatch):
     board_docs.docs(board.Board(folder))
     page = (folder / "README.md").read_text()
     assert "6 A" in page and "`PE5`" in page and (folder / "TestBoard.pdf").read_bytes()[:4] == b"%PDF"
-    assert board.check(folder) == ([], [])
+    assert [n for n in board.check(folder)[1] if "review" not in n] == []
     edit(folder / "TestBoard.kicad_sch", "Test board", "My board")
-    assert len(board.check(folder)[1]) == 2
+    assert len([n for n in board.check(folder)[1] if "older" in n]) == 2
 
 
 def test_the_board_works_under_another_folder_name(folder):
