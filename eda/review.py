@@ -64,7 +64,7 @@ from pathlib import Path
 
 from .extract import ds_index as D
 from .extract import table_xcheck as T
-from .part import ROOT, find, part_dirs, read_toml, review_rows, set_marks, variants_of
+from .part import ROOT, block_parts, find, part_dirs, read_toml, review_rows, set_marks, variants_of
 
 CITE_RE = re.compile(r"^DS (PDF )?p\.(\d+)(?:-\d+)? ?(?:\(([^()]+\.pdf)\))?,")
 
@@ -83,12 +83,11 @@ def resolve(ref):
 # ---------------------------------------------------------------- list
 
 def parts_used_by(block=None, board=None):
-    """Part directories a block's topology or a board's lockfile names (all parts when neither is given)."""
+    """Part directories a block's topology (its [external] parts too) or a board's lockfile names (all parts when neither is given)."""
     if not (block or board):
         return part_dirs()
     if block:
-        roles = read_toml(ROOT / "blocks" / block / "topology.toml").get("role", {})
-        names = {r["part"] for r in roles.values() if "part" in r}
+        names = block_parts(read_toml(ROOT / "blocks" / block / "topology.toml"))
     else:
         lock = ROOT / "boards" / board / "parts.lock"
         names = {ln.split("@")[0] for ln in lock.read_text().split() if "@" in ln}

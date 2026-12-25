@@ -4,7 +4,7 @@
 # Symbol: the KiCad library's RJ45_Bel_SI-60062-F (same internal circuit), pins renumbered to schematic 009. Footprint: the KiCad library's RJ45_Bel_SI-60062-F, every hole set to
 #   DS p.12, 8 Pins w/ LED (NOTICE.md). Pad diameters are KiCad's: the sheet prints holes only.
 # LEFT AND RIGHT are seen from the front, jack opening towards the viewer. PIN ORDER differs from the Bel jack: the centre taps are pins 4 and 5.
-# Open item: no LED forward voltage or current is printed, so an LED resistor cannot be proven from this sheet.
+# Open item: LED forward voltage is printed as a typical at 20 mA only (DS p.19), so an LED resistor is judged with the LED shorted.
 # Open item: the EMI fingers stand out past the body and the sheet gives no size for them; the courtyard covers the body and pads only. Leave room at the sides.
 # Open item: no 3D model.
 
@@ -294,3 +294,23 @@ max        = 3.75
 unit       = "mm"
 conditions = ""
 cite       = "DS p.7, Mechanical Specifications, A: Tab Down, w/ EMI Fingers (Wave), 3.50, tolerance +/-0.25"
+
+[param.vf_green]
+name       = "Forward voltage, green LED"
+symbol     = "VF"
+kind       = "electrical"
+scope      = "na"
+typ        = 2.2
+unit       = "V"
+conditions = "20 mA forward current"
+cite       = "DS p.19, LED SPECIFICATIONS FOR ALL SCHEMATICS, Forward Voltage, Green"
+
+[param.vf_yellow]
+name       = "Forward voltage, yellow LED"
+symbol     = "VF"
+kind       = "electrical"
+scope      = "na"
+typ        = 2.1
+unit       = "V"
+conditions = "20 mA forward current"
+cite       = "DS p.19, LED SPECIFICATIONS FOR ALL SCHEMATICS, Forward Voltage, Yellow"

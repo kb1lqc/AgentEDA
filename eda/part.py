@@ -380,6 +380,12 @@ def part_dirs(root=None):
     return sorted(p.parent for p in ((Path(root) if root else ROOT) / "parts").glob("*/*/component.toml"))
 
 
+def block_parts(topo):
+    """Names of the library parts a block's topology.toml relies on: its roles' parts, and the [external] parts whose rows its
+    analysis reads across the ports (eda.roles)."""
+    return {r["part"] for r in topo.get("role", {}).values() if r.get("part")} | set(topo.get("external", {}))
+
+
 def find(name, root=None):
     """(directory, variant or None) for 'Mfr/Value', 'Value', a variant Value or a directory path."""
     path = Path(name)
