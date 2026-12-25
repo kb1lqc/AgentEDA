@@ -22,7 +22,7 @@ documented.
 ## Scripts first
 - A deterministic script does every step it can: `eda.newpart`, `eda.vendor`, `eda.fetch`, `eda.extract.*`,
   `eda.intake`, `eda.step`, `eda.check`, `eda.review`, `eda.kicad`, `eda.lc`, `eda.report`, `eda.coverage`,
-  `eda.netcheck`, `eda.resistor`, `eda.figures`, `eda.readme`, `eda.simsurfing`, `eda.catalog`, `eda.peer`, `eda.block`, `eda.gates`.
+  `eda.netcheck`, `eda.resistor`, `eda.figures`, `eda.readme`, `eda.simsurfing`, `eda.catalog`, `eda.peer`, `eda.block`, `eda.board`, `eda.gates`.
 - A repeatable step with no script gets one: write it in `eda/` with a test in `tests/`, stdlib only, then use it.
   Model judgement is for reading datasheet page images and deciding what a row means.
 - Before importing data for many parts, or writing a script that fetches, reduces or checks part data, load `library-data`.
@@ -139,6 +139,8 @@ documented.
   "rshunt_ohm", ...}`); `eda.roles` compares them. When they disagree, ask the engineer which is right.
 - `eda.report <Block>` writes the margin report; `eda.netcheck` checks a KiCad netlist against the library and the
   block topologies (netlists come from `kicad-cli sch export netlist --format kicadsexpr`).
+- A board is drawn from blocks by `/grill-board` and `eda.board` (docs/CLI.md section 20) in its own folder, normally its own repository. Its top sheet is the
+  engineer's once drawn: never write to it unasked. Never edit a sheet in `locked/`: change the block here, then `eda.board draw`.
 - `eda.stress <netlist> <stress.toml>` checks every part on the netlist against its cited ratings at the board's
   operating conditions (pin voltages against `check_pins` rows, ambient against `check_ambient` rows, resistor power
   and voltage through the part's `calc.py`, capacitor voltage against the catalog). `stress.toml` (ambient, derating,

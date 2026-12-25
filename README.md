@@ -101,6 +101,7 @@ the datasheet: that happens at import and in your review. And a requirement a bl
 | `/block-report <Block>` | Worst-case margin of every requirement of a block, the inputs that move them, and what is unreviewed | either |
 | `/grill-block <Block> [what it does]` | Interviews you about a new block, in rounds of numbered questions each with a recommended answer: its boundary and what it will not do, the operating envelope, which numbers are parameters so other boards can reuse it, each part's failure modes (e.g. MOSFET SOA in a soft start), and supply and manufacturing risks (single-source parts, lifecycle, lead time, assembly and test); ends with proposed requirements, written only on your approval | either |
 | `/grill-block-review <Block>` | Interviews you about an existing block: requirements that no longer make sense, unbounded inputs, missing failure modes, scope creep, board-specific values and supply or manufacturing risks; ends with an agreed list of changes, made only on your approval | either |
+| `/grill-board <Board> [what it does]` | Interviews you about a new board (blocks, repeats, power, connectors, processor pins), then draws its hierarchical KiCad schematic in the board's own folder or repository. The top sheet is yours to edit; the block sheets stay locked | either |
 | `/check-board [<Block or Board>]` | Exports the schematic netlist with KiCad, checks it against the library and the block definitions, and stress-checks every part against its datasheet ratings at your board's voltages and ambient | **local** (needs KiCad) |
 
 Worked conversations for each of these: **[docs/EXAMPLES.md](docs/EXAMPLES.md)**.
@@ -243,7 +244,7 @@ promotes a lifecycle state, so the permission prompt is always your approval.
 parts/<Mfr>/<Value>/     component.toml, <Value>.kicad_sym, .kicad_mod, .step, lifecycle.toml (calc.py, catalog.csv, simsurfing.csv, variants.toml)
 parts/series_used.toml   series part numbers used in designs (created when first needed)
 blocks/<Block>/          topology.toml, requirements.toml, analysis.py, tests, the schematic sheet (README.md explains the design and ANALYSIS.md shows its math; both are generated)
-boards/<Board>/          board.toml, parts.lock, the sheet and its netlist
+boards/<Board>/          a board kept here: board.toml, parts.lock, the sheet and its netlist (a board from `/grill-board` has its own repository)
 eda/                     the scripts Claude runs (parts, import, review, KiCad library, lifecycle, analysis, netlist check)
 tests/                   pytest, including the documented examples and a check that every command is documented
 rules/<Manufacturer>.toml  answers about how a manufacturer prints things (created when first needed)

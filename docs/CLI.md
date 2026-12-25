@@ -937,8 +937,8 @@ requirement (analysis helpers may cache), so only a requirement's limit names it
 
 ## 14. Netlist check and boards
 
-`eda.netcheck` checks a KiCad netlist against the library and the block topologies: every component's MPN is in the
-library and its `PartRev` is the part's latest revision; each block instance has exactly one component per role with
+`eda.netcheck` checks a KiCad netlist against the library and the block topologies: every block component's MPN is in the
+library (a part on a board's own sheet that the library lacks, such as a mounting hole, is a NOTE) and its `PartRev` is the part's latest revision; each block instance has exactly one component per role with
 the role's MPN and no extras; the block's MPNs agree with its `[design]` numbers (`eda.roles`); each `[[connect]]` holds; repeated instances of a block are identical. Export the
 netlist with KiCad first:
 ```
@@ -1258,3 +1258,40 @@ taken from a similar part.
 
 Columns: `value, characteristic, temperature_c, ac_vrms, x, y, production_status, source_date`. `characteristic` is `dc_bias` (x in V, y in F),
 `temp` (x in degC, y in F, at 0 V DC), `temp_dc<V>V` (the same at that DC voltage), `temp_rise_<frequency>` (x in Arms, y in degC), `not_listed`, or `no_data` (Murata lists the part but exports zeros only).
+
+## 20. Draw a board from blocks (eda.board)
+
+A board is a folder with a `board.toml`, normally its own repository. `/grill-board` settles what goes in it. The library must be built first (section 11).
+
+```
+.venv/bin/python -m eda.board pins <folder>     # processor pins for the repeated signals: a line for board.toml
+.venv/bin/python -m eda.board draw <folder>     # the KiCad project
+.venv/bin/python -m eda.board check <folder>    # block sheets unchanged? top sheet fits?
+```
+
+| File | Whose |
+|---|---|
+| `<name>.kicad_sch`, `.kicad_pro` | The engineer's. Drawn once, never written again. |
+| `locked/*.kicad_sch` | The script's, read-only: block copies numbered for this board, and one sheet per `repeat`. |
+| `locked/blocks.lock` | The AgentEDA commit and the sha256 of each locked sheet. |
+| `edited/` | An edited block sheet, saved before it is restored (git-ignored). |
+
+`board.toml`: `title`, `date`, `rev`, `company`, `author`, `repo` (title block); `ground_at`; `fed_by_connector` (nets that get a power flag, so KiCad's
+rule check knows they are fed). `at` is in 2.54 mm grid units on a USLedger sheet.
+
+| `[[block]]` key | Meaning |
+|---|---|
+| `name`, `as` | The block, and its sheet name (the prefix of each copy's name when repeated). |
+| `ref`, `ref_step` | Added to the block's reference numbers; the step per copy (default 100). |
+| `repeat = [0, 3]`, `sheet`, `each` | Copies, the sheet that holds them, and the ports that become one net per copy (`EN0`..`EN3`, bus `EN[0..3]`). |
+| `at`, `width`, `left`, `right` | Placement and pin order (`""` leaves a gap). Ports not listed fill the shorter side. |
+| `nets = {PORT = "NET"}` | A port joins the net of its own name unless it is renamed here. |
+| `notes` | Lines under the sheet; `{key}` and `{key*1e6}` print a `[design]` value. |
+| `pins`, `interrupt` | For `pins`: the signals per copy that need a processor pin, and those that need their own interrupt line. |
+
+`[[part]]`: `ref`, `part` (a library part) or `plain` (`"hole"`, `"resistor"`: KiCad's own symbols, no library part), `value`, `at`, `nets` by pin number, `notes`,
+`note_dy`. A pin alone on its net gets a no-connect mark, and `draw` lists it.
+
+`check` ignores reference numbers. An edited block sheet is a PROBLEM: it is saved in `edited/` and restored. A block that is newer in AgentEDA than
+on the board is a NOTE; `draw` takes it over. If the sheet was edited and the block has changed since, it is not restored: use the board's git history.
+When `repeat` changes, `draw` redraws the repeat sheet and lists the pins to change on the top sheet.

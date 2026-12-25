@@ -11,6 +11,9 @@ Check the KiCad netlist(s) for: $ARGUMENTS (no argument: every block sheet and b
    `kicad-cli sch export netlist --format kicadsexpr <sheet> -o out/net/<name>.net` (make `out/net/` first), then run
    `.venv/bin/python -m eda.netcheck out/net/<name>.net`. For a board add `--lock out/net/<name>.lock` and compare it
    with `boards/<Board>/parts.lock`.
+   A board drawn by `eda.board` lives in its own folder or repository: ask for the folder if it is not known, first run
+   `.venv/bin/python -m eda.board check <folder>` (it restores edited block sheets and keeps the edited version), and use that folder's
+   `parts.lock` and `stress.toml`.
 3. Report each PASS/FAIL line (components, block instances, problems). On FAIL list the problems as printed: a part
    not in the library, a stale PartRev, a missing or extra role, a connection that does not hold. Do not edit the
    schematic or `parts.lock` to make it pass; say what differs and ask.

@@ -349,6 +349,27 @@ not write the block, one of the design and one of the page. It reports the block
 DONE: SoftStartSwitch, 10 of 10 steps; the engineer's review marks come next
 ```
 
+### A board from blocks
+
+```
+> /grill-board Switch-Card-4Channel four switched channels with Ethernet
+
+❓ Q1 - Contents: STM32H723Core, four HighSideSwitchMonitor, DP83826EthernetPort, LM65635Buck3V3?
+➡ Yes. The switch channels are one block drawn four times, CH0 to CH3.
+❓ Q2 - Supply: feed the 3.3 V supply from the switched bus, or from its own input?
+➡ Its own input, so the processor stays on when the bus is off.
+...
+
+> yes to all
+
+Drawn, and the netlist check passes: 178 components, 7 block instances, 0 problems.
+[picture of the top sheet, the processor pin table, the ports left open]
+Yours to do: the bus capacitors at BUS_IN, a part number for R1 (0 ohm).
+```
+The top sheet is yours: move things, add parts, rename nets; Claude never writes to it again. The block sheets in `locked/` are copies. If one is
+edited, the next `/check-board` restores it, keeps your version in `edited/` and says what changed. To change a block, change it in AgentEDA. To have
+six channels in place of four, say so: Claude redraws the channel sheet and lists the pins to change on your top sheet.
+
 ## 11. Check a schematic or board
 
 ```
