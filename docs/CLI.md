@@ -1276,7 +1276,7 @@ A board is a folder with a `board.toml`, normally its own repository. `/grill-bo
 | `locked/blocks.lock` | The AgentEDA commit and the sha256 of each locked sheet. |
 | `edited/` | An edited block sheet, saved before it is restored (git-ignored). |
 
-`board.toml`: `title`, `date`, `rev`, `company`, `author`, `repo` (title block); `ground_at`; `fed_by_connector` (nets that get a power flag, so KiCad's
+`board.toml`: `name` (the KiCad project's name; write it, because a repository can be cloned under any folder name), `title`, `date`, `rev`, `company`, `author`, `repo` (title block); `ground_at`; `fed_by_connector` (nets that get a power flag, so KiCad's
 rule check knows they are fed). `at` is in 2.54 mm grid units on a USLedger sheet.
 
 | `[[block]]` key | Meaning |

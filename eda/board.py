@@ -4,7 +4,7 @@
     python -m eda.board check <folder>     compare locked/ with what was drawn; restore a sheet that was edited
     python -m eda.board pins <folder>      propose processor pins for the repeated signals (prints, writes nothing)
 
-The folder is the board's own repository, or any folder; its name is the project's name. `draw` writes <name>.kicad_sch (the top sheet)
+The folder is the board's own repository, or any folder; `name` in board.toml is the project's name (default: the folder's). `draw` writes <name>.kicad_sch (the top sheet)
 ONCE: from then on it is the engineer's, and no command writes to it. locked/ is always the script's: a read-only copy of each block's
 sheet, numbered for this board, one sheet per `repeat`, and blocks.lock (the AgentEDA commit and the sha256 of each sheet). So the board
 opens in KiCad without this repository. A repeated block works like Altium's Repeat(CH, 0, 3): `as = "CH"`, `repeat = [0, 3]`,
@@ -276,8 +276,8 @@ def fill_in(note, design):
 class Board:
     def __init__(self, folder, root=ROOT):
         self.dir, self.root = Path(folder).resolve(), Path(root)
-        self.name = name = self.dir.name
         self.cfg = read_toml(self.dir / "board.toml")
+        self.name = name = self.cfg.get("name", self.dir.name)  # a repository may be cloned under any folder name
         self.top = self.dir / f"{name}.kicad_sch"
         self.uuid = str(uuid.uuid5(uuid.NAMESPACE_URL, f"agenteda/{name}/root"))
         self.sheets = {}  # top sheet name -> uuid; the engineer may have drawn a sheet anew

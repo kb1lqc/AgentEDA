@@ -119,6 +119,12 @@ def test_a_longer_repeat_names_the_pins_to_change(folder):
     assert '"R1201"' in (folder / "locked" / "HighSideSwitchMonitor.kicad_sch").read_text()
 
 
+def test_the_board_works_under_another_folder_name(folder):
+    edit(folder / "board.toml", 'title =', 'name = "TestBoard"\ntitle =')
+    moved = folder.rename(folder.parent / "agenteda_testboard")
+    assert board.check(moved) == ([], [])
+
+
 def test_unknown_port_is_refused(folder):
     edit(folder / "board.toml", 'VIN = "V24"', 'VINN = "V24"')
     with pytest.raises(ValueError, match="VINN"):
