@@ -102,7 +102,7 @@ def new_part(mfr, value, url=None, root=ROOT, pdf=None):
             items.append((kind, "OK", f"{found[0].relative_to(root)} -> {value}{dst}"))
             copies.append((found[0], value + dst))
         elif not found and kind == "step":
-            items.append((kind, "UNSURE", 'no STEP: step = "none", open item'))
+            items.append((kind, "UNSURE", 'no STEP: step = "none"; eda.intake fill draws one from the datasheet sizes'))
         else:
             items.append((kind, "FAIL", "ambiguous: " + ", ".join(p.name for p in found) if found else "missing"))
     if vend.is_dir() and not files and not items:

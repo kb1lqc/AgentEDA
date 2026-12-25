@@ -46,5 +46,5 @@ def test_kicad5_only_and_missing_files_are_named(tmp_path, capsys):
     assert vendor.main(["X2", str(z)], root=tmp_path) == 1
     out = capsys.readouterr().out
     assert "symbol | FAIL | only KiCad 5 files (X2.lib, X2.mod): ask for a KiCad 6+ export" in out
-    assert 'step | UNSURE | none: step = "none", an open item' in out
+    assert 'step | UNSURE | none: step = "none"; eda.intake fill draws one from the datasheet sizes' in out
     assert "FAIL: docs/vendor/X2/ is not ready for eda.newpart part" in out

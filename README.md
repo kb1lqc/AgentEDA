@@ -157,7 +157,7 @@ calls anything verified or final unless the tool's own state says so.
 - **Graphs**: values read from the drawn lines of a datasheet graph, not estimated by eye (a graph stored as a picture
   cannot be read this way).
 - **3D model check**: each STEP model's size, height and position on the board against the datasheet and the pads.
-  A part with no STEP file is listed as unchecked. For a part whose maker gives no usable model, Claude draws one from the datasheet dimensions.
+  A part with no STEP file is listed as unchecked. For a part that comes without one, the import draws it from the datasheet dimensions by script, and the KiCad build draws it again from the same rows.
 - **Series passives and families**: resistor and capacitor series decode a full part number (`ERJ3EKF1002V`,
   `GCM1885C1H101JA16D`) into values; families (several orderables sharing rows) load by variant.
 - **Review**: which rows need your eye (pins and footprints first, then rows an analysis reads, largest sensitivity

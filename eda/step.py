@@ -16,6 +16,7 @@
         (stacked_frame: the HIGHEST height). It never replaces a file it did not draw.
 
 Checks:
+  drawn     a model this script drew is exactly what its rows and footprint give now.
   seated    the lowest point is at the board surface (SEAT_TOL_MM): a model on edge or sunk into the board fails. The
             finding names the quarter turns that lay it flat. A part whose pins or shell stakes go through the board
             names their datasheet length in [model] (below_board = "<param key>"): the lowest point must then lie that
@@ -255,13 +256,19 @@ def check(folder, data=None):
     data = data or read_toml(folder / "component.toml")
     part, params = data["part"], data.get("param") or {}
     name, footprint = part.get("step", "none"), folder / part.get("kicad_footprint", "-")
-    if name in ("none", "embedded"):
+    if name in ("none", "embedded"):  # "embedded": older parts; take the file out of the footprint
         return "UNCHECKED", None, [f'step = "{name}"']
     try:
         text = (folder / name).read_text(encoding="utf-8", errors="replace")
         raw = Step(text, (data.get("model") or {}).get("flexible")).points()
     except (OSError, ValueError, KeyError, IndexError, TypeError) as e:
         return "UNCHECKED", None, [f"{name}: {e}"]
+    old = ""
+    if (data.get("model") or {}).get("draw") and step_draw.DRAWN in text[:1000]:
+        try:
+            old = "" if draw_text(folder, data) == text else "drawn from older rows or another footprint: draw it again"
+        except (ValueError, KeyError) as e:
+            old = f"cannot be drawn from its rows any more: {e}"
     offset, scale, rotate = placement(footprint) if footprint.is_file() else ((0,) * 3, (1,) * 3, (0,) * 3)
 
     def put(rot):
@@ -285,7 +292,7 @@ def check(folder, data=None):
 
     box = put(rotate)
     size = tuple(round(h - l, 3) for l, h in zip(*box))
-    bad, notes = [], []
+    bad, notes = [old] if old else [], []
     if not seated(box) or not along(box):
         if not seated(box):
             bad.append(f"seated: lowest point at z = {box[0][2]:.2f} mm, "
@@ -366,17 +373,21 @@ class Dims:
         return round(sum(limits) / len(limits), 6)
 
 
-def draw(value):
-    """Write the part's STEP model from its datasheet rows; return (file, (x, y, z) in mm)."""
-    folder = find(value)[0]
-    data = read_toml(folder / "component.toml")
+def draw_text(folder, data):
+    """The STEP text of a part with [model] draw, from its rows and its footprint's pads alone."""
     shape = (data.get("model") or {}).get("draw")
     if shape not in step_shapes.SHAPES:
         raise ValueError(f"[model] draw = {shape!r}: name one of {', '.join(step_shapes.SHAPES)}")
     pads = {}
     for n, x, y, w, h in kicad.pads(folder / data["part"]["kicad_footprint"]):
         pads.setdefault(n, []).append((x, -y, w, h))  # a footprint counts y downwards, a model upwards
-    text = step_shapes.SHAPES[shape](folder.name, Dims(data), pads)
+    return step_shapes.SHAPES[shape](folder.name, Dims(data), pads)
+
+
+def draw(value):
+    """Write the part's STEP model from its datasheet rows; return (file, (x, y, z) in mm)."""
+    folder = find(value)[0]
+    text = draw_text(folder, read_toml(folder / "component.toml"))
     file = folder / f"{folder.name}.step"
     if file.exists() and step_draw.DRAWN not in file.read_text(encoding="utf-8", errors="replace")[:1000]:
         raise ValueError(f"{file.name} is not a model this script drew: remove it first")

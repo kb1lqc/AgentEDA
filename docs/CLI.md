@@ -46,7 +46,7 @@ PASS: docs/vendor/INA999/ is ready for eda.newpart part
 ```
 A zip goes into its own new directory (a member with an absolute path or `..` is refused, nothing is written); the
 contents are data, never run. The kind lines apply `eda.newpart`'s rules for the vendor folder: one `.kicad_sym`; one
-`.kicad_mod` (among several, the one whose name ends `-N`); zero or one `.step` (none is `UNSURE`, an open item).
+`.kicad_mod` (among several, the one whose name ends `-N`); zero or one `.step` (none is `UNSURE`: `eda.intake fill` then draws one, section 17).
 `FAIL | several: ...` means delete the unwanted copies from `docs/vendor/<Value>/`; `FAIL | only KiCad 5 files (...):
 ask for a KiCad 6+ export` means the vendor download was the legacy format. When the vendor offers its KiCad files
 without a login you may download them yourself (to a temporary path, then `eda.vendor`); otherwise ask the engineer,
@@ -68,7 +68,7 @@ component.toml | OK | template written; eda.check rejects it until filled
 datasheet | OK | indexed docs/datasheets/good.pdf: summary: OK=3 UNSURE=13 FAIL=0 complete=false not_found=[esd,thermal,...]
 footprint | OK | docs/vendor/GOOD1/GOOD1.kicad_mod -> GOOD1.kicad_mod
 pins | OK | 3 OK, 0 UNSURE, 0 FAIL from the symbol; fill function and cite from the DS pin table
-step | UNSURE | no STEP: step = "none", open item
+step | UNSURE | no STEP: step = "none"; eda.intake fill draws one from the datasheet sizes
 symbol | OK | docs/vendor/GOOD1/GOOD1.kicad_sym -> GOOD1.kicad_sym
 PASS: newpart Acme/GOOD1, 0 FAIL
 ```
@@ -663,6 +663,9 @@ symbols per library: AgentEDA_ICs 23, AgentEDA_MOSFETs 3, AgentEDA_Resistors 964
 
   `eda.check` fails a `[ratings]` entry naming a row the part does not have, or a column the row does not print.
 - `AgentEDA.pretty/`: the footprints, with the 3D model pointed at `${AGENTEDA_KICAD}/AgentEDA.3dshapes/<Value>.step`.
+- `AgentEDA.3dshapes/`: a maker's STEP file is copied; a model with `[model] draw` (section 17) is drawn from the part's rows in the build itself, so
+  it follows `component.toml` even when the stored `.step` is older (`eda.step` reports that as `DIFF`). A drawing that fails stops the build, and parts
+  without any model are named: `no 3D model: <Value>, ...`.
 - `AgentEDA.3dshapes/`, `sym-lib-table` and `fp-lib-table` (snippets that use `${AGENTEDA_KICAD}`).
 - The build is byte-identical between runs. It writes nothing and exits 1 when a part's symbol pin numbers, footprint
   pad numbers and `[[pin]]` numbers disagree (the lines name the part and the numbers).
@@ -1095,6 +1098,7 @@ first), about 4 s:
 rows | 69 new | 85 printed rows read, 15 need judgement
 pins | 10 filled | 0 need judgement
 land | 5 rows | map written
+size | 7 rows | height, lead_span, body_l, body_w, foot_l, lead_t, stand_off
 step | DIFF | seated: lowest point at z = -2.46 mm, not on the board; lies flat with rotate (xyz 90 0 90) ...
 14 x 6.6 Timing Requirements (SPI) | at what temperature do the limits of this table hold?
     983a65 p.7 | SPI bit frequency, fSPI | - / - / 10 MHz
@@ -1166,6 +1170,23 @@ the lowest point must lie within that row's min and max below the board, and the
 `.venv/bin/python -m eda.step fit <Value>` scales a block model drawn at a generic height (chip resistors) to
 the datasheet's nominal height; the footprint file does not change.
 
+**A model for every new part, by script.** `eda.intake fill` does this without a reader (`size` and `step` lines):
+1. It chooses the shape: from a part of the same maker in the same package, else from `category` and `package` (`KINDS` in `eda/step_shapes.py`).
+2. It reads the sizes that shape needs: chip parts through their sister parts, ICs from the package outline (`eda.extract.outline`: Texas Instruments
+   outline drawings, and tables with the JEDEC letters A, D, E, b, L). Text and page image must agree on each number, a quantity with two candidates is
+   left out, and an outline that does not fit the footprint is refused. The rows carry `origin = "script"` and are unreviewed.
+3. When all are there it writes `[model]`, draws `<Value>.step`, sets `step` and checks it: `step | OK | drew INA821IDGK.step (gullwing)`.
+4. Else it asks one question that names the missing rows and the page. Write those rows from the page image and run `fill` again: it draws the model.
+A maker's STEP file is never replaced; its size rows are still written, so that `eda.step` can compare them. Connectors and other one-off parts have no
+general shape: the question then asks for the maker's file or a new shape.
+
+`.venv/bin/python -m eda.extract.outline <Value>` prints what the outline gives, without writing:
+```
+lead_span | 4.75 / - / 5.05 mm | DS PDF p.40, Package Outline DGK0008A, 5.05 / 4.75 TYP
+...
+gullwing | 8 rows | all there
+```
+
 The optional `[model]` table of a part steers the check. It names rows, never numbers:
 
 | Key | Meaning |
@@ -1177,8 +1198,8 @@ The optional `[model]` table of a part steers the check. It names rows, never nu
 | any other | the row a shape reads in place of its own key, for example `ep_w = "ep_size"` |
 
 `.venv/bin/python -m eda.step draw <Value>` draws the model itself, for a part whose maker gives no usable model or one that may not be shared in
-this repository. The shapes are in `eda/step_shapes.py`, each with the rows it reads: `chip_capacitor`, `kelvin_strip` (four-terminal
-current-sense resistor), `ceramic_can` (oscillator), `qfn`, `tdson8`, `smt_header_keyed`, `rj45_jack`, `vhdci_vertical`, `vhdci_right_angle` and
+this repository. The shapes are in `eda/step_shapes.py`, each with the rows it reads: `chip_capacitor`, `chip_resistor`, `kelvin_strip` (four-terminal
+current-sense resistor), `j_bend` (SMA, SMB, SMC diodes), `molded_inductor`, `ceramic_can` (oscillator), `gullwing` (SOIC, SSOP, MSOP, SOT-23, QFP), `qfn`, `tdson8`, `smt_header_keyed`, `rj45_jack`, `vhdci_vertical`, `vhdci_right_angle` and
 `stacked_frame` (two chip capacitors in a metal frame, `eda/step_draw.py`). Sizes are nominal: the typ, else the middle of min and max, else the one
 limit printed (`stacked_frame`: the highest height). Terminals stand where the footprint has its pads, so the footprint file does not
 change. What the datasheet does not dimension is a drawing choice in those files, never a row. It never replaces a file it did not draw: move a

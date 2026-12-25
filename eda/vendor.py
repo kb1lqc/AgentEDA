@@ -94,7 +94,7 @@ def picks(value, root=ROOT):
         if len(found) == 1:
             out.append((kind, "OK", str(found[0].relative_to(root))))
         elif not found and kind == "step":
-            out.append((kind, "UNSURE", 'none: step = "none", an open item'))
+            out.append((kind, "UNSURE", 'none: step = "none"; eda.intake fill draws one from the datasheet sizes'))
         elif not found:
             legacy = [p.name for p in files if p.suffix.lower() in LEGACY]
             out.append((kind, "FAIL", "only KiCad 5 files (" + ", ".join(legacy[:3]) + "): ask for a KiCad 6+ export"

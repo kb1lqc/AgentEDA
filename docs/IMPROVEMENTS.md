@@ -41,3 +41,5 @@ is deleted when it is done or declined. Numbers come from the script or page nam
     list, with checks for crossings and four-way junctions. A command in `eda/` would serve the next block.
 16. **Maker models for the drawn connectors.** The 3D models of ARJM11A1-009-AB-EW2 (EMI fingers, port opening) and the two Honda HDRA parts
     (shell and housing details) hold shapes that the sheets do not dimension. A STEP file from Abracon or Honda would replace them.
+17. **More outlines for `eda.extract.outline`.** Not read by script yet: the size of an exposed pad when Texas Instruments prints it only on the land pattern
+    page (DP83826ERHB), older drawings without `max height` (LM5163-Q1), Infineon and Vishay letter tables (sister parts cover the packages the library has).

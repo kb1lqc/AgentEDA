@@ -33,7 +33,7 @@ def test_build_fields_derived_symbols_and_determinism(lib):
     variants = sorted(variants_of(lib / "parts" / "AnalogDevices" / "LTC4364MS"))
     problems, counts = kicad.build(lib / "out", lib)
     assert problems == [] and counts["libraries"]["ICs"] == 2 + len(variants) and counts["libraries"]["Resistors"] == 1
-    assert {k: v for k, v in counts.items() if k != "libraries"} == {
+    assert {k: v for k, v in counts.items() if k not in ("libraries", "no 3d model")} == {
         "symbols": 3 + len(variants), "footprints": 3, "3d models": 3}
     syms = {f[1]: f for g in kicad.GROUPS for f in kicad.read(lib / "out" / f"AgentEDA_{g}.kicad_sym")
             if isinstance(f, list) and f[0] == "symbol"}
@@ -80,3 +80,21 @@ def test_every_real_part_lands_in_a_named_group_not_misc():
 
 def test_a_misc_category_stays_in_misc_whatever_word_follows():
     assert kicad.group_of("misc_tactile_switch") == "Misc" and kicad.group_of("load_switch") == "ICs"
+
+
+def test_a_drawn_3d_model_is_exported_from_the_rows_not_from_the_stored_file(tmp_path):
+    folder = tmp_path / "parts/Murata/GCM31C"
+    shutil.copytree(ROOT / "parts/Murata/GCM31C", folder)
+    write_used({}, tmp_path / "parts" / "series_used.toml")
+    want = (folder / "GCM31C.step").read_text()
+    (folder / "GCM31C.step").write_text("an older drawing")
+    problems, counts = kicad.build(tmp_path / "out", tmp_path)
+    assert not problems and counts["no 3d model"] == []
+    assert (tmp_path / "out/AgentEDA.3dshapes/GCM31C.step").read_text() == want
+    assert "AgentEDA.3dshapes/GCM31C.step" in (tmp_path / "out/AgentEDA.pretty/GCM31C.kicad_mod").read_text()
+    toml = folder / "component.toml"
+    was = toml.read_text()
+    toml.write_text(was.replace("[param.dim_e]", "[param.dim_x]"))
+    assert "GCM31C: 3D model cannot be drawn" in " ".join(kicad.build(tmp_path / "out", tmp_path)[0])
+    toml.write_text(was.replace('draw = "chip_capacitor"', "").replace('"GCM31C.step"', '"none"'))
+    assert kicad.build(tmp_path / "out", tmp_path)[1]["no 3d model"] == ["GCM31C"]

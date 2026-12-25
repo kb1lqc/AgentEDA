@@ -10,10 +10,12 @@ Every size comes from a row. What the maker's drawing shows without a number is 
 """
 
 import math
+import re
 
 from .step_draw import CERAMIC, METAL, TIN, Writer, rounded, stacked_frame
 
 BLACK, DARK, GOLD, LID = (0.10, 0.10, 0.10), (0.18, 0.18, 0.20), (0.83, 0.68, 0.30), (0.80, 0.78, 0.70)
+WHITE = (0.92, 0.92, 0.90)
 MARK, GREEN, YELLOW = (0.60, 0.60, 0.60), (0.20, 0.75, 0.25), (0.95, 0.80, 0.15)
 # DRAWING CHOICES, mm, for every shape
 SKIN = 0.01     # moulding stays this far inside its metal, so that the metal shows on the outside
@@ -57,6 +59,22 @@ def sign(v):
     return 1 if v > 0 else -1
 
 
+def thermal_pad(pads):
+    """The number of the pad that lies under the middle of the part, or None."""
+    return next((n for n, places in pads.items() for x, y, pw, ph in places if n.isdigit() and int(n) > 2
+                 and abs(x) < pw / 2 and abs(y) < ph / 2 and len(pads) > 4), None)
+
+
+def lead_sides(pads):
+    """{pad number: (axis the lead points along, 0 x or 1 y; its sign; position along the row)} without the thermal pad."""
+    ep, out = thermal_pad(pads), {}
+    for n, places in pads.items():
+        if n != ep and n.isdigit():
+            x, y, pw, ph = places[0]
+            out[n] = (0, sign(x), y) if pw > ph else (1, sign(y), x)
+    return out
+
+
 # ---- chip parts ----
 
 def chip_capacitor(name, dim, pads):
@@ -66,6 +84,48 @@ def chip_capacitor(name, dim, pads):
     w.prism("ceramic", 0, rounded(-y + thin, y - thin, thin, t - thin, r - thin), -x + e, x - e, CERAMIC)
     for lo, hi, tag in ((-x, -x + e, "1"), (x - e, x, "2")):
         w.prism(f"termination {tag}", 0, rounded(-y, y, 0, t, r), lo, hi, TIN)
+    return w.text(name)
+
+
+def chip_resistor(name, dim, pads):
+    """A chip resistor: ceramic, a dark resistor coat on top, plated ends. Rows: dim_l, dim_w, dim_t, dim_a (end on top), dim_b (end below)."""
+    w, x, y, t, a, b = Writer(), dim("dim_l") / 2, dim("dim_w") / 2, *map(dim, ("dim_t", "dim_a", "dim_b"))
+    thin = 0.02                                            # plating over the ceramic
+    box(w, "ceramic", -x + thin, x - thin, -y, y, thin, t - thin, WHITE)
+    box(w, "coat", -x + a, x - a, -y + 0.05, y - 0.05, t - thin, t - thin / 2, BLACK)
+    for s, tag in ((-1, "1"), (1, "2")):                   # a clip round the end: top, end face, underside
+        path = [(x - b, 0), (x, 0), (x, t), (x - a, t), (x - a, t - thin), (x - thin, t - thin), (x - thin, thin), (x - b, thin)]
+        w.solid(f"termination {tag}", *[[(s * u, v, z) for u, z in path] for v in (-y, y)], TIN)
+    return w.text(name)
+
+
+def j_bend(name, dim, pads):
+    """A moulded diode with leads bent under it (SMA, SMB, SMC). Rows: dim_g (over the leads), dim_b (body length), dim_c (body width),
+    dim_d (height), dim_a (lead width), dim_e (foot length). The band is at pad 1, the cathode."""
+    w, g, b, c, h, a, e = Writer(), *(dim(k) / 2 for k in ("dim_g", "dim_b", "dim_c")), dim("dim_d"), dim("dim_a") / 2, dim("dim_e")
+    t, low, lean, zm = 0.20, 0.15, 0.10, h / 2             # lead metal, gap under the body, mould draft, where the leads leave (drawn)
+    for s, tag in ((-1, "1"), (1, "2")):
+        path = [(g - e, 0), (g, 0), (g, zm + t), (b - 0.2, zm + t), (b - 0.2, zm), (g - t, zm), (g - t, t), (g - e, t)]
+        w.solid(f"lead {tag}", *[[(s * u, v, z) for u, z in path] for v in (-a, a)], TIN)
+    full, small = rect(-b, b, -c, c), rect(-b + lean, b - lean, -c + lean, c - lean)
+    slab(w, "body, lower half", small, low, zm, BLACK, top=full)
+    slab(w, "body, upper half", full, zm, h - INK, BLACK, top=small)
+    s = sign(pads["1"][0][0])
+    box(w, "cathode band", *sorted((s * (b - lean - 0.2), s * (b - lean - 0.7))), -c + lean, c - lean, h - INK, h, MARK)
+    return w.text(name)
+
+
+def molded_inductor(name, dim, pads):
+    """A moulded power inductor on two flat terminals. Rows: width (along the axis through the terminals), length (across it), height,
+    term_w (along the axis), term_l (across it), term_gap (between them)."""
+    w, x, y, h = Writer(), dim("width") / 2, dim("length") / 2, dim("height")
+    gap, tw, tl, t, cut = dim("term_gap") / 2, dim("term_w"), dim("term_l") / 2, 0.10, 0.3   # terminal metal, corner cut (drawn)
+    on_x = abs(pads["1"][0][0]) > abs(pads["1"][0][1])
+    turn = lambda ring: ring if on_x else [(v, -u) for u, v in ring]                          # noqa: E731
+    ring = [(-x + cut, -y), (x - cut, -y), (x, -y + cut), (x, y - cut), (x - cut, y), (-x + cut, y), (-x, y - cut), (-x, -y + cut)]
+    slab(w, "body", turn(ring), FLOOR, h, DARK)
+    for s, tag in ((-1, "1"), (1, "2")):
+        slab(w, f"terminal {tag}", turn(rect(*sorted((s * gap, s * (gap + tw))), -tl, tl)), 0, t, TIN)
     return w.text(name)
 
 
@@ -105,16 +165,17 @@ def ceramic_can(name, dim, pads):
 # ---- moulded packages ----
 
 def qfn(name, dim, pads):
-    """A flat no-lead package. Rows: width (x), length (y), height, lead_w, lead_l, lead_t (metal height on the side face), ep_w, ep_l.
+    """A flat no-lead package. Rows: width (x), length (y), height, lead_w, lead_l, lead_t (metal height on the side face; optional), and with an
+    exposed pad ep_w, ep_l.
     With rows flank_d and flank_h the outer end of each lead is cut back (wettable flank); with corner_x and corner_y the pads that
-    reach both edges have that size. Leads and the exposed pad (the last pad number) stand where the footprint has them. The exposed
+    reach both edges have that size. Leads and the exposed pad (the one in the middle, if any) stand where the footprint has them. The exposed
     pad has its cut corner at pin 1, or, with rows ep_cut_far and ep_cut_near, at the other three corners."""
     w, x, y, h = Writer(), dim("width") / 2, dim("length") / 2, dim("height")
-    lw, ll, lt = dim("lead_w"), dim("lead_l"), dim("lead_t")
+    lw, ll, lt = dim("lead_w"), dim("lead_l"), dim("lead_t") if dim.has("lead_t") else 0.20   # 0.20: drawn when there is no row
     fd, fh = (dim("flank_d"), dim("flank_h")) if dim.has("flank_d") else (0, 0)
     one = pads["1"][0]
     px, py = sign(one[0]), sign(one[1])
-    ep = max(pads, key=int)
+    ep = thermal_pad(pads)
     for n, places in pads.items():
         if n == ep:
             continue
@@ -136,23 +197,58 @@ def qfn(name, dim, pads):
         if fd:
             slab(w, f"lead {n} foot", lead(fd), 0, fh, TIN)
         slab(w, f"lead {n}", lead(0), fh, lt, TIN)
-    ex, ey = dim("ep_w") / 2, dim("ep_l") / 2
-    cx, cy = pads[ep][0][:2]
-    if dim.has("ep_cut_far"):
-        cuts = {(px, py): 0, (px, -py): dim("ep_cut_near"), (-px, py): dim("ep_cut_far"), (-px, -py): dim("ep_cut_far")}
-    else:
-        cuts = {(px, py): 0.3}                             # pin 1 corner of the pad: drawn, not dimensioned
-    ring = []
-    for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
-        c = cuts.get((a, b), 0)
-        ends = [(cx + a * (ex - c), cy + b * ey), (cx + a * ex, cy + b * (ey - c))]
-        ring += (ends if a * b < 0 else ends[::-1]) if c else ends[:1]
-    slab(w, "exposed pad", ring, 0, lt, TIN)
+    if ep:
+        ex, ey = dim("ep_w") / 2, dim("ep_l") / 2
+        cx, cy = pads[ep][0][:2]
+        if dim.has("ep_cut_far"):
+            cuts = {(px, py): 0, (px, -py): dim("ep_cut_near"), (-px, py): dim("ep_cut_far"), (-px, -py): dim("ep_cut_far")}
+        else:
+            cuts = {(px, py): 0.3}                             # pin 1 corner of the pad: drawn, not dimensioned
+        ring = []
+        for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+            c = cuts.get((a, b), 0)
+            ends = [(cx + a * (ex - c), cy + b * ey), (cx + a * ex, cy + b * (ey - c))]
+            ring += (ends if a * b < 0 else ends[::-1]) if c else ends[:1]
+        slab(w, "exposed pad", ring, 0, lt, TIN)
     if fd:                                                 # the saw cut runs round the body too
         box(w, "body foot", -x + fd + SKIN, x - fd - SKIN, -y + fd + SKIN, y - fd - SKIN, FLOOR, fh + FLOOR, BLACK)
     top = rect(-x + SKIN, x - SKIN, -y + SKIN, y - SKIN)
     r = 0.05 * min(2 * x, 2 * y)
     body(w, top, top, fh + FLOOR, h, (px * (x - 3 * r), py * (y - 3 * r)), r)
+    return w.text(name)
+
+
+def gullwing(name, dim, pads):
+    """A moulded package with bent leads on two or four sides: SOIC, SSOP, VSSOP, MSOP, TSSOP, SOT-23, QFP. Rows: lead_span (over the
+    leads), body_w (across the lead rows), body_l (along them), height, lead_w, foot_l; with a thermal pad ep_w and ep_l (the same two
+    directions); if there: lead_t, stand_off, and for four unequal sides span_l (over the leads along y). Leads stand at their pads."""
+    w, h, ep, sides = Writer(), dim("height"), thermal_pad(pads), lead_sides(pads)
+    t = dim("lead_t") if dim.has("lead_t") else 0.15       # lead metal and gap under the body when the sheet has no row
+    low = max(dim("stand_off"), FLOOR) if dim.has("stand_off") else 0.10
+    on_x = {axis for axis, *_ in sides.values()} != {1}    # the rows run along y: leads point along x
+    across, along, span = dim("body_w") / 2, dim("body_l") / 2, dim("lead_span") / 2
+    bx, by = (across, along) if on_x else (along, across)
+    zm, half, foot = (low + h) / 2, dim("lead_w") / 2, dim("foot_l")
+    for n, (axis, s, at) in sides.items():
+        reach = dim("span_l") / 2 if axis == 1 and on_x and dim.has("span_l") else span
+        edge = bx if axis == 0 else by
+        heel = max(reach - foot, edge + 0.02)
+        if heel + t >= reach:
+            raise ValueError("the datasheet sizes do not fit this shape: no room for the leads beside the body")
+        path = [(edge - 0.15, zm - t / 2), (heel, zm - t / 2), (heel, 0), (reach, 0), (reach, t), (heel + t, t), (heel + t, zm + t / 2),
+                (edge - 0.15, zm + t / 2)]
+        ends = [[(s * u, v, z) if axis == 0 else (v, s * u, z) for u, z in path] for v in (at - half, at + half)]
+        w.solid(f"lead {n}", *ends, TIN)
+    if ep:
+        cx, cy = pads[ep][0][:2]
+        ex, ey = (dim("ep_w") / 2, dim("ep_l") / 2) if on_x else (dim("ep_l") / 2, dim("ep_w") / 2)
+        box(w, "exposed pad", cx - ex, cx + ex, cy - ey, cy + ey, 0, low + 0.05, TIN)
+    lean = min(0.07 * h, 0.1 * min(bx, by))                # mould draft, about 8 degrees
+    full, small = rect(-bx, bx, -by, by), rect(-bx + lean, bx - lean, -by + lean, by - lean)
+    slab(w, "body, lower half", small, low, zm, BLACK, top=full)
+    r = 0.12 * min(bx, by)
+    one = pads["1"][0]
+    body(w, full, small, zm, h, (sign(one[0]) * (bx - lean - 2 * r), sign(one[1]) * (by - lean - 2 * r)), r)
     return w.text(name)
 
 
@@ -394,5 +490,44 @@ def vhdci_right_angle(name, dim, pads):
     return w.text(name)
 
 
-SHAPES = {f.__name__: f for f in (stacked_frame, chip_capacitor, kelvin_strip, ceramic_can, qfn, tdson8, smt_header_keyed, rj45_jack,
-                                  vhdci_vertical, vhdci_right_angle)}
+SHAPES = {f.__name__: f for f in (stacked_frame, chip_capacitor, chip_resistor, kelvin_strip, j_bend, molded_inductor, ceramic_can, qfn, gullwing,
+                                  tdson8, smt_header_keyed, rj45_jack, vhdci_vertical, vhdci_right_angle)}
+
+# The rows a shape cannot do without: what eda.intake looks for and asks about. The thermal pad's rows join when the footprint has one.
+NEEDS = {
+    "chip_capacitor": ("length", "width", "thickness_t", "dim_e"),
+    "chip_resistor": ("dim_l", "dim_w", "dim_t", "dim_a", "dim_b"),
+    "kelvin_strip": ("dim_l", "dim_w", "dim_h", "dim_t", "dim_a", "dim_b"),
+    "j_bend": ("dim_g", "dim_b", "dim_c", "dim_d", "dim_a", "dim_e"),
+    "molded_inductor": ("width", "length", "height", "term_w", "term_l", "term_gap"),
+    "ceramic_can": ("dim_l", "dim_w", "height", "term_l", "term_w", "term_gap_l", "term_gap_w"),
+    "qfn": ("width", "length", "height", "lead_w", "lead_l"),
+    "gullwing": ("lead_span", "body_w", "body_l", "height", "lead_w", "foot_l"),
+    "tdson8": ("length", "body_l", "width", "height", "lead_t", "lead_w", "lead_l", "tab_w", "tab_l", "tab_notch", "tie_out"),
+}
+# Which rows are the outside sizes eda.step compares, where the keys do not say so
+SIZES = {"j_bend": {"length": "dim_g", "width": "dim_c", "height": "dim_d"}, "kelvin_strip": {"length": "dim_l", "width": "dim_w", "height": "dim_h"},
+         "qfn": {"length": "length", "width": "width", "height": "height"}}
+# (shape, category, package): the first line that matches both chooses the shape of a new part
+KINDS = (
+    ("chip_resistor", r"resistor_(?:thick|thin)_film", r""),
+    ("kelvin_strip", r"current_sense_resistor", r"Kelvin"),
+    ("chip_capacitor", r"capacitor_mlcc", r"^\d{4}M?\b"),
+    ("j_bend", r"diode", r"DO-?214|\bSM[ABC]\b"),
+    ("molded_inductor", r"inductor", r""),
+    ("ceramic_can", r"oscillator", r""),
+    ("tdson8", r"mosfet", r"TDSON-?8\b"),
+    ("qfn", r"", r"(?:QFN|DFN|(?<!TD)SON)(?![A-Z])"),
+    ("gullwing", r"", r"SOIC|SSOP|MSOP|TSSOP|HTSSOP|\bSOP|\bSO\b|\bSO-\d|SO ?PowerPAD|SOT-?23|SC-?70|QFP"),
+)
+
+
+def pick(category, package):
+    """The shape that fits a part's category and package words, or None."""
+    return next((s for s, c, p in KINDS if re.search(c, category or "") and re.search(p, package or "", re.I)), None)
+
+
+def needs(shape, pads):
+    """The row keys `shape` cannot do without for this footprint."""
+    more = ("ep_w", "ep_l") if shape in ("qfn", "gullwing") and thermal_pad(pads) else ()
+    return NEEDS.get(shape, ()) + more
