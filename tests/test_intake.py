@@ -52,7 +52,18 @@ def test_temperature_scope():
     ti = ("Limits apply over the recommended operating junction temperature (TJ) range of \u201340\u00b0C to +150\u00b0C, unless otherwise "
           "stated. Typical values represent the most likely parametric norm at TJ = 25\u00b0C")
     assert s("", ti) == "full" and s("TJ = 25\u00b0C", ti) == "25C" and s("TJ = 125\u00b0C", ti) == "partial"
+    tj = ("Typical values correspond to TJ = 25\u00b0C. Minimum and maximum limits apply over the full \u201340\u00b0C to 150\u00b0C junction "
+          "temperature range unless otherwise indicated.")
+    assert s("", tj) == "full" and s("TJ = 25\u00b0C", tj) == "25C" and s("", tj.replace("\u201340", "0")) == "partial"
+    assert intake.scope_of(printed(cells={"typ": "5"}, table_conditions=tj), "electrical", NONE, (-40, 150)) == "25C"
     assert intake.scope_of(printed(cells={"typ": "5"}, table_conditions=ti), "electrical", NONE, (-40, 150)) == "25C"
+
+
+def test_operating_range_from_the_line_above_the_operating_table():
+    line = "Over the recommended operating junction temperature range of \u201340\u00b0C to +150\u00b0C (unless otherwise noted)"
+    row = printed(name="Input voltage", symbol="VIN", unit="V", cells={"min": "6", "max": "100"})
+    assert intake.span_of([{**row, "table": "5.3 Recommended Operating Conditions", "table_conditions": line}]) == (-40, 150)
+    assert intake.span_of([{**row, "table": "5.5 Electrical Characteristics", "table_conditions": line}]) is None
 
 
 @pytest.fixture
