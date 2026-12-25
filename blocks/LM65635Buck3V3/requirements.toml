@@ -17,22 +17,22 @@
 #   battery backup, other output voltages, a filtered analog 3.3 V, clock sync (not supported); layout (not started).
 #
 # DECIDED BY THE ENGINEER 2026-12-24/25: no electrolytic, TVS or damping parts in the block; fixed-frequency mode, because 0 to 5 kHz ADCs
-#   must not see light-load ripple in their band (they use their own references); automatic retry on overload; the library's 22 uF output
+#   must not see light-load ripple in their band (they use their own references); this
+#   strapping keeps the regulator's +/-5 % spread spectrum on, swept above that band (DS p.15, Table 7-2; LM65635-Q1:fm1_lf_full); automatic retry on overload; the library's 22 uF output
 #   capacitor without soft terminations: keep it away from board edges, connectors and screw holes.
 # SUPPLY AND MANUFACTURING: LM65635SRZTRQ1 single source, Active (DS packaging addendum); leadless with a thermal pad: hot-air rework, X-ray for
 #   voids. XAL6060-682ME single source, no second source checked. Everything else is a commodity part.
 # ACCEPTED RISKS (engineer 2026-12-25): a shorted high-side FET in the regulator puts VIN on V3V3; EN divider bottom resistor open: the block
-#   runs but starts at a few volts; input capacitor short: the board fuse opens; output short: retries until it clears.
+#   runs but starts at a few volts; input capacitor short: the board fuse opens; output short: retries until it clears;
+#   a cable short on a switch channel may pull a 12 V bus low enough to stop this block and reset the MCU (engineer 2026-12-25: industrial
+#   hardware, no fault tolerance requirement).
 #
 # PLACEHOLDER (engineer 2026-12-25): the 100 V input capacitors C_IN, Murata GCJ32DR72A225KA01L (2.2 uF, 100 V, X7R, 1210, soft termination),
 #   four of them, are NOT in the library, so they have no role in topology.toml and no requirement here. THE BLOCK IS NOT RELEASABLE until
 #   OI-cin closes: import the part, add the roles and connections, add CIN-RMS (ripple current at iout_max_a and vin_lo_v within its rating) and
-#   check its capacitance under DC bias.
+#   check its capacitance under DC bias. FOUR ARE TOO FEW: the datasheet requires at least 2 x 4.7 uF ceramic (DS p.31, 8.2.2.6) and four give
+#   8.8 uF before any derating, so the import must be a larger value or more of them.
 # OPEN: OI-cin (above);
-#   OI-bus-dip (a cable short on a switch channel pulls a low bus down far enough to stop this block; STM32H723Core asks that 3.3 V stays in
-#     range. HighSideSwitchMonitor's fault_far model, all its corners, ESTIMATE: lowest bus about 0 V from 10.8 V, 5.2 V from 14 V, 11.4 V from
-#     18 V. C_EN holds EN through a dip, but below about 14 V VIN itself is too low. BUS-DIP-EN and BUS-DIP-VIN are left out until the
-#     engineer decides);
 #   OI-inhf-pulse (self-heating and pulse-voltage rows of the 100 nF input capacitors, which carry switching current: a requirement or an
 #     exclusion, the engineer's decision);
 #   OI-fb-open (output voltage if FB loses its ground: not found in the datasheet); OI-loop (the load-step results assume a loop crossover, TI

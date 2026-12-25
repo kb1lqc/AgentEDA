@@ -61,11 +61,6 @@ part = "ERA-3AEB"
 mpn = "ERA3AEB153V"
 design = {value = "r_enb_ohm"}
 
-[role.C_EN]
-part = "GCM188"
-mpn = "GCM188R71H104KA57D"
-design = {value = "c_en_f"}
-
 [role.C_BOOT]
 part = "GCM188"
 mpn = "GCM188R71H104KA57D"
@@ -89,7 +84,7 @@ contains = ["U.VIN1", "U.VIN2", "C_INHF1.1", "C_INHF2.1", "R_ENT.1"]
 [[connect]]
 id = "GND"
 what = "grounds, thermal pad and capacitor returns; FB tied to ground selects the fixed 3.3 V output"
-contains = ["U.PGND1", "U.PGND2", "U.DAP", "U.FB", "C_INHF1.2", "C_INHF2.2", "R_ENB.2", "C_EN.2", "C_VCC.2", "C_OUT1.2", "C_OUT2.2", "C_OUT3.2", "C_OUT4.2", "C_OUT5.2", "C_OUT6.2"]
+contains = ["U.PGND1", "U.PGND2", "U.DAP", "U.FB", "C_INHF1.2", "C_INHF2.2", "R_ENB.2", "C_VCC.2", "C_OUT1.2", "C_OUT2.2", "C_OUT3.2", "C_OUT4.2", "C_OUT5.2", "C_OUT6.2"]
 
 [[connect]]
 id = "SW"
@@ -108,8 +103,8 @@ contains = ["L1.2", "U.BIAS", "R_PG.2", "C_OUT1.1", "C_OUT2.1", "C_OUT3.1", "C_O
 
 [[connect]]
 id = "EN"
-what = "EN divider middle with its filter capacitor; the EN port joins here"
-contains = ["U.EN/UVLO", "R_ENT.2", "R_ENB.1", "C_EN.1"]
+what = "EN divider middle; the EN port joins here"
+contains = ["U.EN/UVLO", "R_ENT.2", "R_ENB.1"]
 
 [[connect]]
 id = "VCC"
@@ -141,7 +136,6 @@ cout_dielectric = "X7R"
 n_cout = 6
 r_ent_ohm = 100000.0
 r_enb_ohm = 15000.0
-c_en_f = 1e-07
 r_pg_ohm = 10000.0
 fc_frac = 0.1
 eff_min = 0.85
@@ -166,7 +160,6 @@ cout_dielectric = "library part GCM32ER71C226KE19L"
 n_cout = "DESIGN CHOICE 2026-12-25: number of C_OUT roles"
 r_ent_ohm = "DESIGN CHOICE 2026-12-25: E96 divider that holds UVLO-RISE with 0.1 % resistors"
 r_enb_ohm = "DESIGN CHOICE 2026-12-25: as r_ent_ohm; DS 8.2.2.8 asks for 10 to 100 kohm"
-c_en_f = "engineer 2026-12-25 (/grill-block): holds EN through a short bus dip (OI-bus-dip)"
 r_pg_ohm = "DESIGN CHOICE 2026-12-25: PGOOD pull-up, as the other blocks' open-drain pull-ups; the DS pin table suggests 100 kohm, the recommended minimum is 4 kohm"
 fc_frac = "ASSUMPTION: loop crossover as a fraction of the switching frequency (OI-loop)"
 eff_min = "ASSUMPTION: lowest efficiency at iout_max_a and vin_hi_v; the typical 36 V curve reads about 0.89 at 3 A (LM656x5-Q1 DS p.35, Fig 8-12, Auto mode, 25 degC; at 3 A Auto mode also runs at the fixed frequency)"
