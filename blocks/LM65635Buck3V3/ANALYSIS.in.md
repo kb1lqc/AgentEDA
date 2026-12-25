@@ -19,6 +19,8 @@ The math behind the numbers in the [README](README.md). [analysis.py](analysis.p
 | Start and stop voltage | {{rise_lo:.2f}} to {{rise_hi:.2f}} V, {{fall_lo:.2f}} to {{fall_hi:.2f}} V | [Supply Voltage Lockout](#supply-voltage-lockout) |
 | `EN` voltage | {{en_hi:.1f}} V, {{en_pk:.1f}} V | [Supply Voltage Lockout](#supply-voltage-lockout) |
 | Input ripple | {{ci_worst*2:.2f}} V | [Input Capacitors](#input-capacitors) |
+| Input capacitance left, each, nominal | {{ci_one_uf:.1f}} µF at {{design.vin_lo_v:g}} V, {{ci_hi_uf:.2f}} µF at {{design.vin_hi_v:g}} V | [Input Capacitors](#input-capacitors) |
+| Inductor current triangle | {{di_hi:.2f}} A | [Inductor Current](#inductor-current) |
 | Peak inductor current | {{i_pk:.2f}} A | [Inductor Current](#inductor-current) |
 | Input current | {{i_in:.2f}} A | [Heat](#heat) |
 | Heat, and junction temperature | {{p_loss:.2f}} W, {{tj_hi:.0f}} °C | [Heat](#heat) |

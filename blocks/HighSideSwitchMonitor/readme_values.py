@@ -44,13 +44,19 @@ def values(A, results):
                 f"{name}_avg": n, f"{name}_noise_ma": noise * 1e3}
         i = out[f"{name}_err_i"] = err_i + noise / 2 / A.I_DES * 100
         out[f"{name}_err_p"] = ((1 + i / 100) * (1 + A.vbus_err()) - 1) * 100
+    # steepest gate ramp while BUS_OUT follows: C1 rises with it, so R4 sees V(BST-SRC) - VGS all the way (VGS at its lowest threshold)
+    vgs_lo, rc_lo, uv = A.fet.param("vgs_th").min, D["c1_f"] * A.C1_LO * D["r1_ohm"] * A.RF.min, trips("v_uvlof", 0)
+    slew_pk = (A.VBST_OFF.max - vgs_lo) / rc_lo
     return out | math_values(A) | dict(
+        vgs_lo=vgs_lo, rc_lo_us=rc_lo * 1e6,
         inp_off=tps.param("v_inp_l").min - results["EN-OFF"]["margin"].min,
         uv_on_hi=max(trips("v_uvlor", 0)), ov_off_lo=min(trips("v_ovr", 1)), ov_off_hi=max(trips("v_ovr", 1)),
         ov_release_lo=min(trips("v_ovf", 1)),
         trip_lo=A.I_TRIP[0], trip_hi=A.I_TRIP[1], t_off=A.T_FAULT, alert_lo=A.I_ALERT[0], alert_hi=A.I_ALERT[1],
         t_alert_run_ms=A.T_ALERT_RUN * 1e3, i_far=far["i"], i_other=far["recharge"],
         i_ok_5k=A.I_ALERT[0] - A.recharge_avg(ina.param(f"tct_{A.RATES['r5000'][0]}h_25c").typ / A.FOSC), tvs_surge=A.tvs.param("ifsm").max,
+        slew_pk=slew_pk, inrush_pk=slew_pk * D["cload_f"], start_pk=A.I_DES + slew_pk * D["cload_f"], start_ti=A.I_DES + A.SLEW["fast"] * D["cload_f"],
+        uv_off_lo=min(uv), uv_off_hi=max(uv),
         inrush_slow=A.SLEW["slow"] * D["cload_f"], inrush_fast=A.SLEW["fast"] * D["cload_f"],
         t_drv_hi=tps.calc.t_drv_en(D["cbst_f"] * A.CB_HI, tps.param("v_bst_uvlor").max, tps.param("i_bst").min),
         sovl_hex=f"{sovl:X}h", shunt_cal=f"{round(ina.calc.shunt_cal(A.LSB, A.R0, D['adcrange'])):X}h", i_lsb_ua=A.LSB * 1e6,

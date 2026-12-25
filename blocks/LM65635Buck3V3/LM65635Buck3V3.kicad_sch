@@ -4713,7 +4713,7 @@
 		(color 0 0 0 0)
 		(uuid "b83a0896-a8d7-593d-8cc9-4a7908238bc3")
 	)
-	(text "VIN: 10.8 to 37.8 V, at or below 60 V in transients (L1 rating); fuse and reverse polarity on the board\nNo live connection above about 30 V without bulk capacitance on the board (E)\nC1, C2 (C_IN): 2x 4.7 uF is the least U1 allows (DS p.31)\nEach keeps 1.95 uF typical at 37.8 V; input ripple at most 0.34 V p-p at 3 A (E)\nPlace C1 and C2 at the two VIN/PGND pin pairs, one each\nC3: U1 pins 11 and 9; C4: U1 pins 17 and 19, closest to the pins"
+	(text "VIN: 10.8 to 37.8 V, at or below 60 V in transients (L1 rating); fuse and reverse polarity on the board\nNo live connection above about 30 V without bulk capacitance on the board (E)\nC1, C2 (C_IN): BELOW the 2x 4.7 uF U1 needs after DC bias (DS p.26, p.31): OPEN\nEach keeps 1.95 uF typical at 37.8 V; input ripple at most 0.34 V p-p at 3 A (E)\nPlace C1 and C2 at the two VIN/PGND pin pairs, one each\nC3: U1 pins 11 and 9; C4: U1 pins 17 and 19, closest to the pins"
 		(exclude_from_sim no)
 		(at 20.32 78.74 0)
 		(effects
@@ -8535,7 +8535,7 @@
 		)
 		(uuid "6a38b941-4753-515f-892b-ba10ecea4ca4")
 	)
-	(text "V3V3: 3.3 V +/-3 % at 0 to 3 A, with a 0.6 A load step (E)\n+/-5 % with a 1.5 A load step (E)\nC5 to C10: 99 uF typical at 3.3 V, 76 uF lowest (E)\nLoop crossover assumed at 40 kHz: measure on the first board"
+	(text "V3V3: 3.3 V +/-3 % at 0 to 3 A, with a 0.6 A load step (E)\n+/-5 % with a 1.5 A load step (E)\nC5 to C10: 99 uF typical at 3.3 V, 76 uF lowest (E)\nLoop crossover assumed at 0.1 x fSW: measure a load step on the first board"
 		(exclude_from_sim no)
 		(at 309.88 99.06 0)
 		(effects

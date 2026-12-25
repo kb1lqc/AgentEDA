@@ -7551,7 +7551,7 @@
 		)
 		(uuid "1b4d6b14-e265-58df-8433-2aadd0ed123a")
 	)
-	(text "Never drive a load enable (EN) from these: the ROM bootloader or debug port pulls or drives them:\nPA3, PA4, PA5, PA6, PA8, PA10, PA15, PB6, PB9, PB10, PB11, PC9, PC10, PC11, PC12, PD0,\nPD1, PD8, PD9, PE11, PE12, PE13, PE14, PF0, PF1, PB4"
+	(text "Never drive a load enable (EN) from these: the ROM bootloader or debug port pulls or drives them:\nPA3, PA4, PA5, PA6, PA8, PA10, PA15, PB6, PB9, PB10, PB11, PC9, PC10, PC11, PC12, PD0,\nPD1, PD8, PD9, PE11, PE12, PE13, PE14, PF0, PF1, PB4. Nor PC2_C, PC3_C: analog, 1 mA (DS p.89)"
 		(exclude_from_sim no)
 		(at 15.24 113.03 0)
 		(effects

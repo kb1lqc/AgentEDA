@@ -31,11 +31,50 @@ reason for each part value is in [topology.toml](topology.toml). [Full schematic
 | `RMII_MDC`, `RMII_MDIO` | PHY registers, address 0, 2.5 MHz or slower. Pull-up included |
 | `PHY_RST_N` | Low resets the PHY |
 
+## Theory of Operation
+
+The MCU handles Ethernet frames as digital data. They reach this block over RMII, a standard seven-wire link between
+an MCU and an Ethernet chip. This block turns that data into the signal on the cable, and back. The PHY U1 does the conversion, the
+transformer in J1 passes the signal to the cable without a direct connection, and Y1 gives U1 and the MCU the same clock.
+
+```mermaid
+flowchart LR
+    MCU["MCU"] <-->|"RMII: 2 bits per<br/>50 MHz clock, each way"| U1["PHY U1"]
+    U1 <-->|"transmit and<br/>receive pairs"| J1["J1<br/>transformer, RJ45"]
+    J1 <--> C["Cable"]
+    J1 -.->|"discharge"| D1["D1<br/>clamp to GND"]
+    Y1["Y1<br/>50 MHz"] --> U1
+    Y1 --> MCU
+```
+
+*Signal path.*
+
+1. **Power-up.** U1 reads its operating modes from resistors on its own signal pins, then uses those pins for data. 100 Mbit/s then works without any register
+   writes. 10 Mbit/s needs one, for the right signal level.
+2. **Finding a link.** U1 first works out whether the cable is straight or crossed. It then trades link pulses, short bursts that list what each end can do, and both ends pick the
+   fastest mode they share. The green LED comes on with the link.
+3. **Sending.** The MCU raises `RMII_TX_EN` and puts two bits on the data lines for each clock cycle. Two bits at 50 MHz are the 100 Mbit/s of the cable. U1 codes them and drives the
+   transmit pair.
+4. **Receiving.** U1 corrects for the loss in the cable, recovers the data and hands it to the MCU two bits at a time. `RMII_CRS_DV` (carrier sense and data valid) goes high
+   with the data.
+5. **Losing the link.** U1 drops the link and starts looking again by itself. Firmware only has to notice and match the new speed.
+
 ## PHY and Clock
 
 [![PHY U1 with its mode resistors, 50 MHz oscillator Y1 and supply capacitors](figures/phy.svg)](figures/phy.svg)
 
 *Figure 1: PHY U1 with its mode resistors, 50 MHz oscillator Y1 and supply capacitors*
+
+### How It Works
+
+**One clock.** RMII sends no clock with the data, so both chips must run from the same one. Y1 feeds each chip through its own resistor, R9 and R10, which keeps
+reflections on one line off the other. TI calls this follower mode: U1 takes the 50 MHz instead of making it.
+
+**Mode resistors.** At power-up, and again at every reset, U1 reads some of its pins as high or low. Weak resistors inside U1 pull these pins down, and R2, R3 and R4
+pull three of them up. The yellow LED pin is the exception: it is pulled up inside U1 and must read high, or RMII is not possible. That pin and the R4 pin are read
+only at power-up. After that the same pins carry signals. Anything else that pulls on them during reset changes the mode, and that is why the MCU's pull-ups must stay off.
+
+**Bias.** R1 is the bias resistor of U1. TI asks for this value within ±1 %. U1 makes its internal supplies from 3.3 V by itself.
 
 | Set by | Function | Worst case |
 |---|---|---|
@@ -44,13 +83,13 @@ reason for each part value is in [topology.toml](topology.toml). [Full schematic
 | R3 | PHY takes its clock from Y1 | Same |
 | R4 | Yellow LED on pin 31. Without it the pin puts out a 25 MHz clock | Same. Read at power-up only, not at reset |
 | No resistor | Auto-negotiation, automatic crossover, address 0 | 0.32 V at the pin, read as low below 0.6 V |
-| R1 | Signal level on the cable | R1 within ±0.43 %, limit ±1 %. **Do not replace it with a 1 % part:** that can be 4.5 % off after its endurance test limit |
+| R1 | Bias of the PHY | R1 within ±0.43 %, limit ±1 %. **Do not replace it with a 1 % part:** that can be 4.5 % off after its endurance test limit |
 | R5 | `RMII_MDIO` pull-up, required by the PHY | |
 
 ### RMII Timing
 
 Both chips send and read on the same clock edge, so clock and data must arrive together. **The board must keep them within 1 ns of each
-other, and all 50 MHz wiring together below 8 pF.** Route the cable
+other, and all 50 MHz wiring together below 8 pF.** Route RMII as 50 Ω traces, under 5 cm if possible and never over 15 cm. Route the cable
 pairs as 100 Ω differential pairs. Time left after that ([math](ANALYSIS.md#rmii-timing)):
 
 | Direction | Setup time left | Hold time left |
@@ -63,6 +102,18 @@ pairs as 100 Ω differential pairs. Time left after that ([math](ANALYSIS.md#rmi
 [![Jack J1 with its transformer, ESD protection D1, LEDs and chassis coupling](figures/jack.svg)](figures/jack.svg)
 
 *Figure 2: Jack J1 with its transformer, ESD protection D1, LEDs and chassis coupling*
+
+### How It Works
+
+**Transformer.** Each pair passes through a 1:1 transformer in J1. The signal crosses as a magnetic field, so the cable and the board can sit at different
+voltages. The line resistors that match the cable are inside U1. The center taps, the middles of the board-side windings, go to C3 and C4 and not to 3.3 V, because U1 drives the line with a
+voltage, not a current.
+
+**Discharge.** D1 sits on the U1 side of the transformer and shunts a spike on the pairs to `GND`. A discharge into the shield takes another way: from `CHASSIS` to the
+enclosure. C2 joins `CHASSIS` to `GND` for fast signals only, which holds down radiated noise, and R8 and R11 let slow charge leak away.
+
+**LEDs.** The two LEDs are wired in opposite directions because their pins are also read at start-up: the green one keeps its pin low, the yellow one
+keeps its pin high.
 
 | Set by | Function | Worst case |
 |---|---|---|
@@ -90,17 +141,19 @@ flowchart TD
     P["V3V3 up"] -->|"wait 50 ms"| R["PHY_RST_N low for 25 µs or more"]
     R -->|"wait 2 ms"| C["Check the mode registers"]
     C -->|"wrong"| R
-    C -->|"right"| L["Poll register 10h"]
+    C -->|"right"| V["Write 4A40h to register 030Eh"]
+    V --> L["Poll register 10h"]
     L -->|"link up, auto-negotiation done"| M["Set the MCU to the same speed and duplex"]
     M --> T["Traffic"]
     T -->|"link down"| L
 ```
 
-*Start-up and link. The PHY needs no register writes: the resistors set every mode.*
+*Start-up and link. The resistors set every mode. The one register write is for 10 Mbit/s.*
 
 1. **Keep the MCU's pull-ups off** on `RMII_RXD0`, `RMII_RXD1` and `RMII_CRS_DV`, always.
 2. **Always reset the PHY after power-up.** Y1 can take 2 ms to start, and the PHY needs a reset when its clock comes late.
-3. Check that the PHY read its modes correctly. If it did not, reset it again, and report a fault after a few tries.
+3. Check that the PHY read its modes correctly. If it did not, reset it again. If that does not help, switch `V3V3` off until it is
+   below 0.3 V, because two pins are read only at power-up. Then report a fault.
 
    | Register | Expect | Meaning |
    |---|---|---|
@@ -110,7 +163,9 @@ flowchart TD
    | 00h BMCR | Bit 12 set | Auto-negotiation on |
    | 19h PHYCR | Bit 15 set | Automatic crossover on |
 
-4. Poll PHYSTS, and set the MCU's Ethernet speed and duplex from it at every link-up. **If they differ, traffic fails or drops packets while the link LED stays on.** The PHY starts looking for a partner only
+4. **Write 4A40h to register 030Eh after every reset.** TI asks for it for 10 Mbit/s, and its signal level is specified only with it. This register is reached
+   in four writes: 001Fh to 0Dh, 030Eh to 0Eh, 401Fh to 0Dh, 4A40h to 0Eh.
+5. Poll PHYSTS, and set the MCU's Ethernet speed and duplex from it at every link-up. **If they differ, traffic fails or drops packets while the link LED stays on.** The PHY starts looking for a partner only
    about 1.5 s after a reset (nominal), so do not reset it again before a few seconds have passed.
 
    | PHYSTS, 10h | 0 | 1 |
@@ -120,7 +175,7 @@ flowchart TD
    | Bit 2 | Half duplex | Full duplex |
    | Bit 4 | Negotiating | Auto-negotiation done |
 
-5. **Do not use BMSR (01h) for the present link state.** Its link bit holds an old value until it is read. Use it only to find a short link drop
+6. **Do not use BMSR (01h) for the present link state.** Its link bit holds an old value until it is read. Use it only to find a short link drop
    between two polls.
 
 ## Open Risks

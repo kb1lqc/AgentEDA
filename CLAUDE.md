@@ -150,6 +150,8 @@ documented.
   block's `requirements.toml`, its `[design]` values and the `eda.report` margin report.
 - A block's `README.md` is generated: `eda.figures` and `eda.readme` write everything a script can, and `block-readme`
   covers the prose in `README.in.md`; `ANALYSIS.md` is generated the same way from `ANALYSIS.in.md`. After a change to a block that has one, rerun both and reread the affected prose.
+- The README is the block's application note, theory of operation included, and part of making the block: a block is not done, and is not
+  reported as done, until its README follows `block-readme` and a fresh verifier has checked it against the datasheets. The gates fail on a schematic without one.
 - No PCB layout until the engineer says layout has started.
 
 ## Review marks

@@ -20,6 +20,8 @@ The math behind the numbers in the [README](README.md). [analysis.py](analysis.p
 | Start and stop voltage | 8.75 to 10.53 V, 6.85 to 8.60 V | [Supply Voltage Lockout](#supply-voltage-lockout) |
 | `EN` voltage | 4.9 V, 7.8 V | [Supply Voltage Lockout](#supply-voltage-lockout) |
 | Input ripple | 0.34 V | [Input Capacitors](#input-capacitors) |
+| Input capacitance left, each, nominal | 3.9 µF at 10.8 V, 1.95 µF at 37.8 V | [Input Capacitors](#input-capacitors) |
+| Inductor current triangle | 1.64 A | [Inductor Current](#inductor-current) |
 | Peak inductor current | 3.82 A | [Inductor Current](#inductor-current) |
 | Input current | 1.09 A | [Heat](#heat) |
 | Heat, and junction temperature | 1.76 W, 91 °C | [Heat](#heat) |

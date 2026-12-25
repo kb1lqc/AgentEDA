@@ -47,16 +47,18 @@ def test_the_first_draft_has_a_figure_per_circuit_a_row_per_port_and_only_known_
     assert set(re.findall(r"\{\{figure ([\w-]+) ", text)) == names
     assert all(f"| `{p}` |" in text for p in R.ports((d / f"{block}.kicad_sch").read_text(encoding="utf-8")))
     R.fill(text, dict(n_req=1, n_met=1), names)
-    assert R.readme_problems(text) == []
+    assert all("words of prose" in b for b in R.readme_problems(text))  # only the prose is left to write
 
 
-README = ("# B\n| Specification | Value |\n\n## Ports\n{{figure io | x}}\n| Port | Function |\n\n"
-          "## Clock\n{{figure clock | x}}\n| Set by | Function | Worst case |\n\n## Open Risks\n")
+WORDS = "word " * 130 + "\n\n"
+README = ("# B\n| Specification | Value |\n\n## Theory of Operation\n" + WORDS + "## Ports\n{{figure io | x}}\n| Port | Function |\n\n"
+          "## Clock\n{{figure clock | x}}\n### How It Works\n" + WORDS + "| Set by | Function | Worst case |\n\n## Open Risks\n")
 
 
 @pytest.mark.parametrize("old, says", [
     ("", None), ("| Specification | Value |", "no '| Specification"), ("| Port | Function |", "no '| Port"), ("## Open Risks\n", "Open Risks"),
-    ("| Set by | Function | Worst case |", "section 'Clock' has a figure"), ("## Ports\n", "above the first")])
+    ("| Set by | Function | Worst case |", "section 'Clock' has a figure"), ("## Theory of Operation\n" + WORDS + "## Ports\n", "above the first"),
+    ("## Theory of Operation\n" + WORDS, "'## Theory of Operation' has 0 words"), ("### How It Works\n", "section 'Clock' has 0 words")])
 def test_a_readme_that_lacks_part_of_the_standard_form_is_found(old, says):
     bad = R.readme_problems(README.replace(old, "") if old else README)
     assert not bad if says is None else any(says in b for b in bad)
@@ -109,6 +111,12 @@ def test_the_requirement_table_says_how_and_where_each_one_is_judged():
 def test_the_first_analysis_draft_has_every_fixed_section(block):
     text = R.analysis_template(ROOT / "blocks" / block)
     assert R.analysis_problems(text, {"ID"}) == []
+
+
+def test_a_block_with_a_schematic_needs_a_readme(tmp_path):
+    (tmp_path / "blocks" / "B").mkdir(parents=True)
+    (tmp_path / "blocks" / "B" / "B.kicad_sch").write_text("")
+    assert R.check(tmp_path)[1] == ["B: a schematic but no README.in.md: eda.readme new B writes one"]
 
 
 def test_every_block_readme_is_current():

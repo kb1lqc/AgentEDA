@@ -20,8 +20,8 @@
 #   must not see light-load ripple in their band (they use their own references); this
 #   strapping keeps the regulator's +/-5 % spread spectrum on, swept above that band (DS p.15, Table 7-2; LM65635-Q1:fm1_lf_full); automatic retry on overload; the library's 22 uF output
 #   capacitor without soft terminations: keep it away from board edges, connectors and screw holes.
-# INPUT CAPACITORS: C_IN1 and C_IN2 are GCM32DC72A475KE02L (part chosen by the engineer 2026-12-25), the datasheet's minimum of 2 x 4.7 uF (DS p.31,
-#   8.2.2.6), which it states without a DC bias condition. CIN-RIPPLE and CIN-RMS were added with them (proposed, for the engineer's review).
+# INPUT CAPACITORS: C_IN1 and C_IN2 are GCM32DC72A475KE02L (part chosen by the engineer 2026-12-25), 2 x 4.7 uF nominal. The
+#   datasheet's minimum of 2 x 4.7 uF (DS p.31, 8.2.2.6) is an effective value, after DC bias (DS p.26, 8.1 note), so they are below it: OI-cin. CIN-RIPPLE and CIN-RMS were added with them (proposed, for the engineer's review).
 # SUPPLY AND MANUFACTURING: LM65635SRZTRQ1 single source, Active (DS packaging addendum); leadless with a thermal pad: hot-air rework, X-ray for
 #   voids. XAL6060-682ME single source, no second source checked. Everything else is a commodity part.
 # ACCEPTED RISKS (engineer 2026-12-25): a shorted high-side FET in the regulator puts VIN on V3V3; EN divider bottom resistor open: the block
@@ -30,7 +30,8 @@
 #   hardware, no fault tolerance requirement);
 #   self-heating of the 100 nF input capacitors by pulse current is not checked (the datasheet gives no limit for a 100 V part).
 #
-# OPEN: OI-fb-open (output voltage if FB loses its ground: not found in the datasheet); OI-loop (the load-step results assume a loop crossover, TI
+# OPEN: OI-cin (input capacitance below the datasheet's effective minimum, and X7S where it asks for X7R: the engineer decides, found
+#     2026-12-25); OI-fb-open (output voltage if FB loses its ground: not found in the datasheet); OI-loop (the load-step results assume a loop crossover, TI
 #     gives none: measure); OI-stock (no distributor stock found for LM65635SRZTRQ1); OI-3d (no 3D model of the regulator; its footprint was
 #     drawn from the datasheet: review it).
 

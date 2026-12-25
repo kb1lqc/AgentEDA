@@ -825,8 +825,9 @@ A group box with no bold title at its top-left corner, or two, is an error.
 belongs in it. `ANALYSIS.md`, the math behind the README, is generated from `ANALYSIS.in.md` in the same run; its format is in
 [BLOCK_ANALYSIS.md](BLOCK_ANALYSIS.md). Draw the figures first. `eda.readme new <Block>` writes a first template of each: the ports, a
 section and figure per circuit, and `TODO` where prose is due (one that exists is kept). Every README needs the `Specification`/`Value`
-and `Port`/`Function` tables, a `Set by`/`Function`/`Worst case` table in each section with a circuit's figure (the section with the port
-table needs none) and `## Open Risks`; without one of them nothing is written and the gates fail. `eda.readme <Block>` renders it:
+and `Port`/`Function` tables, a `## Theory of Operation` of at least 120 words, `## Open Risks`, and in each section with a circuit's figure
+a `### How It Works` of at least 80 words and a `Set by`/`Function`/`Worst case` table (the section with the port table needs neither).
+Without one of them nothing is written and the gates fail, and they fail on a block that has a schematic but no `README.in.md`. `eda.readme <Block>` renders it:
 ```
 .venv/bin/python -m eda.readme HighSideSwitchMonitor
 TYPED | line 14: 12 ft

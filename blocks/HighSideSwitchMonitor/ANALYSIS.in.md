@@ -26,6 +26,8 @@ The math behind the numbers in the [README](README.md). [analysis.py](analysis.p
 | Leakage that stops overvoltage recovery | {{leak_ua:.2f}} µA | [Voltage Window](#voltage-window) |
 | First turn-on delay | {{t_drv_hi*1e3:.0f}} ms | [Soft Start](#soft-start) |
 | Soft start | {{inrush_slow:.2f}} to {{inrush_fast:.2f}} A | [Soft Start](#soft-start) |
+| Steepest ramp, and total current then | {{slew_pk*1e-3:.0f}} V/ms, {{start_pk:.1f}} A | [Soft Start](#soft-start) |
+| Undervoltage turn-off | {{uv_off_lo:.2f}} to {{uv_off_hi:.2f}} V | [Voltage Window](#voltage-window) |
 | U1 input while `EN` floats | {{inp_off:.3f}} V | [Enable Input](#enable-input) |
 | Current error | ±{{err_i:.2f}} % | [Current Error](#current-error) |
 | Voltage error | ±{{err_v:.2f}} % | [Voltage and Power Error](#voltage-and-power-error) |
@@ -301,6 +303,15 @@ I_{inrush} = C_{load}\,\frac{0.63\,V_{BST}}{R_4 C_2}
 | Fastest | {{vbst_hi:g}} V | {{slew_hi*1e-3:.1f}} V/ms | {{inrush_fast:.2f}} A |
 
 With a {{design.i_design_a:g}} A load the fastest start draws {{i_start:.2f}} A, just below the lowest slow trip, {{alert_lo:.2f}} A.
+
+**Steepest ramp (E).** The 0.63 in that formula averages the gate's rise. While `BUS_OUT` follows the gate, C1 rises with it and R4 keeps the full drive
+less the gate voltage of Q1, so the ramp is steeper. With the highest drive and the lowest threshold:
+
+```math
+\frac{dV}{dt} = \frac{V_{BST} - V_{GS(th)}}{R_4 C_2} = \frac{ {{vbst_hi:g}} - {{vgs_lo:g}} }{ {{rc_lo_us:.0f}}\,µs } = \mathbf{ {{slew_pk*1e-3:.1f}}\ V/ms}, \qquad I = {{design.i_design_a:g}} + {{inrush_pk:.2f}} = \mathbf{ {{start_pk:.2f}}\ A}
+```
+
+That is above the lowest slow trip. `ALERT-START` is judged with the formula above, so it does not show this: it is an open risk in the README.
 
 **First turn-on delay.** U1 charges C1 first: C1 V / I = {{cbst_hi_nf:.0f}} nF × {{v_uvb:g}} V / {{ibst_ua:.0f}} µA = {{t_drv_hi*1e3:.0f}} ms.
 

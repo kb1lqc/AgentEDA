@@ -5,9 +5,13 @@ description: Use when writing, updating or reviewing the README of a circuit blo
 
 # Block README
 
-What an engineer needs to use, program and trust the block, and nothing else. **Open `blocks/HighSideSwitchMonitor/README.in.md` before
-writing: it is the example for every block, whatever kind it is.** No other README is a model. About 1500 words, tables included, is
-enough for two circuits: cut prose to get there, never a table below. Engineering rules: `ee-design`.
+The block's application note: how it works, then what an engineer needs to use, program and trust it. A reader who has never seen the
+circuit should understand it from this page and the figures. **Open `blocks/HighSideSwitchMonitor/README.in.md` before
+writing: it is the example for every block, whatever kind it is.** No other README is a model. About 2500 words, tables included, is
+enough for two circuits. Engineering rules: `ee-design`.
+
+The README is part of making the block, not a later step: a block is not shown as done before its README has this form and a fresh
+verifier has checked it.
 
 ## Scripts first (docs/CLI.md, section 13)
 1. Name the circuits in `blocks/<Block>/figures/figures.toml`, then `eda.figures <Block>` draws them.
@@ -23,13 +27,25 @@ Most blocks have one or two.
 ## The form
 `eda.readme` fails without the items marked (script). The others are expected; leave one out only when the block has nothing to say there.
 1. Draft line, then the `Specification` / `Value` and `Port` / `Function` tables (script).
-2. Per circuit: figure, then a `Set by` / `Function` / `Worst case` table (script), then what surprises the user.
-3. A fault table: each fault, what trips or protects, and what does not.
-4. Firmware: a flowchart when order or branching matters, numbered steps, a table per register to write or check.
-5. `## Open Risks` (script), ending in **On the first board:** what to measure and the limit it must meet.
+2. `## Theory of Operation` (script: at least 120 words): what the block is in one plain sentence, the path of the power or signal from
+   input to output, then its life in numbered steps: power-up, normal operation, each kind of fault or change, turn-off or recovery.
+3. Per circuit: figure, `### How It Works` (script: at least 80 words), then a `Set by` / `Function` / `Worst case` table (script), then
+   what surprises the user.
+4. A fault table: each fault, what trips or protects, and what does not.
+5. Firmware: a flowchart when order or branching matters, numbered steps, a table per register to write or check.
+6. `## Open Risks` (script), ending in **On the first board:** what to measure and the limit it must meet.
 
-## What earns a place
-Keep a sentence only if removing it could make someone wire, program, lay out or trust the block wrongly:
+## Theory and How It Works
+- Explain cause and effect: what each part does, why it is there, and what would go wrong without it. A list of parts explains nothing.
+- Read the functional description in each main part's datasheet first (the chapter after the ratings), and write what it says about
+  this circuit's configuration. Modes and features the block does not use stay out.
+- Name the reason behind each behavior the tables only state: why it is blind at turn-on, why it latches, why a pin must float.
+- One simple relation per circuit is welcome when it explains the design (`output = input × on-time share`). Derivations stay in `ANALYSIS.in.md`.
+- Plain words and short sentences. Explain a term of the trade the first time, in a few words.
+- Theory tells the story once. A number or warning in a table is not repeated in it, and the other way round.
+
+## What earns a place elsewhere
+Outside the theory, keep a sentence only if removing it could make someone wire, program, lay out or trust the block wrongly:
 - the specifications and ports, with what the board must provide;
 - per circuit, one table of which part sets which behavior, and its worst case;
 - what protects against each fault, and what does not;
@@ -39,7 +55,7 @@ Keep a sentence only if removing it could make someone wire, program, lay out or
 
 Leave out:
 - equations and derivations: they go in `ANALYSIS.in.md` (`docs/BLOCK_ANALYSIS.md` has the format), linked from the README;
-- how a standard circuit works, and the history of a value (the basis is in `topology.toml`);
+- textbook background that does not explain this block, and the history of a value (the basis is in `topology.toml`);
 - parts lists, full margin tables, block diagrams that repeat the schematic, contents, revision history;
 - margins that are comfortable, the same fact twice, and any sentence about the document itself.
 
@@ -57,4 +73,5 @@ Leave out:
 - Set beside the example, section by section, nothing of the form is missing.
 - No TODO or PORT line is left, and each TYPED number has a source.
 - Look at the rendered page and figures.
-- A fresh verifier checks the prose against the datasheets and the block (`agent-roles`). The scripts tie the numbers.
+- A fresh verifier checks the prose, theory included, against the datasheet page images, the schematic and `topology.toml` (`agent-roles`). The
+  scripts tie the numbers, not the explanations. Fix what it finds before the engineer sees the page.

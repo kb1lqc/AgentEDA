@@ -26,7 +26,7 @@ Every block is analyzed this way and written up in this format. `blocks/HighSide
 
 | File | Holds | Written by |
 |---|---|---|
-| `README.md` | What the user of the block needs, with results only | generated from `README.in.md` |
+| `README.md` | The application note: how the block works, and what its user needs, with results only | generated from `README.in.md` |
 | `ANALYSIS.md` | The math behind each result | generated from `ANALYSIS.in.md` |
 | `out/report/<Block>.md` | Every margin and the inputs that move it | `eda.report` |
 
@@ -55,7 +55,7 @@ HAND_CHECKS = (("h_i_far", "cab0_i", 0.03),)  # closed form, analysis result, re
 
 `eda.readme`, and with it the gates, fails when:
 
-- the README lacks a standard table or section (docs/CLI.md section 13);
+- a block has a schematic but no README, or the README lacks a standard table or section, theory of operation included (docs/CLI.md section 13);
 - a block has a README but no `ANALYSIS.md`, or the README does not link to it;
 - a section has no `**Requirements:**` line, or names a requirement that does not exist;
 - the `Claims` or `All Requirements` section is missing;

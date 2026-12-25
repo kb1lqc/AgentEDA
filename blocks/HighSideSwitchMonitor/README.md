@@ -26,10 +26,26 @@ the math. The reason for each part value is in [topology.toml](topology.toml). [
 | `BUS_OUT` | Switched output |
 | `V3V3`, `GND` | 3.3 V logic supply and ground |
 | `EN` | Turns the channel on when high. Drive it only from 3.3 V logic on the `V3V3` rail. R14 holds it low when nothing drives it |
-| `ALERT_N` | Low when the INA229 has tripped, and also whenever `EN` is low |
+| `ALERT_N` | Low when the INA229 has tripped, and also whenever `EN` is low. **Connect it only to an input, with no pull-up:** it is also the on/off input of U1, so driving it high turns Q1 on |
 | `FAULT_N` | Low on a short circuit, undervoltage or overvoltage. Does not report an INA229 trip |
 | `PGOOD_N` | Low when the FET is fully on |
 | `CS_N`, `SCLK`, `MOSI`, `MISO` | SPI mode 1, 10 MHz. Up to 16 channels share all but `CS_N` |
+
+## Theory of Operation
+
+The block is an electronic fuse with a meter in it. Load current runs from `BUS_IN` through the shunt R10 and the transistor Q1 to `BUS_OUT`. Two chips
+watch the voltage across R10: U1 (TPS48000) drives Q1 and cuts it off in a short, and U2 (INA229) measures and cuts it off in an overload. U1 is fast but
+coarse. U2 is accurate but needs a conversion to decide.
+
+1. **Power-up.** Once `BUS_IN` is above its undervoltage level, U1 starts a charge pump that fills C1, even with `EN` low. Q1 is an N-channel FET, so to stay on its gate must sit
+   above the bus. C1 is the small floating supply that makes this possible, and Q1 cannot turn on until it is charged.
+2. **Turn-on.** When `EN` goes high, U1 raises the gate slowly. `BUS_OUT` follows the gate, so the load capacitors charge with a limited current
+   instead of a surge. `PGOOD_N` goes low when the gate is fully up.
+3. **Running.** U2 converts the shunt voltage and the load voltage in turn. It compares every shunt result with its alert limit by itself, with no
+   help from the processor.
+4. **Fault.** U2 stops an overload by pulling the on/off input of U1 low. U1 stops a short by itself. Both latch: Q1 stays off until firmware clears the
+   fault and starts again. A bus voltage outside the window also turns Q1 off, but that does not latch.
+5. **Turn-off.** The current in the load cable cannot stop at once. It pulls `BUS_OUT` below ground until D1 conducts and takes it.
 
 ## Switch
 
@@ -37,10 +53,25 @@ the math. The reason for each part value is in [topology.toml](topology.toml). [
 
 *Figure 1: High-side switch: TPS48000 controller U1, FET Q1 and shunt R10*
 
+### How It Works
+
+**Soft start.** U1 charges the gate through R4, and C2 slows the rise. Q1 then works as a source follower: `BUS_OUT` climbs with the gate at
+7.2 to 13.6 V/ms by TI's formula, and the load capacitors draw *I = C × dV/dt*. Q1 carries current with voltage across it during the ramp, so a larger load
+capacitor means a hotter Q1. R2 damps the gate circuit.
+
+**Turn-off.** The pull-down pin of U1 goes straight to the gate and bypasses R4, so the slow turn-on does not slow the turn-off.
+
+**Short circuit.** U1 compares the voltage across R10 with a level set by R5, nominally 2 µA × R5 + 19 mV. It starts to compare only when the gate is about
+7 V above `BUS_OUT`, which shows that Q1 is fully on. Until then it cannot see a short, and U2 covers the gap with its fastest conversion. No
+capacitor is fitted on the timer pin, so nothing delays the trip. R8 on that pin stops the retry timer, so U1 latches off.
+
+**Voltage window.** R9, R6 and R1 divide the bus down for two comparators in U1, one for undervoltage and one for overvoltage. Outside the window U1 turns
+Q1 off and pulls `FAULT_N` low. When the voltage is good again, U1 turns Q1 back on by itself if `EN` is still high.
+
 | Set by | Function | Worst case |
 |---|---|---|
-| R9, R6, R1 | Bus voltage window | On by 10.05 V. Off between 39.03 and 43.67 V, back on by 36.02 V |
-| R4, C2 | Soft start | 1.45 to 2.71 A into 200 µF |
+| R9, R6, R1 | Bus voltage window | On by 10.05 V, off again between 9.28 and 8.20 V falling. Overvoltage: off between 39.03 and 43.67 V, back on by 36.02 V |
+| R4, C2 | Soft start | 1.45 to 2.71 A into 200 µF by TI's formula **(E)**. It can be higher: see [Open Risks](#open-risks) |
 | R5 | Fast trip current | 36 to 54 A **(E)** |
 | R8 | Latch-off after a fast trip, no automatic retry | Cleared by taking `EN` low, then high |
 | R14 | Keeps Q1 off while `EN` floats, such as during a processor reset | U1 input at most 0.184 V, off below 0.8 V **(E)** |
@@ -55,7 +86,7 @@ Both trips read R10 and turn off Q1. The slow one catches overloads, the fast on
 flowchart TD
     I["Current through R10, channel on"]
     I -->|"up to 6 A"| N["Normal: stays on"]
-    I -->|"above 8.8 to 11.2 A"| S["SLOW TRIP: U2 (INA229)<br/>one conversion averages over the 10 A alert"]
+    I -->|"above 8.8 to 11.2 A"| S["SLOW TRIP: U2 (INA229)<br/>one measurement averages more than the 10 A alert"]
     I -->|"above 36 to 54 A"| F["FAST TRIP: U1 (TPS48000)<br/>comparator, level set by R5"]
     S -->|"within 1.4 ms"| SO["ALERT_N low<br/>holds the U1 input low"]
     F -->|"within 4 µs"| FO["FAULT_N low<br/>U1 latches"]
@@ -84,11 +115,14 @@ overheats. During turn-on U2 is the only protection at any current. Always read 
 | Lasting overload just below the slow trip | None: carried indefinitely | 114 °C **(E)** |
 | Overload between the trips | Slow | 119 °C **(E)** |
 | Short at the end of the load cable | Fast | 150 °C **(E)** |
-| Short at the board output | Out of scope | Expect Q1 to fail |
+| Short applied at the board output while on | Out of scope | Expect Q1 to fail |
+| Bus voltage outside the window | Voltage window | Q1 off, and **back on by itself** when the voltage returns |
 
 - **A cable short on one channel does not trip the others by overcurrent.** Their capacitors recharge with up to 26 A **(E)**
   on top of the load, below the fast trip, and too briefly for the slow one at 1 kHz telemetry or slower.
-- **After a trip**, take `EN` low, read the cause, and let Q1 cool before a retry: the temperatures above start from a cool
+- **After a voltage fault, take `EN` low as soon as `FAULT_N` goes low**, then restart from step 1 of the firmware. If Q1 turns back on by itself, U1
+  cannot see a short during the ramp and U2 is still at its slower telemetry setting. No requirement covers a short in that case.
+- **After a trip**, take `EN` low, read DIAG_ALRT to see and clear the cause, and let Q1 cool before a retry: the temperatures above start from a cool
   board. Give up after a few tries.
 - **Reverse current is not blocked.** The body diode of Q1 conducts from `BUS_OUT` to `BUS_IN` even when off.
 - **The first turn-on after bus power-up can be delayed** by up to 64 ms while C1 charges.
@@ -99,13 +133,22 @@ overheats. During turn-on U2 is the only protection at any current. Always read 
 
 *Figure 2: INA229 monitor U2, measuring across R10 and at BUS_OUT*
 
+### How It Works
+
+U2 finds the current from Ohm's law: it measures the voltage across R10, up to 164 mV, and scales it by the SHUNT_CAL register. An error in R10 is
+therefore an error in the current, and it is much larger than the error of U2 itself. That is why each channel is calibrated once.
+
+One converter serves both inputs in turn: first the shunt, then `BUS_OUT` through R13. Each conversion averages its input over the conversion time, so a
+longer one is quieter but slower. Averaging many conversions lowers the noise further. The overload alert looks at each single conversion, so averaging
+the telemetry does not slow the protection.
+
 | Set by | Function | Worst case |
 |---|---|---|
 | R10 | Current reading | ±0.48 % at 6 A, calibrated, before noise |
 | R13 | Protects the U2 voltage input when `BUS_OUT` goes below ground | 2.54 mA into U2, limit 5 mA **(E)** |
 | R12 | Damps `MISO` at U2 | One bus, up to 16 channels |
 
-**Each board needs one gain calibration**, at 3 A and 25 °C. Soldering can shift R10 by 0.5 % plus 0.5 mΩ, and
+**Each channel needs its own gain calibration**, at 3 A and 25 °C. Soldering can shift R10 by 0.5 % plus 0.5 mΩ, and
 0.5 mΩ is 10 % of its value, so no tighter part avoids this. Without calibration the current error is not met. Calibrate
 at the 10 Hz setting below, where noise is lowest.
 
@@ -125,7 +168,8 @@ at the 10 Hz setting below, where noise is lowest.
 
 2. Turn on one channel at a time and wait for `PGOOD_N` to go low.
 3. Write ADC_CONFIG for the telemetry rate. The INA229 then converts and averages by itself. ADCRANGE
-   stays 0. Every rate works with all 16 channels running at once. **1 kHz is the fastest at full accuracy.**
+   stays 0. Every rate works with all 16 channels running at once. **1 kHz is the fastest setting with a guaranteed
+   offset.**
 
    | Rate | ADC_CONFIG | Shunt / bus × averages | Current noise, typical p-p | Current **(E)** | Voltage | Power **(E)** |
    |---|---|---|---|---|---|---|
@@ -134,7 +178,7 @@ at the 10 Hz setting below, where noise is lowest.
    | **1 kHz** | B700h | 540 / 280 µs × 1 | 3.5 mA | ±0.51 % | ±0.25 % | ±0.76 % |
    | 5 kHz | B240h | 84 / 84 µs × 1 | 10.6 mA | ±0.57 % | ±0.25 % | ±0.82 % |
 
-   Errors are worst case at 6 A after calibration, with half the current noise added. The datasheet gives no voltage noise.
+   Errors are worst case at 6 A after calibration, with half the current noise added. The accuracy requirements leave noise out. The datasheet gives no voltage noise.
    Above 1 kHz it gives no offset limit either; these errors assume the slower limit still holds.
    The 10 A alert is the slow trip: it stays active, and averaging does not delay it. **At 5 kHz a channel above
    3.7 A can trip when another channel's cable shorts (E)**, because the shorter conversion averages the recharge less.
@@ -142,11 +186,16 @@ at the 10 Hz setting below, where noise is lowest.
    the product. Reading 16 channels takes at least 102 µs of SPI time.
    Leave 25 ns between one `CS_N` going high and the next going low, so two channels never drive `MISO` together.
 5. **Never read DIAG_ALRT while `EN` is high**, not even to poll for new data. The read releases a latched alert and Q1
-   turns back on into the short. After a trip, take `EN` low first.
+   turns back on into the short. After a trip, take `EN` low first. Then read it:
+   without that read, U2 holds the channel off.
 6. **Never set CNVR.** It puts "conversion ready" on the alert output, which turns Q1 off.
 
 ## Open Risks
 
+- **A start into full load and full capacitance may trip the 10 A alert (E).** The analysis uses TI's design formula, which averages the ramp.
+  At its steepest, `BUS_OUT` can rise at up to 17 V/ms and draw 3.4 A into 200 µF. With 6 A of load that is 9.4 A, above the lowest slow trip of
+  8.85 A. The formula gives 8.71 A, which just passes. Q1 heating during the ramp uses the same formula. **Decide before release:** a slower ramp, less load
+  capacitance, or loads that start light.
 - **Load cable length: an assumption, not a hard limit.** The cable-short results assume at least 12 ft of closely spaced heavy
   wire, estimated at 1.56 µH and 24 mΩ. A shorter cable works normally, but a short at its far end is harsher.
   They still hold at 9 ft. At 6 ft it can trip other channels, and at 3 ft the current into U2 through R13 passes its
@@ -173,4 +222,4 @@ at the 10 Hz setting below, where noise is lowest.
   planning figure is 76 µs, not a maximum.
 - Short a load cable. U1 must turn Q1 off within 4 µs of the current passing its trip level: that limit is specified with nothing
   on the TMR pin, and R8 stays fitted there. Check that the other channels stay on.
-- Leave a channel on for 10 s. `PGOOD_N` must stay low while U1 tops up C1, about twice a second.
+- Leave a channel on for 10 s. `PGOOD_N` must stay low while U1 tops up C1.
