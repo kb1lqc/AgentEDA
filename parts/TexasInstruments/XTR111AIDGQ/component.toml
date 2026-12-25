@@ -1,0 +1,836 @@
+# XTR111AIDGQ: Texas Instruments voltage-to-current converter for 0-20 mA and 4-20 mA outputs. Source: SBOS375D, October 2024, read 2026-12-25.
+# Needs an external P-channel MOSFET and RSET; the current is sourced from VSP into a load to ground. Specified from 8 V to 40 V.
+# Symbol and footprint from the KiCad library (NOTICE.md); pads set to the land drawing DGQ0010D. No thermal vias in the footprint: the layout adds them.
+# Dynamic response is text (Section 6.3.2), typical graphs are not stored.
+
+[part]
+value           = "XTR111AIDGQ"
+mpn             = "XTR111AIDGQR"
+manufacturer    = "Texas Instruments"
+description     = "Precision voltage-to-current converter and 4-20 mA transmitter, 8 V to 40 V, external MOSFET"
+category        = "current_loop_converter"
+package         = "HVSSOP-10 PowerPAD (DGQ0010D)"
+datasheet_url   = "https://www.ti.com/lit/ds/symlink/xtr111.pdf"   # recorded, not fetched
+datasheet_file  = "docs/datasheets/xtr111.pdf"   # git-ignored PDF
+datasheet_rev   = "SBOS375D"
+datasheet_date  = "2024-10"
+kicad_symbol    = "XTR111AIDGQ.kicad_sym"
+kicad_footprint = "XTR111AIDGQ.kicad_mod"
+step            = "XTR111AIDGQ.step"
+
+[ratings]
+Supply = "vvsp_rec"
+"Supply abs max" = "vvsp_abs"
+"Output current" = "iout_25c"
+Temperature = "ta_rec"
+
+[model]
+length = "lead_span"
+width = "length"
+height = "height"
+
+[[pin]]
+number   = "1"
+name     = "VSP"
+type     = "power_in"
+function = "Positive supply"
+cite     = "DS p.3, Table 4-1. Pin Functions, VSP (pin 1)"
+
+[[pin]]
+number   = "2"
+name     = "IS"
+type     = "output"
+function = "Source connection"
+cite     = "DS p.3, Table 4-1. Pin Functions, IS (pin 2)"
+
+[[pin]]
+number   = "3"
+name     = "VG"
+type     = "output"
+function = "Gate drive"
+cite     = "DS p.3, Table 4-1. Pin Functions, VG (pin 3)"
+
+[[pin]]
+number   = "4"
+name     = "REGS"
+type     = "input"
+function = "Regulator sense"
+cite     = "DS p.3, Table 4-1. Pin Functions, REGS (pin 4)"
+
+[[pin]]
+number   = "5"
+name     = "REGF"
+type     = "output"
+function = "Regulator force"
+cite     = "DS p.3, Table 4-1. Pin Functions, REGF (pin 5)"
+
+[[pin]]
+number   = "6"
+name     = "VIN"
+type     = "input"
+function = "Input voltage"
+cite     = "DS p.3, Table 4-1. Pin Functions, VIN (pin 6)"
+
+[[pin]]
+number   = "7"
+name     = "SET"
+type     = "passive"
+function = "Transconductance set"
+cite     = "DS p.3, Table 4-1. Pin Functions, SET (pin 7)"
+
+[[pin]]
+number   = "8"
+name     = "~{EF}"
+type     = "open_collector"
+function = "Error flag (active low)"
+cite     = "DS p.3, Table 4-1. Pin Functions, ~{EF} (pin 8)"
+
+[[pin]]
+number   = "9"
+name     = "OD"
+type     = "input"
+function = "Output disable (active high)"
+cite     = "DS p.3, Table 4-1. Pin Functions, OD (pin 9)"
+
+[[pin]]
+number   = "10"
+name     = "GND"
+type     = "power_in"
+function = "Negative supply"
+cite     = "DS p.3, Table 4-1. Pin Functions, GND (pin 10)"
+
+[[pin]]
+number   = "11"
+name     = "GND"
+type     = "passive"
+
+# summary: pins=11 OK=8 UNSURE=3 FAIL=0
+
+# One [param.<key>] table per datasheet row: name, kind (abs_max|rec_op|electrical|thermal|mechanical),
+# scope (25C|full|partial|na), unit, conditions, cite ("DS p.<n>, <table>, <row>"), and min/typ/max or text.
+
+# ---- rows written by eda.intake (origin = script): unreviewed
+function = "Thermal pad: connect exposed thermal pad to GND"
+cite     = "DS p.3, Table 4-1. Pin Functions, Pad, Thermal pad (printed without a number)"
+
+[param.vvsp_abs]
+name       = "Power supply voltage"
+symbol     = "VVSP"
+kind       = "abs_max"
+scope      = "na"
+max        = 44
+unit       = "V"
+conditions = ""
+cite       = "DS p.4, 5.1 Absolute Maximum Ratings, Power supply voltage, VVSP"
+origin     = "script"
+check_pins = ["VSP"]
+
+[param.voltage_at_set_abs]
+name       = "Voltage at SET"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.5
+max        = 14
+unit       = "V"
+conditions = ""
+cite       = "DS p.4, 5.1 Absolute Maximum Ratings, Voltage at SET"
+origin     = "script"
+check_pins = ["SET"]
+
+[param.current_into_vg_regs_regf_vin_set_ef_and_abs]
+name       = "Current into VG, REGS, REGF, VIN, SET, EF,and OD pins"
+kind       = "abs_max"
+scope      = "na"
+min        = -25
+max        = 25
+unit       = "mA"
+conditions = ""
+cite       = "DS p.4, 5.1 Absolute Maximum Ratings, Current into VG, REGS, REGF, VIN, SET, EF,and OD pins"
+origin     = "script"
+
+[param.current_into_is_pin_abs]
+name       = "Current into IS pin"
+kind       = "abs_max"
+scope      = "na"
+min        = -50
+max        = 25
+unit       = "mA"
+conditions = ""
+cite       = "DS p.4, 5.1 Absolute Maximum Ratings, Current into IS pin"
+origin     = "script"
+
+[param.ta_abs]
+name       = "Operating temperature"
+symbol     = "TA"
+kind       = "abs_max"
+scope      = "na"
+min        = -55
+max        = 125
+unit       = "degC"
+conditions = ""
+cite       = "DS p.4, 5.1 Absolute Maximum Ratings, Operating temperature, TA"
+origin     = "script"
+
+[param.tstg_abs]
+name       = "Storage temperature"
+symbol     = "Tstg"
+kind       = "abs_max"
+scope      = "na"
+min        = -65
+max        = 150
+unit       = "degC"
+conditions = ""
+cite       = "DS p.4, 5.1 Absolute Maximum Ratings, Storage temperature, Tstg"
+origin     = "script"
+
+[param.v_esd_abs]
+name       = "Electrostatic discharge"
+symbol     = "V(ESD)"
+kind       = "abs_max"
+scope      = "na"
+min        = -2000
+max        = 2000
+unit       = "V"
+conditions = "Human-body model (HBM), per ANSI/ESDA/JEDEC JS-001"
+cite       = "DS p.4, 5.2 ESD Ratings, Electrostatic discharge, V(ESD), Human-body model (HBM), per ANSI/ESDA/JEDEC JS-001"
+origin     = "script"
+
+[param.v_esd_abs_x2]
+name       = "Electrostatic discharge"
+symbol     = "V(ESD)"
+kind       = "abs_max"
+scope      = "na"
+min        = -1000
+max        = 1000
+unit       = "V"
+conditions = "Charged device model (CDM), per ANSI/ESDA/JEDEC JS-002"
+cite       = "DS p.4, 5.2 ESD Ratings, Electrostatic discharge, V(ESD), Charged device model (CDM), per ANSI/ESDA/JEDEC JS-002"
+origin     = "script"
+
+[param.vvsp_rec]
+name       = "Power supply voltage"
+symbol     = "VVSP"
+kind       = "rec_op"
+scope      = "na"
+min        = 8
+max        = 40
+unit       = "V"
+conditions = ""
+cite       = "DS p.4, 5.3 Recommended Operating Conditions, Power supply voltage, VVSP"
+origin     = "script"
+check_pins = ["VSP"]
+
+[param.vvin_rec]
+name       = "Input voltage"
+symbol     = "VVIN"
+kind       = "rec_op"
+scope      = "na"
+min        = 0
+max        = 12
+unit       = "V"
+conditions = ""
+cite       = "DS p.4, 5.3 Recommended Operating Conditions, Input voltage, VVIN"
+origin     = "script"
+check_pins = ["VIN"]
+
+[param.ta_rec]
+name       = "Specified ambient temperature"
+symbol     = "TA"
+kind       = "rec_op"
+scope      = "na"
+min        = -40
+max        = 85
+unit       = "degC"
+conditions = ""
+cite       = "DS p.4, 5.3 Recommended Operating Conditions, Specified ambient temperature, TA"
+origin     = "script"
+check_ambient = true
+
+[param.rthetaja]
+name       = "Junction-to-ambient thermal resistance"
+symbol     = "RthetaJA"
+kind       = "thermal"
+scope      = "na"
+typ        = 57.7
+unit       = "degC/W"
+conditions = ""
+cite       = "DS p.4, 5.4 Thermal Information, Junction-to-ambient thermal resistance, RthetaJA"
+origin     = "script"
+
+[param.rthetajc_top]
+name       = "Junction-to-case (top) thermal resistance"
+symbol     = "RthetaJC(top)"
+kind       = "thermal"
+scope      = "na"
+typ        = 83.8
+unit       = "degC/W"
+conditions = ""
+cite       = "DS p.4, 5.4 Thermal Information, Junction-to-case (top) thermal resistance, RthetaJC(top)"
+origin     = "script"
+
+[param.rthetajb]
+name       = "Junction-to-board thermal resistance"
+symbol     = "RthetaJB"
+kind       = "thermal"
+scope      = "na"
+typ        = 29.3
+unit       = "degC/W"
+conditions = ""
+cite       = "DS p.4, 5.4 Thermal Information, Junction-to-board thermal resistance, RthetaJB"
+origin     = "script"
+
+[param.psijt]
+name       = "Junction-to-top characterization parameter"
+symbol     = "PsiJT"
+kind       = "thermal"
+scope      = "na"
+typ        = 4.2
+unit       = "degC/W"
+conditions = ""
+cite       = "DS p.4, 5.4 Thermal Information, Junction-to-top characterization parameter, PsiJT"
+origin     = "script"
+
+[param.psijb]
+name       = "Junction-to-board characterization parameter"
+symbol     = "PsiJB"
+kind       = "thermal"
+scope      = "na"
+typ        = 29.2
+unit       = "degC/W"
+conditions = ""
+cite       = "DS p.4, 5.4 Thermal Information, Junction-to-board characterization parameter, PsiJB"
+origin     = "script"
+
+[param.rthetajc_bot]
+name       = "Junction-to-case (bottom) thermal resistance"
+symbol     = "RthetaJC(bot)"
+kind       = "thermal"
+scope      = "na"
+typ        = 14.6
+unit       = "degC/W"
+conditions = ""
+cite       = "DS p.4, 5.4 Thermal Information, Junction-to-case (bottom) thermal resistance, RthetaJC(bot)"
+origin     = "script"
+
+[param.iout_25c]
+name       = "Specified output current"
+symbol     = "IOUT"
+kind       = "electrical"
+scope      = "25C"
+min        = 0.1
+max        = 25
+unit       = "mA"
+conditions = "Specified performance; at TA = 25degC, VVSP = 24V, RSET = 2.0kohm, REGF connected to REGS; OD = low, and external FET connected (unless (table header)"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Specified output current, IOUT, Specified performance"
+origin     = "script"
+
+[param.v_is_abs]
+name       = "Voltage at IS"
+kind       = "abs_max"
+scope      = "na"
+min_ref    = "VSP"
+min        = -5.5
+max_ref    = "VSP"
+max        = 0.5
+unit       = "V"
+conditions = ""
+cite       = "DS p.4, 5.1 Absolute Maximum Ratings, Voltage at IS"
+note       = "Printed (VVSP) - 5.5 and (VVSP) + 0.5."
+check_pins = ["IS"]
+
+[param.v_logic_abs]
+name       = "Voltage at REGS, REGF, VIN, OD, EF"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.5
+max_ref    = "VSP"
+max        = 0.5
+unit       = "V"
+conditions = ""
+cite       = "DS p.4, 5.1 Absolute Maximum Ratings, Voltage at REGS, REGF, VIN, OD, EF"
+note       = "Printed -0.5 and (VVSP) + 0.5."
+check_pins = ["REGS", "REGF", "VIN", "OD", "~{EF}"]
+
+[param.v_vg_abs]
+name       = "Voltage at REGF, VG"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.5
+max_ref    = "VSP"
+max        = 0.5
+unit       = "V"
+conditions = ""
+cite       = "DS p.4, 5.1 Absolute Maximum Ratings, Voltage at REGF, VG"
+note       = "Printed -0.5 and (VVSP) + 0.5."
+check_pins = ["VG"]
+
+[param.short_abs]
+name       = "Output short-circuit duration, VG and REGF"
+kind       = "abs_max"
+scope      = "na"
+text       = "Continuous to common and VVSP"
+unit       = ""
+conditions = ""
+cite       = "DS p.4, 5.1 Absolute Maximum Ratings, Output short-circuit duration, VG, REGF"
+
+[param.transfer]
+name       = "Transfer function"
+kind       = "electrical"
+scope      = "25C"
+text       = "IOUT = 10 x VVIN / RSET"
+unit       = ""
+conditions = "TA = 25 degC, VVSP = 24 V, RSET = 2.0 kohm, REGF connected to REGS, OD = low, external FET connected"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Transfer function"
+
+[param.iout_derated]
+name       = "Specified output current"
+symbol     = "IOUT"
+kind       = "electrical"
+scope      = "25C"
+text       = "0 to 32 mA, printed in the TYP column"
+unit       = "mA"
+conditions = "Derated performance; TA = 25 degC, VVSP = 24 V, RSET = 2.0 kohm, REGF connected to REGS, OD = low, external FET connected"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Specified output current, IOUT, Derated performance"
+
+[param.ilim]
+name       = "Current limit for output current"
+kind       = "electrical"
+scope      = "25C"
+typ        = 41
+unit       = "mA"
+conditions = "TA = 25 degC, VVSP = 24 V, RSET = 2.0 kohm, REGF connected to REGS, OD = low, external FET connected"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Current limit for output current"
+note       = "Printed 41 +/-9 in the TYP column: a typical spread, not a limit."
+
+[param.nonlin_25]
+name       = "Nonlinearity, IOUT/ISET"
+kind       = "electrical"
+scope      = "25C"
+typ        = 0.002
+max        = 0.02
+unit       = "%"
+conditions = "IOUT = 0.1 mA to 25 mA; TA = 25 degC, VVSP = 24 V, RSET = 2.0 kohm, REGF connected to REGS, OD = low, external FET connected"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Nonlinearity, IOUT/ISET, IOUT = 0.1 mA to 25 mA"
+note       = "% of span."
+
+[param.nonlin_32]
+name       = "Nonlinearity, IOUT/ISET"
+kind       = "electrical"
+scope      = "25C"
+typ        = 0.004
+unit       = "%"
+conditions = "IOUT = 0.1 mA to 32 mA; TA = 25 degC, VVSP = 24 V, RSET = 2.0 kohm, REGF connected to REGS, OD = low, external FET connected"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Nonlinearity, IOUT/ISET, IOUT = 0.1 mA to 32 mA"
+note       = "% of span."
+
+[param.ios]
+name       = "Offset current"
+symbol     = "IOS"
+kind       = "electrical"
+scope      = "25C"
+typ        = 0.002
+max        = 0.02
+unit       = "%"
+conditions = "IOUT = 4 mA; TA = 25 degC, VVSP = 24 V, RSET = 2.0 kohm, REGF connected to REGS, OD = low, external FET connected"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Offset current, IOS, IOUT = 4 mA"
+note       = "% of span. Includes the input amplifier, excludes RSET tolerance."
+
+[param.ios_tc]
+name       = "Offset current drift"
+symbol     = "IOS"
+kind       = "electrical"
+scope      = "full"
+typ        = 2
+max        = 10
+unit       = "ppm/degC"
+conditions = "IOUT = 4 mA, TA = -40 degC to +85 degC; VVSP = 24 V, RSET = 2.0 kohm, REGF connected to REGS, OD = low, external FET connected"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Offset current drift, IOS, IOUT = 4 mA, TA = -40 degC to +85 degC"
+note       = "Printed 0.0002 / 0.001 % of Span/degC, converted: 0.0001 % is 1 ppm. ppm of span."
+
+[param.ios_psr]
+name       = "Offset current against supply"
+symbol     = "IOS"
+kind       = "electrical"
+scope      = "25C"
+typ        = 1
+max        = 50
+unit       = "ppm/V"
+conditions = "IOUT = 4 mA, 8 V to 40 V supply; TA = 25 degC, VVSP = 24 V, RSET = 2.0 kohm, REGF connected to REGS, OD = low, external FET connected"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Offset current against supply, IOS, IOUT = 4 mA, 8 V to 40 V supply"
+note       = "Printed 0.0001 / 0.005 % of Span/V, converted: 0.0001 % is 1 ppm. ppm of span."
+
+[param.span]
+name       = "Span error, IOUT/ISET"
+kind       = "electrical"
+scope      = "25C"
+typ        = 0.015
+max        = 0.1
+unit       = "%"
+conditions = "IOUT = 0.1 mA to 25 mA; TA = 25 degC, VVSP = 24 V, RSET = 2.0 kohm, REGF connected to REGS, OD = low, external FET connected"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Span error, IOUT/ISET, IOUT = 0.1 mA to 25 mA"
+note       = "% of span. Excludes RSET tolerance."
+
+[param.span_tc]
+name       = "Span error drift, IOUT/ISET"
+kind       = "electrical"
+scope      = "full"
+typ        = 5
+unit       = "ppm/degC"
+conditions = "IOUT = 0.1 mA to 25 mA, TA = -40 degC to +85 degC; VVSP = 24 V, RSET = 2.0 kohm, REGF connected to REGS, OD = low, external FET connected"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Span error drift, IOUT/ISET, IOUT = 0.1 mA to 25 mA, TA = -40 degC to +85 degC"
+
+[param.span_psr]
+name       = "Span error against supply, IOUT/ISET"
+kind       = "electrical"
+scope      = "25C"
+typ        = 1
+unit       = "ppm/V"
+conditions = "IOUT = 0.1 mA to 25 mA, 8 V to 40 V supply; TA = 25 degC, VVSP = 24 V, RSET = 2.0 kohm, REGF connected to REGS, OD = low, external FET connected"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Span error against supply, IOUT/ISET, IOUT = 0.1 mA to 25 mA, 8 V to 40 V supply"
+note       = "Printed 0.0001 % of Span/V, converted."
+
+[param.rout]
+name       = "Output resistance"
+kind       = "electrical"
+scope      = "25C"
+typ        = 1
+unit       = "Gohm"
+conditions = "From drain of QEXT; TA = 25 degC, VVSP = 24 V, RSET = 2.0 kohm, REGF connected to REGS, OD = low, external FET connected"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Output resistance, From drain of QEXT"
+note       = "Printed > 1 in the TYP column. Within the compliance range limited by (+VVSP - 2 V) + VDS required for linear operation of QEXT."
+
+[param.ileak]
+name       = "Output leakage"
+kind       = "electrical"
+scope      = "25C"
+typ        = 1
+unit       = "uA"
+conditions = "OD = high; TA = 25 degC, VVSP = 24 V, RSET = 2.0 kohm, REGF connected to REGS, OD = low, external FET connected"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Output leakage, OD = high"
+note       = "Printed < 1 in the TYP column."
+
+[param.zin]
+name       = "Input impedance (VIN)"
+kind       = "electrical"
+scope      = "25C"
+text       = "2.4 Gohm in parallel with 30 pF, typical"
+unit       = ""
+conditions = "TA = 25 degC, VVSP = 24 V, RSET = 2.0 kohm, REGF connected to REGS, OD = low, external FET connected"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Input impedance (VIN)"
+
+[param.ib]
+name       = "Input bias current (VIN)"
+symbol     = "IB"
+kind       = "electrical"
+scope      = "25C"
+typ        = 15
+max        = 25
+unit       = "nA"
+conditions = "TA = 25 degC, VVSP = 24 V, RSET = 2.0 kohm, REGF connected to REGS, OD = low, external FET connected"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Input bias current (VIN), IB"
+
+[param.vos]
+name       = "Input offset voltage"
+symbol     = "VOS"
+kind       = "electrical"
+scope      = "25C"
+typ        = 0.3
+max        = 1.5
+unit       = "mV"
+conditions = "VVIN = 20 mV; TA = 25 degC, VVSP = 24 V, RSET = 2.0 kohm, REGF connected to REGS, OD = low, external FET connected"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Input offset voltage, VOS, VVIN = 20 mV"
+
+[param.vos_tc]
+name       = "Input offset voltage drift"
+symbol     = "VOS"
+kind       = "electrical"
+scope      = "full"
+typ        = 1.5
+unit       = "uV/degC"
+conditions = "VVIN = 20 mV, TA = -40 degC to +85 degC; VVSP = 24 V, RSET = 2.0 kohm, REGF connected to REGS, OD = low, external FET connected"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Input offset voltage drift, VOS, VVIN = 20 mV, TA = -40 degC to +85 degC"
+
+[param.noise]
+name       = "Noise, referred to input"
+kind       = "electrical"
+scope      = "25C"
+typ        = 2.5
+unit       = "uVpp"
+conditions = "f = 0.1 Hz to 10 Hz, IOUT = 4 mA; TA = 25 degC, VVSP = 24 V, RSET = 2.0 kohm, REGF connected to REGS, OD = low, external FET connected"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Noise, referred to input, f = 0.1 Hz to 10 Hz, IOUT = 4 mA"
+
+[param.vreg]
+name       = "Voltage reference (REGF)"
+kind       = "electrical"
+scope      = "25C"
+min        = 2.85
+typ        = 3.0
+max        = 3.15
+unit       = "V"
+conditions = "RLOAD = 5 kohm; TA = 25 degC, VVSP = 24 V, RSET = 2.0 kohm, REGF connected to REGS, OD = low, external FET connected"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Voltage reference (REGF), RLOAD = 5 kohm"
+
+[param.vreg_tc]
+name       = "Voltage reference drift (REGF)"
+kind       = "electrical"
+scope      = "full"
+typ        = 30
+unit       = "ppm/degC"
+conditions = "RLOAD = 5 kohm, TA = -40 degC to +85 degC; VVSP = 24 V, RSET = 2.0 kohm, REGF connected to REGS, OD = low, external FET connected"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Voltage reference drift (REGF), RLOAD = 5 kohm, TA = -40 degC to +85 degC"
+
+[param.vreg_psr]
+name       = "Voltage reference against supply (REGF)"
+kind       = "electrical"
+scope      = "25C"
+typ        = 0.1
+unit       = "mV/V"
+conditions = "RLOAD = 5 kohm, 8 V to 40 V supply; TA = 25 degC, VVSP = 24 V, RSET = 2.0 kohm, REGF connected to REGS, OD = low, external FET connected"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Voltage reference against supply (REGF), RLOAD = 5 kohm, 8 V to 40 V supply"
+
+[param.iregs]
+name       = "Bias current into REGS"
+kind       = "electrical"
+scope      = "25C"
+typ        = 0.8
+unit       = "uA"
+conditions = "TA = 25 degC, VVSP = 24 V, RSET = 2.0 kohm, REGF connected to REGS, OD = low, external FET connected"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Bias current into REGS"
+
+[param.reg_load]
+name       = "Load regulation"
+kind       = "electrical"
+scope      = "25C"
+typ        = 3
+max        = 5
+unit       = "ohm"
+conditions = "IREGF = 0.6 mA to 5 mA; TA = 25 degC, VVSP = 24 V, RSET = 2.0 kohm, REGF connected to REGS, OD = low, external FET connected"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Load regulation, IREGF = 0.6 mA to 5 mA"
+note       = "Printed in mV/mA, which is ohm."
+
+[param.reg_line]
+name       = "Supply regulation"
+kind       = "electrical"
+scope      = "25C"
+typ        = 0.01
+unit       = "mV/V"
+conditions = "RLOAD = 5 kohm; TA = 25 degC, VVSP = 24 V, RSET = 2.0 kohm, REGF connected to REGS, OD = low, external FET connected"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Supply regulation, RLOAD = 5 kohm"
+
+[param.iregf]
+name       = "Output current (REGF)"
+kind       = "electrical"
+scope      = "25C"
+min        = 5
+unit       = "mA"
+conditions = "TA = 25 degC, VVSP = 24 V, RSET = 2.0 kohm, REGF connected to REGS, OD = low, external FET connected"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Output current (REGF)"
+
+[param.iregf_sc]
+name       = "Short-circuit output current (REGF)"
+kind       = "electrical"
+scope      = "25C"
+typ        = 21
+unit       = "mA"
+conditions = "TA = 25 degC, VVSP = 24 V, RSET = 2.0 kohm, REGF connected to REGS, OD = low, external FET connected"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Short-circuit output current (REGF)"
+
+[param.od_vil]
+name       = "Low-level threshold (OD)"
+symbol     = "VIL"
+kind       = "electrical"
+scope      = "full"
+max        = 0.6
+unit       = "V"
+conditions = "TA = -40 degC to +85 degC; VVSP = 24 V, RSET = 2.0 kohm, REGF connected to REGS, OD = low, external FET connected"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Low-level threshold (OD), VIL, TA = -40 degC to +85 degC"
+
+[param.od_vih]
+name       = "High-level threshold (OD)"
+symbol     = "VIH"
+kind       = "electrical"
+scope      = "full"
+min        = 1.8
+unit       = "V"
+conditions = "TA = -40 degC to +85 degC; VVSP = 24 V, RSET = 2.0 kohm, REGF connected to REGS, OD = low, external FET connected"
+cite       = "DS p.5, 5.5 Electrical Characteristics, High-level threshold (OD), VIH, TA = -40 degC to +85 degC"
+
+[param.od_ipu]
+name       = "Internal pullup current (OD)"
+kind       = "electrical"
+scope      = "25C"
+typ        = 4
+unit       = "uA"
+conditions = "VOD < 5.5 V; TA = 25 degC, VVSP = 24 V, RSET = 2.0 kohm, REGF connected to REGS, OD = low, external FET connected"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Internal pullup current (OD), VOD < 5.5 V"
+
+[param.ef_ioh]
+name       = "Leakage current, open drain (EF)"
+symbol     = "IOH"
+kind       = "electrical"
+scope      = "25C"
+typ        = 1
+unit       = "uA"
+conditions = "TA = 25 degC, VVSP = 24 V, RSET = 2.0 kohm, REGF connected to REGS, OD = low, external FET connected"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Leakage current, open drain (EF), IOH"
+
+[param.ef_vol]
+name       = "Low-level output voltage (EF)"
+symbol     = "VOL"
+kind       = "electrical"
+scope      = "25C"
+max        = 0.8
+unit       = "V"
+conditions = "IEF = 2.2 mA; TA = 25 degC, VVSP = 24 V, RSET = 2.0 kohm, REGF connected to REGS, OD = low, external FET connected"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Low-level output voltage (EF), VOL, IEF = 2.2 mA"
+
+[param.ef_iol]
+name       = "Low-level output current (EF)"
+symbol     = "IOL"
+kind       = "electrical"
+scope      = "25C"
+typ        = 2
+unit       = "mA"
+conditions = "VEF = 400 mV; TA = 25 degC, VVSP = 24 V, RSET = 2.0 kohm, REGF connected to REGS, OD = low, external FET connected"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Low-level output current (EF), IOL, VEF = 400 mV"
+
+[param.iq]
+name       = "Quiescent current"
+symbol     = "IQ"
+kind       = "electrical"
+scope      = "25C"
+typ        = 450
+max        = 550
+unit       = "uA"
+conditions = "IOUT = 0 mA; TA = 25 degC, VVSP = 24 V, RSET = 2.0 kohm, REGF connected to REGS, OD = low, external FET connected"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Quiescent current, IQ, IOUT = 0 mA"
+
+[param.lead_span]
+name       = "Overall width across the leads"
+kind       = "mechanical"
+scope      = "na"
+min        = 4.75
+max        = 5.05
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.33, Package Outline DGQ0010D (4218842/B), 5.05 / 4.75 TYP"
+
+[param.length]
+name       = "Body length"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.9
+max        = 3.1
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.33, Package Outline DGQ0010D (4218842/B), 3.1 / 2.9 (NOTE 3)"
+
+[param.width]
+name       = "Body width"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.9
+max        = 3.1
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.33, Package Outline DGQ0010D (4218842/B), 3.1 / 2.9 (NOTE 4)"
+
+[param.height]
+name       = "Height"
+kind       = "mechanical"
+scope      = "na"
+max        = 1.1
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.33, Package Outline DGQ0010D (4218842/B), 1.1 MAX"
+
+[param.land_pad_count]
+name       = "Land pattern pad count"
+kind       = "mechanical"
+scope      = "na"
+typ        = 11
+unit       = ""
+conditions = "Example board layout, land pattern example"
+cite       = "DS PDF p.34, Example Board Layout DGQ0010D (4218842/B), pins 1-10 and the exposed pad"
+note       = "10 signal pads and the exposed pad. Unitless."
+
+[param.land_pad_w]
+name       = "Land pad width (side along the row)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.3
+unit       = "mm"
+conditions = "Example board layout, land pattern example"
+cite       = "DS PDF p.34, Example Board Layout DGQ0010D (4218842/B), 10X (0.3)"
+
+[param.land_pad_l]
+name       = "Land pad length (side across the row)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.45
+unit       = "mm"
+conditions = "Example board layout, land pattern example"
+cite       = "DS PDF p.34, Example Board Layout DGQ0010D (4218842/B), 10X (1.45)"
+
+[param.land_pitch]
+name       = "Land pad pitch"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.5
+unit       = "mm"
+conditions = "Example board layout, land pattern example"
+cite       = "DS PDF p.34, Example Board Layout DGQ0010D (4218842/B), 8X (0.5)"
+
+[param.land_row_span]
+name       = "Land row span (centre to centre of opposite rows)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 4.4
+unit       = "mm"
+conditions = "Example board layout, land pattern example"
+cite       = "DS PDF p.34, Example Board Layout DGQ0010D (4218842/B), (4.4)"
+
+[param.land_ep_w]
+name       = "Thermal pad copper width"
+kind       = "mechanical"
+scope      = "na"
+typ        = 2.2
+unit       = "mm"
+conditions = "Example board layout, land pattern example"
+cite       = "DS PDF p.34, Example Board Layout DGQ0010D (4218842/B), (2.2) NOTE 9"
+
+[param.land_ep_l]
+name       = "Thermal pad copper length"
+kind       = "mechanical"
+scope      = "na"
+typ        = 3.1
+unit       = "mm"
+conditions = "Example board layout, land pattern example"
+cite       = "DS PDF p.34, Example Board Layout DGQ0010D (4218842/B), (3.1) NOTE 9"
+
+[param.land_ep_mask_w]
+name       = "Thermal pad solder mask opening width"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.83
+unit       = "mm"
+conditions = "Example board layout, land pattern example"
+cite       = "DS PDF p.34, Example Board Layout DGQ0010D (4218842/B), (1.83) SOLDER MASK OPENING"
+
+[param.land_ep_mask_l]
+name       = "Thermal pad solder mask opening length"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.89
+unit       = "mm"
+conditions = "Example board layout, land pattern example"
+cite       = "DS PDF p.34, Example Board Layout DGQ0010D (4218842/B), (1.89) SOLDER MASK OPENING"
+
+[land]
+pad_count = "land_pad_count"
+pad_w     = "land_pad_w"
+pad_l     = "land_pad_l"
+pitch     = "land_pitch"
+row_span  = "land_row_span"
+ep_w      = "land_ep_w"
+ep_l      = "land_ep_l"

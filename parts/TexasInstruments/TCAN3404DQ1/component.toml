@@ -1,0 +1,1491 @@
+# TCAN3404DQ1: Texas Instruments 3.3 V CAN FD transceiver with standby and shutdown, AEC-Q100. Source: SLLSFQ6A, June 2024, read 2026-12-25.
+# Only the TCAN3404 rows are stored; rows the sheet prints for the TCAN3403 alone (VIO pin) are left out. Rows were read from the page images.
+# Symbol, footprint and 3D model from the KiCad library (NOTICE.md); pads set to the land drawing D0008A.
+# Open item: no ambient temperature row is printed. The limit is the junction: 150 degC (tj_rec).
+
+[part]
+value           = "TCAN3404DQ1"
+mpn             = "TCAN3404DRQ1"
+manufacturer    = "Texas Instruments"
+description     = "3.3 V automotive CAN FD transceiver, 8 Mbps, standby and shutdown, SOIC-8"
+category        = "can_transceiver"
+package         = "SOIC-8 (D0008A)"
+datasheet_url   = "https://www.ti.com/lit/ds/symlink/tcan3404-q1.pdf"   # recorded, not fetched
+datasheet_file  = "docs/datasheets/tcan3404-q1.pdf"   # git-ignored PDF
+datasheet_rev   = "SLLSFQ6A"
+datasheet_date  = "2024-06"
+kicad_symbol    = "TCAN3404DQ1.kicad_sym"
+kicad_footprint = "TCAN3404DQ1.kicad_mod"
+step            = "TCAN3404DQ1.step"
+
+[ratings]
+Supply = "vcc_rec"
+"Supply abs max" = "vcc_abs"
+"Bus voltage abs max" = "vbus_abs"
+Tj = "tj_rec"
+
+[model]
+length = "lead_span"
+width = "length"
+height = "height"
+
+[[pin]]
+number   = "1"
+name     = "TXD"
+type     = "input"
+function = "CAN transmit data input; integrated pull-up"
+cite     = "DS p.3, Table 5-1. Pin Functions, TXD (pin 1)"
+
+[[pin]]
+number   = "2"
+name     = "GND"
+type     = "power_in"
+function = "Ground connection"
+cite     = "DS p.3, Table 5-1. Pin Functions, GND (pin 2)"
+
+[[pin]]
+number   = "3"
+name     = "VCC"
+type     = "power_in"
+function = "3.3V supply voltage"
+cite     = "DS p.3, Table 5-1. Pin Functions, VCC (pin 3)"
+
+[[pin]]
+number   = "4"
+name     = "RXD"
+type     = "tri_state"
+function = "CAN receive data output, tri-stated when device powered off"
+cite     = "DS p.3, Table 5-1. Pin Functions, RXD (pin 4)"
+
+[[pin]]
+number   = "5"
+name     = "SHDN"
+type     = "input"
+function = "Device in ultra-low power shutdown mode if pin is high; integrated pull-down (TCAN3404-Q1 only)"
+cite     = "DS p.3, Table 5-1. Pin Functions, SHDN (pin 5)"
+
+[[pin]]
+number   = "6"
+name     = "CANL"
+type     = "bidirectional"
+function = "Low-level CAN bus input/output line"
+cite     = "DS p.3, Table 5-1. Pin Functions, CANL (pin 6)"
+
+[[pin]]
+number   = "7"
+name     = "CANH"
+type     = "bidirectional"
+function = "High-level CAN bus input/output line"
+cite     = "DS p.3, Table 5-1. Pin Functions, CANH (pin 7)"
+
+[[pin]]
+number   = "8"
+name     = "STB"
+type     = "input"
+
+# summary: pins=8 OK=6 UNSURE=2 FAIL=0
+
+# One [param.<key>] table per datasheet row: name, kind (abs_max|rec_op|electrical|thermal|mechanical),
+# scope (25C|full|partial|na), unit, conditions, cite ("DS p.<n>, <table>, <row>"), and min/typ/max or text.
+
+# ---- rows written by eda.intake (origin = script): unreviewed
+function = "Standby input for mode control; integrated pull-up"
+cite     = "DS p.3, Table 5-1. Pin Functions, STB (pin 8)"
+
+[param.ioh_rxd_rec]
+name       = "RXD terminal high-level output current"
+symbol     = "IOH(RXD)"
+kind       = "rec_op"
+scope      = "na"
+min        = -2
+unit       = "mA"
+conditions = ""
+cite       = "DS p.5, 6.4 Recommended Operating Conditions, RXD terminal high-level output current, IOH(RXD)"
+origin     = "script"
+
+[param.iol_rxd_rec]
+name       = "RXD terminal low-level output current"
+symbol     = "IOL(RXD)"
+kind       = "rec_op"
+scope      = "na"
+max        = 2
+unit       = "mA"
+conditions = ""
+cite       = "DS p.5, 6.4 Recommended Operating Conditions, RXD terminal low-level output current, IOL(RXD)"
+origin     = "script"
+
+[param.tj_rec]
+name       = "Junction temperature"
+symbol     = "TJ"
+kind       = "rec_op"
+scope      = "na"
+min        = -40
+max        = 150
+unit       = "degC"
+conditions = ""
+cite       = "DS p.5, 6.4 Recommended Operating Conditions, Junction temperature, TJ"
+origin     = "script"
+
+[param.vcc_abs]
+name       = "Supply voltage"
+symbol     = "VCC"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.3
+max        = 6
+unit       = "V"
+conditions = "with respect to ground"
+cite       = "DS p.4, 6.1 Absolute Maximum Ratings, Supply voltage, VCC"
+check_pins = ["VCC"]
+
+[param.vbus_abs]
+name       = "CAN bus I/O voltage range on CANH and CANL"
+symbol     = "VBUS"
+kind       = "abs_max"
+scope      = "na"
+min        = -58
+max        = 58
+unit       = "V"
+conditions = "with respect to ground"
+cite       = "DS p.4, 6.1 Absolute Maximum Ratings, CAN bus I/O voltage range on CANH and CANL, VBUS"
+check_pins = ["CANH", "CANL"]
+
+[param.vdiff_abs]
+name       = "Max differential voltage between CANH and CANL"
+symbol     = "VDIFF"
+kind       = "abs_max"
+scope      = "na"
+min_ref    = "CANL"
+min        = -58
+max_ref    = "CANL"
+max        = 58
+unit       = "V"
+conditions = ""
+cite       = "DS p.4, 6.1 Absolute Maximum Ratings, Max differential voltage between CANH and CANL, VDIFF"
+check_pins = ["CANH"]
+
+[param.vlogic_abs]
+name       = "Logic pin input voltage (TXD, STB, SHDN)"
+symbol     = "VLogic_Input"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.3
+max        = 6
+unit       = "V"
+conditions = "with respect to ground"
+cite       = "DS p.4, 6.1 Absolute Maximum Ratings, Logic pin input voltage (TXD, STB, SHDN), VLogic_Input"
+check_pins = ["TXD", "STB", "SHDN"]
+
+[param.vrxd_abs]
+name       = "Logic output voltage range (RXD)"
+symbol     = "VRXD"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.3
+max        = 6
+unit       = "V"
+conditions = "with respect to ground"
+cite       = "DS p.4, 6.1 Absolute Maximum Ratings, Logic output voltage range (RXD), VRXD"
+check_pins = ["RXD"]
+
+[param.io_rxd_abs]
+name       = "RXD output current"
+symbol     = "IO(RXD)"
+kind       = "abs_max"
+scope      = "na"
+min        = -8
+max        = 8
+unit       = "mA"
+conditions = ""
+cite       = "DS p.4, 6.1 Absolute Maximum Ratings, RXD output current, IO(RXD)"
+
+[param.tj_abs]
+name       = "Junction temperature"
+symbol     = "TJ"
+kind       = "abs_max"
+scope      = "na"
+min        = -40
+max        = 165
+unit       = "degC"
+conditions = ""
+cite       = "DS p.4, 6.1 Absolute Maximum Ratings, Junction temperature, TJ"
+
+[param.tstg_abs]
+name       = "Storage temperature"
+symbol     = "TSTG"
+kind       = "abs_max"
+scope      = "na"
+min        = -65
+max        = 150
+unit       = "degC"
+conditions = ""
+cite       = "DS p.4, 6.1 Absolute Maximum Ratings, Storage temperature, TSTG"
+
+[param.esd_hbm]
+name       = "Electrostatic discharge"
+symbol     = "VESD"
+kind       = "abs_max"
+scope      = "na"
+min        = -4000
+max        = 4000
+unit       = "V"
+conditions = "HBM per AEC Q100-002, level 3A, all pins"
+cite       = "DS p.4, 6.2 ESD Ratings, Electrostatic discharge, VESD, HBM classification level 3A for all pins"
+
+[param.esd_hbm_bus]
+name       = "Electrostatic discharge"
+symbol     = "VESD"
+kind       = "abs_max"
+scope      = "na"
+min        = -10000
+max        = 10000
+unit       = "V"
+conditions = "HBM per AEC Q100-002, level 3B, CANH and CANL with respect to GND"
+cite       = "DS p.4, 6.2 ESD Ratings, Electrostatic discharge, VESD, HBM classification level 3B for global pins CANH and CANL"
+
+[param.esd_cdm]
+name       = "Electrostatic discharge"
+symbol     = "VESD"
+kind       = "abs_max"
+scope      = "na"
+min        = -750
+max        = 750
+unit       = "V"
+conditions = "CDM per AEC Q100-011, level C5, all pins"
+cite       = "DS p.4, 6.2 ESD Ratings, Electrostatic discharge, VESD, Charged-device model (CDM)"
+
+[param.esd_contact]
+name       = "Electrostatic discharge"
+symbol     = "VESD"
+kind       = "abs_max"
+scope      = "na"
+min        = -8000
+max        = 8000
+unit       = "V"
+conditions = "CANH, CANL to GND, SAE J2962-2 per ISO 10605, powered contact discharge"
+cite       = "DS p.4, 6.3 ESD Ratings, IEC Transients, VESD, Powered contact discharge"
+
+[param.esd_air]
+name       = "Electrostatic discharge"
+symbol     = "VESD"
+kind       = "abs_max"
+scope      = "na"
+min        = -15000
+max        = 15000
+unit       = "V"
+conditions = "CANH, CANL to GND, SAE J2962-2 per ISO 10605, powered air discharge"
+cite       = "DS p.4, 6.3 ESD Ratings, IEC Transients, VESD, Powered air discharge"
+
+[param.esd_iec62228]
+name       = "Electrostatic discharge"
+symbol     = "VESD"
+kind       = "abs_max"
+scope      = "na"
+min        = -8000
+max        = 8000
+unit       = "V"
+conditions = "CANH, CANL to GND, IEC 62228-3 per ISO 10605"
+cite       = "DS p.4, 6.3 ESD Ratings, IEC Transients, VESD, IEC 62228-3 per ISO 10605"
+
+[param.tran_1]
+name       = "Transient immunity"
+symbol     = "VTran"
+kind       = "abs_max"
+scope      = "na"
+min        = -100
+unit       = "V"
+conditions = "ISO 7637-2, pulse 1, CANH, CANL to GND"
+cite       = "DS p.4, 6.3 ESD Ratings, IEC Transients, VTran, Pulse 1"
+
+[param.tran_2a]
+name       = "Transient immunity"
+symbol     = "VTran"
+kind       = "abs_max"
+scope      = "na"
+max        = 75
+unit       = "V"
+conditions = "ISO 7637-2, pulse 2a, CANH, CANL to GND"
+cite       = "DS p.4, 6.3 ESD Ratings, IEC Transients, VTran, Pulse 2a"
+
+[param.tran_3a]
+name       = "Transient immunity"
+symbol     = "VTran"
+kind       = "abs_max"
+scope      = "na"
+min        = -150
+unit       = "V"
+conditions = "ISO 7637-2, pulse 3a, CANH, CANL to GND"
+cite       = "DS p.4, 6.3 ESD Ratings, IEC Transients, VTran, Pulse 3a"
+
+[param.tran_3b]
+name       = "Transient immunity"
+symbol     = "VTran"
+kind       = "abs_max"
+scope      = "na"
+max        = 100
+unit       = "V"
+conditions = "ISO 7637-2, pulse 3b, CANH, CANL to GND"
+cite       = "DS p.4, 6.3 ESD Ratings, IEC Transients, VTran, Pulse 3b"
+
+[param.tran_dcc]
+name       = "Transient immunity"
+symbol     = "VTran"
+kind       = "abs_max"
+scope      = "na"
+min        = -30
+max        = 30
+unit       = "V"
+conditions = "Direct capacitor coupling, SAE J2962-2 per ISO 7637-3, DCC slow transient pulse, CANH, CANL to GND"
+cite       = "DS p.4, 6.3 ESD Ratings, IEC Transients, VTran, DCC slow transient pulse"
+
+[param.vcc_rec]
+name       = "Supply voltage"
+symbol     = "VCC"
+kind       = "rec_op"
+scope      = "na"
+min        = 3
+typ        = 3.3
+max        = 3.6
+unit       = "V"
+conditions = ""
+cite       = "DS p.4, 6.4 Recommended Operating Conditions, Supply voltage, VCC"
+check_pins = ["VCC"]
+
+[param.rthetaja]
+name       = "Junction-to-ambient thermal resistance"
+symbol     = "RthetaJA"
+kind       = "thermal"
+scope      = "na"
+typ        = 114.4
+unit       = "degC/W"
+conditions = "TCAN3403/3404-Q1, D (SOIC)"
+cite       = "DS p.5, 6.5 Thermal Characteristics, Junction-to-ambient thermal resistance, RthetaJA, TCAN3403/3404-Q1, D (SOIC)"
+
+[param.rthetajc_top]
+name       = "Junction-to-case (top) thermal resistance"
+symbol     = "RthetaJC(top)"
+kind       = "thermal"
+scope      = "na"
+typ        = 49.0
+unit       = "degC/W"
+conditions = "TCAN3403/3404-Q1, D (SOIC)"
+cite       = "DS p.5, 6.5 Thermal Characteristics, Junction-to-case (top) thermal resistance, RthetaJC(top), TCAN3403/3404-Q1, D (SOIC)"
+
+[param.rthetajb]
+name       = "Junction-to-board thermal resistance"
+symbol     = "RthetaJB"
+kind       = "thermal"
+scope      = "na"
+typ        = 58.0
+unit       = "degC/W"
+conditions = "TCAN3403/3404-Q1, D (SOIC)"
+cite       = "DS p.5, 6.5 Thermal Characteristics, Junction-to-board thermal resistance, RthetaJB, TCAN3403/3404-Q1, D (SOIC)"
+
+[param.psijt]
+name       = "Junction-to-top characterization parameter"
+symbol     = "PsiJT"
+kind       = "thermal"
+scope      = "na"
+typ        = 7.0
+unit       = "degC/W"
+conditions = "TCAN3403/3404-Q1, D (SOIC)"
+cite       = "DS p.5, 6.5 Thermal Characteristics, Junction-to-top characterization parameter, PsiJT, TCAN3403/3404-Q1, D (SOIC)"
+
+[param.psijb]
+name       = "Junction-to-board characterization parameter"
+symbol     = "PsiJB"
+kind       = "thermal"
+scope      = "na"
+typ        = 57.1
+unit       = "degC/W"
+conditions = "TCAN3403/3404-Q1, D (SOIC)"
+cite       = "DS p.5, 6.5 Thermal Characteristics, Junction-to-board characterization parameter, PsiJB, TCAN3403/3404-Q1, D (SOIC)"
+
+[param.icc_dom_60]
+name       = "Supply current normal mode, dominant"
+symbol     = "ICC"
+kind       = "electrical"
+scope      = "full"
+typ        = 42
+max        = 55
+unit       = "mA"
+conditions = "TXD = 0 V, STB = 0 V, RL = 60 ohm, CL = open; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.5, 6.6 Supply Characteristics, Supply current normal mode, dominant, ICC, RL = 60 ohm"
+
+[param.icc_dom_50]
+name       = "Supply current normal mode, dominant"
+symbol     = "ICC"
+kind       = "electrical"
+scope      = "full"
+typ        = 50
+max        = 60
+unit       = "mA"
+conditions = "TXD = 0 V, STB = 0 V, RL = 50 ohm, CL = open; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.5, 6.6 Supply Characteristics, Supply current normal mode, dominant, ICC, RL = 50 ohm"
+
+[param.icc_rec]
+name       = "Supply current normal mode, recessive"
+symbol     = "ICC"
+kind       = "electrical"
+scope      = "full"
+typ        = 7
+max        = 8.2
+unit       = "mA"
+conditions = "TXD = VCC, STB = 0 V, RL = 50 ohm, CL = open; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.5, 6.6 Supply Characteristics, Supply current normal mode, recessive, ICC"
+
+[param.icc_fault]
+name       = "Supply current normal mode, dominant with bus fault"
+symbol     = "ICC"
+kind       = "electrical"
+scope      = "full"
+max        = 130
+unit       = "mA"
+conditions = "TXD = 0 V, STB = 0 V, CANH = CANL = +/-25 V, RL = open, CL = open; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.5, 6.6 Supply Characteristics, Supply current normal mode, dominant with bus fault, ICC"
+
+[param.icc_stb_85]
+name       = "Supply current standby mode (TCAN3404)"
+symbol     = "ICC"
+kind       = "electrical"
+scope      = "partial"
+typ        = 10
+max        = 15
+unit       = "uA"
+conditions = "TXD = STB = VCC, RL = 50 ohm, CL = open, TJ <= 85 degC; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.5, 6.6 Supply Characteristics, Supply current standby mode (TCAN3404), ICC, TJ <= 85 degC"
+
+[param.icc_stb_125]
+name       = "Supply current standby mode (TCAN3404)"
+symbol     = "ICC"
+kind       = "electrical"
+scope      = "partial"
+typ        = 10
+max        = 16
+unit       = "uA"
+conditions = "TXD = STB = VCC, RL = 50 ohm, CL = open, TJ <= 125 degC; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.5, 6.6 Supply Characteristics, Supply current standby mode (TCAN3404), ICC, TJ <= 125 degC"
+
+[param.icc_stb_150]
+name       = "Supply current standby mode (TCAN3404)"
+symbol     = "ICC"
+kind       = "electrical"
+scope      = "full"
+typ        = 10
+max        = 17
+unit       = "uA"
+conditions = "TXD = STB = VCC, RL = 50 ohm, CL = open, TJ <= 150 degC; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.5, 6.6 Supply Characteristics, Supply current standby mode (TCAN3404), ICC, TJ <= 150 degC"
+
+[param.icc_shdn_85]
+name       = "Supply current (VCC pin current), shutdown mode (TCAN3404)"
+symbol     = "ICC"
+kind       = "electrical"
+scope      = "partial"
+max        = 2
+unit       = "uA"
+conditions = "SHDN = VCC, RXD floating, TXD = VCC, TJ <= 85 degC; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.6, 6.6 Supply Characteristics (continued), Supply current (VCC pin current), shutdown mode (TCAN3404), ICC, TJ <= 85 degC"
+
+[param.icc_shdn_150]
+name       = "Supply current (VCC pin current), shutdown mode (TCAN3404)"
+symbol     = "ICC"
+kind       = "electrical"
+scope      = "full"
+max        = 5
+unit       = "uA"
+conditions = "SHDN = VCC, RXD floating, TXD = VCC, TJ <= 150 degC; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.6, 6.6 Supply Characteristics (continued), Supply current (VCC pin current), shutdown mode (TCAN3404), ICC, TJ <= 150 degC"
+
+[param.uvcc_r]
+name       = "Undervoltage detection VCC rising"
+symbol     = "UVCC(R)"
+kind       = "electrical"
+scope      = "full"
+typ        = 2.75
+max        = 2.9
+unit       = "V"
+conditions = "Ramp up; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.6, 6.6 Supply Characteristics (continued), Undervoltage detection VCC rising, UVCC(R)"
+
+[param.uvcc_f]
+name       = "Undervoltage detection on VCC falling"
+symbol     = "UVCC(F)"
+kind       = "electrical"
+scope      = "full"
+min        = 2.5
+typ        = 2.65
+unit       = "V"
+conditions = "Ramp down; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.6, 6.6 Supply Characteristics (continued), Undervoltage detection on VCC falling, UVCC(F)"
+
+[param.uvcc_hys]
+name       = "Hysteresis voltage on UVCC"
+symbol     = "VHYS(UVCC)"
+kind       = "electrical"
+scope      = "full"
+typ        = 120
+unit       = "mV"
+conditions = "TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.6, 6.6 Supply Characteristics (continued), Hysteresis voltage on UVCC, VHYS(UVCC)"
+
+[param.pd_250k]
+name       = "Average power dissipation, normal mode"
+symbol     = "PD"
+kind       = "electrical"
+scope      = "partial"
+typ        = 50
+unit       = "mW"
+conditions = "VCC = 3.3 V, TJ = 27 degC, RL = 60 ohm, CL_RXD = 15 pF, TXD input = 250 kHz 50% duty cycle square wave"
+cite       = "DS p.6, 6.7 Dissipation Ratings, Average power dissipation Normal mode, PD, VCC = 3.3 V"
+
+[param.pd_2m5]
+name       = "Average power dissipation, normal mode"
+symbol     = "PD"
+kind       = "electrical"
+scope      = "partial"
+typ        = 60
+unit       = "mW"
+conditions = "VCC = 3.6 V, TJ = 150 degC, RL = 50 ohm, CL_RXD = 15 pF, TXD input = 2.5 MHz 50% duty cycle square wave"
+cite       = "DS p.6, 6.7 Dissipation Ratings, Average power dissipation Normal mode, PD, VCC = 3.6 V"
+
+[param.ttsd]
+name       = "Thermal shutdown temperature"
+symbol     = "TTSD"
+kind       = "electrical"
+scope      = "na"
+typ        = 192
+unit       = "degC"
+conditions = ""
+cite       = "DS p.6, 6.7 Dissipation Ratings, Thermal shutdown temperature, TTSD"
+
+[param.ttsd_hys]
+name       = "Thermal shutdown hysteresis"
+symbol     = "TTSD_HYS"
+kind       = "electrical"
+scope      = "na"
+typ        = 10
+unit       = "degC"
+conditions = ""
+cite       = "DS p.6, 6.7 Dissipation Ratings, Thermal shutdown hysteresis, TTSD_HYS"
+
+[param.vo_dom_canh]
+name       = "Dominant output voltage normal mode, CANH"
+symbol     = "VO(DOM)"
+kind       = "electrical"
+scope      = "full"
+min        = 2.25
+max_ref    = "VCC"
+max        = 0
+unit       = "V"
+conditions = "TXD = 0 V, STB, SHDN = 0 V, 50 ohm <= RL <= 65 ohm, CL = open; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.6, 6.8 Electrical Characteristics, Dominant output voltage normal mode, CANH, VO(DOM)"
+
+[param.vo_dom_canl]
+name       = "Dominant output voltage normal mode, CANL"
+symbol     = "VO(DOM)"
+kind       = "electrical"
+scope      = "full"
+min        = 0.5
+max        = 1.25
+unit       = "V"
+conditions = "TXD = 0 V, STB, SHDN = 0 V, 50 ohm <= RL <= 65 ohm, CL = open; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.6, 6.8 Electrical Characteristics, Dominant output voltage normal mode, CANL, VO(DOM)"
+
+[param.vo_rec]
+name       = "Recessive output voltage normal mode, CANH and CANL"
+symbol     = "VO(REC)"
+kind       = "electrical"
+scope      = "full"
+min        = 1.5
+typ        = 1.9
+max        = 2.25
+unit       = "V"
+conditions = "TXD = VCC, STB, SHDN = 0 V, RL = open (no load), CL = open; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.6, 6.8 Electrical Characteristics, Recessive output voltage normal mode, CANH and CANL, VO(REC)"
+
+[param.vsym]
+name       = "Driver symmetry {(VO(CANH) + VO(CANL))/(VO(REC_CANH) + VO(REC_CANL)}"
+symbol     = "VSYM"
+kind       = "electrical"
+scope      = "full"
+min        = 0.9
+max        = 1.1
+unit       = ""
+conditions = "TXD = 250 kHz, 1 MHz, 2.5 MHz, STB, SHDN = 0 V, RL = 60 ohm, CSPLIT = 4.7 nF, CL = open; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.7, 6.8 Electrical Characteristics (continued), Driver symmetry, VSYM"
+note       = "Unit printed V/V. The sheet prints RL = 60 without a unit."
+
+[param.vsym_dc]
+name       = "DC output symmetry (CANHREC + CANLREC - CANHDOM - CANLDOM)"
+symbol     = "VSYM_DC"
+kind       = "electrical"
+scope      = "full"
+min        = -400
+max        = 400
+unit       = "mV"
+conditions = "STB, SHDN = 0 V, RL = 60 ohm, CL = open; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.7, 6.8 Electrical Characteristics (continued), DC output symmetry (CANHREC + CANLREC - CANHDOM - CANLDOM), VSYM_DC"
+
+[param.vod_dom_50_65]
+name       = "Differential output voltage normal mode, dominant"
+symbol     = "VOD(DOM)"
+kind       = "electrical"
+scope      = "full"
+min        = 1.5
+max        = 3
+unit       = "V"
+conditions = "TXD = 0 V, STB, SHDN = 0 V, 50 ohm <= RL <= 65 ohm, CL = open; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.7, 6.8 Electrical Characteristics (continued), Differential output voltage normal mode, dominant, VOD(DOM), 50 ohm <= RL <= 65 ohm"
+
+[param.vod_dom_45_70]
+name       = "Differential output voltage normal mode, dominant"
+symbol     = "VOD(DOM)"
+kind       = "electrical"
+scope      = "full"
+min        = 1.4
+max        = 3
+unit       = "V"
+conditions = "TXD = 0 V, STB, SHDN = 0 V, 45 ohm <= RL <= 70 ohm, CL = open; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.7, 6.8 Electrical Characteristics (continued), Differential output voltage normal mode, dominant, VOD(DOM), 45 ohm <= RL <= 70 ohm"
+
+[param.vod_dom_2240]
+name       = "Differential output voltage normal mode, dominant"
+symbol     = "VOD(DOM)"
+kind       = "electrical"
+scope      = "full"
+min        = 1.5
+max        = 3.4
+unit       = "V"
+conditions = "TXD = 0 V, STB, SHDN = 0 V, RL = 2240 ohm, CL = open; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.7, 6.8 Electrical Characteristics (continued), Differential output voltage normal mode, dominant, VOD(DOM), RL = 2240 ohm"
+
+[param.vod_rec_60]
+name       = "Differential output voltage normal mode, recessive"
+symbol     = "VOD(REC)"
+kind       = "electrical"
+scope      = "full"
+min        = -120
+max        = 12
+unit       = "mV"
+conditions = "TXD = VCC, STB, SHDN = 0 V, RL = 60 ohm, CL = open; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.7, 6.8 Electrical Characteristics (continued), Differential output voltage normal mode, recessive, VOD(REC), RL = 60 ohm"
+
+[param.vod_rec_open]
+name       = "Differential output voltage normal mode, recessive"
+symbol     = "VOD(REC)"
+kind       = "electrical"
+scope      = "full"
+min        = -50
+max        = 50
+unit       = "mV"
+conditions = "TXD = VCC, STB, SHDN = 0 V, RL = open, CL = open; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.7, 6.8 Electrical Characteristics (continued), Differential output voltage normal mode, recessive, VOD(REC), RL = open"
+
+[param.vo_stb_canh]
+name       = "Bus output voltage standby mode, CANH"
+symbol     = "VO(STB)"
+kind       = "electrical"
+scope      = "full"
+min        = -0.1
+max        = 0.1
+unit       = "V"
+conditions = "TXD = STB = VCC, RL = open, CL = open; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.7, 6.8 Electrical Characteristics (continued), Bus output voltage standby mode, CANH, VO(STB)"
+
+[param.vo_stb_canl]
+name       = "Bus output voltage standby mode, CANL"
+symbol     = "VO(STB)"
+kind       = "electrical"
+scope      = "full"
+min        = -0.1
+max        = 0.1
+unit       = "V"
+conditions = "TXD = STB = VCC, RL = open, CL = open; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.7, 6.8 Electrical Characteristics (continued), Bus output voltage standby mode, CANL, VO(STB)"
+
+[param.vo_stb_diff]
+name       = "Bus output voltage standby mode, CANH - CANL"
+symbol     = "VO(STB)"
+kind       = "electrical"
+scope      = "full"
+min        = -0.2
+max        = 0.2
+unit       = "V"
+conditions = "TXD = STB = VCC, RL = open, CL = open; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.7, 6.8 Electrical Characteristics (continued), Bus output voltage standby mode, CANH - CANL, VO(STB)"
+
+[param.ios_dom_canh]
+name       = "Short-circuit bus output current, dominant, normal mode"
+symbol     = "IOS(DOM)"
+kind       = "electrical"
+scope      = "full"
+min        = -115
+max        = 115
+unit       = "mA"
+conditions = "V(CANH) = -15 V to 40 V, CANL = open, TXD = 0 V; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.7, 6.8 Electrical Characteristics (continued), Short-circuit bus output current, dominant, normal mode, IOS(DOM), V(CANH)"
+
+[param.ios_dom_canl]
+name       = "Short-circuit bus output current, dominant, normal mode"
+symbol     = "IOS(DOM)"
+kind       = "electrical"
+scope      = "full"
+min        = -115
+max        = 115
+unit       = "mA"
+conditions = "V(CAN_L) = -15 V to 40 V, CANH = open, TXD = 0 V; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.7, 6.8 Electrical Characteristics (continued), Short-circuit bus output current, dominant, normal mode, IOS(DOM), V(CAN_L)"
+
+[param.ios_rec_canh]
+name       = "Short-circuit steady-state output current, recessive, normal mode"
+symbol     = "IOS(REC)"
+kind       = "electrical"
+scope      = "full"
+min        = -7
+max        = 7
+unit       = "mA"
+conditions = "V(CANH) = -27 V to 32 V, CANL = open, STB = 0, TXD = VCC; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.7, 6.8 Electrical Characteristics (continued), Short-circuit steady-state output current, recessive, normal mode, IOS(REC), V(CANH)"
+
+[param.ios_rec_canl]
+name       = "Short-circuit steady-state output current, recessive, normal mode"
+symbol     = "IOS(REC)"
+kind       = "electrical"
+scope      = "full"
+min        = -7
+max        = 7
+unit       = "mA"
+conditions = "V(CANL) = -27 V to 32 V, CANH = open, STB = 0, TXD = VCC; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.7, 6.8 Electrical Characteristics (continued), Short-circuit steady-state output current, recessive, normal mode, IOS(REC), V(CANL)"
+
+[param.vit]
+name       = "Input threshold voltage normal mode"
+symbol     = "VIT"
+kind       = "electrical"
+scope      = "full"
+min        = 500
+max        = 900
+unit       = "mV"
+conditions = "-30 V <= VCM <= 30 V, STB, SHDN = 0 V; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.7, 6.8 Electrical Characteristics (continued), Input threshold voltage normal mode, VIT"
+
+[param.vit_stb]
+name       = "Input threshold standby mode, TCAN3404"
+symbol     = "VIT(STB)"
+kind       = "electrical"
+scope      = "full"
+min        = 400
+max        = 1150
+unit       = "mV"
+conditions = "-30 V <= VCM <= 30 V, SHDN = 0 V, STB = VCC; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.7, 6.8 Electrical Characteristics (continued), Input threshold standby mode, TCAN3404, VIT(STB)"
+
+[param.vdom]
+name       = "Normal mode dominant state differential input voltage range"
+symbol     = "VDOM"
+kind       = "electrical"
+scope      = "full"
+min        = 0.9
+max        = 9
+unit       = "V"
+conditions = "-30 V <= VCM <= 30 V, STB, SHDN = 0 V; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.7, 6.8 Electrical Characteristics (continued), Normal mode dominant state differential input voltage range, VDOM"
+
+[param.vrec]
+name       = "Normal mode recessive state differential input voltage range"
+symbol     = "VREC"
+kind       = "electrical"
+scope      = "full"
+min        = -4
+max        = 0.5
+unit       = "V"
+conditions = "-30 V <= VCM <= 30 V, STB, SHDN = 0 V; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.7, 6.8 Electrical Characteristics (continued), Normal mode recessive state differential input voltage range, VREC"
+
+[param.vdom_stb]
+name       = "Standby mode dominant state differential input voltage range"
+symbol     = "VDOM(STB)"
+kind       = "electrical"
+scope      = "full"
+min        = 1.15
+max        = 9
+unit       = "V"
+conditions = "SHDN = 0 V, STB = VIO, -30 V <= VCM <= 30 V; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.7, 6.8 Electrical Characteristics (continued), Standby mode dominant state differential input voltage range, VDOM(STB)"
+
+[param.vrec_stb]
+name       = "Standby mode recessive state differential input voltage range"
+symbol     = "VREC(STB)"
+kind       = "electrical"
+scope      = "full"
+min        = -4
+max        = 0.4
+unit       = "V"
+conditions = "SHDN = 0 V, STB = VIO, -30 V <= VCM <= 30 V; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.7, 6.8 Electrical Characteristics (continued), Standby mode recessive state differential input voltage range, VREC(STB)"
+
+[param.vhys]
+name       = "Hysteresis voltage for input threshold normal mode"
+symbol     = "VHYS"
+kind       = "electrical"
+scope      = "full"
+typ        = 50
+unit       = "mV"
+conditions = "-30 V <= VCM <= 30 V, STB, SHDN = 0 V; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.7, 6.8 Electrical Characteristics (continued), Hysteresis voltage for input threshold normal mode, VHYS"
+
+[param.vcm]
+name       = "Common mode range normal and standby modes"
+symbol     = "VCM"
+kind       = "electrical"
+scope      = "full"
+min        = -30
+max        = 30
+unit       = "V"
+conditions = "TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.8, 6.8 Electrical Characteristics (continued), Common mode range normal and standby modes, VCM"
+
+[param.ilkg_bus]
+name       = "Unpowered bus input leakage current"
+symbol     = "ILKG(IOFF)"
+kind       = "electrical"
+scope      = "full"
+max        = 5
+unit       = "uA"
+conditions = "CANH = CANL = 5 V, VCC = VIO = GND; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.8, 6.8 Electrical Characteristics (continued), Unpowered bus input leakage current, ILKG(IOFF)"
+
+[param.ci_bus]
+name       = "Input capacitance to ground (CANH or CANL)"
+symbol     = "CI"
+kind       = "electrical"
+scope      = "full"
+max        = 40
+unit       = "pF"
+conditions = "TXD = VIO; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.8, 6.8 Electrical Characteristics (continued), Input capacitance to ground (CANH or CANL), CI"
+
+[param.cid]
+name       = "Differential input capacitance"
+symbol     = "CID"
+kind       = "electrical"
+scope      = "full"
+max        = 20
+unit       = "pF"
+conditions = "TXD = VIO; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.8, 6.8 Electrical Characteristics (continued), Differential input capacitance, CID"
+
+[param.rid]
+name       = "Differential input resistance"
+symbol     = "RID"
+kind       = "electrical"
+scope      = "full"
+min        = 25
+max        = 50
+unit       = "kohm"
+conditions = "TXD = VIO, STB = 0 V, -30 V <= VCM <= 30 V; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.8, 6.8 Electrical Characteristics (continued), Differential input resistance, RID"
+
+[param.rin]
+name       = "Single ended input resistance (CANH or CANL)"
+symbol     = "RIN"
+kind       = "electrical"
+scope      = "full"
+min        = 13
+max        = 25
+unit       = "kohm"
+conditions = "TXD = VIO, STB = 0 V, -30 V <= VCM <= 30 V; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.8, 6.8 Electrical Characteristics (continued), Single ended input resistance (CANH or CANL), RIN"
+
+[param.rin_m]
+name       = "Input resistance matching [1 - (RIN(CANH) / RIN(CANL))] x 100 %"
+symbol     = "RIN(M)"
+kind       = "electrical"
+scope      = "full"
+min        = -3
+max        = 3
+unit       = "%"
+conditions = "V(CAN_H) = V(CAN_L) = 5 V; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.8, 6.8 Electrical Characteristics (continued), Input resistance matching [1 - (RIN(CANH) / RIN(CANL))] x 100 %, RIN(M)"
+
+[param.txd_vih]
+name       = "High-level input voltage, TXD"
+symbol     = "VIH"
+kind       = "electrical"
+scope      = "full"
+text       = "minimum 0.7 x VCC"
+unit       = "V"
+conditions = "TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.8, 6.8 Electrical Characteristics (continued), TXD Terminal, High-level input voltage, VIH, TCAN3404"
+
+[param.txd_vil]
+name       = "Low-level input voltage, TXD"
+symbol     = "VIL"
+kind       = "electrical"
+scope      = "full"
+text       = "maximum 0.3 x VCC"
+unit       = "V"
+conditions = "TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.8, 6.8 Electrical Characteristics (continued), TXD Terminal, Low-level input voltage, VIL, TCAN3404"
+
+[param.txd_iih]
+name       = "High-level input leakage current, TXD"
+symbol     = "IIH"
+kind       = "electrical"
+scope      = "full"
+min        = -2.5
+typ        = 0
+max        = 1
+unit       = "uA"
+conditions = "TXD = VCC = VIO = 3.6 V; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.8, 6.8 Electrical Characteristics (continued), TXD Terminal, High-level input leakage current, IIH"
+
+[param.txd_iil]
+name       = "Low-level input leakage current, TXD"
+symbol     = "IIL"
+kind       = "electrical"
+scope      = "full"
+min        = -200
+typ        = -100
+max        = -20
+unit       = "uA"
+conditions = "TXD = 0 V, VCC = VIO = 3.6 V; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.8, 6.8 Electrical Characteristics (continued), TXD Terminal, Low-level input leakage current, IIL"
+
+[param.txd_ilkg]
+name       = "Unpowered leakage current, TXD"
+symbol     = "ILKG(OFF)"
+kind       = "electrical"
+scope      = "full"
+min        = -1
+typ        = 0
+max        = 1
+unit       = "uA"
+conditions = "TXD = 3.6 V, VCC = VIO = 0 V; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.8, 6.8 Electrical Characteristics (continued), TXD Terminal, Unpowered leakage current, ILKG(OFF)"
+
+[param.txd_ci]
+name       = "Input capacitance, TXD"
+symbol     = "CI"
+kind       = "electrical"
+scope      = "full"
+typ        = 4
+unit       = "pF"
+conditions = "TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.8, 6.8 Electrical Characteristics (continued), TXD Terminal, Input capacitance, CI"
+
+[param.rxd_voh]
+name       = "High-level output voltage, RXD"
+symbol     = "VOH"
+kind       = "electrical"
+scope      = "full"
+text       = "minimum 0.8 x VCC"
+unit       = "V"
+conditions = "IO = -2 mA; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.8, 6.8 Electrical Characteristics (continued), RXD Terminal, High-level output voltage, VOH, TCAN3404"
+
+[param.rxd_vol]
+name       = "Low-level output voltage, RXD"
+symbol     = "VOL"
+kind       = "electrical"
+scope      = "full"
+text       = "maximum 0.2 x VCC"
+unit       = "V"
+conditions = "IO = 2 mA; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.8, 6.8 Electrical Characteristics (continued), RXD Terminal, Low-level output voltage, VOL, TCAN3404"
+
+[param.rxd_ilkg]
+name       = "Unpowered leakage current, RXD"
+symbol     = "ILKG(OFF)"
+kind       = "electrical"
+scope      = "full"
+min        = -1
+typ        = 0
+max        = 1
+unit       = "uA"
+conditions = "RXD = 3.6 V, VCC = VIO = 0 V; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.8, 6.8 Electrical Characteristics (continued), RXD Terminal, Unpowered leakage current, ILKG(OFF)"
+
+[param.stb_vih]
+name       = "High-level input voltage, STB"
+symbol     = "VIH"
+kind       = "electrical"
+scope      = "full"
+text       = "minimum 0.7 x VCC"
+unit       = "V"
+conditions = "TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.8, 6.8 Electrical Characteristics (continued), STB Terminal, High-level input voltage, VIH, TCAN3404"
+
+[param.stb_vil]
+name       = "Low-level input voltage, STB"
+symbol     = "VIL"
+kind       = "electrical"
+scope      = "full"
+text       = "maximum 0.3 x VCC"
+unit       = "V"
+conditions = "TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.8, 6.8 Electrical Characteristics (continued), STB Terminal, Low-level input voltage, VIL, TCAN3404"
+
+[param.stb_iih]
+name       = "High-level input leakage current, STB"
+symbol     = "IIH"
+kind       = "electrical"
+scope      = "full"
+min        = -2
+max        = 2
+unit       = "uA"
+conditions = "VCC = VIO = STB = 3.6 V; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.8, 6.8 Electrical Characteristics (continued), STB Terminal, High-level input leakage current, IIH"
+
+[param.stb_iil]
+name       = "Low-level input leakage current, STB"
+symbol     = "IIL"
+kind       = "electrical"
+scope      = "full"
+min        = -20
+max        = -2
+unit       = "uA"
+conditions = "VCC = VIO = 3.6 V, STB = 0 V; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.8, 6.8 Electrical Characteristics (continued), STB Terminal, Low-level input leakage current, IIL"
+
+[param.stb_ilkg]
+name       = "Unpowered leakage current, STB"
+symbol     = "ILKG(OFF)"
+kind       = "electrical"
+scope      = "full"
+min        = -1
+typ        = 0
+max        = 1
+unit       = "uA"
+conditions = "STB = 3.6 V, VCC = VIO = 0 V; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.8, 6.8 Electrical Characteristics (continued), STB Terminal, Unpowered leakage current, ILKG(OFF)"
+
+[param.shdn_vih]
+name       = "High-level input voltage, SHDN"
+symbol     = "VIH"
+kind       = "electrical"
+scope      = "full"
+text       = "minimum 0.7 x VCC"
+unit       = "V"
+conditions = "TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.8, 6.8 Electrical Characteristics (continued), SHDN Terminal, High-level input voltage, VIH, TCAN3404"
+
+[param.shdn_vil]
+name       = "Low-level input voltage, SHDN"
+symbol     = "VIL"
+kind       = "electrical"
+scope      = "full"
+text       = "maximum 0.3 x VCC"
+unit       = "V"
+conditions = "TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.8, 6.8 Electrical Characteristics (continued), SHDN Terminal, Low-level input voltage, VIL, TCAN3404"
+
+[param.shdn_iih]
+name       = "High-level input leakage current, SHDN"
+symbol     = "IIH"
+kind       = "electrical"
+scope      = "full"
+min        = 2
+max        = 5.5
+unit       = "uA"
+conditions = "VCC = VIO = SHDN = 3.6 V; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.8, 6.8 Electrical Characteristics (continued), SHDN Terminal, High-level input leakage current, IIH"
+
+[param.shdn_iil]
+name       = "Low-level input leakage current, SHDN"
+symbol     = "IIL"
+kind       = "electrical"
+scope      = "full"
+min        = -2
+max        = 2
+unit       = "uA"
+conditions = "VCC = VIO = 3.6 V, SHDN = 0 V; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.8, 6.8 Electrical Characteristics (continued), SHDN Terminal, Low-level input leakage current, IIL"
+
+[param.shdn_ilkg]
+name       = "Unpowered leakage current, SHDN"
+symbol     = "ILKG(OFF)"
+kind       = "electrical"
+scope      = "full"
+min        = -1
+typ        = 0
+max        = 1
+unit       = "uA"
+conditions = "SHDN = 3.6 V, VCC = VIO = 0 V; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.8, 6.8 Electrical Characteristics (continued), SHDN Terminal, Unpowered leakage current, ILKG(OFF)"
+
+[param.tloop1]
+name       = "Total loop delay, driver input (TXD) to receiver output (RXD), recessive to dominant"
+symbol     = "tPROP(LOOP1)"
+kind       = "electrical"
+scope      = "full"
+typ        = 95
+max        = 180
+unit       = "ns"
+conditions = "normal mode, VCC = 3 V to 3.6 V, RL = 60 ohm, CL = 100 pF, CL(RXD) = 15 pF; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.9, 6.9 Switching Characteristics (continued), Total loop delay, driver input (TXD) to receiver output (RXD), recessive to dominant, tPROP(LOOP1), TCAN3404, TCAN3403"
+
+[param.tloop2]
+name       = "Total loop delay, driver input (TXD) to receiver output (RXD), dominant to recessive"
+symbol     = "tPROP(LOOP2)"
+kind       = "electrical"
+scope      = "full"
+typ        = 120
+max        = 180
+unit       = "ns"
+conditions = "normal mode, VCC = 3 V to 3.6 V, RL = 60 ohm, CL = 100 pF, CL(RXD) = 15 pF; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.9, 6.9 Switching Characteristics (continued), Total loop delay, driver input (TXD) to receiver output (RXD), dominant to recessive, tPROP(LOOP2), TCAN3404, TCAN3403"
+
+[param.tmode]
+name       = "Mode change time, from normal to standby or from standby to normal"
+symbol     = "tMODE"
+kind       = "electrical"
+scope      = "full"
+max        = 30
+unit       = "us"
+conditions = "TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.9, 6.9 Switching Characteristics (continued), Mode change time, from normal to standby or from standby to normal, tMODE"
+
+[param.tshdn1]
+name       = "Mode change time from normal mode to shutdown mode"
+symbol     = "tSHDN1"
+kind       = "electrical"
+scope      = "full"
+max        = 40
+unit       = "us"
+conditions = "TXD = high, time from SHDN pin (low to high edge 50%) to CANH going from recessive level VO(REC) to 0.5 V; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.9, 6.9 Switching Characteristics (continued), Mode change time from normal mode to shutdown mode, tSHDN1"
+
+[param.tshdn2]
+name       = "Mode change time from shutdown mode to normal mode"
+symbol     = "tSHDN2"
+kind       = "electrical"
+scope      = "full"
+max        = 200
+unit       = "us"
+conditions = "TXD high, time from SHDN pin (high to low edge 50%) to CANH going from 0.5 V to VO(REC); TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.9, 6.9 Switching Characteristics (continued), Mode change time from shutdown mode to normal mode, tSHDN2"
+
+[param.twk_filter]
+name       = "Filter time for a valid wake-up pattern"
+symbol     = "tWK_FILTER"
+kind       = "electrical"
+scope      = "full"
+min        = 0.5
+max        = 1.8
+unit       = "us"
+conditions = "TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.9, 6.9 Switching Characteristics (continued), Filter time for a valid wake-up pattern, tWK_FILTER"
+
+[param.twk_timeout]
+name       = "Bus wake-up timeout value"
+symbol     = "tWK_TIMEOUT"
+kind       = "electrical"
+scope      = "full"
+min        = 0.8
+max        = 6
+unit       = "ms"
+conditions = "TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.9, 6.9 Switching Characteristics (continued), Bus wake-up timeout value, tWK_TIMEOUT"
+
+[param.tstartup]
+name       = "Time duration after VCC or VIO has cleared UV+, and device can resume normal operation"
+symbol     = "Tstartup"
+kind       = "electrical"
+scope      = "full"
+max        = 1.5
+unit       = "ms"
+conditions = "TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.9, 6.9 Switching Characteristics (continued), Time duration after VCC or VIO has cleared UV+, and device can resume normal operation, Tstartup"
+
+[param.tfilter_stb]
+name       = "Filter on STB pin to filter out any glitches"
+symbol     = "Tfilter(STB)"
+kind       = "electrical"
+scope      = "full"
+min        = 0.5
+typ        = 1
+max        = 2
+unit       = "us"
+conditions = "TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.9, 6.9 Switching Characteristics (continued), Filter on STB pin to filter out any glitches, Tfilter(STB)"
+
+[param.tfilter_shdn]
+name       = "Filter on SHDN pin to filter out any glitches"
+symbol     = "Tfilter(SHDN)"
+kind       = "electrical"
+scope      = "full"
+min        = 0.5
+typ        = 1
+max        = 2
+unit       = "us"
+conditions = "TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.9, 6.9 Switching Characteristics (continued), Filter on SHDN pin to filter out any glitches, Tfilter(SHDN)"
+
+[param.tprop_busrec]
+name       = "Propagation delay time, low-to-high TXD edge to driver recessive (dominant to recessive)"
+symbol     = "tprop(TxD-busrec)"
+kind       = "electrical"
+scope      = "full"
+typ        = 65
+max        = 100
+unit       = "ns"
+conditions = "STB, SHDN = 0 V, RL = 60 ohm, CL = 100 pF, VCC = 3 V to 3.6 V; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.9, 6.9 Switching Characteristics (continued), Propagation delay time, low-to-high TXD edge to driver recessive (dominant to recessive), tprop(TxD-busrec), TCAN3404, TCAN3403"
+
+[param.tprop_busdom]
+name       = "Propagation delay time, high-to-low TXD edge to driver dominant (recessive to dominant)"
+symbol     = "tprop(TxD-busdom)"
+kind       = "electrical"
+scope      = "full"
+typ        = 46
+max        = 100
+unit       = "ns"
+conditions = "STB, SHDN = 0 V, RL = 60 ohm, CL = 100 pF, VCC = 3 V to 3.6 V; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.10, 6.9 Switching Characteristics (continued), Propagation delay time, high-to-low TXD edge to driver dominant (recessive to dominant), tprop(TxD-busdom), TCAN3404, TCAN3403"
+
+[param.tsk]
+name       = "Pulse skew (|tprop(TxD-busrec) - tprop(TxD-busdom)|)"
+symbol     = "tsk(p)"
+kind       = "electrical"
+scope      = "full"
+typ        = 18
+max        = 28
+unit       = "ns"
+conditions = "STB, SHDN = 0 V, RL = 60 ohm, CL = 100 pF; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.10, 6.9 Switching Characteristics (continued), Pulse skew (|tprop(TxD-busrec) - tprop(TxD-busdom)|), tsk(p)"
+
+[param.tr_bus]
+name       = "Differential output signal rise time"
+symbol     = "tR"
+kind       = "electrical"
+scope      = "full"
+typ        = 32
+max        = 57
+unit       = "ns"
+conditions = "STB, SHDN = 0 V, RL = 60 ohm, CL = 100 pF; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.10, 6.9 Switching Characteristics (continued), Differential output signal rise time, tR"
+
+[param.tf_bus]
+name       = "Differential output signal fall time"
+symbol     = "tF"
+kind       = "electrical"
+scope      = "full"
+typ        = 30
+max        = 50
+unit       = "ns"
+conditions = "STB, SHDN = 0 V, RL = 60 ohm, CL = 100 pF; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.10, 6.9 Switching Characteristics (continued), Differential output signal fall time, tF"
+
+[param.ttxd_dto]
+name       = "Dominant timeout"
+symbol     = "tTXD_DTO"
+kind       = "electrical"
+scope      = "full"
+min        = 1.2
+max        = 4.0
+unit       = "ms"
+conditions = "STB, SHDN = 0 V, RL = 60 ohm, CL = 100 pF; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.10, 6.9 Switching Characteristics (continued), Dominant timeout, tTXD_DTO"
+
+[param.tprop_rxd_rec]
+name       = "Propagation delay time, bus recessive input to RXD high output (dominant to recessive)"
+symbol     = "tprop(busrec-RXD)"
+kind       = "electrical"
+scope      = "full"
+typ        = 55
+max        = 90
+unit       = "ns"
+conditions = "STB, SHDN = 0 V, CL(RXD) = 15 pF, VCC = 3 V to 3.6 V; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.10, 6.9 Switching Characteristics (continued), Propagation delay time, bus recessive input to RXD high output (dominant to recessive), tprop(busrec-RXD), TCAN3404, TCAN3403"
+
+[param.tprop_rxd_dom]
+name       = "Propagation delay time, bus dominant input to RXD low output (recessive to dominant)"
+symbol     = "tprop(busdom-RXD)"
+kind       = "electrical"
+scope      = "full"
+typ        = 45
+max        = 90
+unit       = "ns"
+conditions = "STB, SHDN = 0 V, CL(RXD) = 15 pF, VCC = 3 V to 3.6 V; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.10, 6.9 Switching Characteristics (continued), Propagation delay time, bus dominant input to RXD low output (recessive to dominant), tprop(busdom-RXD), TCAN3404, TCAN3403"
+
+[param.tr_rxd]
+name       = "RXD output signal rise time"
+symbol     = "tR"
+kind       = "electrical"
+scope      = "full"
+typ        = 10
+max        = 25
+unit       = "ns"
+conditions = "STB, SHDN = 0 V, CL(RXD) = 15 pF; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.10, 6.9 Switching Characteristics (continued), RXD output signal rise time, tR"
+
+[param.tf_rxd]
+name       = "RXD output signal fall time"
+symbol     = "tF"
+kind       = "electrical"
+scope      = "full"
+typ        = 10
+max        = 28
+unit       = "ns"
+conditions = "STB, SHDN = 0 V, CL(RXD) = 15 pF; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.10, 6.9 Switching Characteristics (continued), RXD output signal fall time, tF"
+
+[param.tbit_bus_500]
+name       = "Bit time on CAN bus output pins with tBIT(TXD) = 500 ns"
+symbol     = "tBIT(BUS)"
+kind       = "electrical"
+scope      = "full"
+min        = 450
+max        = 525
+unit       = "ns"
+conditions = "STB, SHDN = 0 V, RL = 60 ohm, CL = 100 pF, CL(RXD) = 15 pF; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.10, 6.9 Switching Characteristics (continued), Bit time on CAN bus output pins with tBIT(TXD) = 500 ns, tBIT(BUS)"
+
+[param.tbit_bus_200]
+name       = "Bit time on CAN bus output pins with tBIT(TXD) = 200 ns"
+symbol     = "tBIT(BUS)"
+kind       = "electrical"
+scope      = "full"
+min        = 160
+max        = 205
+unit       = "ns"
+conditions = "STB, SHDN = 0 V, RL = 60 ohm, CL = 100 pF, CL(RXD) = 15 pF; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.10, 6.9 Switching Characteristics (continued), Bit time on CAN bus output pins with tBIT(TXD) = 200 ns, tBIT(BUS)"
+
+[param.tbit_bus_125]
+name       = "Bit time on CAN bus output pins with tBIT(TXD) = 125 ns"
+symbol     = "tBIT(BUS)"
+kind       = "electrical"
+scope      = "full"
+min        = 85
+max        = 130
+unit       = "ns"
+conditions = "STB, SHDN = 0 V, RL = 60 ohm, CL = 100 pF, CL(RXD) = 15 pF; limits based on characterization (note 1); TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.10, 6.9 Switching Characteristics (continued), Bit time on CAN bus output pins with tBIT(TXD) = 125 ns, tBIT(BUS)"
+
+[param.tbit_rxd_500]
+name       = "Bit time on RXD output pins with tBIT(TXD) = 500 ns"
+symbol     = "tBIT(RXD)"
+kind       = "electrical"
+scope      = "full"
+min        = 410
+max        = 540
+unit       = "ns"
+conditions = "STB, SHDN = 0 V, RL = 60 ohm, CL = 100 pF, CL(RXD) = 15 pF; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.10, 6.9 Switching Characteristics (continued), Bit time on RXD output pins with tBIT(TXD) = 500 ns, tBIT(RXD)"
+
+[param.tbit_rxd_200]
+name       = "Bit time on RXD output pins with tBIT(TXD) = 200 ns"
+symbol     = "tBIT(RXD)"
+kind       = "electrical"
+scope      = "full"
+min        = 130
+max        = 210
+unit       = "ns"
+conditions = "STB, SHDN = 0 V, RL = 60 ohm, CL = 100 pF, CL(RXD) = 15 pF; TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.10, 6.9 Switching Characteristics (continued), Bit time on RXD output pins with tBIT(TXD) = 200 ns, tBIT(RXD)"
+
+[param.tbit_rxd_125]
+name       = "Bit time on RXD output pins with tBIT(TXD) = 125 ns"
+symbol     = "tBIT(RXD)"
+kind       = "electrical"
+scope      = "full"
+min        = 75
+max        = 135
+unit       = "ns"
+conditions = "STB, SHDN = 0 V, RL = 60 ohm, CL = 100 pF, CL(RXD) = 15 pF; limits based on characterization (note 1); TJ = -40 to 150 degC; typical values at VCC = 3.3 V, 27 degC ambient"
+cite       = "DS p.10, 6.9 Switching Characteristics (continued), Bit time on RXD output pins with tBIT(TXD) = 125 ns, tBIT(RXD)"
+
+[param.lead_span]
+name       = "Overall width across the leads"
+kind       = "mechanical"
+scope      = "na"
+min        = 5.8
+max        = 6.19
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.39, Package Outline D0008A (4214825/C), .228-.244 TYP [5.80-6.19]"
+
+[param.length]
+name       = "Body length"
+kind       = "mechanical"
+scope      = "na"
+min        = 4.81
+max        = 5.0
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.39, Package Outline D0008A (4214825/C), .189-.197 [4.81-5.00]"
+
+[param.width]
+name       = "Body width"
+kind       = "mechanical"
+scope      = "na"
+min        = 3.81
+max        = 3.98
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.39, Package Outline D0008A (4214825/C), .150-.157 [3.81-3.98]"
+
+[param.height]
+name       = "Height"
+kind       = "mechanical"
+scope      = "na"
+max        = 1.75
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.39, Package Outline D0008A (4214825/C), .069 MAX [1.75]"
+
+[param.land_pad_count]
+name       = "Land pattern pad count"
+kind       = "mechanical"
+scope      = "na"
+typ        = 8
+unit       = ""
+conditions = "Example board layout, land pattern example"
+cite       = "DS PDF p.40, Example Board Layout D0008A (4214825/C), 8X on the pads"
+
+[param.land_pad_w]
+name       = "Land pad width (side along the row)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.6
+unit       = "mm"
+conditions = "Example board layout, land pattern example"
+cite       = "DS PDF p.40, Example Board Layout D0008A (4214825/C), 8X (.024) [0.6]"
+
+[param.land_pad_l]
+name       = "Land pad length (side across the row)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.55
+unit       = "mm"
+conditions = "Example board layout, land pattern example"
+cite       = "DS PDF p.40, Example Board Layout D0008A (4214825/C), 8X (.061) [1.55]"
+
+[param.land_pitch]
+name       = "Land pad pitch"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.27
+unit       = "mm"
+conditions = "Example board layout, land pattern example"
+cite       = "DS PDF p.40, Example Board Layout D0008A (4214825/C), 6X (.050) [1.27]"
+
+[param.land_row_span]
+name       = "Land row span (centre to centre of opposite rows)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 5.4
+unit       = "mm"
+conditions = "Example board layout, land pattern example"
+cite       = "DS PDF p.40, Example Board Layout D0008A (4214825/C), (.213) [5.4]"
+
+[land]
+pad_count = "land_pad_count"
+pad_w     = "land_pad_w"
+pad_l     = "land_pad_l"
+pitch     = "land_pitch"
+row_span  = "land_row_span"

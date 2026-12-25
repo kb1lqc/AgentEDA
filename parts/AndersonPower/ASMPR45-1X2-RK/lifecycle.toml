@@ -1,0 +1,14 @@
+# Lifecycle of ASMPR45-1X2-RK (python -m eda.lc). Edited only by eda.lc; promote is the engineer's.
+
+[[rev]]
+n = 1
+hash = "9480323ab7806c83ba8a41ad08a9da8a848e021bbbe477d90ab29e9d5537d55b"
+state = "Draft"
+datasheet_sha256 = "ac39c286d44528efab30061b96df6e64e6eeafb6e154af7a03397d518f45a04f"
+
+[[rev.history]]
+from = ""
+to = "Draft"
+who = "eda.lc"
+date = "2026-12-25"
+reason = "python -m eda.newpart"

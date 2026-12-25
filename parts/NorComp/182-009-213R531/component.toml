@@ -1,0 +1,312 @@
+# 182-009-213R531: NorComp 182 series D-sub, 9 positions, receptacle, female sockets, right angle, 8.08 mm (0.318 in), 4-40 flush inserts, fork board locks, gold flash contacts.
+# Source: drawing 182-YYY-213RYY1 rev 18, read from the page images 2026-12-25. Symbol from the KiCad library, 3D model from NorComp (NOTICE.md).
+# Footprint drawn for this library from Recommended PCB Layout; pad diameters are ours, holes and spacing are the sheet's. Compared by hand and with the 3D model.
+# The 3D model is the plain-hole version: no inserts and no board locks are drawn in it.
+# Open items: mating cycles and current derating are not printed. Male and female cable ends need 4-40 jackscrews; option 56 has the hex standoffs fitted.
+
+[part]
+value           = "182-009-213R531"
+mpn             = "182-009-213R531"
+manufacturer    = "NorComp"
+description     = "D-sub 9 position receptacle, female sockets, right angle through-hole, 5 A, 250 V, 4-40 inserts, board locks"
+category        = "connector_dsub"
+package         = "182 series, 9 positions, right angle through-hole"
+datasheet_url   = "https://content.norcomp.net/rohspdfs/Connectors/18Y/182/182-yyy-213Ryy1.pdf"
+datasheet_file  = "docs/datasheets/182-yyy-213Ryy1.pdf"
+datasheet_rev   = "182-YYY-213RYY1 rev 18"
+datasheet_date  = "2005-03"
+kicad_symbol    = "182-009-213R531.kicad_sym"
+kicad_footprint = "182-009-213R531.kicad_mod"
+step            = "182-009-213R531.step"
+
+[ratings]
+Voltage = "v_max"
+Current = "i_max"
+Temperature = "t_op"
+
+[model]
+length = "flange_width"
+width = "depth"
+height = "height"
+below_board = "pin_below"
+
+[[pin]]
+number   = "1"
+name     = "1"
+type     = "passive"
+function = "Contact 1: upper row seen from the front, 1 of 5 from the right. The board assigns the signal"
+cite     = "DS p.1, front view (PIN 1) and bottom view (1, 13, 14, 25 marked on the 25-pin drawing)"
+
+[[pin]]
+number   = "2"
+name     = "2"
+type     = "passive"
+function = "Contact 2: upper row seen from the front, 2 of 5 from the right. The board assigns the signal"
+cite     = "DS p.1, front view (PIN 1) and bottom view (1, 13, 14, 25 marked on the 25-pin drawing)"
+
+[[pin]]
+number   = "3"
+name     = "3"
+type     = "passive"
+function = "Contact 3: upper row seen from the front, 3 of 5 from the right. The board assigns the signal"
+cite     = "DS p.1, front view (PIN 1) and bottom view (1, 13, 14, 25 marked on the 25-pin drawing)"
+
+[[pin]]
+number   = "4"
+name     = "4"
+type     = "passive"
+function = "Contact 4: upper row seen from the front, 4 of 5 from the right. The board assigns the signal"
+cite     = "DS p.1, front view (PIN 1) and bottom view (1, 13, 14, 25 marked on the 25-pin drawing)"
+
+[[pin]]
+number   = "5"
+name     = "5"
+type     = "passive"
+function = "Contact 5: upper row seen from the front, 5 of 5 from the right. The board assigns the signal"
+cite     = "DS p.1, front view (PIN 1) and bottom view (1, 13, 14, 25 marked on the 25-pin drawing)"
+
+[[pin]]
+number   = "6"
+name     = "6"
+type     = "passive"
+function = "Contact 6: lower row seen from the front, 1 of 4 from the right. The board assigns the signal"
+cite     = "DS p.1, front view (PIN 1) and bottom view (1, 13, 14, 25 marked on the 25-pin drawing)"
+
+[[pin]]
+number   = "7"
+name     = "7"
+type     = "passive"
+function = "Contact 7: lower row seen from the front, 2 of 4 from the right. The board assigns the signal"
+cite     = "DS p.1, front view (PIN 1) and bottom view (1, 13, 14, 25 marked on the 25-pin drawing)"
+
+[[pin]]
+number   = "8"
+name     = "8"
+type     = "passive"
+function = "Contact 8: lower row seen from the front, 3 of 4 from the right. The board assigns the signal"
+cite     = "DS p.1, front view (PIN 1) and bottom view (1, 13, 14, 25 marked on the 25-pin drawing)"
+
+[[pin]]
+number   = "9"
+name     = "9"
+type     = "passive"
+function = "Contact 9: lower row seen from the front, 4 of 4 from the right. The board assigns the signal"
+cite     = "DS p.1, front view (PIN 1) and bottom view (1, 13, 14, 25 marked on the 25-pin drawing)"
+
+[[pin]]
+number   = "SH"
+name     = "SHIELD"
+type     = "passive"
+function = "Metal shell, through the two board locks in the 3.2 mm holes"
+cite     = "DS p.1, Recommended PCB Layout, diameter 3.2; DS p.2, hardware option 53, board locks in hole"
+
+[param.v_max]
+name       = "Working voltage"
+kind       = "abs_max"
+scope      = "na"
+max        = 250
+unit       = "V"
+conditions = "AC or DC not stated"
+cite       = "DS p.1, Electrical, Working Voltage"
+unchecked  = "contact to contact; owner: module"
+
+[param.i_max]
+name       = "Current rating"
+kind       = "abs_max"
+scope      = "na"
+max        = 5
+unit       = "A"
+conditions = "5 AMPS MAX; contacts loaded and ambient not stated"
+cite       = "DS p.1, Electrical, Current Rating"
+unchecked  = "not a voltage; owner: module"
+note       = "The sheet gives no derating for many loaded contacts or for ambient."
+
+[param.v_withstand]
+name       = "Dielectric strength"
+kind       = "electrical"
+scope      = "na"
+max        = 1000
+unit       = "V"
+conditions = "AC rms, test voltage"
+cite       = "DS p.1, Electrical, Dielectric Strength"
+
+[param.r_ins]
+name       = "Insulation resistance"
+kind       = "electrical"
+scope      = "na"
+min        = 1000
+unit       = "Mohm"
+conditions = ""
+cite       = "DS p.1, Electrical, Insulation Resistance"
+
+[param.r_contact]
+name       = "Contact resistance"
+kind       = "electrical"
+scope      = "na"
+max        = 15
+unit       = "mohm"
+conditions = ""
+cite       = "DS p.1, Electrical, Contact Resistance"
+
+[param.t_op]
+name       = "Temperature"
+kind       = "rec_op"
+scope      = "na"
+min        = -55
+max        = 105
+unit       = "degC"
+conditions = ""
+cite       = "DS p.1, Electrical, Temperature"
+check_ambient = true
+
+[param.flange_width]
+name       = "Flange width, A"
+kind       = "mechanical"
+scope      = "na"
+min        = 30.43
+typ        = 30.81
+max        = 31.19
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, DIMENSIONS table, 009, A"
+
+[param.screw_spacing]
+name       = "Screw hole spacing, B"
+kind       = "mechanical"
+scope      = "na"
+min        = 24.74
+typ        = 24.99
+max        = 25.24
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, DIMENSIONS table, 009, B"
+
+[param.shell_width]
+name       = "Shell width, C"
+kind       = "mechanical"
+scope      = "na"
+min        = 16.05
+typ        = 16.3
+max        = 16.55
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, DIMENSIONS table, 009, C"
+
+[param.height]
+name       = "Flange height above the board"
+kind       = "mechanical"
+scope      = "na"
+min        = 12.4
+typ        = 12.55
+max        = 12.7
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, front view, 12.55"
+note       = "Tolerance from the title block, +/-0.15 mm."
+
+[param.depth]
+name       = "Depth, shell front to rear of body"
+kind       = "mechanical"
+scope      = "na"
+min        = 18.05
+typ        = 18.3
+max        = 18.55
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, bottom view, 18.3 +/-0.25"
+
+[param.shell_depth]
+name       = "Shell length in front of the flange"
+kind       = "mechanical"
+scope      = "na"
+min        = 5.65
+typ        = 5.9
+max        = 6.15
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, side view, 5.9 +/-0.25"
+
+[param.pin_below]
+name       = "Pin length below the board seat"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.8
+typ        = 3.18
+max        = 3.56
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, front view, 3.18 +/-0.38"
+
+[param.pcb_pitch]
+name       = "PCB hole pitch in a row"
+kind       = "mechanical"
+scope      = "na"
+typ        = 2.77
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Recommended PCB Layout, 2.77 TYP."
+
+[param.pcb_row_pitch]
+name       = "PCB row spacing"
+kind       = "mechanical"
+scope      = "na"
+typ        = 2.84
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Recommended PCB Layout, 2.84"
+
+[param.pcb_lock_offset]
+name       = "Board lock hole centre to the middle of the pattern, D"
+kind       = "mechanical"
+scope      = "na"
+typ        = 12.5
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, DIMENSIONS table, 009, D"
+
+[param.pcb_hole]
+name       = "PCB contact hole diameter"
+kind       = "mechanical"
+scope      = "na"
+min        = 1.06
+typ        = 1.19
+max        = 1.32
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Recommended PCB Layout, diameter 1.19"
+note       = "Hole tolerance from the title block, +/-0.13 mm."
+
+[param.pcb_lock_hole]
+name       = "PCB board lock hole diameter"
+kind       = "mechanical"
+scope      = "na"
+min        = 3.07
+typ        = 3.2
+max        = 3.33
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Recommended PCB Layout, diameter 3.2"
+note       = "Hole tolerance from the title block, +/-0.13 mm."
+
+[param.row_to_flange]
+name       = "Flange face to the front row of contacts"
+kind       = "mechanical"
+scope      = "na"
+min        = 7.93
+typ        = 8.08
+max        = 8.23
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, side view, 8.08"
+note       = "Tolerance from the title block, +/-0.15 mm."
+
+[param.lock_to_flange]
+name       = "Flange face to the board lock holes"
+kind       = "mechanical"
+scope      = "na"
+min        = 9.25
+typ        = 9.5
+max        = 9.75
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, bottom view, 9.5 +/-0.25"
