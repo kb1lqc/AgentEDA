@@ -56,7 +56,7 @@ PASS: eda.check INA821IDGK. The part is unreviewed.
   picture of the page agree on every number. They are unreviewed like any new row.
 - The script asked <n> questions; I answered <n> from the page and kept <n> as a rule for Texas Instruments parts.
 - One is yours: <question>.
-- No STEP model: step = "none" (open item).
+- No STEP file came with it: the script drew the 3D model from the package outline (DS PDF p.40), 4.90 x 3.00 x 1.10 mm. Its size rows are unreviewed.
 - The table prints a pin type that disagrees with the symbol on pins 2 and 3; I kept the symbol's and noted why.
 Next: /review INA821IDGK
 ```
@@ -65,7 +65,7 @@ In a cloud session, give the datasheet URL and upload the vendor zip (or the fil
 ```
 > /import-part TexasInstruments INA821IDGK https://www.ti.com/lit/ds/symlink/ina821.pdf  [uploaded: ul_INA821IDGK.zip]
 
-Downloaded the datasheet. Filed the zip: symbol OK, footprint OK, step none (open item).
+Downloaded the datasheet. Filed the zip: symbol OK, footprint OK, no STEP file (the import draws one).
 ...
 ```
 If anything is missing, Claude names exactly what to get ("the KiCad 6+ footprint of the DGK0008A package"; a vendor
@@ -87,9 +87,9 @@ Claude reads the graph from its drawn lines and says which curve it took. Here t
 of Diagram 3 (DS p.7, case at 25 degC); the library's own row says 19.1 A. For the models it lists each one whose height or
 position does not match the datasheet:
 ```
-PASS: 26 OK, 0 DIFF, 8 UNCHECKED
+PASS: 67 OK, 0 DIFF, 0 UNCHECKED
 ```
-`UNCHECKED` parts have no separate STEP file to measure.
+An `UNCHECKED` part would have no STEP file to measure. Claude can draw a missing model from the datasheet dimensions: ask for it.
 
 ## 4. Review and stamp
 

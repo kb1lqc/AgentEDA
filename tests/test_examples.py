@@ -35,7 +35,7 @@ def test_new_part_section2(tmp_path):
     rc, lines = newpart.new_part("TexasInstruments", "INA821COPY", "https://www.ti.com/lit/ds/symlink/ina821.pdf",
                                  root=tmp_path)
     assert rc == 0
-    assert "step | UNSURE | no STEP: step = \"none\", open item" in lines
+    assert "step | UNSURE | no STEP: step = \"none\"; eda.intake fill draws one from the datasheet sizes" in lines
     assert lines[-1] == "PASS: newpart TexasInstruments/INA821COPY, 0 FAIL"
     text = (tmp_path / "parts" / "TexasInstruments" / "INA821COPY" / "component.toml").read_text()
     assert 'number   = "1"\nname     = "-IN"\ntype     = "input"' in text

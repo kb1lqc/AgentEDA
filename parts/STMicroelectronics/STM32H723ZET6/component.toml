@@ -27786,3 +27786,6 @@ unit       = "MHz"
 conditions = "1.62 <VDD< 3.6 V; test setup above the table: Output speed is set to OSPEEDRy[1:0] = 11; Capacitive load CL=30 pF; Measurement points are done at CMOS levels: 0.5VDD; VOS level set to VOS0"
 cite       = "DS p.214, Table 120. Dynamics SWD characteristics, SWCLK clock frequency, 1/tc(SWCLK), 1.62 <VDD< 3.6 V"
 origin     = "script"
+
+[model]
+height = "mech_a"

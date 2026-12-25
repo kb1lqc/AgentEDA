@@ -1467,3 +1467,36 @@ row_span  = "land_row_span"
 
 [pins]
 reviewed = "kb1lqc 2026-11-26 285bf2bbd55a"
+
+[param.lead_span]
+name       = "Length over the leads"
+kind       = "mechanical"
+scope      = "na"
+min        = 4.7
+max        = 5.1
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.35, Package Outline DGX0019A, 5.1 / 4.7 TYP"
+
+[param.body_l]
+name       = "Body length, along the lead rows"
+kind       = "mechanical"
+scope      = "na"
+min        = 5.0
+max        = 5.2
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.35, Package Outline DGX0019A, 5.2 / 5.0"
+
+[param.height]
+name       = "Height"
+kind       = "mechanical"
+scope      = "na"
+max        = 1.1
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.35, Package Outline DGX0019A, 1.1 MAX"
+
+[model]
+length = "body_l"
+width = "lead_span"

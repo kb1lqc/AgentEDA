@@ -336,3 +336,8 @@ conditions = "Percentage of the 25 degC rating; 100 % up to 25 degC, straight li
 cite       = "DS p.4, Figure 3 Peak Pulse Power Derating Curve"
 curve      = true
 note       = "Read off the graph: the line meets the 60 % grid line at 150 degC."
+
+[model]
+length = "dim_g"
+width = "dim_c"
+height = "dim_d"

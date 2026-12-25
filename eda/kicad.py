@@ -638,12 +638,13 @@ def _standalone(base, value, name):
 def build(out=None, root=None):
     """Build the library into out (default out/kicad). Returns (problems, counts); writes nothing on a problem."""
     from . import ratings, series
+    from .step import draw_text
     from .newpart import read_used
     from .part import ROOT, merge_variant, part_dirs, read_toml, variants_of
     from .units import eng
     root = Path(root) if root else ROOT
     out = Path(out) if out else root / "out" / "kicad"
-    used, symbols, footprints, steps, problems = read_used(root / "parts" / "series_used.toml"), [], {}, {}, []
+    used, symbols, footprints, steps, problems, bare = read_used(root / "parts" / "series_used.toml"), [], {}, {}, [], []
     by_series = {}
     for pn, s in used.items():
         by_series.setdefault(s.split("/")[-1], []).append(pn)
@@ -686,8 +687,17 @@ def build(out=None, root=None):
             _set_ratings(sym, found, " ".join(w for w in (mpn, alias) if w), shown, orig)
             symbols.append((group, sym))
         footprints[value] = _footprint_text(folder, info)
-        if info.get("step", "none") not in ("none", "embedded"):
+        if (data.get("model") or {}).get("draw"):  # drawn here from the rows, so the export cannot lag behind them
+            try:
+                steps[value] = draw_text(folder, data)
+                if info.get("step") in (None, "none"):
+                    problems.append(f"{value}: [model] draw is set but step names no file")
+            except (ValueError, KeyError) as e:
+                problems.append(f"{value}: 3D model cannot be drawn: {e}")
+        elif info.get("step", "none") not in ("none", "embedded"):
             steps[value] = folder / info["step"]
+        elif info.get("step", "none") == "none":
+            bare.append(value)
     if problems:
         return problems, {}
     if out.exists():
@@ -704,12 +714,16 @@ def build(out=None, root=None):
     for value, text in sorted(footprints.items()):
         (out / f"{LIB}.pretty" / f"{value}.kicad_mod").write_text(text, encoding="utf-8")
     for value, src in sorted(steps.items()):
-        shutil.copyfile(src, out / f"{LIB}.3dshapes" / f"{value}.step")
+        to = out / f"{LIB}.3dshapes" / f"{value}.step"
+        if isinstance(src, str):
+            to.write_text(src, encoding="utf-8", newline="\n")
+        else:
+            shutil.copyfile(src, to)
     for kind, entries in (("sym", [(symlib(g), f"{symlib(g)}.kicad_sym") for g in GROUPS]), ("fp", [(LIB, f"{LIB}.pretty")])):
         rows = "".join(f'\t(lib (name "{n}") (type "KiCad") (uri "${{AGENTEDA_KICAD}}/{u}") (options "") '
                        f'(descr "AgentEDA parts library"))\n' for n, u in entries)
         (out / f"{kind}-lib-table").write_text(f"({kind}_lib_table\n\t(version 7)\n{rows})\n", encoding="utf-8")
-    return [], {"symbols": len(symbols), "footprints": len(footprints), "3d models": len(steps), "libraries": per_lib}
+    return [], {"symbols": len(symbols), "footprints": len(footprints), "3d models": len(steps), "libraries": per_lib, "no 3d model": bare}
 
 
 VAR = "AGENTEDA_KICAD"
@@ -789,10 +803,12 @@ def main(argv=None):
     for p in problems[:20]:
         print(p)
     if problems:
-        print(f"FAIL: {len(problems)} parts whose symbol, footprint and [[pin]] numbers disagree; nothing written")
+        print(f"FAIL: {len(problems)} problems (pin numbers that disagree, or a 3D model that cannot be drawn); nothing written")
         return 1
-    libs = counts.pop("libraries")
+    libs, bare = counts.pop("libraries"), counts.pop("no 3d model")
     print("PASS: out/kicad/ " + ", ".join(f"{n} {k}" for k, n in counts.items()))
+    if bare:
+        print(f"no 3D model: {', '.join(bare)}")
     print("symbols per library: " + ", ".join(f"{symlib(g)} {n}" for g, n in libs.items()))
     return 0
 

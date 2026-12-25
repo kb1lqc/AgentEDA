@@ -72,7 +72,7 @@ documented.
    template and pin skeleton, copies and indexes the PDF into `out/ds/<Value>/` and checks each pin against the
    datasheet (OK pins are verified by the script; UNSURE ones you check by hand).
 4. Set `category`, `package` and `description`, then run `.venv/bin/python -m eda.intake fill <Value>`: it writes the
-   rows, pin functions, land map and model check that scripts can settle and lists the rest as questions (docs/CLI.md
+   rows, pin functions, land map, body and lead sizes and 3D model that scripts can settle and lists the rest as questions (docs/CLI.md
    section 17). Work through that list only: do not reread rows it wrote. For what is left, read the table crops under
    `out/ds/<Value>/crops/` (rerun `eda.extract.ds_index` for figures; `eda.extract.curves` reads values off a graph) to fill
    `component.toml`: function and cite for every pin, one `[param.<key>]` row per datasheet number. Add a `[land]`
@@ -87,6 +87,10 @@ documented.
    operating row that limits a pin voltage, list its pins in `check_pins` (with `min_ref` / `max_ref` for a row
    stated against another pin) and set `check_ambient = true` on the operating temperature row: `eda.stress` reads
    them.
+   Every part ends with a 3D model. A maker's STEP stays when `eda.step` finds it OK. Without one the script draws it from the cited sizes: your
+   part is only its questions (read the size rows it names from the outline page, then run `fill` again) and, for a kind of part with no shape
+   yet, a new shape with its `NEEDS` and `KINDS` lines in `eda/step_shapes.py` and a test. Never draw or edit a STEP file by hand, never take
+   a size from the footprint or a similar part. Look at a new shape once (rendered) and show the engineer the picture.
 5. `.venv/bin/python -m eda.extract.table_xcheck <pdf> parts/<Mfr>/<Value>/component.toml` cross-checks the rows
    (the PDF is the part's `datasheet_file`). It is a check, never a source; adjudicate every DISAGREE and UNSURE
    against the page image.
@@ -102,6 +106,7 @@ documented.
   tables. Every symbol carries its `[ratings]` rows as fields, as printed (no per-field review state: the
   `Lifecycle` field says how far the part is; row states stay in `eda.review`), a ratings line at the head of its Description, and value aliases (`10k`, `100n`) and package
   words in its keywords, so KiCad's chooser finds parts by rating. It fails, writing nothing, when a part's symbol, footprint and `[[pin]]` numbers disagree.
+  A part with `[model] draw` gets its 3D model drawn from its rows in the build itself, so the export always follows `component.toml`; the build names every part without a model.
 - After a build, when `kicad-cli` exists, load it: `kicad-cli sym export svg` and `fp export svg` on the output (see
   docs/CLI.md). Report the counts.
 - `eda.kicad install` changes the engineer's own KiCad config (library tables and the `AGENTEDA_KICAD` path

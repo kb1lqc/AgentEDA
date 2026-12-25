@@ -21,7 +21,7 @@ datasheet_date = "2023-12-11"
 temp_grade     = "-65 to +170 degC"          # informational; the number lives in a param (operating range, DS p.2)
 kicad_symbol    = "WSK2512.kicad_sym"
 kicad_footprint = "WSK2512.kicad_mod"
-step            = "none"                     # no STEP in docs/vendor (open item)
+step            = "WSK2512.step"
 
 # Series of the WSK2512 model for 0.005 to 0.2 ohm (value set: decade table, Vishay Dale document 30117, "WSL Type
 # Resistors"; the WSK datasheet does not reference that table: open item). The single part WSK2512R0250D stays a
@@ -572,3 +572,9 @@ reviewed = "kb1lqc 2026-11-26 9ac15ff224f5"
 
 [footprint]
 reviewed = "kb1lqc 2026-12-19 ba6ce6eef24e"
+
+[model]
+draw = "kelvin_strip"
+height = "dim_h"
+length = "dim_l"
+width = "dim_w"

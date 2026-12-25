@@ -1,7 +1,8 @@
 # ASE-50.000MHZ-LR-T: Abracon ASE 50 MHz CMOS oscillator, +/-25 ppm over -40 to +85 degC. Source: ASE Series datasheet revised 02-18-22, read from the page images 2026-12-25.
 # Decode (DS p.3): 50.000 = frequency in MHz, L = -40 to +85 degC, R = +/-25 ppm overall, T = 1000 pcs/reel. The sheet prints the code with dashes (-L-R-T); distributors list both spellings.
 # Symbol and footprint from the KiCad library (NOTICE.md); the footprint pads equal the datasheet land pattern. Pad 4 of the sheet's table is Vdd, pad 3 the output.
-# Open items: no 3D model (the KiCad library lists the name but holds no file); no phase noise row (the DP83826 sheet asks for one, SNLS647I p.17); no absolute maximum table;
+# 3D model drawn by `eda.step draw` from the dimension rows; the lid, its height and the corner notches are not dimensioned on the sheet.
+# Open items: no phase noise row (the DP83826 sheet asks for one, SNLS647I p.17); no absolute maximum table;
 #   "Overall Frequency Stability" does not say what it includes, so first-year aging is a separate row to add on top.
 
 [part]
@@ -17,7 +18,7 @@ datasheet_rev   = "02-18-22"
 datasheet_date  = "2022-02"
 kicad_symbol    = "ASE-50.000MHZ-LR-T.kicad_sym"
 kicad_footprint = "ASE-50.000MHZ-LR-T.kicad_mod"
-step            = "none"
+step            = "ASE-50.000MHZ-LR-T.step"
 
 [ratings]
 Frequency = "f_nom"
@@ -273,3 +274,42 @@ typ        = 1.65
 unit       = "mm"
 conditions = ""
 cite       = "DS p.5, Mechanical Dimensions, Recommended land pattern, (1.65)"
+
+[param.term_l]
+name       = "Terminal length along the part"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.9
+unit       = "mm"
+conditions = ""
+cite       = "DS p.5, Mechanical Dimensions, Bottom view, (0.9)"
+
+[param.term_w]
+name       = "Terminal width across the part"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.65
+unit       = "mm"
+conditions = ""
+cite       = "DS p.5, Mechanical Dimensions, Bottom view, (0.65)"
+
+[param.term_gap_l]
+name       = "Gap between terminals along the part"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.2
+unit       = "mm"
+conditions = ""
+cite       = "DS p.5, Mechanical Dimensions, Bottom view, (1.2)"
+
+[param.term_gap_w]
+name       = "Gap between terminals across the part"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.0
+unit       = "mm"
+conditions = ""
+cite       = "DS p.5, Mechanical Dimensions, Bottom view, (1.0)"
+
+[model]
+draw = "ceramic_can"

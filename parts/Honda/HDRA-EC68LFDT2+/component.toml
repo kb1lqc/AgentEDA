@@ -11,7 +11,7 @@
 # Ratings: the series catalog prints 30 V AC, 0.3 A and 250 V AC; the maker's product table (product.minebeamitsumi.com) lists 0.5 A and 350 V AC for a minute for its HDRA parts. The lower, printed values are here.
 # Open item: neither PDF prints an operating temperature. The product table lists -55 to 85 degC; ask the maker for the specification sheet.
 # Open item: the drawings do not say that board locks and hold-downs connect to the shell. Check with a meter before relying on them for the shield.
-# Open item: no 3D model.
+# 3D model drawn by `eda.step draw` from the dimension rows; what the drawing does not dimension is a drawing choice in eda/step_shapes.py.
 
 [part]
 value           = "HDRA-EC68LFDT2+"
@@ -26,7 +26,7 @@ datasheet_rev   = "not printed"
 datasheet_date  = "not printed"
 kicad_symbol    = "HDRA-EC68LFDT2+.kicad_sym"
 kicad_footprint = "HDRA-EC68LFDT2+.kicad_mod"
-step            = "none"
+step            = "HDRA-EC68LFDT2+.step"
 
 [ratings]
 Voltage = "v_max"
@@ -665,3 +665,188 @@ max        = 41.95
 unit       = "mm"
 conditions = "2 holes, 1.75 mm"
 cite       = "DS PDF p.16, Recommended PCB layout, 41.9"
+
+[param.flange_l]
+name       = "Flange length"
+kind       = "mechanical"
+scope      = "na"
+min        = 42.5
+typ        = 42.7
+max        = 42.9
+unit       = "mm"
+conditions = ""
+cite       = "DS p.3 (HDRA-E_LFDT.pdf), front view, 42.7+/-0.2"
+
+[param.shell_l]
+name       = "Shell length"
+kind       = "mechanical"
+scope      = "na"
+typ        = 31.65
+unit       = "mm"
+conditions = ""
+cite       = "DS p.3 (HDRA-E_LFDT.pdf), front view, 31.65"
+
+[param.shell_w]
+name       = "Shell width"
+kind       = "mechanical"
+scope      = "na"
+typ        = 3.46
+unit       = "mm"
+conditions = ""
+cite       = "DS p.3 (HDRA-E_LFDT.pdf), front view, 3.46"
+
+[param.cavity_l]
+name       = "Opening length"
+kind       = "mechanical"
+scope      = "na"
+min        = 28.25
+typ        = 28.3
+max        = 28.35
+unit       = "mm"
+conditions = ""
+cite       = "DS p.3 (HDRA-E_LFDT.pdf), front view, 28.3+/-0.05"
+
+[param.screw_span]
+name       = "Lock screw hole spacing"
+kind       = "mechanical"
+scope      = "na"
+typ        = 37.7
+unit       = "mm"
+conditions = ""
+cite       = "DS p.3 (HDRA-E_LFDT.pdf), front view, 37.7"
+
+[param.contact_pitch]
+name       = "Contact pitch on the mating side"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.72
+typ        = 0.8
+max        = 0.88
+unit       = "mm"
+conditions = ""
+cite       = "DS p.3 (HDRA-E_LFDT.pdf), front view, 0.8+/-0.08"
+
+[param.flange_w]
+name       = "Flange height"
+kind       = "mechanical"
+scope      = "na"
+typ        = 5.0
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1 (HDRA-EC68FDT.pdf), front view, 5"
+note       = "The right angle sheet does not print it. The upright type HDRA-EC68FDT+ has the same shell and flange; the drawing scales to 5.0 mm."
+
+[param.depth]
+name       = "Depth over the shell"
+kind       = "mechanical"
+scope      = "na"
+min        = 14.2
+typ        = 14.7
+max        = 15.2
+unit       = "mm"
+conditions = ""
+cite       = "DS p.3 (HDRA-E_LFDT.pdf), top view, 14.7+/-0.5"
+
+[param.body_d]
+name       = "Depth behind the flange face"
+kind       = "mechanical"
+scope      = "na"
+min        = 9.2
+typ        = 9.5
+max        = 9.8
+unit       = "mm"
+conditions = ""
+cite       = "DS p.3 (HDRA-E_LFDT.pdf), top view, 9.5+/-0.3"
+
+[param.shell_out]
+name       = "Shell out of the flange face, derived 14.7 - 9.5"
+kind       = "mechanical"
+scope      = "na"
+typ        = 5.2
+unit       = "mm"
+conditions = ""
+cite       = "DS p.3 (HDRA-E_LFDT.pdf), top view, 14.7 and 9.5"
+note       = "DERIVED, not printed: the difference of the two printed depths."
+
+[param.height]
+name       = "Height above the board"
+kind       = "mechanical"
+scope      = "na"
+min        = 5.7
+typ        = 6.0
+max        = 6.3
+unit       = "mm"
+conditions = ""
+cite       = "DS p.3 (HDRA-E_LFDT.pdf), side view, 6+/-0.3"
+
+[param.axis_z]
+name       = "Connector centre line above the board"
+kind       = "mechanical"
+scope      = "na"
+min        = 3.35
+typ        = 3.5
+max        = 3.65
+unit       = "mm"
+conditions = ""
+cite       = "DS p.3 (HDRA-E_LFDT.pdf), side view, 3.5+/-0.15"
+
+[param.lock_t]
+name       = "Board lock thickness"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.3
+unit       = "mm"
+conditions = ""
+cite       = "DS p.3 (HDRA-E_LFDT.pdf), front view, 0.3"
+
+[param.lock_to_front]
+name       = "Board lock to the flange face"
+kind       = "mechanical"
+scope      = "na"
+typ        = 6.55
+unit       = "mm"
+conditions = ""
+cite       = "DS p.3 (HDRA-E_LFDT.pdf), side view, 6.55"
+
+[param.peg_to_front]
+name       = "Location peg to the flange face"
+kind       = "mechanical"
+scope      = "na"
+typ        = 3.925
+unit       = "mm"
+conditions = ""
+cite       = "DS p.3 (HDRA-E_LFDT.pdf), side view, 3.925"
+
+[param.peg_w]
+name       = "Location peg width, front to back"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.55
+unit       = "mm"
+conditions = ""
+cite       = "DS p.3 (HDRA-E_LFDT.pdf), side view, 1.55"
+
+[param.leg_t]
+name       = "Location peg thickness, along the rows"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.8
+unit       = "mm"
+conditions = ""
+cite       = "DS p.3 (HDRA-E_LFDT.pdf), front view, 0.8"
+
+[param.row_half]
+name       = "Contact rows from the centre line"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.98
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1 (HDRA-EC68FDT.pdf), CONTACT DETAIL, 0.98"
+note       = "The right angle sheet does not print it; the mating side is the same."
+
+[model]
+draw = "vhdci_right_angle"
+length = "flange_l"
+width = "depth"
+below_board = "l_lock"

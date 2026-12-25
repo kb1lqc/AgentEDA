@@ -18,7 +18,7 @@ datasheet_date  = "2020-06"
 temp_grade      = "-40 to 125 degC"
 kicad_symbol    = "INA821IDGK.kicad_sym"
 kicad_footprint = "INA821IDGK.kicad_mod"
-step            = "embedded"
+step            = "INA821IDGK.step"
 
 # Ordering: DS PDF p.35, Package Option Addendum, INA821IDGKR: VSSOP (DGK) 8 pins, 2500 LARGE T&R, Active,
 #   lead finish "NIPDAU | SN", MSL Level-2-260C-1 YEAR, Op temp -40 to 125 C.
@@ -1124,3 +1124,36 @@ pad_w     = "land_pad_w"
 pad_l     = "land_pad_l"
 pitch     = "land_pitch"
 row_span  = "land_row_span"
+
+[param.lead_span]
+name       = "Length over the leads"
+kind       = "mechanical"
+scope      = "na"
+min        = 4.75
+max        = 5.05
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.40, Package Outline DGK0008A, 5.05 / 4.75 TYP"
+
+[param.body_l]
+name       = "Body length, along the lead rows"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.9
+max        = 3.1
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.40, Package Outline DGK0008A, 3.1 / 2.9 (vertical)"
+
+[param.height]
+name       = "Height"
+kind       = "mechanical"
+scope      = "na"
+max        = 1.1
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.40, Package Outline DGK0008A, 1.1 MAX"
+
+[model]
+length = "lead_span"
+width = "body_l"

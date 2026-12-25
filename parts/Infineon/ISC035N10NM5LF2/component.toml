@@ -2030,3 +2030,23 @@ unit       = "S"
 conditions = "gfs |VDS|>=2|ID|RDS(on)max, ID=50 A; at T =25 degC, unless otherwise specified (table header)"
 cite       = "DS p.5, Table 4 Static characteristics, Transconductance, gfs |VDS|>=2|ID|RDS(on)max, ID=50 A"
 origin     = "script"
+
+[param.height]
+name       = "Package height, A"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.9
+max        = 1.2
+unit       = "mm"
+conditions = ""
+cite       = "DS p.12, Figure 1 Outline PG-TDSON-8, A"
+
+[param.width]
+name       = "Width over the tie bars, D3"
+kind       = "mechanical"
+scope      = "na"
+min        = 4.8
+max        = 5.61
+unit       = "mm"
+conditions = ""
+cite       = "DS p.12, Figure 1 Outline PG-TDSON-8, D3"

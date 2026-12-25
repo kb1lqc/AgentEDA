@@ -11,21 +11,25 @@
         so its review mark, does not change.
 
     python -m eda.step draw <Value>
-        Draws the part's .step from its datasheet rows and checks it. The part names the shape in [model] draw; the one shape is
-        "stacked_frame" (two chip capacitors in a metal frame). Nominal length and width, HIGHEST height (for clearance), and
-        the foot of row `term_l`. For a part whose maker's model may not be shared here. It never replaces a file it did not draw.
+        Draws the part's .step from its datasheet rows and checks it, for a part that has no usable model from its maker. The part
+        names the shape in [model] draw (eda/step_shapes.py lists the shapes and the rows each one reads); the sizes are nominal
+        (stacked_frame: the HIGHEST height). It never replaces a file it did not draw.
 
 Checks:
+  drawn     a model this script drew is exactly what its rows and footprint give now.
   seated    the lowest point is at the board surface (SEAT_TOL_MM): a model on edge or sunk into the board fails. The
             finding names the quarter turns that lay it flat. A part whose pins or shell stakes go through the board
             names their datasheet length in [model] (below_board = "<param key>"): the lowest point must then lie that
             far below the surface, and the height is counted from the surface.
-  turned    the long side of the model runs along the long side of the pads (skipped for near-square outlines).
+  turned    the long side of the model runs along the long side of the pads (skipped for near-square outlines and
+            for a model this script drew: its terminals stand in the pads by construction).
   height, length, width
             the size is inside the datasheet row's min and max (SIZE_TOL_MM allowed). Rows come from an optional
             [model] table in component.toml (height = "<param key>", or a list of keys), else from mechanical rows whose
             key says so: length, width, thickness_t, dim_l, dim_w, dim_t, with any suffix. With several rows (one per
-            dielectric) the union of their ranges counts. A size with no row is listed as `no row`, never as OK.
+            dielectric) the union of their ranges counts. A row with only a typ counts as that size exactly. A size with no row is
+            listed as `no row`, never as OK. Solids whose name starts with [model] flexible (the EMI fingers of a jack, which
+            the maker leaves out of the body size) are left out of the size.
 UNCHECKED: step = "none" or "embedded", or a file this reader cannot place (no known length unit, no vertices).
 
 The size is the bounding box of the solids' vertices, assembly placements and units applied. It equals OpenCASCADE's
@@ -37,7 +41,7 @@ import re
 import sys
 from pathlib import Path
 
-from . import kicad, step_draw
+from . import kicad, step_draw, step_shapes
 from .part import find, part_dirs, read_toml
 
 SEAT_TOL_MM = 0.15  # DESIGN CHOICE: package standoff and vendor rounding stay below this
@@ -56,11 +60,14 @@ def _refs(text):
 class Step:
     """Entities of a STEP file and the placed vertices of its solids, in mm."""
 
-    def __init__(self, text):
+    def __init__(self, text, skip=None):
+        """skip: leave out the solids whose name starts with this."""
         text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
         self.e = {int(i): b for i, b in re.findall(r"#(\d+)\s*=\s*(.*?);\s*(?=#|ENDSEC)", text, re.S)}
         if not self.e:
             raise ValueError("no STEP entities")
+        if skip:
+            self.e = {i: b for i, b in self.e.items() if not b.startswith(f"MANIFOLD_SOLID_BREP('{skip}")}
 
     def _vec(self, i):
         m = re.search(r"\(\s*([^()]*)\)\s*\)\s*$", self.e[i])
@@ -121,6 +128,13 @@ class Step:
                 same.setdefault(a, set()).add(c)
                 same.setdefault(c, set()).add(a)
 
+        for i, b in reps.items():  # a solid placed as a mapped item: the same as an assembly placement
+            for k in _refs(b):
+                if self.e.get(k, "").startswith("MAPPED_ITEM"):
+                    source, target = _refs(self.e[k])[-2:]
+                    origin, child = _refs(self.e[source])[-2:]
+                    placed.append((child, i, self._axes(origin, self._scale(child)), self._axes(target, self._scale(i))))
+
         def group(i):
             seen, todo = {i}, [i]
             while todo:
@@ -146,9 +160,7 @@ class Step:
                 seen.add(j)
                 if body.startswith("VERTEX_POINT"):
                     out.append(tuple(scale * c for c in self._vec(_refs(body)[0])))
-                elif body.startswith("MAPPED_ITEM"):
-                    raise ValueError("MAPPED_ITEM placements are not read")
-                else:
+                elif not body.startswith("MAPPED_ITEM"):  # those are in `placed`
                     todo += _refs(body)
             return out
 
@@ -244,12 +256,19 @@ def check(folder, data=None):
     data = data or read_toml(folder / "component.toml")
     part, params = data["part"], data.get("param") or {}
     name, footprint = part.get("step", "none"), folder / part.get("kicad_footprint", "-")
-    if name in ("none", "embedded"):
+    if name in ("none", "embedded"):  # "embedded": older parts; take the file out of the footprint
         return "UNCHECKED", None, [f'step = "{name}"']
     try:
-        raw = Step((folder / name).read_text(encoding="utf-8", errors="replace")).points()
+        text = (folder / name).read_text(encoding="utf-8", errors="replace")
+        raw = Step(text, (data.get("model") or {}).get("flexible")).points()
     except (OSError, ValueError, KeyError, IndexError, TypeError) as e:
         return "UNCHECKED", None, [f"{name}: {e}"]
+    old = ""
+    if (data.get("model") or {}).get("draw") and step_draw.DRAWN in text[:1000]:
+        try:
+            old = "" if draw_text(folder, data) == text else "drawn from older rows or another footprint: draw it again"
+        except (ValueError, KeyError) as e:
+            old = f"cannot be drawn from its rows any more: {e}"
     offset, scale, rotate = placement(footprint) if footprint.is_file() else ((0,) * 3, (1,) * 3, (0,) * 3)
 
     def put(rot):
@@ -257,7 +276,7 @@ def check(folder, data=None):
         return bbox([tuple(c + o for c, o in zip(p, offset)) for p in pts])
 
     tail = params.get((data.get("model") or {}).get("below_board"))
-    deep = [-float(tail[k]) for k in ("max", "min")] if tail else [0.0, 0.0]
+    deep = [-float(tail.get(k, tail.get("typ"))) for k in ("max", "min")] if tail else [0.0, 0.0]
 
     def seated(box):
         return deep[0] - SEAT_TOL_MM <= box[0][2] <= deep[1] + SEAT_TOL_MM
@@ -265,7 +284,7 @@ def check(folder, data=None):
     def along(box):
         """False when the model's long side runs across the pads' long side."""
         ps = kicad.pads(footprint) if footprint.is_file() else []
-        if not ps:
+        if not ps or step_draw.DRAWN in text[:1000]:
             return True
         pad, mod = _extent(ps), (box[1][0] - box[0][0], box[1][1] - box[0][1])
         a, b = pad[0] - pad[1], mod[0] - mod[1]
@@ -273,7 +292,7 @@ def check(folder, data=None):
 
     box = put(rotate)
     size = tuple(round(h - l, 3) for l, h in zip(*box))
-    bad, notes = [], []
+    bad, notes = [old] if old else [], []
     if not seated(box) or not along(box):
         if not seated(box):
             bad.append(f"seated: lowest point at z = {box[0][2]:.2f} mm, "
@@ -294,8 +313,9 @@ def check(folder, data=None):
         if not rows:
             notes.append(f"{what}: no row")
             continue
-        lo = min((float(t["min"]) for t in rows if "min" in t), default=0.0)
-        hi = max((float(t["max"]) for t in rows if "max" in t), default=math.inf)
+        exact = [float(t["typ"]) for t in rows if "typ" in t and not {"min", "max"} & t.keys()]
+        lo = min([float(t["min"]) for t in rows if "min" in t] + exact, default=0.0)
+        hi = max([float(t["max"]) for t in rows if "max" in t] + exact, default=math.inf)
         if not lo - SIZE_TOL_MM <= got <= hi + SIZE_TOL_MM:
             bad.append(f"{what}: model {got:.2f} mm, datasheet {lo:g} to {hi:g} mm ({', '.join(keys)})")
     return ("DIFF" if bad else "OK"), size, bad + notes
@@ -325,28 +345,55 @@ def fit(value):
     return box[1][2] - box[0][2], want
 
 
+class Dims:
+    """The part's mechanical rows in mm, by key, for a shape: dims(key) is the nominal size, dims(key, "max") one column."""
+
+    def __init__(self, data):
+        self.rows, self.names = data.get("param") or {}, data.get("model") or {}
+
+    def _row(self, key):
+        return self.rows.get(self.names.get(key, key))
+
+    def has(self, key):
+        return self._row(key) is not None
+
+    def __call__(self, key, column=None):
+        t = self._row(key)
+        if t is None or t.get("unit") != "mm":
+            raise ValueError(f"needs a row {key} in mm")
+        if column:
+            if column not in t:
+                raise ValueError(f"row {key} has no {column}")
+            return float(t[column])
+        if "typ" in t:
+            return float(t["typ"])
+        limits = [float(t[k]) for k in ("min", "max") if k in t]
+        if not limits:
+            raise ValueError(f"row {key} has no number")
+        return round(sum(limits) / len(limits), 6)
+
+
+def draw_text(folder, data):
+    """The STEP text of a part with [model] draw, from its rows and its footprint's pads alone."""
+    shape = (data.get("model") or {}).get("draw")
+    if shape not in step_shapes.SHAPES:
+        raise ValueError(f"[model] draw = {shape!r}: name one of {', '.join(step_shapes.SHAPES)}")
+    pads = {}
+    for n, x, y, w, h in kicad.pads(folder / data["part"]["kicad_footprint"]):
+        pads.setdefault(n, []).append((x, -y, w, h))  # a footprint counts y downwards, a model upwards
+    return step_shapes.SHAPES[shape](folder.name, Dims(data), pads)
+
+
 def draw(value):
     """Write the part's STEP model from its datasheet rows; return (file, (x, y, z) in mm)."""
     folder = find(value)[0]
-    data = read_toml(folder / "component.toml")
-    params, rows = data.get("param") or {}, size_rows(data)
-    shape = (data.get("model") or {}).get("draw")
-    if shape not in step_draw.SHAPES:
-        raise ValueError(f"[model] draw = {shape!r}: name one of {', '.join(step_draw.SHAPES)}")
-
-    def one(what, keys, column):
-        found = [params[k] for k in keys if isinstance(params.get(k), dict)]
-        if len(found) != 1 or column not in found[0] or found[0].get("unit") != "mm":
-            raise ValueError(f"needs one {what} row in mm with a {column}")
-        return float(found[0][column])
-
-    size = one("length", rows["length"], "typ"), one("width", rows["width"], "typ"), one("height", rows["height"], "max")
-    text = step_draw.SHAPES[shape](folder.name, *size, one("foot", ["term_l"], "typ"))
+    text = draw_text(folder, read_toml(folder / "component.toml"))
     file = folder / f"{folder.name}.step"
     if file.exists() and step_draw.DRAWN not in file.read_text(encoding="utf-8", errors="replace")[:1000]:
         raise ValueError(f"{file.name} is not a model this script drew: remove it first")
     file.write_text(text, encoding="utf-8", newline="\n")
-    return file, size
+    lo, hi = bbox(Step(text).points())
+    return file, tuple(round(b - a, 3) for a, b in zip(lo, hi))
 
 
 def main(argv=None):
@@ -374,7 +421,7 @@ def main(argv=None):
         except (ValueError, KeyError, OSError) as e:
             print(f"FAIL: {args[1]}: {e}; nothing written")
             return 1
-        print(f"{args[1]} | drew {file.name} | {' x '.join(f'{c:.2f}' for c in size)} mm, highest height")
+        print(f"{args[1]} | drew {file.name} | {' x '.join(f'{c:.2f}' for c in size)} mm")
         args = args[1:]
     counts = {"OK": 0, "DIFF": 0, "UNCHECKED": 0}
     for d in [find(a)[0] for a in args] if args else part_dirs():

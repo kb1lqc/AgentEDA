@@ -2,8 +2,9 @@
 
     python -m eda.intake fill <Value> [--dry-run]
         Reads the part's datasheet (its datasheet_file) and writes what is missing from component.toml: [param] rows
-        (eda.extract.rows), pin functions and cites (eda.extract.pins) and a [land] map (eda.extract.land). A row, pin
-        field or land map that is already there is never touched. Checks the 3D model (eda.step). Everything that needs
+        (eda.extract.rows), pin functions and cites (eda.extract.pins), a [land] map (eda.extract.land) and the body and lead
+        sizes (eda.extract.outline). A row, pin field or land map that is already there is never touched. With no maker's
+        STEP file it draws the 3D model from those sizes as soon as they are all there; then eda.step checks it. Everything that needs
         judgement goes on the question list, out/intake/<Value>.json, printed grouped by reason.
     python -m eda.intake questions <Value> [--all]
         Prints the open questions again: one line per question, grouped; --all prints every row of a group.
@@ -533,8 +534,28 @@ def fill(value, dry=False, root=ROOT):
             text += "\n# ---- rows written by eda.intake (origin = script): unreviewed\n"
             text += "".join("\n" + toml_table(f"param.{k}", p) for k, p in new.items())
         text += block
-    state, size, why = step.check(folder, data)
-    lines.append(f"step | {state} | {'; '.join(why) or 'ok'}")
+    held_now = tomllib.loads(text)
+    extra, table, file, more = model3d(folder, held_now, str(pdf))
+    if extra:
+        text = text.rstrip("\n") + "\n" + "".join("\n" + toml_table(f"param.{k}", p) for k, p in extra.items())
+        new = {**new, **extra}
+    text = with_model(text, table, file)
+    ask += more
+    data_now = tomllib.loads(text)
+    drew = ""
+    if file:
+        try:
+            made = step.draw_text(folder, data_now)
+            drew = f"{'would draw' if dry else 'drew'} {file} ({data_now['model']['draw']})"
+            if not dry:
+                (folder / file).write_text(made, encoding="utf-8", newline="\n")
+        except (ValueError, KeyError) as e:
+            ask.append({"about": "step", "page": "-", "table": "3D model", "label": table["draw"], "printed": "-", "why": f"cannot be drawn: {e}"})
+            text = with_model(text, {}, "none")
+            data_now = tomllib.loads(text)
+    lines.append(f"size | {len(extra)} rows | " + (", ".join(extra) or "nothing new from the package outline"))
+    state, size, why = ("UNCHECKED", None, []) if drew and dry else step.check(folder, data_now)
+    lines.append(f"step | {state} | {'; '.join([drew] * bool(drew) + why) or 'ok'}")
     if state == "DIFF":
         ask.append({"about": "step", "page": "-", "table": "3D model", "label": part["step"], "printed": str(size),
                     "why": "; ".join(why)})
@@ -549,6 +570,85 @@ def fill(value, dry=False, root=ROOT):
             toml.write_text(text, encoding="utf-8")
         save_queue(value, {**old, "open": ask}, root)
     return lines, ask
+
+
+def model3d(folder, data, pdf):
+    """({new key: row}, {[model] key: value}, file to draw or None, [question]): what the part's 3D model still lacks.
+
+    A maker's model stays; the outline's rows are read so that eda.step can check its size. With no model the shape comes from a sister part of
+    the same maker and package, else from the category and package (eda.step_shapes.KINDS), and is drawn as soon as its rows are there."""
+    from . import step_shapes as S
+    from .extract import outline
+    part, given = data["part"], data.get("model") or {}
+    if not part.get("category") or not (folder / part.get("kicad_footprint", "-")).is_file():
+        return {}, {}, None, []
+    params, pads = dict(data.get("param") or {}), outline.pads_of(folder, data)
+    wanted = part.get("step", "none") == "none"
+    table = {} if given else dict(sister_model(folder, part) or {})
+    shape = given.get("draw") or table.get("draw") or S.pick(part["category"], part.get("package"))
+    if not shape:
+        return {}, {}, None, [] if not wanted else [model_question(part, "-", "no shape in eda/step_shapes.py fits this category and package: is there a "
+                                                                   "maker's STEP file, or does it need a new shape?")]
+    names = {**table, **given}
+    lacks = lambda: [k for k in S.needs(shape, pads) if names.get(k, k) not in params]  # noqa: E731
+    rows, found, why = {}, None, []
+    if lacks():
+        for k in lacks():                                  # one row per dielectric, all the same size: any of them will do
+            same = [n for n, p in params.items() if n.startswith(k + "_") and p.get("kind") == "mechanical" and p.get("unit") == "mm"]
+            if same and len({tuple(params[n].get(c) for c in ("min", "typ", "max")) for n in same}) == 1:
+                table[k] = names[k] = same[0]
+    if lacks():
+        read, found, why = outline.read(data, pdf, shape, pads)
+        rows = {k: r for k, r in read.items() if names.get(k, k) == k and k not in params}
+        params.update(rows)
+    if shape == "gullwing" and "length" not in names and {"lead_span", "body_l"} <= params.keys():
+        ends = [(outline.mean({"lo": p.get("min"), "typ": p.get("typ"), "hi": p.get("max")}), k) for k, p in params.items()
+                if k in ("lead_span", "span_l", "body_l")]
+        if "span_l" in params:                             # leads on four sides: the body is inside both spans
+            ends = [e for e in ends if e[1] != "body_l"]
+        table["length"], table["width"] = max(ends)[1], min(ends)[1]
+    for what, key in S.SIZES.get(shape, {}).items():
+        if what not in names and key in params:
+            table[what] = key
+    if not wanted:
+        table.pop("draw", None)
+        return rows, table, None, []
+    left = lacks()
+    if left:
+        page = found["printed"] or f"PDF {found['page']}" if found else "-"
+        return rows, table, None, [model_question(part, page, f"drawing it as {shape} (eda/step_shapes.py) still needs the rows {', '.join(left)}"
+                                                  + "".join(f"; {w}" for w in why))]
+    table["draw"] = shape
+    return rows, table, f"{folder.name}.step", []
+
+
+def model_question(part, page, why):
+    return {"about": "step", "page": page, "table": "3D model", "label": part.get("package", ""), "printed": "-", "why": why}
+
+
+def sister_model(folder, part):
+    """The [model] table of a part of the same maker in the same package whose model was drawn."""
+    mine = (part.get("package") or "").split(",")[0].strip()
+    for f in sorted(folder.parent.glob("*/component.toml")):
+        other = read_toml(f)
+        if mine and f.parent != folder and (other["part"].get("package") or "").split(",")[0].strip() == mine and (other.get("model") or {}).get("draw"):
+            return other["model"]
+    return None
+
+
+def with_model(text, table, file):
+    """component.toml text with the [model] keys added (never changed) and step = file."""
+    held = tomllib.loads(text).get("model") or {}
+    more = {k: v for k, v in table.items() if k not in held}
+    if more and held:
+        text = re.sub(r"(?m)^\[model\][^\n]*\n", lambda m: m[0] + "".join(f"{k} = {toml_value(v)}\n" for k, v in more.items()), text, count=1)
+    elif more:
+        text = text.rstrip("\n") + "\n\n" + toml_table("model", more)
+    if file:
+        text, n = re.subn(r'(?m)^(step\s*=\s*)"[^"]*"', lambda m: f'{m[1]}"{file}"', text, count=1)
+        if not n:
+            text = re.sub(r"(?m)^\[part\][^\n]*\n", lambda m: f'{m[0]}step = "{file}"\n', text, count=1)
+    return text
 
 
 def gaps(data):

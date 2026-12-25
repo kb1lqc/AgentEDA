@@ -6,6 +6,7 @@ Build and check the KiCad library, then offer to wire it into the engineer's KiC
 
 1. Run `.venv/bin/python -m eda.kicad build`. It prints one PASS line with counts, or lists the parts whose symbol,
    footprint and `[[pin]]` numbers disagree and writes nothing: report those parts and stop.
+   Drawn 3D models are made again from the part rows in this build. If it prints `no 3D model: ...`, run `eda.intake fill` on those parts first.
    Also run `.venv/bin/python -m eda.step`: report each DIFF (a 3D model of the wrong height, or not lying on the board).
 2. Find `kicad-cli` (`command -v kicad-cli`, else `/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli`). If found,
    load the output with it, as in docs/CLI.md ("Verify with KiCad"): `sym export svg` on each `out/kicad/AgentEDA_*.kicad_sym`
