@@ -1,6 +1,6 @@
 # FTSH-105-01-L-DV-K-P: Samtec 2 x 5 header, 1.27 mm, SMT, keying shroud, pick and place pad. Sources: FTSH SMT catalog page F-226, recommended PCB layout rev H, product drawing rev FZ; read from the page images 2026-12-24.
 # Symbol Conn_02x05_Odd_Even from the KiCad library (NOTICE.md). Footprint from Ultra Librarian (FTSH-105-01-L-DV), pads edited from 0.762 x 2.794 to the drawing: Table 1 gives no alignment hole for -K or -P.
-# Open item: the 3D model is the plain FTSH-105-01-L-DV, without the keying shroud and the pick and place pad.
+# 3D model drawn by `eda.step draw` from the dimension rows; with the keying shroud, without the pick and place pad, which comes off after placing.
 
 [part]
 value           = "FTSH-105-01-L-DV-K-P"
@@ -176,3 +176,114 @@ typ        = 6.86
 unit       = "mm"
 conditions = ""
 cite       = "DS p.1 (ftsh-1xx-xx-xxx-dv-xxx-footprint.pdf), Fig 1, .270 [6.86]"
+
+[param.length]
+name       = "Body length"
+kind       = "mechanical"
+scope      = "na"
+min        = 5.99
+typ        = 6.35
+max        = 6.48
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1 (ftsh-1xx-xx-xxx-dv-xxx-xxx-x-xx-mkt.pdf), Fig 1, No OF POS x .0500 +.005/-.014 [+0.13/-0.36]"
+note       = "5 positions x 1.27 mm (arithmetic on the printed formula)."
+
+[param.body_w]
+name       = "Body width"
+kind       = "mechanical"
+scope      = "na"
+typ        = 3.43
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1 (ftsh-1xx-xx-xxx-dv-xxx-xxx-x-xx-mkt.pdf), Fig 1, .135 [3.43] REF"
+
+[param.body_h]
+name       = "Body height"
+kind       = "mechanical"
+scope      = "na"
+typ        = 2.51
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1 (ftsh-1xx-xx-xxx-dv-xxx-xxx-x-xx-mkt.pdf), Fig 1, .099 [2.51] REF"
+
+[param.body_top]
+name       = "Top of the body above the tails"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.84
+typ        = 2.92
+max        = 3.05
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1 (ftsh-1xx-xx-xxx-dv-xxx-xxx-x-xx-mkt.pdf), Fig 1, .115 +.005/-.003 [2.92 +0.13/-0.08]"
+
+[param.post_sq]
+name       = "Post, square"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.41
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1 (ftsh-1xx-xx-xxx-dv-xxx-xxx-x-xx-mkt.pdf), Fig 1, .016 [0.41] SQ REF"
+
+[param.post_above]
+name       = "Post above the body, A"
+kind       = "mechanical"
+scope      = "na"
+typ        = 3.05
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1 (ftsh-1xx-xx-xxx-dv-xxx-xxx-x-xx-mkt.pdf), Table 1, lead style -01, A .120 [3.05]"
+
+[param.tail_span]
+name       = "Span over the tails"
+kind       = "mechanical"
+scope      = "na"
+typ        = 5.8
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1 (ftsh-1xx-xx-xxx-dv-xxx-xxx-x-xx-mkt.pdf), Fig 1, .23 [5.8]"
+
+[param.shroud_l]
+name       = "Keying shroud length"
+kind       = "mechanical"
+scope      = "na"
+typ        = 5.08
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2 (ftsh-1xx-xx-xxx-dv-xxx-xxx-x-xx-mkt.pdf), Fig 2 -K OPTION, .200 [5.08] REF"
+
+[param.shroud_h]
+name       = "Keying shroud above the body"
+kind       = "mechanical"
+scope      = "na"
+typ        = 3.2
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2 (ftsh-1xx-xx-xxx-dv-xxx-xxx-x-xx-mkt.pdf), Fig 2 -K OPTION, .126 [3.20] REF"
+
+[param.slot_w]
+name       = "Keying slot width"
+kind       = "mechanical"
+scope      = "na"
+typ        = 2.16
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2 (ftsh-1xx-xx-xxx-dv-xxx-xxx-x-xx-mkt.pdf), Fig 2 -K OPTION, .085 [2.16] REF"
+
+[param.height]
+name       = "Height over the keying shroud, derived 2.92 + 3.20"
+kind       = "mechanical"
+scope      = "na"
+typ        = 6.12
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2 (ftsh-1xx-xx-xxx-dv-xxx-xxx-x-xx-mkt.pdf), Fig 2 -K OPTION, .126 [3.20] REF, on Fig 1 (sheet 1), .115 [2.92]"
+note       = "DERIVED, not printed: body top 2.92 plus shroud 3.20."
+
+[model]
+length = "length"
+height = "height"
+draw = "smt_header_keyed"
+width = "tail_span"

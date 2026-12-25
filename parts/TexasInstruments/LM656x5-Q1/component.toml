@@ -2,7 +2,8 @@
 # The three current options are in variants.toml (current limits and output current); all other rows are shared.
 # Symbol and footprint drawn by script from this datasheet (Ultra Librarian files not available), not vendor files: Figure 5-1 and Table 5-1,
 # land pattern p.61, stencil p.62. The pads were compared with the drawing's own vector outlines. No thermal vias in the footprint (p.61 shows six).
-# Open items: no 3D model; the graphs of pp.10-11 are not stored; RDS(on) and most supply currents are printed as typical only, with no maximum.
+# 3D model drawn by `eda.step draw` from the dimension rows.
+# Open items: the graphs of pp.10-11 are not stored; RDS(on) and most supply currents are printed as typical only, with no maximum.
 
 [part]
 value           = "LM656x5-Q1"
@@ -17,7 +18,7 @@ datasheet_date  = "2025-05"
 # production_status = "NRFND" and production_status_cite = "DS p.<n>, ...": only when the datasheet prints it
 kicad_symbol    = "LM656x5-Q1.kicad_sym"
 kicad_footprint = "LM656x5-Q1.kicad_mod"
-step            = "none"
+step            = "LM656x5-Q1.step"
 
 [ratings]
 Supply = "rec_vin"
@@ -1527,3 +1528,113 @@ typ        = 0.2
 unit       = "mm"
 conditions = ""
 cite       = "DS p.61, RZT0020A Example Board Layout (4228518/C), (dia. 0.2) TYP VIA"
+
+[param.lead_w]
+name       = "Terminal width"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.2
+max        = 0.3
+unit       = "mm"
+conditions = ""
+cite       = "DS p.60, RZT0020A Package Outline (4228518/C), 24X 0.3 / 0.2"
+
+[param.lead_l]
+name       = "Terminal length"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.3
+max        = 0.5
+unit       = "mm"
+conditions = ""
+cite       = "DS p.60, RZT0020A Package Outline (4228518/C), 16X 0.5 / 0.3"
+
+[param.lead_t]
+name       = "Terminal height on the side face"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.21
+unit       = "mm"
+conditions = ""
+cite       = "DS p.60, RZT0020A Package Outline (4228518/C), side view, (0.21) TYP"
+
+[param.corner_x]
+name       = "Corner terminal size across the package"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.275
+max        = 0.475
+unit       = "mm"
+conditions = ""
+cite       = "DS p.60, RZT0020A Package Outline (4228518/C), 4X 0.475 / 0.275"
+
+[param.corner_y]
+name       = "Corner terminal size along the package"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.325
+max        = 0.525
+unit       = "mm"
+conditions = ""
+cite       = "DS p.60, RZT0020A Package Outline (4228518/C), 4X 0.525 / 0.325"
+
+[param.flank_d]
+name       = "Wettable flank step, depth"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.1
+unit       = "mm"
+conditions = ""
+cite       = "DS p.60, RZT0020A Package Outline (4228518/C), Section A-A, (0.1)"
+
+[param.flank_h]
+name       = "Wettable flank step, height"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.1
+unit       = "mm"
+conditions = ""
+cite       = "DS p.60, RZT0020A Package Outline (4228518/C), Section A-A, 0.1 MIN"
+
+[param.ep_w]
+name       = "Exposed pad width"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.85
+typ        = 0.95
+max        = 1.05
+unit       = "mm"
+conditions = ""
+cite       = "DS p.60, RZT0020A Package Outline (4228518/C), 0.95+/-0.1"
+
+[param.ep_l]
+name       = "Exposed pad length"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.0
+typ        = 2.1
+max        = 2.2
+unit       = "mm"
+conditions = ""
+cite       = "DS p.60, RZT0020A Package Outline (4228518/C), 2.1+/-0.1"
+
+[param.ep_cut_far]
+name       = "Exposed pad cut corners, pins 11 and 17"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.294
+unit       = "mm"
+conditions = ""
+cite       = "DS p.60, RZT0020A Package Outline (4228518/C), 2X 45deg X 0.294"
+
+[param.ep_cut_near]
+name       = "Exposed pad cut corner, pin 7"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.282
+unit       = "mm"
+conditions = ""
+cite       = "DS p.60, RZT0020A Package Outline (4228518/C), 45deg X 0.282"
+
+[model]
+draw = "qfn"

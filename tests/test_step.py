@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from eda import step
-from eda.part import ROOT, find, read_toml
+from eda.part import ROOT, find, part_dirs, read_toml
 
 # (lowest corner, highest corner) in mm of the model as it stands in the file
 GOLDEN = {
@@ -14,9 +14,10 @@ GOLDEN = {
     "GCM155": ((-0.521, -0.279, 0), (0.521, 0.279, 0.559)),
     "GCM32E": ((-1.676, -1.321, 0), (1.676, 1.321, 2.642)),
     "ERJ-8ENF": ((-1.6, -0.8, 0), (1.6, 0.8, 0.711)),
-    "VNF1248F": ((-2.578, -2.578, 0), (2.578, 2.578, 1.654)),
+    "VNF1248F": ((-2.5, -2.5, 0), (2.5, 2.5, 0.9)),
     "INA229AIDGS": ((-1.5, -0.69, -2.463), (1.5, 0.41, 2.463)),
     "INA241DGK": ((-2.451, -1.499, 0), (2.451, 1.499, 1.1)),
+    "150060RS75000": ((-0.8, -0.4, 0), (0.8, 0.4, 0.7)),
     "TPS48000QDGXQ1": ((-2.45, -2.55, 0), (2.45, 2.55, 1.048)),
 }
 
@@ -63,8 +64,35 @@ def test_stakes_of_another_length_are_a_diff(tmp_path):
 
 
 def test_no_model_is_unchecked(tmp_path):
-    folder = find("BSC040N10NS5")[0]
+    folder = broken(tmp_path, "BSC040N10NS5", "component.toml", '"BSC040N10NS5.step"', '"none"')
     assert step.check(folder)[0] == "UNCHECKED"
+
+
+def test_a_row_with_only_a_typ_counts_as_that_size(tmp_path):
+    folder = find("VNF1248F")[0]
+    assert step.check(folder)[0] == "OK"
+    row = read_toml(folder / "component.toml")["param"]["length"]
+    assert "typ" in row and not {"min", "max"} & row.keys()
+    data = read_toml(folder / "component.toml")
+    data["param"]["length"]["typ"] += 0.2
+    state, _, why = step.check(folder, data)
+    assert state == "DIFF" and any(w.startswith("length") for w in why)
+
+
+def test_flexible_parts_of_a_model_are_left_out_of_its_size():
+    folder = find("ARJM11A1-009-AB-EW2")[0]
+    data = read_toml(folder / "component.toml")
+    assert step.check(folder, data)[0] == "OK"
+    del data["model"]["flexible"]
+    state, _, why = step.check(folder, data)
+    assert state == "DIFF" and any("width" in w or "height" in w for w in why)
+
+
+def test_only_a_drawn_model_skips_the_turned_check(tmp_path):
+    value = "ERJ-8ENF"
+    folder = broken(tmp_path, value, f"{value}.kicad_mod", "(rotate (xyz 0 0 0))", "(rotate (xyz 0 0 90))")
+    state, _, why = step.check(folder)
+    assert state == "DIFF" and "turned" in " ".join(why)
 
 
 def test_the_whole_library_reads(capsys):
@@ -112,5 +140,50 @@ def test_draw_makes_closed_solids_at_the_datasheet_size_and_never_replaces_anoth
         step.draw(value)
     toml = folder / "component.toml"
     toml.write_text(toml.read_text().replace('draw = "stacked_frame"', 'draw = "box"'))
-    with pytest.raises(ValueError, match="name one of stacked_frame"):
+    with pytest.raises(ValueError, match="name one of .*stacked_frame"):
         step.draw(value)
+
+
+DRAWN = [d.name for d in part_dirs() if "draw" in (read_toml(d / "component.toml").get("model") or {})]
+
+
+@pytest.mark.parametrize("value", DRAWN)
+def test_every_drawn_model_is_what_the_script_draws_and_closed(tmp_path, monkeypatch, value):
+    folder = tmp_path / value
+    shutil.copytree(find(value)[0], folder)
+    monkeypatch.setattr(step, "find", lambda v: (folder, None))
+    file = folder / f"{value}.step"
+    committed = file.read_text()
+    step.draw(value)
+    text = file.read_text()
+    assert text == committed
+    curves = step.re.findall(r"#(\d+)=EDGE_CURVE", text)
+    used = step.re.findall(r"ORIENTED_EDGE\('',\*,\*,#(\d+),\.([TF])\.\)", text)
+    assert sorted(used) == sorted((c, way) for c in curves for way in "TF")
+
+
+@pytest.mark.parametrize("value", DRAWN)
+def test_no_drawn_face_crosses_itself(value):
+    """A corner list in the wrong order still gives closed edges, but the face folds over itself."""
+    e = step.Step((find(value)[0] / f"{value}.step").read_text()).e
+    refs = step._refs
+    at = {i: tuple(map(float, step.re.findall(step.NUM, b.split(",", 1)[1]))) for i, b in e.items() if b.startswith("CARTESIAN_POINT")}
+    vertex = {i: at[refs(b)[0]] for i, b in e.items() if b.startswith("VERTEX_POINT")}
+
+    def cross(a, b, c):
+        return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+
+    for i, b in e.items():
+        if not b.startswith("EDGE_LOOP"):
+            continue
+        ring = []
+        for j in refs(b):
+            ends = [vertex[v] for v in refs(e[refs(e[j])[0]])[:2]]
+            ring.append(ends[0] if ".T." in e[j] else ends[1])
+        area = [sum(p[(k + 1) % 3] * q[(k + 2) % 3] - q[(k + 1) % 3] * p[(k + 2) % 3] for p, q in zip(ring, ring[1:] + ring[:1])) for k in range(3)]
+        k = max(range(3), key=lambda k: abs(area[k]))
+        flat = [(p[(k + 1) % 3], p[(k + 2) % 3]) for p in ring]
+        edges = list(zip(flat, flat[1:] + flat[:1]))
+        for m, (p, q) in enumerate(edges):
+            for r, s in edges[m + 1:]:
+                assert not (cross(p, q, r) * cross(p, q, s) < -1e-12 and cross(r, s, p) * cross(r, s, q) < -1e-12), f"#{i}"

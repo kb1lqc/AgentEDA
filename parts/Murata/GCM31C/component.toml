@@ -20,8 +20,7 @@
 # Package letters (DS p.2 Package table, both sheets): L = phi180 reel, PLASTIC tape W8P4, 2000 pcs/reel; K = phi330 reel, PLASTIC
 # tape W8P4, 6000 pcs/reel. Confirmed on both sheets (p.2). MPN = catalog value + L; K is the same part.
 # Open items (DS gives no numbers, so nothing is stored):
-#   - 3D model not supplied: no STEP exists for this thickness code in docs/vendor (step = "none"). The footprint is not
-#     checked against a 3D model (open item).
+#   - Murata supplied no STEP for this thickness code: the 3D model is drawn by `eda.step draw` from the dimension rows.
 #   - X7R temperature characteristic: tc_x7r from the same X7R sheet (DS p.2).
 #   - DC-bias and AC behaviour: the X7R sheet's examples are for another sample (0.1 uF, 50 V; 10 uF, 6.3 V); not stored as
 #     bounds (dc_bias, ac_peak text rows). The self-heating limit (below 20 degC at 25 degC ambient, rated voltage below 100 VDC)
@@ -40,7 +39,7 @@ category        = "capacitor_mlcc"
 package         = "3216M (1206)"
 kicad_symbol    = "GCM31C.kicad_sym"
 kicad_footprint = "GCM31C.kicad_mod"
-step            = "none"
+step            = "GCM31C.step"
 datasheet_url   = "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM31CR71E475KA55-01A-EN_PDF_CERAMICCAPACITORSMD"   # download location (eda.fetch)
 datasheet_file  = "docs/datasheets/GCM31CR71E475KA55-01A-EN.pdf"
 datasheet_rev   = "01A"
@@ -1074,3 +1073,6 @@ check_ambient = true
 # Second sheets the cites name in parentheses: where eda.fetch downloads them.
 [sources]
 "GCM31C5C1H104FA16-01A-EN.pdf" = { url = "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM31C5C1H104FA16-01A-EN_PDF_CERAMICCAPACITORSMD", sha256 = "69cc036a7d7a1ede06482466da3b4f22a59a28479967401e0a437aae709423a6" }
+
+[model]
+draw = "chip_capacitor"

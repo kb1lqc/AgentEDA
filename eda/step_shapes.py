@@ -1,0 +1,398 @@
+"""Shapes for `eda.step draw <Value>`: one function per kind of package, named by `[model] draw` (docs/CLI.md section 17).
+
+A shape is called as shape(name, dim, pads) and returns the STEP text, drawn in the footprint's own frame (x right, y up, the
+board surface at z = 0), so the footprint needs no offset or turn.
+  dim(key)    the nominal size in mm of the part's mechanical row <key>: its typ, else the middle of min and max, else the one
+              limit printed. `[model] <key> = "<param key>"` names another row. dim.has(key): whether the part has that row.
+  pads        {pad number: [(x, y, width, height), ...]} of the footprint, y up: where the terminals stand.
+Every size comes from a row. What the maker's drawing shows without a number is a DRAWING CHOICE: a constant with its reason,
+"measured" when it was scaled off the drawing. It shapes the picture and is not datasheet data.
+"""
+
+import math
+
+from .step_draw import CERAMIC, METAL, TIN, Writer, rounded, stacked_frame
+
+BLACK, DARK, GOLD, LID = (0.10, 0.10, 0.10), (0.18, 0.18, 0.20), (0.83, 0.68, 0.30), (0.80, 0.78, 0.70)
+MARK, GREEN, YELLOW = (0.60, 0.60, 0.60), (0.20, 0.75, 0.25), (0.95, 0.80, 0.15)
+# DRAWING CHOICES, mm, for every shape
+SKIN = 0.01     # moulding stays this far inside its metal, so that the metal shows on the outside
+FLOOR = 0.02    # underside of a body above the board, so that the terminals are what stands on it
+INK = 0.01      # thickness of the pin 1 mark; its top is the package height
+
+
+# ---- helpers ----
+
+def rect(x0, x1, y0, y1):
+    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+
+
+def circle(x, y, r, n=24):
+    return [(x + r * math.cos(2 * math.pi * i / n), y + r * math.sin(2 * math.pi * i / n)) for i in range(n)]
+
+
+def slab(w, name, outline, z0, z1, rgb, top=None, holes=(), put=lambda x, y, z: (x, y, z)):
+    """An outline in x, y from z0 to z1; `top`: another outline at z1 (sloped sides); `put` places it elsewhere."""
+    def at(ring, z):
+        return [put(x, y, z) for x, y in ring]
+    w.solid(name, at(outline, z0), at(top or outline, z1), rgb, [(at(h, z0), at(h, z1)) for h in holes])
+
+
+def box(w, name, x0, x1, y0, y1, z0, z1, rgb, put=lambda x, y, z: (x, y, z)):
+    slab(w, name, rect(x0, x1, y0, y1), z0, z1, rgb, put=put)
+
+
+def strip(w, name, path, x0, x1, rgb):
+    """An outline in y, z drawn out along x."""
+    w.solid(name, [(x0, y, z) for y, z in path], [(x1, y, z) for y, z in path], rgb)
+
+
+def body(w, outline, inner, z0, height, corner, r, rgb=BLACK):
+    """A moulded body from z0 to the package height, with a round pin 1 mark at `corner`; `inner` is its top outline."""
+    slab(w, "body", outline, z0, height - INK, rgb, top=inner)
+    slab(w, "pin 1 mark", circle(*corner, r), height - INK, height, MARK)
+
+
+def sign(v):
+    return 1 if v > 0 else -1
+
+
+# ---- chip parts ----
+
+def chip_capacitor(name, dim, pads):
+    """A chip capacitor: ceramic between two plated ends. Rows: length, width, thickness_t, dim_e (the plated end)."""
+    w, x, y, t, e = Writer(), dim("length") / 2, dim("width") / 2, dim("thickness_t"), dim("dim_e")
+    r, thin = 0.10, 0.03                                   # rounded edges; plating over the ceramic
+    w.prism("ceramic", 0, rounded(-y + thin, y - thin, thin, t - thin, r - thin), -x + e, x - e, CERAMIC)
+    for lo, hi, tag in ((-x, -x + e, "1"), (x - e, x, "2")):
+        w.prism(f"termination {tag}", 0, rounded(-y, y, 0, t, r), lo, hi, TIN)
+    return w.text(name)
+
+
+def kelvin_strip(name, dim, pads):
+    """A metal strip resistor with four terminals. Rows: dim_l, dim_w, dim_h, dim_t (terminal length), dim_a (width of the sense
+    finger), dim_b (width of the slot beside it). The sense fingers stand at pads 2 and 3."""
+    w, x, y, h, t, a, b = Writer(), dim("dim_l") / 2, dim("dim_w") / 2, *map(dim, ("dim_h", "dim_t", "dim_a", "dim_b"))
+    slot, lift, inset = 0.4 * t, 0.10, 0.02                # slot depth (measured, not printed); element above the board, inside the edges
+    for pad, tag in (("2", "1 and 2"), ("3", "3 and 4")):
+        px, py = pads[pad][0][:2]
+        s, q = sign(px), sign(py)
+        end = [(s * x, q * y), (s * x, q * (y - a)), (s * (x - slot), q * (y - a)), (s * (x - slot), q * (y - a - b)),
+               (s * x, q * (y - a - b)), (s * x, -q * y), (s * (x - t), -q * y), (s * (x - t), q * y)]
+        slab(w, f"terminals {tag}", end, 0, h, TIN)
+    box(w, "element", -x + t, x - t, -y + inset, y - inset, lift, h - inset, BLACK)
+    return w.text(name)
+
+
+def ceramic_can(name, dim, pads):
+    """A ceramic base with a metal lid and four pads underneath. Rows: dim_l, dim_w, height, term_l, term_w, term_gap_l, term_gap_w."""
+    w, x, y, h = Writer(), dim("dim_l") / 2, dim("dim_w") / 2, dim("height")
+    lid_t, lid_in, cut = 0.20, 0.22, 0.10                  # lid height, lid inside the base, corner notches (all measured)
+    base = [(-x + cut, -y), (x - cut, -y), (x, -y + cut), (x, y - cut), (x - cut, y), (-x + cut, y), (-x, y - cut), (-x, -y + cut)]
+    slab(w, "base", base, FLOOR, h - lid_t, DARK)
+    slab(w, "lid", rounded(-x + lid_in, x - lid_in, -y + lid_in, y - lid_in, 0.15), h - lid_t, h - INK, LID)
+    gx, gy, tl, tw = dim("term_gap_l") / 2, dim("term_gap_w") / 2, dim("term_l"), dim("term_w")
+    for n in "1234":
+        sx, sy = (sign(c) for c in pads[n][0][:2])
+        ring = [(sx * gx, sy * gy), (sx * (gx + tl), sy * gy), (sx * (gx + tl), sy * (gy + tw)), (sx * gx, sy * (gy + tw))]
+        if n == "1":                                       # pin 1 has a cut corner, inside, on the maker's bottom view
+            ring[:1] = [(sx * gx, sy * (gy + 0.2)), (sx * (gx + 0.2), sy * gy)]
+            slab(w, "pin 1 mark", circle(sx * (x - 0.6), sy * (y - 0.6), 0.10), h - INK, h, DARK)
+        slab(w, f"pad {n}", ring, 0, 2 * FLOOR, GOLD)
+    return w.text(name)
+
+
+# ---- moulded packages ----
+
+def qfn(name, dim, pads):
+    """A flat no-lead package. Rows: width (x), length (y), height, lead_w, lead_l, lead_t (metal height on the side face), ep_w, ep_l.
+    With rows flank_d and flank_h the outer end of each lead is cut back (wettable flank); with corner_x and corner_y the pads that
+    reach both edges have that size. Leads and the exposed pad (the last pad number) stand where the footprint has them. The exposed
+    pad has its cut corner at pin 1, or, with rows ep_cut_far and ep_cut_near, at the other three corners."""
+    w, x, y, h = Writer(), dim("width") / 2, dim("length") / 2, dim("height")
+    lw, ll, lt = dim("lead_w"), dim("lead_l"), dim("lead_t")
+    fd, fh = (dim("flank_d"), dim("flank_h")) if dim.has("flank_d") else (0, 0)
+    one = pads["1"][0]
+    px, py = sign(one[0]), sign(one[1])
+    ep = max(pads, key=int)
+    for n, places in pads.items():
+        if n == ep:
+            continue
+        cx, cy, pw, ph = places[0]
+        corner = dim.has("corner_x") and abs(cx) > x - dim("corner_x") - lw and abs(cy) > y - dim("corner_y") - lw
+        sx, sy = sign(cx), sign(cy)
+
+        def lead(cut):
+            """The lead's outline with its outer end `cut` back from the package edge."""
+            if corner:
+                return rect(*sorted((sx * (x - cut), sx * (x - dim("corner_x")))), *sorted((sy * (y - cut), sy * (y - dim("corner_y")))))
+            on_x = x - abs(cx) < y - abs(cy) if pw == ph else pw > ph
+            reach, along, s = (x, cy, sx) if on_x else (y, cx, sy)
+            r = lw / 2 - 0.02                              # round inner end (drawn, not dimensioned)
+            tip = [(reach - ll + r - r * math.sin(a), r * math.cos(a) * lw / 2 / r) for a in (math.pi * i / 8 for i in range(9))]
+            ring = [(reach - cut, -lw / 2), (reach - cut, lw / 2)] + tip
+            return [(s * u, along + v) if on_x else (along + v, s * u) for u, v in ring]
+
+        if fd:
+            slab(w, f"lead {n} foot", lead(fd), 0, fh, TIN)
+        slab(w, f"lead {n}", lead(0), fh, lt, TIN)
+    ex, ey = dim("ep_w") / 2, dim("ep_l") / 2
+    cx, cy = pads[ep][0][:2]
+    if dim.has("ep_cut_far"):
+        cuts = {(px, py): 0, (px, -py): dim("ep_cut_near"), (-px, py): dim("ep_cut_far"), (-px, -py): dim("ep_cut_far")}
+    else:
+        cuts = {(px, py): 0.3}                             # pin 1 corner of the pad: drawn, not dimensioned
+    ring = []
+    for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+        c = cuts.get((a, b), 0)
+        ends = [(cx + a * (ex - c), cy + b * ey), (cx + a * ex, cy + b * (ey - c))]
+        ring += (ends if a * b < 0 else ends[::-1]) if c else ends[:1]
+    slab(w, "exposed pad", ring, 0, lt, TIN)
+    if fd:                                                 # the saw cut runs round the body too
+        box(w, "body foot", -x + fd + SKIN, x - fd - SKIN, -y + fd + SKIN, y - fd - SKIN, FLOOR, fh + FLOOR, BLACK)
+    top = rect(-x + SKIN, x - SKIN, -y + SKIN, y - SKIN)
+    r = 0.05 * min(2 * x, 2 * y)
+    body(w, top, top, fh + FLOOR, h, (px * (x - 3 * r), py * (y - 3 * r)), r)
+    return w.text(name)
+
+
+def tdson8(name, dim, pads):
+    """Infineon PG-TDSON-8 (SuperSO8): leads 1 to 4 on one side, the drain tab with leads 5 to 8 on the other. Rows: length (over the
+    leads, E1), body_l (E), width (D), height (A), lead_t (A1), lead_w (b), lead_l (L), tab_w (D1), tab_l (E2, from the lead ends),
+    tab_notch (M), tie_out (D2)."""
+    w, x, y, h, t = Writer(), dim("length") / 2, dim("width") / 2, dim("height"), dim("lead_t")
+    b, s = dim("lead_w") / 2, sign(pads["1"][0][0])        # s: the side of leads 1 to 4
+    for n in "1234":
+        cy = pads[n][0][1]
+        box(w, f"lead {n}", *sorted((s * x, s * (x - dim("lead_l")))), cy - b, cy + b, 0, t, TIN)
+    far, neck, half = -s * (x - dim("tab_l")), -s * (x - dim("tab_notch")), dim("tab_w") / 2
+    tie = far - s * 0.25                                   # tie bar width (measured)
+    rows = sorted(next(p[1] for p in pads[n] if p[3] < 1) for n in "5678")
+    comb = [(neck, half), (tie, half), (tie, y + dim("tie_out")), (far, y + dim("tie_out")), (far, -y - dim("tie_out")),
+            (tie, -y - dim("tie_out")), (tie, -half), (neck, -half)]
+    for cy in rows:
+        comb += [(neck, cy - b), (-s * x, cy - b), (-s * x, cy + b), (neck, cy + b)]
+    slab(w, "drain", comb, 0, t, TIN)
+    e, slope = dim("body_l") / 2, 0.15                     # the sides lean in by this much at the top (measured)
+    box(w, "body foot", -e, e, -y, y, FLOOR, t, BLACK)
+    mark = s * (e - 0.9), sign(pads["1"][0][1]) * (y - 1.0)   # index mark (measured)
+    body(w, rect(-e, e, -y, y), rect(-e + slope, e - slope, -y + slope, y - slope), t, h, mark, 0.27)
+    return w.text(name)
+
+
+# ---- connectors ----
+
+def smt_header_keyed(name, dim, pads):
+    """Samtec FTSH-1xx-xx-DV-K: two rows of posts bent into tails, with the keying shroud, its slot on the odd side. Rows: length,
+    body_w, body_h, body_top, post_sq, post_above, tail_span, shroud_l, shroud_h, slot_w."""
+    w, x, half, top, sq = Writer(), dim("length") / 2, dim("body_w") / 2, dim("body_top"), dim("post_sq")
+    low, tip, wall = top - dim("body_h"), top + dim("post_above"), 0.82     # shroud wall (measured)
+    row, bevel, tail = 1.27 / 2, 0.12, dim("tail_span") / 2                 # posts stand on the 1.27 mm grid of the pads
+    box(w, "body", -x, x, -half, half, low, top, BLACK)
+    for n, places in pads.items():
+        cx, cy = places[0][:2]
+        s, a = sign(cy), sq / 2
+        box(w, f"tail {n}", cx - a, cx + a, *sorted((s * (row - a), s * tail)), 0, low, GOLD)
+        slab(w, f"post {n}", rect(cx - a, cx + a, s * row - a, s * row + a), top, tip - 2 * bevel, GOLD)
+        slab(w, f"post tip {n}", rect(cx - a, cx + a, s * row - a, s * row + a), tip - 2 * bevel, tip, GOLD,
+             top=rect(cx - a + bevel, cx + a - bevel, s * row - a + bevel, s * row + a - bevel))
+    k, high, slot = dim("shroud_l") / 2, top + dim("shroud_h"), dim("slot_w") / 2
+    odd = sign(pads["1"][0][1])
+    back = sorted((-odd * half, -odd * (half + wall)))
+    front = sorted((odd * half, odd * (half + wall)))
+    box(w, "shroud back", -k, k, *back, low, high, BLACK)
+    outline = [(-k, low), (k, low), (k, high), (slot, high), (slot, top), (-slot, top), (-slot, high), (-k, high)]
+    w.solid("shroud front", [(u, front[0], v) for u, v in outline], [(u, front[1], v) for u, v in outline], BLACK)
+    return w.text(name)
+
+
+def rj45_jack(name, dim, pads):
+    """A shielded RJ45 jack, tab down, front towards -y. Rows: width, length, height, pin_w, pin_t, pin_below, led_pin_below,
+    peg_below, peg_to_front, peg_span, peg_to_row1, tab_w. Signal pins 1 to 8, LED pins 9 to 12 and shield tabs (SH) stand in their
+    pads. The opening, the LED windows, the pegs and the EMI fingers have no printed size: they were measured on the maker's drawing."""
+    w = Writer()
+    cx = (pads["1"][0][0] + pads["8"][0][0]) / 2
+    front = pads["1"][0][1] - dim("peg_to_row1") - dim("peg_to_front")
+    x, h, back = dim("width") / 2, dim("height"), front + dim("length")
+
+    def put(u, v, z):                                      # u across, v up, z into the jack from its front face
+        return cx + u, front + z, v
+
+    plate, deep = 0.25, 11.0                               # shield sheet; depth of the opening behind it
+    window = [(-2.6, 0.40), (2.6, 0.40), (2.6, 1.02), (6.95, 1.02), (6.95, 3.40), (6.37, 3.60), (6.37, 11.74), (-6.37, 11.74),
+              (-6.37, 3.60), (-6.95, 3.40), (-6.95, 1.02), (-2.6, 1.02)]
+    plug = [(-2.13, 1.20), (2.13, 1.20), (2.13, 2.30), (3.20, 2.30), (3.20, 3.97), (6.10, 3.97), (6.10, 11.26), (-6.10, 11.26),
+            (-6.10, 3.97), (-3.20, 3.97), (-3.20, 2.30), (-2.13, 2.30)]
+    shell = rounded(-x, x, 0, h, 0.30)
+    inside = rect(-x + plate, x - plate, plate, h - plate)
+    slab(w, "shield front", shell, 0, plate, METAL, holes=[window], put=put)
+    slab(w, "shield sides", shell, plate, plate + deep, METAL, holes=[inside], put=put)
+    slab(w, "shield rear", shell, plate + deep, dim("length"), METAL, put=put)
+    slab(w, "insulator", inside, plate, plate + deep, BLACK, holes=[plug], put=put)
+    box(w, "left LED", -6.93, -3.82, 1.09, 3.07, 0.05, plate, GREEN, put=put)
+    box(w, "right LED", 3.73, 6.83, 1.09, 3.07, 0.05, plate, YELLOW, put=put)
+    for i in range(8):                                     # contacts, 1.02 mm apart, slanting down into the opening
+        u = 1.02 * (i - 3.5)
+        w.solid(f"contact {i + 1}", *([(cx + v, front + a, b) for a, b in ((3.0, 8.75), (3.3, 8.75), (deep, 11.0), (deep, 11.26))]
+                                      for v in (u - 0.20, u + 0.20)), GOLD)
+    a, b = dim("pin_w") / 2, dim("pin_t") / 2
+    for n in map(str, range(1, 13)):
+        px, py = pads[n][0][:2]
+        low = dim("pin_below") if int(n) <= 8 else dim("led_pin_below")
+        box(w, f"pin {n}", px - a, px + a, py - b, py + b, -low, 0, TIN)
+    thick, side = 0.20, dim("tab_w") / 2                   # shield tabs: sheet thickness; as long as the signal pins on the drawing
+    for px, py, *_ in pads["SH"]:
+        s = sign(px - cx)
+        outer = cx + s * x
+        ring = [(py - side, 0), (py - side, -dim("pin_below") + side), (py, -dim("pin_below")), (py + side, -dim("pin_below") + side), (py + side, 0)]
+        strip(w, "shield tab", ring, *sorted((outer, outer - s * thick)), METAL)
+    r, flat, taper = 1.55, 1.33, 1.30                      # location pegs: round, with two flats, narrower at the end
+    peg_y = front + dim("peg_to_front")
+    for s in (-1, 1):
+        def peg(k):
+            return [(cx + s * dim("peg_span") / 2 + k * u, peg_y + k * max(-flat, min(flat, v))) for u, v in circle(0, 0, r)]
+        low = -dim("peg_below")
+        slab(w, "location peg", peg(1), low + taper, 0, BLACK)
+        slab(w, "location peg end", peg(0.85), low, low + taper, BLACK, top=peg(1))
+    # EMI fingers, two on the top and two on each side: (back from the front face, out from the shield), narrowing towards the tip
+    path = [(0.3, 0.0), (1.5, 0.52), (2.9, 0.95), (4.8, 1.32), (6.6, 1.50), (7.55, 2.04)]
+    foil = 0.12
+    ring = path + [(a, b - foil) for a, b in path[:0:-1]]
+
+    def wide(a):
+        return 1.20 - (1.20 - 0.80) * (a - 0.3) / 7.25
+    for tag, u0, turned in (("top", -2.72, 0), ("top", 2.72, 0), ("left", 9.31, -1), ("left", 3.85, -1), ("right", 9.31, 1), ("right", 3.85, 1)):
+        def at(a, b, v):
+            return (cx + turned * (x + b), front + a, u0 + v) if turned else (cx + u0 + v, front + a, h + b)
+        w.solid(f"EMI finger {tag}", [at(a, b, -wide(a)) for a, b in ring], [at(a, b, wide(a)) for a, b in ring], METAL)
+    return w.text(name)
+
+
+# VHDCI receptacle, mating side (Honda HDRA). Measured on the maker's drawing, mm:
+SHELL_T, SHELL_SLANT, SHELL_R = 0.25, 1.20, 0.60           # shell sheet, how much narrower the 35-68 side is, corners
+CAVITY_H, CAVITY_D, SCREW_R = 2.40, 5.10, 0.85             # opening across the rows, its depth, M2 thread hole
+LATCH_X, LATCH_W, LATCH_OUT = (-9.0, -3.0, 3.0, 9.0), 1.40, 0.37   # spring fingers on both long sides of the shell
+
+
+def _dee(half_l, half_w, slant, r):
+    """The D outline: the long side up (positions 1 to 34), corners cut in a few steps."""
+    pts, out = [(-half_l + slant, -half_w), (half_l - slant, -half_w), (half_l, half_w), (-half_l, half_w)], []
+    for i, p in enumerate(pts):
+        a, b = pts[i - 1], pts[(i + 1) % 4]
+        near = []
+        for q in (a, b):
+            d = math.dist(p, q)
+            near.append((p[0] + (q[0] - p[0]) * r / d, p[1] + (q[1] - p[1]) * r / d))
+        for t in (0, 0.25, 0.5, 0.75, 1):                  # a quadratic curve from one side to the other
+            out.append(tuple((1 - t) ** 2 * near[0][k] + 2 * t * (1 - t) * p[k] + t * t * near[1][k] for k in (0, 1)))
+    return out
+
+
+def _mating_side(w, dim, put, back):
+    """Flange, shell, insulator and contacts. Local frame: u along the rows, v towards positions 1 to 34, z out of the flange face
+    (z = 0 there); `back`: thickness of the metal flange behind it."""
+    fl, fw, out = dim("flange_l") / 2, dim("flange_w") / 2, dim("shell_out")
+    screws = [circle(s * dim("screw_span") / 2, 0, SCREW_R) for s in (-1, 1)]
+    slab(w, "flange", rect(-fl, fl, -fw, fw), -back, 0, METAL, holes=screws, put=put)
+    sl, sw = dim("shell_l") / 2, dim("shell_w") / 2
+    outer, inner = _dee(sl, sw, SHELL_SLANT, SHELL_R), _dee(sl - SHELL_T, sw - SHELL_T, SHELL_SLANT, SHELL_R - 0.2)
+    slab(w, "shell", outer, 0, out, METAL, holes=[inner], put=put)
+    floor, c = out - CAVITY_D, dim("cavity_l") / 2
+    slab(w, "insulator", inner, 0, floor, BLACK, put=put)
+    slab(w, "insulator rim", inner, floor, out - 0.10, BLACK, holes=[rect(-c, c, -CAVITY_H / 2, CAVITY_H / 2)], put=put)
+    pitch = dim("contact_pitch")
+    for s in (-1, 1):
+        for i in range(34):
+            u = (i - 16.5) * pitch
+            box(w, "contact", u - 0.15, u + 0.15, *sorted((s * 0.70, s * 0.95)), floor, out - 0.6, GOLD, put=put)
+        for u in LATCH_X:
+            ring = [(sw, out - 1.1), (sw + LATCH_OUT, out - 3.4), (sw + LATCH_OUT - 0.15, out - 3.4), (sw - 0.05, out - 1.6)]
+            w.solid("shell spring", *([put(u + e, s * v, z) for v, z in ring] for e in (-LATCH_W / 2, LATCH_W / 2)), METAL)
+
+
+def _locks(w, dim, pads):
+    """The two board locks: metal strips through the plated holes."""
+    t, half = dim("lock_t") / 2, 0.50                      # half width of the strip (measured; the hole is 1.2 mm)
+    for px, py, pw, ph in pads["SH"]:
+        if pw == ph:                                       # the round pads; the large ones take the hold downs
+            box(w, "board lock", px - t, px + t, py - half, py + half, -dim("l_lock"), 1.0, METAL)
+
+
+def vhdci_vertical(name, dim, pads):
+    """Honda HDRA-EC68FDT+, opening up. Rows: flange_l, flange_w, body_w, flange_z (flange face above the board), shell_out, shell_l,
+    shell_w, cavity_l, screw_span, contact_pitch, l_contact, l_lock, l_peg, lock_t, peg_w, land_peg_span, peg_row, hold_w."""
+    w, face = Writer(), dim("flange_z")
+    metal = 2.96                                           # height of the metal flange (measured)
+    under = face - metal
+    _mating_side(w, dim, lambda u, v, z: (u, v, face + z), metal)
+    fl, fw = dim("flange_l") / 2, dim("flange_w") / 2
+    box(w, "insulator foot", -14.0, 14.0, -1.66, 1.66, 1.48, 2.20, BLACK)          # measured, with the parts below
+    box(w, "insulator base", -14.0, 14.0, -fw, fw, 2.20, under, BLACK)
+    span, half, deep = dim("land_peg_span") / 2, dim("body_w") / 2, dim("l_peg")
+    row, pw = -dim("peg_row"), dim("peg_w") / 2
+    for s in (-1, 1):
+        box(w, "end block", *sorted((s * 14.0, s * 16.0)), -fw, fw, 0, under, BLACK)
+        box(w, "end plate", *sorted((s * 16.0, s * fl)), -fw, fw, 1.25, under, BLACK)
+        box(w, "end foot", *sorted((s * 20.45, s * fl)), -fw, fw, 0.10, 1.25, BLACK)
+        rib = [(-half, 0), (half, 0), (half, 3.2), (fw, 4.6), (-fw, 4.6), (-half, 3.2)]
+        strip(w, "rib", rib, s * span - 0.43, s * span + 0.43, BLACK)
+        slab(w, "location peg", rect(s * span - 0.43, s * span + 0.43, row - pw, row + pw), -1.24, 0, BLACK)
+        slab(w, "location peg end", rect(s * span - 0.20, s * span + 0.20, row - 0.15, row + 0.15), -deep, -1.24, BLACK,
+             top=rect(s * span - 0.43, s * span + 0.43, row - pw, row + pw))
+        hold = dim("hold_w") / 2
+        box(w, "hold down", *sorted((s * 17.86, s * 20.17)), -hold, hold, 0, 0.25, METAL)
+        box(w, "hold down link", *sorted((s * 16.0, s * 17.86)), -1.0, 1.0, 0, 0.25, METAL)
+    _locks(w, dim, pads)
+    inner = min(abs(p[0][1]) for n, p in pads.items() if n.isdigit())
+    low, e = -dim("l_contact"), 0.15                       # contacts 0.3 mm square (measured)
+    for n, places in pads.items():
+        if not n.isdigit():
+            continue
+        px, py = places[0][:2]
+        s = sign(py)
+        if abs(py) > inner + 0.1:                          # the outer rows bend outwards just above the board
+            far = abs(py)
+            path = [(far - e, low), (far + e, low), (far + e, 0.75), (inner + e, 0.75), (inner + e, 1.48), (inner - e, 1.48), (inner - e, 0.45), (far - e, 0.45)]
+        else:
+            path = [(inner - e, low), (inner + e, low), (inner + e, 1.48), (inner - e, 1.48)]
+        strip(w, f"contact {n}", [(s * a, b) for a, b in path], px - e, px + e, GOLD)
+    return w.text(name)
+
+
+def vhdci_right_angle(name, dim, pads):
+    """Honda HDRA-EC68LFDT, opening towards -y. Rows as for vhdci_vertical, and: height, depth (over the shell), body_d (behind the
+    flange face), axis_z (centre line above the board), lock_to_front, peg_to_front, land_peg_span, leg_t, peg_w."""
+    w, h, axis = Writer(), dim("height"), dim("axis_z")
+    front = pads["SH"][0][1] - dim("lock_to_front")
+    back, metal = front + dim("body_d"), 2.95              # depth of the metal flange (measured)
+    _mating_side(w, dim, lambda u, v, z: (u, front - z, axis + v), metal)
+    fl, rear = dim("flange_l") / 2, front + 4.70           # rear face of the full width part, then the narrower rear (measured)
+    under = h - dim("flange_w")
+    wide, recess, inner = 16.80, 14.60, front + 4.00       # half width of the rear part and of its recess, start of the recess
+    box(w, "bracket", -fl, fl, front + metal, inner, under, h, BLACK)
+    for s in (-1, 1):
+        box(w, "bracket end", *sorted((s * recess, s * fl)), inner, rear, under, h, BLACK)
+        box(w, "side wall", *sorted((s * recess, s * wide)), rear, back, 0, h, BLACK)
+        box(w, "bracket foot", *sorted((s * 10.70, s * 15.10)), front, rear, 0, 0.90, BLACK)
+        cx, cy = s * dim("land_peg_span") / 2, front + dim("peg_to_front")
+        a, b, low = dim("leg_t") / 2, dim("peg_w") / 2, -dim("l_peg")
+        box(w, "leg", cx - a, cx + a, cy - b, cy + b, low + 0.6, under, BLACK)
+        slab(w, "leg end", rect(cx - 0.6 * a, cx + 0.6 * a, cy - 0.3 * b, cy + 0.3 * b), low, low + 0.6, BLACK,
+             top=rect(cx - a, cx + a, cy - b, cy + b))
+        box(w, "hold down", *sorted((s * 16.87, s * 20.50)), front + 4.80, front + 8.44, 0, 0.25, METAL)
+        box(w, "hold down link", *sorted((s * 16.0, s * 16.87)), pads["SH"][0][1] - 1.0, pads["SH"][0][1] + 1.0, 0, 0.25, METAL)
+    box(w, "locator plate", -recess, recess, rear, back, 0.40, 1.90, BLACK)
+    _locks(w, dim, pads)
+    low, e, half_rows = -dim("l_contact"), 0.15, dim("row_half")
+    for n, places in pads.items():
+        if not n.isdigit():
+            continue
+        px, py = places[0][:2]
+        z = axis + (half_rows if int(n) <= 34 else -half_rows)
+        path = [(inner, z - e), (py - e, z - e), (py - e, low), (py + e, low), (py + e, z + e), (inner, z + e)]
+        strip(w, f"contact {n}", path, px - e, px + e, GOLD)
+    return w.text(name)
+
+
+SHAPES = {f.__name__: f for f in (stacked_frame, chip_capacitor, kelvin_strip, ceramic_can, qfn, tdson8, smt_header_keyed, rj45_jack,
+                                  vhdci_vertical, vhdci_right_angle)}

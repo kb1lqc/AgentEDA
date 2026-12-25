@@ -6,7 +6,7 @@
 # LEFT AND RIGHT are seen from the front, jack opening towards the viewer. PIN ORDER differs from the Bel jack: the centre taps are pins 4 and 5.
 # Open item: LED forward voltage is printed as a typical at 20 mA only (DS p.19), so an LED resistor is judged with the LED shorted.
 # Open item: the EMI fingers stand out past the body and the sheet gives no size for them; the courtyard covers the body and pads only. Leave room at the sides.
-# Open item: no 3D model.
+# 3D model drawn by `eda.step draw` from the dimension rows; the EMI fingers, port opening and LED windows are measured on the page image, not dimensioned: no clearance check.
 
 [part]
 value           = "ARJM11A1-009-AB-EW2"
@@ -21,7 +21,7 @@ datasheet_rev   = "G"
 datasheet_date  = "2026-10"
 kicad_symbol    = "ARJM11A1-009-AB-EW2.kicad_sym"
 kicad_footprint = "ARJM11A1-009-AB-EW2.kicad_mod"
-step            = "none"
+step            = "ARJM11A1-009-AB-EW2.step"
 
 [ratings]
 Isolation = "v_iso"
@@ -314,3 +314,85 @@ typ        = 2.1
 unit       = "V"
 conditions = "20 mA forward current"
 cite       = "DS p.19, LED SPECIFICATIONS FOR ALL SCHEMATICS, Forward Voltage, Yellow"
+
+[param.pin_w]
+name       = "Signal pin width, along the row"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.15
+typ        = 0.4
+max        = 0.65
+unit       = "mm"
+conditions = ""
+cite       = "DS p.7, Mechanical Specifications, A: Tab Down, w/ EMI Fingers (Wave), 0.40, tolerance +/-0.25"
+
+[param.pin_t]
+name       = "Signal pin thickness, front to back"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.05
+typ        = 0.3
+max        = 0.55
+unit       = "mm"
+conditions = ""
+cite       = "DS p.7, Mechanical Specifications, A: Tab Down, w/ EMI Fingers (Wave), 0.30, tolerance +/-0.25"
+
+[param.peg_below]
+name       = "Location peg length below the board"
+kind       = "mechanical"
+scope      = "na"
+min        = 3.0
+typ        = 3.25
+max        = 3.5
+unit       = "mm"
+conditions = ""
+cite       = "DS p.7, Mechanical Specifications, A: Tab Down, w/ EMI Fingers (Wave), 3.25, tolerance +/-0.25"
+
+[param.peg_to_front]
+name       = "Location pegs to the front face"
+kind       = "mechanical"
+scope      = "na"
+min        = 10.55
+typ        = 10.8
+max        = 11.05
+unit       = "mm"
+conditions = ""
+cite       = "DS p.7, Mechanical Specifications, A: Tab Down, w/ EMI Fingers (Wave), 10.80, tolerance +/-0.25"
+
+[param.peg_span]
+name       = "Location peg spacing"
+kind       = "mechanical"
+scope      = "na"
+min        = 11.18
+typ        = 11.43
+max        = 11.68
+unit       = "mm"
+conditions = ""
+cite       = "DS p.7, Mechanical Specifications, A: Tab Down, w/ EMI Fingers (Wave), 11.43, tolerance +/-0.25"
+
+[param.peg_to_row1]
+name       = "Location pegs to the odd pin row"
+kind       = "mechanical"
+scope      = "na"
+min        = 6.1
+typ        = 6.35
+max        = 6.6
+unit       = "mm"
+conditions = ""
+cite       = "DS p.7, Mechanical Specifications, A: Tab Down, w/ EMI Fingers (Wave), 6.35, tolerance +/-0.25"
+
+[param.tab_w]
+name       = "Shield tab width"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.95
+typ        = 1.2
+max        = 1.45
+unit       = "mm"
+conditions = ""
+cite       = "DS p.7, Mechanical Specifications, A: Tab Down, w/ EMI Fingers (Wave), 1.20, tolerance +/-0.25"
+
+[model]
+draw = "rj45_jack"
+below_board = "led_pin_below"
+flexible = "EMI finger"

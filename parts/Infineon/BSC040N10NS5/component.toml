@@ -19,7 +19,7 @@ datasheet_date  = "2020-05-15"                # DS p.1 footer, Rev.2.4,2020-05-1
 temp_grade      = "-55 to 150 degC"           # informational: Tj,Tstg range (DS p.3 Table 2), a junction range
 kicad_symbol    = "BSC040N10NS5.kicad_sym"
 kicad_footprint = "BSC040N10NS5.kicad_mod"
-step            = "none"                      # no STEP supplied (open item)
+step            = "BSC040N10NS5.step"
 # Lead finish: "Pb-free lead plating; RoHS compliant" (DS p.1 Features). MSL: not printed in the DS (open item).
 
 # Symbol fields (eda.ratings): field -> the cited row (or row.column) it shows, with that row's review state.
@@ -759,3 +759,116 @@ unit       = "S"
 conditions = "gfs |VDS|>2|ID|RDS(on)max, ID=50 A; at Tj=25 degC, unless otherwise specified (table header)"
 cite       = "DS p.4, Table 4 Static characteristics, Transconductance, gfs |VDS|>2|ID|RDS(on)max, ID=50 A"
 origin     = "script"
+
+[param.height]
+name       = "Package height, A"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.9
+max        = 1.2
+unit       = "mm"
+conditions = ""
+cite       = "DS p.10, Figure 1 Outline PG-TDSON-8, A"
+
+[param.lead_t]
+name       = "Lead frame thickness, A1"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.15
+max        = 0.35
+unit       = "mm"
+conditions = ""
+cite       = "DS p.10, Figure 1 Outline PG-TDSON-8, A1"
+
+[param.lead_w]
+name       = "Lead width, b"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.34
+max        = 0.54
+unit       = "mm"
+conditions = ""
+cite       = "DS p.10, Figure 1 Outline PG-TDSON-8, b"
+
+[param.width]
+name       = "Body width, D"
+kind       = "mechanical"
+scope      = "na"
+min        = 4.8
+max        = 5.35
+unit       = "mm"
+conditions = ""
+cite       = "DS p.10, Figure 1 Outline PG-TDSON-8, D"
+
+[param.tab_w]
+name       = "Drain tab width, D1"
+kind       = "mechanical"
+scope      = "na"
+min        = 3.9
+max        = 4.4
+unit       = "mm"
+conditions = ""
+cite       = "DS p.10, Figure 1 Outline PG-TDSON-8, D1"
+
+[param.tie_out]
+name       = "Tie bar past the body side, D2"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.03
+max        = 0.23
+unit       = "mm"
+conditions = ""
+cite       = "DS p.10, Figure 1 Outline PG-TDSON-8, D2"
+
+[param.body_l]
+name       = "Body length, E"
+kind       = "mechanical"
+scope      = "na"
+min        = 5.7
+max        = 6.1
+unit       = "mm"
+conditions = ""
+cite       = "DS p.10, Figure 1 Outline PG-TDSON-8, E"
+
+[param.length]
+name       = "Length over the leads, E1"
+kind       = "mechanical"
+scope      = "na"
+min        = 5.9
+max        = 6.42
+unit       = "mm"
+conditions = ""
+cite       = "DS p.10, Figure 1 Outline PG-TDSON-8, E1"
+
+[param.tab_l]
+name       = "Drain tab length with its leads, E2"
+kind       = "mechanical"
+scope      = "na"
+min        = 3.88
+max        = 4.31
+unit       = "mm"
+conditions = ""
+cite       = "DS p.10, Figure 1 Outline PG-TDSON-8, E2"
+
+[param.lead_l]
+name       = "Lead length, L"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.45
+max        = 0.71
+unit       = "mm"
+conditions = ""
+cite       = "DS p.10, Figure 1 Outline PG-TDSON-8, L"
+
+[param.tab_notch]
+name       = "Drain lead length to the tab, M"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.45
+max        = 0.69
+unit       = "mm"
+conditions = ""
+cite       = "DS p.10, Figure 1 Outline PG-TDSON-8, M"
+
+[model]
+draw = "tdson8"

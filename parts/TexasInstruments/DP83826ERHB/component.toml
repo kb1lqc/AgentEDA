@@ -1,7 +1,8 @@
 # DP83826ERHB: Texas Instruments DP83826E 10/100 Ethernet PHY, VQFN-32. Source: DP83826 datasheet SNLS647I (Rev. I, August 2025); hand rows read from the page images 2026-12-25.
 # One sheet for DP83826E (-40 to 105 degC) and DP83826I (-40 to 85 degC); this part is the E. Rows printed for the I only say so.
 # Symbol drawn for this library from Table 5-1 (ENHANCED mode names). Footprint Texas_RHB0032M_VQFN-32-1EP_5x5mm_P0.5mm_EP2.1x2.1mm from the KiCad library (NOTICE.md),
-#   pads edited to TI's land drawing RHB0032M (DS PDF p.112). 3D model: KiCad's RHB0032E, the same body with a larger exposed pad (3.45 mm, not 2.1 mm).
+#   pads edited to TI's land drawing RHB0032M (DS PDF p.112). 3D model drawn by `eda.step draw` from the dimension rows.
+#   Its height is the only one TI prints, the 1.0 mm maximum.
 # MODES: ModeSelect (pin 1) open or pulled up to VDDIO = ENHANCED, tied to GND = BASIC. The modes differ on pins 21, 28, 29, 31, in LED polarity and in the
 #   default pulls of the straps on pins 13, 16 and 30. The pin names and functions here are ENHANCED; BASIC is DS p.7-9, Table 6-1.
 # RMII LEADER: with a 25 MHz crystal the chip gives the 50 MHz reference clock on pin 19. In ENHANCED mode Strap5 (pin 22) selects it: low, the
@@ -2538,3 +2539,37 @@ typ        = 2.1
 unit       = "mm"
 conditions = ""
 cite       = "DS PDF p.112, Example Board Layout RHB0032M, Land Pattern Example, (square 2.1)"
+
+[param.lead_w]
+name       = "Terminal width"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.2
+max        = 0.3
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.111, Package Outline RHB0032M, 32X 0.3 / 0.2"
+
+[param.lead_l]
+name       = "Terminal length"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.3
+max        = 0.5
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.111, Package Outline RHB0032M, 32X 0.5 / 0.3"
+
+[param.lead_t]
+name       = "Terminal height on the side face"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.2
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.111, Package Outline RHB0032M, side view, (0.2) TYP"
+
+[model]
+draw = "qfn"
+ep_w = "ep_size"
+ep_l = "ep_size"

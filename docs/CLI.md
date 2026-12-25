@@ -1160,14 +1160,30 @@ footprint's own turn and offset) and compares it with the part's body rows and p
 GCM188 | OK | 1.60 x 0.81 x 0.89 mm | ...
 ERJ-2RKF | OK | 1.05 x 0.50 x 0.35 mm | -
 ```
-`OK`, `DIFF` with what is wrong (too tall, on its edge, not on the board), or `UNCHECKED` (no model, or no rows). Exit 1
+`OK`, `DIFF` with what is wrong (too tall, on its edge, not on the board), or `UNCHECKED` (no model, or a file it cannot read). A size without a row is listed as `no row`. Exit 1
 on any DIFF. A part with stakes or pins through the board names the row of their length below it, `[model] below_board = "<param key>"`:
 the lowest point must lie within that row's min and max below the board, and the height is counted from the board surface.
 `.venv/bin/python -m eda.step fit <Value>` scales a block model drawn at a generic height (chip resistors) to
-the datasheet's nominal height; the footprint file does not change. `.venv/bin/python -m eda.step draw <Value>` draws the model itself, for a part
-whose maker's model may not be shared in this repository: `[model] draw = "stacked_frame"` (two chip capacitors in a metal frame, `eda/step_draw.py`)
-at the nominal length and width and the highest height. What the datasheet does not dimension is a drawing choice in that file. It never replaces a
-file it did not draw. Changing a footprint's model line makes a reviewed footprint `stale`: ask the engineer first.
+the datasheet's nominal height; the footprint file does not change.
+
+The optional `[model]` table of a part steers the check. It names rows, never numbers:
+
+| Key | Meaning |
+|---|---|
+| `length`, `width`, `height` | the row (or a list of rows) that holds this size, when its key does not say so; needed for a row with only a `typ` |
+| `below_board` | the row with the length of stakes or pins below the board |
+| `flexible` | the first words of the names of solids left out of the size, for example the EMI fingers of a jack |
+| `draw` | the shape `eda.step draw` uses |
+| any other | the row a shape reads in place of its own key, for example `ep_w = "ep_size"` |
+
+`.venv/bin/python -m eda.step draw <Value>` draws the model itself, for a part whose maker gives no usable model or one that may not be shared in
+this repository. The shapes are in `eda/step_shapes.py`, each with the rows it reads: `chip_capacitor`, `kelvin_strip` (four-terminal
+current-sense resistor), `ceramic_can` (oscillator), `qfn`, `tdson8`, `smt_header_keyed`, `rj45_jack`, `vhdci_vertical`, `vhdci_right_angle` and
+`stacked_frame` (two chip capacitors in a metal frame, `eda/step_draw.py`). Sizes are nominal: the typ, else the middle of min and max, else the one
+limit printed (`stacked_frame`: the highest height). Terminals stand where the footprint has its pads, so the footprint file does not
+change. What the datasheet does not dimension is a drawing choice in those files, never a row. It never replaces a file it did not draw: move a
+maker's file away first. A drawn model is not a clearance reference for features the datasheet does not dimension.
+Changing a footprint's model line makes a reviewed footprint `stale`: ask the engineer first.
 
 ## 18. All gates at once
 

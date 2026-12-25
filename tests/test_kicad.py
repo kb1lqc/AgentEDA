@@ -34,7 +34,7 @@ def test_build_fields_derived_symbols_and_determinism(lib):
     problems, counts = kicad.build(lib / "out", lib)
     assert problems == [] and counts["libraries"]["ICs"] == 2 + len(variants) and counts["libraries"]["Resistors"] == 1
     assert {k: v for k, v in counts.items() if k != "libraries"} == {
-        "symbols": 3 + len(variants), "footprints": 3, "3d models": 2}
+        "symbols": 3 + len(variants), "footprints": 3, "3d models": 3}
     syms = {f[1]: f for g in kicad.GROUPS for f in kicad.read(lib / "out" / f"AgentEDA_{g}.kicad_sym")
             if isinstance(f, list) and f[0] == "symbol"}
     assert set(syms) == {"ERJ3EKF1002V", "INA229AIDGS", "LTC4364MS", *variants}

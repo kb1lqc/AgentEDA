@@ -9,7 +9,7 @@
 # Ratings: the series catalog prints 30 V AC, 0.3 A and 250 V AC; the maker's product table (product.minebeamitsumi.com) lists 0.5 A and 350 V AC for a minute for its HDRA parts. The lower, printed values are here.
 # Open item: neither PDF prints an operating temperature. The product table lists -55 to 85 degC; ask the maker for the specification sheet.
 # Open item: the drawings do not say that board locks and hold-downs connect to the shell. Check with a meter before relying on them for the shield.
-# Open item: no 3D model.
+# 3D model drawn by `eda.step draw` from the dimension rows; what the drawing does not dimension is a drawing choice in eda/step_shapes.py.
 
 [part]
 value           = "HDRA-EC68FDT+"
@@ -24,7 +24,7 @@ datasheet_rev   = "A"
 datasheet_date  = "2012-09"
 kicad_symbol    = "HDRA-EC68FDT+.kicad_sym"
 kicad_footprint = "HDRA-EC68FDT+.kicad_mod"
-step            = "none"
+step            = "HDRA-EC68FDT+.step"
 
 [ratings]
 Voltage = "v_max"
@@ -627,3 +627,151 @@ max        = 30.1
 unit       = "mm"
 conditions = "2 holes, 1.75 mm"
 cite       = "DS p.1, RECOMMENDED P.C.B. LAYOUT, 30"
+
+[param.flange_l]
+name       = "Flange length"
+kind       = "mechanical"
+scope      = "na"
+typ        = 42.7
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, front view, 42.7"
+
+[param.shell_l]
+name       = "Shell length"
+kind       = "mechanical"
+scope      = "na"
+typ        = 31.65
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, front view, 31.65"
+
+[param.shell_w]
+name       = "Shell width"
+kind       = "mechanical"
+scope      = "na"
+typ        = 3.46
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, front view, 3.46"
+
+[param.cavity_l]
+name       = "Opening length"
+kind       = "mechanical"
+scope      = "na"
+typ        = 28.3
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, front view, 28.3"
+
+[param.screw_span]
+name       = "Lock screw hole spacing"
+kind       = "mechanical"
+scope      = "na"
+typ        = 37.7
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, front view, 37.7"
+
+[param.contact_pitch]
+name       = "Contact pitch on the mating side"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.72
+typ        = 0.8
+max        = 0.88
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, front view, 0.8+/-0.08"
+
+[param.flange_w]
+name       = "Flange width"
+kind       = "mechanical"
+scope      = "na"
+typ        = 5.0
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, front view, 5"
+
+[param.body_w]
+name       = "Body width over the ribs"
+kind       = "mechanical"
+scope      = "na"
+typ        = 7.5
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, side view, 7.5"
+
+[param.hold_w]
+name       = "Hold down width"
+kind       = "mechanical"
+scope      = "na"
+typ        = 7.4
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, front view, 7.4"
+
+[param.flange_z]
+name       = "Flange face above the board"
+kind       = "mechanical"
+scope      = "na"
+typ        = 5.5
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, top view, 5.5"
+
+[param.shell_out]
+name       = "Shell out of the flange face"
+kind       = "mechanical"
+scope      = "na"
+min        = 5.1
+typ        = 5.2
+max        = 5.3
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, top view, 5.2+/-0.1"
+
+[param.lock_t]
+name       = "Board lock thickness"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.3
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, top view, 0.3"
+
+[param.peg_w]
+name       = "Location peg width"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.55
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, side view, 1.55"
+
+[param.peg_row]
+name       = "Location pegs from the centre line"
+kind       = "mechanical"
+scope      = "na"
+typ        = 2.975
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, side view, 2.975"
+
+[param.height]
+name       = "Height above the board, derived 5.5 + 5.2"
+kind       = "mechanical"
+scope      = "na"
+typ        = 10.7
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, top view, 5.5 and 5.2+/-0.1"
+note       = "DERIVED, not printed: the sum of the two printed heights."
+
+[model]
+height = "height"
+draw = "vhdci_vertical"
+length = "flange_l"
+width = "body_w"
+below_board = "l_peg"
+l_lock = "l_contact"

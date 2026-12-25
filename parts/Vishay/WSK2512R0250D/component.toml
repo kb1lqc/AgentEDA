@@ -14,7 +14,7 @@ datasheet_date = "2023-12-11"
 temp_grade     = "-65 to +170 degC"          # informational; the number lives in a param (operating range, DS p.2)
 kicad_symbol    = "WSK2512R0250D.kicad_sym"
 kicad_footprint = "WSK2512R0250D.kicad_mod"
-step            = "none"                     # no STEP in docs/vendor/WSK2512R0250D (open item)
+step            = "WSK2512R0250D.step"
 
 # No Absolute Maximum Ratings table exists in this datasheet. Ratings are Standard Electrical Specifications (DS p.1)
 # and Technical Specifications (DS p.2). Only rows for 0.025 ohm are used.
@@ -470,3 +470,9 @@ unit       = "mg"
 conditions = "typical; DS prints 63.6 g per 1000 pieces"
 cite       = "DS p.1, Standard Electrical Specifications, WEIGHT (typical) g/1000 pieces, row WSK2512"
 note       = "Per part: 63.6 g per 1000 pieces = 63.6 mg per part. Typical only."
+
+[model]
+draw = "kelvin_strip"
+height = "dim_h"
+length = "dim_l"
+width = "dim_w"

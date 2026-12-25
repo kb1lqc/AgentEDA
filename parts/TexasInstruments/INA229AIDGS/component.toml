@@ -1366,3 +1366,36 @@ unit       = "bits"
 conditions = "ADCRANGE = 0 (+/-163.84 mV), conversion time 540 us, averaging 128, output sample period 69.12 ms"
 cite       = "DS p.32, Table 8-2 INA229 Noise Performance, 540 us, 128 samples, NOISE-FREE ENOB (+/-163.84-mV)"
 note       = "Printed as typical, device measured data (DS p.31, 8.1.3)."
+
+[param.lead_span]
+name       = "Length over the leads"
+kind       = "mechanical"
+scope      = "na"
+min        = 4.75
+max        = 5.05
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.44, Package Outline DGS0010A, 5.05 / 4.75 TYP"
+
+[param.body_l]
+name       = "Body length, along the lead rows"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.9
+max        = 3.1
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.44, Package Outline DGS0010A, 3.1 / 2.9 (vertical)"
+
+[param.height]
+name       = "Height"
+kind       = "mechanical"
+scope      = "na"
+max        = 1.1
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.44, Package Outline DGS0010A, 1.1 MAX"
+
+[model]
+length = "lead_span"
+width = "body_l"

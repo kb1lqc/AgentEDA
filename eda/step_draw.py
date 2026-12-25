@@ -1,6 +1,6 @@
-"""Draw a part's 3D model (STEP) from its datasheet rows, for `eda.step draw <Value>` (docs/CLI.md section 17).
+"""The STEP writer behind `eda.step draw <Value>` (docs/CLI.md section 17), and its first shape; the others are in eda/step_shapes.py.
 
-One shape: two chip capacitors stacked in a metal frame ([model] draw = "stacked_frame"). Outside length and width are the
+The shape here: two chip capacitors stacked in a metal frame ([model] draw = "stacked_frame"). Outside length and width are the
 nominal rows, the height is the HIGHEST one (for clearance), the foot of the frame is row `term_l`. What the maker does not
 dimension is a DRAWING CHOICE below: it shapes the picture and is not datasheet data. No other model is copied.
 """
@@ -25,8 +25,24 @@ def rounded(u0, u1, v0, v1, r):
     return _arc(u1 - r, v1 - r, r, 0) + _arc(u0 + r, v1 - r, r, 90) + _arc(u0 + r, v0 + r, r, 180) + _arc(u1 - r, v0 + r, r, 270)
 
 
+def _unit(v):
+    size = math.sqrt(sum(c * c for c in v))
+    return [c / size for c in v]
+
+
+def _normal(ring):
+    """Unit normal of a flat polygon (Newell), pointing to where it runs anticlockwise."""
+    pairs = list(zip(ring, ring[1:] + ring[:1]))
+    return _unit([sum((p[(k + 1) % 3] - q[(k + 1) % 3]) * (p[(k + 2) % 3] + q[(k + 2) % 3]) for p, q in pairs) for k in range(3)])
+
+
+def _middle(ring):
+    return [sum(p[k] for p in ring) / len(ring) for k in range(3)]
+
+
 class Writer:
-    """STEP entities; `prism` adds one solid: a profile in the two axes after `axis` (cyclic), drawn out along `axis`."""
+    """STEP entities of flat-faced solids. `prism`: a profile in the two axes after `axis` (cyclic), drawn out along `axis`.
+    `solid`: any two flat polygons with the same number of corners, joined corner to corner, with holes through it."""
 
     def __init__(self):
         self.e, self.solids, self.styled = [], [], []
@@ -51,6 +67,40 @@ class Writer:
             return out
 
         pos = [at(u, v, w) for w in (lo, hi) for u, v in profile]        # 0..n-1 at lo, n..2n-1 at hi
+
+        def side(i, j):
+            du, dv = profile[j][0] - profile[i][0], profile[j][1] - profile[i][1]
+            size = math.hypot(du, dv)
+            return at(dv / size, -du / size, 0), at(0, 0, 1)
+
+        self._brep(name, pos, [n], [(at(0, 0, -1), at(1, 0, 0)), (at(0, 0, 1), at(1, 0, 0))], side, rgb)
+
+    def solid(self, name, lo, hi, rgb, holes=()):
+        """lo, hi: rings of (x, y, z) with the same number of corners, corner i joined to corner i; holes: more such (lo, hi)
+        pairs, inside the first. Every face must be flat: the caller joins edges that are parallel."""
+        rings, pos, counts = [(lo, hi), *holes], [[], []], []
+        out = [b - a for a, b in zip(_middle(lo), _middle(hi))]
+        for k, pair in enumerate(rings):
+            a, b = ([[round(c, 6) for c in p] for p in ring] for ring in pair)
+            up = sum(p * q for p, q in zip(_normal(b), out)) > 0
+            if up != (k == 0):                           # the outside runs anticlockwise seen from hi, a hole the other way
+                a, b = a[::-1], b[::-1]
+            pos[0] += a
+            pos[1] += b
+            counts.append(len(a))
+        n = len(pos[0])
+        pos = pos[0] + pos[1]
+
+        def way(ring):
+            return _normal(ring), _unit([q - p for p, q in zip(ring[0], ring[1])])
+
+        ends = [way(pos[:counts[0]][::-1]), way(pos[n:n + counts[0]])]
+        self._brep(name, pos, counts, ends, lambda i, j: way([pos[i], pos[j], pos[n + j], pos[n + i]]), rgb)
+
+    def _brep(self, name, pos, counts, ends, side, rgb):
+        """One closed solid. pos: every corner of the lo end, then of the hi end; counts: corners per ring (the outside, then
+        holes); ends: (normal, reference direction) of both end faces; side(i, j): the same for the face on edge i-j."""
+        n = sum(counts)
         point = [self.xyz("CARTESIAN_POINT", p) for p in pos]
         vertex = [self.add(f"VERTEX_POINT('',#{p})") for p in point]
         curve = {}
@@ -66,24 +116,29 @@ class Writer:
                 curve[key] = self.add(f"EDGE_CURVE('',#{vertex[key[0]]},#{vertex[key[1]]},#{line},.T.)")
             return self.add(f"ORIENTED_EDGE('',*,*,#{curve[key]},.{'T' if a < b else 'F'}.)")
 
-        def face(ring, normal, ref):
-            loop = self.add("EDGE_LOOP('',(" + ",".join(f"#{edge(a, b)}" for a, b in zip(ring, ring[1:] + ring[:1])) + "))")
-            place = self.add(f"AXIS2_PLACEMENT_3D('',#{point[ring[0]]},#{self.xyz('DIRECTION', normal)},#{self.xyz('DIRECTION', ref)})")
-            bound, plane = self.add(f"FACE_OUTER_BOUND('',#{loop},.T.)"), self.add(f"PLANE('',#{place})")
-            return self.add(f"ADVANCED_FACE('',(#{bound}),#{plane},.T.)")
+        def loop(ring):
+            return self.add("EDGE_LOOP('',(" + ",".join(f"#{edge(a, b)}" for a, b in zip(ring, ring[1:] + ring[:1])) + "))")
 
-        faces = [face(list(range(n))[::-1], at(0, 0, -1), at(1, 0, 0)), face(list(range(n, 2 * n)), at(0, 0, 1), at(1, 0, 0))]
-        for i in range(n):
-            j = (i + 1) % n
-            du, dv = profile[j][0] - profile[i][0], profile[j][1] - profile[i][1]
-            size = math.hypot(du, dv)
-            faces.append(face([i, j, n + j, n + i], at(dv / size, -du / size, 0), at(0, 0, 1)))
+        def face(ring, normal, ref, holes=()):
+            first = loop(ring)
+            place = self.add(f"AXIS2_PLACEMENT_3D('',#{point[ring[0]]},#{self.xyz('DIRECTION', normal)},#{self.xyz('DIRECTION', ref)})")
+            bound, plane = self.add(f"FACE_OUTER_BOUND('',#{first},.T.)"), self.add(f"PLANE('',#{place})")
+            more = "".join(f",#{self.add(f"FACE_BOUND('',#{loop(h)},.T.)")}" for h in holes)
+            return self.add(f"ADVANCED_FACE('',(#{bound}{more}),#{plane},.T.)")
+
+        starts = [sum(counts[:k]) for k in range(len(counts))]
+        at_lo = [list(range(s, s + c)) for s, c in zip(starts, counts)]
+        lo, hi = [r[::-1] for r in at_lo], [[n + i for i in r] for r in at_lo]
+        faces = [face(lo[0], *ends[0], lo[1:]), face(hi[0], *ends[1], hi[1:])]
+        for ring in at_lo:
+            for i, j in zip(ring, ring[1:] + ring[:1]):
+                faces.append(face([i, j, n + j, n + i], *side(i, j)))
         shell = self.add("CLOSED_SHELL('',(" + ",".join(f"#{f}" for f in faces) + "))")
         solid = self.add(f"MANIFOLD_SOLID_BREP('{name}',#{shell})")
         colour = self.add(f"COLOUR_RGB('',{','.join(repr(float(c)) for c in rgb)})")
         fill = self.add(f"FILL_AREA_STYLE('',(#{self.add(f"FILL_AREA_STYLE_COLOUR('',#{colour})")}))")
-        side = self.add(f"SURFACE_SIDE_STYLE('',(#{self.add(f'SURFACE_STYLE_FILL_AREA(#{fill})')}))")
-        style = self.add(f"PRESENTATION_STYLE_ASSIGNMENT((#{self.add(f'SURFACE_STYLE_USAGE(.BOTH.,#{side})')}))")
+        side_style = self.add(f"SURFACE_SIDE_STYLE('',(#{self.add(f'SURFACE_STYLE_FILL_AREA(#{fill})')}))")
+        style = self.add(f"PRESENTATION_STYLE_ASSIGNMENT((#{self.add(f'SURFACE_STYLE_USAGE(.BOTH.,#{side_style})')}))")
         self.solids.append(solid)
         self.styled.append(self.add(f"STYLED_ITEM('color',(#{style}),#{solid})"))
 
@@ -112,8 +167,9 @@ class Writer:
                 + "".join(f"#{i}={t};\n" for i, t in enumerate(self.e, 1)) + "ENDSEC;\nEND-ISO-10303-21;\n")
 
 
-def stacked_frame(name, length, width, height, foot):
+def stacked_frame(name, dim, pads):
     """Two chip capacitors, one on the other, between two bent metal plates whose feet stand on z = 0."""
+    length, width, height, foot = dim("length"), dim("width"), dim("height", "max"), dim("term_l")
     w, x, y = Writer(), length / 2, width / 2
     inner = x - FRAME_T                                   # the chips reach the inside of the frame
     z0, top = FRAME_T + FOOT_GAP, height - FRAME_LIP
@@ -134,5 +190,3 @@ def stacked_frame(name, length, width, height, foot):
         w.prism(f"{tag} termination 2", 0, outer, inner - CAP_L, inner, TIN)
     return w.text(name)
 
-
-SHAPES = {"stacked_frame": stacked_frame}

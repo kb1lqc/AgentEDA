@@ -87,9 +87,9 @@ Claude reads the graph from its drawn lines and says which curve it took. Here t
 of Diagram 3 (DS p.7, case at 25 degC); the library's own row says 19.1 A. For the models it lists each one whose height or
 position does not match the datasheet:
 ```
-PASS: 26 OK, 0 DIFF, 8 UNCHECKED
+PASS: 67 OK, 0 DIFF, 0 UNCHECKED
 ```
-`UNCHECKED` parts have no separate STEP file to measure.
+An `UNCHECKED` part would have no STEP file to measure. Claude can draw a missing model from the datasheet dimensions: ask for it.
 
 ## 4. Review and stamp
 

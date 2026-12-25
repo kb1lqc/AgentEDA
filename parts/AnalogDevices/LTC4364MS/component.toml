@@ -17,7 +17,7 @@ datasheet_rev   = "Rev. B"
 datasheet_date  = "2023-01"                   # DS p.28, Revision History, B 1/23
 kicad_symbol    = "LTC4364MS.kicad_sym"
 kicad_footprint = "LTC4364MS.kicad_mod"
-step            = "embedded"                  # kicad-embed://LTC4364HMS-1.step in the footprint (embedded name kept from the first import; same MS model for every variant)
+step            = "LTC4364MS.step"            # the file embedded in the footprint as LTC4364HMS-1.step, taken out unchanged; same MS model for every variant
 
 # Symbol fields (eda.ratings): field -> the cited row (or row.column) it shows, with that row's review state.
 [ratings]

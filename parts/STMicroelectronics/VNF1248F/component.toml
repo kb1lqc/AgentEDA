@@ -27,8 +27,8 @@ temp_grade      = "TJ -40 to 150 degC"        # DS p.5 Table 2 (TJ) and p.6 2.3 
 kicad_symbol    = "VNF1248F.kicad_sym"
 kicad_footprint = "VNF1248F.kicad_mod"
 step            = "VNF1248F.step"
-# OPEN ITEM: the STEP model is the vendor file. Its bounding box is 5.156 x 5.156 x 1.654 mm vs DS 5.00 BSC x 1.00 max
-# (DS p.70 Table 65). Not DS-dimensioned: do not use it for height or clearance checks.
+# 3D model drawn by `eda.step draw` from the dimension rows; the vendor file it replaces was 1.654 mm high,
+# DS 1.00 max (DS p.70 Table 65).
 
 
 # Symbol fields (eda.ratings): field -> the cited row (or row.column) it shows, with that row's review state.
@@ -3629,3 +3629,109 @@ row_gap   = "land_row_gap"
 row_outer = "land_row_outer"
 ep_w      = "land_ep"
 ep_l      = "land_ep"
+
+[param.height]
+name       = "Package height, A"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.8
+typ        = 0.9
+max        = 1.0
+unit       = "mm"
+conditions = ""
+cite       = "DS p.70, Table 65. QFN32L Epad (5.0x5.0x1.0 mm) package mechanical data, A"
+
+[param.length]
+name       = "Body length, D"
+kind       = "mechanical"
+scope      = "na"
+typ        = 5.0
+unit       = "mm"
+conditions = ""
+cite       = "DS p.70, Table 65. QFN32L Epad (5.0x5.0x1.0 mm) package mechanical data, D (5.00 BSC)"
+
+[param.width]
+name       = "Body width, E"
+kind       = "mechanical"
+scope      = "na"
+typ        = 5.0
+unit       = "mm"
+conditions = ""
+cite       = "DS p.70, Table 65. QFN32L Epad (5.0x5.0x1.0 mm) package mechanical data, E (5.00 BSC)"
+
+[param.ep_l]
+name       = "Exposed pad length, D2"
+kind       = "mechanical"
+scope      = "na"
+min        = 3.4
+typ        = 3.5
+max        = 3.6
+unit       = "mm"
+conditions = ""
+cite       = "DS p.70, Table 65. QFN32L Epad (5.0x5.0x1.0 mm) package mechanical data, D2"
+
+[param.ep_w]
+name       = "Exposed pad width, E2"
+kind       = "mechanical"
+scope      = "na"
+min        = 3.4
+typ        = 3.5
+max        = 3.6
+unit       = "mm"
+conditions = ""
+cite       = "DS p.70, Table 65. QFN32L Epad (5.0x5.0x1.0 mm) package mechanical data, E2"
+
+[param.lead_t]
+name       = "Terminal height on the side face, A2"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.2
+unit       = "mm"
+conditions = ""
+cite       = "DS p.70, Table 65. QFN32L Epad (5.0x5.0x1.0 mm) package mechanical data, A2 (0.2 REF)"
+
+[param.flank_h]
+name       = "Wettable flank step, height, A3"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.1
+unit       = "mm"
+conditions = ""
+cite       = "DS p.70, Table 65. QFN32L Epad (5.0x5.0x1.0 mm) package mechanical data, A3"
+
+[param.flank_d]
+name       = "Wettable flank step, depth, L1"
+kind       = "mechanical"
+scope      = "na"
+max        = 0.05
+unit       = "mm"
+conditions = ""
+cite       = "DS p.70, Table 65. QFN32L Epad (5.0x5.0x1.0 mm) package mechanical data, L1"
+
+[param.lead_l]
+name       = "Terminal length, LB"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.45
+typ        = 0.5
+max        = 0.55
+unit       = "mm"
+conditions = ""
+cite       = "DS p.71, Table 65. QFN32L Epad (5.0x5.0x1.0 mm) package mechanical data (continued), LB"
+
+[param.lead_w]
+name       = "Terminal width, bB"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.2
+typ        = 0.25
+max        = 0.3
+unit       = "mm"
+conditions = ""
+cite       = "DS p.71, Table 65. QFN32L Epad (5.0x5.0x1.0 mm) package mechanical data (continued), bB"
+
+[model]
+length = "length"
+width = "width"
+height = "height"
+draw = "qfn"
