@@ -7,7 +7,8 @@ import math
 # (closed form, analysis result, relative tolerance): eda.readme stops when they drift apart
 HAND_CHECKS = (("h_i_far", "cab0_i", 0.03), ("h_tj_far", "m_tj_far", 0.01), ("h_err_i", "err_i", 0.01), ("h_err_v", "err_v", 0.01),
                ("h_uv_on", "uv_on_hi", 1e-6), ("h_ov_hi", "ov_off_hi", 1e-6), ("h_ov_lo", "ov_off_lo", 1e-6),
-               ("h_ov_rel", "ov_release_lo", 1e-6), ("h_leak_ua", "leak_ua", 0.01))
+               ("h_ov_rel", "ov_release_lo", 1e-6), ("h_leak_ua", "leak_ua", 0.01),
+               ("h_inp_off", "inp_off", 1e-6))
 
 
 def values(A, results):
@@ -44,6 +45,7 @@ def values(A, results):
         i = out[f"{name}_err_i"] = err_i + noise / 2 / A.I_DES * 100
         out[f"{name}_err_p"] = ((1 + i / 100) * (1 + A.vbus_err()) - 1) * 100
     return out | math_values(A) | dict(
+        inp_off=tps.param("v_inp_l").min - results["EN-OFF"]["margin"].min,
         uv_on_hi=max(trips("v_uvlor", 0)), ov_off_lo=min(trips("v_ovr", 1)), ov_off_hi=max(trips("v_ovr", 1)),
         ov_release_lo=min(trips("v_ovf", 1)),
         trip_lo=A.I_TRIP[0], trip_hi=A.I_TRIP[1], t_off=A.T_FAULT, alert_lo=A.I_ALERT[0], alert_hi=A.I_ALERT[1],
@@ -115,6 +117,11 @@ def math_values(A):
         tj0=A.tj_nt(t_max), rds_tj0_m=A.rds8(A.tj_nt(t_max)) * 1e3, rthja=A.RTHJA, rds10_m=A.RDS10 * 1e3, z_over=A.Z_OVER, rds_over_m=A.rds8(A.tj_fault_end(i_over, A.tj_nt(t_max))) * 1e3,
         tj6=A.tj_steady(A.I_DES, t_max), v_esr=i_over * D["cbus_esr_max_ohm"], h_bus=v_sup + i_over * D["cbus_esr_max_ohm"], cbus_lo_uf=A.C_BUS[0] * 1e6, bare_bus=A.bare_bus_peak(),
         vf=A.vf_hi(A.fault_far_worst()["i"]), i_pin_ma=A.vf_hi(A.fault_far_worst()["i"]) / (D["r_vb_ohm"] * lo) * 1e3, e_tvs_mj=max(0.5 * l_uh * 1e-3 * x["i"] ** 2 for l_uh, x in far.items()),
+        i_host_na=A.I_HOST.max * 1e9, i_ina_ua=A.I_INA_IO.max * 1e6, i_off_ua=(2 * A.I_HOST.max + A.I_INA_IO.max) * 1e6,
+        i_off2_ua=(A.I_HOST.max + A.I_INA_IO.max) * 1e6, r_pd_hi_k=D["r_en_pd_ohm"] * hi / 1e3, r_al_hi_k=D["r_alert_ohm"] * hi / 1e3,
+        h_inp_off=(2 * A.I_HOST.max + A.I_INA_IO.max) * D["r_en_pd_ohm"] * hi + (A.I_HOST.max + A.I_INA_IO.max) * D["r_alert_ohm"] * hi,
+        cbyp_typ_nf=A.SEL_BYP.capacitance_at(A.VBUS.max).typ * 1e9, cbyp_lo_nf=A.cbyp_biased() * 1e9,
+        cbyp_tol=-A.SEL_BYP.part.param("tolerance").min, cbyp_tc=-A.SEL_BYP.part.param("tc").min,
         rf_pct=(hi - 1) * 100, vth_uv=p("v_uvlor").max, vth_ovr_lo=p("v_ovr").min, vth_ovr_hi=p("v_ovr").max, vth_ovf=p("v_ovf").min, ien_na=A.I_EN * 1e9, iov_na=A.I_OV * 1e9,
         h_uv_on=uvlo(p("v_uvlor").max, hi, lo, A.I_EN, A.I_OV), h_ov_lo=ov(p("v_ovr").min, lo, hi, -A.I_EN, -A.I_OV), h_ov_hi=ov(p("v_ovr").max, hi, lo, A.I_EN, A.I_OV), h_ov_rel=rel,
         h_leak_ua=(rel - D["vbus_nom_v"]) / ((r9 + r6) * lo) * 1e6, slew_lo=A.SLEW["slow"], slew_hi=A.SLEW["fast"], vbst_lo=vb[0], vbst_hi=vb[1],

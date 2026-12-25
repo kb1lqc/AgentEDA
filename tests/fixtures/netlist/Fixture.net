@@ -320,13 +320,13 @@
 		)
 		(comp
 			(ref "C103")
-			(value "GCM188R71H104KA57D")
-			(footprint "AgentEDA:GCM188")
+			(value "GCM21BR71H474KA55L")
+			(footprint "AgentEDA:GCM21B")
 			(fields
 				(field
 					(name "Role") "C_SRC")
 				(field
-					(name "MPN") "GCM188R71H104KA57D")
+					(name "MPN") "GCM21BR71H474KA55L")
 				(field
 					(name "Manufacturer") "Murata")
 				(field
@@ -334,7 +334,7 @@
 				(field
 					(name "Lifecycle") "Draft")
 				(field
-					(name "Footprint") "AgentEDA:GCM188")
+					(name "Footprint") "AgentEDA:GCM21B")
 				(field
 					(name "Datasheet")
 				)
@@ -344,7 +344,7 @@
 			)
 			(libsource
 				(lib "AgentEDA")
-				(part "GCM188")
+				(part "GCM21B")
 				(description "")
 			)
 			(property
@@ -353,7 +353,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "GCM188R71H104KA57D")
+				(value "GCM21BR71H474KA55L")
 			)
 			(property
 				(name "Manufacturer")
@@ -377,11 +377,11 @@
 			)
 			(property
 				(name "ki_keywords")
-				(value "capacitor MLCC GCM188")
+				(value "capacitor MLCC GCM21B")
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "GCM188")
+				(value "GCM21B")
 			)
 			(sheetpath
 				(names "/SW1/")
@@ -404,13 +404,13 @@
 		)
 		(comp
 			(ref "C105")
-			(value "GCM188R71H104KA57D")
-			(footprint "AgentEDA:GCM188")
+			(value "GCM21BR71H474KA55L")
+			(footprint "AgentEDA:GCM21B")
 			(fields
 				(field
 					(name "Role") "C_VS")
 				(field
-					(name "MPN") "GCM188R71H104KA57D")
+					(name "MPN") "GCM21BR71H474KA55L")
 				(field
 					(name "Manufacturer") "Murata")
 				(field
@@ -418,7 +418,7 @@
 				(field
 					(name "Lifecycle") "Draft")
 				(field
-					(name "Footprint") "AgentEDA:GCM188")
+					(name "Footprint") "AgentEDA:GCM21B")
 				(field
 					(name "Datasheet")
 				)
@@ -428,7 +428,7 @@
 			)
 			(libsource
 				(lib "AgentEDA")
-				(part "GCM188")
+				(part "GCM21B")
 				(description "")
 			)
 			(property
@@ -437,7 +437,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "GCM188R71H104KA57D")
+				(value "GCM21BR71H474KA55L")
 			)
 			(property
 				(name "Manufacturer")
@@ -461,11 +461,11 @@
 			)
 			(property
 				(name "ki_keywords")
-				(value "capacitor MLCC GCM188")
+				(value "capacitor MLCC GCM21B")
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "GCM188")
+				(value "GCM21B")
 			)
 			(sheetpath
 				(names "/SW1/")
@@ -1851,6 +1851,90 @@
 			)
 		)
 		(comp
+			(ref "R114")
+			(value "ERA3AEB104V")
+			(footprint "AgentEDA:ERA-3AEB")
+			(datasheet "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+			(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			(fields
+				(field
+					(name "Role") "R_EN_PD")
+				(field
+					(name "MPN") "ERA3AEB104V")
+				(field
+					(name "Manufacturer") "Panasonic")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:ERA-3AEB")
+				(field
+					(name "Datasheet") "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+				(field
+					(name "Description") "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "ERA-3AEB")
+				(description "0603 (1608 metric) 0.1 W +/-0.1 % +/-25 ppm/degC thin film chip resistor, ERA-3AEB (47 to 330 k ohm, E24/E96)")
+			)
+			(property
+				(name "Role")
+				(value "R_EN_PD")
+			)
+			(property
+				(name "MPN")
+				(value "ERA3AEB104V")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Panasonic")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "resistor thick film ERA-3AEB")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "ERA-3AEB")
+			)
+			(sheetpath
+				(names "/SW1/")
+				(tstamps "/5ddcfdad-947f-5c3e-9086-96b600c603c2/")
+			)
+			(tstamps "efc390fc-8171-48e1-a3c6-c146c8be9a42")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "U101")
 			(value "TPS48000QDGXRQ1")
 			(footprint "AgentEDA:TPS48000QDGXQ1")
@@ -2259,13 +2343,13 @@
 		)
 		(comp
 			(ref "C203")
-			(value "GCM188R71H104KA57D")
-			(footprint "AgentEDA:GCM188")
+			(value "GCM21BR71H474KA55L")
+			(footprint "AgentEDA:GCM21B")
 			(fields
 				(field
 					(name "Role") "C_SRC")
 				(field
-					(name "MPN") "GCM188R71H104KA57D")
+					(name "MPN") "GCM21BR71H474KA55L")
 				(field
 					(name "Manufacturer") "Murata")
 				(field
@@ -2273,7 +2357,7 @@
 				(field
 					(name "Lifecycle") "Draft")
 				(field
-					(name "Footprint") "AgentEDA:GCM188")
+					(name "Footprint") "AgentEDA:GCM21B")
 				(field
 					(name "Datasheet")
 				)
@@ -2283,7 +2367,7 @@
 			)
 			(libsource
 				(lib "AgentEDA")
-				(part "GCM188")
+				(part "GCM21B")
 				(description "")
 			)
 			(property
@@ -2292,7 +2376,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "GCM188R71H104KA57D")
+				(value "GCM21BR71H474KA55L")
 			)
 			(property
 				(name "Manufacturer")
@@ -2316,11 +2400,11 @@
 			)
 			(property
 				(name "ki_keywords")
-				(value "capacitor MLCC GCM188")
+				(value "capacitor MLCC GCM21B")
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "GCM188")
+				(value "GCM21B")
 			)
 			(sheetpath
 				(names "/SW2/")
@@ -2343,13 +2427,13 @@
 		)
 		(comp
 			(ref "C205")
-			(value "GCM188R71H104KA57D")
-			(footprint "AgentEDA:GCM188")
+			(value "GCM21BR71H474KA55L")
+			(footprint "AgentEDA:GCM21B")
 			(fields
 				(field
 					(name "Role") "C_VS")
 				(field
-					(name "MPN") "GCM188R71H104KA57D")
+					(name "MPN") "GCM21BR71H474KA55L")
 				(field
 					(name "Manufacturer") "Murata")
 				(field
@@ -2357,7 +2441,7 @@
 				(field
 					(name "Lifecycle") "Draft")
 				(field
-					(name "Footprint") "AgentEDA:GCM188")
+					(name "Footprint") "AgentEDA:GCM21B")
 				(field
 					(name "Datasheet")
 				)
@@ -2367,7 +2451,7 @@
 			)
 			(libsource
 				(lib "AgentEDA")
-				(part "GCM188")
+				(part "GCM21B")
 				(description "")
 			)
 			(property
@@ -2376,7 +2460,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "GCM188R71H104KA57D")
+				(value "GCM21BR71H474KA55L")
 			)
 			(property
 				(name "Manufacturer")
@@ -2400,11 +2484,11 @@
 			)
 			(property
 				(name "ki_keywords")
-				(value "capacitor MLCC GCM188")
+				(value "capacitor MLCC GCM21B")
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "GCM188")
+				(value "GCM21B")
 			)
 			(sheetpath
 				(names "/SW2/")
@@ -3790,6 +3874,90 @@
 			)
 		)
 		(comp
+			(ref "R214")
+			(value "ERA3AEB104V")
+			(footprint "AgentEDA:ERA-3AEB")
+			(datasheet "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+			(description "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			(fields
+				(field
+					(name "Role") "R_EN_PD")
+				(field
+					(name "MPN") "ERA3AEB104V")
+				(field
+					(name "Manufacturer") "Panasonic")
+				(field
+					(name "PartRev") "1")
+				(field
+					(name "Lifecycle") "Draft")
+				(field
+					(name "Footprint") "AgentEDA:ERA-3AEB")
+				(field
+					(name "Datasheet") "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf")
+				(field
+					(name "Description") "0603 (1608 metric) 0.1 W +/-1 % thick film chip resistor, ERA-3AEB series (10 ohm to 1 Mohm, E24/E96)")
+			)
+			(libsource
+				(lib "AgentEDA")
+				(part "ERA-3AEB")
+				(description "0603 (1608 metric) 0.1 W +/-0.1 % +/-25 ppm/degC thin film chip resistor, ERA-3AEB (47 to 330 k ohm, E24/E96)")
+			)
+			(property
+				(name "Role")
+				(value "R_EN_PD")
+			)
+			(property
+				(name "MPN")
+				(value "ERA3AEB104V")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Panasonic")
+			)
+			(property
+				(name "PartRev")
+				(value "1")
+			)
+			(property
+				(name "Lifecycle")
+				(value "Draft")
+			)
+			(property
+				(name "Sheetname")
+				(value "SW2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "HighSideSwitchMonitor.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "resistor thick film ERA-3AEB")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "ERA-3AEB")
+			)
+			(sheetpath
+				(names "/SW2/")
+				(tstamps "/024648ab-26ff-5008-a3ac-3e021d903164/")
+			)
+			(tstamps "efc390fc-8171-48e1-a3c6-c146c8be9a42")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "U201")
 			(value "TPS48000QDGXRQ1")
 			(footprint "AgentEDA:TPS48000QDGXQ1")
@@ -4749,6 +4917,12 @@
 				(pinfunction "2_2")
 				(pintype "passive")
 			)
+			(node
+				(ref "R114")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
 		)
 		(net
 			(code "9")
@@ -4867,6 +5041,12 @@
 			)
 			(node
 				(ref "R108")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R114")
 				(pin "2")
 				(pinfunction "2_2")
 				(pintype "passive")
@@ -5307,6 +5487,12 @@
 				(pinfunction "2_2")
 				(pintype "passive")
 			)
+			(node
+				(ref "R214")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
 		)
 		(net
 			(code "33")
@@ -5425,6 +5611,12 @@
 			)
 			(node
 				(ref "R208")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R214")
 				(pin "2")
 				(pinfunction "2_2")
 				(pintype "passive")

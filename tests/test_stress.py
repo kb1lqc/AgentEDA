@@ -38,7 +38,7 @@ def test_fixture_board_passes_with_every_row_cited(cond):
     text = stress.render(rep, problems, "tests/fixtures/netlist/Fixture.net").splitlines()  # quoted in docs/CLI.md
     assert text[-3] == "rows the board relies on: 34, reviewed 27, not reviewed 7"
     assert text[-2].startswith("not reviewed: ERA-3AEB:category_temp, ") and "GCM188[GCM188R71H104KA57]" in text[-2]
-    assert text[-1] == "PASS: tests/fixtures/netlist/Fixture.net: 160 checks, 0 FAIL, 8 OPEN, 152 PASS"
+    assert text[-1] == "PASS: tests/fixtures/netlist/Fixture.net: 166 checks, 0 FAIL, 8 OPEN, 158 PASS"
     assert ("PASS | /SW1/U102 INA229AIDGSR | vbus_abs VBUS | -150 mV to 37.8 V | abs_max min -300 mV, max 85 V | "
             "margin 150 mV | reviewed | DS p.3, 6.1 Absolute Maximum Ratings, VBUS") in text
 

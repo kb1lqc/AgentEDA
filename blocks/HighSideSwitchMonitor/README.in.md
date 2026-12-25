@@ -24,7 +24,7 @@ the math. The reason for each part value is in [topology.toml](topology.toml). [
 | `BUS_IN` | Supply. **The board must provide {{design.cbus_f*1e6:g}} µF where the supply enters**: two 100 µF, 63 V hybrid capacitors, at most {{design.cbus_esr_max_ohm*1e3:g}} mΩ as a pair. One pair serves the whole bus, up to {{design.n_ch_bus}} channels |
 | `BUS_OUT` | Switched output |
 | `V3V3`, `GND` | {{design.v3v3_nom_v:g}} V logic supply and ground |
-| `EN` | Turns the channel on when high. Drive it only from {{design.v3v3_nom_v:g}} V logic on the `V3V3` rail |
+| `EN` | Turns the channel on when high. Drive it only from {{design.v3v3_nom_v:g}} V logic on the `V3V3` rail. R14 holds it low when nothing drives it |
 | `ALERT_N` | Low when the INA229 has tripped, and also whenever `EN` is low |
 | `FAULT_N` | Low on a short circuit, undervoltage or overvoltage. Does not report an INA229 trip |
 | `PGOOD_N` | Low when the FET is fully on |
@@ -40,6 +40,7 @@ the math. The reason for each part value is in [topology.toml](topology.toml). [
 | R4, C2 | Soft start | {{inrush_slow:.2f}} to {{inrush_fast:.2f}} A into {{design.cload_f*1e6:g}} µF |
 | R5 | Fast trip current | {{trip_lo:.0f}} to {{trip_hi:.0f}} A **(E)** |
 | R8 | Latch-off after a fast trip, no automatic retry | Cleared by taking `EN` low, then high |
+| R14 | Keeps Q1 off while `EN` floats, such as during a processor reset | U1 input at most {{inp_off:.3f}} V, off below {{limit.EN-OFF:g}} V **(E)** |
 | D1 | Clamps `BUS_OUT` when load cable inductance pulls it below ground | {{i_far:.0f}} A peak **(E)** |
 
 ### Fault Trips

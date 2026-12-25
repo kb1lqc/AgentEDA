@@ -29,14 +29,14 @@ mpn = "GCM1885C2A682JE02D"
 design = {value = "c1_f", tolerance = "c_small_tolerance", voltage = "c_small_rated_v", dielectric = "c_small_dielectric"}
 
 [role.C_VS]
-part = "GCM188"
-mpn = "GCM188R71H104KA57D"
-design = {value = "cbyp_f", voltage = "cbyp_rated_v", dielectric = "cbyp_dielectric"}
+part = "GCM21B"
+mpn = "GCM21BR71H474KA55L"
+design = {value = "cbyp_f", tolerance = "cbyp_tolerance", voltage = "cbyp_rated_v", dielectric = "cbyp_dielectric"}
 
 [role.C_SRC]
-part = "GCM188"
-mpn = "GCM188R71H104KA57D"
-design = {value = "cbyp_f", voltage = "cbyp_rated_v", dielectric = "cbyp_dielectric"}
+part = "GCM21B"
+mpn = "GCM21BR71H474KA55L"
+design = {value = "cbyp_f", tolerance = "cbyp_tolerance", voltage = "cbyp_rated_v", dielectric = "cbyp_dielectric"}
 
 [role.R_TOP]
 part = "ERA-3AEB"
@@ -110,6 +110,11 @@ design = {value = "r_vb_ohm"}
 part = "ERA-3AEB"
 mpn = "ERA3AEB103V"
 design = {value = "r_alert_ohm"}
+
+[role.R_EN_PD]
+part = "ERA-3AEB"
+mpn = "ERA3AEB104V"
+design = {value = "r_en_pd_ohm"}
 
 [[connect]]
 id = "CS-P"
@@ -256,6 +261,16 @@ id = "ALERT-INP"
 what = "the INA229 ALERT open drain pulls the TPS48000 INP low; the host EN port drives the node through R_ALERT"
 exact = ["U.INP", "U_MON.ALERT", "R_ALERT.1"]
 
+[[connect]]
+id = "EN-PULLDOWN"
+what = "R_EN_PD on the EN port side of R_ALERT, so it does not divide the high level"
+exact = ["R_ALERT.2", "R_EN_PD.1"]
+
+[[connect]]
+id = "EN-PULLDOWN-GND"
+what = "R_EN_PD to GND"
+contains = ["R_EN_PD.2", "U.GND"]
+
 [design]
 i_design_a = 6.0
 rshunt_ohm = 0.005
@@ -277,7 +292,9 @@ cbst_f = 4.7e-07
 cbst_rated_v = 50.0
 cbst_dielectric = "X7R"
 cbst_tolerance = "+/-10%"
-cbyp_f = 1e-07
+cbyp_f = 4.7e-07
+cbyp_min_f = 1e-07
+cbyp_tolerance = "+/-10%"
 cbyp_rated_v = 50.0
 cbyp_dielectric = "X7R"
 vbus_lo_v = 10.8
@@ -307,6 +324,8 @@ n_ch_bus = 16
 spi_hz = 10000000.0
 r_miso_ohm = 33.0
 r_alert_ohm = 10000.0
+r_en_pd_ohm = 100000.0
+i_host_leak_a = 3.5e-07
 r_vb_ohm = 3010.0
 l_load_lo_uh = 1.56
 l_load_hi_uh = 9.0
@@ -344,8 +363,10 @@ cbst_f = "DESIGN CHOICE D14: one GCM21B X7R 470 nF +/-10 % 50 V"
 cbst_rated_v = "DESIGN CHOICE D14"
 cbst_dielectric = "DESIGN CHOICE D14"
 cbst_tolerance = "DESIGN CHOICE D14"
-cbyp_f = "DESIGN CHOICE: VS and SRC bypass, 100 nF X7R (DS p.28: >= 0.1 uF)"
-cbyp_dielectric = "DESIGN CHOICE: VS and SRC bypass, X7R (library part GCM188R71H104KA57D)"
+cbyp_f = "engineer 2026-12-24: VS and SRC bypass, 470 nF X7R 0805, the part C_BST already uses (was 100 nF 0603, which falls below cbyp_min_f at vbus_hi_v on Murata's typical DC bias curve)"
+cbyp_min_f = "engineer 2026-12-24: least VS and SRC bypass capacitance, 0.1 uF. TPS48000 DS p.28 (layout guidelines) asks for a 0.1 uF or higher ceramic at VS only; for SRC the datasheet asks 22 nF (rec_cap_vs_src, DS p.5), so 0.1 uF there is the stricter choice"
+cbyp_tolerance = "DESIGN CHOICE: VS and SRC bypass tolerance (library part GCM21BR71H474KA55L)"
+cbyp_dielectric = "DESIGN CHOICE: VS and SRC bypass, X7R (library part GCM21BR71H474KA55L)"
 cbyp_rated_v = "DESIGN CHOICE: VS and SRC bypass rated voltage"
 vbus_lo_v = "engineer 2026-12-22 (accepted): 12 V nominal -10 %"
 vbus_hi_v = "engineer 2026-12-22 (accepted): 36 V nominal +5 %"
@@ -369,6 +390,8 @@ n_ch_bus = "engineer 2026-12-21: up to 16 channels on one SPI bus, one CS_N each
 spi_hz = "engineer 2026-12-21: 10 MHz SPI clock"
 r_miso_ohm = "DESIGN CHOICE 2026-12-21: source series termination, engineer's experience; fixed"
 r_alert_ohm = "engineer 2026-12-22 (ALERT into EN accepted): series resistor from the EN port to INP, so ALERT can pull INP low"
+r_en_pd_ohm = "engineer 2026-12-24: pull-down from the EN port to GND, keeps Q1 off while the host pin floats; 100 kohm because the block already uses that part (R_GATE, R_TMR, R_ISCP)"
+i_host_leak_a = "ASSUMPTION: leakage of each host pin, on EN and on ALERT_N: STM32H723ZET6:io_ilkg_ft_u_in_range (DS p.126, Table 51), the highest in-range row of its I/O pins. Parameter for another host"
 adcrange = "engineer 2026-12-23: wide range only, CONFIG ADCRANGE 0 (+/-163.84 mV); the finer range gained under 0.01 % and could not hold i_alert_a"
 adc_use_max = "design input 2026-12-21: the engineer's 10 % overhead on the ADC range"
 cal_i_a = "engineer 2026-12-22 (accepted): one-point gain calibration at 3 A"

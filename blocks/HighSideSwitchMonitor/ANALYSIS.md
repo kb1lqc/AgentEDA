@@ -27,6 +27,7 @@ The math behind the numbers in the [README](README.md). [analysis.py](analysis.p
 | Leakage that stops overvoltage recovery | 0.12 µA | [Voltage Window](#voltage-window) |
 | First turn-on delay | 64 ms | [Soft Start](#soft-start) |
 | Soft start | 1.45 to 2.71 A | [Soft Start](#soft-start) |
+| U1 input while `EN` floats | 0.184 V | [Enable Input](#enable-input) |
 | Current error | ±0.48 % | [Current Error](#current-error) |
 | Voltage error | ±0.25 % | [Voltage and Power Error](#voltage-and-power-error) |
 | Current noise, 10 Hz to 5 kHz | 0.2 to 10.6 mA, typical | [Current Error](#current-error) |
@@ -178,7 +179,7 @@ V_{pk} = \sqrt{V_{BUS}^2 + \frac{L_s I^2}{C_{BUS}}} + I \cdot ESR = \sqrt{ 37.8^
 
 **Cable short cut off.** The [model above](#cable-short) gives 41.4 V. This case governs: **41.4 V**, against a limit of 50 V.
 
-**Without the capacitors** only the channels' own 100 nF bypass capacitors are left. The same model then gives 166 V, which destroys parts.
+**Without the capacitors** only the channels' own bypass capacitors are left, 146 nF each at 37.8 V ([Bypass Capacitors](#bypass-capacitors)). The same model then gives 142 V, which destroys parts.
 
 ## Q1 Temperature
 
@@ -304,6 +305,35 @@ With a 6 A load the fastest start draws 8.71 A, just below the lowest slow trip,
 
 **First turn-on delay.** U1 charges C1 first: C1 V / I = 595 nF × 10.81 V / 100 µA = 64 ms.
 
+## Enable Input
+
+**Requirements:** `EN-LEVEL`, `EN-OFF`
+
+**While `EN` floats**, R14 holds the U1 input low **(E)**. Leakage from the host pins on `EN` and `ALERT_N` (350 nA each, STM32H723) and
+from the U2 alert output (1 µA, printed at 25 °C only) flows out through it, the last two through R11 as well:
+
+```math
+V_{INP} = (I_{EN} + I_{ALERT} + I_{U2})\,R_{14} + (I_{ALERT} + I_{U2})\,R_{11} = 1.70\ µA \cdot 100.4\ kΩ + 1.35\ µA \cdot 10.04\ kΩ = 0.184\ V
+```
+
+The limit is 0.8 V. All leakages at their maximum and both resistors at their highest are the worst case.
+
+**While `EN` is driven high**, R14 only loads the host. The U1 input is the `V3V3` minimum less its own leakage through R11, 1.20 V above the
+2 V it needs.
+
+## Bypass Capacitors
+
+**Requirements:** `CBYP-MIN`
+
+C3 and C5 lose capacitance at DC voltage. Murata's typical curve gives 191 nF for the 470 nF part at 37.8 V **(E)**. Lowest
+tolerance and temperature factor on top:
+
+```math
+C = 191.1 \cdot (1 - 0.1)(1 - 0.15) = 146\ nF
+```
+
+The limit is 100 nF, which the U1 datasheet recommends at VS (C5). For SRC (C3) it asks only 22 nF. Aging is not included.
+
 ## Current Error
 
 **Requirements:** `CUR-ERR-BOL`
@@ -408,7 +438,9 @@ own model, inside the function. Statements are in [requirements.toml](requiremen
 | `PWR-ERR-BOL` | 0.0075 | 0.0001452 | direct | [Voltage and Power Error](#voltage-and-power-error) |
 | `SHORT-ON-TJ` | 175 degC | 6.085 degC | direct **(E)** | [Q1 Temperature](#q1-temperature) |
 | `ALERT-START` | 0 A | 0.1319 A | direct | [Soft Start](#soft-start) |
-| `EN-LEVEL` | 2 V | 1.199 V | corners of 2 | [analysis.py](analysis.py) |
+| `EN-LEVEL` | 2 V | 1.199 V | corners of 2 | [Enable Input](#enable-input) |
+| `EN-OFF` | 800 mV | 615.7 mV | corners of 5 **(E)** | [Enable Input](#enable-input) |
+| `CBYP-MIN` | 100 nF | 46.2 nF | direct **(E)** | [Bypass Capacitors](#bypass-capacitors) |
 | `FAULT-FAR-TJ` | 175 degC | 24.56 degC | direct **(E)** | [Q1 Temperature](#q1-temperature) |
 | `FAULT-FAR-I` | 656 A | 516.3 A | direct **(E)** | [Cable Short](#cable-short) |
 | `TVS-STANDOFF` | 43 V | 5.2 V | direct | [analysis.py](analysis.py) |

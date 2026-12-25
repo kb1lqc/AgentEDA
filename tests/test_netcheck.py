@@ -13,7 +13,7 @@ NET = BOARD / "Fixture.net"
 
 def test_fixture_board_passes_and_lock_is_current(tmp_path):
     problems, lines, summary = netcheck.check(NET)
-    assert problems == [] and summary == "44 components, 2 block instances"
+    assert problems == [] and summary == "46 components, 2 block instances"
     assert netcheck.main([str(NET), "--lock", str(tmp_path / "parts.lock")]) == 0
     assert (tmp_path / "parts.lock").read_text() == (BOARD / "parts.lock").read_text()
 

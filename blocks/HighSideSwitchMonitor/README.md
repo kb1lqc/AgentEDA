@@ -5,7 +5,7 @@ One channel of a power distribution board: a high-side switch with overload and 
 power measurement over SPI. Both use the same shunt, R10.
 
 Draft: not reviewed, not built. Values are worst case unless called nominal, and **(E)** marks an estimate from a typical
-curve or a model. 52 of 52 [requirements](requirements.toml) are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows
+curve or a model. 54 of 54 [requirements](requirements.toml) are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows
 the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
 
 | Specification | Value |
@@ -25,7 +25,7 @@ the math. The reason for each part value is in [topology.toml](topology.toml). [
 | `BUS_IN` | Supply. **The board must provide 200 µF where the supply enters**: two 100 µF, 63 V hybrid capacitors, at most 30 mΩ as a pair. One pair serves the whole bus, up to 16 channels |
 | `BUS_OUT` | Switched output |
 | `V3V3`, `GND` | 3.3 V logic supply and ground |
-| `EN` | Turns the channel on when high. Drive it only from 3.3 V logic on the `V3V3` rail |
+| `EN` | Turns the channel on when high. Drive it only from 3.3 V logic on the `V3V3` rail. R14 holds it low when nothing drives it |
 | `ALERT_N` | Low when the INA229 has tripped, and also whenever `EN` is low |
 | `FAULT_N` | Low on a short circuit, undervoltage or overvoltage. Does not report an INA229 trip |
 | `PGOOD_N` | Low when the FET is fully on |
@@ -43,6 +43,7 @@ the math. The reason for each part value is in [topology.toml](topology.toml). [
 | R4, C2 | Soft start | 1.45 to 2.71 A into 200 µF |
 | R5 | Fast trip current | 36 to 54 A **(E)** |
 | R8 | Latch-off after a fast trip, no automatic retry | Cleared by taking `EN` low, then high |
+| R14 | Keeps Q1 off while `EN` floats, such as during a processor reset | U1 input at most 0.184 V, off below 0.8 V **(E)** |
 | D1 | Clamps `BUS_OUT` when load cable inductance pulls it below ground | 140 A peak **(E)** |
 
 ### Fault Trips
