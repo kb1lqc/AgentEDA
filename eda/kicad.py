@@ -545,6 +545,14 @@ FIELDS = ("MPN", "Manufacturer", "Datasheet", "PartRev", "Lifecycle", "Footprint
 DROP = ("Manufacturer_Part_Number", "Manufacturer_Name")  # vendor fields MPN and Manufacturer replace
 
 
+def _inductance_words(own):
+    """Search aliases (6.8u 6.8uH ...) of a family variant that prints an inductance row `l`, else ''."""
+    from . import ratings
+    from .units import to_si
+    row = own.get("param", {}).get("l", {})
+    return ratings.keywords(to_si(row["typ"], row["unit"])[0], "H") if "typ" in row and row.get("unit", "").endswith("H") else ""
+
+
 def _prop(name, value, hide=True):
     """A KiCad 10 symbol property node."""
     node = ["property", Q(name), Q(value), ["at", "0", "0", "0"], ["show_name", "no"], ["do_not_autoplace", "no"]]
@@ -662,7 +670,7 @@ def build(out=None, root=None):
         if not is_series:
             _set_ratings(base, ratings.fields(folder), info.get("mpn", ""), value)
         derived = [(v, merge_variant(data, variants_of(folder), v)["part"].get("mpn", ""), v,
-                    ratings.fields(folder, variant=v), "") for v in sorted(variants_of(folder))]
+                    ratings.fields(folder, variant=v), _inductance_words(own)) for v, own in sorted(variants_of(folder).items())]
         for pn in sorted(by_series.get(value, [])):
             d = series.decode(pn, root)
             shown = eng(d.value, "ohm") if d.row is None else f"{d.row.capacitance} {d.row.dielectric}"

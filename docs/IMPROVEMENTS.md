@@ -26,8 +26,13 @@ is deleted when it is done or declined. Numbers come from the script or page nam
    0.4 x 0.825 mm instead of the copper 0.5 x 0.925 mm), so `eda.extract.landdraw` refuses them.
 9. **Current-sense resistors (WSK2512):** the sister reader finds 1 of 39 rows for WSK2512 and 1 of 42 for WSK2512-LOW. Their
     sheet needs its own rule; worth it only if more parts of that kind are coming.
-10. **Abracon ARJM11A1-009-AB-EW2 has no 3D model.** A STEP file from Abracon would let `eda.step` check it and show how far the EMI fingers stand out.
-11. **Draw a symbol by script.** KiCad has no DP83826 symbol, so its box symbol was generated from the pin table once. A command in
+10. **Tables the row reader drops without a question.** On the LM656x5-Q1 sheet `eda.extract.rows` returns no row for any of the 13 lines of
+    6.3 Recommended Operating Conditions (p.6), the HBM and corner-pin ESD lines (p.6), and four current-limit and hiccup lines (p.8);
+    `eda.intake` therefore asks nothing about them. A count of the printed lines against the rows read would turn each gap into a question.
+11. **Coilcraft inductance curves.** `eda.extract.curves` cannot read the L vs current graphs of the XAL60xx sheet (p.3: tick labels do not
+    stand at grid lines), so the library holds only the 30 % drop point (`isat`).
+12. **Abracon ARJM11A1-009-AB-EW2 has no 3D model.** A STEP file from Abracon would let `eda.step` check it and show how far the EMI fingers stand out.
+13. **Draw a symbol by script.** KiCad has no DP83826 symbol, so its box symbol was generated from the pin table once. A command in
     `eda/` that does this from the `[[pin]]` rows would serve the next part without a vendor symbol.
-12. **TI tables with section headings** (DP83826 supply, timing and crystal tables): the row reader drops the heading that tells two
+14. **TI tables with section headings** (DP83826 supply, timing and crystal tables): the row reader drops the heading that tells two
     equal rows apart, and garbles subscripts such as `I(VDDIO=3V3)`. Those rows were written by hand from the page images.

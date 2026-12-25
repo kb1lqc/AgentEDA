@@ -1,0 +1,908 @@
+# LM5164: Texas Instruments 100 V synchronous buck converter, 1 A. Source: SNVSAU4D, February 2026, read 2026-12-25.
+# Symbol, footprint and 3D model from the KiCad library (NOTICE.md). The pads, solder mask and paste openings are set to this sheet's land pattern.
+# No thermal vias in the footprint: the drawing shows eight, and the layout has to add them.
+# Open items: typical graphs not stored; on-times, on-resistance and thermal shutdown are printed as typical only.
+
+[part]
+value           = "LM5164"
+mpn             = "LM5164DDAR"
+alternates      = ["LM5164DDAT", "LM5164DDARG4"]
+manufacturer    = "Texas Instruments"
+description     = "6 V to 100 V synchronous buck converter, 1 A, adjustable output, up to 1 MHz"
+category        = "buck_regulator"
+package         = "SO PowerPAD-8 (DDA0008B)"
+datasheet_url   = "https://www.ti.com/lit/ds/symlink/lm5164.pdf"   # recorded, not fetched
+datasheet_file  = "docs/datasheets/lm5164.pdf"   # git-ignored PDF
+datasheet_rev   = "SNVSAU4D"
+datasheet_date  = "2026-02"
+# production_status = "NRFND" and production_status_cite = "DS p.<n>, ...": only when the datasheet prints it
+kicad_symbol    = "LM5164.kicad_sym"
+kicad_footprint = "LM5164.kicad_mod"
+step            = "LM5164.step"
+
+[ratings]
+Supply = "rec_vin"
+"Supply abs max" = "abs_vin"
+"Output current" = "rec_iload"
+Tj = "abs_tj"
+
+# One [[pin]] per package pin, matching the symbol; fill function and cite from the DS pin table.
+
+[[pin]]
+number   = "1"
+name     = "GND"
+type     = "power_in"
+function = "Ground connection for internal circuits"
+cite     = "DS p.3, Table 4-1. Pin Functions, GND (pin 1)"
+
+[[pin]]
+number   = "2"
+name     = "VIN"
+type     = "power_in"
+function = "Regulator supply input pin to high-side power MOSFET and internal bias regulator. Connect directly to the input supply of the buck converter with short, low impedance paths"
+cite     = "DS p.3, Table 4-1. Pin Functions, VIN (pin 2)"
+
+[[pin]]
+number   = "3"
+name     = "EN/UVLO"
+type     = "input"
+function = "Precision enable and undervoltage lockout (UVLO) programming pin. If the EN/UVLO voltage is below 1.1V, the converter is in shutdown mode with all functions disabled. If the UVLO voltage is greater than 1.1V and below 1.5V, the converter is in standby mode with the internal VCC regulator operational and no switching. If the EN/UVLO voltage is above 1.5V, the start-up sequence begins"
+cite     = "DS p.3, Table 4-1. Pin Functions, EN/UVLO (pin 3)"
+
+[[pin]]
+number   = "4"
+name     = "RON"
+type     = "passive"
+function = "On-time programming pin. A resistor between this pin and GND sets the buck switch on-time"
+cite     = "DS p.3, Table 4-1. Pin Functions, RON (pin 4)"
+
+[[pin]]
+number   = "5"
+name     = "FB"
+type     = "input"
+function = "Feedback input of voltage regulation comparator"
+cite     = "DS p.3, Table 4-1. Pin Functions, FB (pin 5)"
+
+[[pin]]
+number   = "6"
+name     = "PGOOD"
+type     = "open_collector"
+function = "Power good indicator. This pin is an open-drain output pin. Connect to a source voltage through an external pullup resistor between 10kohm to 100kohm"
+cite     = "DS p.3, Table 4-1. Pin Functions, PGOOD (pin 6)"
+
+[[pin]]
+number   = "7"
+name     = "BST"
+type     = "passive"
+function = "Bootstrap gate-drive supply. Required to connect a high-quality 2.2nF 50V X7R ceramic capacitor between BST and SW to bias the internal high-side gate driver"
+cite     = "DS p.3, Table 4-1. Pin Functions, BST (pin 7)"
+
+[[pin]]
+number   = "8"
+name     = "SW"
+type     = "power_out"
+function = "Switching node that is internally connected to the source of the high-side NMOS buck switch and the drain of the low-side NMOS synchronous rectifier. Connect to the switching node of the power inductor"
+cite     = "DS p.3, Table 4-1. Pin Functions, SW (pin 8)"
+
+[[pin]]
+number   = "9"
+name     = "EP"
+type     = "passive"
+function = "Exposed pad of the package. No internal electrical connection. Connect the EP to the GND pin and connect to a large copper plane to reduce thermal resistance"
+cite     = "DS p.3, Table 4-1. Pin Functions, EP (printed without a number; pad 9 in the land pattern)"
+
+# One [param.<key>] table per datasheet row: name, kind (abs_max|rec_op|electrical|thermal|mechanical),
+# scope (25C|full|partial|na), unit, conditions, cite ("DS p.<n>, <table>, <row>"), and min/typ/max or text.
+
+# ---- rows written by eda.intake (origin = script): unreviewed
+
+[param.abs_vin]
+name       = "Input voltage"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.3
+max        = 100
+unit       = "V"
+conditions = "VIN to GND"
+cite       = "DS p.4, 5.1 Absolute Maximum Ratings, Input voltage, VIN to GND"
+origin     = "script"
+check_pins = ["VIN"]
+
+[param.abs_en]
+name       = "Input voltage"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.3
+max        = 100
+unit       = "V"
+conditions = "EN to GND"
+cite       = "DS p.4, 5.1 Absolute Maximum Ratings, Input voltage, EN to GND"
+origin     = "script"
+check_pins = ["EN/UVLO"]
+
+[param.abs_fb]
+name       = "Input voltage"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.3
+max        = 5.5
+unit       = "V"
+conditions = "FB to GND"
+cite       = "DS p.4, 5.1 Absolute Maximum Ratings, Input voltage, FB to GND"
+origin     = "script"
+check_pins = ["FB"]
+
+[param.abs_ron]
+name       = "Input voltage"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.3
+max        = 5.5
+unit       = "V"
+conditions = "RON to GND"
+cite       = "DS p.4, 5.1 Absolute Maximum Ratings, Input voltage, RON to GND"
+origin     = "script"
+check_pins = ["RON"]
+
+[param.abs_cbst]
+name       = "Bootstrap capacitor"
+kind       = "abs_max"
+scope      = "na"
+min        = 1.5
+max        = 2.5
+unit       = "nF"
+conditions = "External BST to SW capacitance"
+cite       = "DS p.4, 5.1 Absolute Maximum Ratings, Bootstrap capacitor, External BST to SW capacitance"
+origin     = "script"
+
+[param.abs_bst]
+name       = "Output voltage"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.3
+max        = 105.5
+unit       = "V"
+conditions = "BST to GND"
+cite       = "DS p.4, 5.1 Absolute Maximum Ratings, Output voltage, BST to GND"
+origin     = "script"
+check_pins = ["BST"]
+
+[param.abs_bst_sw]
+name       = "Output voltage"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.3
+max        = 5.5
+unit       = "V"
+conditions = "BST to SW"
+cite       = "DS p.4, 5.1 Absolute Maximum Ratings, Output voltage, BST to SW"
+origin     = "script"
+min_ref    = "SW"
+max_ref    = "SW"
+check_pins = ["BST"]
+
+[param.abs_sw]
+name       = "Output voltage"
+kind       = "abs_max"
+scope      = "na"
+min        = -1.5
+max        = 100
+unit       = "V"
+conditions = "SW to GND"
+cite       = "DS p.4, 5.1 Absolute Maximum Ratings, Output voltage, SW to GND"
+origin     = "script"
+check_pins = ["SW"]
+
+[param.abs_sw_20ns]
+name       = "Output voltage"
+kind       = "abs_max"
+scope      = "na"
+min        = -3
+unit       = "V"
+conditions = "SW to GND (20ns transient)"
+cite       = "DS p.4, 5.1 Absolute Maximum Ratings, Output voltage, SW to GND (20ns transient)"
+origin     = "script"
+unchecked  = "transient; owner: module"
+
+[param.abs_pgood]
+name       = "Output voltage"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.3
+max        = 14
+unit       = "V"
+conditions = "PGOOD to GND"
+cite       = "DS p.4, 5.1 Absolute Maximum Ratings, Output voltage, PGOOD to GND"
+origin     = "script"
+check_pins = ["PGOOD"]
+
+[param.abs_tj]
+name       = "Operating junction"
+kind       = "abs_max"
+scope      = "na"
+min        = -40
+max        = 150
+unit       = "degC"
+conditions = "temperature, TJ"
+cite       = "DS p.4, 5.1 Absolute Maximum Ratings, Operating junction, temperature, TJ"
+origin     = "script"
+
+[param.abs_tstg]
+name       = "Storage temperature"
+kind       = "abs_max"
+scope      = "na"
+min        = -65
+max        = 150
+unit       = "degC"
+conditions = "Tstg"
+cite       = "DS p.4, 5.1 Absolute Maximum Ratings, Storage temperature, Tstg"
+origin     = "script"
+unchecked  = "owner: assembly"
+
+[param.esd_hbm]
+name       = "Electrostatic discharge"
+symbol     = "V(ESD)"
+kind       = "abs_max"
+scope      = "na"
+min        = -2000
+max        = 2000
+unit       = "V"
+conditions = "Human-body model (HBM), per ANSI/ESDA/JEDEC JS-001"
+cite       = "DS p.4, 5.2 ESD Ratings, Electrostatic discharge, V(ESD), Human-body model (HBM), per ANSI/ESDA/JEDEC JS-001"
+origin     = "script"
+unchecked  = "owner: assembly"
+
+[param.esd_cdm]
+name       = "Electrostatic discharge"
+symbol     = "V(ESD)"
+kind       = "abs_max"
+scope      = "na"
+min        = -500
+max        = 500
+unit       = "V"
+conditions = "Charged-device model (CDM), per JEDEC specification JESD22-C101"
+cite       = "DS p.4, 5.2 ESD Ratings, Electrostatic discharge, V(ESD), Charged-device model (CDM), per JEDEC specification JESD22-C101"
+origin     = "script"
+unchecked  = "owner: assembly"
+
+[param.rec_vin]
+name       = "Input voltage"
+symbol     = "VIN"
+kind       = "rec_op"
+scope      = "na"
+min        = 6
+max        = 100
+unit       = "V"
+conditions = ""
+cite       = "DS p.4, 5.3 Recommended Operating Conditions, Input voltage, VIN"
+origin     = "script"
+check_pins = ["VIN"]
+
+[param.rec_sw]
+name       = "Switch node voltage"
+symbol     = "VSW"
+kind       = "rec_op"
+scope      = "na"
+max        = 100
+unit       = "V"
+conditions = ""
+cite       = "DS p.4, 5.3 Recommended Operating Conditions, Switch node voltage, VSW"
+origin     = "script"
+check_pins = ["SW"]
+
+[param.rec_en]
+name       = "Enable voltage"
+symbol     = "VEN/UVLO"
+kind       = "rec_op"
+scope      = "na"
+max        = 100
+unit       = "V"
+conditions = ""
+cite       = "DS p.4, 5.3 Recommended Operating Conditions, Enable voltage, VEN/UVLO"
+origin     = "script"
+check_pins = ["EN/UVLO"]
+
+[param.rec_iload]
+name       = "Load current"
+symbol     = "ILOAD"
+kind       = "rec_op"
+scope      = "na"
+typ        = 1
+max        = 1.25
+unit       = "A"
+conditions = ""
+cite       = "DS p.4, 5.3 Recommended Operating Conditions, Load current, ILOAD"
+origin     = "script"
+
+[param.rec_fsw]
+name       = "Switching frequency"
+symbol     = "FSW"
+kind       = "rec_op"
+scope      = "na"
+max        = 1000
+unit       = "kHz"
+conditions = ""
+cite       = "DS p.4, 5.3 Recommended Operating Conditions, Switching frequency, FSW"
+origin     = "script"
+
+[param.rec_cbst]
+name       = "External BST to SW capacitance"
+symbol     = "CBST"
+kind       = "rec_op"
+scope      = "na"
+typ        = 2.2
+unit       = "nF"
+conditions = ""
+cite       = "DS p.4, 5.3 Recommended Operating Conditions, External BST to SW capacitance, CBST"
+origin     = "script"
+
+[param.rec_ton]
+name       = "Programmable on-time"
+symbol     = "tON"
+kind       = "rec_op"
+scope      = "na"
+min        = 50
+max        = 10000
+unit       = "ns"
+conditions = ""
+cite       = "DS p.4, 5.3 Recommended Operating Conditions, Programmable on-time, tON"
+origin     = "script"
+
+[param.rth_ja]
+name       = "RthetaJA"
+kind       = "thermal"
+scope      = "na"
+typ        = 43.4
+unit       = "degC/W"
+conditions = "Junction-to-ambient thermal resistance"
+cite       = "DS p.5, 5.4 Thermal Information, RthetaJA, Junction-to-ambient thermal resistance"
+origin     = "script"
+
+[param.rth_jc_top]
+name       = "RthetaJC(top)"
+kind       = "thermal"
+scope      = "na"
+typ        = 59.5
+unit       = "degC/W"
+conditions = "Junction-to-case (top) thermal resistance"
+cite       = "DS p.5, 5.4 Thermal Information, RthetaJC(top), Junction-to-case (top) thermal resistance"
+origin     = "script"
+
+[param.rth_jb]
+name       = "RthetaJB"
+kind       = "thermal"
+scope      = "na"
+typ        = 16.1
+unit       = "degC/W"
+conditions = "Junction-to-board thermal resistance"
+cite       = "DS p.5, 5.4 Thermal Information, RthetaJB, Junction-to-board thermal resistance"
+origin     = "script"
+
+[param.psi_jt]
+name       = "PsiJT"
+kind       = "thermal"
+scope      = "na"
+typ        = 4
+unit       = "degC/W"
+conditions = "Junction-to-top characterization parameter"
+cite       = "DS p.5, 5.4 Thermal Information, PsiJT, Junction-to-top characterization parameter"
+origin     = "script"
+
+[param.psi_jb]
+name       = "PsiJB"
+kind       = "thermal"
+scope      = "na"
+typ        = 16.3
+unit       = "degC/W"
+conditions = "Junction-to-board characterization parameter"
+cite       = "DS p.5, 5.4 Thermal Information, PsiJB, Junction-to-board characterization parameter"
+origin     = "script"
+
+[param.rth_jc_bot]
+name       = "RthetaJC(bot)"
+kind       = "thermal"
+scope      = "na"
+typ        = 3.9
+unit       = "degC/W"
+conditions = "Junction-to-case (bottom) thermal resistance"
+cite       = "DS p.5, 5.4 Thermal Information, RthetaJC(bot), Junction-to-case (bottom) thermal resistance"
+origin     = "script"
+
+[param.ton1_25c]
+name       = "On-time1"
+symbol     = "tON1"
+kind       = "electrical"
+scope      = "25C"
+typ        = 5000
+unit       = "ns"
+conditions = "VVIN = 6V, RRON = 75kohm; Typical values correspond to TJ = 25degC. Minimum and maximum limits apply over the full -40degC to 150degC junction temperature range unless otherwise indicated. VIN = 24V and VEN/UVLO = 2V unless otherwise stated. (table header)"
+cite       = "DS p.5, 5.5 Electrical Characteristics, On-time1, tON1, VVIN = 6V, RRON = 75kohm"
+origin     = "script"
+
+[param.ton2_25c]
+name       = "On-time2"
+symbol     = "tON2"
+kind       = "electrical"
+scope      = "25C"
+typ        = 1650
+unit       = "ns"
+conditions = "VVIN = 6V, RRON = 25kohm; Typical values correspond to TJ = 25degC. Minimum and maximum limits apply over the full -40degC to 150degC junction temperature range unless otherwise indicated. VIN = 24V and VEN/UVLO = 2V unless otherwise stated. (table header)"
+cite       = "DS p.5, 5.5 Electrical Characteristics, On-time2, tON2, VVIN = 6V, RRON = 25kohm"
+origin     = "script"
+
+[param.ton3_25c]
+name       = "On-time3"
+symbol     = "tON3"
+kind       = "electrical"
+scope      = "25C"
+typ        = 2550
+unit       = "ns"
+conditions = "VVIN = 12V, RRON = 75kohm; Typical values correspond to TJ = 25degC. Minimum and maximum limits apply over the full -40degC to 150degC junction temperature range unless otherwise indicated. VIN = 24V and VEN/UVLO = 2V unless otherwise stated. (table header)"
+cite       = "DS p.5, 5.5 Electrical Characteristics, On-time3, tON3, VVIN = 12V, RRON = 75kohm"
+origin     = "script"
+
+[param.ton4_25c]
+name       = "On-time4"
+symbol     = "tON4"
+kind       = "electrical"
+scope      = "25C"
+typ        = 830
+unit       = "ns"
+conditions = "VVIN = 12V, RRON = 25kohm; Typical values correspond to TJ = 25degC. Minimum and maximum limits apply over the full -40degC to 150degC junction temperature range unless otherwise indicated. VIN = 24V and VEN/UVLO = 2V unless otherwise stated. (table header)"
+cite       = "DS p.5, 5.5 Electrical Characteristics, On-time4, tON4, VVIN = 12V, RRON = 25kohm"
+origin     = "script"
+
+[param.vpg_hys_25c]
+name       = "PGOOD upper and lower threshold hysteresis"
+symbol     = "VPG-HYS"
+kind       = "electrical"
+scope      = "25C"
+typ        = 60
+unit       = "mV"
+conditions = "VFB falling; Typical values correspond to TJ = 25degC. Minimum and maximum limits apply over the full -40degC to 150degC junction temperature range unless otherwise indicated. VIN = 24V and VEN/UVLO = 2V unless otherwise stated. (table header)"
+cite       = "DS p.5, 5.5 Electrical Characteristics, PGOOD upper and lower threshold hysteresis, VPG-HYS, VFB falling"
+origin     = "script"
+
+[param.rpg_25c]
+name       = "PGOOD pulldown resistance"
+symbol     = "RPG"
+kind       = "electrical"
+scope      = "25C"
+typ        = 30
+unit       = "ohm"
+conditions = "VFB = 1V; Typical values correspond to TJ = 25degC. Minimum and maximum limits apply over the full -40degC to 150degC junction temperature range unless otherwise indicated. VIN = 24V and VEN/UVLO = 2V unless otherwise stated. (table header)"
+cite       = "DS p.5, 5.5 Electrical Characteristics, PGOOD pulldown resistance, RPG, VFB = 1V"
+origin     = "script"
+
+[param.rdson_hs_25c]
+name       = "High-side MOSFET RDSON"
+symbol     = "RDSON-HS"
+kind       = "electrical"
+scope      = "25C"
+typ        = 0.725
+unit       = "ohm"
+conditions = "ISW = -100mA; Typical values correspond to TJ = 25degC. Minimum and maximum limits apply over the full -40degC to 150degC junction temperature range unless otherwise indicated. VIN = 24V and VEN/UVLO = 2V unless otherwise stated. (table header)"
+cite       = "DS p.5, 5.5 Electrical Characteristics, High-side MOSFET RDSON, RDSON-HS, ISW = -100mA"
+origin     = "script"
+
+[param.rdson_ls_25c]
+name       = "Low-side MOSFET RDSON"
+symbol     = "RDSON-LS"
+kind       = "electrical"
+scope      = "25C"
+typ        = 0.33
+unit       = "ohm"
+conditions = "ISW = 100mA; Typical values correspond to TJ = 25degC. Minimum and maximum limits apply over the full -40degC to 150degC junction temperature range unless otherwise indicated. VIN = 24V and VEN/UVLO = 2V unless otherwise stated. (table header)"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Low-side MOSFET RDSON, RDSON-LS, ISW = 100mA"
+origin     = "script"
+
+[param.tsd_25c]
+name       = "Thermal shutdown threshold"
+symbol     = "TSD"
+kind       = "electrical"
+scope      = "25C"
+typ        = 175
+unit       = "degC"
+conditions = "TJ rising; Typical values correspond to TJ = 25degC. Minimum and maximum limits apply over the full -40degC to 150degC junction temperature range unless otherwise indicated. VIN = 24V and VEN/UVLO = 2V unless otherwise stated. (table header)"
+cite       = "DS p.6, 5.5 Electrical Characteristics, Thermal shutdown threshold, TSD, TJ rising"
+origin     = "script"
+
+[param.tsd_hys_25c]
+name       = "Thermal shutdown hysteresis"
+symbol     = "TSD-HYS"
+kind       = "electrical"
+scope      = "25C"
+typ        = 10
+unit       = "degC"
+conditions = "Typical values correspond to TJ = 25degC. Minimum and maximum limits apply over the full -40degC to 150degC junction temperature range unless otherwise indicated. VIN = 24V and VEN/UVLO = 2V unless otherwise stated. (table header)"
+cite       = "DS p.6, 5.5 Electrical Characteristics, Thermal shutdown hysteresis, TSD-HYS"
+origin     = "script"
+
+# ---- rows written by eda.intake (origin = script): unreviewed
+
+[param.iq_shutdown_full]
+name       = "VIN shutdown current"
+symbol     = "IQ-SHUTDOWN"
+kind       = "electrical"
+scope      = "full"
+typ        = 3
+max        = 15
+unit       = "uA"
+conditions = "VEN = 0V; Typical values correspond to TJ = 25degC. Minimum and maximum limits apply over the full -40degC to 150degC junction temperature range unless otherwise indicated. VIN = 24V and VEN/UVLO = 2V unless otherwise stated. (table header)"
+cite       = "DS p.5, 5.5 Electrical Characteristics, VIN shutdown current, IQ-SHUTDOWN, VEN = 0V"
+origin     = "script"
+
+[param.iq_sleep1_full]
+name       = "VIN sleep current"
+symbol     = "IQ-SLEEP1"
+kind       = "electrical"
+scope      = "full"
+typ        = 10.5
+max        = 25
+unit       = "uA"
+conditions = "VEN = 2.5V, VFB = 1.5V; Typical values correspond to TJ = 25degC. Minimum and maximum limits apply over the full -40degC to 150degC junction temperature range unless otherwise indicated. VIN = 24V and VEN/UVLO = 2V unless otherwise stated. (table header)"
+cite       = "DS p.5, 5.5 Electrical Characteristics, VIN sleep current, IQ-SLEEP1, VEN = 2.5V, VFB = 1.5V"
+origin     = "script"
+
+[param.iq_active_full]
+name       = "VIN active current"
+symbol     = "IQ-ACTIVE"
+kind       = "electrical"
+scope      = "full"
+typ        = 600
+max        = 880
+unit       = "uA"
+conditions = "VEN = 2.5V; Typical values correspond to TJ = 25degC. Minimum and maximum limits apply over the full -40degC to 150degC junction temperature range unless otherwise indicated. VIN = 24V and VEN/UVLO = 2V unless otherwise stated. (table header)"
+cite       = "DS p.5, 5.5 Electrical Characteristics, VIN active current, IQ-ACTIVE, VEN = 2.5V"
+origin     = "script"
+
+[param.vsd_rising_full]
+name       = "Shutdown threshold"
+symbol     = "VSD-RISING"
+kind       = "electrical"
+scope      = "full"
+max        = 1.1
+unit       = "V"
+conditions = "VEN/UVLO rising; Typical values correspond to TJ = 25degC. Minimum and maximum limits apply over the full -40degC to 150degC junction temperature range unless otherwise indicated. VIN = 24V and VEN/UVLO = 2V unless otherwise stated. (table header)"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Shutdown threshold, VSD-RISING, VEN/UVLO rising"
+origin     = "script"
+
+[param.vsd_falling_full]
+name       = "Shutdown threshold"
+symbol     = "VSD-FALLING"
+kind       = "electrical"
+scope      = "full"
+min        = 0.45
+unit       = "V"
+conditions = "VEN/UVLO falling; Typical values correspond to TJ = 25degC. Minimum and maximum limits apply over the full -40degC to 150degC junction temperature range unless otherwise indicated. VIN = 24V and VEN/UVLO = 2V unless otherwise stated. (table header)"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Shutdown threshold, VSD-FALLING, VEN/UVLO falling"
+origin     = "script"
+
+[param.ven_rising_full]
+name       = "Enable threshold"
+symbol     = "VEN-RISING"
+kind       = "electrical"
+scope      = "full"
+min        = 1.45
+typ        = 1.5
+max        = 1.55
+unit       = "V"
+conditions = "VEN/UVLO rising; Typical values correspond to TJ = 25degC. Minimum and maximum limits apply over the full -40degC to 150degC junction temperature range unless otherwise indicated. VIN = 24V and VEN/UVLO = 2V unless otherwise stated. (table header)"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Enable threshold, VEN-RISING, VEN/UVLO rising"
+origin     = "script"
+
+[param.ven_falling_full]
+name       = "Enable threshold"
+symbol     = "VEN-FALLING"
+kind       = "electrical"
+scope      = "full"
+min        = 1.35
+typ        = 1.4
+max        = 1.44
+unit       = "V"
+conditions = "VEN/UVLO falling; Typical values correspond to TJ = 25degC. Minimum and maximum limits apply over the full -40degC to 150degC junction temperature range unless otherwise indicated. VIN = 24V and VEN/UVLO = 2V unless otherwise stated. (table header)"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Enable threshold, VEN-FALLING, VEN/UVLO falling"
+origin     = "script"
+
+[param.vref_full]
+name       = "FB regulation voltage"
+symbol     = "VREF"
+kind       = "electrical"
+scope      = "full"
+min        = 1.181
+typ        = 1.2
+max        = 1.218
+unit       = "V"
+conditions = "VFB falling; Typical values correspond to TJ = 25degC. Minimum and maximum limits apply over the full -40degC to 150degC junction temperature range unless otherwise indicated. VIN = 24V and VEN/UVLO = 2V unless otherwise stated. (table header)"
+cite       = "DS p.5, 5.5 Electrical Characteristics, FB regulation voltage, VREF, VFB falling"
+origin     = "script"
+
+[param.vpg_uth_full]
+name       = "FB upper threshold for PGOOD high to low"
+symbol     = "VPG-UTH"
+kind       = "electrical"
+scope      = "full"
+min        = 1.105
+typ        = 1.14
+max        = 1.175
+unit       = "V"
+conditions = "VFB rising; Typical values correspond to TJ = 25degC. Minimum and maximum limits apply over the full -40degC to 150degC junction temperature range unless otherwise indicated. VIN = 24V and VEN/UVLO = 2V unless otherwise stated. (table header)"
+cite       = "DS p.5, 5.5 Electrical Characteristics, FB upper threshold for PGOOD high to low, VPG-UTH, VFB rising"
+origin     = "script"
+
+[param.vpg_lth_full]
+name       = "FB lower threshold for PGOOD high to low"
+symbol     = "VPG-LTH"
+kind       = "electrical"
+scope      = "full"
+min        = 1.055
+typ        = 1.08
+max        = 1.1
+unit       = "V"
+conditions = "VFB falling; Typical values correspond to TJ = 25degC. Minimum and maximum limits apply over the full -40degC to 150degC junction temperature range unless otherwise indicated. VIN = 24V and VEN/UVLO = 2V unless otherwise stated. (table header)"
+cite       = "DS p.5, 5.5 Electrical Characteristics, FB lower threshold for PGOOD high to low, VPG-LTH, VFB falling"
+origin     = "script"
+
+[param.vbst_uv_full]
+name       = "Gate drive UVLO"
+symbol     = "VBST-UV"
+kind       = "electrical"
+scope      = "full"
+typ        = 2.7
+max        = 3.4
+unit       = "V"
+conditions = "VBST rising; Typical values correspond to TJ = 25degC. Minimum and maximum limits apply over the full -40degC to 150degC junction temperature range unless otherwise indicated. VIN = 24V and VEN/UVLO = 2V unless otherwise stated. (table header)"
+cite       = "DS p.5, 5.5 Electrical Characteristics, Gate drive UVLO, VBST-UV, VBST rising"
+origin     = "script"
+
+[param.tss_full]
+name       = "Internal soft-start time"
+symbol     = "tSS"
+kind       = "electrical"
+scope      = "full"
+min        = 1.75
+typ        = 3
+max        = 4.75
+unit       = "ms"
+conditions = "Typical values correspond to TJ = 25degC. Minimum and maximum limits apply over the full -40degC to 150degC junction temperature range unless otherwise indicated. VIN = 24V and VEN/UVLO = 2V unless otherwise stated. (table header)"
+cite       = "DS p.6, 5.5 Electrical Characteristics, Internal soft-start time, tSS"
+origin     = "script"
+
+[param.ipeak1_full]
+name       = "Peak current limit threshold (HS)"
+symbol     = "IPEAK1"
+kind       = "electrical"
+scope      = "full"
+min        = 1.25
+typ        = 1.5
+max        = 1.75
+unit       = "A"
+conditions = "Typical values correspond to TJ = 25degC. Minimum and maximum limits apply over the full -40degC to 150degC junction temperature range unless otherwise indicated. VIN = 24V and VEN/UVLO = 2V unless otherwise stated. (table header)"
+cite       = "DS p.6, 5.5 Electrical Characteristics, Peak current limit threshold (HS), IPEAK1"
+origin     = "script"
+
+[param.ipeak2_full]
+name       = "Peak current limit threshold (LS)"
+symbol     = "IPEAK2"
+kind       = "electrical"
+scope      = "full"
+min        = 1.25
+typ        = 1.5
+max        = 1.75
+unit       = "A"
+conditions = "Typical values correspond to TJ = 25degC. Minimum and maximum limits apply over the full -40degC to 150degC junction temperature range unless otherwise indicated. VIN = 24V and VEN/UVLO = 2V unless otherwise stated. (table header)"
+cite       = "DS p.6, 5.5 Electrical Characteristics, Peak current limit threshold (LS), IPEAK2"
+origin     = "script"
+
+[param.idelta_ilim_full]
+name       = "Min of (IPEAK1 or IPEAK2) minus IVALLEY"
+symbol     = "IDELTA-ILIM"
+kind       = "electrical"
+scope      = "full"
+min        = 200
+typ        = 300
+unit       = "mA"
+conditions = "Typical values correspond to TJ = 25degC. Minimum and maximum limits apply over the full -40degC to 150degC junction temperature range unless otherwise indicated. VIN = 24V and VEN/UVLO = 2V unless otherwise stated. (table header)"
+cite       = "DS p.6, 5.5 Electrical Characteristics, Min of (IPEAK1 or IPEAK2) minus IVALLEY, IDELTA-ILIM"
+origin     = "script"
+
+[param.ivalley_full]
+name       = "Valley current limit threshold"
+symbol     = "IVALLEY"
+kind       = "electrical"
+scope      = "full"
+min        = 0.95
+typ        = 1.2
+max        = 1.4
+unit       = "A"
+conditions = "Typical values correspond to TJ = 25degC. Minimum and maximum limits apply over the full -40degC to 150degC junction temperature range unless otherwise indicated. VIN = 24V and VEN/UVLO = 2V unless otherwise stated. (table header)"
+cite       = "DS p.6, 5.5 Electrical Characteristics, Valley current limit threshold, IVALLEY"
+origin     = "script"
+
+[param.toff_min]
+name       = "Minimum off-time"
+kind       = "electrical"
+scope      = "25C"
+typ        = 50
+unit       = "ns"
+conditions = "on-time 300 ns or longer"
+cite       = "DS p.13, 6.3.7 N-Channel Buck Switch and Driver, minimum off-timer, 50 ns (typical)"
+note       = "Text, not a table row: typical only."
+
+[param.toff_min_short_ton]
+name       = "Minimum off-time at short on-times"
+kind       = "electrical"
+scope      = "25C"
+typ        = 250
+unit       = "ns"
+conditions = "on-time below 300 ns"
+cite       = "DS p.13, 6.3.7 N-Channel Buck Switch and Driver, on-time less than 300 ns, minimum off-timer forced to 250 ns"
+note       = "Text, not a table row: no tolerance printed. It limits the highest duty cycle at high input voltage."
+
+[param.tilim_delay]
+name       = "Current limit comparator propagation delay"
+kind       = "electrical"
+scope      = "25C"
+typ        = 100
+unit       = "ns"
+conditions = ""
+cite       = "DS p.13, 6.3.6 Current Limit, propagation delay of the current limit comparator is 100 ns"
+note       = "Text, not a table row: no tolerance printed."
+
+[param.rec_fb_ripple]
+name       = "Ripple voltage at FB"
+kind       = "rec_op"
+scope      = "na"
+min        = 20
+unit       = "mV"
+conditions = "in phase with the inductor current"
+cite       = "DS p.10, 6.3.1 Control Architecture, minimum recommended ripple voltage is 20 mV"
+note       = "Needed for stable constant on-time switching; Table 6-1 gives three ways to make it."
+
+[param.rec_rfb1]
+name       = "Upper feedback resistor RFB1"
+symbol     = "RFB1"
+kind       = "rec_op"
+scope      = "na"
+min        = 100
+max        = 1000
+unit       = "kohm"
+conditions = "for most applications"
+cite       = "DS p.12, 6.3.3 Regulation Comparator, RFB1 in the range of 100 kohm to 1 Mohm"
+
+[param.lead_span]
+name       = "Overall width across the leads"
+kind       = "mechanical"
+scope      = "na"
+min        = 5.8
+max        = 6.2
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.28, Package Outline DDA0008B (4214849/B), 6.2 / 5.8 TYP"
+
+[param.length]
+name       = "Body length"
+kind       = "mechanical"
+scope      = "na"
+min        = 4.8
+max        = 5.0
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.28, Package Outline DDA0008B (4214849/B), 5.0 / 4.8"
+
+[param.width]
+name       = "Body width"
+kind       = "mechanical"
+scope      = "na"
+min        = 3.8
+max        = 4.0
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.28, Package Outline DDA0008B (4214849/B), 4.0 / 3.8"
+
+[param.height]
+name       = "Height"
+kind       = "mechanical"
+scope      = "na"
+max        = 1.7
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.28, Package Outline DDA0008B (4214849/B), 1.7 MAX"
+
+[param.land_pad_count]
+name       = "Land pattern pad count"
+kind       = "mechanical"
+scope      = "na"
+typ        = 9
+unit       = ""
+conditions = ""
+cite       = "DS PDF p.29, Example Board Layout DDA0008B (4214849/B), pins 1-8 and the exposed pad"
+note       = "8 signal pads and the exposed pad. Unitless."
+
+[param.land_row_span]
+name       = "Centre to centre of the two pad rows"
+kind       = "mechanical"
+scope      = "na"
+typ        = 5.4
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.29, Example Board Layout DDA0008B (4214849/B), (5.4)"
+
+[param.land_pad_l]
+name       = "Pad length"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.55
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.29, Example Board Layout DDA0008B (4214849/B), 8X (1.55)"
+
+[param.land_pad_w]
+name       = "Pad width"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.6
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.29, Example Board Layout DDA0008B (4214849/B), 8X (0.6)"
+
+[param.land_pitch]
+name       = "Pad pitch"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.27
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.29, Example Board Layout DDA0008B (4214849/B), 6X (1.27)"
+
+[param.land_ep_l]
+name       = "Exposed pad copper along the rows"
+kind       = "mechanical"
+scope      = "na"
+typ        = 4.9
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.29, Example Board Layout DDA0008B (4214849/B), (4.9)"
+note       = "The copper size may vary; the solder mask opening is smaller."
+
+[param.land_ep_w]
+name       = "Exposed pad copper across the rows"
+kind       = "mechanical"
+scope      = "na"
+typ        = 2.95
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.29, Example Board Layout DDA0008B (4214849/B), (2.95)"
+note       = "The copper size may vary; the solder mask opening is smaller."
+
+[param.land_ep_mask_l]
+name       = "Exposed pad solder mask opening along the rows"
+kind       = "mechanical"
+scope      = "na"
+typ        = 3.4
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.29, Example Board Layout DDA0008B (4214849/B), (3.4)"
+
+[param.land_ep_mask_w]
+name       = "Exposed pad solder mask opening across the rows"
+kind       = "mechanical"
+scope      = "na"
+typ        = 2.71
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.29, Example Board Layout DDA0008B (4214849/B), (2.71)"
+
+[land]
+pad_count = "land_pad_count"
+pad_w     = "land_pad_w"
+pad_l     = "land_pad_l"
+pitch     = "land_pitch"
+row_span  = "land_row_span"
+ep_w      = "land_ep_w"
+ep_l      = "land_ep_l"
+
+# The 3D model includes the leads: along x it spans the leads, along y the body length.
+[model]
+length = "lead_span"
+width  = "length"

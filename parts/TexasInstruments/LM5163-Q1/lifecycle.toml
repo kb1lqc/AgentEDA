@@ -1,0 +1,14 @@
+# Lifecycle of LM5163-Q1 (python -m eda.lc). Edited only by eda.lc; promote is the engineer's.
+
+[[rev]]
+n = 1
+hash = "a001dfa600e63dfe8c5bc3f53d84ec0b9c8ba2668c9f118c23d483673284445a"
+state = "Draft"
+datasheet_sha256 = "86dd3507a5b6c5c7bf3ad63878442c61665c203089ae235f04a02aeee2f5b0e0"
+
+[[rev.history]]
+from = ""
+to = "Draft"
+who = "eda.lc"
+date = "2026-12-25"
+reason = "python -m eda.newpart"

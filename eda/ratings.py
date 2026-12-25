@@ -4,7 +4,8 @@ A part names its rating rows in a [ratings] table of component.toml: field name 
 row ("rds_on_10v.max"), or, in a capacitor series, a table by dielectric ({ X7R = "op_temp_x7r", C0G = "..." }).
 Series orderables add their own fields: a resistor's tolerance (its tolerance code) and TCR (the row whose range holds
 its value); a capacitor's capacitance, tolerance and rated voltage (its catalog.csv row: no mark covers catalog rows,
-so they are unreviewed) and dielectric with its temperature characteristic (tc_param).
+so they are unreviewed) and dielectric with its temperature characteristic (tc_param). In a family a field may name a row
+that every variant carries in variants.toml: each variant's symbol shows its own, the family's symbol leaves it out.
 
 A field's text is the row as printed ("0.1 W", "-55 to 155 °C", "±1 %", or the row's text), with no review state:
 the symbol's Lifecycle field says how far the part is, and the review state of each row lives in the part
@@ -55,6 +56,12 @@ def _state_key(name, key, variant, own):
     return f"variant.{variant}.{key}" if variant and key in own else key
 
 
+def variant_rows(folder):
+    """Row keys that every variant of a family carries in variants.toml (empty for a plain part)."""
+    own = [set(v.get("param", {})) for v in variants_of(folder).values()]
+    return set.intersection(*own) if own else set()
+
+
 def fields(folder, decoded=None, variant=None):
     """[(field, text, state, cite)] of one symbol: a part, a family variant, or a series orderable (decoded =
     eda.series.Decoded). Raises KeyError naming a [ratings] key the part does not have."""
@@ -67,8 +74,11 @@ def fields(folder, decoded=None, variant=None):
         data = merge_variant(data, variants, variant)
     rows, info, states = data.get("param", {}), data.get("part", {}), review_rows(folder)
     out = []
+    per_variant = set() if variant else variant_rows(folder)
 
     def add(field, key, column=None):
+        if key not in rows and key in per_variant:
+            return  # the family's own symbol has no value for a row each variant prints
         if key not in rows:
             raise KeyError(f"{folder.name}: [ratings] {field} names row '{key}', which is not in [param]")
         text = row_text(rows[key], column)
@@ -136,20 +146,24 @@ def check(folder):
     """Problems with a part's [ratings] table: unknown rows, columns the row does not print, bad specs."""
     folder = Path(folder)
     data = read_toml(folder / "component.toml")
-    rows, out = data.get("param", {}), []
+    variants, out = variants_of(folder), []
+    shared = data.get("param", {})
+    tables = {k: [shared[k]] for k in shared}
+    for k in variant_rows(folder) - shared.keys():
+        tables[k] = [v["param"][k] for v in variants.values()]
     for field, spec in data.get("ratings", {}).items():
         for s in (spec.values() if isinstance(spec, dict) else [spec]):
             if not isinstance(s, str):
                 out.append(f"[ratings] {field}: want a row key, 'key.column' or a table by dielectric")
                 continue
             key, _, column = s.partition(".")
-            if key not in rows:
+            if key not in tables:
                 out.append(f"[ratings] {field}: no row '{key}'")
             elif column and column not in COLUMNS:
                 out.append(f"[ratings] {field}: column '{column}' is not min, typ or max")
-            elif column and column not in rows[key]:
+            elif column and any(column not in t for t in tables[key]):
                 out.append(f"[ratings] {field}: row '{key}' prints no {column}")
-            elif not row_text(rows[key], column or None):
+            elif not all(row_text(t, column or None) for t in tables[key]):
                 out.append(f"[ratings] {field}: row '{key}' has no value or text to show")
     return out
 
