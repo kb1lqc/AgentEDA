@@ -1,0 +1,296 @@
+# ARJM11A1-009-AB-EW2: Abracon RJ45 jack with 10/100 magnetics, tab down, EMI fingers, green left and yellow right LED, wave solder. Source: ARJM11 Series datasheet
+#   revision G (10/15/2026), read from the page images 2026-12-25. One sheet for the whole series; only rows for 100 Base-T without PoE, schematic 009, mechanical A (wave), pin layout 1 are here.
+# Decode (DS p.3): A = tab down with EMI fingers, 1 = pin layout 1, 009 = 100 Base-T, A = left LED green, B = right LED yellow, E = -40 to 85 degC, W = wave solder, 2 = 6 u" gold.
+# Symbol: the KiCad library's RJ45_Bel_SI-60062-F (same internal circuit), pins renumbered to schematic 009. Footprint: the KiCad library's RJ45_Bel_SI-60062-F, every hole set to
+#   DS p.12, 8 Pins w/ LED (NOTICE.md). Pad diameters are KiCad's: the sheet prints holes only.
+# LEFT AND RIGHT are seen from the front, jack opening towards the viewer. PIN ORDER differs from the Bel jack: the centre taps are pins 4 and 5.
+# Open item: no LED forward voltage or current is printed, so an LED resistor cannot be proven from this sheet.
+# Open item: the EMI fingers stand out past the body and the sheet gives no size for them; the courtyard covers the body and pads only. Leave room at the sides.
+# Open item: no 3D model.
+
+[part]
+value           = "ARJM11A1-009-AB-EW2"
+mpn             = "ARJM11A1-009-AB-EW2"
+manufacturer    = "Abracon"
+description     = "RJ45 jack with 10/100BASE-T magnetics, one port, tab down, shielded, green and yellow LEDs, -40 to 85 degC, through hole"
+category        = "connector_rj45_magnetics"
+package         = "ARJM11 mechanical A (wave), pin layout 1, through hole"
+datasheet_url   = "https://abracon.com/Magnetics/ARJM11.pdf"
+datasheet_file  = "docs/datasheets/ARJM11.pdf"
+datasheet_rev   = "G"
+datasheet_date  = "2026-10"
+kicad_symbol    = "ARJM11A1-009-AB-EW2.kicad_sym"
+kicad_footprint = "ARJM11A1-009-AB-EW2.kicad_mod"
+step            = "none"
+
+[ratings]
+Isolation = "v_iso"
+"Turns ratio tolerance" = "turns_tol"
+Temperature = "t_op"
+
+[[pin]]
+number   = "1"
+name     = "TD+"
+type     = "passive"
+function = "Transmit pair, plus (PHY side); transformer to jack contact J1, TX+"
+cite     = "DS p.16, Schematic 009 (100 Base-T), TD+ P1"
+
+[[pin]]
+number   = "2"
+name     = "TD-"
+type     = "passive"
+function = "Transmit pair, minus (PHY side); transformer to jack contact J2, TX-"
+cite     = "DS p.16, Schematic 009 (100 Base-T), TD- P2"
+
+[[pin]]
+number   = "3"
+name     = "RD+"
+type     = "passive"
+function = "Receive pair, plus (PHY side); transformer to jack contact J3, RX+"
+cite     = "DS p.16, Schematic 009 (100 Base-T), RD+ P3"
+
+[[pin]]
+number   = "4"
+name     = "TCT"
+type     = "passive"
+function = "Transmit pair centre tap (PHY side); printed CT"
+cite     = "DS p.16, Schematic 009 (100 Base-T), CT P4, between P1 and P2"
+
+[[pin]]
+number   = "5"
+name     = "RCT"
+type     = "passive"
+function = "Receive pair centre tap (PHY side); printed CT"
+cite     = "DS p.16, Schematic 009 (100 Base-T), CT P5, between P3 and P6"
+
+[[pin]]
+number   = "6"
+name     = "RD-"
+type     = "passive"
+function = "Receive pair, minus (PHY side); transformer to jack contact J6, RX-"
+cite     = "DS p.16, Schematic 009 (100 Base-T), RD- P6"
+
+[[pin]]
+number   = "7"
+name     = "NC"
+type     = "no_connect"
+function = "No connection"
+cite     = "DS p.16, Schematic 009 (100 Base-T), NC P7"
+
+[[pin]]
+number   = "8"
+name     = "CHS_GND"
+type     = "power_in"
+function = "Chassis ground: common point of the four 75 ohm terminations through 1000 pF, 2 kV, inside the jack; printed GND"
+cite     = "DS p.16, Schematic 009 (100 Base-T), GND P8, 1000pF/2KV"
+
+[[pin]]
+number   = "9"
+name     = "LED_G_A"
+type     = "passive"
+function = "Left LED (green) anode"
+cite     = "DS p.16, Schematic 009 (100 Base-T), P9, Left LED; DS p.12, Pin Layout 1, 8 Pins w/ LED, 9 marked +"
+
+[[pin]]
+number   = "10"
+name     = "LED_G_K"
+type     = "passive"
+function = "Left LED (green) cathode"
+cite     = "DS p.16, Schematic 009 (100 Base-T), P10, Left LED; DS p.12, Pin Layout 1, 8 Pins w/ LED, 10 marked -"
+
+[[pin]]
+number   = "11"
+name     = "LED_Y_A"
+type     = "passive"
+function = "Right LED (yellow) anode"
+cite     = "DS p.16, Schematic 009 (100 Base-T), P11, Right LED; DS p.12, Pin Layout 1, 8 Pins w/ LED, 11 marked +"
+
+[[pin]]
+number   = "12"
+name     = "LED_Y_K"
+type     = "passive"
+function = "Right LED (yellow) cathode"
+cite     = "DS p.16, Schematic 009 (100 Base-T), P12, Right LED; DS p.12, Pin Layout 1, 8 Pins w/ LED, 12 marked -"
+
+[[pin]]
+number   = "SH"
+name     = "SHIELD"
+type     = "passive"
+function = "Metal shield, two posts"
+cite     = "DS p.12, Pin Layout 1, 8 Pins w/ LED, dia 1.70 holes (2)"
+
+[param.turns_ratio]
+name       = "Turns ratio, both transformers"
+kind       = "electrical"
+scope      = "na"
+typ        = 1
+unit       = ""
+conditions = "1CT:1CT, tolerance in turns_tol; 100 kHz, 0.1 V"
+cite       = "DS p.1, Electrical Specifications, Turn Ratio"
+
+[param.turns_tol]
+name       = "Turns ratio tolerance"
+kind       = "electrical"
+scope      = "na"
+min        = -3
+max        = 3
+unit       = "%"
+conditions = "100 kHz, 0.1 V"
+cite       = "DS p.1, Electrical Specifications, Turn Ratio (+/-3%)"
+
+[param.l_mag]
+name       = "Inductance"
+kind       = "electrical"
+scope      = "na"
+min        = 350
+unit       = "uH"
+conditions = "100 kHz, 0.1 V, 8 mA DC"
+cite       = "DS p.1, Electrical Specifications, Inductance"
+note       = "The sheet does not say at which temperature."
+
+[param.t_op]
+name       = "Operating temperature"
+kind       = "rec_op"
+scope      = "na"
+min        = -40
+max        = 85
+unit       = "degC"
+conditions = "ordering code E"
+cite       = "DS p.1, Electrical Specifications, Operating Temperature; DS p.4, ARJM11A1-009-AB-EW2, -40 to 85 degC"
+check_ambient = true
+
+[param.t_stg]
+name       = "Storage temperature"
+kind       = "abs_max"
+scope      = "na"
+min        = -40
+max        = 85
+unit       = "degC"
+conditions = ""
+cite       = "DS p.1, Electrical Specifications, Storage Temperature"
+unchecked  = "storage; owner: module"
+
+[param.v_iso]
+name       = "HiPOT, isolation test voltage"
+kind       = "abs_max"
+scope      = "na"
+typ        = 2250
+unit       = "V"
+conditions = "DC, 60 s"
+cite       = "DS p.1, Electrical Specifications, HiPOT, 2250 VDC"
+unchecked  = "isolation test voltage between two sides; owner: module"
+note       = "Printed in the typical column."
+
+[param.il]
+name       = "Insertion loss, 100 Base-T"
+kind       = "electrical"
+scope      = "na"
+max        = 1.0
+unit       = "dB"
+conditions = "0.3 to 100 MHz; printed -1.0"
+cite       = "DS p.1, Electrical Specifications, 100 Base-T, Insertion Loss, -1.0"
+
+[param.rl_30m]
+name       = "Return loss, 100 Base-T, 1 to 30 MHz"
+kind       = "electrical"
+scope      = "na"
+min        = 18
+unit       = "dB"
+conditions = "1 to 30 MHz; printed -18"
+cite       = "DS p.1, Electrical Specifications, 100 Base-T, Return Loss, -18"
+note       = "Printed as a negative number in the minimum column: the reflected or coupled signal is at least this far down."
+
+[param.rl_60m]
+name       = "Return loss, 100 Base-T, 30 to 60 MHz"
+kind       = "electrical"
+scope      = "na"
+min        = 13
+unit       = "dB"
+conditions = "30 to 60 MHz; printed -13"
+cite       = "DS p.1, Electrical Specifications, 100 Base-T, Return Loss, -13"
+note       = "Printed as a negative number in the minimum column: the reflected or coupled signal is at least this far down."
+
+[param.rl_100m]
+name       = "Return loss, 100 Base-T, 60 to 100 MHz"
+kind       = "electrical"
+scope      = "na"
+min        = 10
+unit       = "dB"
+conditions = "60 to 100 MHz; printed -10"
+cite       = "DS p.1, Electrical Specifications, 100 Base-T, Return Loss, -10"
+note       = "Printed as a negative number in the minimum column: the reflected or coupled signal is at least this far down."
+
+[param.xtalk]
+name       = "Crosstalk, 100 Base-T"
+kind       = "electrical"
+scope      = "na"
+min        = 30
+unit       = "dB"
+conditions = "1 to 1000 MHz, as printed; printed -30"
+cite       = "DS p.1, Electrical Specifications, 100 Base-T, Crosstalk, -30"
+note       = "Printed as a negative number in the minimum column: the reflected or coupled signal is at least this far down."
+
+[param.cmrr]
+name       = "Common mode rejection, 100 Base-T"
+kind       = "electrical"
+scope      = "na"
+min        = 30
+unit       = "dB"
+conditions = "1 to 100 MHz; printed -30"
+cite       = "DS p.1, Electrical Specifications, 100 Base-T, CMRR, -30"
+note       = "Printed as a negative number in the minimum column: the reflected or coupled signal is at least this far down."
+
+[param.height]
+name       = "Body height above the board"
+kind       = "mechanical"
+scope      = "na"
+min        = 13.25
+typ        = 13.5
+max        = 13.75
+unit       = "mm"
+conditions = "without the EMI fingers"
+cite       = "DS p.7, Mechanical Specifications, A: Tab Down, w/ EMI Fingers (Wave), 13.50, tolerance +/-0.25"
+
+[param.length]
+name       = "Body depth, front to back"
+kind       = "mechanical"
+scope      = "na"
+min        = 20.95
+typ        = 21.2
+max        = 21.45
+unit       = "mm"
+conditions = ""
+cite       = "DS p.7, Mechanical Specifications, A: Tab Down, w/ EMI Fingers (Wave), 21.20, tolerance +/-0.25"
+
+[param.width]
+name       = "Body width"
+kind       = "mechanical"
+scope      = "na"
+min        = 15.65
+typ        = 15.9
+max        = 16.15
+unit       = "mm"
+conditions = "without the EMI fingers"
+cite       = "DS p.7, Mechanical Specifications, A: Tab Down, w/ EMI Fingers (Wave), 15.90, tolerance +/-0.25"
+
+[param.pin_below]
+name       = "Signal pin length below the board"
+kind       = "mechanical"
+scope      = "na"
+min        = 3.15
+typ        = 3.4
+max        = 3.65
+unit       = "mm"
+conditions = ""
+cite       = "DS p.7, Mechanical Specifications, A: Tab Down, w/ EMI Fingers (Wave), 3.40, tolerance +/-0.25"
+
+[param.led_pin_below]
+name       = "LED pin length below the board"
+kind       = "mechanical"
+scope      = "na"
+min        = 3.25
+typ        = 3.5
+max        = 3.75
+unit       = "mm"
+conditions = ""
+cite       = "DS p.7, Mechanical Specifications, A: Tab Down, w/ EMI Fingers (Wave), 3.50, tolerance +/-0.25"

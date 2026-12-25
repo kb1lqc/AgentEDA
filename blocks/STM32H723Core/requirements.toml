@@ -31,8 +31,9 @@
 #   drive on CS_N, which have no series resistors (engineer 2026-12-24, departs from the ee-design termination rule).
 # SUPPLY BLOCK MUST PROVIDE (engineer 2026-12-24): 3.3 V +/-3 % with ripple and load steps, 600 mA or more;
 #   operate from 10.8 to 37.8 V, survive 45 V; stay in range during a cable short on one channel. The 600 mA is a DESIGN CHOICE
-#   (raised from 500 mA at the engineer's request to update it): this block 400 mA, 16 switch channels about 35 mA, Ethernet PHY 64 mA
-#   (TI DP83825I maximum: 50 mA analog and 14 mA I/O), the rest spare.
+#   (raised from 500 mA at the engineer's request to update it): this block 400 mA, 16 switch channels about 35 mA, Ethernet PHY 70 mA
+#   (TI DP83826E maximum, RMII leader at 100BASE-TX, 3.3 V, all traffic: 55 mA analog and 15 mA I/O; corrected 2026-12-25 from the
+#   DP83825I's 64 mA when the DP83826E was chosen, not yet confirmed by the engineer), the rest spare.
 #
 # SUPPLY AND MANUFACTURING (search results 2026-12-24, dated snapshots): STM32H723ZET6 single source, ST Active, 10-year commitment from
 #   2026-01-01, distributor lead time 15 weeks; STM32H723ZGT6 is the likely alternate (same family and package, not checked pin by pin).

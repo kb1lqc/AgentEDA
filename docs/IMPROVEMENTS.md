@@ -26,7 +26,7 @@ is deleted when it is done or declined. Numbers come from the script or page nam
    0.4 x 0.825 mm instead of the copper 0.5 x 0.925 mm), so `eda.extract.landdraw` refuses them.
 9. **Current-sense resistors (WSK2512):** the sister reader finds 1 of 39 rows for WSK2512 and 1 of 42 for WSK2512-LOW. Their
     sheet needs its own rule; worth it only if more parts of that kind are coming.
-10. **Bel SI-60062-F has no 3D model.** KiCad's library has none; a STEP file from Bel would let `eda.step` check it.
+10. **Abracon ARJM11A1-009-AB-EW2 has no 3D model.** A STEP file from Abracon would let `eda.step` check it and show how far the EMI fingers stand out.
 11. **Draw a symbol by script.** KiCad has no DP83826 symbol, so its box symbol was generated from the pin table once. A command in
     `eda/` that does this from the `[[pin]]` rows would serve the next part without a vendor symbol.
 12. **TI tables with section headings** (DP83826 supply, timing and crystal tables): the row reader drops the heading that tells two
