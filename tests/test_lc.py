@@ -119,3 +119,12 @@ def test_block_rollup(root):
     lc.move(p, "Deprecated", "tester", "end of life", root)
     assert lc.effective(it, root) == ("Deprecated", ["ERJ-3EKF"])
     assert lc.where_used(p, root) == ["block B"]
+
+
+def test_an_external_part_holds_a_block_down(root):
+    """A block whose analysis reads the MCU across its ports cannot be released before that part is."""
+    b = root / "blocks" / "Port"
+    b.mkdir(parents=True)
+    (b / "topology.toml").write_text('[role.U]\npart = "ERJ-3EKF"\n\n[external]\nINA229AIDGS = "the chip at the ports"\n')
+    assert [d.name for d in lc.uses(lc.item("Port", root), root)] == ["ERJ-3EKF", "INA229AIDGS"]
+    assert lc.where_used(lc.item("INA229AIDGS", root), root) == ["block Port"]

@@ -9,7 +9,7 @@
 		(date "2026-12-25")
 		(rev "A")
 		(company "Bryce Salmi Consulting")
-		(comment 1 "github.com/kb1lqc/AgentEDA: blocks/DP83826EthernetPort (draft, based on 5c99c08)")
+		(comment 1 "github.com/kb1lqc/AgentEDA: blocks/DP83826EthernetPort (draft, based on aeab289)")
 		(comment 2 "Isolated 10/100 Ethernet port: DP83826E, RMII follower, RJ45 with magnetics (Draft)")
 		(comment 3 "Author: Bryce Salmi")
 	)
@@ -7835,7 +7835,7 @@
 		)
 		(uuid "6f80b207-f4a6-55c2-a509-32553e741397")
 	)
-	(text "ARJM11A1-009-AB-EW2 is kept for now (engineer 2026-12-25).\n\n1. Thin stock on 2026-12-25: 68 at LCSC, none at Future, no Digi-Key or Mouser\n   listing found.\n2. No second source chosen.\n3. Turns ratio +/-3 %, TI asks for +/-2 %.\n4. Crosstalk -30 dB, TI recommends -35 dB at 30 MHz.\n5. No 3D model.\n6. Shield finger size not printed: leave room at the sides.\n\nDo not order boards on this part before a source and an alternate are confirmed."
+	(text "ARJM11A1-009-AB-EW2 is accepted for now with all points below, crosstalk included (engineer 2026-12-25).\n\n1. Thin stock on 2026-12-25: 68 at LCSC, none at Future, no Digi-Key or Mouser\n   listing found.\n2. No second source chosen.\n3. Turns ratio +/-3 %, TI asks for +/-2 %.\n4. Crosstalk -30 dB, TI recommends -35 dB at 30 MHz.\n5. No 3D model.\n6. Shield finger size not printed: leave room at the sides.\n\nDo not order boards on this part before a source and an alternate are confirmed."
 		(exclude_from_sim no)
 		(at 285.75 137.16 0)
 		(effects

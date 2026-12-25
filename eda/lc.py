@@ -31,7 +31,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from .part import ROOT, file_hash, find, part_dirs, read_toml
+from .part import ROOT, block_parts, file_hash, find, part_dirs, read_toml
 
 STATES = ("Draft", "InReview", "Released", "Deprecated", "Obsolete")
 RANK = {"Obsolete": 0, "Deprecated": 1, "Draft": 2, "InReview": 3, "Released": 4}
@@ -166,11 +166,10 @@ def lock_entries(board, root=ROOT):
 
 
 def uses(it, root=ROOT):
-    """Items an item uses: a block's topology parts. (Parts use nothing.)"""
+    """Items an item uses: a block's parts, and the [external] parts its analysis reads. (Parts use nothing.)"""
     if it.kind != "block" or not (it.folder / "topology.toml").exists():
         return []
-    roles = read_toml(it.folder / "topology.toml").get("role", {})
-    return sorted({find(r["part"], root)[0] for r in roles.values() if r.get("part")})
+    return sorted({find(n, root)[0] for n in block_parts(read_toml(it.folder / "topology.toml"))})
 
 
 def effective(it, root=ROOT):

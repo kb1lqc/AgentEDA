@@ -8,8 +8,9 @@ Draft: not reviewed, not built. Values are worst case, and **(E)** marks an esti
 are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in
 [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
 
-> **The jack J1 is not settled.** Stock was thin on 2026-12-25 (68 pieces at one distributor) and no second source is chosen. Its transformer
-> ratio is ±3 % where TI asks for ±2 %, and its crosstalk is -30 dB where TI recommends -35 dB at 30 MHz. There is no 3D model, and the size of its shield fingers is not printed. Settle this before release.
+> **The jack J1 is accepted for now, not for release** (engineer, 2026-12-25). Stock was thin on 2026-12-25 (68 pieces at one distributor) and no second source is chosen. Its transformer
+> ratio is ±3 % where TI asks for ±2 %, and its crosstalk is -30 dB where TI recommends -35 dB at 30 MHz. There is no 3D model, and the size of its shield fingers is not printed.
+> Settle this before release.
 
 | Specification | Worst case |
 |---|---|

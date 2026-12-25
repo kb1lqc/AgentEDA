@@ -22,7 +22,7 @@
 #   thermal pad; wave-solder the jack.
 # JACK RISK (engineer 2026-12-25: keep for now, flag on the schematic and as a note): ARJM11A1-009-AB-EW2 had 68 pieces at LCSC, none at Future
 #   and no Digi-Key or Mouser listing found; no second source chosen; turns ratio +/-3 % where TI asks +/-2 %; crosstalk -30 dB where TI
-#   recommends -35 dB at 30 MHz (found 2026-12-25 after the approval, not yet accepted by the engineer); no 3D model; the size of its
+#   recommends -35 dB at 30 MHz (accepted for now by the engineer 2026-12-25); no 3D model; the size of its
 #   shield fingers is not printed. Settle all of it before release (OI-jack-source).
 # ACCEPTED RISKS (engineer 2026-12-25): the ESD part clamps above the PHY's 4 V pin rating, so surviving static discharge at the jack needs a
 #   test; the capacitor inside the jack to chassis is 1 nF where TI's figure shows 10 nF; a supply dip that stays above 0.3 V may need a full

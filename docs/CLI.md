@@ -724,7 +724,8 @@ Not run here, because they change state:
   asks first). The move must be a transition (Draft->InReview->Released->Deprecated->Obsolete). To InReview it runs
   `eda.check`, the pin/pad/`[[pin]]` agreement and the land check (a DIFF blocks). To Released a part needs reviewed
   pins and footprint, every row a block analysis uses reviewed, and a recorded `datasheet_rev`; a block needs passing
-  tests, part numbers that agree with its design numbers (`eda.roles`), every requirement reviewed and every part it uses Released. The refusals are listed, one per line.
+  tests, part numbers that agree with its design numbers (`eda.roles`), every requirement reviewed and every part it uses Released, the
+  `[external]` parts its analysis reads included (`where-used` and `eda.review list --block` count them too). The refusals are listed, one per line.
 
 ## 13. Blocks and analysis
 
@@ -781,7 +782,7 @@ PASS: 1 blocks, 0 problems
 ```
 It also fails when an MPN is not of the role's `part`, when `analysis.py` does not load a compared part, and when it loads
 a part no role uses. A part on the other side of the block's ports whose rows the analysis reads (the MCU of an interface)
-goes in `topology.toml` as `[external]`, `<part> = "why"`. `eda.check` (all blocks), `eda.report`, `eda.netcheck` and `eda.lc promote` of a block run it, so a
+goes in `topology.toml` as `[external]`, `<part> = "why"`; `eda.coverage` leaves its limits to the block that holds it. `eda.check` (all blocks), `eda.report`, `eda.netcheck` and `eda.lc promote` of a block run it, so a
 swapped part cannot keep the old margins. On a disagreement ask the engineer which of the two is right; never change
 one only to make the check pass. A property a role leaves out is not compared: the line shows both sides.
 
