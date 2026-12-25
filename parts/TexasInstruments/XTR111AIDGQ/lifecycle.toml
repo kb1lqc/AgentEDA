@@ -1,0 +1,14 @@
+# Lifecycle of XTR111AIDGQ (python -m eda.lc). Edited only by eda.lc; promote is the engineer's.
+
+[[rev]]
+n = 1
+hash = "ff2526d1f117b6782348e61a9573a7d4e2e028b08839a49238c287c46fd18e93"
+state = "Draft"
+datasheet_sha256 = "589c49c0a32be555af3535ad393176633354f40bf8d81f0356b82af56cdcdc77"
+
+[[rev.history]]
+from = ""
+to = "Draft"
+who = "eda.lc"
+date = "2026-12-25"
+reason = "python -m eda.newpart"

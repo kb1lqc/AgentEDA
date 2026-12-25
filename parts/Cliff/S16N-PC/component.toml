@@ -1,0 +1,178 @@
+# S16N-PC: Cliff 4 mm shrouded banana socket for shrouded or plain plugs, right angle, gold plated. The seven colours are in variants.toml (FCR7350x).
+# Source: 4mm PANEL SOCKET S16N-PC, ISS.4, 07/2025, read from the page image 2026-12-25. Symbol, footprint and 3D model from the KiCad library (NOTICE.md); the model is red for every colour.
+# Holes compared by hand with PCB Layout: 2.20 mm contact, four 1.20 mm posts 10.16 mm apart, 13.50 and 3.80 mm: all as drawn. The posts are metal pins; their holes are plated here so they can be soldered.
+# Open items: no temperature range, contact resistance or mating cycles are printed. The sheet does not say whether the four posts are insulated from the contact: keep copper away from them.
+
+[part]
+value           = "S16N-PC"
+manufacturer    = "Cliff Electronic Components"
+description     = "4 mm shrouded banana socket family, right angle through-hole, gold plated, 24 A, 1 kV CAT III"
+category        = "connector_banana"
+package         = "S16N-PC, right angle through-hole"
+datasheet_url   = "https://www.cliffuk.co.uk/products/testleads/sockets/S16NPC.pdf"
+datasheet_file  = "docs/datasheets/S16N-PC.pdf"
+datasheet_rev   = "ISS.4"
+datasheet_date  = "2025-07"
+kicad_symbol    = "S16N-PC.kicad_sym"
+kicad_footprint = "S16N-PC.kicad_mod"
+step            = "S16N-PC.step"
+
+[ratings]
+Voltage = "v_max"
+Current = "i_max"
+
+[model]
+below_board = "pin_below"
+
+[[pin]]
+number   = "1"
+name     = "1"
+type     = "passive"
+function = "4 mm contact, centre pin"
+cite     = "DS p.1, PCB Layout, diameter 2.20"
+
+[param.v_max]
+name       = "Voltage rating"
+kind       = "abs_max"
+scope      = "na"
+max        = 1000
+unit       = "V"
+conditions = "CAT III"
+cite       = "DS p.1, Rated: 1KV CAT III - 24A"
+unchecked  = "contact to surroundings; owner: module"
+
+[param.i_max]
+name       = "Current rating"
+kind       = "abs_max"
+scope      = "na"
+max        = 24
+unit       = "A"
+conditions = "ambient not stated"
+cite       = "DS p.1, Rated: 1KV CAT III - 24A"
+unchecked  = "not a voltage; owner: module"
+
+[param.body_width]
+name       = "Body width"
+kind       = "mechanical"
+scope      = "na"
+typ        = 12.0
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, front view, 12.0"
+note       = "The sheet prints no tolerance."
+
+[param.height]
+name       = "Body height, without the stand-offs"
+kind       = "mechanical"
+scope      = "na"
+typ        = 11.5
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, front view, 11.5"
+note       = "The sheet prints no tolerance."
+
+[param.stand_off]
+name       = "Stand-off under the body"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.8
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, side view, 0.80"
+note       = "The sheet prints no tolerance."
+
+[param.body_length]
+name       = "Body length behind the panel face"
+kind       = "mechanical"
+scope      = "na"
+typ        = 19.0
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, side view, 19.0"
+note       = "The sheet prints no tolerance."
+
+[param.nose_length]
+name       = "Round nose in front of the panel face"
+kind       = "mechanical"
+scope      = "na"
+typ        = 14.35
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, side view, 14.35"
+note       = "The sheet prints no tolerance."
+
+[param.nose_dia]
+name       = "Nose diameter"
+kind       = "mechanical"
+scope      = "na"
+typ        = 11.0
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, side view, diameter 11.0"
+note       = "The sheet prints no tolerance."
+
+[param.pin_length]
+name       = "Pin length below the body"
+kind       = "mechanical"
+scope      = "na"
+typ        = 4.4
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, front view, 4.40"
+note       = "The sheet prints no tolerance."
+
+[param.pin_below]
+name       = "Pin length below the board"
+kind       = "mechanical"
+scope      = "na"
+min        = 3.6
+max        = 3.6
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, front view 4.40 and side view 0.80"
+note       = "4.40 less the 0.80 stand-off, both printed; no tolerance printed."
+
+[param.pcb_pin_to_panel]
+name       = "Contact hole to the panel face"
+kind       = "mechanical"
+scope      = "na"
+typ        = 13.5
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, PCB Layout, 13.50"
+
+[param.pcb_pin_to_post]
+name       = "Contact hole to the rear post holes"
+kind       = "mechanical"
+scope      = "na"
+typ        = 3.8
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, PCB Layout, 3.80"
+
+[param.pcb_post_pitch]
+name       = "Post hole spacing, both ways"
+kind       = "mechanical"
+scope      = "na"
+typ        = 10.16
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, PCB Layout, 10.16 (twice)"
+
+[param.pcb_hole]
+name       = "PCB contact hole diameter"
+kind       = "mechanical"
+scope      = "na"
+typ        = 2.2
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, PCB Layout, diameter 2.20"
+
+[param.pcb_post_hole]
+name       = "PCB post hole diameter"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.2
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, PCB Layout, diameter 1.20"
