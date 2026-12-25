@@ -1,0 +1,274 @@
+# ASMPR45-1X2-RK: Anderson Powerpole PP45, two bonded standard housings side by side, red and black, right angle PCB contacts (1336G1), 45 A.
+# Sources: DS-PP1545 rev 12 and drawing B02021S rev 6, read from the page images 2026-12-25. Symbol from the KiCad library, 3D model built from Anderson's 1336G1 model (NOTICE.md).
+# POLARITY: the position picture on DS PDF p.4 is drawn hood up. The right angle legs leave on the hood side, so on the board the block sits hood down and the picture turns over:
+#   red (position 1) is on the RIGHT seen from the front of the mounted connector. Checked against B02021S sheet 2 (front view) and the 1336G1 model.
+# Footprint drawn for this library from Sample PCB Layout; pad sizes are ours. The outer staple holes are plated for the staple 114555P2, a separate part.
+# Printed minimum order is 500. The same connector from loose pieces: housings 1327 and 1327G6 with two contacts 1336G1. Standard housings do not mate with finger proof ones.
+# Open item: the wattage of the board copper at 45 A is the board's; the sheet asks for a 10 AWG cross section.
+
+[part]
+value           = "ASMPR45-1X2-RK"
+mpn             = "ASMPR45-1X2-RK"
+manufacturer    = "Anderson Power"
+description     = "Powerpole PP45 1x2 bonded DC connector, red and black standard housings, right angle PCB, 45 A UL, 160 V IEC"
+category        = "connector_power"
+package         = "PP15/45, 1x2, right angle through-hole"
+datasheet_url   = "https://p1.aprimocdn.net/idealindustries/5d665ad6-38c3-4088-98b6-b3f0007370ef/ap-web_product-assets_default_data-sheets_DS-PP1545_Original%20file.pdf"
+datasheet_file  = "docs/datasheets/DS-PP1545.pdf"
+datasheet_rev   = "DS-PP1545 REV 12"
+datasheet_date  = "2024"
+kicad_symbol    = "ASMPR45-1X2-RK.kicad_sym"
+kicad_footprint = "ASMPR45-1X2-RK.kicad_mod"
+step            = "ASMPR45-1X2-RK.step"
+
+[ratings]
+Voltage = "v_iec"
+Current = "i_csa"
+Temperature = "t_op"
+
+[model]
+below_board = "leg_below"
+
+[[pin]]
+number   = "1"
+name     = "RED"
+type     = "passive"
+function = "Red housing, normally the DC positive; on the right seen from the front of the mounted connector"
+cite     = "DS PDF p.4, Single Row 1x2 Assemblies, ASMPR45-1X2-RK, position 1, RED / STD"
+
+[[pin]]
+number   = "2"
+name     = "BLACK"
+type     = "passive"
+function = "Black housing, normally the DC return; on the left seen from the front of the mounted connector"
+cite     = "DS PDF p.4, Single Row 1x2 Assemblies, ASMPR45-1X2-RK, position 2, BLK / STD"
+
+[[pin]]
+number   = "MP"
+name     = "STAPLE"
+type     = "passive"
+function = "Mounting staple 114555P2, two holes: mechanical, no contact; leave open or tie to a net of your choice"
+cite     = "DS p.2 (B02021S.pdf), Sample PCB Layout, HOLES FOR PCB STAPLE ACCESSORY"
+
+[param.i_ul]
+name       = "Current rating per pole, UL 1977"
+kind       = "abs_max"
+scope      = "na"
+max        = 45
+unit       = "A"
+conditions = "25 degC ambient, 105 degC cable of the largest size, 10 AWG"
+cite       = "DS PDF p.9, PP15/45 & Powerpole Pak Specifications, Current Rating, Singlepole 45A PCB-to-Wire (10 AWG), UL 1977"
+unchecked  = "not a voltage; owner: module"
+note       = "The 2x3 block row prints the same 45 A for UL. No 1x2 row is printed."
+
+[param.i_csa]
+name       = "Current rating per pole, CSA"
+kind       = "abs_max"
+scope      = "na"
+max        = 40
+unit       = "A"
+conditions = "below a 30 degC temperature rise, 10 AWG; no TUV recognition"
+cite       = "DS PDF p.9, PP15/45 & Powerpole Pak Specifications, Current Rating, Singlepole 45A PCB-to-Wire (10 AWG), CSA / TUV"
+unchecked  = "not a voltage; owner: module"
+
+[param.i_csa_block]
+name       = "Current rating per pole, CSA, 2x3 block"
+kind       = "abs_max"
+scope      = "na"
+max        = 25
+unit       = "A"
+conditions = "all positions fully loaded, below a 30 degC temperature rise; no TUV recognition"
+cite       = "DS PDF p.9, PP15/45 & Powerpole Pak Specifications, Current Rating, 2x3 Block 45A PCB-to-Wire (10 AWG), CSA / TUV"
+unchecked  = "not a voltage; owner: module"
+note       = "The nearest printed block; a 1x2 lies between this and the single pole."
+
+[param.i_hot_plug_72v]
+name       = "Hot plug current rating at 72 V"
+kind       = "abs_max"
+scope      = "na"
+max        = 45
+unit       = "A"
+conditions = "250 cycles, 2 housings blocked together"
+cite       = "DS PDF p.9, PP15/45 & Powerpole Pak Specifications, UL Hot Plug Current Rating, 250 Cycles at 72V DC"
+unchecked  = "not a voltage; owner: module"
+
+[param.i_hot_plug_120v]
+name       = "Hot plug current rating at 120 V"
+kind       = "abs_max"
+scope      = "na"
+max        = 30
+unit       = "A"
+conditions = "250 cycles, 2 housings blocked together"
+cite       = "DS PDF p.9, PP15/45 & Powerpole Pak Specifications, UL Hot Plug Current Rating, 250 Cycles at 120V DC"
+unchecked  = "not a voltage; owner: module"
+
+[param.v_iec]
+name       = "Voltage rating, IEC, standard housing"
+kind       = "abs_max"
+scope      = "na"
+max        = 160
+unit       = "V"
+conditions = "AC or DC, operational"
+cite       = "DS PDF p.10, IEC Information, PP45, Voltage Rating AC/DC (Steady State)"
+unchecked  = "contact to contact; owner: module"
+
+[param.v_ul]
+name       = "Voltage rating, UL 1977"
+kind       = "abs_max"
+scope      = "na"
+max        = 600
+unit       = "V"
+conditions = "AC or DC"
+cite       = "DS PDF p.9, PP15/45 & Powerpole Pak Specifications, Voltage Rating AC/DC, UL 1977"
+unchecked  = "contact to contact; owner: module"
+note       = "Note 1 of the sheet sends you to IEC 60664-1 for the working voltage; the IEC table prints 160 V."
+
+[param.v_withstand]
+name       = "Dielectric withstanding voltage"
+kind       = "electrical"
+scope      = "na"
+max        = 2200
+unit       = "V"
+conditions = "AC, test voltage"
+cite       = "DS PDF p.9, PP15/45 & Powerpole Pak Specifications, Dielectric Withstanding Voltage, Volts AC"
+
+[param.r_contact]
+name       = "Mated contact resistance"
+kind       = "electrical"
+scope      = "na"
+typ        = 0.5
+unit       = "mohm"
+conditions = "average; 25 degC ambient"
+cite       = "DS PDF p.9, PP15/45 & Powerpole Pak Specifications, Avg. Mated Contact Resistance, 45A PCB Contact to Contact"
+note       = "An average, not a limit; no maximum is printed."
+
+[param.t_op]
+name       = "Operating temperature"
+kind       = "rec_op"
+scope      = "na"
+min        = -20
+max        = 105
+unit       = "degC"
+conditions = "limited by the plastic housing"
+cite       = "DS PDF p.9, PP15/45 & Powerpole Pak Specifications, Operating Temperature, Powerpole Housings"
+check_ambient = true
+
+[param.mating_cycles]
+name       = "Mating cycles, no load, tin plating"
+kind       = "electrical"
+scope      = "na"
+typ        = 1500
+unit       = "cycles"
+conditions = "no load, PCB-to-wire"
+cite       = "DS PDF p.9, PP15/45 & Powerpole Pak Specifications, Mating Cycles No Load by Plating, PCB-to-Wire, Tin"
+
+[param.creepage]
+name       = "Creepage and clearance, 45 A PCB contacts"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.39
+unit       = "mm"
+conditions = "mated and unmated"
+cite       = "DS PDF p.10, IEC Information, PP15/45 Standard, PCB - 45A, Creepage / Clearance per IEC 60950-1"
+
+[param.board_thickness]
+name       = "Board thickness"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.3
+max        = 3.8
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.9, PP15/45 & Powerpole Pak Specifications, PCB Specifications, PCB Thickness"
+note       = "A 1.6 mm board is below the printed range."
+
+[param.pole_pitch]
+name       = "Pole pitch"
+kind       = "mechanical"
+scope      = "na"
+typ        = 7.9
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2 (B02021S.pdf), Sample PCB Layout, 7.9 TYP. SPACING RIGHT ANGLE AND VERTICAL"
+
+[param.slot_l]
+name       = "PCB slot length"
+kind       = "mechanical"
+scope      = "na"
+typ        = 5.23
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2 (B02021S.pdf), Sample PCB Layout, 5.23 TYP."
+
+[param.slot_w]
+name       = "PCB slot width"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.27
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2 (B02021S.pdf), Sample PCB Layout, 1.27 TYP."
+
+[param.staple_to_slot]
+name       = "Staple holes to the contact slots"
+kind       = "mechanical"
+scope      = "na"
+typ        = 18.24
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2 (B02021S.pdf), Sample PCB Layout, 18.24"
+note       = "The sheet labels 18.24 the top row and 26.16 the bottom row, but its own sheet 1 puts the bottom contact 1336G1 28.1 mm and the top contact 36.0 mm behind the housing front, and the staple holes are 9.9 mm behind it: 18.2 is the bottom contact. The 3D model of 1336G1 measures 18.20. The labels are taken as swapped."
+
+[param.staple_spacing]
+name       = "Outer staple hole spacing"
+kind       = "mechanical"
+scope      = "na"
+typ        = 14.78
+unit       = "mm"
+conditions = "staple 114555P2, ordered separately"
+cite       = "DS p.2 (B02021S.pdf), Sample PCB Layout, 14.78"
+
+[param.staple_hole]
+name       = "Staple hole diameter"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.2
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2 (B02021S.pdf), Sample PCB Layout, diameter 1.20"
+
+[param.staple_to_front]
+name       = "Staple holes to the housing front"
+kind       = "mechanical"
+scope      = "na"
+typ        = 9.9
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2 (B02021S.pdf), Sample PCB Layout, 9.9 REF."
+
+[param.leg_to_front]
+name       = "Bottom contact leg to the housing front"
+kind       = "mechanical"
+scope      = "na"
+min        = 27.6
+typ        = 28.1
+max        = 28.6
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1 (B02021S.pdf), side view, 28.1"
+note       = "Tolerance from the title block: one decimal mm +/-0.5."
+
+[param.leg_below]
+name       = "Contact leg below the housing"
+kind       = "mechanical"
+scope      = "na"
+min        = 5.2
+typ        = 5.7
+max        = 6.2
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1 (B02021S.pdf), side view, 5.7"
+note       = "Tolerance from the title block: one decimal mm +/-0.5."
+
+[sources]
+"B02021S.pdf" = { url = "https://p1.aprimocdn.net/idealindustries/03480861-2607-4e12-aed3-b3f00073a52e/ap-web_product-assets_default_drawings_b02021s_Original%20file.pdf", sha256 = "7a32189a34ff2feea3bf173c788f3dd63229ea98dfefed8009b1bc5738e8cd2c" }

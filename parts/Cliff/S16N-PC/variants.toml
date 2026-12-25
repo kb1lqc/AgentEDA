@@ -1,0 +1,106 @@
+# S16N-PC colours, DS p.1, one entry per orderable number. The ratings are the same for all.
+
+[variant."FCR7350B"]
+mpn         = "FCR7350B"
+alternates  = []
+temp_grade  = "not printed"
+description = "4 mm shrouded banana socket, black, right angle through-hole, gold plated, 24 A, 1 kV CAT III"
+
+[variant."FCR7350B".param.colour]
+name       = "Colour"
+kind       = "mechanical"
+scope      = "na"
+text       = "Black"
+unit       = ""
+conditions = ""
+cite       = "DS p.1, FCR7350B - S16N-PC Black"
+
+[variant."FCR7350R"]
+mpn         = "FCR7350R"
+alternates  = []
+temp_grade  = "not printed"
+description = "4 mm shrouded banana socket, red, right angle through-hole, gold plated, 24 A, 1 kV CAT III"
+
+[variant."FCR7350R".param.colour]
+name       = "Colour"
+kind       = "mechanical"
+scope      = "na"
+text       = "Red"
+unit       = ""
+conditions = ""
+cite       = "DS p.1, FCR7350R - S16N-PC Red"
+
+[variant."FCR7350G"]
+mpn         = "FCR7350G"
+alternates  = []
+temp_grade  = "not printed"
+description = "4 mm shrouded banana socket, green, right angle through-hole, gold plated, 24 A, 1 kV CAT III"
+
+[variant."FCR7350G".param.colour]
+name       = "Colour"
+kind       = "mechanical"
+scope      = "na"
+text       = "Green"
+unit       = ""
+conditions = ""
+cite       = "DS p.1, FCR7350G - S16N-PC Green"
+
+[variant."FCR7350L"]
+mpn         = "FCR7350L"
+alternates  = []
+temp_grade  = "not printed"
+description = "4 mm shrouded banana socket, blue, right angle through-hole, gold plated, 24 A, 1 kV CAT III"
+
+[variant."FCR7350L".param.colour]
+name       = "Colour"
+kind       = "mechanical"
+scope      = "na"
+text       = "Blue"
+unit       = ""
+conditions = ""
+cite       = "DS p.1, FCR7350L - S16N-PC Blue"
+
+[variant."FCR7350N"]
+mpn         = "FCR7350N"
+alternates  = []
+temp_grade  = "not printed"
+description = "4 mm shrouded banana socket, brown, right angle through-hole, gold plated, 24 A, 1 kV CAT III"
+
+[variant."FCR7350N".param.colour]
+name       = "Colour"
+kind       = "mechanical"
+scope      = "na"
+text       = "Brown"
+unit       = ""
+conditions = ""
+cite       = "DS p.1, FCR7350N - S16N-PC Brown"
+
+[variant."FCR7350W"]
+mpn         = "FCR7350W"
+alternates  = []
+temp_grade  = "not printed"
+description = "4 mm shrouded banana socket, white, right angle through-hole, gold plated, 24 A, 1 kV CAT III"
+
+[variant."FCR7350W".param.colour]
+name       = "Colour"
+kind       = "mechanical"
+scope      = "na"
+text       = "White"
+unit       = ""
+conditions = ""
+cite       = "DS p.1, FCR7350W - S16N-PC White"
+
+[variant."FCR7350Y"]
+mpn         = "FCR7350Y"
+alternates  = []
+temp_grade  = "not printed"
+description = "4 mm shrouded banana socket, yellow, right angle through-hole, gold plated, 24 A, 1 kV CAT III"
+
+[variant."FCR7350Y".param.colour]
+name       = "Colour"
+kind       = "mechanical"
+scope      = "na"
+text       = "Yellow"
+unit       = ""
+conditions = ""
+cite       = "DS p.1, FCR7350Y - S16N-PC Yellow"

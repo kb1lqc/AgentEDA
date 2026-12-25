@@ -582,7 +582,18 @@ s.mpn          # 'GCM1885C1H101JA16D'
 s.capacitance  # Param(min=95 pF, typ=100 pF, max=105 pF)
 s.part.param("tc")   # Param(min=-3e-05 1/degC, max=3e-05 1/degC)
 ```
-Catalog rows are always `unreviewed`: no mark covers them. `s.capacitance_at(volts)` gives the typical capacitance of a Murata X7R
+A new dielectric of a Murata series is added from the CSV export of Murata's product search, which the engineer supplies:
+```
+.venv/bin/python -m eda.catalog add series-product-list.csv GCM32D X7S
+GCM32DC72A475KE02 | added
+GCM32DC72A475ME02 | added
+PASS: 2 rows added to GCM32D/catalog.csv
+```
+It writes nothing when a part is not in production, is not rated -55 to 125 degC, or a row the catalog has differs from the export.
+`eda.catalog compare <export.csv> [<Series> ...]` only compares. Add the dielectric's rows and `tc_param` entry to `component.toml` by hand,
+and fetch its DC bias curves (section 19).
+
+Catalog rows are always `unreviewed`: no mark covers them. `s.capacitance_at(volts)` gives the typical capacitance of a Murata X7R or X7S
 part under DC bias (section 19).
 
 ## 9. Stamp guard
@@ -858,7 +869,8 @@ So the block as designed does not carry to a 48 V board.
 ### Rating coverage (eda.coverage)
 
 `eda.coverage <folder>` takes a draft folder holding only a `topology.toml` (no requirements or analysis yet): every
-row then starts OPEN or `stress`, which is the list a new block's grill works through.
+row then starts OPEN or `stress`, which is the list a new block's grill works through. A role of a family part is checked as the
+variant its `mpn` orders.
 
 Every limiting row of every part a block's topology names (abs_max and rec_op rows that apply to the role's
 orderable, and SOA curve families), and what checks it: `limit <ID>` (a requirement's limit), `read` (the analysis
@@ -1131,7 +1143,7 @@ Its closing line is `PASS: <n> gates, 0 failed, <n> s`.
 ## 19. Capacitance under DC bias (eda.simsurfing)
 
 The GCM datasheets print only an example DC bias curve. `parts/Murata/<Series>/simsurfing.csv` holds points of Murata's own
-SimSurfing curves for every X7R row of the catalog, read by script from the page's CSV export. They are **typical curves,
+SimSurfing curves for every X7R and X7S row of the catalog, read by script from the page's CSV export. They are **typical curves,
 not limits**: never use one as a min or max, and apply tolerance and temperature on top, once each. C0G rows have none
 (Murata states no DC bias loss).
 ```
@@ -1146,29 +1158,30 @@ In Python (existing analyses do not read it; one opts in by calling it):
 s = part.load("GCM188").select("2.2μF", "10Vdc", "X7R", "±10%")
 s.capacitance_at(1.2)          # Param(typ=...) with typ only, at the lowest AC level held (0.01 Vrms for most, see its cite)
 s.temperature_ratio(-40)       # Param(typ=0.7558...): capacitance at -40 degC over that at 25 degC, 0 V DC, lowest AC level
+s.temperature_rise(0.5, 1e6)   # Param(typ=...): self-heating in degC at 0.5 Arms and 1 MHz, a frequency the part has a curve at
 s.capacitance_at(1.2, ac=0.5)  # the curve at the page's preset AC level (0.5 or 1 Vrms, by part)
 ```
 `temperature_ratio` is a factor, not farads, because both curves already hold the low-ripple loss: multiply
 `capacitance_at` at its lowest AC level by it, once. The 0 V DC curve every
 part has makes that product an approximation on a biased part; `temperature_ratio(degC, volts)` reads a curve taken at that voltage,
-which exists only for the X7R parts of a block, at its working voltages (`fetch --curves temp --dc <V>,...`), and raises for any other. At 0.01 Vrms some parts move far more than the +/-15 % of X7R, which is rated at the datasheet's test level.
+which exists only for the parts of a block, at its working voltages (`fetch --curves temp --dc <V>,...`), and raises for any other. At 0.01 Vrms some parts move far more than the +/-15 % of X7R, which is rated at the datasheet's test level.
 `show` takes a temperature as a third argument.
 
 A voltage or temperature outside the curve, a part SimSurfing does not list and a C0G part raise `ValueError`: nothing is extrapolated or
 taken from a similar part.
 
-- `.venv/bin/python -m eda.simsurfing check [<Series> ...]` is offline and part of `eda.check`: every X7R catalog row has a DC bias curve
+- `.venv/bin/python -m eda.simsurfing check [<Series> ...]` is offline and part of `eda.check`: every X7R or X7S catalog row has a DC bias curve
   over its whole rated voltage or a `not_listed` or `no_data` row, numbers are finite and plausible, no row is for a part outside the
-  catalog. A new X7R catalog row therefore needs a fetch.
+  catalog. A new X7R or X7S catalog row therefore needs a fetch.
 - `.venv/bin/python -m eda.simsurfing fetch [<Series or value> ...] [--curves dc,temp,rise] [--dc <V>,...]` drives https://ds.murata.com/simsurfing/ in
   one browser, one part at a time (`eda/simsurfing_browser.js`; needs Node and Playwright), 5 to 15 s a curve and part. The engineer allowed up to three runs at once,
   each with its own part names. Raw exports
   go to the git-ignored `docs/simsurfing/`, and files that already pass are skipped. A file counts only when the part and
   the conditions in its header match the request. When it prints `STOPPED`, the site refused or slowed down: tell the
   engineer, do not work around it. Run it only when the engineer asks.
-- `.venv/bin/python -m eda.simsurfing reduce [<Series> ...]` writes `simsurfing.csv` from those files: DC bias at 0, 5, 10, 20 ... 100 % of
+- `.venv/bin/python -m eda.simsurfing reduce [<Series> ...] [--keep]` writes `simsurfing.csv` from those files: DC bias at 0, 5, 10, 20 ... 100 % of
   rated voltage, plus points wherever linear interpolation would miss the export by more than 1 % of nominal. The same
-  input gives the same bytes. It writes nothing for a series with a part missing. The file is part of the part's content
+  input gives the same bytes. It writes nothing for a series with a part missing; with `--keep` a part without an export on this machine keeps the rows it has, which is how parts are added to a series. The file is part of the part's content
   hash (`eda.lc`), so a new export of a frozen part needs a revision.
 
 Columns: `value, characteristic, temperature_c, ac_vrms, x, y, production_status, source_date`. `characteristic` is `dc_bias` (x in V, y in F),

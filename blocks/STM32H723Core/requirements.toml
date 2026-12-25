@@ -30,7 +30,8 @@
 #   crystal stops; all channels off after any reset and restarted one at a time; all channels off when the SPI bus is jammed; slowest
 #   drive on CS_N, which have no series resistors (engineer 2026-12-24, departs from the ee-design termination rule).
 # SUPPLY BLOCK MUST PROVIDE (engineer 2026-12-24): 3.3 V +/-3 % with ripple and load steps, 600 mA or more;
-#   operate from 10.8 to 37.8 V, survive 45 V; stay in range during a cable short on one channel. The 600 mA is a DESIGN CHOICE
+#   operate from 10.8 to 37.8 V, survive 45 V. It may drop out during a cable short on a channel (engineer 2026-12-25: no fault
+#   tolerance requirement). The 600 mA is a DESIGN CHOICE
 #   (raised from 500 mA at the engineer's request to update it): this block 400 mA, 16 switch channels about 35 mA, Ethernet port 100 mA
 #   (the budget of DP83826EthernetPort: PHY, oscillator, LEDs; approved by the engineer 2026-12-25), the rest spare.
 #

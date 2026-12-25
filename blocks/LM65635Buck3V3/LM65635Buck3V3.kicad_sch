@@ -1,0 +1,8576 @@
+(kicad_sch
+	(version 20260306)
+	(generator "agenteda")
+	(generator_version "1.0")
+	(uuid "77e3491b-51c3-536f-8cb9-1ab342471855")
+	(paper "USLedger")
+	(title_block
+		(title "LM65635Buck3V3")
+		(date "2026-12-25")
+		(rev "A")
+		(company "Bryce Salmi Consulting")
+		(comment 1 "github.com/kb1lqc/AgentEDA: blocks/LM65635Buck3V3 (draft, based on 8b25126)")
+		(comment 2 "10.8-37.8 V to 3.3 V, 3 A synchronous buck converter (Draft)")
+		(comment 3 "Author: Bryce Salmi")
+	)
+	(lib_symbols
+		(symbol "AgentEDA_ICs:LM65635-Q1"
+			(pin_names
+				(offset 1.016)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "U"
+				(at -10.16 16.51 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "LM65635-Q1"
+				(at 2.54 16.51 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "AgentEDA:LM656x5-Q1"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lm65635-q1.pdf"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "LM65635-Q1: Supply 3 to 65 V, Supply abs max -0.3 to 72 V, Output current 0 to 3.5 A, Temperature -40 to 125 °C, Tj -40 to 150 °C. 65 V automotive synchronous buck converter, WQFN-FCRLF-20"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "buck converter regulator step-down synchronous automotive RZT WQFN-FCRLF 20 pins + exposed pad RZT0020A LM65635SRZTRQ1"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "MPN" "LM65635SRZTRQ1"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Manufacturer" "Texas Instruments"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "PartRev" "1"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Lifecycle" "Draft"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Role" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Supply" "3 to 65 V"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Supply abs max" "-0.3 to 72 V"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Temperature" "-40 to 125 °C"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Tj" "-40 to 150 °C"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Ratings source" "Supply: DS p.6, 6.3 Recommended Operating Conditions, Input voltage, VIN (DC); Supply abs max: DS p.6, 6.1 Absolute Maximum Ratings, VIN to PGND, Input voltage; Output current: DS p.6, 6.3 Recommended Operating Conditions, Output current, LM65635/LM65635-Q1; Temperature: DS p.1, 1 Features, Temperature grade 1: -40 degC to +125 degC, TA; Tj: DS p.7, 6.3 Recommended Operating Conditions, Temperature, Operating junction temperature TJ"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Output current" "0 to 3.5 A"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "LM65635-Q1_0_1"
+				(rectangle
+					(start -10.16 15.24)
+					(end 10.16 -15.24)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "LM65635-Q1_1_1"
+				(pin power_in line
+					(at -12.7 12.7 0)
+					(length 2.54)
+					(name "VIN2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "17"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -12.7 10.16 0)
+					(length 2.54)
+					(name "VIN1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "11"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -12.7 5.08 0)
+					(length 2.54)
+					(name "EN/UVLO"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -12.7 2.54 0)
+					(length 2.54)
+					(name "MODE/SYNC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -12.7 0 0)
+					(length 2.54)
+					(name "RT"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_out line
+					(at -12.7 -5.08 0)
+					(length 2.54)
+					(name "VCC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin open_collector line
+					(at -12.7 -10.16 0)
+					(length 2.54)
+					(name "PG"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 12.7 12.7 180)
+					(length 2.54)
+					(name "BOOT"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "15"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 12.7 7.62 180)
+					(length 2.54)
+					(name "SW1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "13"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 12.7 5.08 180)
+					(length 2.54)
+					(name "SW2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "14"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 12.7 0 180)
+					(length 2.54)
+					(name "BIAS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "20"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 12.7 -2.54 180)
+					(length 2.54)
+					(name "FB"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at -10.16 -7.62 0)
+					(length 2.54)
+					(hide yes)
+					(name "NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 10.16 -5.08 180)
+					(length 2.54)
+					(hide yes)
+					(name "NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 10.16 -7.62 180)
+					(length 2.54)
+					(hide yes)
+					(name "NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 10.16 -10.16 180)
+					(length 2.54)
+					(hide yes)
+					(name "NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "12"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 10.16 -12.7 180)
+					(length 2.54)
+					(hide yes)
+					(name "NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "16"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at -10.16 -12.7 0)
+					(length 2.54)
+					(hide yes)
+					(name "NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "18"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -5.08 -17.78 90)
+					(length 2.54)
+					(name "PGND1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 0 -17.78 90)
+					(length 2.54)
+					(name "PGND2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "19"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 5.08 -17.78 90)
+					(length 2.54)
+					(name "DAP"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "21"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "AgentEDA_Inductors:XAL6060-682ME"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "L"
+				(at -1.27 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "XAL6060-682ME"
+				(at 1.905 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "AgentEDA:XAL6060"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "https://www.coilcraft.com/pdfs/xal60xx.pdf"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "XAL6060-682ME: Inductance 6.8 µH typ, Tolerance ±20 %, DCR 20.8 mΩ, Isat 9.2 A typ, Irms 9 A typ, Voltage 60 V. Inductor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "inductor choke coil reactor magnetic XAL6060 6.36 x 6.56 6.1 mm max XAL6060-682MEC 6.8u 6.8uH 6.8µH 6.8µHtyp ±20% 20.8mΩ 9.2Atyp 9Atyp 60V 20%"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Choke_* *Coil* Inductor_* L_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "MPN" "XAL6060-682MEC"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Manufacturer" "Coilcraft"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "PartRev" "1"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Lifecycle" "Draft"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Role" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Tolerance" "±20 %"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Voltage" "60 V"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Temperature" "-40 to 125 °C"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Ratings source" "Inductance: DS p.1, specification table, XAL6060-682ME_, Inductance; Tolerance: DS p.1, specification table, Inductance +/-20 % column; DCR: DS p.1, specification table, XAL6060-682ME_, DCR; Isat: DS p.1, specification table, XAL6060-682ME_, Isat; Irms: DS p.1, specification table, XAL6060-682ME_, Irms, 40 degC rise; Voltage: DS p.1, front page, Operating voltage: 60 V (note 7); Temperature: DS p.1, front page, Ambient temperature"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Inductance" "6.8 µH typ"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "DCR" "20.8 mΩ"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Isat" "9.2 A typ"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Irms" "9 A typ"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "XAL6060-682ME_0_1"
+				(circle
+					(center -0.889 2.794)
+					(radius 0.254)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(arc
+					(start 0 2.54)
+					(mid 0.6323 1.905)
+					(end 0 1.27)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 0 1.27)
+					(mid 0.6323 0.635)
+					(end 0 0)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 0 0)
+					(mid 0.6323 -0.635)
+					(end 0 -1.27)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 0 -1.27)
+					(mid 0.6323 -1.905)
+					(end 0 -2.54)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "XAL6060-682ME_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "AgentEDA_Capacitors:GCM32ER71C226KE19L"
+			(pin_names
+				(offset 0.254)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "C"
+				(at 1.27 3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.524 1.524)
+					)
+				)
+			)
+			(property "Value" "22μF X7R"
+				(at 3.81 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.524 1.524)
+					)
+				)
+			)
+			(property "Footprint" "AgentEDA:GCM32E"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(italic yes)
+					)
+				)
+			)
+			(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM32ER71C226ME19-01A-EN_PDF_CERAMICCAPACITORSMD"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(italic yes)
+					)
+				)
+			)
+			(property "Description" "22μF X7R: Capacitance 22μF, Tolerance ±10%, Voltage 16Vdc, Dielectric X7R, TC ±15 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 3225M (1210), thickness 2.5 mm (code E), AEC-Q200 (GCM series)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_locked" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "capacitor MLCC GCM32E 3225M 1210 GCM32ER71C226KE19L 22u 22uF 22µF 22μF ±10% 16Vdc X7R ±15% 10% 15%"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "GCM32E"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "MPN" "GCM32ER71C226KE19L"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Manufacturer" "Murata"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "PartRev" "1"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Lifecycle" "Draft"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Role" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Capacitance" "22μF"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Tolerance" "±10%"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Voltage" "16Vdc"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Dielectric" "X7R"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "TC" "±15 %"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Temperature" "-55 to 125 °C"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Ratings source" "Capacitance: catalog.csv GCM32ER71C226KE19: Murata product list export series-product-list.csv, row GCM32ER71C226KE19#; Tolerance: catalog.csv GCM32ER71C226KE19: Murata product list export series-product-list.csv, row GCM32ER71C226KE19#; Voltage: catalog.csv GCM32ER71C226KE19: Murata product list export series-product-list.csv, row GCM32ER71C226KE19#; Dielectric: catalog.csv GCM32ER71C226KE19: Murata product list export series-product-list.csv, row GCM32ER71C226KE19#; TC: DS p.2 (GCM32ER71C226ME19-01A-EN.pdf), Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %); Temperature: DS p.2 (GCM32ER71C226ME19-01A-EN.pdf), Rated Value, Operating Temp. Range (-55 to 125 degC)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "GCM32ER71C226KE19L_1_1"
+				(polyline
+					(pts
+						(xy 0 0)
+						(xy 0.9398 0)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.9398 -1.905)
+						(xy 0.9398 1.905)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.5748 0)
+						(xy 2.54 0)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.5748 -1.905)
+						(xy 1.5748 1.905)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -2.54 0 0)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 0 180)
+					(length 2.54)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "AgentEDA_Capacitors:GCM21BR72A104KA37L"
+			(pin_names
+				(offset 0.254)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "C"
+				(at 1.27 3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.524 1.524)
+					)
+				)
+			)
+			(property "Value" "0.1μF X7R"
+				(at 3.81 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.524 1.524)
+					)
+				)
+			)
+			(property "Footprint" "AgentEDA:GCM21B"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(italic yes)
+					)
+				)
+			)
+			(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM21BR72A104KA37-01A-EN_PDF_CERAMICCAPACITORSMD"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(italic yes)
+					)
+				)
+			)
+			(property "Description" "0.1μF X7R: Capacitance 0.1μF, Tolerance ±10%, Voltage 100Vdc, Dielectric X7R, TC ±15 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 2012M (0805), thickness 1.25 mm (code B), AEC-Q200 (GCM series)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_locked" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "capacitor MLCC GCM21B 2012M 0805 GCM21BR72A104KA37L 100n 100nF 0.1μF ±10% 100Vdc X7R ±15% 10% 15%"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "GCM21B"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "MPN" "GCM21BR72A104KA37L"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Manufacturer" "Murata"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "PartRev" "1"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Lifecycle" "Draft"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Role" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Capacitance" "0.1μF"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Tolerance" "±10%"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Voltage" "100Vdc"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Dielectric" "X7R"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "TC" "±15 %"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Temperature" "-55 to 125 °C"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Ratings source" "Capacitance: catalog.csv GCM21BR72A104KA37: Murata product list export series-product-list.csv, row GCM21BR72A104KA37#; Tolerance: catalog.csv GCM21BR72A104KA37: Murata product list export series-product-list.csv, row GCM21BR72A104KA37#; Voltage: catalog.csv GCM21BR72A104KA37: Murata product list export series-product-list.csv, row GCM21BR72A104KA37#; Dielectric: catalog.csv GCM21BR72A104KA37: Murata product list export series-product-list.csv, row GCM21BR72A104KA37#; TC: DS p.2, Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %); Temperature: DS p.2, Rated Value, Operating Temp. Range (-55 to 125 degC)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "GCM21BR72A104KA37L_1_1"
+				(polyline
+					(pts
+						(xy 0 0)
+						(xy 0.9398 0)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.9398 -1.905)
+						(xy 0.9398 1.905)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.5748 0)
+						(xy 2.54 0)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.5748 -1.905)
+						(xy 1.5748 1.905)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -2.54 0 0)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 0 180)
+					(length 2.54)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "AgentEDA_Capacitors:GCM188R71H104KA57D"
+			(pin_names
+				(offset 0.254)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "C"
+				(at 1.27 3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.524 1.524)
+					)
+				)
+			)
+			(property "Value" "0.1μF X7R"
+				(at 3.81 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.524 1.524)
+					)
+				)
+			)
+			(property "Footprint" "AgentEDA:GCM188"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(italic yes)
+					)
+				)
+			)
+			(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM188R71H104KA57-01A-EN_PDF_CERAMICCAPACITORSMD"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(italic yes)
+					)
+				)
+			)
+			(property "Description" "0.1μF X7R: Capacitance 0.1μF, Tolerance ±10%, Voltage 50Vdc, Dielectric X7R, TC ±15 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 1608M (0603), AEC-Q200 (GCM series)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_locked" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "capacitor MLCC GCM188 1608M 0603 GCM188R71H104KA57D 100n 100nF 0.1μF ±10% 50Vdc X7R ±15% 10% 15%"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "GCM188"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "MPN" "GCM188R71H104KA57D"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Manufacturer" "Murata"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "PartRev" "1"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Lifecycle" "Draft"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Role" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Capacitance" "0.1μF"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Tolerance" "±10%"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Voltage" "50Vdc"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Dielectric" "X7R"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "TC" "±15 %"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Temperature" "-55 to 125 °C"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Ratings source" "Capacitance: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Tolerance: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Voltage: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Dielectric: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; TC: DS p.2, Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %); Temperature: DS p.2, Rated Value, Operating Temp. Range (-55 to 125 degC)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "GCM188R71H104KA57D_1_1"
+				(polyline
+					(pts
+						(xy 0 0)
+						(xy 0.9398 0)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.9398 -1.905)
+						(xy 0.9398 1.905)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.5748 0)
+						(xy 2.54 0)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.5748 -1.905)
+						(xy 1.5748 1.905)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -2.54 0 0)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 0 180)
+					(length 2.54)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "AgentEDA_Capacitors:GCM188R71C105KA64D"
+			(pin_names
+				(offset 0.254)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "C"
+				(at 1.27 3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.524 1.524)
+					)
+				)
+			)
+			(property "Value" "1μF X7R"
+				(at 3.81 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.524 1.524)
+					)
+				)
+			)
+			(property "Footprint" "AgentEDA:GCM188"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(italic yes)
+					)
+				)
+			)
+			(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM188R71H104KA57-01A-EN_PDF_CERAMICCAPACITORSMD"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(italic yes)
+					)
+				)
+			)
+			(property "Description" "1μF X7R: Capacitance 1μF, Tolerance ±10%, Voltage 16Vdc, Dielectric X7R, TC ±15 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 1608M (0603), AEC-Q200 (GCM series)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_locked" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "capacitor MLCC GCM188 1608M 0603 GCM188R71C105KA64D 1u 1uF 1µF 1μF ±10% 16Vdc X7R ±15% 10% 15%"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "GCM188"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "MPN" "GCM188R71C105KA64D"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Manufacturer" "Murata"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "PartRev" "1"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Lifecycle" "Draft"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Role" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Capacitance" "1μF"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Tolerance" "±10%"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Voltage" "16Vdc"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Dielectric" "X7R"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "TC" "±15 %"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Temperature" "-55 to 125 °C"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Ratings source" "Capacitance: catalog.csv GCM188R71C105KA64: Murata product list export series-product-list.csv, row GCM188R71C105KA64#; Tolerance: catalog.csv GCM188R71C105KA64: Murata product list export series-product-list.csv, row GCM188R71C105KA64#; Voltage: catalog.csv GCM188R71C105KA64: Murata product list export series-product-list.csv, row GCM188R71C105KA64#; Dielectric: catalog.csv GCM188R71C105KA64: Murata product list export series-product-list.csv, row GCM188R71C105KA64#; TC: DS p.2, Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %); Temperature: DS p.2, Rated Value, Operating Temp. Range (-55 to 125 degC)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "GCM188R71C105KA64D_1_1"
+				(polyline
+					(pts
+						(xy 0 0)
+						(xy 0.9398 0)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.9398 -1.905)
+						(xy 0.9398 1.905)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.5748 0)
+						(xy 2.54 0)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.5748 -1.905)
+						(xy 1.5748 1.905)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -2.54 0 0)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 0 180)
+					(length 2.54)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "AgentEDA_Resistors:ERA3AEB104V"
+			(pin_names
+				(offset 0.254)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "R"
+				(at 0 3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.524 1.524)
+					)
+				)
+			)
+			(property "Value" "100 kohm"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.524 1.524)
+					)
+				)
+			)
+			(property "Footprint" "AgentEDA:ERA-3AEB"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(italic yes)
+					)
+				)
+			)
+			(property "Datasheet" "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/DMM0000COL9.pdf"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(italic yes)
+					)
+				)
+			)
+			(property "Description" "100 kohm: Tolerance ±0.1 %, Power 0.1 W, Voltage 75 V, Temperature -55 to 155 °C, AEC-Q200 Grade 0, TCR ±25 ppm/°C. 0603 (1608 metric) 0.1 W +/-0.1 % +/-25 ppm/degC thin film chip resistor, ERA-3AEB (47 to 330 k ohm, E24/E96)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_locked" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "resistor thin film ERA-3AEB 0603 1608 metric ERA3AEB104V 100k 100kohm 100kΩ ±0.1% 0.1W 75V Grade0 ±25ppm/°C 0.1% 25ppm/°C"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "ERA-3AEB"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "MPN" "ERA3AEB104V"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Manufacturer" "Panasonic"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "PartRev" "1"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Lifecycle" "Draft"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Role" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Tolerance" "±0.1 %"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Power" "0.1 W"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Voltage" "75 V"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Temperature" "-55 to 155 °C"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "AEC-Q200" "Grade 0"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "TCR" "±25 ppm/°C"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Ratings source" "Tolerance: DS p.20, Ratings, Resistance tolerance (%), ERA3AEB row; DS p.19, tolerance code B = +/-0.1 %; Power: DS p.20, Ratings, Power rating (85 degC) (W), ERA3AEB row; Voltage: DS p.20, Ratings, Limiting element voltage (V), ERA3AEB row; Temperature: DS p.20, Ratings, Category temperature range (degC), all rows of the table (also DS p.19 Features); AEC-Q200: DS p.20, Ratings, AEC-Q200 Grade column, ERA3AE row group; TCR: DS p.20, Ratings, T.C.R. (x10-6/K), ERA3AED, AEC, AEB group, +/-25 (the printed x10^-6/K unit is ppm/degC)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "ERA3AEB104V_1_1"
+				(polyline
+					(pts
+						(xy -2.54 0)
+						(xy -1.905 1.27)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.905 1.27)
+						(xy -0.635 -1.27)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.635 -1.27)
+						(xy 0.635 1.27)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.635 1.27)
+						(xy 1.905 -1.27)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.905 -1.27)
+						(xy 3.175 1.27)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 3.175 1.27)
+						(xy 4.445 -1.27)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 4.445 -1.27)
+						(xy 5.08 0)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at 7.62 0 180)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "AgentEDA_Resistors:ERA3AEB153V"
+			(pin_names
+				(offset 0.254)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "R"
+				(at 0 3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.524 1.524)
+					)
+				)
+			)
+			(property "Value" "15 kohm"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.524 1.524)
+					)
+				)
+			)
+			(property "Footprint" "AgentEDA:ERA-3AEB"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(italic yes)
+					)
+				)
+			)
+			(property "Datasheet" "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/DMM0000COL9.pdf"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(italic yes)
+					)
+				)
+			)
+			(property "Description" "15 kohm: Tolerance ±0.1 %, Power 0.1 W, Voltage 75 V, Temperature -55 to 155 °C, AEC-Q200 Grade 0, TCR ±25 ppm/°C. 0603 (1608 metric) 0.1 W +/-0.1 % +/-25 ppm/degC thin film chip resistor, ERA-3AEB (47 to 330 k ohm, E24/E96)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_locked" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "resistor thin film ERA-3AEB 0603 1608 metric ERA3AEB153V 15k 15kohm 15kΩ ±0.1% 0.1W 75V Grade0 ±25ppm/°C 0.1% 25ppm/°C"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "ERA-3AEB"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "MPN" "ERA3AEB153V"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Manufacturer" "Panasonic"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "PartRev" "1"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Lifecycle" "Draft"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Role" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Tolerance" "±0.1 %"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Power" "0.1 W"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Voltage" "75 V"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Temperature" "-55 to 155 °C"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "AEC-Q200" "Grade 0"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "TCR" "±25 ppm/°C"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Ratings source" "Tolerance: DS p.20, Ratings, Resistance tolerance (%), ERA3AEB row; DS p.19, tolerance code B = +/-0.1 %; Power: DS p.20, Ratings, Power rating (85 degC) (W), ERA3AEB row; Voltage: DS p.20, Ratings, Limiting element voltage (V), ERA3AEB row; Temperature: DS p.20, Ratings, Category temperature range (degC), all rows of the table (also DS p.19 Features); AEC-Q200: DS p.20, Ratings, AEC-Q200 Grade column, ERA3AE row group; TCR: DS p.20, Ratings, T.C.R. (x10-6/K), ERA3AED, AEC, AEB group, +/-25 (the printed x10^-6/K unit is ppm/degC)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "ERA3AEB153V_1_1"
+				(polyline
+					(pts
+						(xy -2.54 0)
+						(xy -1.905 1.27)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.905 1.27)
+						(xy -0.635 -1.27)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.635 -1.27)
+						(xy 0.635 1.27)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.635 1.27)
+						(xy 1.905 -1.27)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.905 -1.27)
+						(xy 3.175 1.27)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 3.175 1.27)
+						(xy 4.445 -1.27)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 4.445 -1.27)
+						(xy 5.08 0)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at 7.62 0 180)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "AgentEDA_Resistors:ERA3AEB103V"
+			(pin_names
+				(offset 0.254)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "R"
+				(at 0 3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.524 1.524)
+					)
+				)
+			)
+			(property "Value" "10 kohm"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.524 1.524)
+					)
+				)
+			)
+			(property "Footprint" "AgentEDA:ERA-3AEB"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(italic yes)
+					)
+				)
+			)
+			(property "Datasheet" "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/DMM0000COL9.pdf"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(italic yes)
+					)
+				)
+			)
+			(property "Description" "10 kohm: Tolerance ±0.1 %, Power 0.1 W, Voltage 75 V, Temperature -55 to 155 °C, AEC-Q200 Grade 0, TCR ±25 ppm/°C. 0603 (1608 metric) 0.1 W +/-0.1 % +/-25 ppm/degC thin film chip resistor, ERA-3AEB (47 to 330 k ohm, E24/E96)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_locked" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "resistor thin film ERA-3AEB 0603 1608 metric ERA3AEB103V 10k 10kohm 10kΩ ±0.1% 0.1W 75V Grade0 ±25ppm/°C 0.1% 25ppm/°C"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "ERA-3AEB"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "MPN" "ERA3AEB103V"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Manufacturer" "Panasonic"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "PartRev" "1"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Lifecycle" "Draft"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Role" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Tolerance" "±0.1 %"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Power" "0.1 W"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Voltage" "75 V"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Temperature" "-55 to 155 °C"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "AEC-Q200" "Grade 0"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "TCR" "±25 ppm/°C"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Ratings source" "Tolerance: DS p.20, Ratings, Resistance tolerance (%), ERA3AEB row; DS p.19, tolerance code B = +/-0.1 %; Power: DS p.20, Ratings, Power rating (85 degC) (W), ERA3AEB row; Voltage: DS p.20, Ratings, Limiting element voltage (V), ERA3AEB row; Temperature: DS p.20, Ratings, Category temperature range (degC), all rows of the table (also DS p.19 Features); AEC-Q200: DS p.20, Ratings, AEC-Q200 Grade column, ERA3AE row group; TCR: DS p.20, Ratings, T.C.R. (x10-6/K), ERA3AED, AEC, AEB group, +/-25 (the printed x10^-6/K unit is ppm/degC)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "ERA3AEB103V_1_1"
+				(polyline
+					(pts
+						(xy -2.54 0)
+						(xy -1.905 1.27)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.905 1.27)
+						(xy -0.635 -1.27)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.635 -1.27)
+						(xy 0.635 1.27)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.635 1.27)
+						(xy 1.905 -1.27)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.905 -1.27)
+						(xy 3.175 1.27)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 3.175 1.27)
+						(xy 4.445 -1.27)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 4.445 -1.27)
+						(xy 5.08 0)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at 7.62 0 180)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "AgentEDA_Capacitors:GCM32DC72A475KE02L"
+			(pin_names
+				(offset 0.254)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "C"
+				(at 1.27 3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.524 1.524)
+					)
+				)
+			)
+			(property "Value" "4.7μF X7S"
+				(at 3.81 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.524 1.524)
+					)
+				)
+			)
+			(property "Footprint" "AgentEDA:GCM32D"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(italic yes)
+					)
+				)
+			)
+			(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM32D5C3A682GX01-00B-EN_PDF_CERAMICCAPACITORSMD"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(italic yes)
+					)
+				)
+			)
+			(property "Description" "4.7μF X7S: Capacitance 4.7μF, Tolerance ±10%, Voltage 100Vdc, Dielectric X7S, TC ±22 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7), X7S (C7) and C0G (5C), 3225M (1210), thickness 2.0 mm (code D), AEC-Q200 (GCM series)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_locked" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "capacitor MLCC GCM32D 3225M 1210 GCM32DC72A475KE02L 4.7u 4.7uF 4.7µF 4.7μF ±10% 100Vdc X7S ±22% 10% 22%"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "GCM32D"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "MPN" "GCM32DC72A475KE02L"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Manufacturer" "Murata"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "PartRev" "1"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Lifecycle" "Draft"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Role" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Capacitance" "4.7μF"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Tolerance" "±10%"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Voltage" "100Vdc"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Dielectric" "X7S"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "TC" "±22 %"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Temperature" "-55 to 125 °C"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Ratings source" "Capacitance: catalog.csv GCM32DC72A475KE02: Murata product list export series-product-list.csv, row GCM32DC72A475KE02#; Tolerance: catalog.csv GCM32DC72A475KE02: Murata product list export series-product-list.csv, row GCM32DC72A475KE02#; Voltage: catalog.csv GCM32DC72A475KE02: Murata product list export series-product-list.csv, row GCM32DC72A475KE02#; Dielectric: catalog.csv GCM32DC72A475KE02: Murata product list export series-product-list.csv, row GCM32DC72A475KE02#; TC: DS p.2 (GCM32DC72A475KE02-02A-EN.pdf), Rated Value, Temp. coeff. or Cap. Change (-22 to 22 %); Temperature: DS p.2 (GCM32DC72A475KE02-02A-EN.pdf), Rated Value, Operating Temp. Range (-55 to 125 degC)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "GCM32DC72A475KE02L_1_1"
+				(polyline
+					(pts
+						(xy 0 0)
+						(xy 0.9398 0)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.9398 -1.905)
+						(xy 0.9398 1.905)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.5748 0)
+						(xy 2.54 0)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.5748 -1.905)
+						(xy 1.5748 1.905)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -2.54 0 0)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 0 180)
+					(length 2.54)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+	)
+	(rectangle
+		(start 15.24 30.48)
+		(end 154.94 124.46)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "6dea915d-a9a4-5c66-a688-4bf1f703c8ea")
+	)
+	(text "INPUT"
+		(exclude_from_sim no)
+		(at 16.51 31.75 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "9a9d50d7-6b5b-56ec-9fea-f8de6da159e0")
+	)
+	(hierarchical_label "VIN"
+		(shape input)
+		(at 22.86 50.8 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "abe35065-a203-5ecc-8c7c-781e3ea992d3")
+	)
+	(hierarchical_label "GND"
+		(shape bidirectional)
+		(at 22.86 68.58 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "7d8ad49a-a9f7-5702-af3c-5d1f89d5c620")
+	)
+	(symbol
+		(lib_id "AgentEDA_Capacitors:GCM32DC72A475KE02L")
+		(at 63.5 58.42 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "214c4923-4527-5673-91e1-2cf04fa837b7")
+		(property "Reference" "C1"
+			(at 66.04 56.515 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Value" "4.7μF X7S"
+			(at 66.04 59.055 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Footprint" "AgentEDA:GCM32D"
+			(at 63.5 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM32D5C3A682GX01-00B-EN_PDF_CERAMICCAPACITORSMD"
+			(at 63.5 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Description" "4.7μF X7S: Capacitance 4.7μF, Tolerance ±10%, Voltage 100Vdc, Dielectric X7S, TC ±22 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7), X7S (C7) and C0G (5C), 3225M (1210), thickness 2.0 mm (code D), AEC-Q200 (GCM series)"
+			(at 63.5 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "MPN" "GCM32DC72A475KE02L"
+			(at 63.5 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Manufacturer" "Murata"
+			(at 63.5 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "PartRev" "1"
+			(at 63.5 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Lifecycle" "Draft"
+			(at 63.5 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Role" "C_IN1"
+			(at 63.5 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Capacitance" "4.7μF"
+			(at 63.5 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Tolerance" "±10%"
+			(at 63.5 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Voltage" "100Vdc"
+			(at 66.04 61.595 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Dielectric" "X7S"
+			(at 63.5 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "TC" "±22 %"
+			(at 63.5 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Temperature" "-55 to 125 °C"
+			(at 63.5 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Ratings source" "Capacitance: catalog.csv GCM32DC72A475KE02: Murata product list export series-product-list.csv, row GCM32DC72A475KE02#; Tolerance: catalog.csv GCM32DC72A475KE02: Murata product list export series-product-list.csv, row GCM32DC72A475KE02#; Voltage: catalog.csv GCM32DC72A475KE02: Murata product list export series-product-list.csv, row GCM32DC72A475KE02#; Dielectric: catalog.csv GCM32DC72A475KE02: Murata product list export series-product-list.csv, row GCM32DC72A475KE02#; TC: DS p.2 (GCM32DC72A475KE02-02A-EN.pdf), Rated Value, Temp. coeff. or Cap. Change (-22 to 22 %); Temperature: DS p.2 (GCM32DC72A475KE02-02A-EN.pdf), Rated Value, Operating Temp. Range (-55 to 125 degC)"
+			(at 63.5 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(instances
+			(project ""
+				(path "/77e3491b-51c3-536f-8cb9-1ab342471855"
+					(reference "C1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "AgentEDA_Capacitors:GCM32DC72A475KE02L")
+		(at 81.28 58.42 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "3a56b2b0-5210-5aa2-979c-7444334508a3")
+		(property "Reference" "C2"
+			(at 83.82 56.515 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Value" "4.7μF X7S"
+			(at 83.82 59.055 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Footprint" "AgentEDA:GCM32D"
+			(at 81.28 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM32D5C3A682GX01-00B-EN_PDF_CERAMICCAPACITORSMD"
+			(at 81.28 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Description" "4.7μF X7S: Capacitance 4.7μF, Tolerance ±10%, Voltage 100Vdc, Dielectric X7S, TC ±22 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7), X7S (C7) and C0G (5C), 3225M (1210), thickness 2.0 mm (code D), AEC-Q200 (GCM series)"
+			(at 81.28 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "MPN" "GCM32DC72A475KE02L"
+			(at 81.28 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Manufacturer" "Murata"
+			(at 81.28 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "PartRev" "1"
+			(at 81.28 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Lifecycle" "Draft"
+			(at 81.28 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Role" "C_IN2"
+			(at 81.28 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Capacitance" "4.7μF"
+			(at 81.28 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Tolerance" "±10%"
+			(at 81.28 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Voltage" "100Vdc"
+			(at 83.82 61.595 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Dielectric" "X7S"
+			(at 81.28 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "TC" "±22 %"
+			(at 81.28 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Temperature" "-55 to 125 °C"
+			(at 81.28 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Ratings source" "Capacitance: catalog.csv GCM32DC72A475KE02: Murata product list export series-product-list.csv, row GCM32DC72A475KE02#; Tolerance: catalog.csv GCM32DC72A475KE02: Murata product list export series-product-list.csv, row GCM32DC72A475KE02#; Voltage: catalog.csv GCM32DC72A475KE02: Murata product list export series-product-list.csv, row GCM32DC72A475KE02#; Dielectric: catalog.csv GCM32DC72A475KE02: Murata product list export series-product-list.csv, row GCM32DC72A475KE02#; TC: DS p.2 (GCM32DC72A475KE02-02A-EN.pdf), Rated Value, Temp. coeff. or Cap. Change (-22 to 22 %); Temperature: DS p.2 (GCM32DC72A475KE02-02A-EN.pdf), Rated Value, Operating Temp. Range (-55 to 125 degC)"
+			(at 81.28 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(instances
+			(project ""
+				(path "/77e3491b-51c3-536f-8cb9-1ab342471855"
+					(reference "C2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "AgentEDA_Capacitors:GCM21BR72A104KA37L")
+		(at 119.38 58.42 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "64d66b44-dcc0-512d-8b3d-bea730fcc6df")
+		(property "Reference" "C3"
+			(at 121.92 56.515 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Value" "0.1μF X7R"
+			(at 121.92 59.055 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Footprint" "AgentEDA:GCM21B"
+			(at 119.38 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM21BR72A104KA37-01A-EN_PDF_CERAMICCAPACITORSMD"
+			(at 119.38 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Description" "0.1μF X7R: Capacitance 0.1μF, Tolerance ±10%, Voltage 100Vdc, Dielectric X7R, TC ±15 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 2012M (0805), thickness 1.25 mm (code B), AEC-Q200 (GCM series)"
+			(at 119.38 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "MPN" "GCM21BR72A104KA37L"
+			(at 119.38 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Manufacturer" "Murata"
+			(at 119.38 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "PartRev" "1"
+			(at 119.38 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Lifecycle" "Draft"
+			(at 119.38 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Role" "C_INHF1"
+			(at 119.38 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Capacitance" "0.1μF"
+			(at 119.38 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Tolerance" "±10%"
+			(at 119.38 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Voltage" "100Vdc"
+			(at 121.92 61.595 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Dielectric" "X7R"
+			(at 119.38 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "TC" "±15 %"
+			(at 119.38 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Temperature" "-55 to 125 °C"
+			(at 119.38 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Ratings source" "Capacitance: catalog.csv GCM21BR72A104KA37: Murata product list export series-product-list.csv, row GCM21BR72A104KA37#; Tolerance: catalog.csv GCM21BR72A104KA37: Murata product list export series-product-list.csv, row GCM21BR72A104KA37#; Voltage: catalog.csv GCM21BR72A104KA37: Murata product list export series-product-list.csv, row GCM21BR72A104KA37#; Dielectric: catalog.csv GCM21BR72A104KA37: Murata product list export series-product-list.csv, row GCM21BR72A104KA37#; TC: DS p.2, Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %); Temperature: DS p.2, Rated Value, Operating Temp. Range (-55 to 125 degC)"
+			(at 119.38 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(instances
+			(project ""
+				(path "/77e3491b-51c3-536f-8cb9-1ab342471855"
+					(reference "C3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "AgentEDA_Capacitors:GCM21BR72A104KA37L")
+		(at 137.16 58.42 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "6228b32a-595d-5f90-8672-6462e50235ca")
+		(property "Reference" "C4"
+			(at 139.7 56.515 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Value" "0.1μF X7R"
+			(at 139.7 59.055 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Footprint" "AgentEDA:GCM21B"
+			(at 137.16 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM21BR72A104KA37-01A-EN_PDF_CERAMICCAPACITORSMD"
+			(at 137.16 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Description" "0.1μF X7R: Capacitance 0.1μF, Tolerance ±10%, Voltage 100Vdc, Dielectric X7R, TC ±15 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 2012M (0805), thickness 1.25 mm (code B), AEC-Q200 (GCM series)"
+			(at 137.16 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "MPN" "GCM21BR72A104KA37L"
+			(at 137.16 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Manufacturer" "Murata"
+			(at 137.16 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "PartRev" "1"
+			(at 137.16 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Lifecycle" "Draft"
+			(at 137.16 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Role" "C_INHF2"
+			(at 137.16 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Capacitance" "0.1μF"
+			(at 137.16 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Tolerance" "±10%"
+			(at 137.16 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Voltage" "100Vdc"
+			(at 139.7 61.595 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Dielectric" "X7R"
+			(at 137.16 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "TC" "±15 %"
+			(at 137.16 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Temperature" "-55 to 125 °C"
+			(at 137.16 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Ratings source" "Capacitance: catalog.csv GCM21BR72A104KA37: Murata product list export series-product-list.csv, row GCM21BR72A104KA37#; Tolerance: catalog.csv GCM21BR72A104KA37: Murata product list export series-product-list.csv, row GCM21BR72A104KA37#; Voltage: catalog.csv GCM21BR72A104KA37: Murata product list export series-product-list.csv, row GCM21BR72A104KA37#; Dielectric: catalog.csv GCM21BR72A104KA37: Murata product list export series-product-list.csv, row GCM21BR72A104KA37#; TC: DS p.2, Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %); Temperature: DS p.2, Rated Value, Operating Temp. Range (-55 to 125 degC)"
+			(at 137.16 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(instances
+			(project ""
+				(path "/77e3491b-51c3-536f-8cb9-1ab342471855"
+					(reference "C4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 22.86 50.8) (xy 63.5 50.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "99abb574-bd7d-51f9-98ad-2cde8f2e91c7")
+	)
+	(wire
+		(pts
+			(xy 63.5 50.8) (xy 81.28 50.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "680035d0-7b47-5854-83d6-99c966c9f60e")
+	)
+	(wire
+		(pts
+			(xy 81.28 50.8) (xy 119.38 50.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2736d318-0078-5d8e-9e5a-76a40cdc88ea")
+	)
+	(wire
+		(pts
+			(xy 119.38 50.8) (xy 137.16 50.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5afe7744-a392-5c9f-95e2-db167ccee4b4")
+	)
+	(wire
+		(pts
+			(xy 137.16 50.8) (xy 182.88 50.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f8cbdbfa-cc49-5fbd-bb1f-91fa62614974")
+	)
+	(wire
+		(pts
+			(xy 22.86 68.58) (xy 63.5 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f6b1f4c3-9b16-5175-aec5-b611b65f043a")
+	)
+	(wire
+		(pts
+			(xy 63.5 68.58) (xy 81.28 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "80d289d6-81ee-5103-835f-b1098887aebc")
+	)
+	(wire
+		(pts
+			(xy 81.28 68.58) (xy 119.38 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "79f53d46-ab87-5ced-879b-b2b877ed38f2")
+	)
+	(wire
+		(pts
+			(xy 119.38 68.58) (xy 137.16 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8913e80e-65ab-5c80-a999-59dbbd55a824")
+	)
+	(wire
+		(pts
+			(xy 63.5 50.8) (xy 63.5 55.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8d8b64a5-6568-5eb9-bdc7-ee379ce04c74")
+	)
+	(wire
+		(pts
+			(xy 63.5 63.5) (xy 63.5 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f3143e48-56a9-5a4f-8d46-11b7a787a927")
+	)
+	(wire
+		(pts
+			(xy 81.28 50.8) (xy 81.28 55.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d13f2be4-3aca-5541-9615-e8ff29b109e3")
+	)
+	(wire
+		(pts
+			(xy 81.28 63.5) (xy 81.28 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "980ab788-816a-5cba-84e0-9d64235fbd84")
+	)
+	(wire
+		(pts
+			(xy 119.38 50.8) (xy 119.38 55.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c97933fa-f2ca-5f79-aebe-26309c3f22bb")
+	)
+	(wire
+		(pts
+			(xy 119.38 63.5) (xy 119.38 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "90bee2a1-8c27-57d4-902b-3348782c3634")
+	)
+	(wire
+		(pts
+			(xy 137.16 50.8) (xy 137.16 55.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9e70cdac-98bf-5ef8-8b1b-d90356fd0206")
+	)
+	(wire
+		(pts
+			(xy 137.16 63.5) (xy 137.16 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8b486912-5915-5d01-87dd-e134409fe65a")
+	)
+	(junction
+		(at 63.5 50.8)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "41847dc3-b955-504f-9819-5c1e9618c51f")
+	)
+	(junction
+		(at 81.28 50.8)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "eb705b2b-73c9-5be9-bf26-a7ac3dfbbf04")
+	)
+	(junction
+		(at 119.38 50.8)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "cef9b662-730f-597d-90a6-c92b52500f24")
+	)
+	(junction
+		(at 137.16 50.8)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "f065f967-6e54-5073-856b-d0ec5459baca")
+	)
+	(junction
+		(at 63.5 68.58)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "bee38d31-b91a-5237-b084-49a98d298bfb")
+	)
+	(junction
+		(at 81.28 68.58)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "e6d1281e-b419-55f7-96c0-042274346b90")
+	)
+	(junction
+		(at 119.38 68.58)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "b83a0896-a8d7-593d-8cc9-4a7908238bc3")
+	)
+	(text "VIN: 10.8 to 37.8 V, at or below 60 V in transients (L1 rating); fuse and reverse polarity on the board\nNo live connection above about 30 V without bulk capacitance on the board (E)\nC1, C2 (C_IN): 2x 4.7 uF is the least U1 allows (DS p.31)\nEach keeps 1.95 uF typical at 37.8 V; input ripple at most 0.34 V p-p at 3 A (E)\nPlace C1 and C2 at the two VIN/PGND pin pairs, one each\nC3: U1 pins 11 and 9; C4: U1 pins 17 and 19, closest to the pins"
+		(exclude_from_sim no)
+		(at 20.32 78.74 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "94f0a5d5-13d6-5405-bb71-7d6a357aa72d")
+	)
+	(rectangle
+		(start 162.56 30.48)
+		(end 299.72 124.46)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "5e3c00af-d253-55f1-a12f-463b3939790e")
+	)
+	(text "CONVERTER"
+		(exclude_from_sim no)
+		(at 163.83 31.75 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "d2dbce07-1b67-5c7e-86d6-6a3065963b53")
+	)
+	(symbol
+		(lib_id "AgentEDA_ICs:LM65635-Q1")
+		(at 203.2 76.2 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "d7a48aa2-457d-59bc-aa4e-47de8fbe24bf")
+		(property "Reference" "U1"
+			(at 193.04 58.42 0)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Value" "LM65635-Q1"
+			(at 199.39 58.42 0)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Footprint" "AgentEDA:LM656x5-Q1"
+			(at 203.2 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lm65635-q1.pdf"
+			(at 203.2 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Description" "LM65635-Q1: Supply 3 to 65 V, Supply abs max -0.3 to 72 V, Output current 0 to 3.5 A, Temperature -40 to 125 °C, Tj -40 to 150 °C. 65 V automotive synchronous buck converter, WQFN-FCRLF-20"
+			(at 203.2 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "MPN" "LM65635SRZTRQ1"
+			(at 203.2 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Manufacturer" "Texas Instruments"
+			(at 203.2 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "PartRev" "1"
+			(at 203.2 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Lifecycle" "Draft"
+			(at 203.2 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Role" "U"
+			(at 203.2 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Supply" "3 to 65 V"
+			(at 203.2 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Supply abs max" "-0.3 to 72 V"
+			(at 203.2 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Temperature" "-40 to 125 °C"
+			(at 203.2 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Tj" "-40 to 150 °C"
+			(at 203.2 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Ratings source" "Supply: DS p.6, 6.3 Recommended Operating Conditions, Input voltage, VIN (DC); Supply abs max: DS p.6, 6.1 Absolute Maximum Ratings, VIN to PGND, Input voltage; Output current: DS p.6, 6.3 Recommended Operating Conditions, Output current, LM65635/LM65635-Q1; Temperature: DS p.1, 1 Features, Temperature grade 1: -40 degC to +125 degC, TA; Tj: DS p.7, 6.3 Recommended Operating Conditions, Temperature, Operating junction temperature TJ"
+			(at 203.2 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Output current" "0 to 3.5 A"
+			(at 203.2 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(instances
+			(project ""
+				(path "/77e3491b-51c3-536f-8cb9-1ab342471855"
+					(reference "U1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 182.88 50.8) (xy 182.88 63.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8ee7db90-8db8-57d6-a884-57d5935a7aa3")
+	)
+	(wire
+		(pts
+			(xy 182.88 63.5) (xy 182.88 66.04)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cbc8995a-8235-58f9-bb8e-e2b88ababf7f")
+	)
+	(wire
+		(pts
+			(xy 182.88 66.04) (xy 190.5 66.04)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e01c5d07-d693-5584-b970-bce2130013df")
+	)
+	(wire
+		(pts
+			(xy 182.88 63.5) (xy 190.5 63.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "26eef354-ce23-5b1f-beb7-b850cd3d10f5")
+	)
+	(junction
+		(at 182.88 63.5)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "3be6d772-7618-5037-a6d8-690c321a3e50")
+	)
+	(wire
+		(pts
+			(xy 190.5 71.12) (xy 172.72 71.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3af26186-fe24-5c61-be56-645fee0a4ccb")
+	)
+	(label "EN"
+		(at 172.72 71.12 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "ab614d3e-d84f-5d88-a3eb-74072431a9d4")
+	)
+	(wire
+		(pts
+			(xy 185.42 73.66) (xy 190.5 73.66)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "51e878af-5d96-56f5-b516-60884bda6bcf")
+	)
+	(wire
+		(pts
+			(xy 185.42 76.2) (xy 190.5 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8247c859-066e-56ee-b8a0-e9e50a743d9d")
+	)
+	(wire
+		(pts
+			(xy 185.42 73.66) (xy 185.42 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0855218a-44e6-5e1b-9f82-153caab95ce8")
+	)
+	(wire
+		(pts
+			(xy 185.42 76.2) (xy 185.42 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4505256c-27e7-5907-8ab7-2e4e21d6f6f6")
+	)
+	(wire
+		(pts
+			(xy 185.42 81.28) (xy 190.5 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1eec2252-dfe5-5720-aecb-df97e4cfec72")
+	)
+	(wire
+		(pts
+			(xy 185.42 81.28) (xy 170.18 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "311dc968-9569-56c3-a64c-a34436877ff9")
+	)
+	(wire
+		(pts
+			(xy 170.18 81.28) (xy 170.18 83.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "47dcfa81-b87c-5f82-8e2e-049c39e8abe8")
+	)
+	(junction
+		(at 185.42 76.2)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "798c3329-fd34-5a87-aefc-baaa50b7bf57")
+	)
+	(junction
+		(at 185.42 81.28)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "22eef5b2-35af-5b51-ab52-abbfdbe0b199")
+	)
+	(label "VCC"
+		(at 171.45 81.28 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "9c3b287b-cdaa-5bc3-b5a9-47cf32982447")
+	)
+	(symbol
+		(lib_id "AgentEDA_Capacitors:GCM188R71C105KA64D")
+		(at 170.18 86.36 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f3536295-7428-56ef-b2b2-cefa28f16327")
+		(property "Reference" "C12"
+			(at 172.72 84.455 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Value" "1μF X7R"
+			(at 172.72 86.995 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Footprint" "AgentEDA:GCM188"
+			(at 170.18 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM188R71H104KA57-01A-EN_PDF_CERAMICCAPACITORSMD"
+			(at 170.18 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Description" "1μF X7R: Capacitance 1μF, Tolerance ±10%, Voltage 16Vdc, Dielectric X7R, TC ±15 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 1608M (0603), AEC-Q200 (GCM series)"
+			(at 170.18 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "MPN" "GCM188R71C105KA64D"
+			(at 170.18 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Manufacturer" "Murata"
+			(at 170.18 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "PartRev" "1"
+			(at 170.18 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Lifecycle" "Draft"
+			(at 170.18 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Role" "C_VCC"
+			(at 170.18 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Capacitance" "1μF"
+			(at 170.18 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Tolerance" "±10%"
+			(at 170.18 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Voltage" "16Vdc"
+			(at 172.72 89.535 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Dielectric" "X7R"
+			(at 170.18 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "TC" "±15 %"
+			(at 170.18 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Temperature" "-55 to 125 °C"
+			(at 170.18 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Ratings source" "Capacitance: catalog.csv GCM188R71C105KA64: Murata product list export series-product-list.csv, row GCM188R71C105KA64#; Tolerance: catalog.csv GCM188R71C105KA64: Murata product list export series-product-list.csv, row GCM188R71C105KA64#; Voltage: catalog.csv GCM188R71C105KA64: Murata product list export series-product-list.csv, row GCM188R71C105KA64#; Dielectric: catalog.csv GCM188R71C105KA64: Murata product list export series-product-list.csv, row GCM188R71C105KA64#; TC: DS p.2, Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %); Temperature: DS p.2, Rated Value, Operating Temp. Range (-55 to 125 degC)"
+			(at 170.18 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(instances
+			(project ""
+				(path "/77e3491b-51c3-536f-8cb9-1ab342471855"
+					(reference "C12")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 170.18 91.44) (xy 170.18 96.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ee59eed0-55fe-5cab-bce8-68e37fe4cdba")
+	)
+	(wire
+		(pts
+			(xy 170.18 96.52) (xy 180.34 96.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "918e5670-e1e9-5bd4-9bd2-18355906bafd")
+	)
+	(label "GND"
+		(at 172.72 96.52 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "9b1c3ddb-407b-5663-8b2c-7fec04ea30c8")
+	)
+	(wire
+		(pts
+			(xy 190.5 86.36) (xy 187.96 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c4d87f92-3dce-5b81-bf17-221bcdc90e0f")
+	)
+	(wire
+		(pts
+			(xy 187.96 86.36) (xy 187.96 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "84be8577-5022-5177-b76c-256800f95604")
+	)
+	(wire
+		(pts
+			(xy 187.96 101.6) (xy 170.18 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b8210e1b-479f-5fa3-b6ee-7cd2f8a55c0c")
+	)
+	(label "PGOOD"
+		(at 171.45 101.6 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "78b0d287-9899-53e2-accf-27c8e652105b")
+	)
+	(wire
+		(pts
+			(xy 215.9 63.5) (xy 220.98 63.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5402ddd6-0cbe-5473-9818-64ac64ee7c26")
+	)
+	(wire
+		(pts
+			(xy 220.98 63.5) (xy 220.98 53.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "671181a3-605f-568f-b83f-0b8ad5e0174d")
+	)
+	(wire
+		(pts
+			(xy 220.98 53.34) (xy 228.6 53.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5e4dbe6f-b0c4-5e6e-9b8c-a30df95d2b57")
+	)
+	(symbol
+		(lib_id "AgentEDA_Capacitors:GCM188R71H104KA57D")
+		(at 231.14 53.34 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "b3443ef2-7f31-511f-81ff-43397872c86a")
+		(property "Reference" "C11"
+			(at 228.6 42.545 0)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Value" "0.1μF X7R"
+			(at 228.6 45.085 0)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Footprint" "AgentEDA:GCM188"
+			(at 231.14 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM188R71H104KA57-01A-EN_PDF_CERAMICCAPACITORSMD"
+			(at 231.14 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Description" "0.1μF X7R: Capacitance 0.1μF, Tolerance ±10%, Voltage 50Vdc, Dielectric X7R, TC ±15 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 1608M (0603), AEC-Q200 (GCM series)"
+			(at 231.14 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "MPN" "GCM188R71H104KA57D"
+			(at 231.14 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Manufacturer" "Murata"
+			(at 231.14 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "PartRev" "1"
+			(at 231.14 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Lifecycle" "Draft"
+			(at 231.14 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Role" "C_BOOT"
+			(at 231.14 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Capacitance" "0.1μF"
+			(at 231.14 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Tolerance" "±10%"
+			(at 231.14 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Voltage" "50Vdc"
+			(at 228.6 47.625 0)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Dielectric" "X7R"
+			(at 231.14 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "TC" "±15 %"
+			(at 231.14 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Temperature" "-55 to 125 °C"
+			(at 231.14 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Ratings source" "Capacitance: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Tolerance: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Voltage: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; Dielectric: catalog.csv GCM188R71H104KA57: Murata product list export series-product-list.csv, row GCM188R71H104KA57#; TC: DS p.2, Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %); Temperature: DS p.2, Rated Value, Operating Temp. Range (-55 to 125 degC)"
+			(at 231.14 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(instances
+			(project ""
+				(path "/77e3491b-51c3-536f-8cb9-1ab342471855"
+					(reference "C11")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 236.22 53.34) (xy 243.84 53.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "13890b7d-ad95-58b5-aa88-acbab90540b5")
+	)
+	(wire
+		(pts
+			(xy 243.84 53.34) (xy 243.84 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1f7d6fb1-a2dd-571f-ba63-8197d63cabaf")
+	)
+	(wire
+		(pts
+			(xy 215.9 68.58) (xy 223.52 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "51dd36b1-3d95-5d61-863e-5dd8fa23e604")
+	)
+	(wire
+		(pts
+			(xy 223.52 68.58) (xy 243.84 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3de9235c-41f0-518d-ab8b-cff7ac6aa8ff")
+	)
+	(wire
+		(pts
+			(xy 243.84 68.58) (xy 255.27 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7606f2eb-829c-539c-a705-2c09c5099dc6")
+	)
+	(wire
+		(pts
+			(xy 215.9 71.12) (xy 223.52 71.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9d7025a5-3c90-5175-8df5-b77dea976aa9")
+	)
+	(wire
+		(pts
+			(xy 223.52 71.12) (xy 223.52 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "079b86d7-2fe2-513e-90ee-eacc2ef1e4d0")
+	)
+	(junction
+		(at 223.52 68.58)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "c97cde18-8c20-56d6-a885-bbb2c95cf34b")
+	)
+	(junction
+		(at 243.84 68.58)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "a36cf710-a4ee-5d7a-bb34-30d845b9e049")
+	)
+	(label "SW"
+		(at 228.6 68.58 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "97c18f6a-c5ba-5f33-97a9-4176bdf5cd4d")
+	)
+	(label "BOOT"
+		(at 222.25 53.34 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "0ec8ef15-5178-54cd-b17c-8cda9e676cd4")
+	)
+	(symbol
+		(lib_id "AgentEDA_Inductors:XAL6060-682ME")
+		(at 259.08 68.58 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "c122edbd-2528-55cc-8470-70159b93c1a0")
+		(property "Reference" "L1"
+			(at 254 57.785 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		)
+		(property "Value" "XAL6060-682ME"
+			(at 254 60.325 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		)
+		(property "Footprint" "AgentEDA:XAL6060"
+			(at 259.08 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Datasheet" "https://www.coilcraft.com/pdfs/xal60xx.pdf"
+			(at 259.08 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Description" "XAL6060-682ME: Inductance 6.8 µH typ, Tolerance ±20 %, DCR 20.8 mΩ, Isat 9.2 A typ, Irms 9 A typ, Voltage 60 V. Inductor"
+			(at 259.08 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "MPN" "XAL6060-682MEC"
+			(at 259.08 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Manufacturer" "Coilcraft"
+			(at 259.08 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "PartRev" "1"
+			(at 259.08 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Lifecycle" "Draft"
+			(at 259.08 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Role" "L1"
+			(at 259.08 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Tolerance" "±20 %"
+			(at 259.08 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Voltage" "60 V"
+			(at 259.08 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Temperature" "-40 to 125 °C"
+			(at 259.08 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Ratings source" "Inductance: DS p.1, specification table, XAL6060-682ME_, Inductance; Tolerance: DS p.1, specification table, Inductance +/-20 % column; DCR: DS p.1, specification table, XAL6060-682ME_, DCR; Isat: DS p.1, specification table, XAL6060-682ME_, Isat; Irms: DS p.1, specification table, XAL6060-682ME_, Irms, 40 degC rise; Voltage: DS p.1, front page, Operating voltage: 60 V (note 7); Temperature: DS p.1, front page, Ambient temperature"
+			(at 259.08 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Inductance" "6.8 µH typ"
+			(at 254 62.865 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		)
+		(property "DCR" "20.8 mΩ"
+			(at 259.08 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Isat" "9.2 A typ"
+			(at 259.08 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Irms" "9 A typ"
+			(at 259.08 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(instances
+			(project ""
+				(path "/77e3491b-51c3-536f-8cb9-1ab342471855"
+					(reference "L1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 262.89 68.58) (xy 271.78 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ef0d5351-2d5e-5e59-92d7-0e33a7fbfe8c")
+	)
+	(wire
+		(pts
+			(xy 271.78 68.58) (xy 317.5 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a43acf00-f645-592c-a852-5982dd7aa86c")
+	)
+	(wire
+		(pts
+			(xy 317.5 68.58) (xy 332.74 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3f1fd2ba-9765-52c2-88ad-b55f9b0649f0")
+	)
+	(wire
+		(pts
+			(xy 332.74 68.58) (xy 347.98 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8a55301f-95af-5721-b52e-46780a2344f7")
+	)
+	(wire
+		(pts
+			(xy 347.98 68.58) (xy 363.22 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1e5c89ec-68b7-5ca6-8efc-f03938a228a2")
+	)
+	(wire
+		(pts
+			(xy 363.22 68.58) (xy 378.46 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6ec2869c-c3f7-5f9b-9bcd-7f84bb7ab5ec")
+	)
+	(wire
+		(pts
+			(xy 378.46 68.58) (xy 393.7 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e44f81a2-68fa-51e3-9cbd-5e1b3690d520")
+	)
+	(wire
+		(pts
+			(xy 393.7 68.58) (xy 403.86 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "94acdf37-4268-5056-b213-48437ce0b02e")
+	)
+	(wire
+		(pts
+			(xy 215.9 76.2) (xy 271.78 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "be281e5c-c9ae-5c12-90e4-e3f8f182ac76")
+	)
+	(wire
+		(pts
+			(xy 271.78 76.2) (xy 271.78 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3599003c-4e87-5279-8a3c-d4d5fd7b2c43")
+	)
+	(junction
+		(at 271.78 68.58)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "1501b78a-8fdb-520d-bdb3-5ff0831c3372")
+	)
+	(label "V3V3"
+		(at 275.59 68.58 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "2a36801d-54c0-58d6-9077-5c95b6998fee")
+	)
+	(wire
+		(pts
+			(xy 215.9 78.74) (xy 228.6 78.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "07045ba9-b164-51cf-ad7e-da7632bab6a8")
+	)
+	(label "GND"
+		(at 219.71 78.74 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "43c78d2e-ba9b-5c4c-8113-82587ea579e1")
+	)
+	(wire
+		(pts
+			(xy 198.12 93.98) (xy 198.12 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1b8b28f3-95f8-586d-91f5-c28aebbcb5c6")
+	)
+	(wire
+		(pts
+			(xy 203.2 93.98) (xy 203.2 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "251797ec-b617-5718-81e1-833db056a21e")
+	)
+	(wire
+		(pts
+			(xy 208.28 93.98) (xy 208.28 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a544a749-799d-5a00-a768-fa973be4393d")
+	)
+	(wire
+		(pts
+			(xy 198.12 99.06) (xy 203.2 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c25ed094-9f2f-525f-b101-30b18665c95b")
+	)
+	(wire
+		(pts
+			(xy 203.2 99.06) (xy 208.28 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4dd6d8ca-c24c-5a7d-bd44-284202910291")
+	)
+	(wire
+		(pts
+			(xy 208.28 99.06) (xy 220.98 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "aed1535b-a6c2-5b71-9d70-072d0cf67984")
+	)
+	(junction
+		(at 203.2 99.06)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "e0a0c0f6-1bd3-5db9-a1ff-49ac42dada3b")
+	)
+	(junction
+		(at 208.28 99.06)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "266b03e0-8d25-5afc-aaf7-ba8017ccbbf0")
+	)
+	(label "GND"
+		(at 213.36 99.06 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "346d17cd-e2e1-5ad0-ae1b-f94ea2b939c4")
+	)
+	(rectangle
+		(start 304.8 30.48)
+		(end 414.02 124.46)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "0ee64875-2c38-524b-b77c-8b6f425042cc")
+	)
+	(text "OUTPUT"
+		(exclude_from_sim no)
+		(at 306.07 31.75 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "beb50185-a872-5758-a4b2-abefcfb399f5")
+	)
+	(hierarchical_label "V3V3"
+		(shape output)
+		(at 403.86 68.58 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "176e861b-ca5b-5502-b047-50d854ceccf7")
+	)
+	(symbol
+		(lib_id "AgentEDA_Capacitors:GCM32ER71C226KE19L")
+		(at 317.5 76.2 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "d84df6a4-8b75-58c9-a18c-022ec4420414")
+		(property "Reference" "C5"
+			(at 320.04 74.295 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Value" "22μF X7R"
+			(at 320.04 76.835 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Footprint" "AgentEDA:GCM32E"
+			(at 317.5 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM32ER71C226ME19-01A-EN_PDF_CERAMICCAPACITORSMD"
+			(at 317.5 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Description" "22μF X7R: Capacitance 22μF, Tolerance ±10%, Voltage 16Vdc, Dielectric X7R, TC ±15 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 3225M (1210), thickness 2.5 mm (code E), AEC-Q200 (GCM series)"
+			(at 317.5 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "MPN" "GCM32ER71C226KE19L"
+			(at 317.5 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Manufacturer" "Murata"
+			(at 317.5 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "PartRev" "1"
+			(at 317.5 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Lifecycle" "Draft"
+			(at 317.5 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Role" "C_OUT1"
+			(at 317.5 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Capacitance" "22μF"
+			(at 317.5 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Tolerance" "±10%"
+			(at 317.5 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Voltage" "16Vdc"
+			(at 320.04 79.375 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Dielectric" "X7R"
+			(at 317.5 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "TC" "±15 %"
+			(at 317.5 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Temperature" "-55 to 125 °C"
+			(at 317.5 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Ratings source" "Capacitance: catalog.csv GCM32ER71C226KE19: Murata product list export series-product-list.csv, row GCM32ER71C226KE19#; Tolerance: catalog.csv GCM32ER71C226KE19: Murata product list export series-product-list.csv, row GCM32ER71C226KE19#; Voltage: catalog.csv GCM32ER71C226KE19: Murata product list export series-product-list.csv, row GCM32ER71C226KE19#; Dielectric: catalog.csv GCM32ER71C226KE19: Murata product list export series-product-list.csv, row GCM32ER71C226KE19#; TC: DS p.2 (GCM32ER71C226ME19-01A-EN.pdf), Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %); Temperature: DS p.2 (GCM32ER71C226ME19-01A-EN.pdf), Rated Value, Operating Temp. Range (-55 to 125 degC)"
+			(at 317.5 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(instances
+			(project ""
+				(path "/77e3491b-51c3-536f-8cb9-1ab342471855"
+					(reference "C5")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 317.5 68.58) (xy 317.5 73.66)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2c3b7478-44cf-5316-946d-ccc983a4c168")
+	)
+	(wire
+		(pts
+			(xy 317.5 81.28) (xy 317.5 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "29104ce8-b2f5-5e8d-901b-da3413679c93")
+	)
+	(symbol
+		(lib_id "AgentEDA_Capacitors:GCM32ER71C226KE19L")
+		(at 332.74 76.2 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "7454ebe7-9806-5a3e-84b3-059478a7dac6")
+		(property "Reference" "C6"
+			(at 335.28 74.295 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Value" "22μF X7R"
+			(at 335.28 76.835 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Footprint" "AgentEDA:GCM32E"
+			(at 332.74 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM32ER71C226ME19-01A-EN_PDF_CERAMICCAPACITORSMD"
+			(at 332.74 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Description" "22μF X7R: Capacitance 22μF, Tolerance ±10%, Voltage 16Vdc, Dielectric X7R, TC ±15 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 3225M (1210), thickness 2.5 mm (code E), AEC-Q200 (GCM series)"
+			(at 332.74 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "MPN" "GCM32ER71C226KE19L"
+			(at 332.74 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Manufacturer" "Murata"
+			(at 332.74 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "PartRev" "1"
+			(at 332.74 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Lifecycle" "Draft"
+			(at 332.74 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Role" "C_OUT2"
+			(at 332.74 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Capacitance" "22μF"
+			(at 332.74 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Tolerance" "±10%"
+			(at 332.74 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Voltage" "16Vdc"
+			(at 335.28 79.375 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Dielectric" "X7R"
+			(at 332.74 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "TC" "±15 %"
+			(at 332.74 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Temperature" "-55 to 125 °C"
+			(at 332.74 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Ratings source" "Capacitance: catalog.csv GCM32ER71C226KE19: Murata product list export series-product-list.csv, row GCM32ER71C226KE19#; Tolerance: catalog.csv GCM32ER71C226KE19: Murata product list export series-product-list.csv, row GCM32ER71C226KE19#; Voltage: catalog.csv GCM32ER71C226KE19: Murata product list export series-product-list.csv, row GCM32ER71C226KE19#; Dielectric: catalog.csv GCM32ER71C226KE19: Murata product list export series-product-list.csv, row GCM32ER71C226KE19#; TC: DS p.2 (GCM32ER71C226ME19-01A-EN.pdf), Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %); Temperature: DS p.2 (GCM32ER71C226ME19-01A-EN.pdf), Rated Value, Operating Temp. Range (-55 to 125 degC)"
+			(at 332.74 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(instances
+			(project ""
+				(path "/77e3491b-51c3-536f-8cb9-1ab342471855"
+					(reference "C6")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 332.74 68.58) (xy 332.74 73.66)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "be8b3cc3-7ff3-5940-8992-31c5f82d9ba8")
+	)
+	(wire
+		(pts
+			(xy 332.74 81.28) (xy 332.74 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c39aab13-4b76-5825-860f-8216a4d8c0f1")
+	)
+	(symbol
+		(lib_id "AgentEDA_Capacitors:GCM32ER71C226KE19L")
+		(at 347.98 76.2 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "34a9ab38-5e9c-5f0a-9236-b75df8a344c8")
+		(property "Reference" "C7"
+			(at 350.52 74.295 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Value" "22μF X7R"
+			(at 350.52 76.835 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Footprint" "AgentEDA:GCM32E"
+			(at 347.98 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM32ER71C226ME19-01A-EN_PDF_CERAMICCAPACITORSMD"
+			(at 347.98 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Description" "22μF X7R: Capacitance 22μF, Tolerance ±10%, Voltage 16Vdc, Dielectric X7R, TC ±15 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 3225M (1210), thickness 2.5 mm (code E), AEC-Q200 (GCM series)"
+			(at 347.98 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "MPN" "GCM32ER71C226KE19L"
+			(at 347.98 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Manufacturer" "Murata"
+			(at 347.98 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "PartRev" "1"
+			(at 347.98 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Lifecycle" "Draft"
+			(at 347.98 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Role" "C_OUT3"
+			(at 347.98 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Capacitance" "22μF"
+			(at 347.98 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Tolerance" "±10%"
+			(at 347.98 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Voltage" "16Vdc"
+			(at 350.52 79.375 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Dielectric" "X7R"
+			(at 347.98 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "TC" "±15 %"
+			(at 347.98 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Temperature" "-55 to 125 °C"
+			(at 347.98 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Ratings source" "Capacitance: catalog.csv GCM32ER71C226KE19: Murata product list export series-product-list.csv, row GCM32ER71C226KE19#; Tolerance: catalog.csv GCM32ER71C226KE19: Murata product list export series-product-list.csv, row GCM32ER71C226KE19#; Voltage: catalog.csv GCM32ER71C226KE19: Murata product list export series-product-list.csv, row GCM32ER71C226KE19#; Dielectric: catalog.csv GCM32ER71C226KE19: Murata product list export series-product-list.csv, row GCM32ER71C226KE19#; TC: DS p.2 (GCM32ER71C226ME19-01A-EN.pdf), Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %); Temperature: DS p.2 (GCM32ER71C226ME19-01A-EN.pdf), Rated Value, Operating Temp. Range (-55 to 125 degC)"
+			(at 347.98 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(instances
+			(project ""
+				(path "/77e3491b-51c3-536f-8cb9-1ab342471855"
+					(reference "C7")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 347.98 68.58) (xy 347.98 73.66)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f65f01b9-cfb5-5c89-862f-c52929912f81")
+	)
+	(wire
+		(pts
+			(xy 347.98 81.28) (xy 347.98 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "02b2a0cc-9634-5741-b012-b2832132f7a9")
+	)
+	(symbol
+		(lib_id "AgentEDA_Capacitors:GCM32ER71C226KE19L")
+		(at 363.22 76.2 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "90e18f96-545e-5c7b-a069-3ee5ee23c1c6")
+		(property "Reference" "C8"
+			(at 365.76 74.295 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Value" "22μF X7R"
+			(at 365.76 76.835 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Footprint" "AgentEDA:GCM32E"
+			(at 363.22 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM32ER71C226ME19-01A-EN_PDF_CERAMICCAPACITORSMD"
+			(at 363.22 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Description" "22μF X7R: Capacitance 22μF, Tolerance ±10%, Voltage 16Vdc, Dielectric X7R, TC ±15 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 3225M (1210), thickness 2.5 mm (code E), AEC-Q200 (GCM series)"
+			(at 363.22 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "MPN" "GCM32ER71C226KE19L"
+			(at 363.22 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Manufacturer" "Murata"
+			(at 363.22 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "PartRev" "1"
+			(at 363.22 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Lifecycle" "Draft"
+			(at 363.22 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Role" "C_OUT4"
+			(at 363.22 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Capacitance" "22μF"
+			(at 363.22 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Tolerance" "±10%"
+			(at 363.22 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Voltage" "16Vdc"
+			(at 365.76 79.375 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Dielectric" "X7R"
+			(at 363.22 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "TC" "±15 %"
+			(at 363.22 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Temperature" "-55 to 125 °C"
+			(at 363.22 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Ratings source" "Capacitance: catalog.csv GCM32ER71C226KE19: Murata product list export series-product-list.csv, row GCM32ER71C226KE19#; Tolerance: catalog.csv GCM32ER71C226KE19: Murata product list export series-product-list.csv, row GCM32ER71C226KE19#; Voltage: catalog.csv GCM32ER71C226KE19: Murata product list export series-product-list.csv, row GCM32ER71C226KE19#; Dielectric: catalog.csv GCM32ER71C226KE19: Murata product list export series-product-list.csv, row GCM32ER71C226KE19#; TC: DS p.2 (GCM32ER71C226ME19-01A-EN.pdf), Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %); Temperature: DS p.2 (GCM32ER71C226ME19-01A-EN.pdf), Rated Value, Operating Temp. Range (-55 to 125 degC)"
+			(at 363.22 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(instances
+			(project ""
+				(path "/77e3491b-51c3-536f-8cb9-1ab342471855"
+					(reference "C8")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 363.22 68.58) (xy 363.22 73.66)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cb84ba86-b2f5-5fb1-bda8-a163b7792582")
+	)
+	(wire
+		(pts
+			(xy 363.22 81.28) (xy 363.22 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f80898df-4c81-5aec-8c11-c1131b6dc799")
+	)
+	(symbol
+		(lib_id "AgentEDA_Capacitors:GCM32ER71C226KE19L")
+		(at 378.46 76.2 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "1cf537d8-d50d-5d36-a767-d4b700e92204")
+		(property "Reference" "C9"
+			(at 381 74.295 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Value" "22μF X7R"
+			(at 381 76.835 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Footprint" "AgentEDA:GCM32E"
+			(at 378.46 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM32ER71C226ME19-01A-EN_PDF_CERAMICCAPACITORSMD"
+			(at 378.46 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Description" "22μF X7R: Capacitance 22μF, Tolerance ±10%, Voltage 16Vdc, Dielectric X7R, TC ±15 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 3225M (1210), thickness 2.5 mm (code E), AEC-Q200 (GCM series)"
+			(at 378.46 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "MPN" "GCM32ER71C226KE19L"
+			(at 378.46 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Manufacturer" "Murata"
+			(at 378.46 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "PartRev" "1"
+			(at 378.46 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Lifecycle" "Draft"
+			(at 378.46 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Role" "C_OUT5"
+			(at 378.46 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Capacitance" "22μF"
+			(at 378.46 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Tolerance" "±10%"
+			(at 378.46 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Voltage" "16Vdc"
+			(at 381 79.375 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Dielectric" "X7R"
+			(at 378.46 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "TC" "±15 %"
+			(at 378.46 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Temperature" "-55 to 125 °C"
+			(at 378.46 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Ratings source" "Capacitance: catalog.csv GCM32ER71C226KE19: Murata product list export series-product-list.csv, row GCM32ER71C226KE19#; Tolerance: catalog.csv GCM32ER71C226KE19: Murata product list export series-product-list.csv, row GCM32ER71C226KE19#; Voltage: catalog.csv GCM32ER71C226KE19: Murata product list export series-product-list.csv, row GCM32ER71C226KE19#; Dielectric: catalog.csv GCM32ER71C226KE19: Murata product list export series-product-list.csv, row GCM32ER71C226KE19#; TC: DS p.2 (GCM32ER71C226ME19-01A-EN.pdf), Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %); Temperature: DS p.2 (GCM32ER71C226ME19-01A-EN.pdf), Rated Value, Operating Temp. Range (-55 to 125 degC)"
+			(at 378.46 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(instances
+			(project ""
+				(path "/77e3491b-51c3-536f-8cb9-1ab342471855"
+					(reference "C9")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 378.46 68.58) (xy 378.46 73.66)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "80bda0a7-e05d-552a-a6cb-e62764236195")
+	)
+	(wire
+		(pts
+			(xy 378.46 81.28) (xy 378.46 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "655f8519-1e7c-5384-a04a-a1b8799871ef")
+	)
+	(symbol
+		(lib_id "AgentEDA_Capacitors:GCM32ER71C226KE19L")
+		(at 393.7 76.2 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "4fd33fe7-da2c-55e4-a9ee-a726e0d60b40")
+		(property "Reference" "C10"
+			(at 396.24 74.295 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Value" "22μF X7R"
+			(at 396.24 76.835 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Footprint" "AgentEDA:GCM32E"
+			(at 393.7 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM32ER71C226ME19-01A-EN_PDF_CERAMICCAPACITORSMD"
+			(at 393.7 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Description" "22μF X7R: Capacitance 22μF, Tolerance ±10%, Voltage 16Vdc, Dielectric X7R, TC ±15 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 3225M (1210), thickness 2.5 mm (code E), AEC-Q200 (GCM series)"
+			(at 393.7 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "MPN" "GCM32ER71C226KE19L"
+			(at 393.7 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Manufacturer" "Murata"
+			(at 393.7 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "PartRev" "1"
+			(at 393.7 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Lifecycle" "Draft"
+			(at 393.7 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Role" "C_OUT6"
+			(at 393.7 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Capacitance" "22μF"
+			(at 393.7 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Tolerance" "±10%"
+			(at 393.7 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Voltage" "16Vdc"
+			(at 396.24 79.375 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Dielectric" "X7R"
+			(at 393.7 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "TC" "±15 %"
+			(at 393.7 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Temperature" "-55 to 125 °C"
+			(at 393.7 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Ratings source" "Capacitance: catalog.csv GCM32ER71C226KE19: Murata product list export series-product-list.csv, row GCM32ER71C226KE19#; Tolerance: catalog.csv GCM32ER71C226KE19: Murata product list export series-product-list.csv, row GCM32ER71C226KE19#; Voltage: catalog.csv GCM32ER71C226KE19: Murata product list export series-product-list.csv, row GCM32ER71C226KE19#; Dielectric: catalog.csv GCM32ER71C226KE19: Murata product list export series-product-list.csv, row GCM32ER71C226KE19#; TC: DS p.2 (GCM32ER71C226ME19-01A-EN.pdf), Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %); Temperature: DS p.2 (GCM32ER71C226ME19-01A-EN.pdf), Rated Value, Operating Temp. Range (-55 to 125 degC)"
+			(at 393.7 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(instances
+			(project ""
+				(path "/77e3491b-51c3-536f-8cb9-1ab342471855"
+					(reference "C10")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 393.7 68.58) (xy 393.7 73.66)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "20e030ed-250d-5ceb-9c8a-fa4c350680eb")
+	)
+	(wire
+		(pts
+			(xy 393.7 81.28) (xy 393.7 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4e25d970-b884-562e-9cc6-8b11239a9612")
+	)
+	(wire
+		(pts
+			(xy 309.88 86.36) (xy 317.5 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4921d1c3-330c-544b-b178-50d708c57d5a")
+	)
+	(wire
+		(pts
+			(xy 317.5 86.36) (xy 332.74 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b33cf42f-ad9d-5295-bb2a-38c876d21d8c")
+	)
+	(wire
+		(pts
+			(xy 332.74 86.36) (xy 347.98 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bd4ec91f-2836-5fdc-bba3-1d96a0eb3d0a")
+	)
+	(wire
+		(pts
+			(xy 347.98 86.36) (xy 363.22 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6b645277-c755-56db-b902-14c6367aaa51")
+	)
+	(wire
+		(pts
+			(xy 363.22 86.36) (xy 378.46 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b9b3f097-68ff-5ce1-a04a-52e2ba6f940f")
+	)
+	(wire
+		(pts
+			(xy 378.46 86.36) (xy 393.7 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "677ff2a2-98b9-51de-af72-18209c7a8530")
+	)
+	(label "GND"
+		(at 309.88 86.36 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f3ee0b2f-3f07-51d5-8502-071339eeb5c9")
+	)
+	(junction
+		(at 317.5 68.58)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "ba186be2-beda-5deb-bb14-d81c0263414c")
+	)
+	(junction
+		(at 332.74 68.58)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "b00158b8-4746-5181-846f-5e94d58f86f3")
+	)
+	(junction
+		(at 347.98 68.58)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "24750448-90f0-53d4-ae3e-0757d7d8c331")
+	)
+	(junction
+		(at 363.22 68.58)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "7fe6af14-0cb2-53b1-904c-74229a449a0a")
+	)
+	(junction
+		(at 378.46 68.58)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "c0788780-825a-5048-8673-ccfd53f1ad66")
+	)
+	(junction
+		(at 393.7 68.58)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "110c47bf-8c02-56e4-baa7-f625d069d702")
+	)
+	(junction
+		(at 317.5 86.36)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "c8efb97b-5b9c-5169-8b97-f1a08f9034ee")
+	)
+	(junction
+		(at 332.74 86.36)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "a69a6b57-c868-500a-8928-d81c897cdac3")
+	)
+	(junction
+		(at 347.98 86.36)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "b711a6e6-3e86-55a1-9ac9-eebf300a77b2")
+	)
+	(junction
+		(at 363.22 86.36)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "c311e8d0-91dc-54dd-bf60-ae03dffdcf1f")
+	)
+	(junction
+		(at 378.46 86.36)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "d065642d-33a9-5e82-81e7-a6a07bea61d0")
+	)
+	(rectangle
+		(start 15.24 129.54)
+		(end 154.94 198.12)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "7f70cdef-b026-53a5-8aa7-b7d51b975247")
+	)
+	(text "ENABLE / UVLO"
+		(exclude_from_sim no)
+		(at 16.51 130.81 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "b7c73dbc-2090-5477-8ee2-537ca2e8d14b")
+	)
+	(wire
+		(pts
+			(xy 38.1 139.7) (xy 50.8 139.7)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "48297f8f-4602-525c-b252-59ccd5eae9bd")
+	)
+	(wire
+		(pts
+			(xy 50.8 139.7) (xy 50.8 144.78)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b97337aa-5f61-51eb-aebd-3fa966ac53ae")
+	)
+	(label "VIN"
+		(at 39.37 139.7 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "c5d2cbeb-4a94-5fb4-babd-e5a74a8a720b")
+	)
+	(symbol
+		(lib_id "AgentEDA_Resistors:ERA3AEB104V")
+		(at 50.8 152.4 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "46d711d2-6873-5f01-9a80-7a7fd7eba011")
+		(property "Reference" "R1"
+			(at 54.61 148.59 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		)
+		(property "Value" "100 kohm"
+			(at 54.61 151.13 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		)
+		(property "Footprint" "AgentEDA:ERA-3AEB"
+			(at 50.8 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Datasheet" "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/DMM0000COL9.pdf"
+			(at 50.8 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Description" "100 kohm: Tolerance ±0.1 %, Power 0.1 W, Voltage 75 V, Temperature -55 to 155 °C, AEC-Q200 Grade 0, TCR ±25 ppm/°C. 0603 (1608 metric) 0.1 W +/-0.1 % +/-25 ppm/degC thin film chip resistor, ERA-3AEB (47 to 330 k ohm, E24/E96)"
+			(at 50.8 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "MPN" "ERA3AEB104V"
+			(at 50.8 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Manufacturer" "Panasonic"
+			(at 50.8 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "PartRev" "1"
+			(at 50.8 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Lifecycle" "Draft"
+			(at 50.8 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Role" "R_ENT"
+			(at 50.8 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Tolerance" "±0.1 %"
+			(at 54.61 153.67 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		)
+		(property "Power" "0.1 W"
+			(at 50.8 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Voltage" "75 V"
+			(at 50.8 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Temperature" "-55 to 155 °C"
+			(at 50.8 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "AEC-Q200" "Grade 0"
+			(at 50.8 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "TCR" "±25 ppm/°C"
+			(at 50.8 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Ratings source" "Tolerance: DS p.20, Ratings, Resistance tolerance (%), ERA3AEB row; DS p.19, tolerance code B = +/-0.1 %; Power: DS p.20, Ratings, Power rating (85 degC) (W), ERA3AEB row; Voltage: DS p.20, Ratings, Limiting element voltage (V), ERA3AEB row; Temperature: DS p.20, Ratings, Category temperature range (degC), all rows of the table (also DS p.19 Features); AEC-Q200: DS p.20, Ratings, AEC-Q200 Grade column, ERA3AE row group; TCR: DS p.20, Ratings, T.C.R. (x10-6/K), ERA3AED, AEC, AEB group, +/-25 (the printed x10^-6/K unit is ppm/degC)"
+			(at 50.8 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(instances
+			(project ""
+				(path "/77e3491b-51c3-536f-8cb9-1ab342471855"
+					(reference "R1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 50.8 157.48) (xy 50.8 162.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8e54cc10-12e7-5733-b0f4-34425a58d4db")
+	)
+	(wire
+		(pts
+			(xy 50.8 162.56) (xy 50.8 167.64)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d773acaf-c5db-58d5-a5f9-865883fdc3c7")
+	)
+	(symbol
+		(lib_id "AgentEDA_Resistors:ERA3AEB153V")
+		(at 50.8 175.26 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "cc4407f8-8d9c-5af1-8b76-033648e743fa")
+		(property "Reference" "R2"
+			(at 54.61 171.45 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		)
+		(property "Value" "15 kohm"
+			(at 54.61 173.99 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		)
+		(property "Footprint" "AgentEDA:ERA-3AEB"
+			(at 50.8 175.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Datasheet" "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/DMM0000COL9.pdf"
+			(at 50.8 175.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Description" "15 kohm: Tolerance ±0.1 %, Power 0.1 W, Voltage 75 V, Temperature -55 to 155 °C, AEC-Q200 Grade 0, TCR ±25 ppm/°C. 0603 (1608 metric) 0.1 W +/-0.1 % +/-25 ppm/degC thin film chip resistor, ERA-3AEB (47 to 330 k ohm, E24/E96)"
+			(at 50.8 175.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "MPN" "ERA3AEB153V"
+			(at 50.8 175.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Manufacturer" "Panasonic"
+			(at 50.8 175.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "PartRev" "1"
+			(at 50.8 175.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Lifecycle" "Draft"
+			(at 50.8 175.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Role" "R_ENB"
+			(at 50.8 175.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Tolerance" "±0.1 %"
+			(at 54.61 176.53 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		)
+		(property "Power" "0.1 W"
+			(at 50.8 175.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Voltage" "75 V"
+			(at 50.8 175.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Temperature" "-55 to 155 °C"
+			(at 50.8 175.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "AEC-Q200" "Grade 0"
+			(at 50.8 175.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "TCR" "±25 ppm/°C"
+			(at 50.8 175.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Ratings source" "Tolerance: DS p.20, Ratings, Resistance tolerance (%), ERA3AEB row; DS p.19, tolerance code B = +/-0.1 %; Power: DS p.20, Ratings, Power rating (85 degC) (W), ERA3AEB row; Voltage: DS p.20, Ratings, Limiting element voltage (V), ERA3AEB row; Temperature: DS p.20, Ratings, Category temperature range (degC), all rows of the table (also DS p.19 Features); AEC-Q200: DS p.20, Ratings, AEC-Q200 Grade column, ERA3AE row group; TCR: DS p.20, Ratings, T.C.R. (x10-6/K), ERA3AED, AEC, AEB group, +/-25 (the printed x10^-6/K unit is ppm/degC)"
+			(at 50.8 175.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(instances
+			(project ""
+				(path "/77e3491b-51c3-536f-8cb9-1ab342471855"
+					(reference "R2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 50.8 180.34) (xy 50.8 185.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c68d9006-ad7b-59c3-bfef-c33f08f21a0f")
+	)
+	(wire
+		(pts
+			(xy 50.8 185.42) (xy 63.5 185.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c376360d-8fa8-55c0-8605-b8b707fb1483")
+	)
+	(label "GND"
+		(at 54.61 185.42 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d90224d5-f46f-50d3-85a3-b1f920c214f5")
+	)
+	(wire
+		(pts
+			(xy 50.8 162.56) (xy 76.2 162.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e39e325e-f133-5350-8844-f47504024ea0")
+	)
+	(junction
+		(at 50.8 162.56)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "e7a7e29e-cf6c-52ae-b691-f004db3788db")
+	)
+	(hierarchical_label "EN"
+		(shape input)
+		(at 76.2 162.56 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "e17310b0-a747-5437-91b4-a27faa8a17bd")
+	)
+	(rectangle
+		(start 162.56 129.54)
+		(end 299.72 198.12)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "13da6237-f4c0-5baa-819b-8f8c527e1f0e")
+	)
+	(text "POWER GOOD"
+		(exclude_from_sim no)
+		(at 163.83 130.81 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "013acea8-8872-5986-9636-231da3265038")
+	)
+	(wire
+		(pts
+			(xy 177.8 139.7) (xy 190.5 139.7)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "36974130-49b9-57b6-be46-5a52fa9fc6f4")
+	)
+	(wire
+		(pts
+			(xy 190.5 139.7) (xy 190.5 147.32)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "377f3d02-d617-5938-b23c-33be6deb054b")
+	)
+	(label "V3V3"
+		(at 179.07 139.7 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "4757a680-1997-5fad-9693-d6660224444f")
+	)
+	(symbol
+		(lib_id "AgentEDA_Resistors:ERA3AEB103V")
+		(at 190.5 152.4 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f356fdf6-2904-5cec-940b-d13464421787")
+		(property "Reference" "R3"
+			(at 194.31 149.86 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Value" "10 kohm"
+			(at 194.31 152.4 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Footprint" "AgentEDA:ERA-3AEB"
+			(at 190.5 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Datasheet" "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/DMM0000COL9.pdf"
+			(at 190.5 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Description" "10 kohm: Tolerance ±0.1 %, Power 0.1 W, Voltage 75 V, Temperature -55 to 155 °C, AEC-Q200 Grade 0, TCR ±25 ppm/°C. 0603 (1608 metric) 0.1 W +/-0.1 % +/-25 ppm/degC thin film chip resistor, ERA-3AEB (47 to 330 k ohm, E24/E96)"
+			(at 190.5 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "MPN" "ERA3AEB103V"
+			(at 190.5 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Manufacturer" "Panasonic"
+			(at 190.5 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "PartRev" "1"
+			(at 190.5 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Lifecycle" "Draft"
+			(at 190.5 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Role" "R_PG"
+			(at 190.5 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Tolerance" "±0.1 %"
+			(at 194.31 154.94 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Power" "0.1 W"
+			(at 190.5 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Voltage" "75 V"
+			(at 190.5 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Temperature" "-55 to 155 °C"
+			(at 190.5 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "AEC-Q200" "Grade 0"
+			(at 190.5 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "TCR" "±25 ppm/°C"
+			(at 190.5 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Ratings source" "Tolerance: DS p.20, Ratings, Resistance tolerance (%), ERA3AEB row; DS p.19, tolerance code B = +/-0.1 %; Power: DS p.20, Ratings, Power rating (85 degC) (W), ERA3AEB row; Voltage: DS p.20, Ratings, Limiting element voltage (V), ERA3AEB row; Temperature: DS p.20, Ratings, Category temperature range (degC), all rows of the table (also DS p.19 Features); AEC-Q200: DS p.20, Ratings, AEC-Q200 Grade column, ERA3AE row group; TCR: DS p.20, Ratings, T.C.R. (x10-6/K), ERA3AED, AEC, AEB group, +/-25 (the printed x10^-6/K unit is ppm/degC)"
+			(at 190.5 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(instances
+			(project ""
+				(path "/77e3491b-51c3-536f-8cb9-1ab342471855"
+					(reference "R3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 190.5 160.02) (xy 190.5 165.1)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ccdd7145-6b09-55ef-b5fc-fd71447c4b72")
+	)
+	(wire
+		(pts
+			(xy 190.5 165.1) (xy 213.36 165.1)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "465b2f12-481b-55a7-ab68-d84fcb3ed1f8")
+	)
+	(hierarchical_label "PGOOD"
+		(shape output)
+		(at 213.36 165.1 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "d2a564d1-6522-591b-8b7c-a31267419074")
+	)
+	(text "U1: fixed 3.3 V (FB to GND), 400 kHz with +/-5 % spread spectrum (RT and MODE/SYNC to VCC)\nL1: peak 3.82 A at 3 A out; U1 current limit 4.8 A minimum, short circuit: hiccup retry\nDissipation 1.76 W at 3 A (E); board at U1 at most 70 degC -> Tj 91 degC (E)\nC11: BOOT to SW at the pins; C12: VCC pin 4 to GND at the pin\nBIAS from V3V3; DAP and PGND into the ground plane; NC pins open"
+		(exclude_from_sim no)
+		(at 167.64 105.41 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "6a38b941-4753-515f-892b-ba10ecea4ca4")
+	)
+	(text "V3V3: 3.3 V +/-3 % at 0 to 3 A, with a 0.6 A load step (E)\n+/-5 % with a 1.5 A load step (E)\nC5 to C10: 99 uF typical at 3.3 V, 76 uF lowest (E)\nLoop crossover assumed at 40 kHz: measure on the first board"
+		(exclude_from_sim no)
+		(at 309.88 99.06 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "7c51aee3-6013-5676-aa10-8a847ede87a6")
+	)
+	(text "R1, R2 (R_ENT, R_ENB): start at 8.75 to 10.53 V rising\nStop at 6.85 to 8.60 V falling\nEN open: runs. To turn off, pull EN low with an open drain\nThe divider lifts EN: do not drive it from 3.3 V logic"
+		(exclude_from_sim no)
+		(at 78.74 170.18 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "c657d6f7-5127-5dd8-8fb8-68384c81a535")
+	)
+	(text "PGOOD: open drain, low when V3V3 is out of range\nR3 (R_PG): 10 kohm to V3V3"
+		(exclude_from_sim no)
+		(at 177.8 175.26 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "cb3d892d-ecac-5456-90bf-d7bfbad85e7d")
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+)

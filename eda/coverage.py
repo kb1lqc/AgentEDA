@@ -90,6 +90,12 @@ def analysis_reads(block_dir, root=ROOT):
     return limits, reads
 
 
+def role_variant(value, mpn, root=ROOT):
+    """The family variant a role uses: the one its part name says, else the one its MPN orders (None: not a family, or no match)."""
+    folder, variant = part.find(value, root)
+    return variant or next((v for v, own in part.variants_of(folder).items() if mpn in (own.get("mpn"), *own.get("alternates", []))), None)
+
+
 def coverage(block_dir, root=ROOT):
     """(lines, unknown): one dict per limiting line of each part the block's topology names, in role order
     ({value, roles, key, rows, kind, name, status, why, unchecked, review}), and the [coverage] keys naming no line."""
@@ -99,10 +105,11 @@ def coverage(block_dir, root=ROOT):
     limits, reads = analysis_reads(block_dir, root)
     roles = {}
     for role, spec in topo.get("role", {}).items():
-        roles.setdefault(spec["part"], []).append((role, spec.get("mpn", "")))
+        mpn = spec.get("mpn", "")
+        roles.setdefault((spec["part"], role_variant(spec["part"], mpn, root)), []).append((role, mpn))
     out = []
-    for value, rl in roles.items():
-        p = part.load(value, root)
+    for (value, variant), rl in roles.items():
+        p = part.load(value, root, variant=variant)
         folder, raw = p.path, p.raw
         states = part.review_rows(folder)
         stressed = stress_rows(folder, raw)
@@ -120,7 +127,7 @@ def coverage(block_dir, root=ROOT):
                 status = "excluded"
             else:
                 status = "OPEN"
-            st = [states.get(k, {}).get("state", "unreviewed") for k in keys]
+            st = [states.get(f"variant.{variant}.{k}", states.get(k, {})).get("state", "unreviewed") for k in keys]
             review = st[0] if len(keys) == 1 else f"{st.count('reviewed')}/{len(keys)} reviewed"
             out.append({"value": folder.name, "roles": [r for r, _ in rl], "key": line_key, "rows": keys,
                         "kind": kind, "name": name, "status": status, "why": why,

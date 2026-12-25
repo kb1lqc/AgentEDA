@@ -1,0 +1,13 @@
+# Lifecycle of LM65635Buck3V3 (python -m eda.lc). Edited only by eda.lc; promote is the engineer's.
+
+[[rev]]
+n = 1
+hash = "1b39d486e81161fcf5be3db00a31101a4ff3b09d2e4d80ad4266b9fcdb74986b"
+state = "Draft"
+
+[[rev.history]]
+from = ""
+to = "Draft"
+who = "eda.lc"
+date = "2026-12-25"
+reason = "new block from /grill-block 2026-12-25: requirements and topology approved; no analysis or sheet yet"
