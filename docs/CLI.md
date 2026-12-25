@@ -824,12 +824,14 @@ A group box with no bold title at its top-left corner, or two, is an error.
 `blocks/<Block>/README.md` is generated from `README.in.md`, which holds the prose; the `block-readme` skill says what
 belongs in it. `ANALYSIS.md`, the math behind the README, is generated from `ANALYSIS.in.md` in the same run; its format is in
 [BLOCK_ANALYSIS.md](BLOCK_ANALYSIS.md). Draw the figures first. `eda.readme new <Block>` writes a first template of each: the ports, a
-section and figure per circuit, and `TODO` where prose is due (one that exists is kept). `eda.readme <Block>` renders it:
+section and figure per circuit, and `TODO` where prose is due (one that exists is kept). Every README needs the `Specification`/`Value`
+and `Port`/`Function` tables, a `Set by`/`Function`/`Worst case` table in each section with a circuit's figure (the section with the port
+table needs none) and `## Open Risks`; without one of them nothing is written and the gates fail. `eda.readme <Block>` renders it:
 ```
 .venv/bin/python -m eda.readme HighSideSwitchMonitor
 TYPED | line 14: 12 ft
 ...
-PASS: wrote blocks/HighSideSwitchMonitor/README.md, blocks/HighSideSwitchMonitor/ANALYSIS.md; 0 to write, 50 typed numbers to check
+PASS: wrote blocks/HighSideSwitchMonitor/README.md, blocks/HighSideSwitchMonitor/ANALYSIS.md; 0 to write, 53 typed numbers to check
 ```
 `TODO` and `PORT` lines (a sheet port the text never names) are work left; `TYPED` lines are numbers typed into the prose,
 to be looked at: a constant with a source, or something that should be a tag. The tags:
@@ -844,8 +846,8 @@ to be looked at: a constant with a source, or something that should be a tag. Th
 
 Names: `design.<key>`; per requirement `limit.<ID>`, `margin.<ID>`, `most.<ID>` (limit less margin, the worst case under an
 upper limit) and `least.<ID>` (limit plus margin); `n_req`, `n_met`; and what `values(A, results)` in the block's
-`readme_values.py` returns, computed by calling `analysis.py` (`A`) and the parts' `calc.py`. An unknown tag, or a value
-the text does not use, is an error and nothing is written. `eda.readme --check` fails when a README is not what its
+`readme_values.py` returns, computed by calling `analysis.py` (`A`) and the parts' `calc.py`. An unknown tag, one that
+cannot be read (`{{2*name}}`), or a value the text does not use, is an error and nothing is written. `eda.readme --check` fails when a README is not what its
 template renders to now, so a changed margin shows up in the gates (`tests/test_readme.py`); rerun `eda.readme <Block>`
 and reread the prose around it.
 

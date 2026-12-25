@@ -28,7 +28,7 @@ def test_figures_and_tables_are_numbered_and_referenced():
     assert out.endswith("*Table 1: T* Figure 2")
 
 
-@pytest.mark.parametrize("tag", ["{{nothing}}", "{{a:.1f}} {{b*2:g}}", "{{figure nothing | x}}", "{{figure sheet}}", "{{ref table t}}",
+@pytest.mark.parametrize("tag", ["{{nothing}}", "{{2*a}}", "{{1/a:g}}", "{{a:.1f}} {{b*2:g}}", "{{figure nothing | x}}", "{{figure sheet}}", "{{ref table t}}",
                                  "{{caption chart c | x}}", "{{caption table t | x}} {{caption table t | y}}"])
 def test_a_tag_that_means_nothing_is_an_error(tag):
     with pytest.raises(ValueError):
@@ -47,6 +47,19 @@ def test_the_first_draft_has_a_figure_per_circuit_a_row_per_port_and_only_known_
     assert set(re.findall(r"\{\{figure ([\w-]+) ", text)) == names
     assert all(f"| `{p}` |" in text for p in R.ports((d / f"{block}.kicad_sch").read_text(encoding="utf-8")))
     R.fill(text, dict(n_req=1, n_met=1), names)
+    assert R.readme_problems(text) == []
+
+
+README = ("# B\n| Specification | Value |\n\n## Ports\n{{figure io | x}}\n| Port | Function |\n\n"
+          "## Clock\n{{figure clock | x}}\n| Set by | Function | Worst case |\n\n## Open Risks\n")
+
+
+@pytest.mark.parametrize("old, says", [
+    ("", None), ("| Specification | Value |", "no '| Specification"), ("| Port | Function |", "no '| Port"), ("## Open Risks\n", "Open Risks"),
+    ("| Set by | Function | Worst case |", "section 'Clock' has a figure"), ("## Ports\n", "above the first")])
+def test_a_readme_that_lacks_part_of_the_standard_form_is_found(old, says):
+    bad = R.readme_problems(README.replace(old, "") if old else README)
+    assert not bad if says is None else any(says in b for b in bad)
 
 
 def test_links_to_a_file_or_a_heading_that_does_not_exist_are_found(tmp_path):

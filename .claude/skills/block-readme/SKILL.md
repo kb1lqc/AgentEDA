@@ -5,8 +5,9 @@ description: Use when writing, updating or reviewing the README of a circuit blo
 
 # Block README
 
-What an engineer needs to use, program and trust the block, and nothing else. `blocks/HighSideSwitchMonitor/README.in.md`
-is the example, at about 1200 words, tables included, for a two-circuit block; treat that as a ceiling. Engineering rules: `ee-design`.
+What an engineer needs to use, program and trust the block, and nothing else. **Open `blocks/HighSideSwitchMonitor/README.in.md` before
+writing: it is the example for every block, whatever kind it is.** No other README is a model. About 1500 words, tables included, is
+enough for two circuits: cut prose to get there, never a table below. Engineering rules: `ee-design`.
 
 ## Scripts first (docs/CLI.md, section 13)
 1. Name the circuits in `blocks/<Block>/figures/figures.toml`, then `eda.figures <Block>` draws them.
@@ -18,6 +19,14 @@ is the example, at about 1200 words, tables included, for a two-circuit block; t
 Count by function, not by group box. A circuit is something the block's user would ask for by name: a switch, a current
 measurement, a regulator. A divider, a bootstrap capacitor, a pull-up or a bus connector belongs to the circuit it serves.
 Most blocks have one or two.
+
+## The form
+`eda.readme` fails without the items marked (script). The others are expected; leave one out only when the block has nothing to say there.
+1. Draft line, then the `Specification` / `Value` and `Port` / `Function` tables (script).
+2. Per circuit: figure, then a `Set by` / `Function` / `Worst case` table (script), then what surprises the user.
+3. A fault table: each fault, what trips or protects, and what does not.
+4. Firmware: a flowchart when order or branching matters, numbered steps, a table per register to write or check.
+5. `## Open Risks` (script), ending in **On the first board:** what to measure and the limit it must meet.
 
 ## What earns a place
 Keep a sentence only if removing it could make someone wire, program, lay out or trust the block wrongly:
@@ -45,6 +54,7 @@ Leave out:
 ## Before it is done
 - Every result the README states is in the `Claims` table of `ANALYSIS.md`, and each equation there is the one `analysis.py` runs.
 - Reread it once only to delete.
+- Set beside the example, section by section, nothing of the form is missing.
 - No TODO or PORT line is left, and each TYPED number has a source.
 - Look at the rendered page and figures.
 - A fresh verifier checks the prose against the datasheets and the block (`agent-roles`). The scripts tie the numbers.

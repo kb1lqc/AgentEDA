@@ -16,7 +16,7 @@ reason for each part value is in [topology.toml](topology.toml). [Full schematic
 | Supply | 3.20 to 3.40 V, ripple and load steps included |
 | Supply current, 100 Mbit/s traffic, both LEDs on | 98.8 mA, limit 100 mA |
 | Clock error, first year | ±28 ppm, limit ±50 ppm |
-| Isolation, cable pairs to circuit | 2250 V DC, the jack's factory test. The cable shield is **not** isolated to this level |
+| Isolation, jack transformer only | 2250 V DC factory test. **Not a rating of the port:** the cable side also reaches `GND` through a 2 kV capacitor in the jack, `CHASSIS`, C2, R8 and R11 |
 | PHY junction at the hottest board **(E)** | 78 °C |
 | Local board temperature | 0 to 70 °C. Every requirement is also met at -40 to 85 °C |
 | Cable | Indoor only. Nothing here withstands a lightning surge |
@@ -44,13 +44,14 @@ reason for each part value is in [topology.toml](topology.toml). [Full schematic
 | R3 | PHY takes its clock from Y1 | Same |
 | R4 | Yellow LED on pin 31. Without it the pin puts out a 25 MHz clock | Same. Read at power-up only, not at reset |
 | No resistor | Auto-negotiation, automatic crossover, address 0 | 0.32 V at the pin, read as low below 0.6 V |
-| R1 | Signal level on the cable | ±0.43 %, limit ±1 %. **Do not replace it with a 1 % part:** that drifts to 4.5 % |
+| R1 | Signal level on the cable | R1 within ±0.43 %, limit ±1 %. **Do not replace it with a 1 % part:** that can be 4.5 % off after its endurance test limit |
 | R5 | `RMII_MDIO` pull-up, required by the PHY | |
 
 ### RMII Timing
 
 Both chips send and read on the same clock edge, so clock and data must arrive together. **The board must keep them within 1 ns of each
-other, and all 50 MHz wiring together below 8 pF.** What is left after that ([math](ANALYSIS.md#rmii-timing)):
+other, and all 50 MHz wiring together below 8 pF.** Route the cable
+pairs as 100 Ω differential pairs. Time left after that ([math](ANALYSIS.md#rmii-timing)):
 
 | Direction | Setup time left | Hold time left |
 |---|---|---|
@@ -66,10 +67,12 @@ other, and all 50 MHz wiring together below 8 pF.** What is left after that ([ma
 | Set by | Function | Worst case |
 |---|---|---|
 | J1 | Isolates the cable pairs. Green LED: link and traffic. Yellow LED: 100 Mbit/s | |
-| R6, R7 | LED current | 3.6 mA each, even with an LED shorted |
-| D1 | Clamps static discharge on the signal pairs | Above the 4 V rating of the PHY pins: **not proven** |
+| R6, R7 | LED current | At most 3.6 mA each, with the LED shorted |
+| D1 | Clamps static discharge on the signal pairs | Clamps above the 4 V rating of the PHY pins |
 | C2 | Couples `CHASSIS` to `GND` for high frequencies | 197 V after an 8 kV contact discharge **(E)**, rated 630 V |
 | R8, R11 | Drain charge from `CHASSIS` to `GND`, about 1 MΩ | |
+
+**Leave a gap between the `CHASSIS` and `GND` planes, and never overlap them.** Only C2, R8 and R11 may bridge it.
 
 | Fault | What happens |
 |---|---|
@@ -85,7 +88,7 @@ other, and all 50 MHz wiring together below 8 pF.** What is left after that ([ma
 ```mermaid
 flowchart TD
     P["V3V3 up"] -->|"wait 50 ms"| R["PHY_RST_N low for 25 µs or more"]
-    R -->|"wait 2 ms"| C["Read registers 02h, 03h, 17h"]
+    R -->|"wait 2 ms"| C["Check the mode registers"]
     C -->|"wrong"| R
     C -->|"right"| L["Poll register 10h"]
     L -->|"link up, auto-negotiation done"| M["Set the MCU to the same speed and duplex"]
@@ -104,8 +107,11 @@ flowchart TD
    | 02h PHYIDR1 | 2000h | PHY answers at address 0 |
    | 03h PHYIDR2 | A13xh | DP83826 in ENHANCED mode. The last digit is the chip revision |
    | 17h RCSR | Bits 7 and 5 set | 50 MHz clock input, RMII |
+   | 00h BMCR | Bit 12 set | Auto-negotiation on |
+   | 19h PHYCR | Bit 15 set | Automatic crossover on |
 
-4. Poll PHYSTS, and set the MCU's Ethernet speed and duplex from it at every link-up. **If they differ, traffic fails or drops packets while the link LED stays on.**
+4. Poll PHYSTS, and set the MCU's Ethernet speed and duplex from it at every link-up. **If they differ, traffic fails or drops packets while the link LED stays on.** The PHY starts looking for a partner only
+   about 1.5 s after a reset (nominal), so do not reset it again before a few seconds have passed.
 
    | PHYSTS, 10h | 0 | 1 |
    |---|---|---|
@@ -123,16 +129,18 @@ flowchart TD
   ±2 %, and its crosstalk is -30 dB where TI recommends -35 dB at 30 MHz. It has no 3D model, and the size of its shield fingers is not printed. Settle all of this
   before release, and do not order boards before a source and an alternate are confirmed.
 - **Static discharge on the signal pairs is not proven.** D1 lets through more than the PHY's rating, and only a test can show that the PHY survives.
+- **The jack's capacitor to `CHASSIS` is 1 nF** where TI's circuit shows 10 nF. This is accepted; it can affect radiated noise.
 - **Oscillator phase noise is unknown.** TI sets a limit and Y1's datasheet gives no figure. Ask Abracon.
 - **RMII timing rests on assumed wiring.** The 1 ns and 8 pF above are limits for the layout, not measurements.
 - **Register reads have 0 ns of hold time to spare on paper.** Wiring delay can only help.
-- **Supply dips.** The 3.3 V supply may drop out when a switched cable shorts, so a dip that stays above 0.3 V is a real case. TI does not say whether a
+- **Supply dips.** The 3.3 V supply may drop out during a short on a switched load channel, so a dip that stays above 0.3 V is a real case. TI does not say whether a
   reset alone recovers the PHY.
 
 **On the first board:**
 
-- Measure `RMII_REF_CLK` against `RMII_RXD0`, `RMII_RXD1` and `RMII_CRS_DV` at the MCU. Data must hold for at least 2 ns after the clock edge.
-- Discharge 8 kV by contact into the jack shield, then test the signal pairs. The link must come back by itself.
+- Measure RMII timing at the receiving chip, against its own 50 MHz clock pin. Received data at the MCU must hold for at least 2 ns after
+  the clock edge, and transmit data at the PHY for 2 ns.
+- Discharge 8 kV by contact into the jack shield, then test the signal pairs. Record whether the link recovers by itself, after a reset, or not at all.
 - Dip `V3V3` to about 1 V and back. Check whether a reset with `PHY_RST_N` brings the link back.
 - Run the longest cable you plan to use at 100 Mbit/s and count receive errors. Errors here can point to the
   jack's two missed figures or Y1's phase noise.

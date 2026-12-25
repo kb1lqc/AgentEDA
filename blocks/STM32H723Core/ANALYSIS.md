@@ -17,6 +17,11 @@ The math behind the numbers in the [README](README.md). [analysis.py](analysis.p
 | Heat with the junction at or below 105 °C | 0.96 W | [Board Cooling](#board-cooling) |
 | Board to air at 40, 50 and 60 °C air, rounded down | 31, 20, 10 °C/W | [Board Cooling](#board-cooling) |
 | Capacitance a board may add at `VREF` | 0.2 µF | [Reference Capacitor](#reference-capacitor) |
+| `VREF` capacitance | 0.77 to 1.46 µF | [Reference Capacitor](#reference-capacitor) |
+| Boot pin below its limit | 0.71 V | [Boot Level](#boot-level) |
+| `SCLK` high time | 44.5 ns | [SPI Edges](#spi-edges) |
+| Crystal start-up | 1.11 mA/V | [Crystal Start-Up](#crystal-start-up) |
+| LED current | 1.98 mA | [LED Current](#led-current) |
 | Reading 16 SPI chips | 149 µs | [SPI Time](#spi-time) |
 
 Part numbers such as R3 are in the README's figures: C20 with the [ports](README.md#ports), the others with the

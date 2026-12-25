@@ -16,6 +16,11 @@ The math behind the numbers in the [README](README.md). [analysis.py](analysis.p
 | Heat with the junction at or below 105 °C | {{p105:.2f}} W | [Board Cooling](#board-cooling) |
 | Board to air at 40, 50 and 60 °C air, rounded down | {{theta_at_40:.0f}}, {{theta_at_50:.0f}}, {{theta_at_60:.0f}} °C/W | [Board Cooling](#board-cooling) |
 | Capacitance a board may add at `VREF` | {{design.cvref_board_max_f*1e6:g}} µF | [Reference Capacitor](#reference-capacitor) |
+| `VREF` capacitance | {{least.VREF-CAP-MIN*1e6:.2f}} to {{most.VREF-CAP-MAX*1e6:.2f}} µF | [Reference Capacitor](#reference-capacitor) |
+| Boot pin below its limit | {{margin.BOOT-LOW:.2f}} V | [Boot Level](#boot-level) |
+| `SCLK` high time | {{least.SPI-EDGE*1e9:.1f}} ns | [SPI Edges](#spi-edges) |
+| Crystal start-up | {{most.XTAL-START*1e3:.2f}} mA/V | [Crystal Start-Up](#crystal-start-up) |
+| LED current | {{most.LED-I*1e3:.2f}} mA | [LED Current](#led-current) |
 | Reading {{design.n_spi:g}} SPI chips | {{most.SPI-READ*1e6:.0f}} µs | [SPI Time](#spi-time) |
 
 Part numbers such as R3 are in the README's figures: C20 with the [ports](README.md#ports), the others with the

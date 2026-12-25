@@ -99,12 +99,17 @@ overheats. During turn-on U2 is the only protection at any current. Always read 
 
 *Figure 2: INA229 monitor U2, measuring across R10 and at BUS_OUT*
 
+| Set by | Function | Worst case |
+|---|---|---|
+| R10 | Current reading | ±0.48 % at 6 A, calibrated, before noise |
+| R13 | Protects the U2 voltage input when `BUS_OUT` goes below ground | 2.54 mA into U2, limit 5 mA **(E)** |
+| R12 | Damps `MISO` at U2 | One bus, up to 16 channels |
+
 **Each board needs one gain calibration**, at 3 A and 25 °C. Soldering can shift R10 by 0.5 % plus 0.5 mΩ, and
 0.5 mΩ is 10 % of its value, so no tighter part avoids this. Without calibration the current error is not met. Calibrate
 at the 10 Hz setting below, where noise is lowest.
 
-**Multiply the voltage reading by 1.00301.** R13 protects the U2 voltage input when `BUS_OUT` goes below ground, and
-forms a small divider with it. Voltage needs no calibration.
+**Multiply the voltage reading by 1.00301.** R13 forms a small divider with the U2 voltage input. Voltage needs no calibration.
 
 ## Firmware
 

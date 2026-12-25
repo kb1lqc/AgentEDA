@@ -56,6 +56,12 @@ other pins, which can turn a load on.
 
 {{figure power | Supply pins, core regulator capacitors C18 and C19, and a capacitor for each supply pin}}
 
+| Set by | Function | Worst case |
+|---|---|---|
+| C18, C19 | Core supply inside the chip. **Connect nothing else to it** | |
+| C20 | Keeps the 2.5 V reference stable (drawn under Ports) | {{least.VREF-CAP-MIN*1e6:.2f}} to {{most.VREF-CAP-MAX*1e6:.2f}} µF with the board's share, allowed {{limit.VREF-CAP-MIN*1e6:g}} to {{limit.VREF-CAP-MAX*1e6:g}} µF. Loss to DC voltage is not counted |
+| C1 to C17 | Supply capacitors, one at each supply pin and a bulk capacitor | |
+
 **The board is the heatsink.** The chip has no thermal pad, so its heat leaves through the pins into the ground and 3.3 V planes. Keep the board at
 the chip at or below {{design.ta_max_c:g}} °C with every other heat source running; the junction then reaches {{tj_hi:.0f}} °C, limit {{limit.TJ-MAX:g}} °C.
 The chip gives off at most {{p105:.2f}} W **(E)**, so the board needs:
@@ -72,23 +78,40 @@ These figures cover the chip alone. Keep power switches away from it.
 
 {{figure support | Circuits around the chip}}
 
-- **SW2 resets the chip.** So does a debug probe on J1.
-- **Hold SW1 during a reset to load firmware over USB.** Otherwise the chip runs from flash.
-- **J1 is the 10-pin Arm debug connector.** The probe must not power the board.
+| Set by | Function | Worst case |
+|---|---|---|
+| Y1, C22, C23 | 25 MHz clock | Needs {{most.XTAL-START*1e3:.2f}} mA/V to start, the chip gives {{limit.XTAL-START*1e3:g}} mA/V **(E)** |
+| SW2, C21 | Reset. A debug probe on J1 can also reset the chip | |
+| SW1, R3 | Hold SW1 during a reset to load firmware over USB. Otherwise the chip runs from flash | Released, the pin sits {{margin.BOOT-LOW:.2f}} V below its limit |
+| J1 | 10-pin Arm debug connector. **The probe must not power the board** | |
+| R1, R2 | Damp `SCLK` and `MOSI` | `SCLK` stays high for {{least.SPI-EDGE*1e9:.1f}} ns, the switch channels need {{limit.SPI-EDGE*1e9:g}} ns **(E)** |
+| R4 | Current of the red LED D1, on when `PG0` is high | {{most.LED-I*1e3:.2f}} mA, even with D1 shorted |
+
+| Fault | What happens |
+|---|---|
+| Crystal stops | The chip runs on from its internal oscillator, if firmware has turned on clock security |
+| One SPI chip jams the bus | No chip on the bus can be read. Firmware must turn every load off |
+| `EN` pin stuck high | Firmware cannot turn that load off. Emergency power removal belongs to the rack |
+| Reset with SW1 held | The bootloader starts. Loads stay off only if every `EN` is on a pin from the first row [above](#io-pins) |
 
 ## Firmware
 
 1. Use VOS1, {{design.f_cpu_hz*1e-6:g}} MHz at most, brown-out level 3, and the watchdog.
 2. Turn on clock security, and fall back to the internal oscillator if the crystal stops.
 3. After any reset keep every load off, then turn loads on one at a time.
-4. If the SPI bus jams, turn every load off. One jammed chip blocks all readings.
+4. If the SPI bus jams, turn every load off.
 5. Use the slowest pin drive on the chip selects, which have no series resistors.
 
 ## Open Risks
 
-- **Firmware cannot turn off an `EN` pin that is stuck high.** Emergency power removal belongs to the rack.
-- **SPI timing at {{design.spi_hz*1e-6:g}} MHz rests on assumed wiring (E).** Measure `SCLK` on the first board, before raising the speed.
-- **Crystal capacitors C22 and C23 are a first value.** Retrim them after layout, and measure the crystal drive: at most 100 µW.
+- **SPI timing at {{design.spi_hz*1e-6:g}} MHz rests on assumed wiring (E).** Do not raise the speed before it is measured.
+- **Crystal capacitors C22 and C23 are a first value.** Retrim them after layout.
 - **Capacitance lost to DC voltage is not in the analysis yet.** This affects the reference capacitor C20 most.
-- **Board temperature is a requirement on the layout, not a result.** Measure it on the first board.
+- **Board temperature is a requirement on the layout, not a result.**
 - **ADC accuracy is not guaranteed.** The datasheet gives typical figures only.
+
+**On the first board:**
+
+- Measure `SCLK` at the farthest SPI chip, with every chip fitted. It must stay high for at least {{limit.SPI-EDGE*1e9:g}} ns.
+- Measure the crystal drive: at most 100 µW.
+- Measure the board temperature at the chip with everything running: at most {{design.ta_max_c:g}} °C.
