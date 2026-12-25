@@ -1,0 +1,142 @@
+# LM65635Buck3V3 requirements (grill 2026-12-24/25, approved by the engineer 2026-12-25; unreviewed, /review stamps them).
+# limit: a number in `unit`, a library row "<Value>:<key>.<min|typ|max>" or "design:<key>" (topology.toml [design]).
+# Margin >= 0 passes (eda.report).
+#
+# FUNCTION: makes 3.3 V at up to 3 A from a 10.8 to 37.8 V supply: the switched channels' bus, or a separate 12 V or 24 V rail with
+#   the same ground.
+# PORTS: VIN (in), GND, V3V3 (out), EN (in, on by default), PGOOD (open drain, high = good, pulled up to V3V3).
+# USE: on a HighSideSwitchMonitor board VIN is BUS_IN, ahead of the switches. SECOND CASE: a regulated 12 V rail, 0.5 A load, no other bulk
+#   capacitor.
+# BOARD RULES
+#   EN is not a logic pin: the divider holds it at several volts, more at a higher VIN. Drive it only with an open-drain transistor.
+#   VIN stays at or below vin_pk_v, transients included. No live connection (plug, switch, relay) to a supply above about 30 V unless the
+#     board has bulk capacitance: the cable and the ceramic input capacitors ring to about twice the supply (ESTIMATE).
+#   Board next to the regulator and the inductor at or below ta_max_c with the block running at full load: needs copper under the thermal pad.
+#   Tie the FB pin straight to ground in copper: it selects the fixed 3.3 V output (OI-fb-open).
+# OUT OF SCOPE (owner): fuse, reverse polarity, surges, connector ESD, bulk capacitors (board); back-feeding V3V3, a 48 V bus, telemetry,
+#   battery backup, other output voltages, a filtered analog 3.3 V, clock sync (not supported); layout (not started).
+#
+# DECIDED BY THE ENGINEER 2026-12-24/25: no electrolytic, TVS or damping parts in the block; fixed-frequency mode, because 0 to 5 kHz ADCs
+#   must not see light-load ripple in their band (they use their own references); automatic retry on overload; the library's 22 uF output
+#   capacitor without soft terminations: keep it away from board edges, connectors and screw holes.
+# SUPPLY AND MANUFACTURING: LM65635SRZTRQ1 single source, Active (DS packaging addendum); leadless with a thermal pad: hot-air rework, X-ray for
+#   voids. XAL6060-682ME single source, no second source checked. Everything else is a commodity part.
+# ACCEPTED RISKS (engineer 2026-12-25): a shorted high-side FET in the regulator puts VIN on V3V3; EN divider bottom resistor open: the block
+#   runs but starts at a few volts; input capacitor short: the board fuse opens; output short: retries until it clears.
+#
+# PLACEHOLDER (engineer 2026-12-25): the 100 V input capacitors C_IN, Murata GCJ32DR72A225KA01L (2.2 uF, 100 V, X7R, 1210, soft termination),
+#   four of them, are NOT in the library, so they have no role in topology.toml and no requirement here. THE BLOCK IS NOT RELEASABLE until
+#   OI-cin closes: import the part, add the roles and connections, add CIN-RMS (ripple current at iout_max_a and vin_lo_v within its rating) and
+#   check its capacitance under DC bias.
+# OPEN: OI-cin (above);
+#   OI-bus-dip (a cable short on a switch channel pulls a low bus down far enough to stop this block; STM32H723Core asks that 3.3 V stays in
+#     range. HighSideSwitchMonitor's fault_far model, all its corners, ESTIMATE: lowest bus about 0 V from 10.8 V, 5.2 V from 14 V, 11.4 V from
+#     18 V. C_EN holds EN through a dip, but below about 14 V VIN itself is too low. BUS-DIP-EN and BUS-DIP-VIN are left out until the
+#     engineer decides);
+#   OI-inhf-pulse (self-heating and pulse-voltage rows of the 100 nF input capacitors, which carry switching current: a requirement or an
+#     exclusion, the engineer's decision);
+#   OI-fb-open (output voltage if FB loses its ground: not found in the datasheet); OI-loop (the load-step results assume a loop crossover, TI
+#     gives none: measure); OI-stock (no distributor stock found for LM65635SRZTRQ1); OI-3d (no 3D model of the regulator; its footprint was
+#     drawn from the datasheet: review it).
+
+[[req]]
+id = "VOUT-STEADY"
+statement = "Largest deviation of V3V3 from vout_nom_v in steady state, as a fraction: regulator accuracy over temperature plus half the output ripple, vin_lo_v to vin_hi_v, 0 to iout_max_a (ESTIMATE: typical DC bias curve of C_OUT, tolerance and temperature on top)"
+limit = "design:vout_tol"
+unit = "1"
+
+[[req]]
+id = "VOUT-STEP-CORE"
+statement = "Largest deviation of V3V3 from vout_nom_v, as a fraction, with a load step of istep_core_a up or down on top of VOUT-STEADY (ESTIMATE: loop crossover fc_frac of the switching frequency, OI-loop)"
+limit = "design:vout_tol"
+unit = "1"
+
+[[req]]
+id = "VOUT-STEP-MAX"
+statement = "Largest deviation of V3V3 from vout_nom_v, as a fraction, with a load step of istep_max_a up or down, to or from iout_max_a, on top of VOUT-STEADY (ESTIMATE: as VOUT-STEP-CORE)"
+limit = "design:vout_tol_step"
+unit = "1"
+
+[[req]]
+id = "PG-STEP"
+statement = "Time V3V3 spends below the highest PGOOD falling threshold after a load step of istep_max_a, within the shortest PGOOD deglitch time: a load step never resets the MCU (ESTIMATE: as VOUT-STEP-CORE)"
+limit = "LM65635-Q1:tpg_deglitch_f_full.min"
+unit = "us"
+
+[[req]]
+id = "UVLO-RISE"
+statement = "VIN at which the block starts, worst corner (EN threshold, divider resistors aged, EN pin leakage), below vin_lo_v with 0.2 V margin: turn-on guaranteed"
+limit = 10.6
+unit = "V"
+
+[[req]]
+id = "UVLO-FALL"
+statement = "VIN at which the block stops, worst corner (as UVLO-RISE), below vin_lo_v with 0.2 V margin: a steady lowest bus never turns it off"
+limit = 10.6
+unit = "V"
+
+[[req]]
+id = "VIN-PK"
+statement = "Highest transient VIN (vin_pk_v, under 100 ms, the board's limit) within the regulator's transient rating"
+limit = "LM65635-Q1:rec_vin_100ms.max"
+unit = "V"
+
+[[req]]
+id = "EN-PK"
+statement = "EN pin voltage at vin_pk_v with the divider's bottom resistor open (the pin then follows VIN), within its transient rating"
+limit = "LM65635-Q1:rec_en_100ms.max"
+unit = "V"
+
+[[req]]
+id = "IOUT"
+statement = "Highest load current within the regulator's recommended output current"
+limit = "LM65635-Q1:rec_iout.max"
+unit = "A"
+
+[[req]]
+id = "IL-PEAK"
+statement = "Peak inductor current at iout_max_a and vin_hi_v, lowest inductance and switching frequency, below the lowest high-side current limit"
+limit = "LM65635-Q1:ihs_lim_full.min"
+unit = "A"
+
+[[req]]
+id = "L-SAT"
+statement = "Highest high-side current limit (overload or shorted output) below the inductor's saturation current (30 % drop, typical, 25 degC: the datasheet gives no minimum; ESTIMATE)"
+limit = "XAL6060-682ME:isat.typ"
+unit = "A"
+
+[[req]]
+id = "L-VOLT"
+statement = "Voltage across the inductor at vin_pk_v with the output shorted, within its operating voltage"
+limit = "XAL6060-682ME:v_op.max"
+unit = "V"
+
+[[req]]
+id = "L-TEMP"
+statement = "Inductor temperature at ta_max_c and iout_max_a, rise from the datasheet RMS current rows, within its maximum part temperature (ESTIMATE: typical rows, core loss not included)"
+limit = "XAL6060-682ME:t_part.max"
+unit = "degC"
+
+[[req]]
+id = "TON-MIN"
+statement = "Shortest on-time the converter needs (lowest output voltage, vin_hi_v, highest frequency of the 400 kHz setting, fsw3_fpwm_full.max), at or above the regulator's longest minimum on-time: no skipped pulses"
+limit = "LM65635-Q1:ton_min_fpwm_full.max"
+unit = "ns"
+
+[[req]]
+id = "TJ-MAX"
+statement = "Regulator junction temperature at iout_max_a and vin_hi_v from the board at ta_max_c (junction-to-board resistance), all converter loss in the regulator (ESTIMATE: efficiency eff_min, typical thermal resistance)"
+limit = "design:tj_max_c"
+unit = "degC"
+
+[[req]]
+id = "PG-PULLUP"
+statement = "PGOOD pull-up resistance, worst corner, at or above the lowest recommended value"
+limit = "LM65635-Q1:rec_rpu_pg.min"
+unit = "kohm"
+
+[[req]]
+id = "PG-VPU"
+statement = "Highest V3V3 during a load step (the PGOOD pull-up rail) within the recommended pull-up voltage"
+limit = "LM65635-Q1:rec_vpu_pg.max"
+unit = "V"

@@ -98,3 +98,15 @@ def test_draft_block_without_analysis(tmp_path):
     assert unknown == [] and {r["status"] for r in lines} <= {"stress", "OPEN"}
     assert any(r["key"] == "soa_tc25_*" and r["status"] == "OPEN" for r in lines)
     assert coverage.main([str(d)]) == 1
+
+
+def test_family_role_takes_the_variant_its_mpn_orders(tmp_path):
+    d = tmp_path / "Fam"
+    d.mkdir()
+    (d / "topology.toml").write_text('[role.U]\npart = "LM656x5-Q1"\nmpn = "LM65635SRZTRQ1"\n')
+    lines, unknown = coverage.coverage(d)
+    assert not unknown and {r["value"] for r in lines} == {"LM656x5-Q1"}
+    assert "rec_iout" in {r["key"] for r in lines}  # a row only the variants have
+    assert coverage.role_variant("LM656x5-Q1", "LM65645SRZTRQ1") == "LM65645-Q1"
+    assert coverage.role_variant("LM65635-Q1", "") == "LM65635-Q1"
+    assert coverage.role_variant("ERJ-3EKF", "ERJ3EKF1002V") is None

@@ -18,6 +18,10 @@ pn = "ERA3AEB1332V"
 series = "Panasonic/ERA-3AEB"
 
 [[part]]
+pn = "ERA3AEB153V"
+series = "Panasonic/ERA-3AEB"
+
+[[part]]
 pn = "ERA3AEB1693V"
 series = "Panasonic/ERA-3AEB"
 
@@ -4322,8 +4326,16 @@ pn = "GCM21BR71H474KA55L"
 series = "Murata/GCM21B"
 
 [[part]]
+pn = "GCM21BR72A104KA37L"
+series = "Murata/GCM21B"
+
+[[part]]
 pn = "GCM31CR71C475KA37L"
 series = "Murata/GCM31C"
+
+[[part]]
+pn = "GCM32ER71C226KE19L"
+series = "Murata/GCM32E"
 
 [[part]]
 pn = "WSK25125L000FEA"

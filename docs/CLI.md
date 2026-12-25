@@ -856,7 +856,8 @@ So the block as designed does not carry to a 48 V board.
 ### Rating coverage (eda.coverage)
 
 `eda.coverage <folder>` takes a draft folder holding only a `topology.toml` (no requirements or analysis yet): every
-row then starts OPEN or `stress`, which is the list a new block's grill works through.
+row then starts OPEN or `stress`, which is the list a new block's grill works through. A role of a family part is checked as the
+variant its `mpn` orders.
 
 Every limiting row of every part a block's topology names (abs_max and rec_op rows that apply to the role's
 orderable, and SOA curve families), and what checks it: `limit <ID>` (a requirement's limit), `read` (the analysis

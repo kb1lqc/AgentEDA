@@ -1,0 +1,186 @@
+# LM65635Buck3V3: a 3.3 V, 3 A buck converter from a 10.8 to 37.8 V supply, LM65635-Q1 with the fixed 3.3 V output at 400 kHz.
+# Scope, ports, board rules and open items: requirements.toml header. Approved by the engineer 2026-12-25 (/grill-block).
+# `design` of a role: the [design] keys that repeat what its MPN says (eda.roles compares them; {} = the analysis uses none).
+# NO ROLE YET: C_IN1 to C_IN4, 2.2 uF 100 V, placeholder GCJ32DR72A225KA01L, VIN to GND, two at each VIN/PGND pin pair: not in the library (OI-cin).
+
+[role.U]
+part = "LM656x5-Q1"
+mpn = "LM65635SRZTRQ1"
+
+[role.L1]
+part = "XAL6060"
+mpn = "XAL6060-682MEC"
+
+[role.C_OUT1]
+part = "GCM32E"
+mpn = "GCM32ER71C226KE19L"
+design = {value = "cout_f", tolerance = "cout_tolerance", voltage = "cout_rated_v", dielectric = "cout_dielectric"}
+
+[role.C_OUT2]
+part = "GCM32E"
+mpn = "GCM32ER71C226KE19L"
+design = {value = "cout_f", tolerance = "cout_tolerance", voltage = "cout_rated_v", dielectric = "cout_dielectric"}
+
+[role.C_OUT3]
+part = "GCM32E"
+mpn = "GCM32ER71C226KE19L"
+design = {value = "cout_f", tolerance = "cout_tolerance", voltage = "cout_rated_v", dielectric = "cout_dielectric"}
+
+[role.C_OUT4]
+part = "GCM32E"
+mpn = "GCM32ER71C226KE19L"
+design = {value = "cout_f", tolerance = "cout_tolerance", voltage = "cout_rated_v", dielectric = "cout_dielectric"}
+
+[role.C_OUT5]
+part = "GCM32E"
+mpn = "GCM32ER71C226KE19L"
+design = {value = "cout_f", tolerance = "cout_tolerance", voltage = "cout_rated_v", dielectric = "cout_dielectric"}
+
+[role.C_OUT6]
+part = "GCM32E"
+mpn = "GCM32ER71C226KE19L"
+design = {value = "cout_f", tolerance = "cout_tolerance", voltage = "cout_rated_v", dielectric = "cout_dielectric"}
+
+[role.C_INHF1]
+part = "GCM21B"
+mpn = "GCM21BR72A104KA37L"
+design = {}
+
+[role.C_INHF2]
+part = "GCM21B"
+mpn = "GCM21BR72A104KA37L"
+design = {}
+
+[role.R_ENT]
+part = "ERA-3AEB"
+mpn = "ERA3AEB104V"
+design = {value = "r_ent_ohm"}
+
+[role.R_ENB]
+part = "ERA-3AEB"
+mpn = "ERA3AEB153V"
+design = {value = "r_enb_ohm"}
+
+[role.C_EN]
+part = "GCM188"
+mpn = "GCM188R71H104KA57D"
+design = {value = "c_en_f"}
+
+[role.C_BOOT]
+part = "GCM188"
+mpn = "GCM188R71H104KA57D"
+design = {}
+
+[role.C_VCC]
+part = "GCM188"
+mpn = "GCM188R71C105KA64D"
+design = {}
+
+[role.R_PG]
+part = "ERA-3AEB"
+mpn = "ERA3AEB103V"
+design = {value = "r_pg_ohm"}
+
+[[connect]]
+id = "VIN"
+what = "both VIN pins, their 100 V bypass and the EN divider top on VIN (C_IN joins here: OI-cin)"
+contains = ["U.VIN1", "U.VIN2", "C_INHF1.1", "C_INHF2.1", "R_ENT.1"]
+
+[[connect]]
+id = "GND"
+what = "grounds, thermal pad and capacitor returns; FB tied to ground selects the fixed 3.3 V output"
+contains = ["U.PGND1", "U.PGND2", "U.DAP", "U.FB", "C_INHF1.2", "C_INHF2.2", "R_ENB.2", "C_EN.2", "C_VCC.2", "C_OUT1.2", "C_OUT2.2", "C_OUT3.2", "C_OUT4.2", "C_OUT5.2", "C_OUT6.2"]
+
+[[connect]]
+id = "SW"
+what = "both SW pins, the inductor's start lead (pin 1, lowest EMI) and the bootstrap return, nothing else"
+exact = ["U.SW1", "U.SW2", "L1.1", "C_BOOT.2"]
+
+[[connect]]
+id = "BOOT"
+what = "bootstrap capacitor alone on BOOT"
+exact = ["U.BOOT", "C_BOOT.1"]
+
+[[connect]]
+id = "V3V3"
+what = "inductor output, output capacitors, BIAS (senses the output in fixed mode) and the PGOOD pull-up"
+contains = ["L1.2", "U.BIAS", "R_PG.2", "C_OUT1.1", "C_OUT2.1", "C_OUT3.1", "C_OUT4.1", "C_OUT5.1", "C_OUT6.1"]
+
+[[connect]]
+id = "EN"
+what = "EN divider middle with its filter capacitor; the EN port joins here"
+contains = ["U.EN/UVLO", "R_ENT.2", "R_ENB.1", "C_EN.1"]
+
+[[connect]]
+id = "VCC"
+what = "VCC with its capacitor; MODE/SYNC on VCC: fixed-frequency mode; RT on VCC: 400 kHz; no other load"
+exact = ["U.VCC", "U.MODE/SYNC", "U.RT", "C_VCC.1"]
+
+[[connect]]
+id = "PGOOD"
+what = "open-drain power good with its pull-up"
+contains = ["U.PG", "R_PG.1"]
+
+[design]
+vin_lo_v = 10.8
+vin_hi_v = 37.8
+vin_pk_v = 60.0
+vout_nom_v = 3.3
+vout_tol = 0.03
+vout_tol_step = 0.05
+iout_max_a = 3.0
+istep_core_a = 0.6
+istep_max_a = 1.5
+ta_min_c = 0.0
+ta_max_c = 70.0
+tj_max_c = 125.0
+cout_f = 2.2e-05
+cout_tolerance = "+/-10%"
+cout_rated_v = 16.0
+cout_dielectric = "X7R"
+n_cout = 6
+r_ent_ohm = 100000.0
+r_enb_ohm = 15000.0
+c_en_f = 1e-07
+r_pg_ohm = 10000.0
+fc_frac = 0.1
+eff_min = 0.85
+
+[basis]
+vin_lo_v = "engineer 2026-12-25 (/grill-block): lowest bus of HighSideSwitchMonitor, 12 V -10 %. Parameter"
+vin_hi_v = "engineer 2026-12-25 (/grill-block): highest bus of HighSideSwitchMonitor, 36 V +5 %. Parameter"
+vin_pk_v = "engineer 2026-12-25 (/grill-block): highest VIN, transients included; set by the inductor's operating voltage (XAL6060:v_op). The board holds it"
+vout_nom_v = "fixed 3.3 V output of the regulator"
+vout_tol = "engineer 2026-12-25 (/grill-block): +/-3 %, the V3V3 range of HighSideSwitchMonitor and STM32H723Core, ripple and their load steps included"
+vout_tol_step = "engineer 2026-12-25 (/grill-block): +/-5 % during a step of istep_max_a"
+iout_max_a = "engineer 2026-12-25 (/grill-block): up to about 3 A. Parameter"
+istep_core_a = "STM32H723Core requirements header: its supply budget, taken as one full step"
+istep_max_a = "engineer 2026-12-25 (/grill-block): largest sudden load change. Parameter"
+ta_min_c = "engineer 2026-12-25 (/grill-block): local board temperature at the part"
+ta_max_c = "engineer 2026-12-25 (/grill-block): local board temperature at the part. Parameter"
+tj_max_c = "engineer 2026-12-25 (/grill-block): design limit, below the 150 degC rating"
+cout_f = "DESIGN CHOICE 2026-12-25: six 22 uF; their typical capacitance at 3.3 V reaches the 94 uF of LM656x5-Q1 DS Table 8-1 (3.3 V, 400 kHz, LM6xx35)"
+cout_tolerance = "library part GCM32ER71C226KE19L"
+cout_rated_v = "library part GCM32ER71C226KE19L"
+cout_dielectric = "library part GCM32ER71C226KE19L"
+n_cout = "DESIGN CHOICE 2026-12-25: number of C_OUT roles"
+r_ent_ohm = "DESIGN CHOICE 2026-12-25: E96 divider that holds UVLO-RISE with 0.1 % resistors"
+r_enb_ohm = "DESIGN CHOICE 2026-12-25: as r_ent_ohm; DS 8.2.2.8 asks for 10 to 100 kohm"
+c_en_f = "engineer 2026-12-25 (/grill-block): holds EN through a short bus dip (OI-bus-dip)"
+r_pg_ohm = "DESIGN CHOICE 2026-12-25: PGOOD pull-up, as the other blocks' open-drain pull-ups; the DS pin table suggests 100 kohm, the recommended minimum is 4 kohm"
+fc_frac = "ASSUMPTION: loop crossover as a fraction of the switching frequency (OI-loop)"
+eff_min = "ASSUMPTION: lowest efficiency at iout_max_a and vin_hi_v; the typical 36 V curve reads about 0.89 at 3 A (LM656x5-Q1 DS p.35, Fig 8-12, Auto mode, 25 degC; at 3 A Auto mode also runs at the fixed frequency)"
+
+[coverage]
+"LM656x5-Q1:abs_tstg" = "accepted by the engineer 2026-12-25: storage, ESD and soldering; owner: assembly"
+"LM656x5-Q1:esd_cdm_other" = "accepted by the engineer 2026-12-25: storage, ESD and soldering; owner: assembly"
+"LM656x5-Q1:esd_hbm" = "accepted by the engineer 2026-12-25: storage, ESD and soldering; owner: assembly"
+"LM656x5-Q1:esd_cdm_corner" = "accepted by the engineer 2026-12-25: storage, ESD and soldering; owner: assembly"
+"LM656x5-Q1:abs_sw_10ns" = "accepted by the engineer 2026-12-25: switch-node spikes, measure on the first board; owner: layout"
+"XAL6060:t_stg" = "accepted by the engineer 2026-12-25: storage, ESD and soldering; owner: assembly"
+"XAL6060:t_stg_tape" = "accepted by the engineer 2026-12-25: storage, ESD and soldering; owner: assembly"
+"XAL6060:reflow" = "accepted by the engineer 2026-12-25: storage, ESD and soldering; owner: assembly"
+"GCM188:self_heating" = "accepted by the engineer 2026-12-25: pulse or overload rating of a small part; owner: module"
+"GCM188:ac_peak" = "accepted by the engineer 2026-12-25: pulse or overload rating of a small part; owner: module"
+"ERA-3AEB:v_overload" = "accepted by the engineer 2026-12-25: pulse or overload rating of a small part; owner: module"
+"ERA-3AEB:rcwv_rule" = "accepted by the engineer 2026-12-25: pulse or overload rating of a small part; owner: module"
