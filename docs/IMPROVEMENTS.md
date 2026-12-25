@@ -31,3 +31,8 @@ is deleted when it is done or declined. Numbers come from the script or page nam
     `eda.intake` therefore asks nothing about them. A count of the printed lines against the rows read would turn each gap into a question.
 11. **Coilcraft inductance curves.** `eda.extract.curves` cannot read the L vs current graphs of the XAL60xx sheet (p.3: tick labels do not
     stand at grid lines), so the library holds only the 30 % drop point (`isat`).
+12. **Abracon ARJM11A1-009-AB-EW2 has no 3D model.** A STEP file from Abracon would let `eda.step` check it and show how far the EMI fingers stand out.
+13. **Draw a symbol by script.** KiCad has no DP83826 symbol, so its box symbol was generated from the pin table once. A command in
+    `eda/` that does this from the `[[pin]]` rows would serve the next part without a vendor symbol.
+14. **TI tables with section headings** (DP83826 supply, timing and crystal tables): the row reader drops the heading that tells two
+    equal rows apart, and garbles subscripts such as `I(VDDIO=3V3)`. Those rows were written by hand from the page images.

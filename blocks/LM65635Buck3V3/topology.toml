@@ -1,7 +1,7 @@
 # LM65635Buck3V3: a 3.3 V, 3 A buck converter from a 10.8 to 37.8 V supply, LM65635-Q1 with the fixed 3.3 V output at 400 kHz.
 # Scope, ports, board rules and open items: requirements.toml header. Approved by the engineer 2026-12-25 (/grill-block).
 # `design` of a role: the [design] keys that repeat what its MPN says (eda.roles compares them; {} = the analysis uses none).
-# NO ROLE YET: C_IN1 to C_IN4, 2.2 uF 100 V, placeholder GCJ32DR72A225KA01L, VIN to GND, two at each VIN/PGND pin pair: not in the library (OI-cin).
+# NO ROLE YET: C_IN1 and C_IN2, 4.7 uF 100 V, placeholder GCM32DC72A475KE02L, VIN to GND, one at each VIN/PGND pin pair: not in the library (OI-cin).
 
 [role.U]
 part = "LM656x5-Q1"

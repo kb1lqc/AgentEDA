@@ -1,0 +1,13 @@
+# Lifecycle of TPD4E05U06DQA (python -m eda.lc). Edited only by eda.lc; promote is the engineer's.
+
+[[rev]]
+n = 1
+hash = "ce0efa2209d3d74a71ed15dd369d1468ce5096d92d41f3f3ef47f5a74a380c83"
+state = "Draft"
+
+[[rev.history]]
+from = ""
+to = "Draft"
+who = "eda.lc"
+date = "2026-12-25"
+reason = "python -m eda.newpart"

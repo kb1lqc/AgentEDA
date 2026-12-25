@@ -48,6 +48,7 @@ ASCII = [("\u00b0", "deg"), ("\u2103", "degC"), ("\u00b1", "+/-"), ("\u00b5", "u
 TEMP = re.compile(r"T([AJC]|amb|case)?\s*=\s*([-+]?\d+)\s*(?:degC)?\s*(?:to|\.\.\.?)\s*([-+]?\d+)\s*degC", re.I)
 TEMP2 = re.compile(r"([-+]?\d+)\s*(?:degC)?\s*<=?\s*T([AJC]|amb)?\s*<=?\s*([-+]?\d+)\s*degC", re.I)
 TEMP3 = re.compile(r"temperature\s*(?:\(T([AJC])\)\s*)?range\s*(?:of|from|:)?\s*([-+]?\d+)\s*(?:degC)?\s*to\s*([-+]?\d+)\s*degC", re.I)
+TEMP4 = re.compile(r"over the (?:full|entire)\s+([-+]?\d+)\s*(?:degC)?\s*to\s*([-+]?\d+)\s*degC\s+[a-z -]*temperature\s+range", re.I)
 AT25 = re.compile(r"T(?:[AJC]|amb|case|pcb)?\s*=\s*\+?25\s*degC", re.I)
 ALONE = re.compile(r"T([AJC]|amb|case)?\s*=\s*([-+]?\d+)\s*degC(?!\s*to)", re.I)
 
@@ -100,9 +101,9 @@ def scope_of(row, kind, rules, span):
         return "na"
     own, table = plain(row["conditions"]), plain(row["table_conditions"])
     for text in (own, table):
-        m, n = TEMP.search(text) or TEMP3.search(text), TEMP2.search(text)
-        if m or n:
-            lo, hi = (int(m[2]), int(m[3])) if m else (int(n[1]), int(n[3]))
+        m, n, k = TEMP.search(text) or TEMP3.search(text), TEMP2.search(text), TEMP4.search(text)
+        if m or n or k:
+            lo, hi = (int(m[2]), int(m[3])) if m else (int(n[1]), int(n[3])) if n else (int(k[1]), int(k[2]))
             if text is table and AT25.search(text) and re.search(r"(?i)typical", text) and \
                     not {"min", "max"} & set(row["cells"]):
                 return "25C"  # 'typical values at 25 degC' of a full-range table
@@ -200,6 +201,11 @@ def span_of(rows):
                 (found if rec else other).setdefault((r["symbol"] or r["name"])[:2].upper(), (c["min"][0], c["max"][0]))
             except (ValueError, KeyError, TypeError):
                 pass
+    if not found:  # no row for it: the line above the operating conditions table ('over the ... temperature range of')
+        for r in rows:
+            m = TEMP3.search(plain(r["table_conditions"])) if re.search(KINDS[1][1], r["table"]) else None
+            if m:
+                return int(m[2]), int(m[3])
     found = found or other  # an absolute maximum range only where no operating conditions table prints one
     return found.get("TA") or found.get("TJ") or next(iter(found.values()), None)
 

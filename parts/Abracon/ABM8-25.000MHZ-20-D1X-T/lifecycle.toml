@@ -1,0 +1,13 @@
+# Lifecycle of ABM8-25.000MHZ-20-D1X-T (python -m eda.lc). Edited only by eda.lc; promote is the engineer's.
+
+[[rev]]
+n = 1
+hash = "6904aaab2eda6cf9f8ba5b65eaa83ac112fa74e99ff0c7b2a712ad869ed4f227"
+state = "Draft"
+
+[[rev.history]]
+from = ""
+to = "Draft"
+who = "eda.lc"
+date = "2026-12-25"
+reason = "python -m eda.newpart"

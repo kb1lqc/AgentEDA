@@ -27,11 +27,10 @@
 #   a cable short on a switch channel may pull a 12 V bus low enough to stop this block and reset the MCU (engineer 2026-12-25: industrial
 #   hardware, no fault tolerance requirement).
 #
-# PLACEHOLDER (engineer 2026-12-25): the 100 V input capacitors C_IN, Murata GCJ32DR72A225KA01L (2.2 uF, 100 V, X7R, 1210, soft termination),
-#   four of them, are NOT in the library, so they have no role in topology.toml and no requirement here. THE BLOCK IS NOT RELEASABLE until
-#   OI-cin closes: import the part, add the roles and connections, add CIN-RMS (ripple current at iout_max_a and vin_lo_v within its rating) and
-#   check its capacitance under DC bias. FOUR ARE TOO FEW: the datasheet requires at least 2 x 4.7 uF ceramic (DS p.31, 8.2.2.6) and four give
-#   8.8 uF before any derating, so the import must be a larger value or more of them.
+# PLACEHOLDER: the 100 V input capacitors C_IN, Murata GCM32DC72A475KE02L (4.7 uF, 100 V, X7S, 1210; part chosen by the engineer 2026-12-25), two of
+#   them, the datasheet's minimum of 2 x 4.7 uF (DS p.31, 8.2.2.6), are NOT in the library, so they have no role in topology.toml and no
+#   requirement here. THE BLOCK IS NOT RELEASABLE until OI-cin closes: import the part, add the roles and connections, add CIN-RMS (ripple
+#   current at iout_max_a and vin_lo_v within its rating) and check its capacitance under DC bias (four if two are marginal).
 # OPEN: OI-cin (above);
 #   OI-inhf-pulse (self-heating and pulse-voltage rows of the 100 nF input capacitors, which carry switching current: a requirement or an
 #     exclusion, the engineer's decision);

@@ -1,0 +1,492 @@
+# TPD4E05U06DQA: Texas Instruments 4-channel ESD array. Source: TPDxE05U06 datasheet SLVSBO7O (Rev. O, August 2024); hand rows read from the page images 2026-12-25.
+# The sheet covers three parts: rows of TPD1E05U06 (DPY, DYA) and TPD6E05U06 (RVZ) are left out.
+# Symbol TPD4E05U06DQA, footprint USON-10_2.5x1.0mm_P0.5mm and 3D model from the KiCad library (NOTICE.md); pads edited to TI's land drawing DQA0010A (DS p.29).
+# Open item: the sheet prints two outlines for DQA, DQA0010A (2015) and DQA0010B (2023, pins 3 and 8 joined under the body), and does not say which one
+#   an orderable has. The eight signal and NC lands are the same; B also draws copper between pads 3 and 8. Both pads are GND: join them on the board.
+# Clamp voltages are typical only: the sheet prints no maximum.
+
+[part]
+value           = "TPD4E05U06DQA"
+mpn             = "TPD4E05U06DQAR"
+alternates      = ["TPD4E05U06DQARG4"]
+manufacturer    = "Texas Instruments"
+description     = "4-channel unidirectional ESD protection array, 5.5 V working voltage, 0.5 pF, flow-through USON-10"
+category        = "tvs_diode_array"
+package         = "USON-10 (DQA), 2.5 x 1.0 mm, 0.5 mm pitch"
+datasheet_url   = "https://www.ti.com/lit/ds/symlink/tpd4e05u06.pdf"
+datasheet_file  = "docs/datasheets/tpd4e05u06.pdf"
+datasheet_rev   = "SLVSBO7O"
+datasheet_date  = "2024-08"
+kicad_symbol    = "TPD4E05U06DQA.kicad_sym"
+kicad_footprint = "TPD4E05U06DQA.kicad_mod"
+step            = "TPD4E05U06DQA.step"
+
+[ratings]
+VR = "vio_rec"
+VBR = "vbr"
+VC = "vclamp_io_5a"
+Ipp = "ipp_surge"
+Temperature = "ta_rec"
+
+[[pin]]
+number   = "1"
+name     = "D1+"
+type     = "passive"
+function = "ESD protected channel; place close to the connector"
+cite     = "DS p.4, Table 4-2. Pin Functions TPD4E05U06 DQA, D1+ (pin 1)"
+
+[[pin]]
+number   = "2"
+name     = "D1-"
+type     = "passive"
+function = "ESD protected channel; place close to the connector"
+cite     = "DS p.4, Table 4-2. Pin Functions TPD4E05U06 DQA, D1- (pin 2)"
+
+[[pin]]
+number   = "3"
+name     = "GND"
+type     = "power_in"
+function = "Ground"
+cite     = "DS p.4, Table 4-2. Pin Functions TPD4E05U06 DQA, GND (pin 3)"
+
+[[pin]]
+number   = "4"
+name     = "D2+"
+type     = "passive"
+function = "ESD protected channel; place close to the connector"
+cite     = "DS p.4, Table 4-2. Pin Functions TPD4E05U06 DQA, D2+ (pin 4)"
+
+[[pin]]
+number   = "5"
+name     = "D2-"
+type     = "passive"
+function = "ESD protected channel; place close to the connector"
+cite     = "DS p.4, Table 4-2. Pin Functions TPD4E05U06 DQA, D2- (pin 5)"
+
+[[pin]]
+number   = "6"
+name     = "NC"
+type     = "free"
+function = "Not connected inside; used for straight-through routing of the line on the opposite pad. May be left floating or grounded"
+cite     = "DS p.4, Table 4-2. Pin Functions TPD4E05U06 DQA, NC (pin 6)"
+
+[[pin]]
+number   = "7"
+name     = "NC"
+type     = "free"
+function = "Not connected inside; used for straight-through routing of the line on the opposite pad. May be left floating or grounded"
+cite     = "DS p.4, Table 4-2. Pin Functions TPD4E05U06 DQA, NC (pin 7)"
+
+[[pin]]
+number   = "8"
+name     = "GND"
+type     = "passive"
+function = "Ground"
+cite     = "DS p.4, Table 4-2. Pin Functions TPD4E05U06 DQA, GND (pin 8)"
+
+[[pin]]
+number   = "9"
+name     = "NC"
+type     = "free"
+function = "Not connected inside; used for straight-through routing of the line on the opposite pad. May be left floating or grounded"
+cite     = "DS p.4, Table 4-2. Pin Functions TPD4E05U06 DQA, NC (pin 9)"
+
+[[pin]]
+number   = "10"
+name     = "NC"
+type     = "free"
+function = "Not connected inside; used for straight-through routing of the line on the opposite pad. May be left floating or grounded"
+cite     = "DS p.4, Table 4-2. Pin Functions TPD4E05U06 DQA, NC (pin 10)"
+
+# No [land] map: the drawing has two pad widths, which eda.kicad.land_check cannot measure. The pads were set to the drawing's numbers.
+
+[param.ipp_eft]
+name       = "Electrical fast transient peak current"
+kind       = "abs_max"
+scope      = "25C"
+max        = 80
+unit       = "A"
+conditions = "IEC 61000-4-4 (5/50 ns); measured at 25 degC (note 3)"
+cite       = "DS p.6, Absolute Maximum Ratings, Electrical Fast Transient"
+unchecked  = "not a voltage; owner: module"
+
+[param.ipp_surge]
+name       = "Peak pulse current"
+kind       = "abs_max"
+scope      = "25C"
+max        = 2.5
+unit       = "A"
+conditions = "IEC 61000-4-5 (8/20 us); measured at 25 degC (note 3)"
+cite       = "DS p.6, Absolute Maximum Ratings, Peak Pulse, IEC 61000-4-5 Current"
+unchecked  = "not a voltage; owner: module"
+
+[param.ppp_surge]
+name       = "Peak pulse power"
+kind       = "abs_max"
+scope      = "25C"
+max        = 40
+unit       = "W"
+conditions = "IEC 61000-4-5 (8/20 us); measured at 25 degC (note 3)"
+cite       = "DS p.6, Absolute Maximum Ratings, Peak Pulse, IEC 61000-4-5 Power"
+unchecked  = "not a voltage; owner: module"
+
+[param.ta_abs]
+name       = "Ambient operating temperature"
+symbol     = "TA"
+kind       = "abs_max"
+scope      = "na"
+min        = -40
+max        = 125
+unit       = "degC"
+conditions = ""
+cite       = "DS p.6, Absolute Maximum Ratings, TA, Ambient Operating Temperature"
+unchecked  = "same range as ta_rec, which is checked"
+
+[param.tstg]
+name       = "Storage temperature"
+symbol     = "Tstg"
+kind       = "abs_max"
+scope      = "na"
+min        = -65
+max        = 155
+unit       = "degC"
+conditions = ""
+cite       = "DS p.6, Absolute Maximum Ratings, Tstg, Storage Temperature"
+unchecked  = "storage; owner: module"
+
+[param.esd_hbm]
+name       = "ESD, human body model"
+symbol     = "V(ESD)"
+kind       = "abs_max"
+scope      = "na"
+min        = -4000
+max        = 4000
+unit       = "V"
+conditions = "HBM per ANSI/ESDA/JEDEC JS-001; DPY, DQA and RVZ"
+cite       = "DS p.6, 5.1 ESD Ratings-JEDEC Specification, V(ESD) DPY, DQA, and RVZ, HBM"
+unchecked  = "handling rating; owner: module"
+
+[param.esd_cdm]
+name       = "ESD, charged device model"
+symbol     = "V(ESD)"
+kind       = "abs_max"
+scope      = "na"
+min        = -1500
+max        = 1500
+unit       = "V"
+conditions = "CDM per JESD22-C101; DPY, DQA and RVZ"
+cite       = "DS p.6, 5.1 ESD Ratings-JEDEC Specification, V(ESD) DPY, DQA, and RVZ, CDM"
+unchecked  = "handling rating; owner: module"
+
+[param.esd_iec_contact]
+name       = "Electrostatic discharge"
+symbol     = "V(ESD)"
+kind       = "abs_max"
+scope      = "na"
+min        = -12000
+max        = 12000
+unit       = "V"
+conditions = "IEC 61000-4-2 contact discharge"
+cite       = "DS p.6, 5.2 ESD Ratings-IEC Specification, Electrostatic discharge, V(ESD), IEC 61000-4-2 contact discharge"
+origin     = "script"
+unchecked  = "ESD pulse rating, not a pin voltage; owner: module"
+
+[param.esd_iec_air]
+name       = "Electrostatic discharge"
+symbol     = "V(ESD)"
+kind       = "abs_max"
+scope      = "na"
+min        = -15000
+max        = 15000
+unit       = "V"
+conditions = "IEC 61000-4-2 air-gap discharge"
+cite       = "DS p.6, 5.2 ESD Ratings-IEC Specification, Electrostatic discharge, V(ESD), IEC 61000-4-2 air-gap discharge"
+origin     = "script"
+unchecked  = "ESD pulse rating, not a pin voltage; owner: module"
+
+[param.vio_rec]
+name       = "Input pin voltage"
+symbol     = "VIO"
+kind       = "rec_op"
+scope      = "na"
+min        = 0
+max        = 5.5
+unit       = "V"
+conditions = ""
+cite       = "DS p.6, Recommended Operating Conditions, Input pin voltage, VIO"
+origin     = "script"
+check_pins = ["D1+", "D1-", "D2+", "D2-"]
+
+[param.ta_rec]
+name       = "Operating free-air temperature"
+symbol     = "TA"
+kind       = "rec_op"
+scope      = "na"
+min        = -40
+max        = 125
+unit       = "degC"
+conditions = ""
+cite       = "DS p.6, Recommended Operating Conditions, Operating free-air temperature, TA"
+origin     = "script"
+check_ambient = true
+
+[param.rthetaja]
+name       = "Junction-to-ambient thermal resistance"
+symbol     = "RthetaJA"
+kind       = "thermal"
+scope      = "na"
+typ        = 327
+unit       = "degC/W"
+conditions = ""
+cite       = "DS p.7, 5.3 Thermal Information, Junction-to-ambient thermal resistance, RthetaJA"
+origin     = "script"
+
+[param.rthetajc_top]
+name       = "Junction-to-case (top) thermal resistance"
+symbol     = "RthetaJC(top)"
+kind       = "thermal"
+scope      = "na"
+typ        = 189.5
+unit       = "degC/W"
+conditions = ""
+cite       = "DS p.7, 5.3 Thermal Information, Junction-to-case (top) thermal resistance, RthetaJC(top)"
+origin     = "script"
+
+[param.rthetajb]
+name       = "Junction-to-board thermal resistance"
+symbol     = "RthetaJB"
+kind       = "thermal"
+scope      = "na"
+typ        = 257.7
+unit       = "degC/W"
+conditions = ""
+cite       = "DS p.7, 5.3 Thermal Information, Junction-to-board thermal resistance, RthetaJB"
+origin     = "script"
+
+[param.psijt]
+name       = "Junction-to-top characterization parameter"
+symbol     = "PsiJT"
+kind       = "thermal"
+scope      = "na"
+typ        = 60.9
+unit       = "degC/W"
+conditions = ""
+cite       = "DS p.7, 5.3 Thermal Information, Junction-to-top characterization parameter, PsiJT"
+origin     = "script"
+
+[param.psijb]
+name       = "Junction-to-board characterization parameter"
+symbol     = "PsiJB"
+kind       = "thermal"
+scope      = "na"
+typ        = 257
+unit       = "degC/W"
+conditions = ""
+cite       = "DS p.7, 5.3 Thermal Information, Junction-to-board characterization parameter, PsiJB"
+origin     = "script"
+
+[param.vrwm]
+name       = "Reverse stand-off voltage"
+symbol     = "VRWM"
+kind       = "electrical"
+scope      = "full"
+max        = 5.5
+unit       = "V"
+conditions = "IIO < 10 uA; over operating free-air temperature range (unless otherwise noted) (table header)"
+cite       = "DS p.7, 5.4 Electrical Characteristics, Reverse stand-off voltage, VRWM, IIO < 10 uA"
+origin     = "script"
+
+[param.vbr]
+name       = "Break-down voltage"
+symbol     = "VBR"
+kind       = "electrical"
+scope      = "full"
+min        = 6.5
+max        = 8.5
+unit       = "V"
+conditions = "IIO = 1 mA; over operating free-air temperature range (unless otherwise noted) (table header)"
+cite       = "DS p.7, 5.4 Electrical Characteristics, Break-down voltage, VBR, IIO = 1 mA"
+origin     = "script"
+
+[param.vclamp_io_1a]
+name       = "Clamp voltage"
+symbol     = "VClamp"
+kind       = "electrical"
+scope      = "full"
+typ        = 10
+unit       = "V"
+conditions = "IPP = 1 A, TLP, from I/O to GND; over operating free-air temperature range (unless otherwise noted) (table header)"
+cite       = "DS p.7, 5.4 Electrical Characteristics, Clamp voltage, VClamp, IPP = 1 A, TLP, from I/O to GND"
+origin     = "script"
+
+[param.vclamp_io_5a]
+name       = "Clamp voltage"
+symbol     = "VClamp"
+kind       = "electrical"
+scope      = "full"
+typ        = 14
+unit       = "V"
+conditions = "IPP = 5 A, TLP, from I/O to GND; over operating free-air temperature range (unless otherwise noted) (table header)"
+cite       = "DS p.7, 5.4 Electrical Characteristics, Clamp voltage, VClamp, IPP = 5 A, TLP, from I/O to GND"
+origin     = "script"
+
+[param.vclamp_gnd_1a]
+name       = "Clamp voltage"
+symbol     = "VClamp"
+kind       = "electrical"
+scope      = "full"
+typ        = 3
+unit       = "V"
+conditions = "IPP = 1 A, TLP, from GND to I/O; over operating free-air temperature range (unless otherwise noted) (table header)"
+cite       = "DS p.7, 5.4 Electrical Characteristics, Clamp voltage, VClamp, IPP = 1 A, TLP, from GND to I/O"
+origin     = "script"
+
+[param.vclamp_gnd_5a]
+name       = "Clamp voltage"
+symbol     = "VClamp"
+kind       = "electrical"
+scope      = "full"
+typ        = 7
+unit       = "V"
+conditions = "IPP = 5 A, TLP, from GND to I/O; over operating free-air temperature range (unless otherwise noted) (table header)"
+cite       = "DS p.7, 5.4 Electrical Characteristics, Clamp voltage, VClamp, IPP = 5 A, TLP, from GND to I/O"
+origin     = "script"
+
+[param.ileak]
+name       = "Leakage current"
+symbol     = "ILEAK"
+kind       = "electrical"
+scope      = "full"
+typ        = 0.01
+max        = 10
+unit       = "nA"
+conditions = "VIO = 2.5 V; over operating free-air temperature range (unless otherwise noted) (table header)"
+cite       = "DS p.7, 5.4 Electrical Characteristics, Leakage current, ILEAK, VIO = 2.5 V"
+origin     = "script"
+
+[param.rdyn_io]
+name       = "Dynamic resistance, I/O to GND"
+symbol     = "RDYN"
+kind       = "electrical"
+scope      = "full"
+typ        = 0.8
+unit       = "ohm"
+conditions = "DQA package, I/O to GND; over operating free-air temperature range (unless otherwise noted) (table header)"
+cite       = "DS p.7, 5.4 Electrical Characteristics, RDYN, DQA package, I/O to GND"
+
+[param.rdyn_gnd]
+name       = "Dynamic resistance, GND to I/O"
+symbol     = "RDYN"
+kind       = "electrical"
+scope      = "full"
+typ        = 0.8
+unit       = "ohm"
+conditions = "DQA package, GND to I/O; over operating free-air temperature range (unless otherwise noted) (table header)"
+cite       = "DS p.7, 5.4 Electrical Characteristics, RDYN, DQA package, GND to I/O"
+
+[param.cl]
+name       = "Line capacitance"
+symbol     = "CL"
+kind       = "electrical"
+scope      = "25C"
+typ        = 0.5
+unit       = "pF"
+conditions = "VIO = 2.5 V, f = 1 MHz, I/O to GND, TPD4E05U06 DQA; taken at 25 degC (note 3)"
+cite       = "DS p.7, 5.4 Electrical Characteristics, CL, TPD4E05U06 DQA package"
+
+[param.dcio]
+name       = "Variation of input capacitance between channels"
+symbol     = "dCIO-TO-GND"
+kind       = "electrical"
+scope      = "full"
+typ        = 0.05
+max        = 0.07
+unit       = "pF"
+conditions = "GND pin = 0 V, f = 1 MHz, VBIAS = 2.5 V, channel x pin to GND minus channel y pin to GND; over operating free-air temperature range (unless otherwise noted) (table header)"
+cite       = "DS p.7, 5.4 Electrical Characteristics, dCIO-TO-GND, Variation of input capacitance"
+
+[param.ccross]
+name       = "Channel to channel input capacitance"
+symbol     = "CCROSS"
+kind       = "electrical"
+scope      = "full"
+typ        = 0.01
+max        = 0.06
+unit       = "pF"
+conditions = "GND Pin = 0 V, f = 1 MHz, VBIAS = 2.5 V, between channel pins; over operating free-air temperature range (unless otherwise noted) (table header)"
+cite       = "DS p.8, 5.4 Electrical Characteristics, Channel to channel input capacitance, CCROSS, GND Pin = 0 V, f = 1 MHz, VBIAS = 2.5 V, between channel pins"
+origin     = "script"
+
+[param.height]
+name       = "Package height"
+kind       = "mechanical"
+scope      = "na"
+max        = 0.55
+unit       = "mm"
+conditions = ""
+cite       = "DS p.28, Package Outline DQA0010A, 0.55 MAX"
+
+[param.length]
+name       = "Body length"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.4
+max        = 2.6
+unit       = "mm"
+conditions = ""
+cite       = "DS p.28, Package Outline DQA0010A, 2.6 / 2.4"
+
+[param.width]
+name       = "Body width"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.9
+max        = 1.1
+unit       = "mm"
+conditions = ""
+cite       = "DS p.28, Package Outline DQA0010A, 1.1 / 0.9"
+
+[param.land_pad_l]
+name       = "Land pad length (across the row)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.565
+unit       = "mm"
+conditions = "all ten pads"
+cite       = "DS p.29, Example Board Layout DQA0010A, Land Pattern Example, 10X (0.565)"
+
+[param.land_pad_w]
+name       = "Land pad width (along the row), signal and NC pads"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.2
+unit       = "mm"
+conditions = "pins 1, 2, 4, 5, 6, 7, 9, 10"
+cite       = "DS p.29, Example Board Layout DQA0010A, Land Pattern Example, 8X (0.2)"
+
+[param.land_gnd_w]
+name       = "Land pad width (along the row), GND pads"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.4
+unit       = "mm"
+conditions = "pins 3 and 8"
+cite       = "DS p.29, Example Board Layout DQA0010A, Land Pattern Example, 2X (0.4)"
+
+[param.land_pitch]
+name       = "Land pad pitch"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.5
+unit       = "mm"
+conditions = ""
+cite       = "DS p.29, Example Board Layout DQA0010A, Land Pattern Example, 4X (0.5)"
+
+[param.land_row_span]
+name       = "Land row span (centre to centre)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.835
+unit       = "mm"
+conditions = ""
+cite       = "DS p.29, Example Board Layout DQA0010A, Land Pattern Example, (0.835)"

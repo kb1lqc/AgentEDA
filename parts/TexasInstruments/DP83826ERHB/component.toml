@@ -1,0 +1,2539 @@
+# DP83826ERHB: Texas Instruments DP83826E 10/100 Ethernet PHY, VQFN-32. Source: DP83826 datasheet SNLS647I (Rev. I, August 2025); hand rows read from the page images 2026-12-25.
+# One sheet for DP83826E (-40 to 105 degC) and DP83826I (-40 to 85 degC); this part is the E. Rows printed for the I only say so.
+# Symbol drawn for this library from Table 5-1 (ENHANCED mode names). Footprint Texas_RHB0032M_VQFN-32-1EP_5x5mm_P0.5mm_EP2.1x2.1mm from the KiCad library (NOTICE.md),
+#   pads edited to TI's land drawing RHB0032M (DS PDF p.112). 3D model: KiCad's RHB0032E, the same body with a larger exposed pad (3.45 mm, not 2.1 mm).
+# MODES: ModeSelect (pin 1) open or pulled up to VDDIO = ENHANCED, tied to GND = BASIC. The modes differ on pins 21, 28, 29, 31, in LED polarity and in the
+#   default pulls of the straps on pins 13, 16 and 30. The pin names and functions here are ENHANCED; BASIC is DS p.7-9, Table 6-1.
+# RMII LEADER: with a 25 MHz crystal the chip gives the 50 MHz reference clock on pin 19 (strap 4, pin 28). RMII leader gives no setup and hold rows of its own.
+# Open items: abs max prints no row for ModeSelect, PWRDN/INT, LED0, CLKOUT/LED1, RBIAS and CEXT. Not stored: "Pulse in burst width" 17 / 33 (no unit
+#   printed) and the empty "Jitter tolerance long term" row (DS p.15, p.17). The 7.6 table prints no temperature, only "verified by design, production or characterization".
+
+[part]
+value           = "DP83826ERHB"
+mpn             = "DP83826ERHBR"
+alternates      = ["DP83826ERHBT"]
+manufacturer    = "Texas Instruments"
+description     = "10/100 Mbit/s Ethernet PHY, MII and RMII, 3.3 V supply, 3.3 V or 1.8 V I/O, -40 to 105 degC"
+category        = "ethernet_phy_transceiver"
+package         = "VQFN-32 (RHB0032M), 5 x 5 mm, 0.5 mm pitch"
+datasheet_url   = "https://www.ti.com/lit/ds/symlink/dp83826e.pdf"
+datasheet_file  = "docs/datasheets/dp83826e.pdf"
+datasheet_rev   = "SNLS647I"
+datasheet_date  = "2025-08"
+temp_grade      = "-40 to 105 degC"
+kicad_symbol    = "DP83826ERHB.kicad_sym"
+kicad_footprint = "DP83826ERHB.kicad_mod"
+step            = "DP83826ERHB.step"
+
+[ratings]
+Supply = "vdda_rec"
+"Supply abs max" = "vdda_abs"
+"I/O supply" = "vddio_3v3_rec"
+Temperature = "ta_rec"
+
+[[pin]]
+number   = "1"
+name     = "ModeSelect"
+type     = "input"
+function = "Mode at start-up: open or pulled up to VDDIO = ENHANCED, shorted to GND = BASIC. Internal pull-up"
+cite     = "DS p.5, Table 5-1. Pin Functions (ENHANCED Mode), ModeSelect (pin 1)"
+
+[[pin]]
+number   = "2"
+name     = "CEXT"
+type     = "passive"
+function = "External capacitor: 2 nF to GND"
+cite     = "DS p.5, Table 5-1. Pin Functions (ENHANCED Mode), CEXT (pin 2)"
+
+[[pin]]
+number   = "3"
+name     = "VDDA3V3"
+type     = "power_in"
+function = "Analog supply, 3.3 V"
+cite     = "DS p.5, Table 5-1. Pin Functions (ENHANCED Mode), VDDA3V3 (pin 3)"
+
+[[pin]]
+number   = "4"
+name     = "RD_M"
+type     = "bidirectional"
+function = "Differential receive input, minus (10BASE-Te or 100BASE-TX)"
+cite     = "DS p.5, Table 5-1. Pin Functions (ENHANCED Mode), RD_M (pin 4)"
+
+[[pin]]
+number   = "5"
+name     = "RD_P"
+type     = "bidirectional"
+function = "Differential receive input, plus (10BASE-Te or 100BASE-TX)"
+cite     = "DS p.5, Table 5-1. Pin Functions (ENHANCED Mode), RD_P (pin 5)"
+
+[[pin]]
+number   = "6"
+name     = "TD_M"
+type     = "bidirectional"
+function = "Differential transmit output, minus (10BASE-Te or 100BASE-TX)"
+cite     = "DS p.5, Table 5-1. Pin Functions (ENHANCED Mode), TD_M (pin 6)"
+
+[[pin]]
+number   = "7"
+name     = "TD_P"
+type     = "bidirectional"
+function = "Differential transmit output, plus (10BASE-Te or 100BASE-TX)"
+cite     = "DS p.5, Table 5-1. Pin Functions (ENHANCED Mode), TD_P (pin 7)"
+
+[[pin]]
+number   = "8"
+name     = "XO"
+type     = "output"
+function = "Crystal output; leave open when an oscillator drives XI"
+cite     = "DS p.5, Table 5-1. Pin Functions (ENHANCED Mode), XO (pin 8)"
+
+[[pin]]
+number   = "9"
+name     = "XI/50MHzIn"
+type     = "input"
+function = "Clock input: 25 MHz +/-50 ppm crystal or oscillator (MII, RMII leader), 50 MHz +/-50 ppm CMOS oscillator (RMII follower)"
+cite     = "DS p.5, Table 5-1. Pin Functions (ENHANCED Mode), XI/50MHzIn (pin 9)"
+
+[[pin]]
+number   = "10"
+name     = "RBIAS"
+type     = "passive"
+function = "Bias resistor: 6.49 kohm, 1 %, to GND"
+cite     = "DS p.5, Table 5-1. Pin Functions (ENHANCED Mode), RBIAS (pin 10)"
+
+[[pin]]
+number   = "11"
+name     = "MDIO"
+type     = "bidirectional"
+function = "Management data. Internal pull-up 10 kohm; an external pull-up can be added"
+cite     = "DS p.5, Table 5-1. Pin Functions (ENHANCED Mode), MDIO (pin 11)"
+
+[[pin]]
+number   = "12"
+name     = "MDC"
+type     = "input"
+function = "Management clock, 25 MHz maximum in this table (7.6 Timing Requirements prints 24 MHz), may be asynchronous to the MAC clocks. Internal pull-down"
+cite     = "DS p.5, Table 5-1. Pin Functions (ENHANCED Mode), MDC (pin 12)"
+
+[[pin]]
+number   = "13"
+name     = "RX_D3"
+type     = "output"
+function = "Receive data bit 3, synchronous to RX_CLK, valid while RX_DV is high. MII only. Strap7 at reset, internal pull-down"
+cite     = "DS p.5, Table 5-1. Pin Functions (ENHANCED Mode), RX_D3 (pin 13)"
+
+[[pin]]
+number   = "14"
+name     = "RX_D2"
+type     = "output"
+function = "Receive data bit 2, synchronous to RX_CLK, valid while RX_DV is high. MII only. Strap8 at reset, internal pull-down"
+cite     = "DS p.5, Table 5-1. Pin Functions (ENHANCED Mode), RX_D2 (pin 14)"
+
+[[pin]]
+number   = "15"
+name     = "RX_D1"
+type     = "output"
+function = "Receive data bit 1, synchronous to RX_CLK, valid while RX_DV is high. MII and RMII. Strap9 at reset, internal pull-down"
+cite     = "DS p.5, Table 5-1. Pin Functions (ENHANCED Mode), RX_D1 (pin 15)"
+
+[[pin]]
+number   = "16"
+name     = "RX_D0"
+type     = "output"
+function = "Receive data bit 0, synchronous to RX_CLK, valid while RX_DV is high. MII and RMII. Strap0 at reset, internal pull-down"
+cite     = "DS p.5, Table 5-1. Pin Functions (ENHANCED Mode), RX_D0 (pin 16)"
+
+[[pin]]
+number   = "17"
+name     = "VDDIO"
+type     = "power_in"
+function = "I/O supply, 3.3 V or 1.8 V"
+cite     = "DS p.5, Table 5-1. Pin Functions (ENHANCED Mode), VDDIO (pin 17)"
+
+[[pin]]
+number   = "18"
+name     = "RX_DV/CRS_DV"
+type     = "output"
+function = "Receive data valid (MII); carrier sense and data valid, CRS_DV (RMII). Strap10 at reset, internal pull-down"
+cite     = "DS p.5, Table 5-1. Pin Functions (ENHANCED Mode), RX_DV/CRS_DV (pin 18)"
+
+[[pin]]
+number   = "19"
+name     = "RX_CLK/50MHz_RMII"
+type     = "output"
+function = "MII receive clock, 25 MHz or 2.5 MHz; 50 MHz reference clock output in RMII leader mode; unused, input with pull-down, in RMII follower mode"
+cite     = "DS p.5, Table 5-1. Pin Functions (ENHANCED Mode), RX_CLK/50MHz_RMII (pin 19)"
+
+[[pin]]
+number   = "20"
+name     = "RX_ER"
+type     = "output"
+function = "Receive error, active high (MII and RMII). Strap6 at power-up only, internal pull-down"
+cite     = "DS p.5, Table 5-1. Pin Functions (ENHANCED Mode), RX_ER (pin 20)"
+
+[[pin]]
+number   = "21"
+name     = "PWRDN/INT"
+type     = "bidirectional"
+function = "Power down, active low (default); interrupt, open drain, active low, when set by register. Weak internal pull-up 9.5 kohm; some uses need an external one"
+cite     = "DS p.6, Table 5-1. Pin Functions (ENHANCED Mode), PWRDN/INT (pin 21)"
+
+[[pin]]
+number   = "22"
+name     = "TX_CLK"
+type     = "output"
+function = "MII transmit clock, 25 MHz or 2.5 MHz; unused in RMII. Strap5 at reset, internal pull-down"
+cite     = "DS p.6, Table 5-1. Pin Functions (ENHANCED Mode), TX_CLK (pin 22)"
+
+[[pin]]
+number   = "23"
+name     = "TX_EN"
+type     = "input"
+function = "Transmit enable, active high. Internal pull-down"
+cite     = "DS p.6, Table 5-1. Pin Functions (ENHANCED Mode), TX_EN (pin 23)"
+
+[[pin]]
+number   = "24"
+name     = "TX_D0"
+type     = "input"
+function = "Transmit data bit 0, MII and RMII. Internal pull-down"
+cite     = "DS p.6, Table 5-1. Pin Functions (ENHANCED Mode), TX_D0 (pin 24)"
+
+[[pin]]
+number   = "25"
+name     = "TX_D1"
+type     = "input"
+function = "Transmit data bit 1, MII and RMII. Internal pull-down"
+cite     = "DS p.6, Table 5-1. Pin Functions (ENHANCED Mode), TX_D1 (pin 25)"
+
+[[pin]]
+number   = "26"
+name     = "TX_D2"
+type     = "input"
+function = "Transmit data bit 2, MII only. Internal pull-down"
+cite     = "DS p.6, Table 5-1. Pin Functions (ENHANCED Mode), TX_D2 (pin 26)"
+
+[[pin]]
+number   = "27"
+name     = "TX_D3"
+type     = "input"
+function = "Transmit data bit 3, MII only. Internal pull-down"
+cite     = "DS p.6, Table 5-1. Pin Functions (ENHANCED Mode), TX_D3 (pin 27)"
+
+[[pin]]
+number   = "28"
+name     = "COL/LED2/TX_ER/GPIO"
+type     = "bidirectional"
+function = "MII: collision detect; RMII: LED2 by default; TX_ER or GPIO by register. Strap4 at reset, internal pull-down"
+cite     = "DS p.6, Table 5-1. Pin Functions (ENHANCED Mode), COL/LED2/TX_ER/GPIO (pin 28)"
+
+[[pin]]
+number   = "29"
+name     = "CRS/LED3"
+type     = "output"
+function = "MII: carrier sense; RMII: LED3 by default. Strap3 at reset, internal pull-down"
+cite     = "DS p.6, Table 5-1. Pin Functions (ENHANCED Mode), CRS/LED3 (pin 29)"
+
+[[pin]]
+number   = "30"
+name     = "LED0"
+type     = "output"
+function = "Link and activity LED: on with a good link, blinks with traffic. Polarity follows the external pull-up or pull-down. Strap2 at reset, internal pull-down"
+cite     = "DS p.6, Table 5-1. Pin Functions (ENHANCED Mode), LED0 (pin 30)"
+
+[[pin]]
+number   = "31"
+name     = "CLKOUT/LED1"
+type     = "output"
+function = "25 MHz clock output after power-up, not stopped by a reset; LED1 (on at 100 Mbit/s) by strap or register. Strap1 at power-up only, internal pull-up"
+cite     = "DS p.6, Table 5-1. Pin Functions (ENHANCED Mode), CLKOUT/LED1 (pin 31)"
+
+[[pin]]
+number   = "32"
+name     = "RST_N"
+type     = "input"
+function = "Reset, active low, at least 25 us; reads the straps again and resets all registers. Internal pull-up"
+cite     = "DS p.6, Table 5-1. Pin Functions (ENHANCED Mode), RST_N (pin 32)"
+
+[[pin]]
+number   = "33"
+name     = "EP"
+type     = "power_in"
+function = "Exposed thermal pad: connect to GND"
+cite     = "DS p.4, Figure 5-1. RHB Package 32-Pin QFN (Top View), Thermal Pad (connect to GND)"
+
+[land]
+positions = "land_positions"
+pad_w     = "land_pad_w"
+pad_l     = "land_pad_l"
+pitch     = "land_pitch"
+row_span  = "land_row_span"
+ep_w      = "land_ep"
+ep_l      = "land_ep"
+
+[param.vdda_abs]
+name       = "Analog supply voltage"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.3
+max        = 4
+unit       = "V"
+conditions = "VDDA3V3"
+cite       = "DS p.10, 7.1 Absolute Maximum Ratings, Analog supply voltage, VDDA3V3"
+origin     = "script"
+check_pins = ["VDDA3V3"]
+
+[param.vddio_3v3_abs]
+name       = "IO supply voltage"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.3
+max        = 4
+unit       = "V"
+conditions = "VDDIO3V3"
+cite       = "DS p.10, 7.1 Absolute Maximum Ratings, IO supply voltage, VDDIO3V3"
+origin     = "script"
+check_pins = ["VDDIO"]
+
+[param.vddio_1v8_abs]
+name       = "IO supply voltage"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.3
+max        = 2.1
+unit       = "V"
+conditions = "VDDIO1V8"
+cite       = "DS p.10, 7.1 Absolute Maximum Ratings, IO supply voltage, VDDIO1V8"
+origin     = "script"
+unchecked  = "only when VDDIO is a 1.8 V rail; owner: module"
+
+[param.tstg]
+name       = "Storage Temperature"
+kind       = "abs_max"
+scope      = "na"
+min        = -65
+max        = 150
+unit       = "degC"
+conditions = "Tstg"
+cite       = "DS p.10, 7.1 Absolute Maximum Ratings, Storage Temperature, Tstg"
+origin     = "script"
+unchecked  = "storage; owner: module"
+
+[param.mdi_abs]
+name       = "MDI pins"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.6
+max        = 4
+unit       = "V"
+conditions = "TX_P, TX_M, RX_P, RX_M"
+cite       = "DS p.10, 7.1 Absolute Maximum Ratings, MDI pins, TX_P, TX_M, RX_P, RX_M"
+origin     = "script"
+check_pins = ["RD_M", "RD_P", "TD_M", "TD_P"]
+note       = "The row names the pins TX_P, TX_M, RX_P, RX_M; the pin table names them TD_P, TD_M, RD_P, RD_M."
+
+[param.mac_abs]
+name       = "MAC interface pins"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.3
+max        = 4
+unit       = "V"
+conditions = "TX_CLK, TX_D[3:0], TX_EN, TX_ER, RX_CLK, RX_D[3:0], RX_ER, RX_DV, CRS, COL"
+cite       = "DS p.10, 7.1 Absolute Maximum Ratings, MAC interface pins, TX_CLK, TX_D[3:0], TX_EN, TX_ER, RX_CLK, RX_D[3:0], RX_ER, RX_DV, CRS, COL"
+origin     = "script"
+check_pins = ["TX_CLK", "TX_D0", "TX_D1", "TX_D2", "TX_D3", "TX_EN", "RX_CLK/50MHz_RMII", "RX_D0", "RX_D1", "RX_D2", "RX_D3", "RX_ER", "RX_DV/CRS_DV", "CRS/LED3", "COL/LED2/TX_ER/GPIO"]
+
+[param.smi_abs]
+name       = "Serial management interface pins"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.3
+max        = 4
+unit       = "V"
+conditions = "MDIO, MDC"
+cite       = "DS p.10, 7.1 Absolute Maximum Ratings, Serial management interface pins, MDIO, MDC"
+origin     = "script"
+check_pins = ["MDIO", "MDC"]
+
+[param.xtal_abs]
+name       = "Crystal/Oscillator pins"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.3
+max        = 4
+unit       = "V"
+conditions = "XI, XO"
+cite       = "DS p.10, 7.1 Absolute Maximum Ratings, Crystal/Oscillator pins, XI, XO"
+origin     = "script"
+check_pins = ["XI/50MHzIn", "XO"]
+
+[param.rst_abs]
+name       = "Reset pin"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.3
+max        = 4
+unit       = "V"
+conditions = "RST_N"
+cite       = "DS p.10, 7.1 Absolute Maximum Ratings, Reset pin, RST_N"
+origin     = "script"
+check_pins = ["RST_N"]
+
+[param.esd_hbm_mdi]
+name       = "ESD, human body model, MDI pins"
+symbol     = "ESD (HBM)"
+kind       = "abs_max"
+scope      = "na"
+min        = -5
+max        = 5
+unit       = "kV"
+conditions = "HBM per ANSI/ESDA/JEDEC JS-001, MDI pins"
+cite       = "DS p.10, 7.2 ESD Ratings, ESD (HBM), MDI pins"
+unchecked  = "handling rating; owner: module"
+
+[param.esd_hbm]
+name       = "ESD, human body model, all pins except MDI"
+symbol     = "ESD (HBM)"
+kind       = "abs_max"
+scope      = "na"
+min        = -2
+max        = 2
+unit       = "kV"
+conditions = "HBM per ANSI/ESDA/JEDEC JS-001, all pins except MDI"
+cite       = "DS p.10, 7.2 ESD Ratings, ESD (HBM), all pins except MDI"
+unchecked  = "handling rating; owner: module"
+
+[param.esd_cdm]
+name       = "ESD (CDM)"
+kind       = "abs_max"
+scope      = "na"
+min        = -750
+max        = 750
+unit       = "V"
+conditions = "Charged device model (CDM) per JEDEC specification JESD22-C101, all pins"
+cite       = "DS p.10, 7.2 ESD Ratings, ESD (CDM), Charged device model (CDM) per JEDEC specification JESD22-C101, all pins"
+origin     = "script"
+unchecked  = "handling rating; owner: module"
+
+[param.vdda_rec]
+name       = "Analog supply voltage"
+kind       = "rec_op"
+scope      = "na"
+min        = 3
+typ        = 3.3
+max        = 3.6
+unit       = "V"
+conditions = "VDDA3V3"
+cite       = "DS p.10, 7.3 Recommended Operating Conditions, Analog supply voltage, VDDA3V3"
+origin     = "script"
+check_pins = ["VDDA3V3"]
+
+[param.vddio_3v3_rec]
+name       = "IO supply voltage"
+kind       = "rec_op"
+scope      = "na"
+min        = 3
+typ        = 3.3
+max        = 3.6
+unit       = "V"
+conditions = "VDDIO3V3"
+cite       = "DS p.10, 7.3 Recommended Operating Conditions, IO supply voltage, VDDIO3V3"
+origin     = "script"
+check_pins = ["VDDIO"]
+
+[param.vddio_1v8_rec]
+name       = "IO supply voltage"
+kind       = "rec_op"
+scope      = "na"
+min        = 1.62
+typ        = 1.8
+max        = 1.98
+unit       = "V"
+conditions = "VDDIO1V8"
+cite       = "DS p.10, 7.3 Recommended Operating Conditions, IO supply voltage, VDDIO1V8"
+origin     = "script"
+unchecked  = "only when VDDIO is a 1.8 V rail; owner: module"
+
+[param.ta_rec]
+name       = "Operating Free Air Temperature (DP83826E)"
+kind       = "rec_op"
+scope      = "na"
+min        = -40
+typ        = 25
+max        = 105
+unit       = "degC"
+conditions = "TA"
+cite       = "DS p.10, 7.3 Recommended Operating Conditions, Operating Free Air Temperature (DP83826E), TA"
+origin     = "script"
+check_ambient = true
+
+[param.ta_rec_i]
+name       = "Operating Free Air Temperature (DP83826I)"
+kind       = "rec_op"
+scope      = "na"
+min        = -40
+typ        = 25
+max        = 85
+unit       = "degC"
+conditions = "TA"
+cite       = "DS p.10, 7.3 Recommended Operating Conditions, Operating Free Air Temperature (DP83826I), TA"
+origin     = "script"
+unchecked  = "DP83826I only, not this part"
+
+[param.vddio_1v8_rec_io]
+name       = "VDDIO: 1.8V"
+kind       = "rec_op"
+scope      = "na"
+min        = 1.62
+typ        = 1.8
+max        = 1.98
+unit       = "V"
+conditions = "TX_EN, TX_D0, TX_D1, TX_D2, TX_D3, TX_CLK, RX_D0, RX_D1, RX_D2, RX_D3 RX_DV, RX_ER, MDIO, MDC, COL/LED2, CRS, CLKOUT/LED1, INT/ PWDN, RESET, TX_ER"
+cite       = "DS p.10, 7.3 Recommended Operating Conditions, VDDIO: 1.8V, TX_EN, TX_D0, TX_D1, TX_D2, TX_D3, TX_CLK, RX_D0, RX_D1, RX_D2, RX_D3 RX_DV, RX_ER, MDIO, MDC, COL/LED2, CRS, CLKOUT/LED1, INT/ PWDN, RESET, TX_ER"
+origin     = "script"
+unchecked  = "only when VDDIO is a 1.8 V rail; owner: module"
+
+[param.vddio_3v3_rec_io]
+name       = "VDDIO: 3.3V"
+kind       = "rec_op"
+scope      = "na"
+min        = 3
+typ        = 3.3
+max        = 3.6
+unit       = "V"
+conditions = "TX_EN, TX_D0, TX_D1, TX_D2, TX_D3, TX_CLK, RX_D0, RX_D1, RX_D2, RX_D3 RX_DV, RX_ER, MDIO, MDC, COL/LED2, CRS, CLKOUT/LED1, INT/ PWDN, RESET, TX_ER"
+cite       = "DS p.11, 7.3 Recommended Operating Conditions, VDDIO: 3.3V, TX_EN, TX_D0, TX_D1, TX_D2, TX_D3, TX_CLK, RX_D0, RX_D1, RX_D2, RX_D3 RX_DV, RX_ER, MDIO, MDC, COL/LED2, CRS, CLKOUT/LED1, INT/ PWDN, RESET, TX_ER"
+origin     = "script"
+unchecked  = "level of a pin group's supply, the same range as the VDDIO row; the VDDIO row is checked"
+
+[param.vddio_1v8_rec_xi]
+name       = "VDDIO: 1.8V"
+kind       = "rec_op"
+scope      = "na"
+min        = 1.62
+typ        = 1.8
+max        = 1.98
+unit       = "V"
+conditions = "XI Osclliator Input"
+cite       = "DS p.10, 7.3 Recommended Operating Conditions, VDDIO: 1.8V, XI Osclliator Input"
+origin     = "script"
+unchecked  = "only when VDDIO is a 1.8 V rail; owner: module"
+
+[param.vddio_3v3_rec_xi]
+name       = "VDDIO: 3.3V"
+kind       = "rec_op"
+scope      = "na"
+min        = 3
+typ        = 3.3
+max        = 3.6
+unit       = "V"
+conditions = "XI Osclliator Input"
+cite       = "DS p.11, 7.3 Recommended Operating Conditions, VDDIO: 3.3V, XI Osclliator Input"
+origin     = "script"
+unchecked  = "level of a pin group's supply, the same range as the VDDIO row; the VDDIO row is checked"
+
+[param.vddio_1v8_rec_led0]
+name       = "VDDIO: 1.8V"
+kind       = "rec_op"
+scope      = "na"
+min        = 1.62
+typ        = 1.8
+max        = 1.98
+unit       = "V"
+conditions = "LED0"
+cite       = "DS p.10, 7.3 Recommended Operating Conditions, VDDIO: 1.8V, LED0"
+origin     = "script"
+unchecked  = "only when VDDIO is a 1.8 V rail; owner: module"
+
+[param.vddio_3v3_rec_led0]
+name       = "VDDIO: 3.3V"
+kind       = "rec_op"
+scope      = "na"
+min        = 3
+typ        = 3.3
+max        = 3.6
+unit       = "V"
+conditions = "LED0"
+cite       = "DS p.11, 7.3 Recommended Operating Conditions, VDDIO: 3.3V, LED0"
+origin     = "script"
+unchecked  = "level of a pin group's supply, the same range as the VDDIO row; the VDDIO row is checked"
+
+[param.rthetaja]
+name       = "Junction-to-ambient thermal resistance"
+symbol     = "RthetaJA"
+kind       = "thermal"
+scope      = "na"
+typ        = 52
+unit       = "degC/W"
+conditions = ""
+cite       = "DS p.11, 7.4 Thermal Information, Junction-to-ambient thermal resistance, RthetaJA"
+origin     = "script"
+
+[param.rthetajc_top]
+name       = "Junction-to-case (top) thermal resistance"
+symbol     = "RthetaJC(top)"
+kind       = "thermal"
+scope      = "na"
+typ        = 42
+unit       = "degC/W"
+conditions = ""
+cite       = "DS p.11, 7.4 Thermal Information, Junction-to-case (top) thermal resistance, RthetaJC(top)"
+origin     = "script"
+
+[param.rthetajc_bot]
+name       = "Junction-to-case (bottom) thermal resistance"
+symbol     = "RthetaJC(bot)"
+kind       = "thermal"
+scope      = "na"
+typ        = 11.9
+unit       = "degC/W"
+conditions = ""
+cite       = "DS p.11, 7.4 Thermal Information, Junction-to-case (bottom) thermal resistance, RthetaJC(bot)"
+origin     = "script"
+
+[param.rthetajb]
+name       = "Junction-to-board thermal resistance"
+symbol     = "RthetaJB"
+kind       = "thermal"
+scope      = "na"
+typ        = 31.5
+unit       = "degC/W"
+conditions = ""
+cite       = "DS p.11, 7.4 Thermal Information, Junction-to-board thermal resistance, RthetaJB"
+origin     = "script"
+
+[param.psijt]
+name       = "Junction-to-top characterization parameter"
+symbol     = "YJT"
+kind       = "thermal"
+scope      = "na"
+typ        = 2.1
+unit       = "degC/W"
+conditions = ""
+cite       = "DS p.11, 7.4 Thermal Information, Junction-to-top characterization parameter, YJT"
+origin     = "script"
+
+[param.psijb]
+name       = "Junction-to-board characterization parameter"
+symbol     = "YJB"
+kind       = "thermal"
+scope      = "na"
+typ        = 31.4
+unit       = "degC/W"
+conditions = ""
+cite       = "DS p.11, 7.4 Thermal Information, Junction-to-board characterization parameter, YJB"
+origin     = "script"
+
+[param.vod_100base_tx]
+name       = "Differential output voltage"
+symbol     = "VOD"
+kind       = "electrical"
+scope      = "full"
+min        = 950
+max        = 1050
+unit       = "mV"
+conditions = "Over operating free-air temperature range with VDDA3V3 = 3V3 (unless otherwise noted)(1) (table header)"
+cite       = "DS p.12, 7.5 Electrical Characteristics, Differential output voltage, VOD"
+origin     = "script"
+
+[param.vod_10base_te]
+name       = "Output differential voltage"
+symbol     = "VOD"
+kind       = "electrical"
+scope      = "full"
+min        = 1.54
+typ        = 1.75
+max        = 1.96
+unit       = "V"
+conditions = "Over operating free-air temperature range with VDDA3V3 = 3V3 (unless otherwise noted)(1) (table header)"
+cite       = "DS p.12, 7.5 Electrical Characteristics, Output differential voltage, VOD"
+origin     = "script"
+note       = "IEEE Tx Conformance (10BaseTe). Footnote 2: requires register 0x030E programmed to 0x4A40."
+
+[param.i_vdda_base_mii_100m]
+name       = "Supply current, VDDA3V3 = 3V3, MII (100BaseTx), active, 50 % traffic"
+symbol     = "I(VDDA3V3=3V3)"
+kind       = "electrical"
+scope      = "full"
+typ        = 45
+max        = 53
+unit       = "mA"
+conditions = "MII (100BaseTx); active, 50 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.12, 7.5 Electrical Characteristics, Power consumption Baseline, I(VDDA3V3=3V3), MII (100BaseTx)"
+
+[param.i_vdda_base_mii_10m]
+name       = "Supply current, VDDA3V3 = 3V3, MII (10BaseTe), active, 50 % traffic"
+symbol     = "I(VDDA3V3=3V3)"
+kind       = "electrical"
+scope      = "full"
+typ        = 35
+max        = 46
+unit       = "mA"
+conditions = "MII (10BaseTe); active, 50 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.12, 7.5 Electrical Characteristics, Power consumption Baseline, I(VDDA3V3=3V3), MII (10BaseTe)"
+
+[param.i_vdda_base_rmii_leader_100m]
+name       = "Supply current, VDDA3V3 = 3V3, RMII leader (100BaseTx), active, 50 % traffic"
+symbol     = "I(VDDA3V3=3V3)"
+kind       = "electrical"
+scope      = "full"
+typ        = 45
+max        = 53
+unit       = "mA"
+conditions = "RMII leader (100BaseTx); active, 50 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.12, 7.5 Electrical Characteristics, Power consumption Baseline, I(VDDA3V3=3V3), RMII leader (100BaseTx)"
+
+[param.i_vdda_base_rmii_leader_10m]
+name       = "Supply current, VDDA3V3 = 3V3, RMII leader (10BaseTe), active, 50 % traffic"
+symbol     = "I(VDDA3V3=3V3)"
+kind       = "electrical"
+scope      = "full"
+typ        = 35
+max        = 46
+unit       = "mA"
+conditions = "RMII leader (10BaseTe); active, 50 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.12, 7.5 Electrical Characteristics, Power consumption Baseline, I(VDDA3V3=3V3), RMII leader (10BaseTe)"
+
+[param.i_vdda_base_rmii_follower_100m]
+name       = "Supply current, VDDA3V3 = 3V3, RMII follower (100BaseTx), active, 50 % traffic"
+symbol     = "I(VDDA3V3=3V3)"
+kind       = "electrical"
+scope      = "full"
+typ        = 45
+max        = 53
+unit       = "mA"
+conditions = "RMII follower (100BaseTx); active, 50 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.12, 7.5 Electrical Characteristics, Power consumption Baseline, I(VDDA3V3=3V3), RMII follower (100BaseTx)"
+
+[param.i_vdda_base_rmii_follower_10m]
+name       = "Supply current, VDDA3V3 = 3V3, RMII follower (10BaseTe), active, 50 % traffic"
+symbol     = "I(VDDA3V3=3V3)"
+kind       = "electrical"
+scope      = "full"
+typ        = 35
+max        = 46
+unit       = "mA"
+conditions = "RMII follower (10BaseTe); active, 50 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.12, 7.5 Electrical Characteristics, Power consumption Baseline, I(VDDA3V3=3V3), RMII follower (10BaseTe)"
+
+[param.i_vddio3v3_base_mii_100m]
+name       = "Supply current, VDDIO = 3V3, MII (100BaseTx), active, 50 % traffic"
+symbol     = "I(VDDIO=3V3)"
+kind       = "electrical"
+scope      = "full"
+typ        = 8
+max        = 14
+unit       = "mA"
+conditions = "MII (100BaseTx); active, 50 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.12, 7.5 Electrical Characteristics, Power consumption Baseline, I(VDDIO=3V3), MII (100BaseTx)"
+
+[param.i_vddio3v3_base_mii_10m]
+name       = "Supply current, VDDIO = 3V3, MII (10BaseTe), active, 50 % traffic"
+symbol     = "I(VDDIO=3V3)"
+kind       = "electrical"
+scope      = "full"
+typ        = 5
+max        = 12
+unit       = "mA"
+conditions = "MII (10BaseTe); active, 50 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.12, 7.5 Electrical Characteristics, Power consumption Baseline, I(VDDIO=3V3), MII (10BaseTe)"
+
+[param.i_vddio3v3_base_rmii_leader_100m]
+name       = "Supply current, VDDIO = 3V3, RMII leader (100BaseTx), active, 50 % traffic"
+symbol     = "I(VDDIO=3V3)"
+kind       = "electrical"
+scope      = "full"
+typ        = 9
+max        = 14
+unit       = "mA"
+conditions = "RMII leader (100BaseTx); active, 50 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.12, 7.5 Electrical Characteristics, Power consumption Baseline, I(VDDIO=3V3), RMII leader (100BaseTx)"
+
+[param.i_vddio3v3_base_rmii_leader_10m]
+name       = "Supply current, VDDIO = 3V3, RMII leader (10BaseTe), active, 50 % traffic"
+symbol     = "I(VDDIO=3V3)"
+kind       = "electrical"
+scope      = "full"
+typ        = 9
+max        = 12
+unit       = "mA"
+conditions = "RMII leader (10BaseTe); active, 50 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.12, 7.5 Electrical Characteristics, Power consumption Baseline, I(VDDIO=3V3), RMII leader (10BaseTe)"
+
+[param.i_vddio3v3_base_rmii_follower_100m]
+name       = "Supply current, VDDIO = 3V3, RMII follower (100BaseTx), active, 50 % traffic"
+symbol     = "I(VDDIO=3V3)"
+kind       = "electrical"
+scope      = "full"
+typ        = 7
+max        = 8.5
+unit       = "mA"
+conditions = "RMII follower (100BaseTx); active, 50 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.12, 7.5 Electrical Characteristics, Power consumption Baseline, I(VDDIO=3V3), RMII follower (100BaseTx)"
+
+[param.i_vddio3v3_base_rmii_follower_10m]
+name       = "Supply current, VDDIO = 3V3, RMII follower (10BaseTe), active, 50 % traffic"
+symbol     = "I(VDDIO=3V3)"
+kind       = "electrical"
+scope      = "full"
+typ        = 5
+max        = 6
+unit       = "mA"
+conditions = "RMII follower (10BaseTe); active, 50 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.12, 7.5 Electrical Characteristics, Power consumption Baseline, I(VDDIO=3V3), RMII follower (10BaseTe)"
+
+[param.i_vddio1v8_base_mii_100m]
+name       = "Supply current, VDDIO = 1V8, MII (100BaseTx), active, 50 % traffic"
+symbol     = "I(VDDIO=1V8)"
+kind       = "electrical"
+scope      = "full"
+typ        = 5
+max        = 7
+unit       = "mA"
+conditions = "MII (100BaseTx); active, 50 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.12, 7.5 Electrical Characteristics, Power consumption Baseline, I(VDDIO=1V8), MII (100BaseTx)"
+
+[param.i_vddio1v8_base_mii_10m]
+name       = "Supply current, VDDIO = 1V8, MII (10BaseTe), active, 50 % traffic"
+symbol     = "I(VDDIO=1V8)"
+kind       = "electrical"
+scope      = "full"
+typ        = 3
+max        = 6
+unit       = "mA"
+conditions = "MII (10BaseTe); active, 50 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.12, 7.5 Electrical Characteristics, Power consumption Baseline, I(VDDIO=1V8), MII (10BaseTe)"
+
+[param.i_vddio1v8_base_rmii_leader_100m]
+name       = "Supply current, VDDIO = 1V8, RMII leader (100BaseTx), active, 50 % traffic"
+symbol     = "I(VDDIO=1V8)"
+kind       = "electrical"
+scope      = "full"
+typ        = 5
+max        = 7
+unit       = "mA"
+conditions = "RMII leader (100BaseTx); active, 50 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.12, 7.5 Electrical Characteristics, Power consumption Baseline, I(VDDIO=1V8), RMII leader (100BaseTx)"
+
+[param.i_vddio1v8_base_rmii_leader_10m]
+name       = "Supply current, VDDIO = 1V8, RMII leader (10BaseTe), active, 50 % traffic"
+symbol     = "I(VDDIO=1V8)"
+kind       = "electrical"
+scope      = "full"
+typ        = 5
+max        = 6
+unit       = "mA"
+conditions = "RMII leader (10BaseTe); active, 50 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.12, 7.5 Electrical Characteristics, Power consumption Baseline, I(VDDIO=1V8), RMII leader (10BaseTe)"
+
+[param.i_vddio1v8_base_rmii_follower_100m]
+name       = "Supply current, VDDIO = 1V8, RMII follower (100BaseTx), active, 50 % traffic"
+symbol     = "I(VDDIO=1V8)"
+kind       = "electrical"
+scope      = "full"
+typ        = 3
+max        = 6
+unit       = "mA"
+conditions = "RMII follower (100BaseTx); active, 50 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.12, 7.5 Electrical Characteristics, Power consumption Baseline, I(VDDIO=1V8), RMII follower (100BaseTx)"
+
+[param.i_vddio1v8_base_rmii_follower_10m]
+name       = "Supply current, VDDIO = 1V8, RMII follower (10BaseTe), active, 50 % traffic"
+symbol     = "I(VDDIO=1V8)"
+kind       = "electrical"
+scope      = "full"
+typ        = 2
+max        = 3
+unit       = "mA"
+conditions = "RMII follower (10BaseTe); active, 50 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.12, 7.5 Electrical Characteristics, Power consumption Baseline, I(VDDIO=1V8), RMII follower (10BaseTe)"
+
+[param.i_vdda_worst_mii_100m]
+name       = "Supply current, VDDA3V3 = 3V3, MII (100BaseTx), active worst case, 100 % traffic"
+symbol     = "I(VDDA3V3=3V3)"
+kind       = "electrical"
+scope      = "full"
+typ        = 44
+max        = 55
+unit       = "mA"
+conditions = "MII (100BaseTx); active worst case, 100 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.12, 7.5 Electrical Characteristics, Power consumption Active mode worst case, I(VDDA3V3=3V3), MII (100BaseTx)"
+
+[param.i_vdda_worst_mii_10m]
+name       = "Supply current, VDDA3V3 = 3V3, MII (10BaseTe), active worst case, 100 % traffic"
+symbol     = "I(VDDA3V3=3V3)"
+kind       = "electrical"
+scope      = "full"
+typ        = 35
+max        = 48
+unit       = "mA"
+conditions = "MII (10BaseTe); active worst case, 100 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.12, 7.5 Electrical Characteristics, Power consumption Active mode worst case, I(VDDA3V3=3V3), MII (10BaseTe)"
+
+[param.i_vdda_worst_rmii_leader_100m]
+name       = "Supply current, VDDA3V3 = 3V3, RMII leader (100BaseTx), active worst case, 100 % traffic"
+symbol     = "I(VDDA3V3=3V3)"
+kind       = "electrical"
+scope      = "full"
+typ        = 44
+max        = 55
+unit       = "mA"
+conditions = "RMII leader (100BaseTx); active worst case, 100 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.12, 7.5 Electrical Characteristics, Power consumption Active mode worst case, I(VDDA3V3=3V3), RMII leader (100BaseTx)"
+
+[param.i_vdda_worst_rmii_leader_10m]
+name       = "Supply current, VDDA3V3 = 3V3, RMII leader (10BaseTe), active worst case, 100 % traffic"
+symbol     = "I(VDDA3V3=3V3)"
+kind       = "electrical"
+scope      = "full"
+typ        = 35
+max        = 48
+unit       = "mA"
+conditions = "RMII leader (10BaseTe); active worst case, 100 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.12, 7.5 Electrical Characteristics, Power consumption Active mode worst case, I(VDDA3V3=3V3), RMII leader (10BaseTe)"
+
+[param.i_vdda_worst_rmii_follower_100m]
+name       = "Supply current, VDDA3V3 = 3V3, RMII follower (100BaseTx), active worst case, 100 % traffic"
+symbol     = "I(VDDA3V3=3V3)"
+kind       = "electrical"
+scope      = "full"
+typ        = 44
+max        = 55
+unit       = "mA"
+conditions = "RMII follower (100BaseTx); active worst case, 100 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.12, 7.5 Electrical Characteristics, Power consumption Active mode worst case, I(VDDA3V3=3V3), RMII follower (100BaseTx)"
+
+[param.i_vdda_worst_rmii_follower_10m]
+name       = "Supply current, VDDA3V3 = 3V3, RMII follower (10BaseTe), active worst case, 100 % traffic"
+symbol     = "I(VDDA3V3=3V3)"
+kind       = "electrical"
+scope      = "full"
+typ        = 35
+max        = 48
+unit       = "mA"
+conditions = "RMII follower (10BaseTe); active worst case, 100 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.12, 7.5 Electrical Characteristics, Power consumption Active mode worst case, I(VDDA3V3=3V3), RMII follower (10BaseTe)"
+
+[param.i_vddio3v3_worst_mii_100m]
+name       = "Supply current, VDDIO = 3V3, MII (100BaseTx), active worst case, 100 % traffic"
+symbol     = "I(VDDIO=3V3)"
+kind       = "electrical"
+scope      = "full"
+typ        = 10
+max        = 15
+unit       = "mA"
+conditions = "MII (100BaseTx); active worst case, 100 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.13, 7.5 Electrical Characteristics, Power consumption Active mode worst case, I(VDDIO=3V3), MII (100BaseTx)"
+
+[param.i_vddio3v3_worst_mii_10m]
+name       = "Supply current, VDDIO = 3V3, MII (10BaseTe), active worst case, 100 % traffic"
+symbol     = "I(VDDIO=3V3)"
+kind       = "electrical"
+scope      = "full"
+typ        = 5
+max        = 12
+unit       = "mA"
+conditions = "MII (10BaseTe); active worst case, 100 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.13, 7.5 Electrical Characteristics, Power consumption Active mode worst case, I(VDDIO=3V3), MII (10BaseTe)"
+
+[param.i_vddio3v3_worst_rmii_leader_100m]
+name       = "Supply current, VDDIO = 3V3, RMII leader (100BaseTx), active worst case, 100 % traffic"
+symbol     = "I(VDDIO=3V3)"
+kind       = "electrical"
+scope      = "full"
+typ        = 11
+max        = 15
+unit       = "mA"
+conditions = "RMII leader (100BaseTx); active worst case, 100 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.13, 7.5 Electrical Characteristics, Power consumption Active mode worst case, I(VDDIO=3V3), RMII leader (100BaseTx)"
+
+[param.i_vddio3v3_worst_rmii_leader_10m]
+name       = "Supply current, VDDIO = 3V3, RMII leader (10BaseTe), active worst case, 100 % traffic"
+symbol     = "I(VDDIO=3V3)"
+kind       = "electrical"
+scope      = "full"
+typ        = 9
+max        = 12
+unit       = "mA"
+conditions = "RMII leader (10BaseTe); active worst case, 100 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.13, 7.5 Electrical Characteristics, Power consumption Active mode worst case, I(VDDIO=3V3), RMII leader (10BaseTe)"
+
+[param.i_vddio3v3_worst_rmii_follower_100m]
+name       = "Supply current, VDDIO = 3V3, RMII follower (100BaseTx), active worst case, 100 % traffic"
+symbol     = "I(VDDIO=3V3)"
+kind       = "electrical"
+scope      = "full"
+typ        = 8
+max        = 12
+unit       = "mA"
+conditions = "RMII follower (100BaseTx); active worst case, 100 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.13, 7.5 Electrical Characteristics, Power consumption Active mode worst case, I(VDDIO=3V3), RMII follower (100BaseTx)"
+
+[param.i_vddio3v3_worst_rmii_follower_10m]
+name       = "Supply current, VDDIO = 3V3, RMII follower (10BaseTe), active worst case, 100 % traffic"
+symbol     = "I(VDDIO=3V3)"
+kind       = "electrical"
+scope      = "full"
+typ        = 5
+max        = 10
+unit       = "mA"
+conditions = "RMII follower (10BaseTe); active worst case, 100 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.13, 7.5 Electrical Characteristics, Power consumption Active mode worst case, I(VDDIO=3V3), RMII follower (10BaseTe)"
+
+[param.i_vddio1v8_worst_mii_100m]
+name       = "Supply current, VDDIO = 1V8, MII (100BaseTx), active worst case, 100 % traffic"
+symbol     = "I(VDDIO=1V8)"
+kind       = "electrical"
+scope      = "full"
+typ        = 6
+max        = 9
+unit       = "mA"
+conditions = "MII (100BaseTx); active worst case, 100 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.13, 7.5 Electrical Characteristics, Power consumption Active mode worst case, I(VDDIO=1V8), MII (100BaseTx)"
+
+[param.i_vddio1v8_worst_mii_10m]
+name       = "Supply current, VDDIO = 1V8, MII (10BaseTe), active worst case, 100 % traffic"
+symbol     = "I(VDDIO=1V8)"
+kind       = "electrical"
+scope      = "full"
+typ        = 2
+max        = 6
+unit       = "mA"
+conditions = "MII (10BaseTe); active worst case, 100 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.13, 7.5 Electrical Characteristics, Power consumption Active mode worst case, I(VDDIO=1V8), MII (10BaseTe)"
+
+[param.i_vddio1v8_worst_rmii_leader_100m]
+name       = "Supply current, VDDIO = 1V8, RMII leader (100BaseTx), active worst case, 100 % traffic"
+symbol     = "I(VDDIO=1V8)"
+kind       = "electrical"
+scope      = "full"
+typ        = 6
+max        = 9
+unit       = "mA"
+conditions = "RMII leader (100BaseTx); active worst case, 100 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.13, 7.5 Electrical Characteristics, Power consumption Active mode worst case, I(VDDIO=1V8), RMII leader (100BaseTx)"
+
+[param.i_vddio1v8_worst_rmii_leader_10m]
+name       = "Supply current, VDDIO = 1V8, RMII leader (10BaseTe), active worst case, 100 % traffic"
+symbol     = "I(VDDIO=1V8)"
+kind       = "electrical"
+scope      = "full"
+typ        = 5
+max        = 7
+unit       = "mA"
+conditions = "RMII leader (10BaseTe); active worst case, 100 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.13, 7.5 Electrical Characteristics, Power consumption Active mode worst case, I(VDDIO=1V8), RMII leader (10BaseTe)"
+
+[param.i_vddio1v8_worst_rmii_follower_100m]
+name       = "Supply current, VDDIO = 1V8, RMII follower (100BaseTx), active worst case, 100 % traffic"
+symbol     = "I(VDDIO=1V8)"
+kind       = "electrical"
+scope      = "full"
+typ        = 4
+max        = 8
+unit       = "mA"
+conditions = "RMII follower (100BaseTx); active worst case, 100 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.13, 7.5 Electrical Characteristics, Power consumption Active mode worst case, I(VDDIO=1V8), RMII follower (100BaseTx)"
+
+[param.i_vddio1v8_worst_rmii_follower_10m]
+name       = "Supply current, VDDIO = 1V8, RMII follower (10BaseTe), active worst case, 100 % traffic"
+symbol     = "I(VDDIO=1V8)"
+kind       = "electrical"
+scope      = "full"
+typ        = 2
+max        = 6
+unit       = "mA"
+conditions = "RMII follower (10BaseTe); active worst case, 100 % traffic, packet size 1518, random content, 150 m cable; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.13, 7.5 Electrical Characteristics, Power consumption Active mode worst case, I(VDDIO=1V8), RMII follower (10BaseTe)"
+
+[param.i_vdda_eee]
+name       = "Supply current, AVDD3V3 = 3V3, 100 BaseTx EEE mode"
+symbol     = "I(AVDD3V3=3V3)"
+kind       = "electrical"
+scope      = "full"
+typ        = 15
+unit       = "mA"
+conditions = "100 BaseTx link in EEE mode with LPIs on; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.13, 7.5 Electrical Characteristics, Power Consumption (Low power modes), I(AVDD3V3=3V3), 100 BaseTx EEE mode"
+
+[param.i_vdda_power_down]
+name       = "Supply current, AVDD3V3 = 3V3, IEEE Power Down"
+symbol     = "I(AVDD3V3=3V3)"
+kind       = "electrical"
+scope      = "full"
+max        = 11
+unit       = "mA"
+conditions = "over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.13, 7.5 Electrical Characteristics, Power Consumption (Low power modes), I(AVDD3V3=3V3), IEEE Power Down"
+
+[param.i_vdda_active_sleep]
+name       = "Supply current, AVDD3V3 = 3V3, Active Sleep"
+symbol     = "I(AVDD3V3=3V3)"
+kind       = "electrical"
+scope      = "full"
+max        = 18
+unit       = "mA"
+conditions = "over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.13, 7.5 Electrical Characteristics, Power Consumption (Low power modes), I(AVDD3V3=3V3), Active Sleep"
+
+[param.i_vdda_reset]
+name       = "Supply current, AVDD3V3 = 3V3, RESET"
+symbol     = "I(AVDD3V3=3V3)"
+kind       = "electrical"
+scope      = "full"
+max        = 12.5
+unit       = "mA"
+conditions = "over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.13, 7.5 Electrical Characteristics, Power Consumption (Low power modes), I(AVDD3V3=3V3), RESET"
+
+[param.i_vddio3v3_eee]
+name       = "Supply current, VDDIO = 3V3, 100 BaseTx EEE mode"
+symbol     = "I(VDDIO=3V3)"
+kind       = "electrical"
+scope      = "full"
+typ        = 6
+unit       = "mA"
+conditions = "100 BaseTx link in EEE mode with LPIs on; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.13, 7.5 Electrical Characteristics, Power Consumption (Low power modes), I(VDDIO=3V3), 100 BaseTx EEE mode"
+
+[param.i_vddio3v3_power_down]
+name       = "Supply current, VDDIO = 3V3, IEEE Power Down"
+symbol     = "I(VDDIO=3V3)"
+kind       = "electrical"
+scope      = "full"
+max        = 10.5
+unit       = "mA"
+conditions = "over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.13, 7.5 Electrical Characteristics, Power Consumption (Low power modes), I(VDDIO=3V3), IEEE Power Down"
+
+[param.i_vddio3v3_active_sleep]
+name       = "Supply current, VDDIO = 3V3, Active Sleep"
+symbol     = "I(VDDIO=3V3)"
+kind       = "electrical"
+scope      = "full"
+max        = 10.5
+unit       = "mA"
+conditions = "over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.13, 7.5 Electrical Characteristics, Power Consumption (Low power modes), I(VDDIO=3V3), Active Sleep"
+
+[param.i_vddio3v3_reset]
+name       = "Supply current, VDDIO = 3V3, RESET"
+symbol     = "I(VDDIO=3V3)"
+kind       = "electrical"
+scope      = "full"
+max        = 10.5
+unit       = "mA"
+conditions = "over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.13, 7.5 Electrical Characteristics, Power Consumption (Low power modes), I(VDDIO=3V3), RESET"
+
+[param.i_vddio1v8_eee]
+name       = "Supply current, VDDIO = 1V8, 100 BaseTx EEE mode"
+symbol     = "I(VDDIO=1V8)"
+kind       = "electrical"
+scope      = "full"
+typ        = 4
+unit       = "mA"
+conditions = "100 BaseTx link in EEE mode with LPIs on; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.13, 7.5 Electrical Characteristics, Power Consumption (Low power modes), I(VDDIO=1V8), 100 BaseTx EEE mode"
+
+[param.i_vddio1v8_power_down]
+name       = "Supply current, VDDIO = 1V8, IEEE Power Down"
+symbol     = "I(VDDIO=1V8)"
+kind       = "electrical"
+scope      = "full"
+max        = 5.5
+unit       = "mA"
+conditions = "over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.13, 7.5 Electrical Characteristics, Power Consumption (Low power modes), I(VDDIO=1V8), IEEE Power Down"
+
+[param.i_vddio1v8_active_sleep]
+name       = "Supply current, VDDIO = 1V8, Active Sleep"
+symbol     = "I(VDDIO=1V8)"
+kind       = "electrical"
+scope      = "full"
+max        = 5.5
+unit       = "mA"
+conditions = "over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.13, 7.5 Electrical Characteristics, Power Consumption (Low power modes), I(VDDIO=1V8), Active Sleep"
+
+[param.i_vddio1v8_reset]
+name       = "Supply current, VDDIO = 1V8, RESET"
+symbol     = "I(VDDIO=1V8)"
+kind       = "electrical"
+scope      = "full"
+max        = 5.5
+unit       = "mA"
+conditions = "over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.13, 7.5 Electrical Characteristics, Power Consumption (Low power modes), I(VDDIO=1V8), RESET"
+
+[param.vih_strap_3v3]
+name       = "High Level bootstrap threshold : 3V3"
+symbol     = "VIH_3v3"
+kind       = "electrical"
+scope      = "full"
+min        = 1.3
+unit       = "V"
+conditions = "Over operating free-air temperature range with VDDA3V3 = 3V3 (unless otherwise noted)(1) (table header)"
+cite       = "DS p.13, 7.5 Electrical Characteristics, High Level bootstrap threshold : 3V3, VIH_3v3"
+origin     = "script"
+
+[param.vil_strap_3v3]
+name       = "Low Level bootstrap threshold : 3V3"
+symbol     = "VIL_3v3"
+kind       = "electrical"
+scope      = "full"
+max        = 0.6
+unit       = "V"
+conditions = "Over operating free-air temperature range with VDDA3V3 = 3V3 (unless otherwise noted)(1) (table header)"
+cite       = "DS p.13, 7.5 Electrical Characteristics, Low Level bootstrap threshold : 3V3, VIL_3v3"
+origin     = "script"
+
+[param.vih_strap_1v8]
+name       = "High Level bootstrap threshold:1V8"
+symbol     = "VIH_1v8"
+kind       = "electrical"
+scope      = "full"
+min        = 1.3
+unit       = "V"
+conditions = "Over operating free-air temperature range with VDDA3V3 = 3V3 (unless otherwise noted)(1) (table header)"
+cite       = "DS p.13, 7.5 Electrical Characteristics, High Level bootstrap threshold:1V8, VIH_1v8"
+origin     = "script"
+
+[param.vil_strap_1v8]
+name       = "Low Level bootstrap threshold :1V8"
+symbol     = "VIL_1v8"
+kind       = "electrical"
+scope      = "full"
+max        = 0.6
+unit       = "V"
+conditions = "Over operating free-air temperature range with VDDA3V3 = 3V3 (unless otherwise noted)(1) (table header)"
+cite       = "DS p.13, 7.5 Electrical Characteristics, Low Level bootstrap threshold :1V8, VIL_1v8"
+origin     = "script"
+
+[param.cosc_ext]
+name       = "External load capacitance"
+symbol     = "COSC_EXT"
+kind       = "electrical"
+scope      = "full"
+typ        = 15
+max        = 30
+unit       = "pF"
+conditions = "Over operating free-air temperature range with VDDA3V3 = 3V3 (unless otherwise noted)(1) (table header)"
+cite       = "DS p.13, 7.5 Electrical Characteristics, External load capacitance, COSC_EXT"
+origin     = "script"
+
+[param.vih_3v3]
+name       = "High level input voltage"
+symbol     = "VIH_3V3"
+kind       = "electrical"
+scope      = "full"
+min        = 1.7
+unit       = "V"
+conditions = "VDDIO = 3.3V +/-10%; Over operating free-air temperature range with VDDA3V3 = 3V3 (unless otherwise noted)(1) (table header)"
+cite       = "DS p.14, 7.5 Electrical Characteristics, High level input voltage, VIH_3V3, VDDIO = 3.3V +/-10%"
+origin     = "script"
+
+[param.vil_3v3]
+name       = "Low level input voltage"
+symbol     = "VIL_3V3"
+kind       = "electrical"
+scope      = "full"
+max        = 0.8
+unit       = "V"
+conditions = "VDDIO = 3.3V +/-10%; Over operating free-air temperature range with VDDA3V3 = 3V3 (unless otherwise noted)(1) (table header)"
+cite       = "DS p.14, 7.5 Electrical Characteristics, Low level input voltage, VIL_3V3, VDDIO = 3.3V +/-10%"
+origin     = "script"
+
+[param.voh_3v3]
+name       = "High level output voltage"
+symbol     = "VOH_3V3"
+kind       = "electrical"
+scope      = "full"
+min        = 2.4
+unit       = "V"
+conditions = "IOH = -2mA, VDDIO = 3.3V +/-10%; Over operating free-air temperature range with VDDA3V3 = 3V3 (unless otherwise noted)(1) (table header)"
+cite       = "DS p.14, 7.5 Electrical Characteristics, High level output voltage, VOH_3V3, IOH = -2mA, VDDIO = 3.3V +/-10%"
+origin     = "script"
+
+[param.vol_3v3]
+name       = "Low level output voltage"
+symbol     = "VOL_3V3"
+kind       = "electrical"
+scope      = "full"
+max        = 0.4
+unit       = "V"
+conditions = "IOL = 2mA, VDDIO = 3.3V +/-10%; Over operating free-air temperature range with VDDA3V3 = 3V3 (unless otherwise noted)(1) (table header)"
+cite       = "DS p.14, 7.5 Electrical Characteristics, Low level output voltage, VOL_3V3, IOL = 2mA, VDDIO = 3.3V +/-10%"
+origin     = "script"
+
+[param.vih_1v8]
+name       = "High level input voltage"
+symbol     = "VIH_1V8"
+kind       = "electrical"
+scope      = "full"
+text       = "minimum 0.65 x VDDIO"
+unit       = ""
+conditions = "VDDIO = 1.8 V +/-10 %; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.14, 7.5 Electrical Characteristics, VIH_1V8, High level input voltage"
+
+[param.vil_1v8]
+name       = "Low level input voltage"
+symbol     = "VIL_1V8"
+kind       = "electrical"
+scope      = "full"
+text       = "maximum 0.35 x VDDIO"
+unit       = ""
+conditions = "VDDIO = 1.8 V +/-10 %; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.14, 7.5 Electrical Characteristics, VIL_1V8, Low level input voltage"
+
+[param.voh_1v8]
+name       = "High level output voltage"
+symbol     = "VOH_1V8"
+kind       = "electrical"
+scope      = "full"
+text       = "minimum VDDIO - 0.45 V"
+unit       = ""
+conditions = "IOH = -2 mA, VDDIO = 1.8 V +/-10 %; over operating free-air temperature range, VDDA3V3 = 3.3 V (table header)"
+cite       = "DS p.14, 7.5 Electrical Characteristics, VOH_1V8, High level output voltage"
+
+[param.vol_1v8]
+name       = "Low level output voltage"
+symbol     = "VOL_1V8"
+kind       = "electrical"
+scope      = "full"
+max        = 0.45
+unit       = "V"
+conditions = "IOL = 2mA, VDDIO = 1.8V +/-10%; Over operating free-air temperature range with VDDA3V3 = 3V3 (unless otherwise noted)(1) (table header)"
+cite       = "DS p.14, 7.5 Electrical Characteristics, Low level output voltage, VOL_1V8, IOL = 2mA, VDDIO = 1.8V +/-10%"
+origin     = "script"
+
+[param.iih_85c]
+name       = "Input high current"
+symbol     = "IIH"
+kind       = "electrical"
+scope      = "partial"
+max        = 15
+unit       = "uA"
+conditions = "TA = -40degC to 85degC, VIN=VDDIO; Over operating free-air temperature range with VDDA3V3 = 3V3 (unless otherwise noted)(1) (table header)"
+cite       = "DS p.14, 7.5 Electrical Characteristics, Input high current, IIH, TA = -40degC to 85degC, VIN=VDDIO"
+origin     = "script"
+
+[param.iih_105c]
+name       = "Input high current"
+symbol     = "IIH"
+kind       = "electrical"
+scope      = "full"
+max        = 25
+unit       = "uA"
+conditions = "TA = -40degC to 105degC, VIN=VDDIO; Over operating free-air temperature range with VDDA3V3 = 3V3 (unless otherwise noted)(1) (table header)"
+cite       = "DS p.14, 7.5 Electrical Characteristics, Input high current, IIH, TA = -40degC to 105degC, VIN=VDDIO"
+origin     = "script"
+
+[param.iil_85c]
+name       = "Input low current"
+symbol     = "IIL"
+kind       = "electrical"
+scope      = "partial"
+max        = 15
+unit       = "uA"
+conditions = "TA = -40degC to 85degC, VIN=GND; Over operating free-air temperature range with VDDA3V3 = 3V3 (unless otherwise noted)(1) (table header)"
+cite       = "DS p.14, 7.5 Electrical Characteristics, Input low current, IIL, TA = -40degC to 85degC, VIN=GND"
+origin     = "script"
+
+[param.iil_105c]
+name       = "Input low current"
+symbol     = "IIL"
+kind       = "electrical"
+scope      = "full"
+max        = 25
+unit       = "uA"
+conditions = "TA = -40degC to 105degC, VIN=GND; Over operating free-air temperature range with VDDA3V3 = 3V3 (unless otherwise noted)(1) (table header)"
+cite       = "DS p.14, 7.5 Electrical Characteristics, Input low current, IIL, TA = -40degC to 105degC, VIN=GND"
+origin     = "script"
+
+[param.iozh_85c]
+name       = "Tri-state output high current"
+symbol     = "IOZH"
+kind       = "electrical"
+scope      = "partial"
+min        = -15
+max        = 15
+unit       = "uA"
+conditions = "TA = -40degC to 85degC; Over operating free-air temperature range with VDDA3V3 = 3V3 (unless otherwise noted)(1) (table header)"
+cite       = "DS p.14, 7.5 Electrical Characteristics, Tri-state output high current, IOZH, TA = -40degC to 85degC"
+origin     = "script"
+
+[param.iozh_105c]
+name       = "Tri-state output high current"
+symbol     = "IOZH"
+kind       = "electrical"
+scope      = "full"
+min        = -25
+max        = 25
+unit       = "uA"
+conditions = "TA = -40degC to 105degC; Over operating free-air temperature range with VDDA3V3 = 3V3 (unless otherwise noted)(1) (table header)"
+cite       = "DS p.14, 7.5 Electrical Characteristics, Tri-state output high current, IOZH, TA = -40degC to 105degC"
+origin     = "script"
+
+[param.iozl_85c]
+name       = "Tri-state output low current"
+symbol     = "IOZL"
+kind       = "electrical"
+scope      = "partial"
+min        = -15
+max        = 15
+unit       = "uA"
+conditions = "TA = -40degC to 85degC; Over operating free-air temperature range with VDDA3V3 = 3V3 (unless otherwise noted)(1) (table header)"
+cite       = "DS p.14, 7.5 Electrical Characteristics, Tri-state output low current, IOZL, TA = -40degC to 85degC"
+origin     = "script"
+
+[param.iozl_105c]
+name       = "Tri-state output low current"
+symbol     = "IOZL"
+kind       = "electrical"
+scope      = "full"
+min        = -25
+max        = 25
+unit       = "uA"
+conditions = "TA = -40degC to 105degC; Over operating free-air temperature range with VDDA3V3 = 3V3 (unless otherwise noted)(1) (table header)"
+cite       = "DS p.14, 7.5 Electrical Characteristics, Tri-state output low current, IOZL, TA = -40degC to 105degC"
+origin     = "script"
+
+[param.rpd]
+name       = "Internal pull down resistor"
+symbol     = "RPD"
+kind       = "electrical"
+scope      = "full"
+min        = 7.5
+typ        = 10
+max        = 12.5
+unit       = "kohm"
+conditions = "Over operating free-air temperature range with VDDA3V3 = 3V3 (unless otherwise noted)(1) (table header)"
+cite       = "DS p.14, 7.5 Electrical Characteristics, Internal pull down resistor, RPD"
+origin     = "script"
+
+[param.rpu]
+name       = "Internal pull up resistor"
+symbol     = "RPU"
+kind       = "electrical"
+scope      = "full"
+min        = 7.5
+typ        = 10
+max        = 12.5
+unit       = "kohm"
+conditions = "Over operating free-air temperature range with VDDA3V3 = 3V3 (unless otherwise noted)(1) (table header)"
+cite       = "DS p.14, 7.5 Electrical Characteristics, Internal pull up resistor, RPU"
+origin     = "script"
+
+[param.cin_xi]
+name       = "Input capacitance"
+symbol     = "CIN"
+kind       = "electrical"
+scope      = "full"
+typ        = 1
+unit       = "pF"
+conditions = "XI pin; Over operating free-air temperature range with VDDA3V3 = 3V3 (unless otherwise noted)(1) (table header)"
+cite       = "DS p.14, 7.5 Electrical Characteristics, Input capacitance, CIN, XI pin"
+origin     = "script"
+
+[param.cin]
+name       = "Input capacitance"
+symbol     = "CIN"
+kind       = "electrical"
+scope      = "full"
+typ        = 5
+unit       = "pF"
+conditions = "Input pins; Over operating free-air temperature range with VDDA3V3 = 3V3 (unless otherwise noted)(1) (table header)"
+cite       = "DS p.14, 7.5 Electrical Characteristics, Input capacitance, CIN, Input pins"
+origin     = "script"
+
+[param.cout_xo]
+name       = "Output capacitance"
+symbol     = "COUT"
+kind       = "electrical"
+scope      = "full"
+typ        = 1
+unit       = "pF"
+conditions = "XO pin; Over operating free-air temperature range with VDDA3V3 = 3V3 (unless otherwise noted)(1) (table header)"
+cite       = "DS p.14, 7.5 Electrical Characteristics, Output capacitance, COUT, XO pin"
+origin     = "script"
+
+[param.cout]
+name       = "Output capacitance"
+symbol     = "COUT"
+kind       = "electrical"
+scope      = "full"
+typ        = 5
+unit       = "pF"
+conditions = "Output pins; Over operating free-air temperature range with VDDA3V3 = 3V3 (unless otherwise noted)(1) (table header)"
+cite       = "DS p.14, 7.5 Electrical Characteristics, Output capacitance, COUT, Output pins"
+origin     = "script"
+
+[param.vcm_osc_1v8]
+name       = "XI input osc clock common mode voltage"
+symbol     = "VCM-OSC"
+kind       = "electrical"
+scope      = "full"
+typ        = 0.9
+unit       = "V"
+conditions = "VDDIO = 1.8V; Over operating free-air temperature range with VDDA3V3 = 3V3 (unless otherwise noted)(1) (table header)"
+cite       = "DS p.14, 7.5 Electrical Characteristics, XI input osc clock common mode voltage, VCM-OSC, VDDIO = 1.8V"
+origin     = "script"
+
+[param.vcm_osc_3v3]
+name       = "XI input osc clock common mode voltage"
+symbol     = "VCM-OSC"
+kind       = "electrical"
+scope      = "full"
+typ        = 1.65
+unit       = "V"
+conditions = "VDDIO = 3.3V; Over operating free-air temperature range with VDDA3V3 = 3V3 (unless otherwise noted)(1) (table header)"
+cite       = "DS p.14, 7.5 Electrical Characteristics, XI input osc clock common mode voltage, VCM-OSC, VDDIO = 3.3V"
+origin     = "script"
+
+[param.rseries]
+name       = "Integrated MAC series termination resistor"
+symbol     = "Rseries"
+kind       = "electrical"
+scope      = "full"
+typ        = 50
+unit       = "ohm"
+conditions = "RX_D[3:0], RX_ER, RX_DV, RX_CLK, TX_CLK; Over operating free-air temperature range with VDDA3V3 = 3V3 (unless otherwise noted)(1) (table header)"
+cite       = "DS p.14, 7.5 Electrical Characteristics, Integrated MAC series termination resistor, Rseries, RX_D[3:0], RX_ER, RX_DV, RX_CLK, TX_CLK"
+origin     = "script"
+
+[param.t_pwrup_vddio_ramp]
+name       = "VDDIO ramp duration, 0 % to 100 %"
+symbol     = "T1"
+kind       = "electrical"
+scope      = "na"
+min        = 0.5
+max        = 50
+unit       = "ms"
+conditions = "Power Up Timing"
+cite       = "DS p.15, 7.6 Timing Requirements, Power Up Timing, VDDIO ramp duration, 0 % to 100 %"
+
+[param.t_pwrup_supply_seq]
+name       = "Delay between the VDDA3V3 and VDDIO ramps, either first"
+symbol     = "T2"
+kind       = "electrical"
+scope      = "na"
+min        = 0
+max        = 200
+unit       = "ms"
+conditions = "Power Up Timing"
+cite       = "DS p.15, 7.6 Timing Requirements, Power Up Timing, Delay between the VDDA3V3 and VDDIO ramps, either first"
+note       = "Footnotes 2 and 4: both supplies may ramp together. The clock must run at the start of the ramp; if it starts later, reset the chip once more, 100 us or more after the clock is stable and power-on reset is complete."
+
+[param.t_pwrup_vdda_ramp]
+name       = "VDDA3V3 ramp duration, 0 % to 100 %"
+symbol     = "T3"
+kind       = "electrical"
+scope      = "na"
+min        = 0.5
+max        = 50
+unit       = "ms"
+conditions = "Power Up Timing"
+cite       = "DS p.15, 7.6 Timing Requirements, Power Up Timing, VDDA3V3 ramp duration, 0 % to 100 %"
+
+[param.t_pwrup_smi_ready]
+name       = "Power-up to SMI ready (first MDC preamble)"
+symbol     = "T4"
+kind       = "electrical"
+scope      = "na"
+max        = 50
+unit       = "ms"
+conditions = "Power Up Timing"
+cite       = "DS p.15, 7.6 Timing Requirements, Power Up Timing, Power-up to SMI ready (first MDC preamble)"
+
+[param.t_pwrup_flp]
+name       = "Power-up to fast link pulses"
+symbol     = "T5"
+kind       = "electrical"
+scope      = "na"
+typ        = 1500
+unit       = "ms"
+conditions = "Power Up Timing"
+cite       = "DS p.15, 7.6 Timing Requirements, Power Up Timing, Power-up to fast link pulses"
+
+[param.t_pwrup_pedestal]
+name       = "Pedestal voltage on VDDA3V3 and VDDIO before the power ramp"
+kind       = "electrical"
+scope      = "na"
+max        = 0.3
+unit       = "V"
+conditions = "Power Up Timing"
+cite       = "DS p.15, 7.6 Timing Requirements, Power Up Timing, Pedestal voltage on VDDA3V3 and VDDIO before the power ramp"
+
+[param.t_reset_pulse]
+name       = "Reset pulse width, without debouncing capacitors"
+symbol     = "T1"
+kind       = "electrical"
+scope      = "na"
+min        = 25
+unit       = "us"
+conditions = "Reset Timing"
+cite       = "DS p.15, 7.6 Timing Requirements, Reset Timing, Reset pulse width, without debouncing capacitors"
+
+[param.t_reset_smi_ready]
+name       = "Reset to SMI ready (first MDC preamble)"
+symbol     = "T2"
+kind       = "electrical"
+scope      = "na"
+max        = 2
+unit       = "ms"
+conditions = "Reset Timing"
+cite       = "DS p.15, 7.6 Timing Requirements, Reset Timing, Reset to SMI ready (first MDC preamble)"
+
+[param.t_reset_flp]
+name       = "Reset to fast link pulses"
+symbol     = "T3"
+kind       = "electrical"
+scope      = "na"
+typ        = 1500
+unit       = "ms"
+conditions = "Reset Timing"
+cite       = "DS p.15, 7.6 Timing Requirements, Reset Timing, Reset to fast link pulses"
+
+[param.t_reset_100m]
+name       = "Reset to 100M signaling, strapped mode"
+kind       = "electrical"
+scope      = "na"
+typ        = 0.5
+unit       = "ms"
+conditions = "Reset Timing"
+cite       = "DS p.15, 7.6 Timing Requirements, Reset Timing, Reset to 100M signaling, strapped mode"
+
+[param.t_reset_rmii_clk]
+name       = "Reset to RMII leader clock"
+kind       = "electrical"
+scope      = "na"
+typ        = 0.2
+unit       = "ms"
+conditions = "Reset Timing"
+cite       = "DS p.15, 7.6 Timing Requirements, Reset Timing, Reset to RMII leader clock"
+
+[param.t_flp_clk_clk]
+name       = "Clock pulse to clock pulse period"
+symbol     = "T1"
+kind       = "electrical"
+scope      = "na"
+min        = 111
+typ        = 125
+max        = 139
+unit       = "us"
+conditions = "Fast Link Pulse Timing"
+cite       = "DS p.15, 7.6 Timing Requirements, Fast Link Pulse Timing, Clock pulse to clock pulse period"
+
+[param.t_flp_clk_data]
+name       = "Clock pulse to data pulse period"
+symbol     = "T2"
+kind       = "electrical"
+scope      = "na"
+min        = 55.5
+typ        = 62.5
+max        = 69.5
+unit       = "us"
+conditions = "Fast Link Pulse Timing"
+cite       = "DS p.15, 7.6 Timing Requirements, Fast Link Pulse Timing, Clock pulse to data pulse period"
+
+[param.t_flp_pulse]
+name       = "Clock or data pulse width"
+symbol     = "T3"
+kind       = "electrical"
+scope      = "na"
+typ        = 104
+unit       = "ns"
+conditions = "Fast Link Pulse Timing"
+cite       = "DS p.15, 7.6 Timing Requirements, Fast Link Pulse Timing, Clock or data pulse width"
+
+[param.t_flp_burst_period]
+name       = "FLP burst to FLP burst period"
+symbol     = "T4"
+kind       = "electrical"
+scope      = "na"
+min        = 8
+typ        = 16
+max        = 24
+unit       = "ms"
+conditions = "Fast Link Pulse Timing"
+cite       = "DS p.15, 7.6 Timing Requirements, Fast Link Pulse Timing, FLP burst to FLP burst period"
+
+[param.t_flp_burst_width]
+name       = "FLP burst width"
+symbol     = "T5"
+kind       = "electrical"
+scope      = "na"
+typ        = 2
+unit       = "ms"
+conditions = "Fast Link Pulse Timing"
+cite       = "DS p.15, 7.6 Timing Requirements, Fast Link Pulse Timing, FLP burst width"
+
+[param.t_fld_straps]
+name       = "Fast link drop time, enabled by straps, 150 m cable"
+kind       = "electrical"
+scope      = "na"
+max        = 10
+unit       = "us"
+conditions = "Link Up Timing"
+cite       = "DS p.15, 7.6 Timing Requirements, Link Up Timing, Fast link drop time, enabled by straps, 150 m cable"
+
+[param.t_fld_mode_a]
+name       = "Fast link drop time, Mode 1 (signal/energy loss indication)"
+kind       = "electrical"
+scope      = "na"
+max        = 10
+unit       = "us"
+conditions = "Link Up Timing"
+cite       = "DS p.15, 7.6 Timing Requirements, Link Up Timing, Fast link drop time, Mode 1 (signal/energy loss indication)"
+
+[param.t_fld_mode_b]
+name       = "Fast link drop time, Mode 2 (low SNR threshold)"
+kind       = "electrical"
+scope      = "na"
+max        = 10
+unit       = "us"
+conditions = "Link Up Timing"
+cite       = "DS p.15, 7.6 Timing Requirements, Link Up Timing, Fast link drop time, Mode 2 (low SNR threshold)"
+note       = "Footnote 5: enable the RX error count or signal/energy loss indication to meet the maximum."
+
+[param.t_fld_mode_c]
+name       = "Fast link drop time, Mode 3 (MLT3 error count)"
+kind       = "electrical"
+scope      = "na"
+max        = 10
+unit       = "us"
+conditions = "Link Up Timing"
+cite       = "DS p.15, 7.6 Timing Requirements, Link Up Timing, Fast link drop time, Mode 3 (MLT3 error count)"
+note       = "Footnote 5: enable the RX error count or signal/energy loss indication to meet the maximum."
+
+[param.t_fld_mode_d]
+name       = "Fast link drop time, Mode 4 (RX error count)"
+kind       = "electrical"
+scope      = "na"
+max        = 10
+unit       = "us"
+conditions = "Link Up Timing"
+cite       = "DS p.15, 7.6 Timing Requirements, Link Up Timing, Fast link drop time, Mode 4 (RX error count)"
+
+[param.t_fld_mode_e]
+name       = "Fast link drop time, Mode 5 (descrambler link drop)"
+kind       = "electrical"
+scope      = "na"
+max        = 11
+unit       = "us"
+conditions = "Link Up Timing"
+cite       = "DS p.15, 7.6 Timing Requirements, Link Up Timing, Fast link drop time, Mode 5 (descrambler link drop)"
+note       = "Footnote 5: enable the RX error count or signal/energy loss indication to meet the maximum."
+
+[param.t_eee_sleep]
+name       = "Sleep time"
+kind       = "electrical"
+scope      = "na"
+typ        = 210
+unit       = "us"
+conditions = "100M EEE timings"
+cite       = "DS p.15, 7.6 Timing Requirements, 100M EEE timings, Sleep time"
+
+[param.t_eee_quiet]
+name       = "Quiet time"
+kind       = "electrical"
+scope      = "na"
+typ        = 20
+unit       = "ms"
+conditions = "100M EEE timings"
+cite       = "DS p.15, 7.6 Timing Requirements, 100M EEE timings, Quiet time"
+
+[param.t_eee_wake]
+name       = "Wake time (Tw_sys_tx)"
+kind       = "electrical"
+scope      = "na"
+typ        = 36
+unit       = "us"
+conditions = "100M EEE timings"
+cite       = "DS p.15, 7.6 Timing Requirements, 100M EEE timings, Wake time (Tw_sys_tx)"
+
+[param.t_eee_refresh]
+name       = "Refresh time"
+kind       = "electrical"
+scope      = "na"
+typ        = 200
+unit       = "us"
+conditions = "100M EEE timings"
+cite       = "DS p.15, 7.6 Timing Requirements, 100M EEE timings, Refresh time"
+
+[param.t_mii100_rx_clk]
+name       = "RX_CLK high or low time"
+symbol     = "T1"
+kind       = "electrical"
+scope      = "na"
+min        = 16
+typ        = 20
+max        = 24
+unit       = "ns"
+conditions = "100M MII Receive Timing"
+cite       = "DS p.15, 7.6 Timing Requirements, 100M MII Receive Timing, RX_CLK high or low time"
+
+[param.t_mii100_rx_delay]
+name       = "RX_D[3:0], RX_ER, RX_DV delay from RX_CLK rising"
+symbol     = "T2"
+kind       = "electrical"
+scope      = "na"
+min        = 20
+max        = 28
+unit       = "ns"
+conditions = "100M MII Receive Timing"
+cite       = "DS p.15, 7.6 Timing Requirements, 100M MII Receive Timing, RX_D[3:0], RX_ER, RX_DV delay from RX_CLK rising"
+
+[param.t_mii100_tx_clk]
+name       = "TX_CLK high or low time"
+symbol     = "T1"
+kind       = "electrical"
+scope      = "na"
+min        = 16
+typ        = 20
+max        = 24
+unit       = "ns"
+conditions = "100M MII Transmit Timing"
+cite       = "DS p.15, 7.6 Timing Requirements, 100M MII Transmit Timing, TX_CLK high or low time"
+
+[param.t_mii100_tx_setup]
+name       = "TX_D[3:0], TX_ER, TX_EN setup to TX_CLK"
+symbol     = "T2"
+kind       = "electrical"
+scope      = "na"
+min        = 10
+unit       = "ns"
+conditions = "100M MII Transmit Timing"
+cite       = "DS p.15, 7.6 Timing Requirements, 100M MII Transmit Timing, TX_D[3:0], TX_ER, TX_EN setup to TX_CLK"
+
+[param.t_mii100_tx_hold]
+name       = "TX_D[3:0], TX_ER, TX_EN hold from TX_CLK"
+symbol     = "T3"
+kind       = "electrical"
+scope      = "na"
+min        = 0
+unit       = "ns"
+conditions = "100M MII Transmit Timing"
+cite       = "DS p.15, 7.6 Timing Requirements, 100M MII Transmit Timing, TX_D[3:0], TX_ER, TX_EN hold from TX_CLK"
+
+[param.t_mii10_rx_clk]
+name       = "RX_CLK high or low time"
+symbol     = "T1"
+kind       = "electrical"
+scope      = "na"
+min        = 160
+typ        = 200
+max        = 240
+unit       = "ns"
+conditions = "10M MII Receive Timing"
+cite       = "DS p.15, 7.6 Timing Requirements, 10M MII Receive Timing, RX_CLK high or low time"
+note       = "Footnote 3: while the first nibble arrives the clock source switches, so RX_CLK stretches and the RX_CLK to RX_DV delay changes."
+
+[param.t_mii10_rx_delay]
+name       = "RX_D[3:0], RX_ER, RX_DV delay from RX_CLK rising"
+symbol     = "T2"
+kind       = "electrical"
+scope      = "na"
+min        = 100
+max        = 300
+unit       = "ns"
+conditions = "10M MII Receive Timing"
+cite       = "DS p.16, 7.6 Timing Requirements, 10M MII Receive Timing, RX_D[3:0], RX_ER, RX_DV delay from RX_CLK rising"
+note       = "Footnote 3: while the first nibble arrives the clock source switches, so RX_CLK stretches and the RX_CLK to RX_DV delay changes."
+
+[param.t_mii10_tx_clk]
+name       = "TX_CLK high or low time"
+symbol     = "T1"
+kind       = "electrical"
+scope      = "na"
+min        = 190
+typ        = 200
+max        = 210
+unit       = "ns"
+conditions = "10M MII Transmit Timing"
+cite       = "DS p.16, 7.6 Timing Requirements, 10M MII Transmit Timing, TX_CLK high or low time"
+
+[param.t_mii10_tx_setup]
+name       = "TX_D[3:0], TX_ER, TX_EN setup to TX_CLK"
+symbol     = "T2"
+kind       = "electrical"
+scope      = "na"
+min        = 25
+unit       = "ns"
+conditions = "10M MII Transmit Timing"
+cite       = "DS p.16, 7.6 Timing Requirements, 10M MII Transmit Timing, TX_D[3:0], TX_ER, TX_EN setup to TX_CLK"
+
+[param.t_mii10_tx_hold]
+name       = "TX_D[3:0], TX_ER, TX_EN hold from TX_CLK"
+symbol     = "T3"
+kind       = "electrical"
+scope      = "na"
+min        = 0
+unit       = "ns"
+conditions = "10M MII Transmit Timing"
+cite       = "DS p.16, 7.6 Timing Requirements, 10M MII Transmit Timing, TX_D[3:0], TX_ER, TX_EN hold from TX_CLK"
+
+[param.t_rmii_leader_period]
+name       = "RMII leader clock period"
+kind       = "electrical"
+scope      = "na"
+typ        = 20
+unit       = "ns"
+conditions = "100M RMII Leader Timing"
+cite       = "DS p.16, 7.6 Timing Requirements, 100M RMII Leader Timing, RMII leader clock period"
+
+[param.t_rmii_leader_duty]
+name       = "RMII leader clock duty cycle"
+kind       = "electrical"
+scope      = "na"
+min        = 35
+max        = 65
+unit       = "%"
+conditions = "100M RMII Leader Timing"
+cite       = "DS p.16, 7.6 Timing Requirements, 100M RMII Leader Timing, RMII leader clock duty cycle"
+note       = "The Output Clock Timing (50M RMII Leader Clock) section of the same table prints 40 % to 60 % (clk50_duty)."
+
+[param.t_rmii_follower_setup]
+name       = "TX_D[1:0], TX_ER, TX_EN setup to reference clock rising"
+symbol     = "T2"
+kind       = "electrical"
+scope      = "na"
+min        = 4
+unit       = "ns"
+conditions = "100M RMII Follower Timing"
+cite       = "DS p.16, 7.6 Timing Requirements, 100M RMII Follower Timing, TX_D[1:0], TX_ER, TX_EN setup to reference clock rising"
+
+[param.t_rmii_follower_hold]
+name       = "TX_D[1:0], TX_ER, TX_EN hold from reference clock rising"
+symbol     = "T3"
+kind       = "electrical"
+scope      = "na"
+min        = 2
+unit       = "ns"
+conditions = "100M RMII Follower Timing"
+cite       = "DS p.16, 7.6 Timing Requirements, 100M RMII Follower Timing, TX_D[1:0], TX_ER, TX_EN hold from reference clock rising"
+
+[param.t_rmii_follower_delay]
+name       = "RX_D[1:0], RX_ER, CRS_DV delay from reference clock rising"
+symbol     = "T4"
+kind       = "electrical"
+scope      = "na"
+min        = 4
+max        = 14
+unit       = "ns"
+conditions = "100M RMII Follower Timing"
+cite       = "DS p.16, 7.6 Timing Requirements, 100M RMII Follower Timing, RX_D[1:0], RX_ER, CRS_DV delay from reference clock rising"
+
+[param.t_smi_mdio_delay]
+name       = "MDC to MDIO (output) delay"
+symbol     = "T1"
+kind       = "electrical"
+scope      = "na"
+min        = 0
+max        = 13
+unit       = "ns"
+conditions = "SMI Timing"
+cite       = "DS p.16, 7.6 Timing Requirements, SMI Timing, MDC to MDIO (output) delay"
+
+[param.t_smi_mdio_setup]
+name       = "MDIO (input) to MDC setup time"
+symbol     = "T2"
+kind       = "electrical"
+scope      = "na"
+min        = 10
+unit       = "ns"
+conditions = "SMI Timing"
+cite       = "DS p.16, 7.6 Timing Requirements, SMI Timing, MDIO (input) to MDC setup time"
+
+[param.t_smi_mdio_hold]
+name       = "MDIO (input) to MDC hold time"
+symbol     = "T3"
+kind       = "electrical"
+scope      = "na"
+min        = 10
+unit       = "ns"
+conditions = "SMI Timing"
+cite       = "DS p.16, 7.6 Timing Requirements, SMI Timing, MDIO (input) to MDC hold time"
+
+[param.t_smi_fmdc]
+name       = "MDC frequency"
+symbol     = "T4"
+kind       = "electrical"
+scope      = "na"
+typ        = 2.5
+max        = 24
+unit       = "MHz"
+conditions = "SMI Timing"
+cite       = "DS p.16, 7.6 Timing Requirements, SMI Timing, MDC frequency"
+note       = "The MDC pin description (DS p.5) prints 25 MHz; this row is the lower limit."
+
+[param.t_clk50_ppm]
+name       = "Frequency error"
+kind       = "electrical"
+scope      = "na"
+max        = 50
+unit       = "ppm"
+conditions = "Output Clock Timing (50M RMII Leader Clock)"
+cite       = "DS p.16, 7.6 Timing Requirements, Output Clock Timing (50M RMII Leader Clock), Frequency error"
+
+[param.t_clk50_jitter]
+name       = "Jitter, long term, 500 cycles"
+kind       = "electrical"
+scope      = "na"
+max        = 450
+unit       = "ps"
+conditions = "Output Clock Timing (50M RMII Leader Clock)"
+cite       = "DS p.16, 7.6 Timing Requirements, Output Clock Timing (50M RMII Leader Clock), Jitter, long term, 500 cycles"
+
+[param.t_clk50_edge]
+name       = "Rise or fall time"
+kind       = "electrical"
+scope      = "na"
+max        = 5
+unit       = "ns"
+conditions = "Output Clock Timing (50M RMII Leader Clock)"
+cite       = "DS p.16, 7.6 Timing Requirements, Output Clock Timing (50M RMII Leader Clock), Rise or fall time"
+
+[param.t_clk50_duty]
+name       = "Duty cycle"
+kind       = "electrical"
+scope      = "na"
+min        = 40
+max        = 60
+unit       = "%"
+conditions = "Output Clock Timing (50M RMII Leader Clock)"
+cite       = "DS p.16, 7.6 Timing Requirements, Output Clock Timing (50M RMII Leader Clock), Duty cycle"
+
+[param.t_clkout_ppm]
+name       = "Frequency error"
+kind       = "electrical"
+scope      = "na"
+max        = 50
+unit       = "ppm"
+conditions = "Output Clock Timing (25M Clockout)"
+cite       = "DS p.16, 7.6 Timing Requirements, Output Clock Timing (25M Clockout), Frequency error"
+
+[param.t_clkout_duty]
+name       = "Duty cycle"
+kind       = "electrical"
+scope      = "na"
+min        = 35
+max        = 65
+unit       = "%"
+conditions = "Output Clock Timing (25M Clockout)"
+cite       = "DS p.16, 7.6 Timing Requirements, Output Clock Timing (25M Clockout), Duty cycle"
+
+[param.t_clkout_rise]
+name       = "Rise time"
+kind       = "electrical"
+scope      = "na"
+max        = 4000
+unit       = "ps"
+conditions = "Output Clock Timing (25M Clockout)"
+cite       = "DS p.16, 7.6 Timing Requirements, Output Clock Timing (25M Clockout), Rise time"
+
+[param.t_clkout_fall]
+name       = "Fall time"
+kind       = "electrical"
+scope      = "na"
+max        = 5000
+unit       = "ps"
+conditions = "Output Clock Timing (25M Clockout)"
+cite       = "DS p.16, 7.6 Timing Requirements, Output Clock Timing (25M Clockout), Fall time"
+
+[param.t_clkout_jitter_long]
+name       = "Jitter, long term, 500 cycles"
+kind       = "electrical"
+scope      = "na"
+max        = 300
+unit       = "ps"
+conditions = "Output Clock Timing (25M Clockout)"
+cite       = "DS p.16, 7.6 Timing Requirements, Output Clock Timing (25M Clockout), Jitter, long term, 500 cycles"
+
+[param.t_clkout_jitter_short]
+name       = "Jitter, short term"
+kind       = "electrical"
+scope      = "na"
+max        = 250
+unit       = "ps"
+conditions = "Output Clock Timing (25M Clockout)"
+cite       = "DS p.16, 7.6 Timing Requirements, Output Clock Timing (25M Clockout), Jitter, short term"
+
+[param.t_clkout_freq]
+name       = "Frequency"
+kind       = "electrical"
+scope      = "na"
+typ        = 25
+unit       = "MHz"
+conditions = "Output Clock Timing (25M Clockout)"
+cite       = "DS p.16, 7.6 Timing Requirements, Output Clock Timing (25M Clockout), Frequency"
+
+[param.t_xi25_ppm]
+name       = "Frequency tolerance"
+kind       = "electrical"
+scope      = "na"
+min        = -50
+max        = 50
+unit       = "ppm"
+conditions = "25MHz Input Clock Tolerance"
+cite       = "DS p.16, 7.6 Timing Requirements, 25MHz Input Clock Tolerance, Frequency tolerance"
+
+[param.t_xi25_edge]
+name       = "Rise or fall time"
+kind       = "electrical"
+scope      = "na"
+max        = 5
+unit       = "ns"
+conditions = "25MHz Input Clock Tolerance"
+cite       = "DS p.16, 7.6 Timing Requirements, 25MHz Input Clock Tolerance, Rise or fall time"
+
+[param.t_xi25_jitter]
+name       = "Jitter tolerance, RMS"
+kind       = "electrical"
+scope      = "na"
+max        = 50
+unit       = "ps"
+conditions = "25MHz Input Clock Tolerance"
+cite       = "DS p.16, 7.6 Timing Requirements, 25MHz Input Clock Tolerance, Jitter tolerance, RMS"
+
+[param.t_xi25_duty]
+name       = "Duty cycle"
+kind       = "electrical"
+scope      = "na"
+min        = 40
+max        = 60
+unit       = "%"
+conditions = "25MHz Input Clock Tolerance"
+cite       = "DS p.16, 7.6 Timing Requirements, 25MHz Input Clock Tolerance, Duty cycle"
+
+[param.t_xi50_ppm]
+name       = "Frequency tolerance"
+kind       = "electrical"
+scope      = "na"
+min        = -50
+max        = 50
+unit       = "ppm"
+conditions = "50MHz Input Clock tolerance"
+cite       = "DS p.17, 7.6 Timing Requirements, 50MHz Input Clock tolerance, Frequency tolerance"
+
+[param.t_xi50_edge]
+name       = "Rise or fall time"
+kind       = "electrical"
+scope      = "na"
+max        = 5
+unit       = "ns"
+conditions = "50MHz Input Clock tolerance"
+cite       = "DS p.17, 7.6 Timing Requirements, 50MHz Input Clock tolerance, Rise or fall time"
+
+[param.t_xi50_jitter]
+name       = "Jitter tolerance, RMS"
+kind       = "electrical"
+scope      = "na"
+max        = 50
+unit       = "ps"
+conditions = "50MHz Input Clock tolerance"
+cite       = "DS p.17, 7.6 Timing Requirements, 50MHz Input Clock tolerance, Jitter tolerance, RMS"
+
+[param.t_xi50_duty]
+name       = "Duty cycle"
+kind       = "electrical"
+scope      = "na"
+min        = 40
+max        = 60
+unit       = "%"
+conditions = "50MHz Input Clock tolerance"
+cite       = "DS p.17, 7.6 Timing Requirements, 50MHz Input Clock tolerance, Duty cycle"
+
+[param.t_lat_mii100_tx]
+name       = "MII 100M transmit latency, TX_CLK with TX_EN to SSD on MDI"
+kind       = "electrical"
+scope      = "na"
+min        = 38
+max        = 40
+unit       = "ns"
+conditions = "Latency Timing; FAST RX_DV enabled, 100 m cable"
+cite       = "DS p.17, 7.6 Timing Requirements, Latency Timing, MII 100M transmit latency, TX_CLK with TX_EN to SSD on MDI"
+
+[param.t_lat_mii100_rx]
+name       = "MII 100M receive latency, SSD on MDI to RX_CLK with RX_DV"
+kind       = "electrical"
+scope      = "na"
+min        = 166
+max        = 170
+unit       = "ns"
+conditions = "Latency Timing; FAST RX_DV enabled, 100 m cable"
+cite       = "DS p.17, 7.6 Timing Requirements, Latency Timing, MII 100M receive latency, SSD on MDI to RX_CLK with RX_DV"
+
+[param.t_lat_mii10_tx]
+name       = "MII 10M transmit latency, TX_CLK with TX_EN to SSD on MDI"
+kind       = "electrical"
+scope      = "na"
+max        = 540
+unit       = "ns"
+conditions = "Latency Timing"
+cite       = "DS p.17, 7.6 Timing Requirements, Latency Timing, MII 10M transmit latency, TX_CLK with TX_EN to SSD on MDI"
+
+[param.t_lat_follower100_tx]
+name       = "RMII follower 100M transmit latency, XI clock with TX_EN to SSD on MDI"
+kind       = "electrical"
+scope      = "na"
+min        = 88
+max        = 96
+unit       = "ns"
+conditions = "Latency Timing; FAST RX_DV enabled, 100 m cable"
+cite       = "DS p.17, 7.6 Timing Requirements, Latency Timing, RMII follower 100M transmit latency, XI clock with TX_EN to SSD on MDI"
+
+[param.t_lat_leader100_tx]
+name       = "RMII leader 100M transmit latency, leader clock with TX_EN to SSD on MDI"
+kind       = "electrical"
+scope      = "na"
+min        = 88
+max        = 96
+unit       = "ns"
+conditions = "Latency Timing; FAST RX_DV enabled, 100 m cable"
+cite       = "DS p.17, 7.6 Timing Requirements, Latency Timing, RMII leader 100M transmit latency, leader clock with TX_EN to SSD on MDI"
+
+[param.t_lat_follower10_tx]
+name       = "RMII follower 10M transmit latency, XI clock with TX_EN to SSD on MDI"
+kind       = "electrical"
+scope      = "na"
+max        = 1360
+unit       = "ns"
+conditions = "Latency Timing"
+cite       = "DS p.17, 7.6 Timing Requirements, Latency Timing, RMII follower 10M transmit latency, XI clock with TX_EN to SSD on MDI"
+
+[param.t_lat_leader10_tx]
+name       = "RMII leader 10M transmit latency, leader clock with TX_EN to SSD on MDI"
+kind       = "electrical"
+scope      = "na"
+max        = 1360
+unit       = "ns"
+conditions = "Latency Timing"
+cite       = "DS p.17, 7.6 Timing Requirements, Latency Timing, RMII leader 10M transmit latency, leader clock with TX_EN to SSD on MDI"
+
+[param.t_lat_mii10_rx]
+name       = "MII 10M receive latency, SSD on MDI to RX_CLK with RX_DV"
+kind       = "electrical"
+scope      = "na"
+max        = 1640
+unit       = "ns"
+conditions = "Latency Timing; FAST RX_DV enabled, 100 m cable"
+cite       = "DS p.17, 7.6 Timing Requirements, Latency Timing, MII 10M receive latency, SSD on MDI to RX_CLK with RX_DV"
+
+[param.t_lat_follower100_rx]
+name       = "RMII follower 100M receive latency, SSD on MDI to XI clock with CRS_DV"
+kind       = "electrical"
+scope      = "na"
+min        = 268
+max        = 288
+unit       = "ns"
+conditions = "Latency Timing; FAST RX_DV enabled, 100 m cable"
+cite       = "DS p.17, 7.6 Timing Requirements, Latency Timing, RMII follower 100M receive latency, SSD on MDI to XI clock with CRS_DV"
+
+[param.t_lat_leader100_rx]
+name       = "RMII leader 100M receive latency, SSD on MDI to leader clock with CRS_DV"
+kind       = "electrical"
+scope      = "na"
+min        = 252
+max        = 270
+unit       = "ns"
+conditions = "Latency Timing"
+cite       = "DS p.17, 7.6 Timing Requirements, Latency Timing, RMII leader 100M receive latency, SSD on MDI to leader clock with CRS_DV"
+
+[param.t_lat_follower10_rx]
+name       = "RMII follower 10M receive latency, SSD on MDI to XI clock with CRS_DV"
+kind       = "electrical"
+scope      = "na"
+min        = 2110
+max        = 2152
+unit       = "ns"
+conditions = "Latency Timing"
+cite       = "DS p.17, 7.6 Timing Requirements, Latency Timing, RMII follower 10M receive latency, SSD on MDI to XI clock with CRS_DV"
+
+[param.t_lat_leader10_rx]
+name       = "RMII leader 10M receive latency, SSD on MDI to leader clock with CRS_DV"
+kind       = "electrical"
+scope      = "na"
+min        = 2110
+max        = 2152
+unit       = "ns"
+conditions = "Latency Timing"
+cite       = "DS p.17, 7.6 Timing Requirements, Latency Timing, RMII leader 10M receive latency, SSD on MDI to leader clock with CRS_DV"
+
+[param.t_lat_xi_txclk]
+name       = "MII, XI to TX_CLK phase difference across resets and power cycles"
+kind       = "electrical"
+scope      = "na"
+min        = 0
+typ        = 2
+max        = 4
+unit       = "ns"
+conditions = "Latency Timing"
+cite       = "DS p.17, 7.6 Timing Requirements, Latency Timing, MII, XI to TX_CLK phase difference across resets and power cycles"
+
+[param.t_xi25_phase_noise]
+name       = "Input phase noise, maximum"
+kind       = "electrical"
+scope      = "na"
+text       = "-98 dBc/Hz at 1 kHz; -113 dBc/Hz at 10 kHz, 100 kHz, 1 MHz and 10 MHz"
+unit       = ""
+conditions = "25MHz Input Clock Tolerance"
+cite       = "DS p.16, 7.6 Timing Requirements, 25MHz Input Clock Tolerance, Input phase noise at 1kHz to 10MHz (five rows)"
+
+[param.t_xi50_phase_noise]
+name       = "Input phase noise, maximum"
+kind       = "electrical"
+scope      = "na"
+text       = "-87 dBc/Hz at 1 kHz; -107 dBc/Hz at 10 kHz, 100 kHz, 1 MHz and 10 MHz"
+unit       = ""
+conditions = "50MHz Input Clock tolerance"
+cite       = "DS p.17, 7.6 Timing Requirements, 50MHz Input Clock tolerance, Input phase noise at 1kHz to 10MHz (five rows)"
+
+[param.xtal_f]
+name       = "Crystal frequency"
+kind       = "rec_op"
+scope      = "na"
+typ        = 25
+unit       = "MHz"
+conditions = ""
+cite       = "DS p.97, Table 9-2. 25MHz Crystal Specification, Frequency"
+unchecked  = "not a voltage; owner: module"
+
+[param.xtal_ppm]
+name       = "Crystal frequency tolerance"
+kind       = "rec_op"
+scope      = "na"
+min        = -50
+max        = 50
+unit       = "ppm"
+conditions = "including operating temperature, aging and other factors"
+cite       = "DS p.97, Table 9-2. 25MHz Crystal Specification, Frequency tolerance"
+unchecked  = "not a voltage; owner: module"
+
+[param.xtal_cl]
+name       = "Crystal load capacitance"
+kind       = "rec_op"
+scope      = "na"
+typ        = 15
+max        = 40
+unit       = "pF"
+conditions = ""
+cite       = "DS p.97, Table 9-2. 25MHz Crystal Specification, Load capacitance"
+note       = "The text (DS p.96, 9.2.4.1.2 Crystal) recommends a 20 pF load crystal. No minimum is printed."
+unchecked  = "not a voltage; owner: module"
+
+[param.xtal_esr]
+name       = "Crystal equivalent series resistance"
+kind       = "rec_op"
+scope      = "na"
+max        = 50
+unit       = "ohm"
+conditions = ""
+cite       = "DS p.97, Table 9-2. 25MHz Crystal Specification, ESR"
+unchecked  = "not a voltage; owner: module"
+
+[param.mag_turns]
+name       = "Transformer turns ratio"
+kind       = "rec_op"
+scope      = "na"
+typ        = 1
+unit       = ""
+conditions = "1:1, with the tolerance of mag_turns_tol"
+cite       = "DS p.95, Table 9-1. Transformer Electrical Specifications, Turn ratio 1:1"
+unchecked  = "recommended transformer property; owner: module"
+
+[param.mag_turns_tol]
+name       = "Transformer turns ratio tolerance"
+kind       = "rec_op"
+scope      = "na"
+min        = -2
+max        = 2
+unit       = "%"
+conditions = ""
+cite       = "DS p.95, Table 9-1. Transformer Electrical Specifications, Turn ratio +/-2%"
+unchecked  = "recommended transformer property; owner: module"
+
+[param.mag_il]
+name       = "Transformer insertion loss"
+kind       = "rec_op"
+scope      = "na"
+typ        = -1
+unit       = "dB"
+conditions = "1 to 100 MHz"
+cite       = "DS p.95, Table 9-1. Transformer Electrical Specifications, Insertion loss"
+unchecked  = "recommended transformer property; owner: module"
+
+[param.mag_rl_30m]
+name       = "Transformer return loss"
+kind       = "rec_op"
+scope      = "na"
+typ        = -16
+unit       = "dB"
+conditions = "1 to 30 MHz"
+cite       = "DS p.95, Table 9-1. Transformer Electrical Specifications, Return loss 1 to 30MHz"
+unchecked  = "recommended transformer property; owner: module"
+
+[param.mag_rl_60m]
+name       = "Transformer return loss"
+kind       = "rec_op"
+scope      = "na"
+typ        = -12
+unit       = "dB"
+conditions = "30 to 60 MHz"
+cite       = "DS p.95, Table 9-1. Transformer Electrical Specifications, Return loss 30 to 60MHz"
+unchecked  = "recommended transformer property; owner: module"
+
+[param.mag_rl_80m]
+name       = "Transformer return loss"
+kind       = "rec_op"
+scope      = "na"
+typ        = -10
+unit       = "dB"
+conditions = "60 to 80 MHz"
+cite       = "DS p.95, Table 9-1. Transformer Electrical Specifications, Return loss 60 to 80MHz"
+unchecked  = "recommended transformer property; owner: module"
+
+[param.mag_dcmr_50m]
+name       = "Transformer differential to common rejection ratio"
+kind       = "rec_op"
+scope      = "na"
+typ        = -30
+unit       = "dB"
+conditions = "1 to 50 MHz"
+cite       = "DS p.95, Table 9-1. Transformer Electrical Specifications, Differential to common rejection ratio 1 to 50MHz"
+unchecked  = "recommended transformer property; owner: module"
+
+[param.mag_dcmr_150m]
+name       = "Transformer differential to common rejection ratio"
+kind       = "rec_op"
+scope      = "na"
+typ        = -20
+unit       = "dB"
+conditions = "50 to 150 MHz"
+cite       = "DS p.95, Table 9-1. Transformer Electrical Specifications, Differential to common rejection ratio 50 to 150MHz"
+unchecked  = "recommended transformer property; owner: module"
+
+[param.mag_xt_30m]
+name       = "Transformer crosstalk"
+kind       = "rec_op"
+scope      = "na"
+typ        = -35
+unit       = "dB"
+conditions = "30 MHz"
+cite       = "DS p.95, Table 9-1. Transformer Electrical Specifications, Crosstalk 30MHz"
+unchecked  = "recommended transformer property; owner: module"
+
+[param.mag_xt_60m]
+name       = "Transformer crosstalk"
+kind       = "rec_op"
+scope      = "na"
+typ        = -30
+unit       = "dB"
+conditions = "60 MHz"
+cite       = "DS p.95, Table 9-1. Transformer Electrical Specifications, Crosstalk 60MHz"
+unchecked  = "recommended transformer property; owner: module"
+
+[param.mag_hipot]
+name       = "Transformer isolation"
+kind       = "rec_op"
+scope      = "na"
+typ        = 1500
+unit       = "V"
+conditions = "HPOT, Vrms"
+cite       = "DS p.95, Table 9-1. Transformer Electrical Specifications, Isolation HPOT"
+unchecked  = "recommended transformer property; owner: module"
+
+[param.height]
+name       = "Package height"
+kind       = "mechanical"
+scope      = "na"
+max        = 1
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.111, Package Outline RHB0032M, 1 MAX"
+
+[param.length]
+name       = "Body length"
+kind       = "mechanical"
+scope      = "na"
+min        = 4.9
+max        = 5.1
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.111, Package Outline RHB0032M, 5.1 / 4.9 (vertical)"
+
+[param.width]
+name       = "Body width"
+kind       = "mechanical"
+scope      = "na"
+min        = 4.9
+max        = 5.1
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.111, Package Outline RHB0032M, 5.1 / 4.9 (horizontal)"
+
+[param.ep_size]
+name       = "Exposed pad side"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.0
+max        = 2.2
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.111, Package Outline RHB0032M, square 2.1+/-0.1"
+
+[param.land_positions]
+name       = "Land pattern signal pad positions"
+kind       = "mechanical"
+scope      = "na"
+typ        = 32
+unit       = ""
+conditions = ""
+cite       = "DS PDF p.112, Example Board Layout RHB0032M, Land Pattern Example, 32X multiplier, pins 1 to 32"
+
+[param.land_pad_w]
+name       = "Land pad width (side along the row)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.25
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.112, Example Board Layout RHB0032M, Land Pattern Example, 32X (0.25)"
+
+[param.land_pad_l]
+name       = "Land pad length (side across the row)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.6
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.112, Example Board Layout RHB0032M, Land Pattern Example, 32X (0.6)"
+
+[param.land_pitch]
+name       = "Land pad pitch"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.5
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.112, Example Board Layout RHB0032M, Land Pattern Example, 28X (0.5)"
+
+[param.land_row_span]
+name       = "Land row span (centre to centre of opposite rows)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 4.8
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.112, Example Board Layout RHB0032M, Land Pattern Example, (4.8), both directions"
+
+[param.land_ep]
+name       = "Exposed pad copper land side"
+kind       = "mechanical"
+scope      = "na"
+typ        = 2.1
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.112, Example Board Layout RHB0032M, Land Pattern Example, (square 2.1)"

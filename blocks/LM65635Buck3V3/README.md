@@ -3,7 +3,7 @@
 
 A buck converter that makes 3.3 V at up to 3 A from the switched channels' bus or from a separate 12 V or 24 V rail.
 
-**Draft, and not releasable yet:** the input capacitors C1 to C4 are placeholders ([Open Risks](#open-risks)). Not reviewed, not built. Values are
+**Draft, and not releasable yet:** the input capacitors C1 and C2 are placeholders ([Open Risks](#open-risks)). Not reviewed, not built. Values are
 worst case, and **(E)** marks an estimate. 17 of 17 [requirements](requirements.toml) are met by [analysis](analysis.py), and
 [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
 
@@ -37,7 +37,7 @@ worst case, and **(E)** marks an estimate. 17 of 17 [requirements](requirements.
 | U1 `RT` and `MODE/SYNC` to `VCC` | 400 kHz at any load, so light-load ripple stays above the ADC band | |
 | R1, R2 | Supply voltage lockout | Starts at 8.75 to 10.53 V rising, stops at 6.85 to 8.60 V falling |
 | L1 | Inductor current | 3.82 A peak at full load. U1 limits it at 4.8 to 5.9 A |
-| C7 to C12 | Load-step response | 76 µF left at 3.3 V **(E)** |
+| C5 to C10 | Load-step response | 76 µF left at 3.3 V **(E)** |
 
 - **Filter ADC inputs above 5 kHz.** The spread spectrum sweeps the switching frequency at 7.2 to 16.8 kHz, which can leave ripple at
   that rate on `V3V3`. Without a filter it can alias into a 5 kHz band.
@@ -72,18 +72,17 @@ worst case, and **(E)** marks an estimate. 17 of 17 [requirements](requirements.
 
 These figures cover the converter alone.
 
-- **Short input loops.** C5 and C6 sit right at the two `VIN` and ground pin pairs of U1, then two of C1 to C4 on each side.
-- **Capacitors C7 to C12 away from board edges, connectors and screw holes.** They have no soft terminations, and a cracked one can short the output.
+- **Short input loops.** C3 and C4 sit right at the two `VIN` and ground pin pairs of U1, then C1 and C2, one on each side.
+- **Capacitors C5 to C10 away from board edges, connectors and screw holes.** They have no soft terminations, and a cracked one can short the output.
 
 ## Open Risks
 
-- **C1 to C4 are placeholders.** The intended part, Murata GCJ32DR72A225KA01L (2.2 µF, 100 V), is not in the library, and four of them are
-  **too few**: the datasheet requires at least 2 × 4.7 µF. Use larger or more capacitors. Ripple current and capacitance at the input voltage are not
-  checked either.
+- **C1 and C2 are placeholders.** The chosen part, Murata GCM32DC72A475KE02L (4.7 µF, 100 V, X7S), is not in the library yet. Two of them are the
+  datasheet's minimum. Their ripple current and their capacitance at the input voltage are not checked.
 - **Load-step results assume the control loop's speed (E).** The datasheet does not state it. The ±5 % limit needs a
   crossover above 25 kHz, and 34 kHz is assumed at worst. Measure a 1.5 A step and the loop on the
   first board.
 - **An open `FB` connection has an unknown result.** The datasheet does not say what the output does.
-- **Pulse current in C5 and C6 is not checked against their ratings.**
+- **Pulse current in C3 and C4 is not checked against their ratings.**
 - **U1 and L1 each have one source.** No distributor stock of LM65635SRZTRQ1 was found.
 - **The footprint of U1 was drawn from the datasheet.** Review it before ordering a board.

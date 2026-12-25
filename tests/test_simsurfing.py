@@ -214,7 +214,7 @@ def test_check_names_each_problem(root):
         (d / S.FILE).write_text(good.replace(old, new))
         return "\n".join(S.check_folder(d))
     assert "neither a DC bias curve nor a recorded reason" in problems(f"{GONE},not_listed,,,,,NOT LISTED", f"{PN},not_listed,,,,,NOT LISTED")
-    assert "not an X7R row" in problems(f"{GONE},", "GCM188R71C105KA99,")
+    assert "not an X7R or X7S row" in problems(f"{GONE},", "GCM188R71C105KA99,")
     assert "not a finite number" in problems(",0,1e-06,", ",0,nan,")
     assert "150 % of nominal" in problems(",0,1e-06,", ",0,1e-05,")
     assert "rated 16 V" in problems(f"{PN},dc_bias,25,0.01,16,", f"{PN},dc_bias,25,0.01,15.9,")
@@ -306,3 +306,9 @@ def test_content_hash_covers_the_curves(root):
     S.main(["reduce"], root)
     assert lc.content_hash(it) != before
     assert json.loads((S.raw_dir("GCM188", root) / f"{GONE}.json").read_text())["listed"] is False
+
+
+def test_an_x7s_row_needs_a_curve_too(root):
+    f = root / "parts" / "Murata" / "GCM188" / "catalog.csv"
+    f.write_text(f.read_text(encoding="utf-8").replace(f"{PN2},X7R", f"{PN2},X7S"), encoding="utf-8")
+    assert {r.dielectric for _, r in S.choose([], root)} == {"X7R", "X7S"}

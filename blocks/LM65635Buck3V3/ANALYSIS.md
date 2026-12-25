@@ -25,7 +25,7 @@ The math behind the numbers in the [README](README.md). [analysis.py](analysis.p
 | Highest junction-to-board resistance that passes | 31 °C/W | [Heat](#heat) |
 | Board to air at 40, 50 and 60 °C air, rounded down | 17, 11, 5 °C/W | [Heat](#heat) |
 
-Part numbers such as C7 are in the README's [regulator figure](README.md#regulator). The input capacitors C1 to C4 are placeholders and are not
+Part numbers such as C5 are in the README's [regulator figure](README.md#regulator). The input capacitors C1 and C2 are placeholders and are not
 analyzed.
 
 ## Output Capacitance

@@ -1116,7 +1116,9 @@ GCM188 | OK | 1.60 x 0.81 x 0.89 mm | ...
 ERJ-2RKF | OK | 1.05 x 0.50 x 0.35 mm | -
 ```
 `OK`, `DIFF` with what is wrong (too tall, on its edge, not on the board), or `UNCHECKED` (no model, or no rows). Exit 1
-on any DIFF. `.venv/bin/python -m eda.step fit <Value>` scales a block model drawn at a generic height (chip resistors) to
+on any DIFF. A part with stakes or pins through the board names the row of their length below it, `[model] below_board = "<param key>"`:
+the lowest point must lie within that row's min and max below the board, and the height is counted from the board surface.
+`.venv/bin/python -m eda.step fit <Value>` scales a block model drawn at a generic height (chip resistors) to
 the datasheet's nominal height; the footprint file does not change. Changing a footprint's model line makes a reviewed footprint `stale`: ask the engineer first.
 
 ## 18. All gates at once
@@ -1128,7 +1130,7 @@ Its closing line is `PASS: <n> gates, 0 failed, <n> s`.
 ## 19. Capacitance under DC bias (eda.simsurfing)
 
 The GCM datasheets print only an example DC bias curve. `parts/Murata/<Series>/simsurfing.csv` holds points of Murata's own
-SimSurfing curves for every X7R row of the catalog, read by script from the page's CSV export. They are **typical curves,
+SimSurfing curves for every X7R and X7S row of the catalog, read by script from the page's CSV export. They are **typical curves,
 not limits**: never use one as a min or max, and apply tolerance and temperature on top, once each. C0G rows have none
 (Murata states no DC bias loss).
 ```
@@ -1154,9 +1156,9 @@ which exists only for the X7R parts of a block, at its working voltages (`fetch 
 A voltage or temperature outside the curve, a part SimSurfing does not list and a C0G part raise `ValueError`: nothing is extrapolated or
 taken from a similar part.
 
-- `.venv/bin/python -m eda.simsurfing check [<Series> ...]` is offline and part of `eda.check`: every X7R catalog row has a DC bias curve
+- `.venv/bin/python -m eda.simsurfing check [<Series> ...]` is offline and part of `eda.check`: every X7R or X7S catalog row has a DC bias curve
   over its whole rated voltage or a `not_listed` or `no_data` row, numbers are finite and plausible, no row is for a part outside the
-  catalog. A new X7R catalog row therefore needs a fetch.
+  catalog. A new X7R or X7S catalog row therefore needs a fetch.
 - `.venv/bin/python -m eda.simsurfing fetch [<Series or value> ...] [--curves dc,temp,rise] [--dc <V>,...]` drives https://ds.murata.com/simsurfing/ in
   one browser, one part at a time (`eda/simsurfing_browser.js`; needs Node and Playwright), 5 to 15 s a curve and part. The engineer allowed up to three runs at once,
   each with its own part names. Raw exports

@@ -12,7 +12,9 @@
 
 Checks:
   seated    the lowest point is at the board surface (SEAT_TOL_MM): a model on edge or sunk into the board fails. The
-            finding names the quarter turns that lay it flat.
+            finding names the quarter turns that lay it flat. A part whose pins or shell stakes go through the board
+            names their datasheet length in [model] (below_board = "<param key>"): the lowest point must then lie that
+            far below the surface, and the height is counted from the surface.
   turned    the long side of the model runs along the long side of the pads (skipped for near-square outlines).
   height, length, width
             the size is inside the datasheet row's min and max (SIZE_TOL_MM allowed). Rows come from an optional
@@ -249,8 +251,11 @@ def check(folder, data=None):
         pts = turn([tuple(c * s for c, s in zip(p, scale)) for p in raw], *rot)
         return bbox([tuple(c + o for c, o in zip(p, offset)) for p in pts])
 
+    tail = params.get((data.get("model") or {}).get("below_board"))
+    deep = [-float(tail[k]) for k in ("max", "min")] if tail else [0.0, 0.0]
+
     def seated(box):
-        return abs(box[0][2]) <= SEAT_TOL_MM
+        return deep[0] - SEAT_TOL_MM <= box[0][2] <= deep[1] + SEAT_TOL_MM
 
     def along(box):
         """False when the model's long side runs across the pads' long side."""
@@ -266,7 +271,8 @@ def check(folder, data=None):
     bad, notes = [], []
     if not seated(box) or not along(box):
         if not seated(box):
-            bad.append(f"seated: lowest point at z = {box[0][2]:.2f} mm, not on the board")
+            bad.append(f"seated: lowest point at z = {box[0][2]:.2f} mm, "
+                       + (f"datasheet {deep[0]:g} to {deep[1]:g} mm" if tail else "not on the board"))
         if not along(box):
             bad.append("turned: the model's long side runs across the pads' long side")
         # flat = the turns that lay the model on its thinnest side, long side along the pads; it then needs lifting too
@@ -278,7 +284,7 @@ def check(folder, data=None):
         bad[-1] += "; lies flat with " + " or with ".join(said) + " (one of them is upside down: look before choosing)"
     for what, keys in size_rows(data).items():
         i = 2 if what == "height" else None
-        got = size[2] if i == 2 else (max if what == "length" else min)(size[0], size[1])
+        got = (box[1][2] if tail else size[2]) if i == 2 else (max if what == "length" else min)(size[0], size[1])
         rows = [params[k] for k in keys if isinstance(params.get(k), dict)]
         if not rows:
             notes.append(f"{what}: no row")
