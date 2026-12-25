@@ -4,7 +4,8 @@
 #   pads edited to TI's land drawing RHB0032M (DS PDF p.112). 3D model: KiCad's RHB0032E, the same body with a larger exposed pad (3.45 mm, not 2.1 mm).
 # MODES: ModeSelect (pin 1) open or pulled up to VDDIO = ENHANCED, tied to GND = BASIC. The modes differ on pins 21, 28, 29, 31, in LED polarity and in the
 #   default pulls of the straps on pins 13, 16 and 30. The pin names and functions here are ENHANCED; BASIC is DS p.7-9, Table 6-1.
-# RMII LEADER: with a 25 MHz crystal the chip gives the 50 MHz reference clock on pin 19 (strap 4, pin 28). RMII leader gives no setup and hold rows of its own.
+# RMII LEADER: with a 25 MHz crystal the chip gives the 50 MHz reference clock on pin 19. In ENHANCED mode Strap5 (pin 22) selects it: low, the
+#   default, = leader, high = follower (DS p.49, Figure 8-13); pin 28 is PHY address bit 2 there, and selects leader or follower only in BASIC mode (DS p.51). RMII leader gives no setup and hold rows of its own.
 # Open items: abs max prints no row for ModeSelect, PWRDN/INT, LED0, CLKOUT/LED1, RBIAS and CEXT. Not stored: "Pulse in burst width" 17 / 33 (no unit
 #   printed) and the empty "Jitter tolerance long term" row (DS p.15, p.17). The 7.6 table prints no temperature, only "verified by design, production or characterization".
 

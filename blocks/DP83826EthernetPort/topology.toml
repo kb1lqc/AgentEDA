@@ -1,0 +1,358 @@
+# DP83826EthernetPort: one 10/100 Ethernet port, DP83826E in RMII follower mode, 50 MHz oscillator, jack with magnetics.
+# Scope, ports, board rules and firmware rules: requirements.toml header. Approved by the engineer 2026-12-25 (/grill-block).
+# `design` of a role: the [design] keys that repeat what its MPN says (eda.roles compares them; {} = the analysis uses none).
+
+[role.U]
+part = "DP83826ERHB"
+mpn = "DP83826ERHBR"
+
+[role.Y]
+part = "ASE-50.000MHZ-LR-T"
+mpn = "ASE-50.000MHZ-LR-T"
+
+[role.J]
+part = "ARJM11A1-009-AB-EW2"
+mpn = "ARJM11A1-009-AB-EW2"
+
+[role.D_ESD]
+part = "TPD4E05U06DQA"
+mpn = "TPD4E05U06DQAR"
+
+[role.R_CK_PHY]
+part = "ERJ-3EKF"
+mpn = "ERJ3EKF33R0V"
+design = {}
+
+[role.R_CK_MCU]
+part = "ERJ-3EKF"
+mpn = "ERJ3EKF33R0V"
+design = {}
+
+[role.R_ST_RMII]
+part = "ERJ-3EKF"
+mpn = "ERJ3EKF2491V"
+design = {value = "r_strap_ohm"}
+
+[role.R_ST_FOLLOW]
+part = "ERJ-3EKF"
+mpn = "ERJ3EKF2491V"
+design = {value = "r_strap_ohm"}
+
+[role.R_ST_LED1]
+part = "ERJ-3EKF"
+mpn = "ERJ3EKF2491V"
+design = {value = "r_strap_ohm"}
+
+[role.R_MDIO]
+part = "ERJ-3EKF"
+mpn = "ERJ3EKF2491V"
+design = {value = "r_mdio_ohm"}
+
+[role.R_LED0]
+part = "ERJ-3EKF"
+mpn = "ERJ3EKF1001V"
+design = {value = "r_led_ohm"}
+
+[role.R_LED1]
+part = "ERJ-3EKF"
+mpn = "ERJ3EKF1001V"
+design = {value = "r_led_ohm"}
+
+[role.R_RBIAS]
+part = "ERA-3AEB"
+mpn = "ERA3AEB6491V"
+design = {value = "rbias_ohm"}
+
+[role.C_EXT]
+part = "GCM188"
+mpn = "GCM1885C1H202JA16D"
+design = {}
+
+[role.C_TCT]
+part = "GCM188"
+mpn = "GCM1885C1H202JA16D"
+design = {}
+
+[role.C_RCT]
+part = "GCM188"
+mpn = "GCM1885C1H202JA16D"
+design = {}
+
+[role.R_CH1]
+part = "ERJ-6ENF"
+mpn = "ERJ6ENF4993V"
+design = {value = "r_ch_ohm"}
+
+[role.R_CH2]
+part = "ERJ-6ENF"
+mpn = "ERJ6ENF4993V"
+design = {value = "r_ch_ohm"}
+
+[role.C_CH]
+part = "GCM31B"
+mpn = "GCM31BR72J103KWB1L"
+design = {value = "c_ch_f", tolerance = "c_ch_tolerance", voltage = "c_ch_rated_v", dielectric = "c_ch_dielectric"}
+
+[role.C_VDDA_10N]
+part = "GCM188"
+mpn = "GCM188R71H103KA37D"
+design = {}
+
+[role.C_VDDA_100N]
+part = "GCM188"
+mpn = "GCM188R71H104KA57D"
+design = {}
+
+[role.C_VDDA_1U]
+part = "GCM188"
+mpn = "GCM188R71C105KA64D"
+design = {}
+
+[role.C_VDDA_10U]
+part = "GCM31C"
+mpn = "GCM31CR71C106KA64L"
+design = {}
+
+[role.C_VDDIO_10N]
+part = "GCM188"
+mpn = "GCM188R71H103KA37D"
+design = {}
+
+[role.C_VDDIO_100N]
+part = "GCM188"
+mpn = "GCM188R71H104KA57D"
+design = {}
+
+[role.C_VDDIO_1U]
+part = "GCM188"
+mpn = "GCM188R71C105KA64D"
+design = {}
+
+[role.C_VDDIO_10U]
+part = "GCM31C"
+mpn = "GCM31CR71C106KA64L"
+design = {}
+
+[role.C_Y]
+part = "GCM188"
+mpn = "GCM188R71H103KA37D"
+design = {}
+
+[[connect]]
+id = "V3V3"
+what = "both PHY supply pins, the oscillator, the yellow LED, every pull-up and every supply capacitor"
+contains = ["U.3", "U.17", "Y.4", "J.11", "R_ST_RMII.1", "R_ST_FOLLOW.1", "R_ST_LED1.1", "R_MDIO.1", "C_VDDA_10N.1", "C_VDDA_100N.1", "C_VDDA_1U.1", "C_VDDA_10U.1", "C_VDDIO_10N.1", "C_VDDIO_100N.1", "C_VDDIO_1U.1", "C_VDDIO_10U.1", "C_Y.1"]
+
+[[connect]]
+id = "GND"
+what = "PHY thermal pad, oscillator, ESD part, green LED return, bias, centre taps and chassis coupling"
+contains = ["U.33", "Y.2", "D_ESD.3", "D_ESD.8", "J.10", "R_RBIAS.2", "C_EXT.2", "C_TCT.2", "C_RCT.2", "C_CH.2", "R_CH2.2", "C_VDDA_10N.2", "C_VDDA_100N.2", "C_VDDA_1U.2", "C_VDDA_10U.2", "C_VDDIO_10N.2", "C_VDDIO_100N.2", "C_VDDIO_1U.2", "C_VDDIO_10U.2", "C_Y.2"]
+
+[[connect]]
+id = "CHASSIS"
+what = "jack shield and its internal cable terminations, coupled to GND by 10 nF and about 1 Mohm"
+contains = ["J.8", "J.SH", "C_CH.1", "R_CH1.1"]
+
+[[connect]]
+id = "CHASSIS-MID"
+what = "two bleed resistors in series, so each sees about half the voltage of a discharge"
+exact = ["R_CH1.2", "R_CH2.1"]
+
+[[connect]]
+id = "TD-P"
+what = "transmit pair plus, PHY to jack through the ESD part"
+exact = ["U.7", "J.1", "D_ESD.1", "D_ESD.10"]
+
+[[connect]]
+id = "TD-M"
+what = "transmit pair minus"
+exact = ["U.6", "J.2", "D_ESD.2", "D_ESD.9"]
+
+[[connect]]
+id = "RD-P"
+what = "receive pair plus"
+exact = ["U.5", "J.3", "D_ESD.4", "D_ESD.7"]
+
+[[connect]]
+id = "RD-M"
+what = "receive pair minus"
+exact = ["U.4", "J.6", "D_ESD.5", "D_ESD.6"]
+
+[[connect]]
+id = "TCT"
+what = "transmit centre tap on its own capacitor, not on 3.3 V (DS p.95, Figure 9-2)"
+exact = ["J.4", "C_TCT.1"]
+
+[[connect]]
+id = "RCT"
+what = "receive centre tap on its own capacitor, not on 3.3 V (DS p.95, Figure 9-2)"
+exact = ["J.5", "C_RCT.1"]
+
+[[connect]]
+id = "RBIAS"
+what = "bias resistor (DS p.5, RBIAS)"
+exact = ["U.10", "R_RBIAS.1"]
+
+[[connect]]
+id = "CEXT"
+what = "external capacitor (DS p.5, CEXT)"
+exact = ["U.2", "C_EXT.1"]
+
+[[connect]]
+id = "CLK-OSC"
+what = "oscillator output to one source resistor per chip"
+exact = ["Y.3", "R_CK_PHY.1", "R_CK_MCU.1"]
+
+[[connect]]
+id = "CLK-PHY"
+what = "50 MHz into the PHY"
+exact = ["U.9", "R_CK_PHY.2"]
+
+[[connect]]
+id = "STRAP-RMII"
+what = "RX_D2 high at reset: RMII (Strap8)"
+exact = ["U.14", "R_ST_RMII.2"]
+
+[[connect]]
+id = "STRAP-FOLLOW"
+what = "TX_CLK high at reset: RMII follower (Strap5)"
+exact = ["U.22", "R_ST_FOLLOW.2"]
+
+[[connect]]
+id = "STRAP-LED1"
+what = "RX_ER high at power-up: LED1 on pin 31, not a 25 MHz clock (Strap6)"
+exact = ["U.20", "R_ST_LED1.2"]
+
+[[connect]]
+id = "MDIO"
+what = "management data with its pull-up"
+contains = ["U.11", "R_MDIO.2"]
+
+[[connect]]
+id = "LED0"
+what = "link and activity LED, driven high; its path to GND keeps address bit 0 low at reset (Strap2)"
+exact = ["U.30", "R_LED0.1"]
+
+[[connect]]
+id = "LED0-A"
+what = "green LED in the jack"
+exact = ["R_LED0.2", "J.9"]
+
+[[connect]]
+id = "LED1"
+what = "100 Mbit/s LED, driven low; its path to 3.3 V keeps the pin high at power-up (Strap1)"
+exact = ["U.31", "R_LED1.1"]
+
+[[connect]]
+id = "LED1-K"
+what = "yellow LED in the jack"
+exact = ["R_LED1.2", "J.12"]
+
+# Parts on the other side of the ports whose rows the analysis reads (eda.roles).
+[external]
+STM32H723ZET6 = "the MCU at the RMII and management ports: its timing, input levels and leakage"
+
+# Port to PHY pin (RMII_REF_CLK comes from the oscillator) and the pins left open: ModeSelect (ENHANCED), XO, RX_D3, RX_CLK, PWRDN/INT, TX_D2,
+# TX_D3, LED2 and LED3 keep their internal pulls (DS p.5 and 6).
+[pinmap]
+ports = {RMII_TX_EN = "U.23", RMII_TXD0 = "U.24", RMII_TXD1 = "U.25", RMII_CRS_DV = "U.18", RMII_RXD0 = "U.16", RMII_RXD1 = "U.15", RMII_MDC = "U.12", RMII_MDIO = "U.11", PHY_RST_N = "U.32", RMII_REF_CLK = "R_CK_MCU.2"}
+open = ["U.1", "U.8", "U.13", "U.19", "U.21", "U.26", "U.27", "U.28", "U.29", "Y.1", "J.7"]
+
+[design]
+v3v3_nom_v = 3.3
+v3v3_tol = 0.03
+ta_min_c = 0.0
+ta_max_c = 70.0
+i_block_max_a = 0.1
+i_led_max_a = 0.004
+r_led_ohm = 1000.0
+r_strap_ohm = 2490.0
+r_mdio_ohm = 2490.0
+rbias_ohm = 6490.0
+rbias_tol = 0.01
+t_skew_s = 1e-09
+c_clk_trace_f = 8e-12
+t_mdc_s = 4e-07
+mdc_duty_min = 0.4
+c_ch_f = 1e-08
+c_ch_tolerance = "+/-10%"
+c_ch_rated_v = 630.0
+c_ch_dielectric = "X7R"
+r_ch_ohm = 499000.0
+v_esd_v = 8000.0
+c_esd_f = 1.5e-10
+
+[basis]
+v3v3_nom_v = "engineer 2026-12-25 (/grill-block): the 3.3 V rail of STM32H723Core"
+v3v3_tol = "engineer 2026-12-25 (/grill-block): +/-3 %, includes ripple and load steps, as STM32H723Core"
+ta_min_c = "engineer 2026-12-25 (/grill-block): local board temperature. Second case -40 degC. Parameter"
+ta_max_c = "engineer 2026-12-25 (/grill-block): board temperature at the PHY with it running. Second case 85 degC. Parameter"
+i_block_max_a = "DESIGN CHOICE 2026-12-25 (approved in the grill): the block's share of the 600 mA supply"
+i_led_max_a = "DESIGN CHOICE 2026-12-25 (approved in the grill): bright enough with 1 kohm, far below the 20 mA test current of the LED (DS p.19)"
+r_led_ohm = "DESIGN CHOICE 2026-12-25 (approved in the grill): about 1 mA with the LEDs' typical forward voltage"
+r_strap_ohm = "DP83826 DS p.49, strap circuit: 2.49 kohm pull-up"
+r_mdio_ohm = "DS p.34: MDIO requires a pull-up, 2.2 or 1.5 kohm widely used. 2.49 kohm is already in the block and keeps the pin inside the 2 mA of its low-level row"
+rbias_ohm = "DS p.5, RBIAS: 6.49 kohm"
+rbias_tol = "DS p.5, RBIAS: 1 %. A 0.1 % part, because a 1 % thick film part drifts past 1 % with the endurance test limit"
+t_skew_s = "ASSUMPTION: worst mismatch of clock and data arrival, wiring included; a rule for the layout, to measure on the first board (OI-rmii-timing). Parameter"
+c_clk_trace_f = "ASSUMPTION: capacitance of all 50 MHz wiring, a rule for the layout. Parameter"
+t_mdc_s = "STM32H723ZET6:tmdc minimum, 2.5 MHz (STM32 DS p.211, Table 116). Parameter"
+mdc_duty_min = "ASSUMPTION: shortest MDC low or high time as a share of the period; the STM32 datasheet prints no duty cycle. Parameter"
+c_ch_f = "DS p.97 recommends a 1206 capacitor between chassis and ground; the value is ours. DESIGN CHOICE 2026-12-25 (approved in the grill)"
+c_ch_tolerance = "DESIGN CHOICE 2026-12-25 (approved in the grill)"
+c_ch_rated_v = "DESIGN CHOICE 2026-12-25 (approved in the grill): highest rated X7R part of the size in the library"
+c_ch_dielectric = "DESIGN CHOICE 2026-12-25 (approved in the grill)"
+r_ch_ohm = "DESIGN CHOICE 2026-12-25 (approved in the grill): about 1 Mohm bleed in two parts, each inside its 150 V rating during a discharge; replaces one ERJ-8ENF, which Panasonic marks not recommended for new designs"
+v_esd_v = "IEC 61000-4-2 level 4 contact discharge, 8 kV. Parameter"
+c_esd_f = "IEC 61000-4-2 discharge network, 150 pF. Parameter"
+
+# Rating rows no requirement reads, agreed by the engineer 2026-12-25.
+[coverage]
+"DP83826ERHB:tstg" = "storage or handling rating; owner: assembly"
+"DP83826ERHB:esd_hbm_mdi" = "storage or handling rating; owner: assembly"
+"DP83826ERHB:esd_hbm" = "storage or handling rating; owner: assembly"
+"DP83826ERHB:esd_cdm" = "storage or handling rating; owner: assembly"
+"DP83826ERHB:vddio_1v8_abs" = "I/O runs at 3.3 V; owner: not used"
+"DP83826ERHB:vddio_1v8_rec" = "I/O runs at 3.3 V; owner: not used"
+"DP83826ERHB:vddio_1v8_rec_io" = "I/O runs at 3.3 V; owner: not used"
+"DP83826ERHB:vddio_1v8_rec_xi" = "I/O runs at 3.3 V; owner: not used"
+"DP83826ERHB:vddio_1v8_rec_led0" = "I/O runs at 3.3 V; owner: not used"
+"DP83826ERHB:vddio_3v3_rec_io" = "same range as the VDDIO row checked by board stress; owner: board stress check"
+"DP83826ERHB:vddio_3v3_rec_xi" = "same range as the VDDIO row checked by board stress; owner: board stress check"
+"DP83826ERHB:vddio_3v3_rec_led0" = "same range as the VDDIO row checked by board stress; owner: board stress check"
+"DP83826ERHB:ta_rec_i" = "DP83826I only; owner: not this part"
+"DP83826ERHB:xtal_f" = "an oscillator drives XI, no crystal; owner: not used"
+"DP83826ERHB:xtal_ppm" = "an oscillator drives XI, no crystal; owner: not used"
+"DP83826ERHB:xtal_cl" = "an oscillator drives XI, no crystal; owner: not used"
+"DP83826ERHB:xtal_esr" = "an oscillator drives XI, no crystal; owner: not used"
+"DP83826ERHB:mag_turns" = "jack 1:1 as asked, but +/-3 % where TI asks +/-2 %: accepted by the engineer 2026-12-25 with the jack (OI-jack-source); owner: module"
+"DP83826ERHB:mag_turns_tol" = "jack 1:1 as asked, but +/-3 % where TI asks +/-2 %: accepted by the engineer 2026-12-25 with the jack (OI-jack-source); owner: module"
+"DP83826ERHB:mag_il" = "TI's recommendation for the transformer, met by the jack's datasheet; owner: module"
+"DP83826ERHB:mag_rl_30m" = "TI's recommendation for the transformer, met by the jack's datasheet; owner: module"
+"DP83826ERHB:mag_rl_60m" = "TI's recommendation for the transformer, met by the jack's datasheet; owner: module"
+"DP83826ERHB:mag_rl_80m" = "TI's recommendation for the transformer, met by the jack's datasheet; owner: module"
+"DP83826ERHB:mag_dcmr_50m" = "TI's recommendation for the transformer, met by the jack's datasheet; owner: module"
+"DP83826ERHB:mag_dcmr_150m" = "TI's recommendation for the transformer, met by the jack's datasheet; owner: module"
+"DP83826ERHB:mag_xt_60m" = "TI's recommendation for the transformer, met by the jack's datasheet; owner: module"
+"DP83826ERHB:mag_hipot" = "TI's recommendation for the transformer, met by the jack's datasheet; owner: module"
+"DP83826ERHB:mag_xt_30m" = "jack prints -30 dB where TI recommends -35 dB at 30 MHz: open with the jack (OI-jack-source); owner: module"
+"ARJM11A1-009-AB-EW2:t_stg" = "storage; owner: assembly"
+"ARJM11A1-009-AB-EW2:v_iso" = "factory test voltage between cable and circuit, 2250 VDC; owner: module"
+"ASE-50.000MHZ-LR-T:t_stg" = "storage; owner: assembly"
+"TPD4E05U06DQA:ipp_eft" = "pulse ratings: indoor cable, survival proven by a test only (engineer 2026-12-25, OI-esd-test); owner: test"
+"TPD4E05U06DQA:ipp_surge" = "pulse ratings: indoor cable, survival proven by a test only (engineer 2026-12-25, OI-esd-test); owner: test"
+"TPD4E05U06DQA:ppp_surge" = "pulse ratings: indoor cable, survival proven by a test only (engineer 2026-12-25, OI-esd-test); owner: test"
+"TPD4E05U06DQA:esd_iec_contact" = "pulse ratings: indoor cable, survival proven by a test only (engineer 2026-12-25, OI-esd-test); owner: test"
+"TPD4E05U06DQA:esd_iec_air" = "pulse ratings: indoor cable, survival proven by a test only (engineer 2026-12-25, OI-esd-test); owner: test"
+"TPD4E05U06DQA:ta_abs" = "same range as ta_rec, checked by board stress; owner: board stress check"
+"TPD4E05U06DQA:tstg" = "storage or handling rating; owner: assembly"
+"TPD4E05U06DQA:esd_hbm" = "storage or handling rating; owner: assembly"
+"TPD4E05U06DQA:esd_cdm" = "storage or handling rating; owner: assembly"
+"ERJ-3EKF:v_overload" = "far above the 3.3 V rail; owner: module"
+"ERJ-3EKF:rcwv_rule" = "far above the 3.3 V rail; owner: module"
+"ERA-3AEB:v_overload" = "far above the 3.3 V rail; owner: module"
+"ERA-3AEB:rcwv_rule" = "far above the 3.3 V rail; owner: module"
+"ERJ-6ENF:v_overload" = "CHASSIS stays near GND; in a discharge each resistor stays below its 150 V limiting voltage (test_DP83826EthernetPort.py); owner: module"
+"ERJ-6ENF:rcwv_rule" = "CHASSIS stays near GND; in a discharge each resistor stays below its 150 V limiting voltage (test_DP83826EthernetPort.py); owner: module"
+"GCM188:self_heating" = "rail, bias and centre-tap capacitors carry millivolts of AC on parts rated 16 V or more; owner: module"
+"GCM188:ac_peak" = "rail, bias and centre-tap capacitors carry millivolts of AC on parts rated 16 V or more; owner: module"

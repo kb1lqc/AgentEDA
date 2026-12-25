@@ -16,7 +16,8 @@ Properties: value (ohm or F); tolerance (a resistor's code, a capacitor's printe
 dielectric. `value` is required, and so is `tolerance` where the MPN carries a tolerance code. `design = {}` states that
 the analysis uses no number of that part. A list in [design] is a range (numbers) or a choice (texts) the MPN must lie in.
 Also checked: `mpn` belongs to the library part `part`; a compared part is loaded by analysis.py, and analysis.py loads
-no part without a role. eda.check, eda.report, eda.netcheck and the promotion of a block run this check.
+no part without a role. A part on the other side of the block's ports, whose rows the analysis reads (the MCU of an
+interface), is named in [external]: <part> = "why"; it must be in the library and loaded. eda.check, eda.report, eda.netcheck and the promotion of a block run this check.
 """
 
 import ast
@@ -108,7 +109,17 @@ def check(block_dir, root=ROOT, changes=None):
                 problems.append(f"role {name}: {key} is not in [design]")
             elif not agrees(prop, states[prop], design[key]):
                 problems.append(f"role {name}: MPN {mpn} has {prop} {show(states[prop])}, [design] {key} is {show(design[key])}")
-    for extra in sorted((loaded or set()) - {r.get("part") for r in roles.values()}):
+    external = topo.get("external", {})
+    for name, why in external.items():
+        try:
+            find(name, root)
+        except FileNotFoundError:
+            problems.append(f"external {name} is not in the library")
+        if not str(why).strip():
+            problems.append(f"external {name} gives no reason")
+        if loaded is not None and name not in loaded:
+            problems.append(f"external {name}: analysis.py does not load it")
+    for extra in sorted((loaded or set()) - {r.get("part") for r in roles.values()} - set(external)):
         problems.append(f"analysis.py loads {extra}, which no role uses")
     return lines, problems
 

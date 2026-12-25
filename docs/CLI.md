@@ -780,7 +780,8 @@ HighSideSwitchMonitor:
 PASS: 1 blocks, 0 problems
 ```
 It also fails when an MPN is not of the role's `part`, when `analysis.py` does not load a compared part, and when it loads
-a part no role uses. `eda.check` (all blocks), `eda.report`, `eda.netcheck` and `eda.lc promote` of a block run it, so a
+a part no role uses. A part on the other side of the block's ports whose rows the analysis reads (the MCU of an interface)
+goes in `topology.toml` as `[external]`, `<part> = "why"`. `eda.check` (all blocks), `eda.report`, `eda.netcheck` and `eda.lc promote` of a block run it, so a
 swapped part cannot keep the old margins. On a disagreement ask the engineer which of the two is right; never change
 one only to make the check pass. A property a role leaves out is not compared: the line shows both sides.
 

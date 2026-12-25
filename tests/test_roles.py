@@ -80,3 +80,12 @@ def test_a_swapped_shunt_fails_the_report_and_the_netlist_check(tmp_path, monkey
 def test_a_what_if_only_notes_it(capsys):
     assert report.main([BLOCK.name, "--design", "r_alert_ohm=12000.0"]) == 0
     assert "NOTE role R_ALERT" in capsys.readouterr().out
+
+
+def test_a_part_outside_the_ports_is_named_in_external(tmp_path):
+    """The analysis may read a part the block does not hold, if topology.toml says which and why."""
+    head = "[role.U]"
+    assert edited(tmp_path / "a", (head, '[external]\nWSK2512 = "a role already"\n\n' + head)) == []
+    assert edited(tmp_path / "b", (head, '[external]\nSTM32H723ZET6 = "the MCU"\n\n' + head)) == ["external STM32H723ZET6: analysis.py does not load it"]
+    assert "external NOSUCH is not in the library" in edited(tmp_path / "c", (head, '[external]\nNOSUCH = "x"\n\n' + head))
+    assert "external WSK2512 gives no reason" in edited(tmp_path / "d", (head, '[external]\nWSK2512 = ""\n\n' + head))
