@@ -1164,7 +1164,10 @@ ERJ-2RKF | OK | 1.05 x 0.50 x 0.35 mm | -
 on any DIFF. A part with stakes or pins through the board names the row of their length below it, `[model] below_board = "<param key>"`:
 the lowest point must lie within that row's min and max below the board, and the height is counted from the board surface.
 `.venv/bin/python -m eda.step fit <Value>` scales a block model drawn at a generic height (chip resistors) to
-the datasheet's nominal height; the footprint file does not change. Changing a footprint's model line makes a reviewed footprint `stale`: ask the engineer first.
+the datasheet's nominal height; the footprint file does not change. `.venv/bin/python -m eda.step draw <Value>` draws the model itself, for a part
+whose maker's model may not be shared in this repository: `[model] draw = "stacked_frame"` (two chip capacitors in a metal frame, `eda/step_draw.py`)
+at the nominal length and width and the highest height. What the datasheet does not dimension is a drawing choice in that file. It never replaces a
+file it did not draw. Changing a footprint's model line makes a reviewed footprint `stale`: ask the engineer first.
 
 ## 18. All gates at once
 

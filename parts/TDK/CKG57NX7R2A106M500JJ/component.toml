@@ -2,7 +2,7 @@
 # Sheets: the characterization sheet of this part (datasheet_file, supplied by the engineer), TDK's automotive MEGACAP catalog of December 2026
 #   (supplied by the engineer) and TDK specification C-MEGA-d of August 2017 for the CKG series, commercial grade (an RS Components copy), the only one
 #   found that prints the land pattern and the self-heating rule. TDK asks for the delivery specification of the automotive part: not on hand (open item).
-# Symbol: the capacitor symbol of this library (GCM32E). Footprint drawn by script to the midpoints of TDK's land table. No 3D model (open item).
+# Symbol: the capacitor symbol of this library (GCM32E). Footprint drawn by script to the midpoints of TDK's land table. 3D model drawn by `eda.step draw` from the rows below, in the form of TDK's structure drawing (0900766b815e1023.pdf, DS p.9).
 # The curves are TYPICAL and are never a bound: tolerance and temperature go on top. Values were read by eda.extract.curves from the drawn lines.
 
 [part]
@@ -18,7 +18,7 @@ datasheet_rev   = "March 19, 2022"
 datasheet_date  = "2022-03"
 kicad_symbol    = "CKG57NX7R2A106M500JJ.kicad_sym"
 kicad_footprint = "CKG57NX7R2A106M500JJ.kicad_mod"
-step            = "none"   # open item: no 3D model supplied
+step            = "CKG57NX7R2A106M500JJ.step"
 
 [ratings]
 Capacitance = "capacitance"
@@ -379,6 +379,9 @@ text       = "10 uF, 5750, stacked, 5.00 +/-0.50 mm, +/-20 %, 100 V, X7R: CKG57N
 unit       = ""
 conditions = "catalog of December 2026"
 cite       = "DS p.9 (mlcc_automotive_megacap_en.pdf), Capacitance range table, X7R, 10 uF row, 100 V"
+
+[model]
+draw = "stacked_frame"
 
 [sources]
 "0900766b815e1023.pdf" = { url = "https://nonprod.docs.rs-online.com/98f0/0900766b815e1023.pdf", sha256 = "e7d3bbd2a1c74ec023a17aba666ca849eb1463e9145b5d363b0b92bcaa6c504c" }
