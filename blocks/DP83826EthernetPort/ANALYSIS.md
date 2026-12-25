@@ -15,6 +15,12 @@ The math behind the numbers in the [README](README.md). [analysis.py](analysis.p
 | Supply current | 98.8 mA | [Supply Current and Heat](#supply-current-and-heat) |
 | PHY junction temperature | 78 °C | [Supply Current and Heat](#supply-current-and-heat) |
 | Hold time left at the MCU | 1.0 ns | [RMII Timing](#rmii-timing) |
+| Setup and hold time left, MCU to PHY | 4.5 and 4.0 ns | [RMII Timing](#rmii-timing) |
+| Setup time left, PHY to MCU | 3.0 ns | [RMII Timing](#rmii-timing) |
+| Hold time left on register reads | 0 ns | [Register Bus](#register-bus) |
+| Clock load | 14 pF | [Clock](#clock) |
+| Mode pin read high, read low | 2.33 V, 0.32 V | [Mode Levels at Reset](#mode-levels-at-reset) |
+| Bias resistor error | 0.43 % | [Bias Resistor](#bias-resistor) |
 | Clock frequency error | 28 ppm | [Clock](#clock) |
 | LED current | 3.6 mA | [LEDs](#leds) |
 | Chassis voltage after a discharge | 197 V | [Chassis Discharge](#chassis-discharge) |

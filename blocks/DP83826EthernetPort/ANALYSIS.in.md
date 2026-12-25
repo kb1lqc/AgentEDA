@@ -14,6 +14,12 @@ The math behind the numbers in the [README](README.md). [analysis.py](analysis.p
 | Supply current | {{i_total_ma:.1f}} mA | [Supply Current and Heat](#supply-current-and-heat) |
 | PHY junction temperature | {{tj_hi:.0f}} °C | [Supply Current and Heat](#supply-current-and-heat) |
 | Hold time left at the MCU | {{margin.RMII-RX-HOLD*1e9:.1f}} ns | [RMII Timing](#rmii-timing) |
+| Setup and hold time left, MCU to PHY | {{margin.RMII-TX-SETUP*1e9:.1f}} and {{margin.RMII-TX-HOLD*1e9:.1f}} ns | [RMII Timing](#rmii-timing) |
+| Setup time left, PHY to MCU | {{margin.RMII-RX-SETUP*1e9:.1f}} ns | [RMII Timing](#rmii-timing) |
+| Hold time left on register reads | {{margin.MDIO-READ-HOLD*1e9:g}} ns | [Register Bus](#register-bus) |
+| Clock load | {{most.CLK-LOAD*1e12:.0f}} pF | [Clock](#clock) |
+| Mode pin read high, read low | {{h_strap:.2f}} V, {{most.STRAP-LOW:.2f}} V | [Mode Levels at Reset](#mode-levels-at-reset) |
+| Bias resistor error | {{rbias_pct:.2f}} % | [Bias Resistor](#bias-resistor) |
 | Clock frequency error | {{ppm:.0f}} ppm | [Clock](#clock) |
 | LED current | {{i_led_ma:.1f}} mA | [LEDs](#leds) |
 | Chassis voltage after a discharge | {{v_ch:.0f}} V | [Chassis Discharge](#chassis-discharge) |
