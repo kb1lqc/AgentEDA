@@ -1,4 +1,4 @@
-"""Murata's typical capacitance curves (SimSurfing) for the X7R rows of the capacitor series.
+"""Murata's typical capacitance curves (SimSurfing) for the X7R and X7S rows of the capacitor series.
 
 The GCM datasheets print only an example DC bias curve, so this is the one source for the loss under DC bias. The
 curves are TYPICAL, never limits: tolerance and temperature are applied on top by an analysis, once each.
@@ -14,13 +14,14 @@ curves are TYPICAL, never limits: tolerance and temperature are applied on top b
         skipped, so a stopped run carries on. A part the search does not list is recorded as NOT LISTED. It stops when the
         site refuses a request, takes longer than SLOW seconds for a part, or fails MAX_FAILS parts running.
         Prints `<part> | OK|SKIP|NOT LISTED|FAIL | <reason>` lines, then PASS or FAIL; exit 1 on any FAIL.
-    python -m eda.simsurfing reduce [<Series> ...]
-        docs/simsurfing/<Series>/ -> parts/Murata/<Series>/simsurfing.csv, sorted, the same bytes for the same input.
+    python -m eda.simsurfing reduce [<Series> ...] [--keep]
+        docs/simsurfing/<Series>/ -> parts/Murata/<Series>/simsurfing.csv, sorted, the same bytes for the same input. It writes
+        nothing when a part has no export; --keep leaves the rows such a part already has, to add parts to a series.
     python -m eda.simsurfing show <PN> <volts> [<degC>]
         Typical capacitance at that DC voltage for each AC level, and the change against nominal; with a temperature, also
         the typical change against 25 degC.
     python -m eda.simsurfing check [<Series> ...]
-        Offline, also run by eda.check: every X7R catalog row has a curve or a recorded reason (not_listed, or no_data when
+        Offline, also run by eda.check: every X7R or X7S catalog row has a curve or a recorded reason (not_listed, or no_data when
         Murata's export holds zeros only), the numbers are finite
         and plausible, no row belongs to a part outside the catalog.
 
@@ -51,7 +52,7 @@ from .series import read_catalog
 FILE = "simsurfing.csv"
 COLUMNS = ["value", "characteristic", "temperature_c", "ac_vrms", "x", "y", "production_status", "source_date"]
 NOT_LISTED = "NOT LISTED"
-DIELECTRIC = "X7R"
+DIELECTRICS = ("X7R", "X7S")  # class 2: they lose capacitance under DC bias
 PAUSE = 2.0  # seconds between parts
 SLOW = 90.0  # seconds for one part before the run stops
 MAX_FAILS = 3
@@ -63,14 +64,14 @@ AXES = {"dc_bias": ("DC Bias[V]", "Capacitance[F]"), "temp": ("Temperature[degC]
         "temp_rise": ("Current[Arms]", "Temperature[degC]")}
 
 
-# ---------------------------------------------------------------- the library's X7R rows
+# ---------------------------------------------------------------- the library's X7R and X7S rows
 
 def series_dirs(root=ROOT):
-    """Part directories of the Murata capacitor series that have X7R rows."""
+    """Part directories of the Murata capacitor series that have X7R or X7S rows."""
     out = []
     for d in part_dirs(root):
         info = read_toml(d / "component.toml").get("part", {})
-        if applies(info) and x7r(d, info):
+        if applies(info) and class2(d, info):
             out.append(d)
     return out
 
@@ -79,19 +80,19 @@ def applies(info):
     return info.get("series") == "capacitor" and info.get("manufacturer") == "Murata"
 
 
-def x7r(folder, info=None):
-    """{catalog value: CatalogRow} of a series' X7R rows."""
+def class2(folder, info=None):
+    """{catalog value: CatalogRow} of a series' X7R and X7S rows."""
     info = info or read_toml(Path(folder) / "component.toml")["part"]
-    return {r.value: r for r in read_catalog(Path(folder) / info["catalog"]) if r.dielectric == DIELECTRIC}
+    return {r.value: r for r in read_catalog(Path(folder) / info["catalog"]) if r.dielectric in DIELECTRICS}
 
 
 def choose(names, root=ROOT):
     """[(series directory, CatalogRow)] for series names and catalog values (all without names), in catalog order."""
-    every = [(d, r) for d in series_dirs(root) for r in x7r(d).values()]
+    every = [(d, r) for d in series_dirs(root) for r in class2(d).values()]
     known = {d.name for d, _ in every} | {r.value for _, r in every}
     unknown = [n for n in names if n not in known]
     if unknown:
-        raise ValueError(f"no Murata series with X7R rows and no X7R catalog value: {', '.join(unknown)}")
+        raise ValueError(f"no Murata series with X7R or X7S rows and no such catalog value: {', '.join(unknown)}")
     return [(d, r) for d, r in every if not names or d.name in names or r.value in names]
 
 
@@ -422,11 +423,18 @@ def reduce_curve(c, row):
     return kept, err / ref
 
 
-def reduce(folder, root=ROOT):
-    """(CSV text, [report lines], [problems]) of one series from its raw directory."""
+def reduce(folder, root=ROOT, keep=False):
+    """(CSV text, [report lines], [problems]) of one series from its raw directory. keep: a part without any raw file here keeps
+    the rows simsurfing.csv already has."""
     raw, rows, lines, problems = raw_dir(folder, root), [], [], []
-    top = {}
-    for pn, row in sorted(x7r(folder).items()):
+    top, held, kept_parts = {}, {}, 0
+    for r in read(folder) if keep else []:
+        held.setdefault(r["value"], []).append(tuple(r[c] for c in COLUMNS))
+    for pn, row in sorted(class2(folder).items()):
+        if pn in held and not list(raw.glob(f"{pn}.*")):
+            rows += held[pn]
+            kept_parts += 1
+            continue
         info = _info(raw, pn)
         if info.get("listed") is False:
             rows.append((pn, "not_listed", "", "", "", "", NOT_LISTED, info["date"]))
@@ -459,6 +467,7 @@ def reduce(folder, root=ROOT):
     w.writerow(COLUMNS)
     w.writerows(rows)
     lines += [f"{Path(folder).name} | {k} | worst interpolation error {e:.2%} ({pn}, {n} points)" for k, (e, pn, n) in sorted(top.items())]
+    lines += [f"{Path(folder).name} | {kept_parts} parts keep the rows they had: no export here"] if kept_parts else []
     return buf.getvalue(), lines, problems
 
 
@@ -488,7 +497,7 @@ def dc_curves(folder, pn):
         if r["characteristic"] == "dc_bias":
             out.setdefault(float(r["ac_vrms"]), ([], r["production_status"], r["source_date"]))[0].append((float(r["x"]), float(r["y"])))
     if not out:
-        raise ValueError(f"{pn}: no DC bias curve in {Path(folder).name}/{FILE} (only Murata X7R parts have one)")
+        raise ValueError(f"{pn}: no DC bias curve in {Path(folder).name}/{FILE} (only Murata X7R and X7S parts have one)")
     return dict(sorted(out.items()))
 
 
@@ -538,11 +547,33 @@ def temperature_ratio(folder, pn, temp_c, volts=0.0):
                  ref=f"{Path(folder).name}[{pn}]:c_temp", review="unreviewed")
 
 
+def temperature_rise(folder, pn, amps, hz):
+    """TYPICAL self-heating (degC) of catalog value `pn` at `amps` rms, as a Param with typ only. hz: a frequency a curve was
+    exported at, nothing between them. The curve starts near 1 degC; below that a straight line to 0 A, 0 degC, which reads high because the
+    rise follows the current squared. ValueError above the curve."""
+    held = {}
+    for r in read(folder):
+        m = re.fullmatch(r"temp_rise_([0-9.]+)(k|M)Hz", r["characteristic"])
+        if m and r["value"] == pn:
+            held.setdefault(float(m[1]) * {"k": 1e3, "M": 1e6}[m[2]], []).append(r)
+    if hz not in held:
+        raise ValueError(f"{pn}: no temperature rise curve at {hz:g} Hz in {Path(folder).name}/{FILE} "
+                         f"(has {', '.join(f'{v:g} Hz' for v in sorted(held)) or 'none'})")
+    points, date = [(0.0, 0.0)] + [(float(r["x"]), float(r["y"])) for r in held[hz]], held[hz][0]["source_date"]
+    try:
+        rise = interpolate(points, amps)
+    except ValueError as e:
+        raise ValueError(f"{pn} at {amps:g} Arms: {e}") from None
+    return Param(typ=rise, unit="degC", name="Self-heating by ripple current, TYPICAL", kind="electrical", scope="25C",
+                 conditions=f"{amps:g} Arms, {hz:g} Hz", cite=f"Murata SimSurfing export {date}, {pn}, temp_rise, {hz:g} Hz",
+                 note="Typical curve, not a limit.", ref=f"{Path(folder).name}[{pn}]:temp_rise", review="unreviewed")
+
+
 def show(pn, volts, temp_c=None, root=ROOT):
     """Lines of the `show` command. pn with or without its package letter."""
     for d in series_dirs(root):
         info = read_toml(d / "component.toml")["part"]
-        for value, row in x7r(d, info).items():
+        for value, row in class2(d, info).items():
             if pn.upper() in [value + x for x in ("", info["package_default"], *info["package_alternates"])]:
                 out = [f"{value} | {row.capacitance} {row.tolerance} {row.rated_voltage} {row.dielectric}"]
                 for ac, (_, status, date) in dc_curves(d, value).items():
@@ -555,14 +586,14 @@ def show(pn, volts, temp_c=None, root=ROOT):
                         p, how = temperature_ratio(d, value, temp_c), "approximate: curve taken at 0 V"
                     out.append(f"{p.conditions} | TYPICAL {p.typ - 1:+.1%} against 25 degC, on top of the lowest AC line ({how})")
                 return out + [f"source | Murata SimSurfing, exported {date}, {status}; tolerance {'and temperature ' if temp_c is None else ''}not included"]
-    raise ValueError(f"{pn}: not an X7R part of a Murata series in parts/")
+    raise ValueError(f"{pn}: not an X7R or X7S part of a Murata series in parts/")
 
 
 def check_folder(folder, info=None):
     """Problems of one series' simsurfing.csv, offline."""
-    parts = x7r(folder, info)
+    parts = class2(folder, info)
     if not (Path(folder) / FILE).exists():
-        return [f"{FILE}: missing, and the catalog has {len(parts)} X7R rows"] if parts else []
+        return [f"{FILE}: missing, and the catalog has {len(parts)} X7R or X7S rows"] if parts else []
     try:
         rows = read(folder)
     except ValueError as e:
@@ -571,7 +602,7 @@ def check_folder(folder, info=None):
     for n, r in enumerate(rows, start=2):
         pn, kind = r["value"], r["characteristic"]
         if pn not in parts:
-            out.append(f"{FILE} line {n}: {pn} is not an X7R row of the catalog")
+            out.append(f"{FILE} line {n}: {pn} is not an X7R or X7S row of the catalog")
             continue
         if not r["production_status"] or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", r["source_date"] or ""):
             out.append(f"{FILE} line {n}: {pn} has no production status or no date")
@@ -619,7 +650,7 @@ def _folders(names, root):
     dirs = series_dirs(root)
     unknown = [n for n in names if n not in {d.name for d in dirs}]
     if unknown:
-        raise ValueError(f"not a Murata series with X7R rows: {', '.join(unknown)}")
+        raise ValueError(f"not a Murata series with X7R or X7S rows: {', '.join(unknown)}")
     return [d for d in dirs if not names or d.name in names]
 
 
@@ -642,9 +673,9 @@ def main(argv=None, root=ROOT):
             if curves and set(curves) <= set(CURVES) and not any(a.startswith("-") for a in args):
                 return fetch(args, curves, root, out=lambda s: print(s, flush=True), dc=dc)
         elif cmd == "reduce":
-            bad = 0
-            for d in _folders(args, root):
-                text, lines, problems = reduce(d, root)
+            bad, keep = 0, "--keep" in args
+            for d in _folders([a for a in args if a != "--keep"], root):
+                text, lines, problems = reduce(d, root, keep)
                 bad += len(problems)
                 print("\n".join(lines + [f"{d.name} | FAIL | {p}" for p in problems]))
                 if not problems:
@@ -661,7 +692,7 @@ def main(argv=None, root=ROOT):
                 for p in check_folder(d):
                     print(f"{d.name}: {p}")
                     bad += 1
-            print(f"{'FAIL' if bad else 'PASS'}: {len(dirs)} series, {sum(len(x7r(d)) for d in dirs)} X7R parts, {bad} problems (C0G rows skipped: no DC bias loss stated)")
+            print(f"{'FAIL' if bad else 'PASS'}: {len(dirs)} series, {sum(len(class2(d)) for d in dirs)} X7R and X7S parts, {bad} problems (C0G rows skipped: no DC bias loss stated)")
             return int(bool(bad))
     except ValueError as e:
         print(f"FAIL: {e}")

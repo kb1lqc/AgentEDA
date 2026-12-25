@@ -1,0 +1,1 @@
+regulator = ["INPUT", "CONVERTER", "OUTPUT", "ENABLE / UVLO", "POWER GOOD"]
