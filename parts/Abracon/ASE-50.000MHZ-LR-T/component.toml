@@ -184,7 +184,7 @@ kind       = "electrical"
 scope      = "na"
 max        = 10
 unit       = "uA"
-conditions = "pin 1 low"
+conditions = ""
 cite       = "DS p.2, Key Electrical Specifications (continued), Stand-by Current"
 
 [param.t_op]
