@@ -80,6 +80,6 @@ These figures cover the converter alone.
   crossover above {{fc_min_khz:.0f}} kHz, and {{fc_khz:.0f}} kHz is assumed at worst. Measure a {{design.istep_max_a:g}} A step and the loop on the
   first board.
 - **An open `FB` connection has an unknown result.** The datasheet does not say what the output does.
-- **Pulse current in C3 and C4 is not checked against their ratings.**
+- **Self-heating of C3 and C4 by pulse current is not checked.** Their datasheet gives no limit for a 100 V part. This is accepted.
 - **U1 and L1 each have one source.** No distributor stock of LM65635SRZTRQ1 was found.
 - **The footprint of U1 was drawn from the datasheet.** Review it before ordering a board.

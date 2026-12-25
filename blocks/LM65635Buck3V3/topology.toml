@@ -194,5 +194,6 @@ eff_min = "ASSUMPTION: lowest efficiency at iout_max_a and vin_hi_v; the typical
 "XAL6060:reflow" = "accepted by the engineer 2026-12-25: storage, ESD and soldering; owner: assembly"
 "GCM188:self_heating" = "accepted by the engineer 2026-12-25: pulse or overload rating of a small part; owner: module"
 "GCM188:ac_peak" = "accepted by the engineer 2026-12-25: pulse or overload rating of a small part; owner: module"
+"GCM21B:self_heating" = "accepted by the engineer 2026-12-25: the datasheet gives no limit for a 100 V part; owner: module"
 "ERA-3AEB:v_overload" = "accepted by the engineer 2026-12-25: pulse or overload rating of a small part; owner: module"
 "ERA-3AEB:rcwv_rule" = "accepted by the engineer 2026-12-25: pulse or overload rating of a small part; owner: module"

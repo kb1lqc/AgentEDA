@@ -27,11 +27,10 @@
 # ACCEPTED RISKS (engineer 2026-12-25): a shorted high-side FET in the regulator puts VIN on V3V3; EN divider bottom resistor open: the block
 #   runs but starts at a few volts; input capacitor short: the board fuse opens; output short: retries until it clears;
 #   a cable short on a switch channel may pull a 12 V bus low enough to stop this block and reset the MCU (engineer 2026-12-25: industrial
-#   hardware, no fault tolerance requirement).
+#   hardware, no fault tolerance requirement);
+#   self-heating of the 100 nF input capacitors by pulse current is not checked (the datasheet gives no limit for a 100 V part).
 #
-# OPEN: OI-inhf-pulse (self-heating row of the 100 nF input capacitors, which carry part of the switching current: a requirement or an
-#     exclusion, the engineer's decision);
-#   OI-fb-open (output voltage if FB loses its ground: not found in the datasheet); OI-loop (the load-step results assume a loop crossover, TI
+# OPEN: OI-fb-open (output voltage if FB loses its ground: not found in the datasheet); OI-loop (the load-step results assume a loop crossover, TI
 #     gives none: measure); OI-stock (no distributor stock found for LM65635SRZTRQ1); OI-3d (no 3D model of the regulator; its footprint was
 #     drawn from the datasheet: review it).
 
