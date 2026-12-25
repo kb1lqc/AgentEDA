@@ -1,12 +1,13 @@
 """eda.board: draw a board with a repeated block, keep the engineer's top sheet, lock the block sheets."""
 
+import json
 import re
 import shutil
 import subprocess
 
 import pytest
 
-from eda import board, board_docs, board_updates, kicad, netcheck, peer
+from eda import board, board_docs, board_repo, board_updates, kicad, netcheck, peer
 
 TOML = """
 title = "Test board"
@@ -250,3 +251,46 @@ def test_updates_name_what_matters_to_the_board(tmp_path):
     lock.write_text('{"agenteda": "%s"}' % ("0" * 40))
     with pytest.raises(ValueError, match="not in this AgentEDA clone"):
         board_updates.updates(folder, root)
+
+
+def test_repository_files_follow_agenteda_and_keep_the_engineers_lines(folder):
+    assert board_repo.outdated(folder) == [] and "agenteda-updates" in (folder / ".github/workflows/agenteda-updates.yml").read_text()
+    (folder / "CLAUDE.md").write_text((folder / "CLAUDE.md").read_text().replace("never edit", "edit") + "\nMy rule.\n")
+    (folder / ".gitignore").write_text("mine/\n")
+    edit(folder / ".github/workflows/schematic-pdf.yml", "main", "old")
+    assert sum("eda.board repo" in n for n in board.check(folder)[1]) == 3
+    board_repo.write(folder)
+    text = (folder / "CLAUDE.md").read_text()
+    assert "never edit" in text and text.endswith("My rule.\n") and text.count("<!-- agenteda:") == 1
+    assert (folder / ".gitignore").read_text().startswith("mine/\nedited/") and board_repo.outdated(folder) == []
+    (folder / "CLAUDE.md").write_text("Only mine.\n")
+    board_repo.write(folder)
+    assert board_repo.outdated(folder) == [] and (folder / "CLAUDE.md").read_text().endswith("Only mine.\n")
+    assert board_repo.outdated(board_repo.ROOT / "boards" / "X") == []
+
+
+def test_repo_starts_git_and_asks_for_a_remote(folder):
+    problems, _ = board_repo.repo(folder)
+    assert (folder / ".git").is_dir() and "not committed" in problems[0] and "no remote" in problems[1]
+    assert board_repo.slug("git@github.com:a/b.c.git") == board_repo.slug("https://github.com/a/b.c") == "a/b.c"
+
+
+def test_github_side():
+    flows = {"workflows": [{"path": f".github/workflows/{f}", "state": "active"} for f in board_repo.WORKFLOWS]}
+    good = {"": {"has_issues": True, "default_branch": "main"}, "/actions/workflows?per_page=100": flows}
+    run_of = lambda c: {"workflow_runs": [{"status": "completed", "conclusion": c, "html_url": "u"}]}  # noqa: E731
+    calls = []
+
+    def github(**over):
+        answers = good | {f"/actions/workflows/{f}/runs?per_page=1": run_of("success") for f in board_repo.WORKFLOWS} | over
+
+        def run(*cmd, cwd=None):
+            calls.append(cmd)
+            return "" if "POST" in cmd else json.dumps(answers.get(cmd[2].removeprefix("repos/o/r")))
+        return board_repo.github("o/r", "main", run)
+    weekly = "/actions/workflows/agenteda-updates.yml/runs?per_page=1"
+    assert github() == ([], []) and not any("POST" in c for c in calls)
+    assert "issues are off" in github(**{"": {"has_issues": False, "default_branch": "main"}})[0][0]
+    assert "ended with failure" in github(**{weekly: run_of("failure")})[0][0]
+    assert "first run started" in github(**{weekly: {"workflow_runs": []}})[1][0] and any("POST" in c for c in calls)
+    assert len(github(**{"/actions/workflows?per_page=100": {"workflows": []}})[0]) == 2

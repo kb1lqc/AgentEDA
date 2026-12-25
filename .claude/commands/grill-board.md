@@ -24,7 +24,8 @@ changes the drawing, name a real hazard once, and do not turn it into a rule. Bu
 
 ## What to settle
 
-1. **Name and home.** The board's name and its folder: its own repository unless they say otherwise.
+1. **Name and home.** The board's name and its folder: its own private GitHub repository unless they say otherwise. Their yes to its name covers setting it up and
+   pushing to its default branch.
 2. **Blocks.** Which blocks, how many of each, and which are repeated. Counting starts at 0. A block that does not exist is `/grill-block` first.
 3. **Power.** Where each supply input comes from, what stays on when another is off, what shares ground. Check that each block's input range covers it.
 4. **Connectors.** For every net that leaves the board: the part (in the library, or `/import-part`), the pins, contacts per current.
@@ -43,7 +44,11 @@ your own choices apart) and:
 3. Render the top and repeat sheets, look at them, fix `board.toml` placement and draw again. Only before the engineer has the top sheet: after that it is theirs.
 4. Load `board-readme` and follow it to its end: schematic PDF, figures, README, and the recorded independent review. Go on without being asked, until
    `.venv/bin/python -m eda.board check <folder>` prints PASS with no note. Only then is the board done.
-5. Show the picture, the processor pin table, the ports left open and what is left to the engineer.
+5. The repository, a standard step of every board with its own: `.venv/bin/python -m eda.board repo <folder>` and work through what it prints until it says PASS with 0 problems.
+   - No GitHub repository yet: in a cloud session offer the new-repository form (`offer_new_repository`), then add it to the session with push access. In a local session create it with
+     `gh repo create <owner>/<name> --private --source <folder>` once the engineer has agreed to the name.
+   - Commit the board, push it to the default branch, and run `repo` again. It starts the first weekly check: run it once more for the result.
+6. Show the picture, the processor pin table, the ports left open and what is left to the engineer.
 
 Tell the engineer: the top sheet is theirs to edit in KiCad; the sheets in `locked/` are not, and an edit there is undone at the next check (their
 version is kept in `edited/`). A change to a block is made in AgentEDA. No layout until they say layout has started.

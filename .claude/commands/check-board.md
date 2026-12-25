@@ -16,6 +16,7 @@ Check the KiCad netlist(s) for: $ARGUMENTS (no argument: every block sheet and b
    `parts.lock` and `stress.toml`. When it notes that the PDF, README or its review is out of date, load `board-readme`, bring them up to
    date and commit the result. When the engineer asks what is new for a board, or to update it: `.venv/bin/python -m eda.board updates <folder>`, show the list, and on their word
    `draw`, export the netlist, `eda.netcheck --lock`, `docs`, then the review of the change.
+   When it notes that a repository file is missing or older, run `eda.board repo <folder>`, commit and push.
 3. Report each PASS/FAIL line (components, block instances, problems). On FAIL list the problems as printed: a part
    not in the library, a stale PartRev, a missing or extra role, a connection that does not hold. Do not edit the
    schematic or `parts.lock` to make it pass; say what differs and ask.

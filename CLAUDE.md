@@ -144,6 +144,7 @@ documented.
   engineer's once drawn: never write to it unasked. Never edit a sheet in `locked/`: change the block here, then `eda.board draw`. After any change to a board run `eda.board docs`:
   the schematic PDF, figures and README in its repository always match the schematic. The README follows `board-readme` and has a recorded independent review, as a block's does: a board is not
   done, and is not reported as done, until `eda.board check` prints PASS with no note. The standing order for block reviews covers that agent.
+  A board's own repository is set up by `eda.board repo` (workflows for the PDF and the weekly AgentEDA check, `CLAUDE.md`, GitHub side), and is done when it prints 0 problems.
 - `eda.stress <netlist> <stress.toml>` checks every part on the netlist against its cited ratings at the board's
   operating conditions (pin voltages against `check_pins` rows, ambient against `check_ambient` rows, resistor power
   and voltage through the part's `calc.py`, capacitor voltage against the catalog). `stress.toml` (ambient, derating,

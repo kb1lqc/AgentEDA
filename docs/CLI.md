@@ -1268,6 +1268,7 @@ A board is a folder with a `board.toml`, normally its own repository. `/grill-bo
 .venv/bin/python -m eda.board draw <folder>     # the KiCad project
 .venv/bin/python -m eda.board check <folder>    # block sheets unchanged? top sheet fits? documents current?
 .venv/bin/python -m eda.board docs <folder>     # schematic PDF, figures and README.md (needs kicad-cli)
+.venv/bin/python -m eda.board repo <folder>     # its own repository: files, git, and the GitHub side
 .venv/bin/python -m eda.board updates <folder>  # what changed in AgentEDA for this board since its sheets were drawn
 ```
 
@@ -1312,6 +1313,11 @@ The page gets an independent review, as a block's does: `check` notes when it is
 sections, datasheet rows, footprints, lifecycle. Review marks and notes do not count. It writes `out/board/<name>-updates.md` when there is something and changes nothing on the board.
 `.github/workflows/agenteda-updates.yml` in the board's repository runs it every Monday against `main` and keeps one issue open until the board has taken the changes over (`draw`, then `docs` and
 the review). It can be started by hand on GitHub, against another AgentEDA branch too. The locked commit has to stay in AgentEDA's history: merge with a merge commit, not a squash.
+
+`repo` makes the board's own repository ready to use AgentEDA, and can be run at any time. It writes the two workflows, `.gitignore` and `CLAUDE.md` (the rules for a Claude session opened in the
+board's repository; the engineer's own rules go below the marked part and are kept), and starts git. Then it checks GitHub: everything pushed, issues on, both workflows active, their last run good, the
+locked AgentEDA commit on `main`. It starts the weekly check once if it never ran. It never creates a repository, commits or pushes. `draw` writes the same files, and `check` notes one that is
+older than AgentEDA's. A board kept in `boards/` here has none of this.
 
 `check` ignores reference numbers. An edited block sheet is a PROBLEM: it is saved in `edited/` and restored. A block that is newer in AgentEDA than
 on the board is a NOTE; `draw` takes it over. If the sheet was edited and the block has changed since, it is not restored: use the board's git history.

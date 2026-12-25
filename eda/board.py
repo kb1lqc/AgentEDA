@@ -4,6 +4,7 @@
     python -m eda.board check <folder>     compare locked/ with what was drawn; restore a sheet that was edited
     python -m eda.board docs <folder>      the schematic PDF, the figures and README.md (needs kicad-cli; eda.board_docs)
     python -m eda.board updates <folder>   what changed in AgentEDA for the board since its sheets were drawn (changes nothing; eda.board_updates)
+    python -m eda.board repo <folder>      set up the board's own repository to use AgentEDA, and check it on GitHub (eda.board_repo)
     python -m eda.board pins <folder>      propose processor pins for the repeated signals (prints, writes nothing)
 
 The folder is the board's own repository, or any folder; `name` in board.toml is the project's name (default: the folder's). `draw` writes <name>.kicad_sch (the top sheet)
@@ -29,7 +30,7 @@ import uuid
 from collections import Counter
 from pathlib import Path
 
-from . import kicad
+from . import board_repo, kicad
 from .part import ROOT, read_toml
 
 G = 2.54
@@ -444,6 +445,7 @@ def check(folder, root=ROOT, restore=True):
     if restore:
         from . import board_docs
         notes += board_docs.stale(b)
+        notes += [f"{f} is missing or older than AgentEDA's: `eda.board repo` writes it" for f in board_repo.outdated(b.dir, b.root)]
     return problems, notes
 
 
@@ -452,17 +454,15 @@ def draw(folder, root=ROOT):
     if not b.top.exists():
         text, alone = b.draw_top()
         b.top.write_text(text, encoding="utf-8")
-        for f, content in ((f"{b.name}.kicad_pro", json.dumps({"meta": {"filename": f"{b.name}.kicad_pro", "version": 3}}, indent=2) + "\n"),
-                           *((f".github/workflows/{f}", (Path(__file__).parent / src).read_text(encoding="utf-8"))
-                             for f, src in (("schematic-pdf.yml", "board_pdf.yml"), ("agenteda-updates.yml", "board_updates.yml"))),
-                           (".gitignore", "edited/\n_autosave*\n*-backups/\n*.kicad_prl\nfp-info-cache\n~*.lck\n")):
-            if not (b.dir / f).exists():
-                (b.dir / f).parent.mkdir(parents=True, exist_ok=True)
-                (b.dir / f).write_text(content, encoding="utf-8")
+        pro = b.dir / f"{b.name}.kicad_pro"
+        if not pro.exists():
+            pro.write_text(json.dumps({"meta": {"filename": f"{b.name}.kicad_pro", "version": 3}}, indent=2) + "\n", encoding="utf-8")
         print(f"wrote {b.top.name}; {len(alone)} ports not connected: {' '.join(alone)}")
         b = Board(folder, root)
     else:
         print(f"kept {b.top.name}: it is the engineer's")
+    for f in board_repo.write(b.dir, b.root):
+        print(f"wrote {f}")
     old, files = read_lock(b)["sheets"], b.locked()[0]
     for f, text in files.items():
         path = b.dir / "locked" / f
@@ -517,7 +517,7 @@ def propose_pins(folder, root=ROOT):
 
 def main(argv=None):
     args = list(sys.argv[1:] if argv is None else argv)
-    if len(args) != 2 or args[0] not in ("draw", "check", "docs", "updates", "pins"):
+    if len(args) != 2 or args[0] not in ("draw", "check", "docs", "updates", "repo", "pins"):
         print(__doc__)
         return 2
     try:
@@ -533,7 +533,7 @@ def main(argv=None):
             from . import board_docs
             for ln in board_docs.docs(Board(args[1])):
                 print(f"  LOOK | {ln}")
-        problems, notes = (draw if args[0] == "draw" else check)(args[1])
+        problems, notes = {"draw": draw, "repo": board_repo.repo}.get(args[0], check)(args[1])
     except (ValueError, KeyError, FileNotFoundError) as e:
         problems, notes = [str(e)], []
     for kind, lines in (("NOTE", notes), ("PROBLEM", problems)):

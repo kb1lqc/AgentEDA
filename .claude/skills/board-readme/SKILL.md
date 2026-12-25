@@ -16,7 +16,7 @@ a board is not done, and not reported as done, until `eda.board check <folder>` 
 4. `eda.board docs <folder>` again: it renders `README.md` and stops at a TODO, a part the board does not have or a metric board dimension. Check each LOOK line's source. Look at the figures.
 5. `eda.peer brief <folder> board`, a fresh agent that wrote none of it, fix what it finds, have it look again, `eda.peer record <folder> <report>`. The engineer's standing order for
    block reviews covers this agent. It is not a review mark.
-6. Commit the page, figures, PDF and `peer.toml` in the board's repository.
+6. Commit the page, figures, PDF and `peer.toml` in the board's repository, push, and run `eda.board repo <folder>`: it must print 0 problems.
 
 After the engineer edits the schematic: `docs` again, reread the prose the change touches, then step 5 for the change.
 
