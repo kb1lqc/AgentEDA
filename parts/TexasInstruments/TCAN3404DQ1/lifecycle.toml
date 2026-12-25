@@ -1,0 +1,14 @@
+# Lifecycle of TCAN3404DQ1 (python -m eda.lc). Edited only by eda.lc; promote is the engineer's.
+
+[[rev]]
+n = 1
+hash = "5661d275ac65ea10fc6065c399ad40004698a91e1abeefab816d400d7871ce2e"
+state = "Draft"
+datasheet_sha256 = "b1f664b052f46baf09f312c1b667cbf36db2ce29ecc4644d5b41324b9e3cb399"
+
+[[rev.history]]
+from = ""
+to = "Draft"
+who = "eda.lc"
+date = "2026-12-25"
+reason = "python -m eda.newpart"

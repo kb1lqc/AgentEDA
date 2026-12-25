@@ -1,0 +1,966 @@
+# THVD1452D: Texas Instruments full-duplex RS-422 and RS-485 transceiver, 50 Mbps. Source: SLLSEY3E, May 2019, read 2026-12-25. Rows are those of the THVD1452 in SOIC-14.
+# Symbol, footprint and 3D model from the KiCad library (NOTICE.md); pads set to the land drawing D0014A. The sheet has no charged-device row here for the bus pins alone.
+
+[part]
+value           = "THVD1452D"
+mpn             = "THVD1452DR"
+manufacturer    = "Texas Instruments"
+description     = "RS-422 and RS-485 full-duplex transceiver, 50 Mbps, driver and receiver enable, 3 V to 5.5 V, -40 to 125 degC"
+category        = "rs422_transceiver"
+package         = "SOIC-14 (D0014A)"
+datasheet_url   = "https://www.ti.com/lit/ds/symlink/thvd1452.pdf"   # recorded, not fetched
+datasheet_file  = "docs/datasheets/thvd1452.pdf"   # git-ignored PDF
+datasheet_rev   = "SLLSEY3E"
+datasheet_date  = "2019-05"
+kicad_symbol    = "THVD1452D.kicad_sym"
+kicad_footprint = "THVD1452D.kicad_mod"
+step            = "THVD1452D.step"
+
+[ratings]
+Supply = "vcc_rec"
+"Supply abs max" = "supply_voltage_abs"
+"Bus voltage abs max" = "busvoltage_abs"
+Temperature = "ta_rec"
+
+[model]
+length = "length"
+width = "lead_span"
+height = "height"
+
+[[pin]]
+number   = "1"
+name     = "NC"
+type     = "no_connect"
+function = "Internally not connected"
+cite     = "DS p.7, Pin Functions, NC (pin 1)"
+
+[[pin]]
+number   = "2"
+name     = "R"
+type     = "output"
+function = "Receive data output"
+cite     = "DS p.7, Pin Functions, R (pin 2)"
+
+[[pin]]
+number   = "3"
+name     = "~{RE}"
+type     = "input"
+function = "Receiver enable, active low (2-Mohm internal pull-up)"
+cite     = "DS p.7, Pin Functions, ~{RE} (pin 3)"
+
+[[pin]]
+number   = "4"
+name     = "DE"
+type     = "input"
+function = "Driver enable, active high (2-Mohm internal pull-down)"
+cite     = "DS p.7, Pin Functions, DE (pin 4)"
+
+[[pin]]
+number   = "5"
+name     = "D"
+type     = "input"
+function = "Driver data input"
+cite     = "DS p.7, Pin Functions, D (pin 5)"
+
+[[pin]]
+number   = "6"
+name     = "GND"
+type     = "power_in"
+function = "Device ground"
+cite     = "DS p.7, Pin Functions, GND (pin 6)"
+
+[[pin]]
+number   = "7"
+name     = "GND"
+type     = "passive"
+function = "Device ground"
+cite     = "DS p.7, Pin Functions, GND (pin 7)"
+
+[[pin]]
+number   = "8"
+name     = "NC"
+type     = "no_connect"
+function = "Internally not connected"
+cite     = "DS p.7, Pin Functions, NC (pin 8)"
+
+[[pin]]
+number   = "9"
+name     = "Y"
+type     = "output"
+function = "Digital bus output, Y (Complementary to Z)"
+cite     = "DS p.7, Pin Functions, Y (pin 9)"
+
+[[pin]]
+number   = "10"
+name     = "Z"
+type     = "output"
+function = "Digital bus output, Z (Complementary to Y)"
+cite     = "DS p.7, Pin Functions, Z (pin 10)"
+
+[[pin]]
+number   = "11"
+name     = "B"
+type     = "input"
+function = "Bus input, B (complementary to A)"
+cite     = "DS p.7, Pin Functions, B (pin 11)"
+
+[[pin]]
+number   = "12"
+name     = "A"
+type     = "input"
+function = "Bus input, A (complementary to B)"
+cite     = "DS p.7, Pin Functions, A (pin 12)"
+
+[[pin]]
+number   = "13"
+name     = "VCC"
+type     = "power_in"
+function = "3.3-V to 5-V supply"
+cite     = "DS p.7, Pin Functions, VCC (pin 13)"
+
+[[pin]]
+number   = "14"
+name     = "VCC"
+type     = "passive"
+function = "3.3-V to 5-V supply"
+cite     = "DS p.7, Pin Functions, VCC (pin 14)"
+
+# summary: pins=14 OK=7 UNSURE=7 FAIL=0
+
+# One [param.<key>] table per datasheet row: name, kind (abs_max|rec_op|electrical|thermal|mechanical),
+# scope (25C|full|partial|na), unit, conditions, cite ("DS p.<n>, <table>, <row>"), and min/typ/max or text.
+
+# ---- rows written by eda.intake (origin = script): unreviewed
+
+[param.supply_voltage_abs]
+name       = "VCC"
+symbol     = "Supply voltage"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.5
+max        = 7
+unit       = "V"
+conditions = ""
+cite       = "DS p.8, 7.1 Absolute Maximum Ratings, VCC, Supply voltage"
+origin     = "script"
+check_pins = ["VCC"]
+
+[param.busvoltage_abs]
+name       = "Range at any bus pin (A, B, Y, or Z) as differential or common-mode with respect to GND"
+symbol     = "Busvoltage"
+kind       = "abs_max"
+scope      = "na"
+min        = -18
+max        = 18
+unit       = "V"
+conditions = ""
+cite       = "DS p.8, 7.1 Absolute Maximum Ratings, Range at any bus pin (A, B, Y, or Z) as differential or common-mode with respect to GND, Busvoltage"
+origin     = "script"
+check_pins = ["A", "B", "Y", "Z"]
+
+[param.input_voltage_abs]
+name       = "Range at any logic pin (D, DE, or RE)"
+symbol     = "Input voltage"
+kind       = "abs_max"
+scope      = "na"
+min        = -0.3
+max        = 5.7
+unit       = "V"
+conditions = ""
+cite       = "DS p.8, 7.1 Absolute Maximum Ratings, Range at any logic pin (D, DE, or RE), Input voltage"
+origin     = "script"
+check_pins = ["D", "DE", "~{RE}"]
+
+[param.receiver_output_current_abs]
+name       = "IO"
+symbol     = "Receiver output current"
+kind       = "abs_max"
+scope      = "na"
+min        = -24
+max        = 24
+unit       = "mA"
+conditions = ""
+cite       = "DS p.8, 7.1 Absolute Maximum Ratings, IO, Receiver output current"
+origin     = "script"
+
+[param.storage_temperature_abs]
+name       = "range"
+symbol     = "Storage temperature"
+kind       = "abs_max"
+scope      = "na"
+min        = -65
+max        = 150
+unit       = "degC"
+conditions = ""
+cite       = "DS p.8, 7.1 Absolute Maximum Ratings, range, Storage temperature"
+origin     = "script"
+
+[param.v_esd_abs]
+name       = "Electrostatic discharge"
+symbol     = "V(ESD)"
+kind       = "abs_max"
+scope      = "na"
+min        = -30
+max        = 30
+unit       = "kV"
+conditions = "Human body model (HBM), per ANSI/ESDA/JEDEC JS-001 Bus pins and GND"
+cite       = "DS p.8, 7.2 ESD Ratings, Electrostatic discharge, V(ESD), Human body model (HBM), per ANSI/ESDA/JEDEC JS-001 Bus pins and GND"
+origin     = "script"
+
+[param.v_esd_abs_x2]
+name       = "Electrostatic discharge"
+symbol     = "V(ESD)"
+kind       = "abs_max"
+scope      = "na"
+min        = -8
+max        = 8
+unit       = "kV"
+conditions = "Human body model (HBM), per ANSI/ESDA/JEDEC JS-001 All other pins"
+cite       = "DS p.8, 7.2 ESD Ratings, Electrostatic discharge, V(ESD), Human body model (HBM), per ANSI/ESDA/JEDEC JS-001 All other pins"
+origin     = "script"
+
+[param.v_esd_abs_x3]
+name       = "Electrostatic discharge"
+symbol     = "V(ESD)"
+kind       = "abs_max"
+scope      = "na"
+min        = -18
+max        = 18
+unit       = "kV"
+conditions = "Contact discharge, per IEC 61000- 4-2 Bus pins and GND"
+cite       = "DS p.8, 7.3 ESD Ratings [IEC], Electrostatic discharge, V(ESD), Contact discharge, per IEC 61000- 4-2 Bus pins and GND"
+origin     = "script"
+
+[param.v_esd_abs_x4]
+name       = "Electrostatic discharge"
+symbol     = "V(ESD)"
+kind       = "abs_max"
+scope      = "na"
+min        = -25
+max        = 25
+unit       = "kV"
+conditions = "Air-gap discharge, per IEC 61000-4- 2 Bus pins and GND"
+cite       = "DS p.8, 7.3 ESD Ratings [IEC], Electrostatic discharge, V(ESD), Air-gap discharge, per IEC 61000-4- 2 Bus pins and GND"
+origin     = "script"
+
+[param.v_eft_abs]
+name       = "Electrical fast transient"
+symbol     = "V(EFT)"
+kind       = "abs_max"
+scope      = "na"
+min        = -4
+max        = 4
+unit       = "kV"
+conditions = "Per IEC 61000-4-4 Bus pins and GND"
+cite       = "DS p.8, 7.3 ESD Ratings [IEC], Electrical fast transient, V(EFT), Per IEC 61000-4-4 Bus pins and GND"
+origin     = "script"
+
+[param.vcc_rec]
+name       = "Supply voltage"
+symbol     = "VCC"
+kind       = "rec_op"
+scope      = "na"
+min        = 3
+max        = 5.5
+unit       = "V"
+conditions = ""
+cite       = "DS p.9, 7.4 Recommended Operating Conditions, Supply voltage, VCC"
+origin     = "script"
+check_pins = ["VCC"]
+
+[param.vi_rec]
+name       = "Input voltage at any bus terminal"
+symbol     = "VI"
+kind       = "rec_op"
+scope      = "na"
+min        = -15
+max        = 15
+unit       = "V"
+conditions = ""
+cite       = "DS p.9, 7.4 Recommended Operating Conditions, Input voltage at any bus terminal, VI"
+origin     = "script"
+check_pins = ["A", "B", "Y", "Z"]
+
+[param.vih_rec]
+name       = "High-level input voltage (driver, driver enable, and receiver enable inputs)"
+symbol     = "VIH"
+kind       = "rec_op"
+scope      = "na"
+min        = 2
+max_ref    = "VCC"
+max        = 0
+unit       = "V"
+conditions = ""
+cite       = "DS p.9, 7.4 Recommended Operating Conditions, High-level input voltage (driver, driver enable, and receiver enable inputs), VIH"
+origin     = "script"
+
+[param.vil_rec]
+name       = "Low-level input voltage (driver, driver enable, and receiver enable inputs)"
+symbol     = "VIL"
+kind       = "rec_op"
+scope      = "na"
+min        = 0
+max        = 0.8
+unit       = "V"
+conditions = ""
+cite       = "DS p.9, 7.4 Recommended Operating Conditions, Low-level input voltage (driver, driver enable, and receiver enable inputs), VIL"
+origin     = "script"
+
+[param.vid_rec]
+name       = "Differential input voltage"
+symbol     = "VID"
+kind       = "rec_op"
+scope      = "na"
+min        = -15
+max        = 15
+unit       = "V"
+conditions = ""
+cite       = "DS p.9, 7.4 Recommended Operating Conditions, Differential input voltage, VID"
+origin     = "script"
+
+[param.io_rec]
+name       = "Output current, driver"
+symbol     = "IO"
+kind       = "rec_op"
+scope      = "na"
+min        = -60
+max        = 60
+unit       = "mA"
+conditions = ""
+cite       = "DS p.9, 7.4 Recommended Operating Conditions, Output current, driver, IO"
+origin     = "script"
+
+[param.ior_rec]
+name       = "Output current, receiver"
+symbol     = "IOR"
+kind       = "rec_op"
+scope      = "na"
+min        = -8
+max        = 8
+unit       = "mA"
+conditions = ""
+cite       = "DS p.9, 7.4 Recommended Operating Conditions, Output current, receiver, IOR"
+origin     = "script"
+
+[param.rl_rec]
+name       = "Differential load resistance"
+symbol     = "RL"
+kind       = "rec_op"
+scope      = "na"
+min        = 54
+unit       = "ohm"
+conditions = ""
+cite       = "DS p.9, 7.4 Recommended Operating Conditions, Differential load resistance, RL"
+origin     = "script"
+
+[param.ta_rec]
+name       = "Operating ambient temperature"
+symbol     = "TA"
+kind       = "rec_op"
+scope      = "na"
+min        = -40
+max        = 125
+unit       = "degC"
+conditions = ""
+cite       = "DS p.9, 7.4 Recommended Operating Conditions, Operating ambient temperature, TA"
+origin     = "script"
+check_ambient = true
+
+[param.tj_rec]
+name       = "Junction temperature"
+symbol     = "TJ"
+kind       = "rec_op"
+scope      = "na"
+min        = -40
+max        = 150
+unit       = "degC"
+conditions = ""
+cite       = "DS p.9, 7.4 Recommended Operating Conditions, Junction temperature, TJ"
+origin     = "script"
+
+[param.land_pad_count]
+name       = "Land pattern pad count"
+kind       = "mechanical"
+scope      = "na"
+typ        = 14
+unit       = ""
+conditions = "Example board layout, land pattern example"
+cite       = "DS PDF p.46, Example Board Layout D0014A, Land Pattern Example, 14X on the pads"
+origin     = "script"
+
+[param.land_pad_w]
+name       = "Land pad width (side along the row)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.6
+unit       = "mm"
+conditions = "Example board layout, land pattern example"
+cite       = "DS PDF p.46, Example Board Layout D0014A, Land Pattern Example, 14X (0.6)"
+origin     = "script"
+
+[param.land_pad_l]
+name       = "Land pad length (side across the row)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.55
+unit       = "mm"
+conditions = "Example board layout, land pattern example"
+cite       = "DS PDF p.46, Example Board Layout D0014A, Land Pattern Example, 14X (1.55)"
+origin     = "script"
+
+[param.land_pitch]
+name       = "Land pad pitch"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.27
+unit       = "mm"
+conditions = "Example board layout, land pattern example"
+cite       = "DS PDF p.46, Example Board Layout D0014A, Land Pattern Example, 12X (1.27)"
+origin     = "script"
+
+[param.land_row_span]
+name       = "Land row span (centre to centre of opposite rows)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 5.4
+unit       = "mm"
+conditions = "Example board layout, land pattern example"
+cite       = "DS PDF p.46, Example Board Layout D0014A, Land Pattern Example, (5.4)"
+origin     = "script"
+
+[param.baud_rec]
+name       = "Signaling rate"
+symbol     = "1/tUI"
+kind       = "rec_op"
+scope      = "na"
+max        = 50
+unit       = "MHz"
+conditions = "THVD1450, THVD1451, THVD1452"
+cite       = "DS p.9, 7.4 Recommended Operating Conditions, Signaling rate: THVD1450, THVD1451, THVD1452, 1/tUI"
+note       = "Printed 50 Mbps: stored as MHz, one bit per cycle."
+
+[param.rthetaja]
+name       = "Junction-to-ambient thermal resistance"
+symbol     = "RthetaJA"
+kind       = "thermal"
+scope      = "na"
+typ        = 86.4
+unit       = "degC/W"
+conditions = "THVD1452, D (SOIC), 14 pins"
+cite       = "DS p.9, 7.5 Thermal Information, Junction-to-ambient thermal resistance, RthetaJA, THVD1452, D (SOIC), 14 pins"
+
+[param.rthetajc_top]
+name       = "Junction-to-case (top) thermal resistance"
+symbol     = "RthetaJC(top)"
+kind       = "thermal"
+scope      = "na"
+typ        = 43.7
+unit       = "degC/W"
+conditions = "THVD1452, D (SOIC), 14 pins"
+cite       = "DS p.9, 7.5 Thermal Information, Junction-to-case (top) thermal resistance, RthetaJC(top), THVD1452, D (SOIC), 14 pins"
+
+[param.rthetajb]
+name       = "Junction-to-board thermal resistance"
+symbol     = "RthetaJB"
+kind       = "thermal"
+scope      = "na"
+typ        = 42.5
+unit       = "degC/W"
+conditions = "THVD1452, D (SOIC), 14 pins"
+cite       = "DS p.9, 7.5 Thermal Information, Junction-to-board thermal resistance, RthetaJB, THVD1452, D (SOIC), 14 pins"
+
+[param.psijt]
+name       = "Junction-to-top characterization parameter"
+symbol     = "PsiJT"
+kind       = "thermal"
+scope      = "na"
+typ        = 10.2
+unit       = "degC/W"
+conditions = "THVD1452, D (SOIC), 14 pins"
+cite       = "DS p.9, 7.5 Thermal Information, Junction-to-top characterization parameter, PsiJT, THVD1452, D (SOIC), 14 pins"
+
+[param.psijb]
+name       = "Junction-to-board characterization parameter"
+symbol     = "PsiJB"
+kind       = "thermal"
+scope      = "na"
+typ        = 42.2
+unit       = "degC/W"
+conditions = "THVD1452, D (SOIC), 14 pins"
+cite       = "DS p.9, 7.5 Thermal Information, Junction-to-board characterization parameter, PsiJB, THVD1452, D (SOIC), 14 pins"
+
+[param.pd_unterminated]
+name       = "Power dissipation"
+symbol     = "PD"
+kind       = "electrical"
+scope      = "partial"
+typ        = 360
+unit       = "mW"
+conditions = "Driver and receiver enabled, VCC = 5.5 V, TA = 125 degC, 50% duty cycle square wave at 50 Mbps, THVD145x devices; Unterminated: RL = 300 ohm, CL = 50 pF"
+cite       = "DS p.9, 7.6 Power Dissipation, PD, THVD145x devices, Unterminated"
+
+[param.pd_rs422]
+name       = "Power dissipation"
+symbol     = "PD"
+kind       = "electrical"
+scope      = "partial"
+typ        = 320
+unit       = "mW"
+conditions = "Driver and receiver enabled, VCC = 5.5 V, TA = 125 degC, 50% duty cycle square wave at 50 Mbps, THVD145x devices; RS-422 load: RL = 100 ohm, CL = 50 pF"
+cite       = "DS p.9, 7.6 Power Dissipation, PD, THVD145x devices, RS-422 load"
+
+[param.pd_rs485]
+name       = "Power dissipation"
+symbol     = "PD"
+kind       = "electrical"
+scope      = "partial"
+typ        = 330
+unit       = "mW"
+conditions = "Driver and receiver enabled, VCC = 5.5 V, TA = 125 degC, 50% duty cycle square wave at 50 Mbps, THVD145x devices; RS-485 load: RL = 54 ohm, CL = 50 pF"
+cite       = "DS p.9, 7.6 Power Dissipation, PD, THVD145x devices, RS-485 load"
+
+[param.vod_60]
+name       = "Driver differential output voltage magnitude"
+symbol     = "|VOD|"
+kind       = "electrical"
+scope      = "full"
+min        = 1.5
+typ        = 3.5
+unit       = "V"
+conditions = "RL = 60 ohm, -15 V <= Vtest <= 15 V; typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.10, 7.7 Electrical Characteristics, Driver differential output voltage magnitude, |VOD|, RL = 60 ohm, first row"
+note       = "Note 1: |VOD| >= 1.4 V when TA > 85 degC, Vtest < -7 V and VCC < 3.135 V."
+
+[param.vod_60_5v]
+name       = "Driver differential output voltage magnitude"
+symbol     = "|VOD|"
+kind       = "electrical"
+scope      = "full"
+min        = 2.1
+unit       = "V"
+conditions = "RL = 60 ohm, -15 V <= Vtest <= 15 V, 4.5 V <= VCC <= 5.5 V; typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.10, 7.7 Electrical Characteristics, Driver differential output voltage magnitude, |VOD|, RL = 60 ohm, 4.5 V <= VCC <= 5.5 V"
+
+[param.vod_rs422]
+name       = "Driver differential output voltage magnitude"
+symbol     = "|VOD|"
+kind       = "electrical"
+scope      = "full"
+min        = 2
+typ        = 4
+unit       = "V"
+conditions = "RL = 100 ohm (RS-422 load); typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.10, 7.7 Electrical Characteristics, Driver differential output voltage magnitude, |VOD|, RL = 100 ohm"
+
+[param.vod_rs485]
+name       = "Driver differential output voltage magnitude"
+symbol     = "|VOD|"
+kind       = "electrical"
+scope      = "full"
+min        = 1.5
+typ        = 3.5
+unit       = "V"
+conditions = "RL = 54 ohm; typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.10, 7.7 Electrical Characteristics, Driver differential output voltage magnitude, |VOD|, RL = 54 ohm"
+
+[param.dvod]
+name       = "Change in differential output voltage"
+symbol     = "Delta|VOD|"
+kind       = "electrical"
+scope      = "full"
+min        = -200
+max        = 200
+unit       = "mV"
+conditions = "RL = 54 ohm; typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.10, 7.7 Electrical Characteristics, Change in differential output voltage, Delta|VOD|"
+
+[param.voc]
+name       = "Common-mode output voltage"
+symbol     = "VOC"
+kind       = "electrical"
+scope      = "full"
+min        = 1
+max        = 3
+unit       = "V"
+conditions = "RL = 54 ohm; typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.10, 7.7 Electrical Characteristics, Common-mode output voltage, VOC"
+note       = "The typical value is printed as VCC/2 and is not stored."
+
+[param.dvoc]
+name       = "Change in steady-state common-mode output voltage"
+symbol     = "DeltaVOC(SS)"
+kind       = "electrical"
+scope      = "full"
+min        = -200
+max        = 200
+unit       = "mV"
+conditions = "RL = 54 ohm; typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.10, 7.7 Electrical Characteristics, Change in steady-state common-mode output voltage, DeltaVOC(SS)"
+
+[param.ios]
+name       = "Short-circuit output current"
+symbol     = "IOS"
+kind       = "electrical"
+scope      = "full"
+min        = -250
+max        = 250
+unit       = "mA"
+conditions = "DE = VCC, -7 V <= VO <= 12 V; typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.10, 7.7 Electrical Characteristics, Short-circuit output current, IOS"
+
+[param.ii_12v]
+name       = "Bus input current"
+symbol     = "II"
+kind       = "electrical"
+scope      = "full"
+typ        = 50
+max        = 125
+unit       = "uA"
+conditions = "DE = 0 V, VCC = 0 V or 5.5 V, VI = 12 V; typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.10, 7.7 Electrical Characteristics, Bus input current, II, VI = 12V"
+
+[param.ii_m7v]
+name       = "Bus input current"
+symbol     = "II"
+kind       = "electrical"
+scope      = "full"
+min        = -100
+typ        = -65
+unit       = "uA"
+conditions = "DE = 0 V, VCC = 0 V or 5.5 V, VI = -7 V; typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.10, 7.7 Electrical Characteristics, Bus input current, II, VI = -7V"
+
+[param.ii_15v]
+name       = "Bus input current"
+symbol     = "II"
+kind       = "electrical"
+scope      = "full"
+typ        = 60
+max        = 125
+unit       = "uA"
+conditions = "DE = 0 V, VCC = 0 V or 5.5 V, VI = 15 V; typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.10, 7.7 Electrical Characteristics, Bus input current, II, VI = 15V"
+
+[param.ii_m15v]
+name       = "Bus input current"
+symbol     = "II"
+kind       = "electrical"
+scope      = "full"
+min        = -200
+typ        = -130
+unit       = "uA"
+conditions = "DE = 0 V, VCC = 0 V or 5.5 V, VI = -15 V; typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.10, 7.7 Electrical Characteristics, Bus input current, II, VI = -15V"
+
+[param.vth_pos]
+name       = "Positive-going input threshold voltage"
+symbol     = "VTH+"
+kind       = "electrical"
+scope      = "full"
+typ        = -100
+max        = -20
+unit       = "mV"
+conditions = "Over common-mode range of +/-15 V; typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.10, 7.7 Electrical Characteristics, Positive-going input threshold voltage, VTH+"
+note       = "The MIN cell prints See (2): VTH+ is assured to be at least VHYS higher than VTH-."
+
+[param.vth_neg]
+name       = "Negative-going input threshold voltage"
+symbol     = "VTH-"
+kind       = "electrical"
+scope      = "full"
+min        = -200
+typ        = -130
+unit       = "mV"
+conditions = "Over common-mode range of +/-15 V; typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.10, 7.7 Electrical Characteristics, Negative-going input threshold voltage, VTH-"
+note       = "The MAX cell prints See (2): VTH+ is assured to be at least VHYS higher than VTH-."
+
+[param.vhys]
+name       = "Input hysteresis"
+symbol     = "VHYS"
+kind       = "electrical"
+scope      = "full"
+typ        = 30
+unit       = "mV"
+conditions = "Over common-mode range of +/-15 V; typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.10, 7.7 Electrical Characteristics, Input hysteresis, VHYS"
+
+[param.voh]
+name       = "Output high voltage"
+symbol     = "VOH"
+kind       = "electrical"
+scope      = "full"
+min_ref    = "VCC"
+min        = -0.4
+typ_ref    = "VCC"
+typ        = -0.2
+unit       = "V"
+conditions = "IOH = -8 mA; typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.10, 7.7 Electrical Characteristics, Output high voltage, VOH"
+note       = "Printed VCC - 0.4 and VCC - 0.2."
+
+[param.vol]
+name       = "Output low voltage"
+symbol     = "VOL"
+kind       = "electrical"
+scope      = "full"
+typ        = 0.2
+max        = 0.4
+unit       = "V"
+conditions = "IOL = 8 mA; typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.10, 7.7 Electrical Characteristics, Output low voltage, VOL"
+
+[param.iozr]
+name       = "Output high-impedance current"
+symbol     = "IOZR"
+kind       = "electrical"
+scope      = "full"
+min        = -1
+max        = 1
+unit       = "uA"
+conditions = "VO = 0 V or VCC, RE = VCC; typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.10, 7.7 Electrical Characteristics, Output high-impedance current, IOZR"
+
+[param.iin]
+name       = "Input current (D, DE, RE)"
+symbol     = "IIN"
+kind       = "electrical"
+scope      = "full"
+min        = -6.2
+max        = 6.2
+unit       = "uA"
+conditions = "3 V <= VCC <= 5.5 V, 0 V <= VIN <= VCC; typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.10, 7.7 Electrical Characteristics, Input current (D, DE, RE), IIN"
+
+[param.icc_both]
+name       = "Supply current (quiescent)"
+symbol     = "ICC"
+kind       = "electrical"
+scope      = "full"
+typ        = 2.4
+max        = 3
+unit       = "mA"
+conditions = "Driver and receiver enabled: RE = 0 V, DE = VCC, no load; typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.10, 7.7 Electrical Characteristics, Supply current (quiescent), ICC, Driver and receiver enabled"
+
+[param.icc_drv]
+name       = "Supply current (quiescent)"
+symbol     = "ICC"
+kind       = "electrical"
+scope      = "full"
+typ        = 2
+max        = 2.5
+unit       = "mA"
+conditions = "Driver enabled, receiver disabled: RE = VCC, DE = VCC, no load; typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.10, 7.7 Electrical Characteristics, Supply current (quiescent), ICC, Driver enabled, receiver disabled"
+
+[param.icc_rcv]
+name       = "Supply current (quiescent)"
+symbol     = "ICC"
+kind       = "electrical"
+scope      = "full"
+typ        = 700
+max        = 960
+unit       = "uA"
+conditions = "Driver disabled, receiver enabled: RE = 0 V, DE = 0 V, no load; typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.10, 7.7 Electrical Characteristics, Supply current (quiescent), ICC, Driver disabled, receiver enabled"
+
+[param.icc_off]
+name       = "Supply current (quiescent)"
+symbol     = "ICC"
+kind       = "electrical"
+scope      = "full"
+typ        = 0.1
+max        = 1
+unit       = "uA"
+conditions = "Driver and receiver disabled: RE = VCC, DE = 0 V, D = open, no load; typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.10, 7.7 Electrical Characteristics, Supply current (quiescent), ICC, Driver and receiver disabled"
+
+[param.tsd]
+name       = "Thermal shutdown temperature"
+symbol     = "TSD"
+kind       = "electrical"
+scope      = "full"
+typ        = 170
+unit       = "degC"
+conditions = "typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.10, 7.7 Electrical Characteristics, Thermal shutdown temperature, TSD"
+
+[param.drv_tr]
+name       = "Differential output rise/fall time"
+symbol     = "tr, tf"
+kind       = "electrical"
+scope      = "full"
+min        = 1
+typ        = 3
+max        = 6
+unit       = "ns"
+conditions = "RL = 54 ohm, CL = 50 pF; typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.11, 7.8 Switching Characteristics, Driver: THVD1450, THVD1451, THVD1452, Differential output rise/fall time, tr, tf, RL = 54 ohm, CL = 50 pF"
+
+[param.drv_tpd]
+name       = "Propagation delay"
+symbol     = "tPHL, tPLH"
+kind       = "electrical"
+scope      = "full"
+min        = 3
+typ        = 10
+max        = 20
+unit       = "ns"
+conditions = "RL = 54 ohm, CL = 50 pF; typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.11, 7.8 Switching Characteristics, Driver: THVD1450, THVD1451, THVD1452, Propagation delay, tPHL, tPLH, RL = 54 ohm, CL = 50 pF"
+
+[param.drv_tsk]
+name       = "Pulse skew, |tPHL - tPLH|"
+symbol     = "tSK(P)"
+kind       = "electrical"
+scope      = "full"
+max        = 3.5
+unit       = "ns"
+conditions = "RL = 54 ohm, CL = 50 pF; typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.11, 7.8 Switching Characteristics, Driver: THVD1450, THVD1451, THVD1452, Pulse skew, |tPHL - tPLH|, tSK(P), RL = 54 ohm, CL = 50 pF"
+
+[param.drv_tdis]
+name       = "Disable time"
+symbol     = "tPHZ, tPLZ"
+kind       = "electrical"
+scope      = "full"
+typ        = 15
+max        = 25
+unit       = "ns"
+conditions = "typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.11, 7.8 Switching Characteristics, Driver: THVD1450, THVD1451, THVD1452, Disable time, tPHZ, tPLZ"
+
+[param.drv_ten]
+name       = "Enable time"
+symbol     = "tPZH, tPZL"
+kind       = "electrical"
+scope      = "full"
+typ        = 20
+max        = 50
+unit       = "ns"
+conditions = "RE = 0 V; typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.11, 7.8 Switching Characteristics, Driver: THVD1450, THVD1451, THVD1452, Enable time, tPZH, tPZL, RE = 0 V"
+
+[param.drv_ten_off]
+name       = "Enable time"
+symbol     = "tPZH, tPZL"
+kind       = "electrical"
+scope      = "full"
+typ        = 2.5
+max        = 10
+unit       = "us"
+conditions = "RE = VCC; typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.11, 7.8 Switching Characteristics, Driver: THVD1450, THVD1451, THVD1452, Enable time, tPZH, tPZL, RE = VCC"
+
+[param.rcv_tr]
+name       = "Output rise/fall time"
+symbol     = "tr, tf"
+kind       = "electrical"
+scope      = "full"
+typ        = 2
+max        = 6
+unit       = "ns"
+conditions = "CL = 15 pF; typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.11, 7.8 Switching Characteristics, Receiver: THVD1450, THVD1451, THVD1452, Output rise/fall time, tr, tf, CL = 15 pF"
+
+[param.rcv_tpd]
+name       = "Propagation delay"
+symbol     = "tPHL, tPLH"
+kind       = "electrical"
+scope      = "full"
+typ        = 25
+max        = 40
+unit       = "ns"
+conditions = "CL = 15 pF; typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.11, 7.8 Switching Characteristics, Receiver: THVD1450, THVD1451, THVD1452, Propagation delay, tPHL, tPLH, CL = 15 pF"
+
+[param.rcv_tsk]
+name       = "Pulse skew, |tPHL - tPLH|"
+symbol     = "tSK(P)"
+kind       = "electrical"
+scope      = "full"
+max        = 3.5
+unit       = "ns"
+conditions = "CL = 15 pF; typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.11, 7.8 Switching Characteristics, Receiver: THVD1450, THVD1451, THVD1452, Pulse skew, |tPHL - tPLH|, tSK(P), CL = 15 pF"
+
+[param.rcv_tdis]
+name       = "Disable time"
+symbol     = "tPHZ, tPLZ"
+kind       = "electrical"
+scope      = "full"
+typ        = 14
+max        = 28
+unit       = "ns"
+conditions = "typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.11, 7.8 Switching Characteristics, Receiver: THVD1450, THVD1451, THVD1452, Disable time, tPHZ, tPLZ"
+
+[param.rcv_ten]
+name       = "Enable time"
+symbol     = "tPZH(1), tPZL(1), tPZH(2), tPZL(2)"
+kind       = "electrical"
+scope      = "full"
+typ        = 50
+max        = 110
+unit       = "ns"
+conditions = "DE = VCC; typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.11, 7.8 Switching Characteristics, Receiver: THVD1450, THVD1451, THVD1452, Enable time, tPZH(1), tPZL(1), tPZH(2), tPZL(2), DE = VCC"
+
+[param.rcv_ten_off]
+name       = "Enable time"
+symbol     = "tPZH(1), tPZL(1), tPZH(2), tPZL(2)"
+kind       = "electrical"
+scope      = "full"
+typ        = 4
+max        = 14
+unit       = "us"
+conditions = "DE = 0 V; typical values at 25 degC and VCC = 5 V"
+cite       = "DS p.11, 7.8 Switching Characteristics, Receiver: THVD1450, THVD1451, THVD1452, Enable time, tPZH(1), tPZL(1), tPZH(2), tPZL(2), DE = 0 V"
+
+[param.lead_span]
+name       = "Overall width across the leads"
+kind       = "mechanical"
+scope      = "na"
+min        = 5.8
+max        = 6.2
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.45, Package Outline D0014A (4220718/A), 6.2 / 5.8 TYP"
+
+[param.length]
+name       = "Body length"
+kind       = "mechanical"
+scope      = "na"
+min        = 8.55
+max        = 8.75
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.45, Package Outline D0014A (4220718/A), 8.75 / 8.55"
+
+[param.width]
+name       = "Body width"
+kind       = "mechanical"
+scope      = "na"
+min        = 3.8
+max        = 4.0
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.45, Package Outline D0014A (4220718/A), 4.0 / 3.8"
+
+[param.height]
+name       = "Height"
+kind       = "mechanical"
+scope      = "na"
+max        = 1.75
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.45, Package Outline D0014A (4220718/A), 1.75 MAX"
+
+[land]
+pad_count = "land_pad_count"
+pad_w     = "land_pad_w"
+pad_l     = "land_pad_l"
+pitch     = "land_pitch"
+row_span  = "land_row_span"

@@ -1,0 +1,14 @@
+# Lifecycle of S16N-PC (python -m eda.lc). Edited only by eda.lc; promote is the engineer's.
+
+[[rev]]
+n = 1
+hash = "bb30adda81b797a222cccf70573721c97b4b0ea9d8e07a627783ebd7dc31ea91"
+state = "Draft"
+datasheet_sha256 = "0ea3c154e44d5f73ffebef1c0fe01de55c6b72091a3083aec9c37d74e6fcc371"
+
+[[rev.history]]
+from = ""
+to = "Draft"
+who = "eda.lc"
+date = "2026-12-25"
+reason = "python -m eda.newpart"

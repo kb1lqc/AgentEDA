@@ -1,0 +1,14 @@
+# Lifecycle of 182-025-213R531 (python -m eda.lc). Edited only by eda.lc; promote is the engineer's.
+
+[[rev]]
+n = 1
+hash = "cb500dc4606cd79e875a5868004cedcbb8863c1e03eb88e0954be88353ac1382"
+state = "Draft"
+datasheet_sha256 = "7a64ee459d272afa7924b2c90d7a9b66316deb1f725fa81ef5c998c6b55c7917"
+
+[[rev.history]]
+from = ""
+to = "Draft"
+who = "eda.lc"
+date = "2026-12-25"
+reason = "python -m eda.newpart"
