@@ -1,6 +1,8 @@
 # HDRA-EC68FDT+: Honda (HTK, now MinebeaMitsumi) 68-way VHDCI receptacle, vertical. Sources: drawing HDRA-EC68FDT+ rev A (Sep. 21, 2012) and the HDRA series catalog, read from the page images 2026-12-25.
 # NI names this part as the board connector for its 68-pin 0.8 mm VHDCI cables (NI 785753-01, which replaced 780389-01 with a different footprint; ni.com, "NI DAQ Device Custom Cables, Replacement Connectors, and Screws", read 2026-12-25).
 #   It takes the VHDCI plug of an SHC68-C68 cable. The SHC68-68-EPM cable ends in a 0.050 inch D-type at the far side: that end needs another connector.
+# Cable wiring: NI drawings 186380-XX rev G (SHC68-C68-S) and SHC68-C68-D4 (01/23/2025) wire every pin to the same number at both ends, outer shield of the -S to the shells.
+#   The -S twists pin n with pin n + 34. On an X Series pinout that splits the differential inputs AI 1, 3, 4 and 6 over two pairs.
 # Symbol and footprint drawn for this library from the maker's drawing (NOTICE.md). Footprint origin: middle of the line between the two board locks.
 # Holes are drawn at the finished size, 0.65 mm in a 1.0 mm pad: a ring of 0.175 mm. Check the board maker's limit.
 # No lock screws come with it; M2 x 0.4 square nuts are in the housing (DS p.1, item 4).
