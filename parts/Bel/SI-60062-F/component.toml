@@ -1,0 +1,288 @@
+# SI-60062-F: Bel MagJack, RJ45 jack with 10/100 magnetics, tab down, shielded, yellow and green LEDs. Source: drawing SI-60062-F rev B0 (09-04-08), read from the page images 2026-12-25
+#   (the PDF has no text layer; cites give PDF pages, the sheets are numbered 2 to 4).
+# Symbol RJ45_Bel_SI-60062-F and footprint RJ45_Bel_SI-60062-F from the KiCad library (NOTICE.md); pins 8, L1 to L4 and SH got names, the drawing prints none for the LEDs.
+# Hole layout compared by hand 2026-12-25 with P.C.B. Recommended Hole Layout: every centre as drawn; drills 0.9, 1.1, 1.6 and 3.25 mm against 0.89, 1.02, 1.57 (+/-0.08) and 3.18 to 3.25 mm.
+# Open item: the drawing prints no operating temperature. Bel's product page says 0 to 70 degC (read 2026-12-25), which is no datasheet row, so no ambient check covers this part.
+# Open item: leakage inductance is printed 0.3 max at 1 MHz without a unit, and no LED current is printed: neither is stored.
+# Open item: no 3D model (the KiCad library has none, Bel's need a login or a request).
+
+[part]
+value           = "SI-60062-F"
+mpn             = "SI-60062-F"
+manufacturer    = "Bel Fuse"
+description     = "RJ45 jack with 10/100BASE-T magnetics, one port, tab down, shielded, yellow and green LEDs, through hole"
+category        = "connector_rj45_magnetics"
+package         = "MagJack 1x1, tab down, through hole"
+datasheet_url   = "https://www.belfuse.com/resources/drawings/magneticsolutions/dr-mag-si-60062-f.pdf"
+datasheet_file  = "docs/datasheets/dr-mag-si-60062-f.pdf"
+datasheet_rev   = "B0"
+datasheet_date  = "09-04-08 (as printed)"
+kicad_symbol    = "SI-60062-F.kicad_sym"
+kicad_footprint = "SI-60062-F.kicad_mod"
+step            = "none"
+
+[ratings]
+Isolation = "v_iso"
+"Turns ratio tolerance" = "turns_tol"
+"LED VF" = "vf_led_green"
+
+[[pin]]
+number   = "1"
+name     = "TD+"
+type     = "passive"
+function = "Transmit pair, plus (PHY side); transformer to jack contact J1, TX+"
+cite     = "DS PDF p.1, Schematic, TD+ P1"
+
+[[pin]]
+number   = "2"
+name     = "TCT"
+type     = "passive"
+function = "Transmit pair centre tap (PHY side)"
+cite     = "DS PDF p.1, Schematic, TCT P2"
+
+[[pin]]
+number   = "3"
+name     = "TD-"
+type     = "passive"
+function = "Transmit pair, minus (PHY side); transformer to jack contact J2, TX-"
+cite     = "DS PDF p.1, Schematic, TD- P3"
+
+[[pin]]
+number   = "4"
+name     = "RD+"
+type     = "passive"
+function = "Receive pair, plus (PHY side); transformer to jack contact J3, RX+"
+cite     = "DS PDF p.1, Schematic, RD+ P4"
+
+[[pin]]
+number   = "5"
+name     = "RCT"
+type     = "passive"
+function = "Receive pair centre tap (PHY side)"
+cite     = "DS PDF p.1, Schematic, RCT P5"
+
+[[pin]]
+number   = "6"
+name     = "RD-"
+type     = "passive"
+function = "Receive pair, minus (PHY side); transformer to jack contact J6, RX-"
+cite     = "DS PDF p.1, Schematic, RD- P6"
+
+[[pin]]
+number   = "7"
+name     = "NC"
+type     = "no_connect"
+function = "No connection: the schematic shows no pin 7 and note 1 says pins without electrical connection are omitted"
+cite     = "DS PDF p.1, Schematic, Notes 1.0 (P7 not drawn)"
+
+[[pin]]
+number   = "8"
+name     = "CHS_GND"
+type     = "power_in"
+function = "Chassis ground: common point of the four 75 ohm terminations through 1000 pF, 2 kV, inside the jack"
+cite     = "DS PDF p.1, Schematic, P8, 1000pF 2kV"
+
+[[pin]]
+number   = "L1"
+name     = "LED_Y_A"
+type     = "passive"
+function = "Yellow LED anode (left hole of the left pair, seen from the component side)"
+cite     = "DS PDF p.2, P.C.B. Recommended Hole Layout, YEL diode, anode side"
+
+[[pin]]
+number   = "L2"
+name     = "LED_Y_K"
+type     = "passive"
+function = "Yellow LED cathode"
+cite     = "DS PDF p.2, P.C.B. Recommended Hole Layout, YEL diode, cathode side"
+
+[[pin]]
+number   = "L3"
+name     = "LED_G_A"
+type     = "passive"
+function = "Green LED anode (left hole of the right pair, seen from the component side)"
+cite     = "DS PDF p.2, P.C.B. Recommended Hole Layout, GRN diode, anode side"
+
+[[pin]]
+number   = "L4"
+name     = "LED_G_K"
+type     = "passive"
+function = "Green LED cathode"
+cite     = "DS PDF p.2, P.C.B. Recommended Hole Layout, GRN diode, cathode side"
+
+[[pin]]
+number   = "SH"
+name     = "SHIELD"
+type     = "passive"
+function = "Metal shield, two posts"
+cite     = "DS PDF p.2, P.C.B. Recommended Hole Layout, dia 0.062 holes (2)"
+
+[param.turns_ratio]
+name       = "Turns ratio, both transformers"
+kind       = "electrical"
+scope      = "25C"
+typ        = 1
+unit       = ""
+conditions = "1CT : 1CT, tolerance in turns_tol; 25 degC (page title)"
+cite       = "DS PDF p.1, Electrical Specifications, 1.0 Turns Ratio"
+
+[param.turns_tol]
+name       = "Turns ratio tolerance"
+kind       = "electrical"
+scope      = "25C"
+min        = -3
+max        = 3
+unit       = "%"
+conditions = "25 degC (page title)"
+cite       = "DS PDF p.1, Electrical Specifications, 1.0 Turns Ratio, +/- 3%"
+
+[param.l_mag]
+name       = "Inductance, P6-P4 and P3-P1"
+kind       = "electrical"
+scope      = "25C"
+min        = 350
+unit       = "uH"
+conditions = "0.1 V, 100 kHz, 8 mA DC bias; 25 degC (page title)"
+cite       = "DS PDF p.1, Electrical Specifications, 2.0 Inductance"
+
+[param.c_iw]
+name       = "Interwinding capacitance"
+kind       = "electrical"
+scope      = "25C"
+max        = 30
+unit       = "pF"
+conditions = "1 MHz; 25 degC (page title)"
+cite       = "DS PDF p.1, Electrical Specifications, 4.0 Interwinding Capacitance"
+
+[param.dcr]
+name       = "DC resistance, J6-J3 and J2-J1"
+kind       = "electrical"
+scope      = "25C"
+max        = 1.2
+unit       = "ohm"
+conditions = "25 degC (page title)"
+cite       = "DS PDF p.1, Electrical Specifications, 5.0 DC Resistance"
+
+[param.rl_30m]
+name       = "Return loss, receive, 1 to 30 MHz"
+kind       = "electrical"
+scope      = "25C"
+min        = 18
+unit       = "dB"
+conditions = "100 ohm connected to J2-J1 or J6-J3; 25 degC (page title)"
+cite       = "DS PDF p.1, Electrical Specifications, 6.0 Return Loss, 1MHz to 30MHz"
+note       = "Nothing is printed for 30 to 60 MHz."
+
+[param.rl_80m]
+name       = "Return loss, receive, 60 to 80 MHz"
+kind       = "electrical"
+scope      = "25C"
+min        = 12
+unit       = "dB"
+conditions = "100 ohm connected to J2-J1 or J6-J3; 25 degC (page title)"
+cite       = "DS PDF p.1, Electrical Specifications, 6.0 Return Loss, 60MHz to 80MHz"
+
+[param.v_iso]
+name       = "Dielectric withstand, jack side to PHY side"
+kind       = "abs_max"
+scope      = "25C"
+max        = 1500
+unit       = "V"
+conditions = "Vrms, J1, J2 to P1, P3 and J3, J6 to P4, P6"
+cite       = "DS PDF p.1, Electrical Specifications, 7.0 Dielectric Withstand"
+unchecked  = "isolation test voltage between two sides; owner: module"
+
+[param.il]
+name       = "Insertion loss"
+kind       = "electrical"
+scope      = "25C"
+typ        = 1.1
+unit       = "dB"
+conditions = "RS = RL = 100 ohm, 100 kHz to 100 MHz; 25 degC (page title)"
+cite       = "DS PDF p.1, Electrical Specifications, 8.0 Insertion Loss"
+
+[param.t_rise]
+name       = "Rise time"
+kind       = "electrical"
+scope      = "25C"
+max        = 3.0
+unit       = "ns"
+conditions = "RS = RL = 100 ohm, output 1 V peak, pulse width 112 ns; 25 degC (page title)"
+cite       = "DS PDF p.1, Electrical Specifications, 9.0 Rise Time"
+note       = "The value 3.0 nS max is printed twice, on the output voltage and pulse width lines."
+
+[param.xtalk]
+name       = "Crosstalk"
+kind       = "electrical"
+scope      = "25C"
+typ        = 40
+unit       = "dB"
+conditions = "1 to 100 MHz; 25 degC (page title)"
+cite       = "DS PDF p.1, Electrical Specifications, 10.0 Cross Talk"
+
+[param.cmr]
+name       = "Common to common mode attenuation"
+kind       = "electrical"
+scope      = "25C"
+typ        = 35
+unit       = "dB"
+conditions = "30 to 100 MHz; 25 degC (page title)"
+cite       = "DS PDF p.1, Electrical Specifications, 11.0 Common to Common Mode Attenuation"
+
+[param.vf_led_green]
+name       = "Green LED forward voltage"
+kind       = "electrical"
+scope      = "na"
+typ        = 2.2
+max        = 2.5
+unit       = "V"
+conditions = "565 nm; no current printed"
+cite       = "DS PDF p.2, LED Specification, GREEN, Forward V"
+
+[param.vf_led_yellow]
+name       = "Yellow LED forward voltage"
+kind       = "electrical"
+scope      = "na"
+typ        = 2.1
+max        = 2.5
+unit       = "V"
+conditions = "590 nm; no current printed"
+cite       = "DS PDF p.2, LED Specification, YELLOW, Forward V"
+
+[param.height]
+name       = "Body height above the board"
+kind       = "mechanical"
+scope      = "na"
+max        = 13.84
+unit       = "mm"
+conditions = "without the spring tabs"
+cite       = "DS PDF p.2, outline drawing, .545 [13.84] MAX."
+
+[param.length]
+name       = "Body depth, front to back"
+kind       = "mechanical"
+scope      = "na"
+max        = 21.59
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.2, outline drawing, .850 [21.59] MAX."
+
+[param.width]
+name       = "Body width"
+kind       = "mechanical"
+scope      = "na"
+max        = 16.13
+unit       = "mm"
+conditions = "without the spring tabs (17.98 mm over the tabs, reference)"
+cite       = "DS PDF p.2, outline drawing, .635 [16.13] MAX."
+
+[param.pin_below]
+name       = "Pin length below the board"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.93
+typ        = 3.18
+max        = 3.43
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.2, outline drawing, .125+/-.010 [3.18+/-0.25]"

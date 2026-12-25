@@ -1,0 +1,321 @@
+# USB4105-GF-A: GCT USB 2.0 Type-C receptacle, 16 contacts, top mount, shell stakes 0.95 mm, gold flash. Source: drawing USB4105 rev B4 (18/12/23), read from the page image 2026-12-25.
+# Symbol USB_C_Receptacle_USB2.0_16P, footprint USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal and 3D model from the KiCad library (NOTICE.md).
+# Land pattern compared by hand 2026-12-25 with Recommended PCB Layout: pads 0.60 and 0.30 x 1.15 mm, spans 6.40, 4.80, 3.50 and 0.50 mm, stakes 8.64 x 4.18 mm,
+#   slots 0.60 x 1.70 and 0.60 x 1.40 mm, posts 0.65 mm at 5.78 mm: all as drawn. eda.kicad.land_check cannot measure two pad widths.
+# USB 2.0 only: no SuperSpeed contacts. The board needs 5.1 kohm from CC1 and from CC2 to GND to be seen as a device (USB Type-C specification, not in this sheet).
+
+[part]
+value           = "USB4105-GF-A"
+mpn             = "USB4105-GF-A"
+manufacturer    = "GCT"
+description     = "USB 2.0 Type-C receptacle, 16 contacts, horizontal top mount SMT, 0.95 mm shell stakes, gold flash"
+category        = "connector_usb_c"
+package         = "USB4105, SMT with through-hole shell stakes"
+datasheet_url   = "https://gct.co/files/drawings/usb4105.pdf"
+datasheet_file  = "docs/datasheets/usb4105.pdf"
+datasheet_rev   = "B4"
+datasheet_date  = "2023-12"
+kicad_symbol    = "USB4105-GF-A.kicad_sym"
+kicad_footprint = "USB4105-GF-A.kicad_mod"
+step            = "USB4105-GF-A.step"
+
+[ratings]
+Voltage = "v_max"
+"Current VBUS" = "i_vbus"
+Temperature = "t_op"
+
+[model]
+height = "height"
+below_board = "stake_below"
+
+[[pin]]
+number   = "A1"
+name     = "GND"
+type     = "passive"
+function = "Ground"
+cite     = "DS p.1, pin table, A1 GND"
+
+[[pin]]
+number   = "A4"
+name     = "VBUS"
+type     = "passive"
+function = "Bus power, 5 V"
+cite     = "DS p.1, pin table, A4 VBUS"
+
+[[pin]]
+number   = "A5"
+name     = "CC1"
+type     = "bidirectional"
+function = "Configuration channel 1"
+cite     = "DS p.1, pin table, A5 CC1"
+
+[[pin]]
+number   = "A6"
+name     = "D+"
+type     = "bidirectional"
+function = "USB 2.0 data plus, printed Dp1; join it with the same signal of the other row for either plug direction"
+cite     = "DS p.1, pin table, A6 Dp1"
+
+[[pin]]
+number   = "A7"
+name     = "D-"
+type     = "bidirectional"
+function = "USB 2.0 data minus, printed Dn1; join it with the same signal of the other row for either plug direction"
+cite     = "DS p.1, pin table, A7 Dn1"
+
+[[pin]]
+number   = "A8"
+name     = "SBU1"
+type     = "bidirectional"
+function = "Sideband use 1"
+cite     = "DS p.1, pin table, A8 SBU1"
+
+[[pin]]
+number   = "A9"
+name     = "VBUS"
+type     = "passive"
+function = "Bus power, 5 V"
+cite     = "DS p.1, pin table, A9 VBUS"
+
+[[pin]]
+number   = "A12"
+name     = "GND"
+type     = "passive"
+function = "Ground"
+cite     = "DS p.1, pin table, A12 GND"
+
+[[pin]]
+number   = "B1"
+name     = "GND"
+type     = "passive"
+function = "Ground"
+cite     = "DS p.1, pin table, B1 GND"
+
+[[pin]]
+number   = "B4"
+name     = "VBUS"
+type     = "passive"
+function = "Bus power, 5 V"
+cite     = "DS p.1, pin table, B4 VBUS"
+
+[[pin]]
+number   = "B5"
+name     = "CC2"
+type     = "bidirectional"
+function = "Configuration channel 2"
+cite     = "DS p.1, pin table, B5 CC2"
+
+[[pin]]
+number   = "B6"
+name     = "D+"
+type     = "bidirectional"
+function = "USB 2.0 data plus, printed Dp2; join it with the same signal of the other row for either plug direction"
+cite     = "DS p.1, pin table, B6 Dp2"
+
+[[pin]]
+number   = "B7"
+name     = "D-"
+type     = "bidirectional"
+function = "USB 2.0 data minus, printed Dn2; join it with the same signal of the other row for either plug direction"
+cite     = "DS p.1, pin table, B7 Dn2"
+
+[[pin]]
+number   = "B8"
+name     = "SBU2"
+type     = "bidirectional"
+function = "Sideband use 2"
+cite     = "DS p.1, pin table, B8 SBU2"
+
+[[pin]]
+number   = "B9"
+name     = "VBUS"
+type     = "passive"
+function = "Bus power, 5 V"
+cite     = "DS p.1, pin table, B9 VBUS"
+
+[[pin]]
+number   = "B12"
+name     = "GND"
+type     = "passive"
+function = "Ground"
+cite     = "DS p.1, pin table, B12 GND"
+
+[[pin]]
+number   = "SH"
+name     = "SHIELD"
+type     = "passive"
+function = "Metal shell, four stakes; the pin table gives it the signal GND"
+cite     = "DS p.1, pin table, SHELL GND"
+
+[param.v_max]
+name       = "Voltage rating"
+kind       = "abs_max"
+scope      = "na"
+max        = 48
+unit       = "V"
+conditions = "DC"
+cite       = "DS p.1, Electrical, Voltage Rating"
+unchecked  = "contact to contact; owner: module"
+
+[param.p_max]
+name       = "Power rating"
+kind       = "abs_max"
+scope      = "na"
+max        = 240
+unit       = "W"
+conditions = ""
+cite       = "DS p.1, Electrical, Power Rating"
+unchecked  = "not a voltage; owner: module"
+
+[param.i_vbus]
+name       = "Current rating, VBUS contacts together"
+kind       = "abs_max"
+scope      = "na"
+max        = 5.0
+unit       = "A"
+conditions = "A4, A9, B4 and B9 collectively"
+cite       = "DS p.1, Electrical, Current Rating, VBUS pins"
+unchecked  = "not a voltage; owner: module"
+
+[param.i_gnd]
+name       = "Current rating, GND contacts together"
+kind       = "abs_max"
+scope      = "na"
+max        = 6.25
+unit       = "A"
+conditions = "A1, A12, B1 and B12 collectively"
+cite       = "DS p.1, Electrical, Current Rating, GND pins"
+unchecked  = "not a voltage; owner: module"
+
+[param.i_cc]
+name       = "Current rating, A5 or B5"
+kind       = "abs_max"
+scope      = "na"
+max        = 1.25
+unit       = "A"
+conditions = "A5/B5 pin"
+cite       = "DS p.1, Electrical, Current Rating, A5/B5 pin"
+unchecked  = "not a voltage; owner: module"
+
+[param.i_pin]
+name       = "Current rating, every other contact"
+kind       = "abs_max"
+scope      = "na"
+max        = 0.25
+unit       = "A"
+conditions = "per pin"
+cite       = "DS p.1, Electrical, Current Rating, all other pins"
+unchecked  = "not a voltage; owner: module"
+
+[param.r_contact]
+name       = "Contact resistance, initial"
+kind       = "electrical"
+scope      = "na"
+max        = 40
+unit       = "mohm"
+conditions = "initial"
+cite       = "DS p.1, Electrical, Contact Resistance, max. initial"
+
+[param.r_contact_aged]
+name       = "Contact resistance, after test"
+kind       = "electrical"
+scope      = "na"
+max        = 50
+unit       = "mohm"
+conditions = "after test"
+cite       = "DS p.1, Electrical, Contact Resistance, max after test"
+
+[param.v_withstand]
+name       = "Dielectric withstanding voltage"
+kind       = "electrical"
+scope      = "na"
+max        = 100
+unit       = "V"
+conditions = "AC, test voltage"
+cite       = "DS p.1, Electrical, Dielectric Withstanding Voltage"
+
+[param.r_ins]
+name       = "Insulation resistance"
+kind       = "electrical"
+scope      = "na"
+min        = 100
+unit       = "Mohm"
+conditions = ""
+cite       = "DS p.1, Electrical, Insulation Resistance"
+
+[param.t_op]
+name       = "Operating temperature"
+kind       = "rec_op"
+scope      = "na"
+min        = -40
+max        = 85
+unit       = "degC"
+conditions = ""
+cite       = "DS p.1, Mechanical & Environmental, Operating Temperature"
+check_ambient = true
+
+[param.durability]
+name       = "Durability, mating cycles"
+kind       = "electrical"
+scope      = "na"
+min        = 20000
+unit       = "cycles"
+conditions = ""
+cite       = "DS p.1, Mechanical & Environmental, Durability"
+
+[param.height]
+name       = "Height above the board"
+kind       = "mechanical"
+scope      = "na"
+min        = 3.16
+typ        = 3.31
+max        = 3.46
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, front, side and bottom views, 3.31"
+note       = "Tolerance from the title block, X.XX +/-0.15."
+
+[param.stake_below]
+name       = "Shell stake length below the board, S"
+symbol     = "S"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.8
+typ        = 0.95
+max        = 1.1
+unit       = "mm"
+conditions = "ordering code blank = 0.95 mm"
+cite       = "DS p.1, side view, S+/-0.15 (0.95mm stake shown), and Ordering Grid, Shell Stake Length"
+
+[param.shell_width]
+name       = "Shell width"
+kind       = "mechanical"
+scope      = "na"
+min        = 8.79
+typ        = 8.94
+max        = 9.09
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, front, side and bottom views, 8.94"
+note       = "Tolerance from the title block, X.XX +/-0.15."
+
+[param.shell_depth]
+name       = "Shell depth"
+kind       = "mechanical"
+scope      = "na"
+min        = 7.2
+typ        = 7.35
+max        = 7.5
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, front, side and bottom views, 7.35"
+note       = "Tolerance from the title block, X.XX +/-0.15."
+
+[param.edge_offset]
+name       = "Front stake centre to the board edge"
+kind       = "mechanical"
+scope      = "na"
+typ        = 2.6
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Recommended PCB Layout, 2x 2.60, PCB Edge"
