@@ -41,7 +41,9 @@ your own choices apart) and:
 1. `.venv/bin/python -m eda.kicad build`, then `.venv/bin/python -m eda.board draw <folder>`.
 2. Export the netlist and run `eda.netcheck <netlist> --lock <folder>/parts.lock`; run `kicad-cli sch erc --severity-all`. Explain every finding.
 3. Render the top and repeat sheets, look at them, fix `board.toml` placement and draw again. Only before the engineer has the top sheet: after that it is theirs.
-4. Show the picture, the processor pin table, the ports left open and what is left to the engineer.
+4. Write `README.in.md` and `readme_values.py` (load `block-readme`; docs/CLI.md section 20) and run `.venv/bin/python -m eda.board docs <folder>`: PDF, figures, README. A fresh
+   agent that wrote none of it checks the page against the netlist, the blocks and the part rows before the engineer sees it; fix what it finds.
+5. Show the picture, the processor pin table, the ports left open and what is left to the engineer.
 
 Tell the engineer: the top sheet is theirs to edit in KiCad; the sheets in `locked/` are not, and an edit there is undone at the next check (their
 version is kept in `edited/`). A change to a block is made in AgentEDA. No layout until they say layout has started.

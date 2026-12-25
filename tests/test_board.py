@@ -6,7 +6,7 @@ import subprocess
 
 import pytest
 
-from eda import board, kicad, netcheck
+from eda import board, board_docs, kicad, netcheck
 
 TOML = """
 title = "Test board"
@@ -58,6 +58,12 @@ def folder(tmp_path):
     return d
 
 
+def problems_and_changes(folder):
+    """check(), without the notes on documents this board has not made."""
+    problems, notes = board.check(folder)
+    return problems, [n for n in notes if n.startswith("locked/")]
+
+
 def edit(path, old, new):
     path.chmod(0o644)
     text = path.read_text()
@@ -91,19 +97,19 @@ def test_an_edited_block_is_restored_and_kept(folder):
     problems, _ = board.check(folder)
     assert any("restored" in p for p in problems) and path.read_text() == good
     assert "MY PATH" in (folder / "edited" / path.name).read_text()
-    assert board.check(folder) == ([], [])
+    assert problems_and_changes(folder) == ([], [])
 
 
 def test_new_references_are_not_an_edit(folder):
     edit(folder / "locked" / "HighSideSwitchMonitor.kicad_sch", '(reference "R1001")', '(reference "R7")')
-    assert board.check(folder) == ([], [])
+    assert problems_and_changes(folder) == ([], [])
 
 
 def test_a_newer_block_is_a_note_and_an_edit_to_the_old_one_is_not_overwritten(folder, monkeypatch):
     master = board.Board.master
     monkeypatch.setattr(board.Board, "master", lambda self, b: master(self, b).replace("POWER PATH", "NEW PATH"))
     path = folder / "locked" / "HighSideSwitchMonitor.kicad_sch"
-    problems, notes = board.check(folder)
+    problems, notes = problems_and_changes(folder)
     assert not problems and len(notes) == 1 and "POWER PATH" in path.read_text()
     edit(path, "POWER PATH", "MY PATH")
     problems, _ = board.check(folder)
@@ -119,10 +125,42 @@ def test_a_longer_repeat_names_the_pins_to_change(folder):
     assert '"R1201"' in (folder / "locked" / "HighSideSwitchMonitor.kicad_sch").read_text()
 
 
+def test_sheets_hash_is_what_the_workflow_computes(folder):
+    cmd = next(ln for ln in (folder / ".github/workflows/schematic-pdf.yml").read_text().splitlines() if "sha=$(find" in ln)
+    (folder / "edited").mkdir()
+    (folder / "edited" / "x.kicad_sch").write_text("x")
+    (folder / "_autosave-x.kicad_sch").write_text("x")
+    got = subprocess.run(["bash", "-c", cmd.strip() + '; echo "$sha"'], cwd=folder, capture_output=True, text=True, check=True).stdout.strip()
+    assert got == board_docs.sheets_hash(folder)
+
+
+def test_connector_and_processor_tables_follow_the_netlist(folder):
+    nets = {"/V24": [("J1", "10", "x"), ("J1", "2", "x")], "/GND": [("J1", "1", "x")], "unconnected-(J1-3)": [("J1", "3", "x")]}
+    assert board_docs.connector("J1", nets).splitlines()[2:] == ["| 1 | `GND` |", "| 2, 10 | `V24` |", "| 3 | open |"]
+    comps = {"U2001": {"sheet": "/MCU/", "fields": {"Role": "U"}}, "R1011": {"sheet": "/Channels/CH0/", "fields": {}}}
+    nets = {"/EN0": [("U2001", "4", "PE5_4"), ("R1011", "2", "2")], "/SCLK": [("U2001", "9", "PF7_9"), ("R1011", "1", "1")],
+            "/PG": [("U2001", "5", "PE6_5"), ("R1011", "1", "1")]}
+    table = board_docs.processor(board.Board(folder), "MCU", comps, nets)
+    assert "| `EN` | `PE5` | open |" in table and "`PG` on `PE6`" in table and "SCLK" not in table
+
+
+@pytest.mark.skipif(not shutil.which("kicad-cli"), reason="needs KiCad")
+def test_docs_follow_the_schematic(folder, monkeypatch):
+    monkeypatch.setattr(board_docs, "block_numbers", lambda b: ({"CH": {"design.i_design_a": 6.0}}, [("CH", "HighSideSwitchMonitor", 58, 58)]))
+    monkeypatch.setattr(board_docs, "problems", lambda text, comps: [])
+    (folder / "README.in.md").write_text("# T\n\n{{status}}\n\n{{CH.design.i_design_a:g}} A\n\n{{processor MCU}}\n")
+    board_docs.docs(board.Board(folder))
+    page = (folder / "README.md").read_text()
+    assert "6 A" in page and "`PE5`" in page and (folder / "TestBoard.pdf").read_bytes()[:4] == b"%PDF"
+    assert board.check(folder) == ([], [])
+    edit(folder / "TestBoard.kicad_sch", "Test board", "My board")
+    assert len(board.check(folder)[1]) == 2
+
+
 def test_the_board_works_under_another_folder_name(folder):
     edit(folder / "board.toml", 'title =', 'name = "TestBoard"\ntitle =')
     moved = folder.rename(folder.parent / "agenteda_testboard")
-    assert board.check(moved) == ([], [])
+    assert problems_and_changes(moved) == ([], [])
 
 
 def test_unknown_port_is_refused(folder):

@@ -1266,7 +1266,8 @@ A board is a folder with a `board.toml`, normally its own repository. `/grill-bo
 ```
 .venv/bin/python -m eda.board pins <folder>     # processor pins for the repeated signals: a line for board.toml
 .venv/bin/python -m eda.board draw <folder>     # the KiCad project
-.venv/bin/python -m eda.board check <folder>    # block sheets unchanged? top sheet fits?
+.venv/bin/python -m eda.board check <folder>    # block sheets unchanged? top sheet fits? documents current?
+.venv/bin/python -m eda.board docs <folder>     # schematic PDF, figures and README.md (needs kicad-cli)
 ```
 
 | File | Whose |
@@ -1274,6 +1275,8 @@ A board is a folder with a `board.toml`, normally its own repository. `/grill-bo
 | `<name>.kicad_sch`, `.kicad_pro` | The engineer's. Drawn once, never written again. |
 | `locked/*.kicad_sch` | The script's, read-only: block copies numbered for this board, and one sheet per `repeat`. |
 | `locked/blocks.lock` | The AgentEDA commit and the sha256 of each locked sheet. |
+| `<name>.pdf`, `<name>.pdf.sha256` | Every sheet as a PDF, and the fingerprint of the sheets it was plotted from. `.github/workflows/schematic-pdf.yml` plots it again on GitHub after a push of a changed sheet. |
+| `README.in.md`, `readme_values.py` | The board's application note, written by hand; `docs` renders `README.md` and `figures/`. |
 | `edited/` | An edited block sheet, saved before it is restored (git-ignored). |
 
 `board.toml`: `name` (the KiCad project's name; write it, because a repository can be cloned under any folder name), `title`, `date`, `rev`, `company`, `author`, `repo` (title block); `ground_at`; `fed_by_connector` (nets that get a power flag, so KiCad's
@@ -1291,6 +1294,11 @@ rule check knows they are fed). `at` is in 2.54 mm grid units on a USLedger shee
 
 `[[part]]`: `ref`, `part` (a library part) or `plain` (`"hole"`, `"resistor"`: KiCad's own symbols, no library part), `value`, `at`, `nets` by pin number, `notes`,
 `note_dy`. A pin alone on its net gets a no-connect mark, and `draw` lists it.
+
+`docs` renders `README.in.md`, in the form of a block README (the `block-readme` skill), with the tags of `eda.readme`. A block's numbers carry its sheet name: `{{CH.design.i_design_a}}`,
+`{{MCU.most.TJ-MAX}}`. `values(blocks, find)` in the board's `readme_values.py` computes the board's own. `{{connector J1}}` and `{{processor MCU}}` are pin tables from the netlist, so they
+follow the engineer's edits. `{{agenteda}}` links to the block pages at the locked commit. `[figures]` in `board.toml` names what each figure shows of the top sheet: `power = ["J1", "J2", "Supply"]`. The first run takes under a minute, because it runs every
+block's analysis; the results are kept in `out/board/` until a file they depend on changes. LOOK lines are numbers typed into the prose: check each one's source.
 
 `check` ignores reference numbers. An edited block sheet is a PROBLEM: it is saved in `edited/` and restored. A block that is newer in AgentEDA than
 on the board is a NOTE; `draw` takes it over. If the sheet was edited and the block has changed since, it is not restored: use the board's git history.

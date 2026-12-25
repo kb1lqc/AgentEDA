@@ -140,7 +140,8 @@ documented.
 - `eda.report <Block>` writes the margin report; `eda.netcheck` checks a KiCad netlist against the library and the
   block topologies (netlists come from `kicad-cli sch export netlist --format kicadsexpr`).
 - A board is drawn from blocks by `/grill-board` and `eda.board` (docs/CLI.md section 20) in its own folder, normally its own repository. Its top sheet is the
-  engineer's once drawn: never write to it unasked. Never edit a sheet in `locked/`: change the block here, then `eda.board draw`.
+  engineer's once drawn: never write to it unasked. Never edit a sheet in `locked/`: change the block here, then `eda.board draw`. After any change to a board run `eda.board docs`:
+  the schematic PDF, figures and README in its repository always match the schematic, and its README has the form of a block's (`block-readme`).
 - `eda.stress <netlist> <stress.toml>` checks every part on the netlist against its cited ratings at the board's
   operating conditions (pin voltages against `check_pins` rows, ambient against `check_ambient` rows, resistor power
   and voltage through the part's `calc.py`, capacitor voltage against the catalog). `stress.toml` (ambient, derating,
