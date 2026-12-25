@@ -20,6 +20,8 @@
 #   must not see light-load ripple in their band (they use their own references); this
 #   strapping keeps the regulator's +/-5 % spread spectrum on, swept above that band (DS p.15, Table 7-2; LM65635-Q1:fm1_lf_full); automatic retry on overload; the library's 22 uF output
 #   capacitor without soft terminations: keep it away from board edges, connectors and screw holes.
+# INPUT CAPACITORS: C_IN1 and C_IN2 are GCM32DC72A475KE02L (part chosen by the engineer 2026-12-25), the datasheet's minimum of 2 x 4.7 uF (DS p.31,
+#   8.2.2.6), which it states without a DC bias condition. CIN-RIPPLE and CIN-RMS were added with them (proposed, for the engineer's review).
 # SUPPLY AND MANUFACTURING: LM65635SRZTRQ1 single source, Active (DS packaging addendum); leadless with a thermal pad: hot-air rework, X-ray for
 #   voids. XAL6060-682ME single source, no second source checked. Everything else is a commodity part.
 # ACCEPTED RISKS (engineer 2026-12-25): a shorted high-side FET in the regulator puts VIN on V3V3; EN divider bottom resistor open: the block
@@ -27,12 +29,7 @@
 #   a cable short on a switch channel may pull a 12 V bus low enough to stop this block and reset the MCU (engineer 2026-12-25: industrial
 #   hardware, no fault tolerance requirement).
 #
-# PLACEHOLDER: the 100 V input capacitors C_IN, Murata GCM32DC72A475KE02L (4.7 uF, 100 V, X7S, 1210; part chosen by the engineer 2026-12-25), two of
-#   them, the datasheet's minimum of 2 x 4.7 uF (DS p.31, 8.2.2.6), are NOT in the library, so they have no role in topology.toml and no
-#   requirement here. THE BLOCK IS NOT RELEASABLE until OI-cin closes: import the part, add the roles and connections, add CIN-RMS (ripple
-#   current at iout_max_a and vin_lo_v within its rating) and check its capacitance under DC bias (four if two are marginal).
-# OPEN: OI-cin (above);
-#   OI-inhf-pulse (self-heating and pulse-voltage rows of the 100 nF input capacitors, which carry switching current: a requirement or an
+# OPEN: OI-inhf-pulse (self-heating row of the 100 nF input capacitors, which carry part of the switching current: a requirement or an
 #     exclusion, the engineer's decision);
 #   OI-fb-open (output voltage if FB loses its ground: not found in the datasheet); OI-loop (the load-step results assume a loop crossover, TI
 #     gives none: measure); OI-stock (no distributor stock found for LM65635SRZTRQ1); OI-3d (no 3D model of the regulator; its footprint was
@@ -75,8 +72,20 @@ limit = 10.6
 unit = "V"
 
 [[req]]
+id = "CIN-RIPPLE"
+statement = "Half the peak-to-peak input ripple at iout_max_a, any VIN from vin_lo_v to vin_hi_v, within the 0.2 V that UVLO-RISE and UVLO-FALL keep below vin_lo_v: ripple never reaches the turn-off point (ESTIMATE: typical DC bias curve of C_IN, tolerance and temperature on top, a supply that carries no ripple current, ESR and ESL neglected)"
+limit = 0.2
+unit = "V"
+
+[[req]]
+id = "CIN-RMS"
+statement = "Self-heating of one input capacitor carrying the whole input ripple current at iout_max_a, within 20 degC, the limit Murata prints for ratings below 100 V DC (this 100 V part's sheet gives no number, DS p.14; ESTIMATE: typical curve at 100 kHz)"
+limit = 20.0
+unit = "degC"
+
+[[req]]
 id = "VIN-PK"
-statement = "Highest transient VIN (vin_pk_v, under 100 ms, the board's limit) within the regulator's transient rating"
+statement = "Highest transient VIN (vin_pk_v, under 100 ms, the board's limit) within the regulator's transient rating and the rated voltage of the input capacitors"
 limit = "LM65635-Q1:rec_vin_100ms.max"
 unit = "V"
 

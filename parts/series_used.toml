@@ -4334,6 +4334,10 @@ pn = "GCM31CR71C475KA37L"
 series = "Murata/GCM31C"
 
 [[part]]
+pn = "GCM32DC72A475KE02L"
+series = "Murata/GCM32D"
+
+[[part]]
 pn = "GCM32ER71C226KE19L"
 series = "Murata/GCM32E"
 

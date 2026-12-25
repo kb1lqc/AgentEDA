@@ -7,8 +7,8 @@ basis.
 ESTIMATES and ASSUMPTIONS: C_OUT is Murata's typical DC bias curve with tolerance and temperature on top; the loop crossover is
 fc_frac of the switching frequency; the converter loss comes from an assumed efficiency and is all put in the regulator; its
 junction-to-board resistance and the inductor's current ratings are typical rows; the
-spread spectrum range is typical and added to both ends of the frequency tolerance. The input capacitors C_IN are not in the
-library yet and are not analyzed (OI-cin).
+spread spectrum range is typical and added to both ends of the frequency tolerance; C_IN is Murata's typical DC bias and
+temperature rise curves, tolerance and temperature on top of the capacitance.
 """
 
 import math
@@ -26,6 +26,8 @@ D = read_toml(HERE / "topology.toml")["design"]
 reg = load("LM656x5-Q1", variant="LM65635-Q1")
 ind = load("XAL6060", variant="XAL6060-682ME")
 SEL_OUT = load("GCM32E").select(D["cout_f"], D["cout_rated_v"], D["cout_dielectric"], D["cout_tolerance"])
+SEL_IN = load("GCM32D").select(D["cin_f"], D["cin_rated_v"], D["cin_dielectric"], D["cin_tolerance"])
+SEL_INHF = load("GCM21B").select("0.1uF", "100V", "X7R", "+/-10%")
 RF = window(load("ERA-3AEB"), D["ta_min_c"], D["ta_max_c"], "aged").factor
 
 VIN = Param(min=D["vin_lo_v"], max=D["vin_hi_v"], unit="V")
@@ -50,17 +52,39 @@ def v_ripple(di, f, c):
     return di / (8 * f * c)
 
 
-def cout_factors():
-    """(low, high) capacitance factor of C_OUT: tolerance x temperature, on top of the DC bias curve."""
-    tol, tc = SEL_OUT.row.tol, SEL_OUT.part.param("tc")
+def c_factors(sel):
+    """(low, high) capacitance factor of a catalog capacitor: tolerance x temperature, on top of the DC bias curve."""
+    tol, tc = sel.row.tol, sel.part.param("tc")
     return (1 - tol) * (1 + tc.min), (1 + tol) * (1 + tc.max)
 
 
 def cout():
     """ESTIMATE: capacitance of all C_OUT at the output voltage: Murata's typical DC bias curve x tolerance x temperature."""
     c = D["n_cout"] * SEL_OUT.capacitance_at(VOUT.max).typ
-    lo, hi = cout_factors()
+    lo, hi = c_factors(SEL_OUT)
     return Param(min=c * lo, typ=c, max=c * hi, unit="F")
+
+
+def cin(vin):
+    """ESTIMATE: lowest capacitance of all C_IN at `vin`: Murata's typical DC bias curve x tolerance x temperature. C_INHF not counted."""
+    return D["n_cin"] * SEL_IN.capacitance_at(vin).typ * c_factors(SEL_IN)[0]
+
+
+def v_ripple_in(vin, vout, f, c):
+    """Peak-to-peak input ripple: C_IN alone supplies the load current during the on-time (standard buck equation, ESR neglected)."""
+    d = vout / vin
+    return D["iout_max_a"] * d * (1 - d) / (f * c)
+
+
+def i_cin():
+    """Rms ripple current of all C_IN: half the load current (LM656x5-Q1 DS p.32, Equation 12), the highest at any duty cycle."""
+    return D["iout_max_a"] / 2
+
+
+def cin_rise():
+    """ESTIMATE: temperature rise of one C_IN carrying all of i_cin(): Murata's typical curve at 100 kHz, the lowest frequency held, which
+    reads higher than the one at 500 kHz."""
+    return SEL_IN.temperature_rise(i_cin(), 100e3).typ
 
 
 def dv_loop(step, f, c):
@@ -164,8 +188,26 @@ def req_uvlo_fall():
     return _uvlo("UVLO-FALL", "ven_th_f_full")
 
 
+def req_cin_ripple():
+    """Swept over VIN: the duty cycle and the capacitance both fall as it rises."""
+    lim = limit(HERE, "CIN-RIPPLE")
+    grid = [D["vin_lo_v"] + (D["vin_hi_v"] - D["vin_lo_v"]) * n / 27 for n in range(28)]
+    caps = [(v, cin(v)) for v in grid]
+    return wca(lambda vout, f: lim - max(v_ripple_in(v, vout, f, c) for v, c in caps) / 2, unit="V", vout=VOUT, f=FSW)
+
+
+def req_cin_rms():
+    """Also within the sheet's own rule: surface temperature, self-heating included, inside the operating range (DS p.14)."""
+    assert "within the operating temperature range" in SEL_IN.part.param("self_heating_475_x7s").text
+    lim = min(limit(HERE, "CIN-RMS"), SEL_IN.part.param("op_temp_x7s").max - D["ta_max_c"])
+    return wca(lambda: lim - cin_rise(), unit="degC")
+
+
 def req_vin_pk():
-    lim = min(limit(HERE, "VIN-PK"), reg.param("abs_vin").max)
+    """The input capacitors' rated voltage is also their limit for AC on top of DC, zero to peak (their ac_peak rows)."""
+    for sel, key in ((SEL_IN, "ac_peak_475_x7s"), (SEL_INHF, "ac_peak")):
+        assert "zero-to-peak <= rated DC voltage" in sel.part.param(key).text
+    lim = min(limit(HERE, "VIN-PK"), reg.param("abs_vin").max, SEL_IN.row.v, SEL_INHF.row.v)
     return wca(lambda: lim - D["vin_pk_v"], unit="V")
 
 

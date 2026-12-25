@@ -18,14 +18,14 @@ The math behind the numbers in the [README](README.md). [analysis.py](analysis.p
 | Time below the `PGOOD` threshold | {{t_dip_us:.1f}} µs | [Power Good During a Load Step](#power-good-during-a-load-step) |
 | Start and stop voltage | {{rise_lo:.2f}} to {{rise_hi:.2f}} V, {{fall_lo:.2f}} to {{fall_hi:.2f}} V | [Supply Voltage Lockout](#supply-voltage-lockout) |
 | `EN` voltage | {{en_hi:.1f}} V, {{en_pk:.1f}} V | [Supply Voltage Lockout](#supply-voltage-lockout) |
+| Input ripple | {{ci_worst*2:.2f}} V | [Input Capacitors](#input-capacitors) |
 | Peak inductor current | {{i_pk:.2f}} A | [Inductor Current](#inductor-current) |
 | Input current | {{i_in:.2f}} A | [Heat](#heat) |
 | Heat, and junction temperature | {{p_loss:.2f}} W, {{tj_hi:.0f}} °C | [Heat](#heat) |
 | Highest junction-to-board resistance that passes | {{theta_jb_max:.0f}} °C/W | [Heat](#heat) |
 | Board to air at 40, 50 and 60 °C air, rounded down | {{theta_at_40:.0f}}, {{theta_at_50:.0f}}, {{theta_at_60:.0f}} °C/W | [Heat](#heat) |
 
-Part numbers such as C5 are in the README's [regulator figure](README.md#regulator). The input capacitors C1 and C2 are placeholders and are not
-analyzed.
+Part numbers such as C5 are in the README's [regulator figure](README.md#regulator).
 
 ## Output Capacitance
 
@@ -117,6 +117,33 @@ V_{start} = {{ven_r_hi:g}}\left(1 + \frac{ {{design.r_ent_ohm*1e-3:g}} \cdot {{r
 
 The resistors include temperature, soldering and the endurance test limit. The same equation with the falling threshold gives the stop voltage. In use,
 the divider puts {{en_hi:.2f}} V on `EN` at {{design.vin_hi_v:g}} V in, and {{en_pk:.2f}} V at {{design.vin_pk_v:g}} V, with nominal resistors.
+
+## Input Capacitors
+
+**Requirements:** `CIN-RIPPLE`, `CIN-RMS`, `VIN-PK`
+
+The input ripple must not carry the lowest supply voltage down to the turn-off point, so half of it must fit in the 0.2 V that
+the [lockout](#supply-voltage-lockout) keeps clear. The capacitance is Murata's typical curve with tolerance and temperature on top **(E)**:
+
+```math
+C_{IN} = n\,C(V_{IN})\,(1 - tol)(1 - |tc|) = {{design.n_cin:g}} \cdot {{ci_one_uf:.3f}} \cdot {{ci_k:.3f}} = {{ci_lo_uf:.2f}}\ µF
+```
+```math
+\frac{\Delta V_{IN}}{2} = \frac{I_{OUT} D (1 - D)}{2 f C_{IN}} = \frac{ {{design.iout_max_a:g}} \cdot {{ci_d:.4f}}\,(1 - {{ci_d:.4f}})}{2 \cdot {{ci_f_khz:.1f}}\,kHz \cdot {{ci_lo_uf:.2f}}\,µF} = \mathbf{ {{ci_half:.3f}}\ V}
+```
+
+D is the output voltage over the input voltage. The analysis sweeps the input voltage, because D and the capacitance both fall as it rises, to
+{{ci_hi_uf:.2f}} µF typical for each capacitor at {{design.vin_hi_v:g}} V. The lowest input voltage is worst. The capacitors are taken to supply all the ripple current, and their
+series resistance and inductance are neglected.
+
+The regulator's datasheet puts the ripple current at half the load current. As if one capacitor carried all of it:
+
+```math
+I_{RMS} = \frac{I_{OUT}}{2} = {{ci_rms:g}}\ A \qquad T_{rise} = \mathbf{ {{ci_rise:.1f}}\ °C},\ limit\ {{limit.CIN-RMS:g}}\ °C
+```
+
+The rise is read from Murata's typical curve at 100 kHz **(E)**, which is higher than its curve at 500 kHz. The limit is the one Murata prints for capacitors rated
+below 100 V. The sheet of this 100 V part prints none.
 
 ## Inductor Current
 

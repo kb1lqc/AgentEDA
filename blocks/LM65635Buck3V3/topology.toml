@@ -1,7 +1,6 @@
 # LM65635Buck3V3: a 3.3 V, 3 A buck converter from a 10.8 to 37.8 V supply, LM65635-Q1 with the fixed 3.3 V output at 400 kHz.
 # Scope, ports, board rules and open items: requirements.toml header. Approved by the engineer 2026-12-25 (/grill-block).
 # `design` of a role: the [design] keys that repeat what its MPN says (eda.roles compares them; {} = the analysis uses none).
-# NO ROLE YET: C_IN1 and C_IN2, 4.7 uF 100 V, placeholder GCM32DC72A475KE02L, VIN to GND, one at each VIN/PGND pin pair: not in the library (OI-cin).
 
 [role.U]
 part = "LM656x5-Q1"
@@ -41,6 +40,16 @@ part = "GCM32E"
 mpn = "GCM32ER71C226KE19L"
 design = {value = "cout_f", tolerance = "cout_tolerance", voltage = "cout_rated_v", dielectric = "cout_dielectric"}
 
+[role.C_IN1]
+part = "GCM32D"
+mpn = "GCM32DC72A475KE02L"
+design = {value = "cin_f", tolerance = "cin_tolerance", voltage = "cin_rated_v", dielectric = "cin_dielectric"}
+
+[role.C_IN2]
+part = "GCM32D"
+mpn = "GCM32DC72A475KE02L"
+design = {value = "cin_f", tolerance = "cin_tolerance", voltage = "cin_rated_v", dielectric = "cin_dielectric"}
+
 [role.C_INHF1]
 part = "GCM21B"
 mpn = "GCM21BR72A104KA37L"
@@ -78,13 +87,13 @@ design = {value = "r_pg_ohm"}
 
 [[connect]]
 id = "VIN"
-what = "both VIN pins, their 100 V bypass and the EN divider top on VIN (C_IN joins here: OI-cin)"
-contains = ["U.VIN1", "U.VIN2", "C_INHF1.1", "C_INHF2.1", "R_ENT.1"]
+what = "both VIN pins, the input capacitors and the EN divider top on VIN"
+contains = ["U.VIN1", "U.VIN2", "C_IN1.1", "C_IN2.1", "C_INHF1.1", "C_INHF2.1", "R_ENT.1"]
 
 [[connect]]
 id = "GND"
 what = "grounds, thermal pad and capacitor returns; FB tied to ground selects the fixed 3.3 V output"
-contains = ["U.PGND1", "U.PGND2", "U.DAP", "U.FB", "C_INHF1.2", "C_INHF2.2", "R_ENB.2", "C_VCC.2", "C_OUT1.2", "C_OUT2.2", "C_OUT3.2", "C_OUT4.2", "C_OUT5.2", "C_OUT6.2"]
+contains = ["U.PGND1", "U.PGND2", "U.DAP", "U.FB", "C_IN1.2", "C_IN2.2", "C_INHF1.2", "C_INHF2.2", "R_ENB.2", "C_VCC.2", "C_OUT1.2", "C_OUT2.2", "C_OUT3.2", "C_OUT4.2", "C_OUT5.2", "C_OUT6.2"]
 
 [[connect]]
 id = "SW"
@@ -129,6 +138,11 @@ istep_max_a = 1.5
 ta_min_c = 0.0
 ta_max_c = 70.0
 tj_max_c = 125.0
+cin_f = 4.7e-06
+cin_tolerance = "+/-10%"
+cin_rated_v = 100.0
+cin_dielectric = "X7S"
+n_cin = 2
 cout_f = 2.2e-05
 cout_tolerance = "+/-10%"
 cout_rated_v = 16.0
@@ -153,6 +167,11 @@ istep_max_a = "engineer 2026-12-25 (/grill-block): largest sudden load change. P
 ta_min_c = "engineer 2026-12-25 (/grill-block): local board temperature at the part"
 ta_max_c = "engineer 2026-12-25 (/grill-block): local board temperature at the part. Parameter"
 tj_max_c = "engineer 2026-12-25 (/grill-block): design limit, below the 150 degC rating"
+cin_f = "engineer 2026-12-25: GCM32DC72A475KE02L; LM656x5-Q1 DS p.31, 8.2.2.6 asks for at least 2 x 4.7 uF"
+cin_tolerance = "library part GCM32DC72A475KE02L"
+cin_rated_v = "library part GCM32DC72A475KE02L; DS 8.2.2.6: preferably twice the highest input voltage"
+cin_dielectric = "library part GCM32DC72A475KE02L"
+n_cin = "DESIGN CHOICE 2026-12-25: number of C_IN roles, the least the DS allows; CIN-RIPPLE and CIN-RMS pass with two"
 cout_f = "DESIGN CHOICE 2026-12-25: six 22 uF; their typical capacitance at 3.3 V reaches the 94 uF of LM656x5-Q1 DS Table 8-1 (3.3 V, 400 kHz, LM6xx35)"
 cout_tolerance = "library part GCM32ER71C226KE19L"
 cout_rated_v = "library part GCM32ER71C226KE19L"

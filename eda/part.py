@@ -284,6 +284,14 @@ class Selection:
         _record(p.ref, p.review)
         return p
 
+    def temperature_rise(self, amps, hz):
+        """TYPICAL self-heating (degC) at `amps` rms and `hz`, one of the frequencies the part has a curve at, as a Param with
+        typ only. Below the first point a straight line to zero, which reads high. ValueError above the curve or without one."""
+        from . import simsurfing
+        p = simsurfing.temperature_rise(self.part.path, self.value, amps, hz)
+        _record(p.ref, p.review)
+        return p
+
 
 def _rail(key, rails, pin, bounds=True):
     if pin not in rails:

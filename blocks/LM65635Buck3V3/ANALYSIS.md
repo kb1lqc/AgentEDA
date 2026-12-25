@@ -19,14 +19,14 @@ The math behind the numbers in the [README](README.md). [analysis.py](analysis.p
 | Time below the `PGOOD` threshold | 8.5 µs | [Power Good During a Load Step](#power-good-during-a-load-step) |
 | Start and stop voltage | 8.75 to 10.53 V, 6.85 to 8.60 V | [Supply Voltage Lockout](#supply-voltage-lockout) |
 | `EN` voltage | 4.9 V, 7.8 V | [Supply Voltage Lockout](#supply-voltage-lockout) |
+| Input ripple | 0.34 V | [Input Capacitors](#input-capacitors) |
 | Peak inductor current | 3.82 A | [Inductor Current](#inductor-current) |
 | Input current | 1.09 A | [Heat](#heat) |
 | Heat, and junction temperature | 1.76 W, 91 °C | [Heat](#heat) |
 | Highest junction-to-board resistance that passes | 31 °C/W | [Heat](#heat) |
 | Board to air at 40, 50 and 60 °C air, rounded down | 17, 11, 5 °C/W | [Heat](#heat) |
 
-Part numbers such as C5 are in the README's [regulator figure](README.md#regulator). The input capacitors C1 and C2 are placeholders and are not
-analyzed.
+Part numbers such as C5 are in the README's [regulator figure](README.md#regulator).
 
 ## Output Capacitance
 
@@ -119,6 +119,33 @@ V_{start} = 1.35\left(1 + \frac{ 100 \cdot 1.00425 }{ 15 \cdot 0.99575 }\right) 
 The resistors include temperature, soldering and the endurance test limit. The same equation with the falling threshold gives the stop voltage. In use,
 the divider puts 4.93 V on `EN` at 37.8 V in, and 7.83 V at 60 V, with nominal resistors.
 
+## Input Capacitors
+
+**Requirements:** `CIN-RIPPLE`, `CIN-RMS`, `VIN-PK`
+
+The input ripple must not carry the lowest supply voltage down to the turn-off point, so half of it must fit in the 0.2 V that
+the [lockout](#supply-voltage-lockout) keeps clear. The capacitance is Murata's typical curve with tolerance and temperature on top **(E)**:
+
+```math
+C_{IN} = n\,C(V_{IN})\,(1 - tol)(1 - |tc|) = 2 \cdot 3.939 \cdot 0.702 = 5.53\ µF
+```
+```math
+\frac{\Delta V_{IN}}{2} = \frac{I_{OUT} D (1 - D)}{2 f C_{IN}} = \frac{ 3 \cdot 0.3086\,(1 - 0.3086)}{2 \cdot 341.1\,kHz \cdot 5.53\,µF} = \mathbf{ 0.170\ V}
+```
+
+D is the output voltage over the input voltage. The analysis sweeps the input voltage, because D and the capacitance both fall as it rises, to
+1.95 µF typical for each capacitor at 37.8 V. The lowest input voltage is worst. The capacitors are taken to supply all the ripple current, and their
+series resistance and inductance are neglected.
+
+The regulator's datasheet puts the ripple current at half the load current. As if one capacitor carried all of it:
+
+```math
+I_{RMS} = \frac{I_{OUT}}{2} = 1.5\ A \qquad T_{rise} = \mathbf{ 4.4\ °C},\ limit\ 20\ °C
+```
+
+The rise is read from Murata's typical curve at 100 kHz **(E)**, which is higher than its curve at 500 kHz. The limit is the one Murata prints for capacitors rated
+below 100 V. The sheet of this 100 V part prints none.
+
 ## Inductor Current
 
 **Requirements:** `IL-PEAK`, `L-SAT`, `L-TEMP`
@@ -168,7 +195,9 @@ own model, inside the function. Statements are in [requirements.toml](requiremen
 | `PG-STEP` | 55 us | 46.54 us | corners of 5 **(E)** | [Power Good During a Load Step](#power-good-during-a-load-step) |
 | `UVLO-RISE` | 10.6 V | 0.07275 V | corners of 4 | [Supply Voltage Lockout](#supply-voltage-lockout) |
 | `UVLO-FALL` | 10.6 V | 2.004 V | corners of 4 | [Supply Voltage Lockout](#supply-voltage-lockout) |
-| `VIN-PK` | 70 V | 10 V | direct | [analysis.py](analysis.py) |
+| `CIN-RIPPLE` | 0.2 V | 0.03035 V | corners of 2 **(E)** | [Input Capacitors](#input-capacitors) |
+| `CIN-RMS` | 20 degC | 15.65 degC | direct **(E)** | [Input Capacitors](#input-capacitors) |
+| `VIN-PK` | 70 V | 10 V | direct | [Input Capacitors](#input-capacitors) |
 | `EN-PK` | 70 V | 10 V | direct | [analysis.py](analysis.py) |
 | `IOUT` | 3.5 A | 500 mA | direct | [analysis.py](analysis.py) |
 | `IL-PEAK` | 4.8 A | 981.1 mA | corners of 4 | [Inductor Current](#inductor-current) |

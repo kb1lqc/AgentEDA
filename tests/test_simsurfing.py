@@ -312,3 +312,28 @@ def test_an_x7s_row_needs_a_curve_too(root):
     f = root / "parts" / "Murata" / "GCM188" / "catalog.csv"
     f.write_text(f.read_text(encoding="utf-8").replace(f"{PN2},X7R", f"{PN2},X7S"), encoding="utf-8")
     assert {r.dielectric for _, r in S.choose([], root)} == {"X7R", "X7S"}
+
+
+def test_reduce_keep_leaves_a_part_without_an_export_as_it_was(root):
+    run(root, site())
+    d = root / "parts" / "Murata" / "GCM188"
+    text = S.reduce(d, root)[0]
+    (d / S.FILE).write_text(text, encoding="utf-8")
+    for f in S.raw_dir(d, root).glob(f"{PN2}.*"):
+        f.unlink()
+    assert S.reduce(d, root)[2]
+    again, lines, problems = S.reduce(d, root, keep=True)
+    assert again == text and not problems and "1 parts keep" in lines[-1]
+
+
+def test_temperature_rise_at_a_held_frequency_only(tmp_path):
+    d = tmp_path / "GCM188"
+    d.mkdir()
+    rows = [f"{PN},temp_rise_100kHz,,,{x},{y},In Production,2026-01-02" for x, y in ((1, 1), (2, 4))]
+    (d / S.FILE).write_text("\n".join([",".join(S.COLUMNS), *rows]) + "\n")
+    assert S.temperature_rise(d, PN, 1.5, 1e5).typ == pytest.approx(2.5)
+    assert S.temperature_rise(d, PN, 0.5, 1e5).typ == pytest.approx(0.5)
+    with pytest.raises(ValueError, match="outside the data"):
+        S.temperature_rise(d, PN, 2.1, 1e5)
+    with pytest.raises(ValueError, match="no temperature rise curve at 200000 Hz"):
+        S.temperature_rise(d, PN, 1, 2e5)

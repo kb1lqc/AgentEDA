@@ -6,7 +6,7 @@ from itertools import product
 
 # (closed form, analysis result, relative tolerance): eda.readme stops when they drift apart
 # h_dip_us leaves out a term of relative size ln(V_step / V_room) / 18, about 2 % here.
-HAND_CHECKS = (("h_dip_us", "t_dip_us", 0.03), ("h_peak", "i_pk", 1e-6))
+HAND_CHECKS = (("h_dip_us", "t_dip_us", 0.03), ("h_peak", "i_pk", 1e-6), ("ci_half", "ci_worst", 1e-6))
 
 
 def values(A, results):
@@ -26,8 +26,9 @@ def values(A, results):
     di_hi = max(A.i_ripple(x["vin"], x["vout"], x["l"], x["f"]) for x in corners)
     t = lambda f, row, *a: f(A.v_trip(getattr(reg.param(row), f.__name__), x, y, i) for x, y, i in
                              product((A.RF.min, A.RF.max), (A.RF.min, A.RF.max), (A.I_LEAK.min, A.I_LEAK.max)))
-    c, (k_lo, k_hi) = A.cout(), A.cout_factors()
+    c, (k_lo, k_hi) = A.cout(), A.c_factors(A.SEL_OUT)
     p, ta = A.p_loss(), D["ta_max_c"]
+    vi, fi, vo = D["vin_lo_v"], A.FSW.min, A.VOUT.max  # CIN-RIPPLE's worst corner: the hand check below stops a move
     en = lambda vin: vin * D["r_enb_ohm"] / (D["r_enb_ohm"] + D["r_ent_ohm"])
     return {
         "v_dev_pct": results["VOUT-STEP-CORE"]["limit_si"] * 100, "v_dev_max_pct": results["VOUT-STEP-MAX"]["limit_si"] * 100,
@@ -49,6 +50,9 @@ def values(A, results):
         "ilim_hi": reg.param("ihs_lim_full").max,
         "p_loss": p, "theta_jb": reg.param("rth_jb").typ, "tj_hi": A.tj(ta),
         **{f"theta_at_{a}": math.floor((ta - a) / p) for a in (40, 50, 60)}, "theta_50": (ta - 50) / p,  # a limit: rounded down
+        "ci_one_uf": A.SEL_IN.capacitance_at(vi).typ * 1e6, "ci_hi_uf": A.SEL_IN.capacitance_at(D["vin_hi_v"]).typ * 1e6, "ci_k": A.c_factors(A.SEL_IN)[0],
+        "ci_lo_uf": A.cin(vi) * 1e6, "ci_f_khz": fi * 1e-3, "ci_d": vo / vi, "ci_half": A.v_ripple_in(vi, vo, fi, A.cin(vi)) / 2,
+        "ci_worst": results["CIN-RIPPLE"]["limit_si"] - results["CIN-RIPPLE"]["margin"].min, "ci_rms": A.i_cin(), "ci_rise": A.cin_rise(),
         "i_in": A.VOUT.max * D["iout_max_a"] / D["eff_min"] / D["vin_lo_v"], "vout_hi": A.VOUT.max,
         "theta_jb_max": (results["TJ-MAX"]["limit_si"] - ta) / p, "ten_ms": reg.param("ten_high_25c").typ * 1e3,
         "tpg_lo_ms": reg.param("tpg_deglitch_r_full").min * 1e3, "tpg_hi_ms": reg.param("tpg_deglitch_r_full").max * 1e3,

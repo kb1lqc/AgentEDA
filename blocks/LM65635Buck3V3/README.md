@@ -3,8 +3,7 @@
 
 A buck converter that makes 3.3 V at up to 3 A from the switched channels' bus or from a separate 12 V or 24 V rail.
 
-**Draft, and not releasable yet:** the input capacitors C1 and C2 are placeholders ([Open Risks](#open-risks)). Not reviewed, not built. Values are
-worst case, and **(E)** marks an estimate. 17 of 17 [requirements](requirements.toml) are met by [analysis](analysis.py), and
+**Draft:** not reviewed, not built. Values are worst case, and **(E)** marks an estimate. 19 of 19 [requirements](requirements.toml) are met by [analysis](analysis.py), and
 [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
 
 | Specification | Value |
@@ -36,6 +35,7 @@ worst case, and **(E)** marks an estimate. 17 of 17 [requirements](requirements.
 | U1 `FB` to ground | Fixed 3.3 V output, no divider | See [Open Risks](#open-risks) |
 | U1 `RT` and `MODE/SYNC` to `VCC` | 400 kHz at any load, so light-load ripple stays above the ADC band | |
 | R1, R2 | Supply voltage lockout | Starts at 8.75 to 10.53 V rising, stops at 6.85 to 8.60 V falling |
+| C1, C2 | Input ripple | 0.34 V peak to peak at full load **(E)** |
 | L1 | Inductor current | 3.82 A peak at full load. U1 limits it at 4.8 to 5.9 A |
 | C5 to C10 | Load-step response | 76 µF left at 3.3 V **(E)** |
 
@@ -77,8 +77,8 @@ These figures cover the converter alone.
 
 ## Open Risks
 
-- **C1 and C2 are placeholders.** The chosen part, Murata GCM32DC72A475KE02L (4.7 µF, 100 V, X7S), is not in the library yet. Two of them are the
-  datasheet's minimum. Their ripple current and their capacitance at the input voltage are not checked.
+- **C1 and C2 lose more than half their capacitance at the highest input voltage (E).** Two of 4.7 µF are the least U1's datasheet allows, and it does
+  not say at what voltage. Input ripple passes with what is left. If the first board shows input noise or instability, fit two more.
 - **Load-step results assume the control loop's speed (E).** The datasheet does not state it. The ±5 % limit needs a
   crossover above 25 kHz, and 34 kHz is assumed at worst. Measure a 1.5 A step and the loop on the
   first board.

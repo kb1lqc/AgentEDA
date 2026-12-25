@@ -14,8 +14,9 @@ curves are TYPICAL, never limits: tolerance and temperature are applied on top b
         skipped, so a stopped run carries on. A part the search does not list is recorded as NOT LISTED. It stops when the
         site refuses a request, takes longer than SLOW seconds for a part, or fails MAX_FAILS parts running.
         Prints `<part> | OK|SKIP|NOT LISTED|FAIL | <reason>` lines, then PASS or FAIL; exit 1 on any FAIL.
-    python -m eda.simsurfing reduce [<Series> ...]
-        docs/simsurfing/<Series>/ -> parts/Murata/<Series>/simsurfing.csv, sorted, the same bytes for the same input.
+    python -m eda.simsurfing reduce [<Series> ...] [--keep]
+        docs/simsurfing/<Series>/ -> parts/Murata/<Series>/simsurfing.csv, sorted, the same bytes for the same input. It writes
+        nothing when a part has no export; --keep leaves the rows such a part already has, to add parts to a series.
     python -m eda.simsurfing show <PN> <volts> [<degC>]
         Typical capacitance at that DC voltage for each AC level, and the change against nominal; with a temperature, also
         the typical change against 25 degC.
@@ -422,11 +423,18 @@ def reduce_curve(c, row):
     return kept, err / ref
 
 
-def reduce(folder, root=ROOT):
-    """(CSV text, [report lines], [problems]) of one series from its raw directory."""
+def reduce(folder, root=ROOT, keep=False):
+    """(CSV text, [report lines], [problems]) of one series from its raw directory. keep: a part without any raw file here keeps
+    the rows simsurfing.csv already has."""
     raw, rows, lines, problems = raw_dir(folder, root), [], [], []
-    top = {}
+    top, held, kept_parts = {}, {}, 0
+    for r in read(folder) if keep else []:
+        held.setdefault(r["value"], []).append(tuple(r[c] for c in COLUMNS))
     for pn, row in sorted(class2(folder).items()):
+        if pn in held and not list(raw.glob(f"{pn}.*")):
+            rows += held[pn]
+            kept_parts += 1
+            continue
         info = _info(raw, pn)
         if info.get("listed") is False:
             rows.append((pn, "not_listed", "", "", "", "", NOT_LISTED, info["date"]))
@@ -459,6 +467,7 @@ def reduce(folder, root=ROOT):
     w.writerow(COLUMNS)
     w.writerows(rows)
     lines += [f"{Path(folder).name} | {k} | worst interpolation error {e:.2%} ({pn}, {n} points)" for k, (e, pn, n) in sorted(top.items())]
+    lines += [f"{Path(folder).name} | {kept_parts} parts keep the rows they had: no export here"] if kept_parts else []
     return buf.getvalue(), lines, problems
 
 
@@ -536,6 +545,28 @@ def temperature_ratio(folder, pn, temp_c, volts=0.0):
                  cite=f"Murata SimSurfing export {date}, {pn}, c_temp_capacitance, {volts:g} V DC, {ac} Vrms",
                  note="Typical curve, not a limit. It goes with capacitance_at the same DC voltage; at another one the product is an approximation.",
                  ref=f"{Path(folder).name}[{pn}]:c_temp", review="unreviewed")
+
+
+def temperature_rise(folder, pn, amps, hz):
+    """TYPICAL self-heating (degC) of catalog value `pn` at `amps` rms, as a Param with typ only. hz: a frequency a curve was
+    exported at, nothing between them. The curve starts near 1 degC; below that a straight line to 0 A, 0 degC, which reads high because the
+    rise follows the current squared. ValueError above the curve."""
+    held = {}
+    for r in read(folder):
+        m = re.fullmatch(r"temp_rise_([0-9.]+)(k|M)Hz", r["characteristic"])
+        if m and r["value"] == pn:
+            held.setdefault(float(m[1]) * {"k": 1e3, "M": 1e6}[m[2]], []).append(r)
+    if hz not in held:
+        raise ValueError(f"{pn}: no temperature rise curve at {hz:g} Hz in {Path(folder).name}/{FILE} "
+                         f"(has {', '.join(f'{v:g} Hz' for v in sorted(held)) or 'none'})")
+    points, date = [(0.0, 0.0)] + [(float(r["x"]), float(r["y"])) for r in held[hz]], held[hz][0]["source_date"]
+    try:
+        rise = interpolate(points, amps)
+    except ValueError as e:
+        raise ValueError(f"{pn} at {amps:g} Arms: {e}") from None
+    return Param(typ=rise, unit="degC", name="Self-heating by ripple current, TYPICAL", kind="electrical", scope="25C",
+                 conditions=f"{amps:g} Arms, {hz:g} Hz", cite=f"Murata SimSurfing export {date}, {pn}, temp_rise, {hz:g} Hz",
+                 note="Typical curve, not a limit.", ref=f"{Path(folder).name}[{pn}]:temp_rise", review="unreviewed")
 
 
 def show(pn, volts, temp_c=None, root=ROOT):
@@ -642,9 +673,9 @@ def main(argv=None, root=ROOT):
             if curves and set(curves) <= set(CURVES) and not any(a.startswith("-") for a in args):
                 return fetch(args, curves, root, out=lambda s: print(s, flush=True), dc=dc)
         elif cmd == "reduce":
-            bad = 0
-            for d in _folders(args, root):
-                text, lines, problems = reduce(d, root)
+            bad, keep = 0, "--keep" in args
+            for d in _folders([a for a in args if a != "--keep"], root):
+                text, lines, problems = reduce(d, root, keep)
                 bad += len(problems)
                 print("\n".join(lines + [f"{d.name} | FAIL | {p}" for p in problems]))
                 if not problems:

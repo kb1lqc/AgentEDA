@@ -53,6 +53,24 @@ def test_straps_select_the_fixed_output_and_the_fixed_frequency():
     assert {"U.RT", "U.MODE/SYNC"} <= set(NETS["VCC"])
 
 
-def test_input_capacitors_are_still_a_placeholder():
-    """OI-cin: fails when C_IN gets a role, so that CIN-RMS and the DC bias check are added with it and the block's text changes."""
-    assert not [r for r in TOPO["role"] if r.startswith("C_IN") and not r.startswith("C_INHF")]
+def test_input_capacitors_on_the_board_are_the_analyzed_ones():
+    roles = {r: v["mpn"] for r, v in TOPO["role"].items() if r.startswith("C_IN")}
+    big = [m for r, m in roles.items() if not r.startswith("C_INHF")]
+    assert len(big) == A.D["n_cin"] and set(big) == {A.SEL_IN.mpn}
+    assert {m for r, m in roles.items() if r.startswith("C_INHF")} == {A.SEL_INHF.mpn}
+
+
+def test_input_ripple_current_is_below_half_the_load_current():
+    """The rms of the input capacitor current from its waveform, at the highest inductor ripple, against Equation 12."""
+    n, io, vout = 20000, A.D["iout_max_a"], A.VOUT.max
+    for vin in (A.VIN.min, 24.0, A.VIN.max):
+        d, di = vout / vin, A.i_ripple(vin, vout, A.L.min, A.FSW.min)
+        i_sw = [io + di * (k / n / d - 0.5) if k / n < d else 0.0 for k in range(n)]
+        mean = sum(i_sw) / n
+        assert math.sqrt(sum((i - mean) ** 2 for i in i_sw) / n) < A.i_cin()
+
+
+def test_input_ripple_voltage_from_the_charge_of_the_off_time():
+    vin, vout, f, c = 12.0, 3.3, 400e3, 6e-6
+    i_in, t_off = A.D["iout_max_a"] * vout / vin, (1 - vout / vin) / f  # the supply's average current refills C_IN while the switch is off
+    assert A.v_ripple_in(vin, vout, f, c) == pytest.approx(i_in * t_off / c)
