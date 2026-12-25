@@ -67,8 +67,8 @@ def join(words):
 
 
 def clean(t):
-    """One character per meaning: the ohm sign, the micro sign and the hyphens PDFs use for a minus or a blank."""
-    for a, b in (("\u2126", "\u03a9"), ("\u03bc", "\u00b5"), ("\u2011", "-"), ("\u2010", "-"), ("\u2212", "-"),
+    """One character per meaning: the ohm, micro and degree signs and the hyphens PDFs use for a minus or a blank."""
+    for a, b in (("\u2126", "\u03a9"), ("\u03bc", "\u00b5"), ("\u00ba", "\u00b0"), ("\u2011", "-"), ("\u2010", "-"), ("\u2212", "-"),
                  ("\u2013", "-"), ("\u2014", "-")):
         t = t.replace(a, b)
     return " ".join(t.split())

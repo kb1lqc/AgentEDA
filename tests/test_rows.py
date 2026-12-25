@@ -101,3 +101,7 @@ def test_pin_functions_come_from_the_row_that_holds_number_and_name(tmp_path):
 def test_a_line_inside_the_condition_paragraph_is_kept():
     top_down = ["PARAMETER", "Limits apply over the temperature range", "Typical values are the most", "likely at TJ = 25 \u00b0C", "heads"]
     assert rows.said(top_down[::-1]) == " ".join(top_down[1:4])
+
+
+def test_an_ordinal_sign_printed_for_a_degree_sign_is_a_degree_sign():
+    assert rows.clean("\u221240 \u00baC") == "-40 \u00b0C"
