@@ -12,21 +12,13 @@ HERE = A.HERE
 RESULTS = {r["id"]: r for r in report.evaluate(HERE)}
 
 
-KNOWN_FAILS = {"TURNON-VMAX"}  # named in requirements.toml (KNOWN FAILS) and under Open Risks; the engineer decides
-
-
-def test_the_known_fails_are_the_ones_that_fail():
-    assert {k for k, r in RESULTS.items() if r["margin"].min < 0} == KNOWN_FAILS
-    assert all(k in (HERE / "requirements.toml").read_text().partition("KNOWN FAILS:")[2].partition(".")[0] for k in KNOWN_FAILS)
-
-
 def test_a_full_load_start_is_proven_over_the_bus_range():
-    """What README.md says of TURNON-VMAX: the failure is above the bus range, and a resistive load passes to ov_top_v."""
-    assert A.D["vbus_hi_v"] < A.largest_pass() < A.D["ov_top_v"]
+    """What README.md says of a start: full load is proven above the bus range, and a resistive load passes to ov_top_v."""
+    assert A.D["vbus_hi_v"] < A.D["v_start_max_v"] < A.largest_pass() < A.D["ov_top_v"]
     assert all(A.case_ok(A.turn_on(A.D["ov_top_v"], s, "R")) for s in A.SLEW.values())
 
 
-@pytest.mark.parametrize("rid", sorted(RESULTS.keys() - KNOWN_FAILS))
+@pytest.mark.parametrize("rid", sorted(RESULTS))
 def test_margin(rid):
     assert RESULTS[rid]["margin"].min >= 0, f"{rid}: {RESULTS[rid]['statement']}"
 

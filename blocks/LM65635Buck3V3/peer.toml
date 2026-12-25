@@ -4,48 +4,49 @@
 date = "2026-12-25"
 reviewer = "fresh read-only agent"
 checked = [
-    "pin wiring from the exported netlist, netcheck PASS: lm65635-q1.pdf p.4-5",
-    "fixed 3.3 V strap, BIAS, EN divider, MODE/SYNC and RT to VCC: p.14-17",
-    "soft start, VCC and BOOT capacitors, PGOOD, current limit, hiccup, thermal shutdown: p.18-21",
-    "output and input capacitors, CBOOT: p.26, p.28, p.31-32; FPWM: p.23; input below output: p.49",
-    "EN thresholds, leakage, frequency, VOUT, PG thresholds and delays against component.toml rows citing p.7-9",
-    "eda.report 19/19, eda.coverage 0 open, eda.roles and block tests pass; output capacitance from analysis.cout()",
-    "OUTPUT note on the exported sheet and both figures: C5 to C8, 113 uF typical, 87 uF lowest, as analysis.cout()",
-    "cout_f basis and OI-cout: lm65635-q1.pdf p.28 Table 8-1, p.31 8.2.2.5; fifth 47 uF reaches 94 uF per analysis.cout()",
-    "OI-vin-collapse: lm65635-q1.pdf p.49 8.4",
-    "netcheck on the re-exported netlist PASS",
+    "CKG57NX7R2A106M500JJ rows capacitance, tolerance, rated_v, tc, op_temp, df, ir, AEC-Q200, dimensions: ckg57nx7r2a106m500jj.pdf p.1",
+    "DC bias points 10 to 65 V and temperature rise points 1, 1.5, 2 A against the curves; calc.py interpolation: ckg57nx7r2a106m500jj.pdf p.1",
+    "t_rise_max 20 degC, rated voltage zero-to-peak rule: 0900766b815e1023.pdf p.11 (printed 10)",
+    "land rows A, B, C and footprint pads (gap 4.1, pad 1.75 x 4.75): 0900766b815e1023.pdf p.12 (printed 11)",
+    "10 uF 100 V X7R stacked listing: mlcc_automotive_megacap_en.pdf p.9; sha256 of the three PDFs",
+    "CIN-EFF 4.7 uF per side effective: lm65635-q1.pdf p.26 note, p.31 8.2.2.6",
+    "COUT-EFF 94 uF counted after bias and tolerance, max capacitance limit not exceeded: lm65635-q1.pdf p.28 Table 8-1, p.31 8.2.2.5",
+    "VIN collapse through U1 (accepted, not reported): lm65635-q1.pdf p.49",
+    "reflow row (reflow only, 250 degC), board rule, requirements header and coverage exclusion: 0900766b815e1023.pdf p.10, p.16",
+    "aging row, CIN-EFF statement, OI-cin-aging, ANALYSIS and Open Risks: 0900766b815e1023.pdf p.20",
+    "self-heating rows name the 1 MHz line: ckg57nx7r2a106m500jj.pdf p.1",
+    "eda.report 21/21, coverage 0 OPEN, block tests, eda.check, eda.lc status, eda.readme and eda.figures --check pass; sheet notes against requirements and analysis",
+    "INPUT note on the re-exported sheet ('5.07 uF at 37.8 V when new, aging not counted', 4.7 uF on its own line): rendered picture, netcheck PASS, eda.report 21/21, eda.readme and eda.figures --check PASS",
 ]
 risks = [
-    "The lowest output capacitance is under TI's design value",
-    "the output capacitors discharge back through U1 with no current limit",
+    "Aging of C1 and C2 is not counted",
 ]
 
 [design.files]
-"requirements.toml" = "d47e8225f9670e55cbb269e1ff19131c1c3820c83d73ac85ec196e8832394620"
-"topology.toml" = "8bce6304fb0708c0db980e2b9a5ca33c4f694a2a870a213c43e7923835bf8769"
-"analysis.py" = "ade3c6b55d4b0e75ce8ed8deb931f5ed8e2582396f5bf93cec2c669afbb3fdf7"
-"test_LM65635Buck3V3.py" = "6794f5af32039c653f561c4658e16bd0e9213c8f6232a54ce4b088b9834f28e3"
-"LM65635Buck3V3.kicad_sch" = "c00b2fd5a114ce923063838fe0b38304787d593a90ee4a67c9561510b6c9f6cf"
+"requirements.toml" = "28c47575ac939de6584783d8fd9dbae81dc46ec9c45a2a3986a1f513af18ca8a"
+"topology.toml" = "595173c33222c472bc2573fc1cb3f9bc9d4b9ddb8d2e23767ce0ac041832c44e"
+"analysis.py" = "0ec3a61d2cd9fbbcad7c2d1b4c2300255c7b96e1057767d4d0274273032ae7eb"
+"test_LM65635Buck3V3.py" = "62a4b9c37bde9b76245435ce307267fef3846301c8accb349bc42fe889c0b67c"
+"LM65635Buck3V3.kicad_sch" = "7cc23e0e807a310d4df190c539d1afce297186298bd401658eb39a180172d5ca"
 
 [page]
 date = "2026-12-25"
 reviewer = "fresh read-only agent"
 checked = [
-    "theory: control, start-up, FPWM, spread spectrum, PGOOD, fault table: lm65635-q1.pdf p.14-23",
-    "output voltage, capacitance, PG dip, lockout, ripple and heat equations against analysis.py and readme_values.py",
-    "claims table and README numbers against rendered ANALYSIS.md and eda.report",
-    "external components and input capacitance statements: p.26, p.28, p.31-32",
-    "inductor operating voltage and current ratings: xal60xx.pdf",
-    "figure labels against the exported schematic",
-    "OUTPUT note in figures/sheet.svg and regulator.svg against analysis.cout()",
-    "Open Risks bullet on output capacitance against lm65635-q1.pdf p.28, p.31 and analysis.cout()",
-    "Open Risks bullet on collapsing VIN and fault row 'Short at VIN': lm65635-q1.pdf p.49 (diode direction V3V3 to VIN)",
-    "OI-cout, OI-vin-collapse and cout_f basis agree with the page",
+    "input capacitor text, table row, claims table, C_side, C_IN, ripple and rise equations against analysis.py, readme_values.py and the rendered pages",
+    "2 x 4.7 uF effective and X7R: lm65635-q1.pdf p.26, p.31",
+    "output capacitance 141.6 typical, 108.3 uF lowest, 94 uF: lm65635-q1.pdf p.28, p.31",
+    "collapsing VIN bullet and diode direction: lm65635-q1.pdf p.49",
+    "part heights, land pattern origin, self-heating limit: ckg57nx7r2a106m500jj.pdf p.1, 0900766b815e1023.pdf p.11-12",
+    "exported sheet notes (INPUT, OUTPUT, CONVERTER) against the README; eda.readme --check and eda.figures --check PASS",
+    "C1/C2 stacked-part sentence: ckg57nx7r2a106m500jj.pdf p.1",
+    "reflow board bullet and aging Open Risk, ANALYSIS aging and 20 degC source sentences: 0900766b815e1023.pdf p.10, p.16, p.20, p.11",
+    "regenerated pages and figures after the INPUT note change: eda.readme and eda.figures --check PASS",
 ]
 risks = []
 
 [page.files]
-"README.in.md" = "a9ddf10fd40e1a30e8e03390c2db7cf2df9e5febd41beb38e9b4cdbc95e08336"
-"ANALYSIS.in.md" = "b2f99f8f6efd21b637ffb4d2a1abf831f92ad20d89a00c3f67704d6ccd7977ca"
-"readme_values.py" = "98c2a64645e1fe5ab53935dd8db350a73e2f2cf38da2123461f7b30ded565763"
+"README.in.md" = "ae3c06c5fbd987085dad7add608cc7ce75b193696ee53b7695fdf0286f058aa9"
+"ANALYSIS.in.md" = "399ce99fb40d92ef2b29d36c146fbd3022256686435aa69724a9794049387b70"
+"readme_values.py" = "e272a67925b677a39b0c30ae71847e0428c67dc5047f6fc54de2da11fb04f865"
 "figures/figures.toml" = "7726d30a83e97ceaa2d9d7f3963943256750bb85ae438c60ed9d2f4918395453"

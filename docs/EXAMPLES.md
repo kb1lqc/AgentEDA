@@ -303,8 +303,8 @@ Released item is frozen: if its content changes, `/lifecycle status` fails until
 ```
 > /block-report HighSideSwitchMonitor
 
-FAIL: HighSideSwitchMonitor 57 of 58 requirements met.
-- TURNON-VMAX misses by 5.5 V, a known fail: a start with 6 A of constant load is proven to 39.5 V, not to the 45 V asked for. You decide.
+PASS: HighSideSwitchMonitor 58 of 58 requirements met.
+- TURNON-VMAX has 500 mV of margin: a start with 6 A of constant load is proven to 39.5 V, 39 V is asked for.
 - ALERT-START has 0.3013 A of margin: a full load plus the inrush current comes close to the slow trip.
 - SHUNT-ELEM-T (79.89 degC of margin) is an ESTIMATE: the datasheet gives no thermal resistance, so it comes from
   the derating curve.
@@ -366,7 +366,7 @@ The same check compares part numbers with the numbers the analysis uses. If the 
 ```
 > I changed the shunt to WSK2512R0500FEA, is the block still good?
 
-FAIL: HighSideSwitchMonitor 57 of 58 requirements met, but the margins are not for the parts of the block (1 problems).
+FAIL: HighSideSwitchMonitor 58 of 58 requirements met, but the margins are not for the parts of the block (1 problems).
 - role SHUNT: MPN WSK2512R0500FEA has value 0.05, [design] rshunt_ohm is 0.005
 Which is right, the 50 mohm part or the 5 mohm design value? I will change the other and rerun the margins.
 ```

@@ -104,3 +104,12 @@ def test_mosfet_gate_rides_on_its_source(tmp_path):
     ok["rails"]["/GATE"] = {"min": "SRC", "max": "SRC + 25"}
     rep, _ = stress.check(net, ok)
     assert [x["what"] for x in _lines(rep, "FAIL")] == ["vgs G"]
+
+
+def test_a_stand_alone_capacitor_is_checked_against_its_own_rated_voltage_row(tmp_path):
+    net = tmp_path / "x.net"
+    _netlist(net, [("C1", "CKG57NX7R2A106M500JJ")], {"/VIN": [("C1", "1")], "/GND": [("C1", "2")]})
+    for volts, status in ((60, "PASS"), (90, "FAIL")):
+        rep, _ = stress.check(net, {"ambient": [0, 70], "derating": {"capacitor_voltage": 0.8}, "rails": {"/VIN": volts, "/GND": 0}})
+        line, = _lines(rep, what="capacitor voltage")
+        assert line["status"] == status and "CKG57NX7R2A106M500JJ:rated_v" in rep.rows and "Rated Voltage" in line["cite"]

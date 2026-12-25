@@ -330,7 +330,7 @@ and gives a ramp up to 1.4 times slower.
 
 **Heat in Q1.** Q1 carries the load and inrush current with the falling difference between `BUS_IN` and `BUS_OUT` across it. The analysis steps through the ramp, adds up the junction
 temperature from the transient thermal impedance curve, and compares each step with the safe operating area. With a constant {{design.i_design_a:g}} A load the slowest ramp is worst. It passes at
-{{design.vbus_hi_v:g}} V and up to {{start_v_max:.1f}} V. `TURNON-VMAX` asks for {{design.ov_top_v:g}} V, the highest bus at which U1 can still turn on, and is **not met**. A resistive load passes there.
+{{design.vbus_hi_v:g}} V and up to {{start_v_max:.1f}} V. `TURNON-VMAX` asks for {{design.v_start_max_v:g}} V. U1 can still turn on up to {{ov_off_hi:.2f}} V. Only a resistive load is proven there, up to {{design.ov_top_v:g}} V.
 
 **First turn-on delay.** U1 charges C1 first: C1 V / I = {{cbst_hi_nf:.0f}} nF × {{v_uvb:g}} V / {{ibst_ua:.0f}} µA = {{t_drv_hi*1e3:.0f}} ms.
 

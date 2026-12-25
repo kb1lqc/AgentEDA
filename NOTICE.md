@@ -23,6 +23,7 @@ themselves keeps this licence and this notice. Each file was renamed to its part
 | `TexasInstruments/LM5163` | `LM5164DDA`, 10.0.9 | `SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.71x3.4mm`, 10.0.9, edited | `SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.05mm`, 10.0.9 |
 | `TexasInstruments/LM5164-Q1` | `LM5164DDA`, 10.0.9 | `SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.71x3.4mm`, 10.0.9, edited | `SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.05mm`, 10.0.9 |
 | `TexasInstruments/LM5163-Q1` | `LM5164DDA`, 10.0.9 | `SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.71x3.4mm`, 10.0.9, edited | `SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.05mm`, 10.0.9 |
+| `TDK/CKG57NX7R2A106M500JJ` | same body as `Murata/GCM32E` in this library | drawn for this library | none |
 | `Honda/HDRA-EC68LFDT2+` | drawn for this library | drawn for this library | none |
 | `Honda/HDRA-EC68FDT+` | drawn for this library | drawn for this library | none |
 | `TexasInstruments/THVD1452D` | `ADM1491EBR`, 10.0.9, pins renamed | `SOIC-14_3.9x8.7mm_P1.27mm`, 10.0.9, edited | `SOIC-14_3.9x8.7mm_P1.27mm`, 10.0.9 |

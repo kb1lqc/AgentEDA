@@ -761,7 +761,7 @@ Here: `HighSideSwitchMonitor`, a high-side switch and power monitor on one shunt
   ...
   PASS TURNON-SOA-25: margin 0.3341
   ...
-FAIL: HighSideSwitchMonitor 57 of 58 requirements met; <repo>/out/report/HighSideSwitchMonitor.md
+PASS: HighSideSwitchMonitor 58 of 58 requirements met; <repo>/out/report/HighSideSwitchMonitor.md
 ```
 `out/report/<Block>.md` has a table of limits, worst margins and results, then per requirement the inputs ranked by
 how far they move the margin, each with its library row and review state (`reviewed` / `unreviewed`). `eda.review list
@@ -893,7 +893,7 @@ number the changed values no longer describe; it does not fail the what-if.
   FAIL TURNON-SOA: margin -0.3443
   FAIL BUS-IN-PEAK: margin -1.147 V
   ...
-FAIL: HighSideSwitchMonitor what-if (vbus_hi_v = 48.0): 50 of 58 requirements met; nothing written
+FAIL: HighSideSwitchMonitor what-if (vbus_hi_v = 48.0): 51 of 58 requirements met; nothing written
 ```
 At 37.8 V TURNON-SOA has 0.0601 of margin; at 48 V the turn-on breaks the FET's SOA and a cable short takes the bus past a rating.
 So the block as designed does not carry to a 48 V board.
@@ -989,7 +989,7 @@ disagree are a problem. A named net is looked up on the same sheet first. The ch
 - **resistors**: V^2 / Rmin against `calc.rated_power` at the ambient maximum x `resistor_power`, and the voltage
   against `calc.rated_voltage` (or `calc.max_working_voltage`) x `resistor_voltage`, across `series_pins` for a
   four-terminal shunt;
-- **capacitors**: the voltage across against the catalog rated voltage x `capacitor_voltage`.
+- **capacitors**: the voltage across against the rated voltage (its catalog row, or the `rated_v` row of a capacitor with its own part folder) x `capacitor_voltage`.
 
 A pin on a net with no rail, or a pin that no row covers, is OPEN: listed, with the part's `unchecked` note when it
 has one, and not a failure. The fixture board (two HighSideSwitchMonitor instances, `tests/fixtures/netlist/`):

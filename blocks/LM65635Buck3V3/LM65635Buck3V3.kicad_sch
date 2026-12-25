@@ -3305,7 +3305,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "AgentEDA_Capacitors:GCM32DC72A475KE02L"
+		(symbol "AgentEDA_Capacitors:CKG57NX7R2A106M500JJ"
 			(pin_names
 				(offset 0.254)
 				(hide yes)
@@ -3325,7 +3325,7 @@
 					)
 				)
 			)
-			(property "Value" "4.7μF X7S"
+			(property "Value" "CKG57NX7R2A106M500JJ"
 				(at 3.81 -3.81 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -3335,7 +3335,7 @@
 					)
 				)
 			)
-			(property "Footprint" "AgentEDA:GCM32D"
+			(property "Footprint" "AgentEDA:CKG57NX7R2A106M500JJ"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -3347,7 +3347,7 @@
 					)
 				)
 			)
-			(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM32D5C3A682GX01-00B-EN_PDF_CERAMICCAPACITORSMD"
+			(property "Datasheet" "https://product.tdk.com/system/files/dam/doc/product/capacitor/ceramic/mlcc/charasheet/ckg57nx7r2a106m500jj.pdf"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -3359,7 +3359,7 @@
 					)
 				)
 			)
-			(property "Description" "4.7μF X7S: Capacitance 4.7μF, Tolerance ±10%, Voltage 100Vdc, Dielectric X7S, TC ±22 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7), X7S (C7) and C0G (5C), 3225M (1210), thickness 2.0 mm (code D), AEC-Q200 (GCM series)"
+			(property "Description" "CKG57NX7R2A106M500JJ: Capacitance 10 µF typ, Voltage 100 V, Tolerance ±20 %, TC ±15 %, Temperature -55 to 125 °C"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -3380,7 +3380,7 @@
 					)
 				)
 			)
-			(property "ki_keywords" "capacitor MLCC GCM32D 3225M 1210 GCM32DC72A475KE02L 4.7u 4.7uF 4.7µF 4.7μF ±10% 100Vdc X7S ±22% 10% 22%"
+			(property "ki_keywords" "capacitor MLCC CKG57NX7R2A106M500JJ 10µFtyp 100V ±20% ±15% 20% 15%"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -3391,7 +3391,7 @@
 					)
 				)
 			)
-			(property "ki_fp_filters" "GCM32D"
+			(property "ki_fp_filters" "CKG57NX7R2A106M500JJ"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -3402,7 +3402,7 @@
 					)
 				)
 			)
-			(property "MPN" "GCM32DC72A475KE02L"
+			(property "MPN" "CKG57NX7R2A106M500JJ"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -3413,7 +3413,7 @@
 					)
 				)
 			)
-			(property "Manufacturer" "Murata"
+			(property "Manufacturer" "TDK"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -3457,7 +3457,7 @@
 					)
 				)
 			)
-			(property "Capacitance" "4.7μF"
+			(property "Capacitance" "10 µF typ"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -3468,7 +3468,7 @@
 					)
 				)
 			)
-			(property "Tolerance" "±10%"
+			(property "Voltage" "100 V"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -3479,7 +3479,7 @@
 					)
 				)
 			)
-			(property "Voltage" "100Vdc"
+			(property "Tolerance" "±20 %"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -3490,18 +3490,7 @@
 					)
 				)
 			)
-			(property "Dielectric" "X7S"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "TC" "±22 %"
+			(property "TC" "±15 %"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -3523,7 +3512,7 @@
 					)
 				)
 			)
-			(property "Ratings source" "Capacitance: catalog.csv GCM32DC72A475KE02: Murata product list export series-product-list.csv, row GCM32DC72A475KE02#; Tolerance: catalog.csv GCM32DC72A475KE02: Murata product list export series-product-list.csv, row GCM32DC72A475KE02#; Voltage: catalog.csv GCM32DC72A475KE02: Murata product list export series-product-list.csv, row GCM32DC72A475KE02#; Dielectric: catalog.csv GCM32DC72A475KE02: Murata product list export series-product-list.csv, row GCM32DC72A475KE02#; TC: DS p.2 (GCM32DC72A475KE02-02A-EN.pdf), Rated Value, Temp. coeff. or Cap. Change (-22 to 22 %); Temperature: DS p.2 (GCM32DC72A475KE02-02A-EN.pdf), Rated Value, Operating Temp. Range (-55 to 125 degC)"
+			(property "Ratings source" "Capacitance: DS p.1, Capacitance, 10 uF; Voltage: DS p.1, Rated Voltage, 2A (100 Vdc); Tolerance: DS p.1, Capacitance Tolerance, M (+/-20 %); TC: DS p.1, Temperature Characteristic, X7R (-55 to +125 degC, +/-15 %); Temperature: DS p.1, Temperature Characteristic, X7R (-55 to +125 degC, +/-15 %)"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -3534,7 +3523,7 @@
 					)
 				)
 			)
-			(symbol "GCM32DC72A475KE02L_1_1"
+			(symbol "CKG57NX7R2A106M500JJ_1_1"
 				(polyline
 					(pts
 						(xy 0 0)
@@ -3674,7 +3663,7 @@
 		(uuid "7d8ad49a-a9f7-5702-af3c-5d1f89d5c620")
 	)
 	(symbol
-		(lib_id "AgentEDA_Capacitors:GCM32DC72A475KE02L")
+		(lib_id "AgentEDA_Capacitors:CKG57NX7R2A106M500JJ")
 		(at 63.5 58.42 270)
 		(unit 1)
 		(body_style 1)
@@ -3695,18 +3684,7 @@
 			(justify left)
 		)
 		)
-		(property "Value" "4.7μF X7S"
-			(at 66.04 59.055 90)
-			(show_name no)
-			(do_not_autoplace yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		)
-		(property "Footprint" "AgentEDA:GCM32D"
+		(property "Value" "CKG57NX7R2A106M500JJ"
 			(at 63.5 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -3717,7 +3695,7 @@
 			)
 		)
 		)
-		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM32D5C3A682GX01-00B-EN_PDF_CERAMICCAPACITORSMD"
+		(property "Footprint" "AgentEDA:CKG57NX7R2A106M500JJ"
 			(at 63.5 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -3728,7 +3706,7 @@
 			)
 		)
 		)
-		(property "Description" "4.7μF X7S: Capacitance 4.7μF, Tolerance ±10%, Voltage 100Vdc, Dielectric X7S, TC ±22 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7), X7S (C7) and C0G (5C), 3225M (1210), thickness 2.0 mm (code D), AEC-Q200 (GCM series)"
+		(property "Datasheet" "https://product.tdk.com/system/files/dam/doc/product/capacitor/ceramic/mlcc/charasheet/ckg57nx7r2a106m500jj.pdf"
 			(at 63.5 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -3739,7 +3717,7 @@
 			)
 		)
 		)
-		(property "MPN" "GCM32DC72A475KE02L"
+		(property "Description" "CKG57NX7R2A106M500JJ: Capacitance 10 µF typ, Voltage 100 V, Tolerance ±20 %, TC ±15 %, Temperature -55 to 125 °C"
 			(at 63.5 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -3750,7 +3728,18 @@
 			)
 		)
 		)
-		(property "Manufacturer" "Murata"
+		(property "MPN" "CKG57NX7R2A106M500JJ"
+			(at 63.5 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Manufacturer" "TDK"
 			(at 63.5 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -3794,7 +3783,18 @@
 			)
 		)
 		)
-		(property "Capacitance" "4.7μF"
+		(property "Capacitance" "10 µF typ"
+			(at 66.04 59.055 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Tolerance" "±20 %"
 			(at 63.5 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -3805,18 +3805,7 @@
 			)
 		)
 		)
-		(property "Tolerance" "±10%"
-			(at 63.5 58.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		)
-		(property "Voltage" "100Vdc"
+		(property "Voltage" "100 V"
 			(at 66.04 61.595 90)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -3827,18 +3816,7 @@
 			(justify left)
 		)
 		)
-		(property "Dielectric" "X7S"
-			(at 63.5 58.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		)
-		(property "TC" "±22 %"
+		(property "TC" "±15 %"
 			(at 63.5 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -3860,7 +3838,7 @@
 			)
 		)
 		)
-		(property "Ratings source" "Capacitance: catalog.csv GCM32DC72A475KE02: Murata product list export series-product-list.csv, row GCM32DC72A475KE02#; Tolerance: catalog.csv GCM32DC72A475KE02: Murata product list export series-product-list.csv, row GCM32DC72A475KE02#; Voltage: catalog.csv GCM32DC72A475KE02: Murata product list export series-product-list.csv, row GCM32DC72A475KE02#; Dielectric: catalog.csv GCM32DC72A475KE02: Murata product list export series-product-list.csv, row GCM32DC72A475KE02#; TC: DS p.2 (GCM32DC72A475KE02-02A-EN.pdf), Rated Value, Temp. coeff. or Cap. Change (-22 to 22 %); Temperature: DS p.2 (GCM32DC72A475KE02-02A-EN.pdf), Rated Value, Operating Temp. Range (-55 to 125 degC)"
+		(property "Ratings source" "Capacitance: DS p.1, Capacitance, 10 uF; Voltage: DS p.1, Rated Voltage, 2A (100 Vdc); Tolerance: DS p.1, Capacitance Tolerance, M (+/-20 %); TC: DS p.1, Temperature Characteristic, X7R (-55 to +125 degC, +/-15 %); Temperature: DS p.1, Temperature Characteristic, X7R (-55 to +125 degC, +/-15 %)"
 			(at 63.5 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -3881,7 +3859,7 @@
 		)
 	)
 	(symbol
-		(lib_id "AgentEDA_Capacitors:GCM32DC72A475KE02L")
+		(lib_id "AgentEDA_Capacitors:CKG57NX7R2A106M500JJ")
 		(at 81.28 58.42 270)
 		(unit 1)
 		(body_style 1)
@@ -3902,18 +3880,7 @@
 			(justify left)
 		)
 		)
-		(property "Value" "4.7μF X7S"
-			(at 83.82 59.055 90)
-			(show_name no)
-			(do_not_autoplace yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		)
-		(property "Footprint" "AgentEDA:GCM32D"
+		(property "Value" "CKG57NX7R2A106M500JJ"
 			(at 81.28 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -3924,7 +3891,7 @@
 			)
 		)
 		)
-		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM32D5C3A682GX01-00B-EN_PDF_CERAMICCAPACITORSMD"
+		(property "Footprint" "AgentEDA:CKG57NX7R2A106M500JJ"
 			(at 81.28 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -3935,7 +3902,7 @@
 			)
 		)
 		)
-		(property "Description" "4.7μF X7S: Capacitance 4.7μF, Tolerance ±10%, Voltage 100Vdc, Dielectric X7S, TC ±22 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7), X7S (C7) and C0G (5C), 3225M (1210), thickness 2.0 mm (code D), AEC-Q200 (GCM series)"
+		(property "Datasheet" "https://product.tdk.com/system/files/dam/doc/product/capacitor/ceramic/mlcc/charasheet/ckg57nx7r2a106m500jj.pdf"
 			(at 81.28 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -3946,7 +3913,7 @@
 			)
 		)
 		)
-		(property "MPN" "GCM32DC72A475KE02L"
+		(property "Description" "CKG57NX7R2A106M500JJ: Capacitance 10 µF typ, Voltage 100 V, Tolerance ±20 %, TC ±15 %, Temperature -55 to 125 °C"
 			(at 81.28 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -3957,7 +3924,18 @@
 			)
 		)
 		)
-		(property "Manufacturer" "Murata"
+		(property "MPN" "CKG57NX7R2A106M500JJ"
+			(at 81.28 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Manufacturer" "TDK"
 			(at 81.28 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -4001,7 +3979,18 @@
 			)
 		)
 		)
-		(property "Capacitance" "4.7μF"
+		(property "Capacitance" "10 µF typ"
+			(at 83.82 59.055 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Tolerance" "±20 %"
 			(at 81.28 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -4012,18 +4001,7 @@
 			)
 		)
 		)
-		(property "Tolerance" "±10%"
-			(at 81.28 58.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		)
-		(property "Voltage" "100Vdc"
+		(property "Voltage" "100 V"
 			(at 83.82 61.595 90)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -4034,18 +4012,7 @@
 			(justify left)
 		)
 		)
-		(property "Dielectric" "X7S"
-			(at 81.28 58.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		)
-		(property "TC" "±22 %"
+		(property "TC" "±15 %"
 			(at 81.28 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -4067,7 +4034,7 @@
 			)
 		)
 		)
-		(property "Ratings source" "Capacitance: catalog.csv GCM32DC72A475KE02: Murata product list export series-product-list.csv, row GCM32DC72A475KE02#; Tolerance: catalog.csv GCM32DC72A475KE02: Murata product list export series-product-list.csv, row GCM32DC72A475KE02#; Voltage: catalog.csv GCM32DC72A475KE02: Murata product list export series-product-list.csv, row GCM32DC72A475KE02#; Dielectric: catalog.csv GCM32DC72A475KE02: Murata product list export series-product-list.csv, row GCM32DC72A475KE02#; TC: DS p.2 (GCM32DC72A475KE02-02A-EN.pdf), Rated Value, Temp. coeff. or Cap. Change (-22 to 22 %); Temperature: DS p.2 (GCM32DC72A475KE02-02A-EN.pdf), Rated Value, Operating Temp. Range (-55 to 125 degC)"
+		(property "Ratings source" "Capacitance: DS p.1, Capacitance, 10 uF; Voltage: DS p.1, Rated Voltage, 2A (100 Vdc); Tolerance: DS p.1, Capacitance Tolerance, M (+/-20 %); TC: DS p.1, Temperature Characteristic, X7R (-55 to +125 degC, +/-15 %); Temperature: DS p.1, Temperature Characteristic, X7R (-55 to +125 degC, +/-15 %)"
 			(at 81.28 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -4713,7 +4680,7 @@
 		(color 0 0 0 0)
 		(uuid "b83a0896-a8d7-593d-8cc9-4a7908238bc3")
 	)
-	(text "VIN: 10.8 to 37.8 V, at or below 60 V in transients (L1 rating); fuse and reverse polarity on the board\nNo live connection above about 30 V without bulk capacitance on the board (E)\nC1, C2 (C_IN): BELOW the 2x 4.7 uF U1 needs after DC bias (DS p.26, p.31): OPEN\nEach keeps 1.95 uF typical at 37.8 V; input ripple at most 0.34 V p-p at 3 A (E)\nPlace C1 and C2 at the two VIN/PGND pin pairs, one each\nC3: U1 pins 11 and 9; C4: U1 pins 17 and 19, closest to the pins"
+	(text "VIN: 10.8 to 37.8 V, at or below 60 V in transients (L1 rating); fuse and reverse polarity on the board\nNo live connection above about 30 V without bulk capacitance on the board (E)\nC1, C2 (C_IN): each keeps 5.07 uF at 37.8 V when new (E, aging not counted)\nU1 needs 4.7 uF per side after DC bias (DS p.26, p.31)\nInput ripple at most 0.14 V p-p at 3 A (E). C1 and C2 are up to 5.5 mm tall\nPlace C1 and C2 at the two VIN/PGND pin pairs, one each\nC3: U1 pins 11 and 9; C4: U1 pins 17 and 19, closest to the pins"
 		(exclude_from_sim no)
 		(at 20.32 78.74 0)
 		(effects
@@ -5988,13 +5955,272 @@
 	)
 	(wire
 		(pts
-			(xy 363.22 68.58) (xy 403.86 68.58)
+			(xy 363.22 68.58) (xy 378.46 68.58)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "6ec2869c-c3f7-5f9b-9bcd-7f84bb7ab5ec")
+	)
+	(symbol
+		(lib_id "AgentEDA_Capacitors:GCM32ER70J476KE19L")
+		(at 378.46 76.2 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f57773f1-672c-4a38-a03a-00813b0348da")
+		(property "Reference" "C9"
+			(at 381 74.295 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Value" "47μF X7R"
+			(at 381 76.835 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Footprint" "AgentEDA:GCM32E"
+			(at 378.46 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM32ER71C226ME19-01A-EN_PDF_CERAMICCAPACITORSMD"
+			(at 378.46 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Description" "47μF X7R: Capacitance 47μF, Tolerance ±10%, Voltage 6.3Vdc, Dielectric X7R, TC ±15 %, Temperature -55 to 125 °C. Chip multilayer ceramic capacitors, X7R (R7) and C0G (5C), 3225M (1210), thickness 2.5 mm (code E), AEC-Q200 (GCM series)"
+			(at 378.46 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "MPN" "GCM32ER70J476KE19L"
+			(at 378.46 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Manufacturer" "Murata"
+			(at 378.46 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "PartRev" "1"
+			(at 378.46 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Lifecycle" "Draft"
+			(at 378.46 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Role" "C_OUT5"
+			(at 378.46 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Capacitance" "47μF"
+			(at 378.46 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Tolerance" "±10%"
+			(at 378.46 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Voltage" "6.3Vdc"
+			(at 381 79.375 90)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		)
+		(property "Dielectric" "X7R"
+			(at 378.46 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "TC" "±15 %"
+			(at 378.46 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Temperature" "-55 to 125 °C"
+			(at 378.46 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(property "Ratings source" "Capacitance: catalog.csv GCM32ER70J476KE19: Murata product list export series-product-list.csv, row GCM32ER70J476KE19#; Tolerance: catalog.csv GCM32ER70J476KE19: Murata product list export series-product-list.csv, row GCM32ER70J476KE19#; Voltage: catalog.csv GCM32ER70J476KE19: Murata product list export series-product-list.csv, row GCM32ER70J476KE19#; Dielectric: catalog.csv GCM32ER70J476KE19: Murata product list export series-product-list.csv, row GCM32ER70J476KE19#; TC: DS p.2 (GCM32ER71C226ME19-01A-EN.pdf), Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %); Temperature: DS p.2 (GCM32ER71C226ME19-01A-EN.pdf), Rated Value, Operating Temp. Range (-55 to 125 degC)"
+			(at 378.46 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		)
+		(instances
+			(project ""
+				(path "/77e3491b-51c3-536f-8cb9-1ab342471855"
+					(reference "C9")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 378.46 68.58) (xy 378.46 73.66)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7a85fa07-893a-4c9e-ad10-b89b025376ea")
+	)
+	(wire
+		(pts
+			(xy 378.46 81.28) (xy 378.46 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "96c8a046-622f-4b39-ac9e-b8dce0b0a2ac")
+	)
+	(junction
+		(at 378.46 68.58)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "adb3e5ce-5981-4937-8b43-f41d55bb4aaf")
+	)
+	(wire
+		(pts
+			(xy 363.22 86.36) (xy 378.46 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ee0be4e5-4d56-4be6-ba1f-a5939b524ac7")
+	)
+	(junction
+		(at 363.22 86.36)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "51d1deb5-d08b-4e79-b498-7689766f7f36")
+	)
+	(wire
+		(pts
+			(xy 378.46 68.58) (xy 403.86 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f9dd665d-596a-41b2-8d0b-28d9f5c1ab3e")
 	)
 	(wire
 		(pts
@@ -8017,7 +8243,7 @@
 		)
 		(uuid "6a38b941-4753-515f-892b-ba10ecea4ca4")
 	)
-	(text "V3V3: 3.3 V +/-3 % at 0 to 3 A, with a 0.6 A load step (E)\n+/-5 % with a 1.5 A load step (E)\nC5 to C8: 113 uF typical at 3.3 V, 87 uF lowest (E)\nLoop crossover assumed at 0.1 x fSW: measure a load step on the first board"
+	(text "V3V3: 3.3 V +/-3 % at 0 to 3 A, with a 0.6 A load step (E)\n+/-5 % with a 1.5 A load step (E)\nC5 to C9: 142 uF typical at 3.3 V, 108 uF lowest (E); TI design value 94 uF (DS p.28)\nLoop crossover assumed at 0.1 x fSW: measure a load step on the first board"
 		(exclude_from_sim no)
 		(at 309.88 99.06 0)
 		(effects

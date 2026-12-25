@@ -27,7 +27,8 @@ Checks, each against one cited row (its review state is printed with it):
   - resistors (calc.rated_power and calc.rated_voltage or calc.max_working_voltage, across series_pins or the two
     pins): V^2/Rmin against the rated power at the ambient maximum x resistor_power, and the voltage against the rated
     voltage x resistor_voltage;
-  - capacitor series orderables: the voltage across against the catalog rated voltage x capacitor_voltage.
+  - capacitors: the voltage across against the rated voltage (catalog row, or the rated_v row of a stand-alone part) x
+    capacitor_voltage.
 A pin on a net with no rail, or a checkable pin no row covers, is OPEN (listed, not a failure). Exit 1 on any FAIL.
 """
 
@@ -285,7 +286,8 @@ def _passive(rep, where, part, folder, decoded, nets_of, rails, amb, der, across
     info, calc = part.info, part.calc
     term = info.get("series_pins") or ([p["name"] for p in part.pins] if len(part.pins) == 2 else None)
     is_res = calc is not None and hasattr(calc, "rated_power") and "resistor" in info.get("category", "")
-    is_cap = decoded is not None and decoded.row is not None
+    series_cap = decoded is not None and decoded.row is not None
+    is_cap = series_cap or "capacitor" in info.get("category", "")  # a stand-alone one states rated_v in its own row
     if not term or not (is_res or is_cap) or len(term) != 2:
         return
     a, b = (next(iter(nets_of.get(t, set())), None) for t in term)
@@ -296,8 +298,18 @@ def _passive(rep, where, part, folder, decoded, nets_of, rails, amb, der, across
         rep.add("OPEN", where, f"voltage across {term[0]}-{term[1]}", f"no rail for {a} or {b}", "")
         return
     if is_cap:
-        r = decoded.row
         v = max(abs(d[0]), abs(d[1])) if d else float(over.get("volts"))
+        if not series_cap:
+            key = "rated_v"
+            if key not in part.params:
+                rep.add("OPEN", where, "capacitor voltage", f"{folder.name} has no {key} row", "")
+                return
+            lim = part.param(key).max * der["capacitor_voltage"]
+            rep.add("FAIL" if v > lim else "PASS", where, "capacitor voltage", eng(v, "V"),
+                    f"{part.param(key).max:g} V x {der['capacitor_voltage']:g}", eng(lim - v, "V"), row=f"{folder.name}:{key}",
+                    state=_row_state(folder, key, None), cite=part.raw["param"][key].get("cite", ""))
+            return
+        r = decoded.row
         lim = r.v * der["capacitor_voltage"]
         rep.add("FAIL" if v > lim else "PASS", where, "capacitor voltage", eng(v, "V"),
                 f"{r.rated_voltage} x {der['capacitor_voltage']:g}", eng(lim - v, "V"), row=f"{folder.name}[{r.value}]",

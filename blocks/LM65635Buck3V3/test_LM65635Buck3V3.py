@@ -56,7 +56,7 @@ def test_straps_select_the_fixed_output_and_the_fixed_frequency():
 def test_input_capacitors_on_the_board_are_the_analyzed_ones():
     roles = {r: v["mpn"] for r, v in TOPO["role"].items() if r.startswith("C_IN")}
     big = [m for r, m in roles.items() if not r.startswith("C_INHF")]
-    assert len(big) == A.D["n_cin"] and set(big) == {A.SEL_IN.mpn}
+    assert len(big) == A.D["n_cin"] and set(big) == {A.CAP_IN.info["mpn"]}
     assert {m for r, m in roles.items() if r.startswith("C_INHF")} == {A.SEL_INHF.mpn}
 
 

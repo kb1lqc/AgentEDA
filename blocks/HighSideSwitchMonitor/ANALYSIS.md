@@ -331,7 +331,7 @@ and gives a ramp up to 1.4 times slower.
 
 **Heat in Q1.** Q1 carries the load and inrush current with the falling difference between `BUS_IN` and `BUS_OUT` across it. The analysis steps through the ramp, adds up the junction
 temperature from the transient thermal impedance curve, and compares each step with the safe operating area. With a constant 6 A load the slowest ramp is worst. It passes at
-37.8 V and up to 39.5 V. `TURNON-VMAX` asks for 45 V, the highest bus at which U1 can still turn on, and is **not met**. A resistive load passes there.
+37.8 V and up to 39.5 V. `TURNON-VMAX` asks for 39 V. U1 can still turn on up to 43.67 V. Only a resistive load is proven there, up to 45 V.
 
 **First turn-on delay.** U1 charges C1 first: C1 V / I = 595 nF × 10.81 V / 100 µA = 64 ms.
 
@@ -448,7 +448,7 @@ own model, inside the function. Statements are in [requirements.toml](requiremen
 | `TPS-TJ` | 150 degC | 79.8 degC | corners of 4 **(E)** | [analysis.py](analysis.py) |
 | `TURNON-TJ` | 175 degC | 45.96 degC | direct **(E)** | [Soft Start](#soft-start) |
 | `TURNON-SOA` | 1 | 0.06014 | direct **(E)** | [Soft Start](#soft-start) |
-| `TURNON-VMAX` | 45 V | -5.5 V **not met** | direct **(E)** | [Soft Start](#soft-start) |
+| `TURNON-VMAX` | 39 V | 500 mV | direct **(E)** | [Soft Start](#soft-start) |
 | `FAULT-TJ` | 175 degC | 56.47 degC | direct **(E)** | [Q1 Temperature](#q1-temperature) |
 | `FAULT-I-LIMIT` | 40 A | 133 A | direct **(E)** | [Q1 Temperature](#q1-temperature) |
 | `FAULT-ID-PULSE` | 656 A | 602.1 A | direct | [Q1 Temperature](#q1-temperature) |

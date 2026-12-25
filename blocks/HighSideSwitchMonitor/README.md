@@ -4,7 +4,7 @@
 One channel of a power distribution board: a high-side switch with overload and short-circuit protection, and a current, voltage and
 power measurement over SPI. Both use the same shunt, R10.
 
-**Draft, revision 1.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 57 of 58 [requirements](requirements.toml) are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
+**Draft, revision 1.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 58 of 58 [requirements](requirements.toml) are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
 
 | Specification | Value |
 |---|---|
@@ -25,7 +25,7 @@ power measurement over SPI. Both use the same shunt, R10.
 | `V3V3`, `GND` | 3.3 V logic supply and ground |
 | `EN` | Turns the channel on when high. Drive it only from 3.3 V logic on the `V3V3` rail. R14 holds it low when nothing drives it |
 | `ALERT_N` | Low when the INA229 has tripped, and also whenever `EN` is low. **Connect it only to an input, with no pull-up:** it is also the on/off input of U1, so driving it high turns Q1 on |
-| `FAULT_N` | Low on a short circuit, undervoltage or overvoltage. Does not report an INA229 trip |
+| `FAULT_N` | Low on a short circuit, undervoltage or overvoltage. **Wire it to an interrupt input of the processor:** firmware must take `EN` low on it (firmware step 6). Does not report an INA229 trip |
 | `PGOOD_N` | Low when the FET is fully on |
 | `CS_N`, `SCLK`, `MOSI`, `MISO` | SPI mode 1, 10 MHz. Up to 16 channels share all but `CS_N` |
 
@@ -152,7 +152,7 @@ overheats. During turn-on U2 is the only protection at any current. Always read 
 - **A cable short on one channel does not trip the others by overcurrent.** Their capacitors recharge with up to 26 A **(E)**
   on top of the load, below the fast trip, and too briefly for the slow one at 1 kHz telemetry or slower.
 - **After a trip**, take `EN` low, read DIAG_ALRT to see and clear the cause, and let Q1 cool before a retry: the temperatures above start from a cool
-  board. Give up after a few tries.
+  board. Only an overload may be retried automatically, and only a few times (firmware step 6).
 - **Reverse current is not blocked.** The body diode of Q1 conducts from `BUS_OUT` to `BUS_IN` even when off.
 - **The first turn-on after bus power-up can be delayed** by up to 64 ms while C1 charges.
 
@@ -218,11 +218,13 @@ at the 10 Hz setting below, where noise is lowest.
    The 10 A alert is the slow trip: it stays active, and averaging does not delay it. **At 5 kHz a channel above
    3.7 A can trip when another channel's cable shorts (E)**, because the shorter conversion averages the recharge less.
 4. **After the first full telemetry cycle, write BUVL = C66h and BOVL = 2FDBh** and read them back. These are 9.95 V and 38.4 V at `BUS_OUT`. From here a bus voltage
-   fault keeps the channel off. Earlier, the slow-rising `BUS_OUT` would trip them.
+   that drifts out latches the channel off. After a jump, step 6 does. Earlier, the slow-rising `BUS_OUT` would trip them.
 5. Read CURRENT and VBUS on a timer at that rate. Multiply CURRENT by the calibration gain and VBUS by 1.00301. Power is
    the product. Reading 16 channels takes at least 102 µs of SPI time.
    Leave 25 ns between one `CS_N` going high and the next going low, so two channels never drive `MISO` together.
-6. **When `FAULT_N` or `ALERT_N` goes low, take `EN` low at once**, from an interrupt. Then read DIAG_ALRT and start again from step 1. After a bus voltage jump this is what keeps Q1 off.
+6. **When `FAULT_N` or `ALERT_N` goes low, take `EN` low at once**, from an interrupt. Then read DIAG_ALRT. After a bus voltage jump this is what keeps Q1 off.
+   **Retry automatically only after an overload:** DIAG_ALRT shows SHNTOL (bit 6), neither BUSOL (bit 4) nor BUSUL (bit 3), and `FAULT_N` did not go low. In every other case leave the channel off until the
+   operator or the system decides, because `FAULT_N` looks the same after a short and after a bus voltage fault. A retry waits until Q1 has cooled, is limited to a few tries, and starts from step 1.
 7. **Never read DIAG_ALRT while `EN` is high**, not even to poll for new data. The read releases a latched alert and Q1
    turns back on into the short. After a trip, take `EN` low first. Then read it:
    without that read, U2 holds the channel off.
@@ -230,12 +232,11 @@ at the 10 Hz setting below, where noise is lowest.
 
 ## Open Risks
 
-- **A start into full load is not proven above 39.5 V (E).** Requirement `TURNON-VMAX` is not met. With a constant 6 A load and 200 µF, Q1 leaves its safe operating area if
-  the bus is above that. The specified bus ends at 37.8 V, but U1 can still turn on up to 45 V. A resistive load passes there. **Decide before release:** accept it, allow
-  less load capacitance, or have loads start light.
+- **Do not start into full load above 39 V (E).** With a constant 6 A load and 200 µF, Q1 leaves its safe operating area just above 39.5 V.
+  The specified bus ends at 37.8 V, but U1 can still turn on up to 43.67 V. A resistive load passes to 45 V.
 - **After a bus voltage jump the channel can still turn itself back on.** U2 latches only if one bus conversion finds `BUS_OUT` below 9.9 V or above 38.5 V. If U1 cuts off first and the load
   leaves `BUS_OUT` between the two, it does not latch, however long the fault lasts. When the bus returns, U1 turns Q1 on, cannot see a short during the ramp, and U2 is still at its slower telemetry
-  setting. **Decide before release:** rely on firmware step 6, or add a small hardware latch on `FAULT_N`.
+  setting. This is accepted: there is no hardware latch, so **firmware step 6 is required, not optional**.
 - **The bus alert has 0.7 V of room at the lowest bus.** Whether a cable short on another channel can pull `BUS_OUT` that low for a whole conversion is not analyzed.
 - **Load cable length: an assumption, not a hard limit.** The cable-short results assume at least 12 ft of closely spaced heavy
   wire, estimated at 1.56 µH and 24 mΩ. A shorter cable works normally, but a short at its far end is harsher.

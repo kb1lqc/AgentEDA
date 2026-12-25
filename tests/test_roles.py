@@ -77,12 +77,12 @@ def test_a_swapped_shunt_fails_the_report_and_the_netlist_check(tmp_path, monkey
     monkeypatch.setattr(report, "ROOT", root)
     assert report.main([BLOCK.name]) == 1
     out = capsys.readouterr().out
-    assert "FAIL parts: role SHUNT" in out and re.search(r"FAIL: \S+ 57 of 58 requirements met, but the margins are not for", out)
+    assert "FAIL parts: role SHUNT" in out and re.search(r"FAIL: \S+ 58 of 58 requirements met, but the margins are not for", out)
     assert "not for the parts of the block" in (root / "out/report" / f"{BLOCK.name}.md").read_text()
 
 
 def test_a_what_if_only_notes_it(capsys):
-    assert report.main([BLOCK.name, "--design", "r_alert_ohm=12000.0"]) == 1  # TURNON-VMAX, a known fail
+    assert report.main([BLOCK.name, "--design", "r_alert_ohm=12000.0"]) == 0
     assert "NOTE role R_ALERT" in capsys.readouterr().out
 
 

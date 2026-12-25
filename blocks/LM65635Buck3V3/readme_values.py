@@ -52,7 +52,8 @@ def values(A, results):
         "ilim_hi": reg.param("ihs_lim_full").max,
         "p_loss": p, "theta_jb": reg.param("rth_jb").typ, "tj_hi": A.tj(ta),
         **{f"theta_at_{a}": math.floor((ta - a) / p) for a in (40, 50, 60)}, "theta_50": (ta - 50) / p,  # a limit: rounded down
-        "ci_one_uf": A.SEL_IN.capacitance_at(vi).typ * 1e6, "ci_hi_uf": A.SEL_IN.capacitance_at(D["vin_hi_v"]).typ * 1e6, "ci_k": A.c_factors(A.SEL_IN)[0],
+        "ci_one_uf": A.cin_one(vi)[1] * 1e6, "ci_hi_uf": A.cin_one(D["vin_hi_v"])[1] * 1e6, "ci_min_uf": A.cin_one(D["vin_hi_v"])[0] * 1e6, "ci_k": A.cin_one(vi)[0] / A.cin_one(vi)[1],
+        "ci_h_mm": A.CAP_IN.param("height").max * 1e3,
         "ci_lo_uf": A.cin(vi) * 1e6, "ci_f_khz": fi * 1e-3, "ci_d": vo / vi, "ci_half": A.v_ripple_in(vi, vo, fi, A.cin(vi)) / 2,
         "ci_worst": results["CIN-RIPPLE"]["limit_si"] - results["CIN-RIPPLE"]["margin"].min, "ci_rms": A.i_cin(), "ci_rise": A.cin_rise(),
         "i_in": A.VOUT.max * D["iout_max_a"] / D["eff_min"] / D["vin_lo_v"], "vout_hi": A.VOUT.max,

@@ -37,9 +37,9 @@
 #   ask Vishay to confirm it and to say how many pulses).
 # CHOSEN 2026-12-22 WHILE THE ENGINEER WAS AWAY (all for review): ladder 169 k / 19.6 k / 5.76 k, 0.1 % (engineer 2026-12-23, OV-RELEASE); the rows that
 #   said 40 degC are judged at 70 degC; new rows OV-RISE-MAX, DIV-I-MAX, DIV-I-MIN, START-BLANK, CUR/VBUS/PWR-ERR-BOL.
-# KNOWN FAILS: TURNON-VMAX (found 2026-12-25; the engineer decides). It passed with 0 V of margin only because the ramp came from DS eq. 3, which averages the
-#   gate's rise. At the real slope the slow corner is slower: a start with 6 A of constant-current load is proven over the whole bus range
-#   (TURNON-SOA), but not up to ov_top_v. Faster ramps break ALERT-START, so the ways out are a smaller cload_f, less load at start, or a higher i_alert_a.
+# DECIDED 2026-12-25 BY THE ENGINEER: TURNON-VMAX asks for v_start_max_v, 39 V, above the highest specified bus (was ov_top_v, 45 V, a goal set high to see what is
+#   achievable). It had passed only because the ramp came from DS eq. 3, which averages the gate's rise. A start with 6 A of constant-current load is proven to 39.5 V.
+#   The TPS48000 can still turn on up to its highest OV trip (OV-RISE-MAX), below ov_top_v; there only a resistive load is proven.
 # DECIDED 2026-12-24 BY THE ENGINEER: the ERA-3AEB and ERJ-3EKF factors that held the solder-heat limit now also hold the endurance test
 #   limit (1000 h at rated voltage; eda.resistor, stage aged), and TCR counts from 20 degC, where the tolerance is measured. The shunt is not
 #   part of this (OI-eol).
@@ -61,9 +61,10 @@
 # DECIDED 2026-12-25 BY THE ENGINEER: a gentler start (R_GATE 150 kohm), and no restart by itself after a bus voltage fault. The TPS48000 does restart by itself
 #   when the bus returns, so the INA229 holds it off: its latched alert also watches BUS_OUT (v_buvl_v, v_bovl_v; the four BUS- rows). The
 #   latch needs BUS_OUT outside v_buvl_v to v_bovl_v at one bus conversion. A slow drift always does that. A step need not, however long it lasts: when the TPS48000
-#   cuts off first and the load leaves BUS_OUT between the two limits, or the bus is back before U_MON converts, Q1 turns back on: OI-restart (the engineer: accept
-#   with the firmware rule, or add a hardware latch on FAULT_N; found 2026-12-25 by independent review).
-#   FIRMWARE MUST: take EN low as soon as FAULT_N goes low (interrupt), read DIAG_ALRT, and start again only from the first step.
+#   cuts off first and the load leaves BUS_OUT between the two limits, or the bus is back before U_MON converts, Q1 turns back on. The engineer
+#   accepted this 2026-12-25: no hardware latch on FAULT_N, the firmware rule below is what keeps the channel off (closes OI-restart).
+#   FIRMWARE MUST: take EN low as soon as FAULT_N goes low (interrupt), read DIAG_ALRT, and start again only from the first step. Automatic retry only
+#     when DIAG_ALRT shows SHNTOL without BUSOL or BUSUL and FAULT_N stayed high: FAULT_N alone does not tell a short from a bus voltage fault.
 #   FIRMWARE MUST: BUVL 0 and BOVL at reset before every turn-on; the two limits only after the first full telemetry cycle.
 # FIRMWARE MUST, before every turn-on: set ADCRANGE 0, 50 us shunt-only conversions, SOVL at i_alert_a, ALATCH on. SHORT-ON-TJ
 #   has no protection without it: read every one of these registers back and refuse to raise EN when any differs. After PGOOD_N
@@ -204,8 +205,8 @@ unit = ""
 
 [[req]]
 id = "TURNON-VMAX"
-statement = "Largest bus voltage (0.5 V grid from 12 V) up to which every turn-on case passes Tj and SOA, at or above ov_top_v, the highest bus at which OV can still allow turn-on (ESTIMATE)"
-limit = "design:ov_top_v"
+statement = "Largest bus voltage (0.5 V grid from 12 V) up to which every turn-on case passes Tj and SOA, at or above v_start_max_v (ESTIMATE)"
+limit = "design:v_start_max_v"
 unit = "V"
 
 [[req]]
@@ -274,7 +275,7 @@ unit = "A"
 
 [[req]]
 id = "OV-RISE-MAX"
-statement = "OV rising trip, worst corner, at or below ov_top_v (45 V), the highest bus the turn-on is proven for (0.1 % divider)"
+statement = "OV rising trip, worst corner, at or below ov_top_v (45 V), the highest bus a turn-on into a resistive load is proven for (0.1 % divider)"
 limit = "design:ov_top_v"
 unit = "V"
 
