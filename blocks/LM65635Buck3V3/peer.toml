@@ -4,19 +4,19 @@
 date = "2026-12-26"
 reviewer = "fresh read-only agent"
 checked = [
-    "netlist (kicad-cli kicadsexpr) HEAD sheet vs working sheet: nets, pins, pin functions and types equal; only Sheetfile path strings differ",
-    "outside lib_symbols the sheet is unchanged (parsed comparison)",
-    "python3 -m eda.sheet_symbols: all 24 embedded symbols match the library; pin number, name, type and unit unchanged against HEAD (PTS810 unit 0 to 1, a single-unit symbol)",
-    "rendered sheet (kicad-cli pdf, pdftoppm) viewed, old and new",
-    "L1 dot at pin 1, pin 1 on SW: xal60xx.pdf p.4 (start lead to high dv/dt)",
-    "U1 pins against component.toml [[pin]] names (Table 5-1 cites; datasheet page not re-rendered, pins unchanged from HEAD)",
+    "GCM188 note of rated_v_ds (zero-to-peak with AC on DC, peak-to-peak for AC or pulses, each within rated DC voltage; page number): GCM188R71H104KA57-01A p.12 (page image), Rating 3. Applied Voltage, 1-1 (1)",
+    "GCM21B note of rated_v_ds (zero-to-peak with AC on DC, peak-to-peak for AC or pulses, each within rated DC voltage; page number): GCM21BR72A104KA37-01A p.12 (page image), Rating 3. Applied Voltage, 1-1 (1)",
+    "GCM32E note of rated_v_ds (zero-to-peak with AC on DC, peak-to-peak for AC or pulses, each within rated DC voltage; page number): GCM32ER71C226ME19-01A p.13 (page image), Rating 3. Applied Voltage, 1-1 (1)",
+    "req_vin_pk: vin_pk_v 60 V (highest VIN, transients included) against the lowest of rec_vin_100ms 70 V, abs_vin 72 V, CKG57 rated_v 100 V, GCM21B catalog 100 V; margin 10 V before and after: component.toml rows, analysis.py, eda.report (TI and TDK pages not opened again)",
+    "eda.report and eda.coverage at HEAD (copy) against working tree: every requirement margin identical, 0 OPEN; only the ac_peak lines left the coverage list",
+    "change text in lifecycle.toml and README changelog line against git diff HEAD: true",
 ]
 risks = []
 
 [design.files]
 "requirements.toml" = "28c47575ac939de6584783d8fd9dbae81dc46ec9c45a2a3986a1f513af18ca8a"
-"topology.toml" = "595173c33222c472bc2573fc1cb3f9bc9d4b9ddb8d2e23767ce0ac041832c44e"
-"analysis.py" = "0ec3a61d2cd9fbbcad7c2d1b4c2300255c7b96e1057767d4d0274273032ae7eb"
+"topology.toml" = "dad3c0aeb0f7ff99899ff0378def66d88558432ca448e5dfac604bab8be69df3"
+"analysis.py" = "336f8fd25e726ece66e282fe7d6598234a58fce08ebef63b552f5c746213ce59"
 "test_LM65635Buck3V3.py" = "62a4b9c37bde9b76245435ce307267fef3846301c8accb349bc42fe889c0b67c"
 "LM65635Buck3V3.kicad_sch" = "ecb515abe33609de43e74d040faeedae86643a96b026ff47935fe4fdd3242727"
 

@@ -23,3 +23,9 @@ n = 1
 date = "2026-12-26"
 text = "Symbols on the sheet redrawn from the library's own drawings, made from the datasheets; no part, value or connection changed. The note on the jack no longer says that it has no 3D model"
 hash = "0b77010e686822c8d7b19ee5a233d2e0c1a146a5fcb7cbc0632e102d1d5fcccf"
+
+[[rev.change]]
+n = 2
+date = "2026-12-26"
+text = "Coverage list only: the separate AC peak entry for the 0603 capacitors is gone, because their rated voltage already limits the peak; no part, value or connection changed"
+hash = "ff4f160f0fe62705bab8df024922420d614b6d75cfd4cb330519d4f978483d5f"

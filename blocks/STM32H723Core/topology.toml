@@ -416,7 +416,6 @@ t_read_max_s = "engineer 2026-12-24 (/grill-block): every channel at 5 kHz, the 
 "STM32H723ZET6:vrefbuf_vdda_degraded_v010" = "reference setting or degraded mode not used: VSCALE 000 (2.5 V), rail above 2.8 V; owner: firmware"
 "STM32H723ZET6:vrefbuf_vdda_degraded_v011" = "reference setting or degraded mode not used: VSCALE 000 (2.5 V), rail above 2.8 V; owner: firmware"
 "GCM188:self_heating" = "rail and reset capacitors carry no AC or pulse load; the crystal capacitors swing by V3V3 at most, on a 100 V C0G part; owner: module"
-"GCM188:ac_peak" = "rail and reset capacitors carry no AC or pulse load; the crystal capacitors swing by V3V3 at most, on a 100 V C0G part; owner: module"
 "ERJ-3EKF:v_overload" = "overload test voltage, far above the 3.3 V rail; owner: module"
 "ERJ-3EKF:rcwv_rule" = "formula rating, far above the 3.3 V rail; owner: module"
 

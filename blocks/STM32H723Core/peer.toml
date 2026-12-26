@@ -4,20 +4,18 @@
 date = "2026-12-26"
 reviewer = "fresh read-only agent"
 checked = [
-    "netlist (kicad-cli kicadsexpr) HEAD sheet vs working sheet: nets, pins, pin functions and types equal; only Sheetfile path strings differ",
-    "outside lib_symbols the sheet is unchanged (parsed comparison)",
-    "python3 -m eda.sheet_symbols: all 24 embedded symbols match the library; pin number, name, type and unit unchanged against HEAD (PTS810 unit 0 to 1, a single-unit symbol)",
-    "rendered sheet (kicad-cli pdf, pdftoppm) viewed, old and new",
-    "D1 cathode pin 1 on GND, anode pin 2 to R4, arrows emitting: 150060RS75000.pdf p.1",
-    "Y1 terminals 1 and 3 on OSC_IN/OSC_OUT, case pins 2 and 4 on GND: ABM8.pdf p.2",
-    "SW1, SW2 normally-open push button symbol, pins 1 and 2 against component.toml (PTS810 datasheet PDF not present here, page not looked at)",
-    "U1 three units, 144 pins: numbers, names, types, units unchanged from HEAD",
+    "GCM188 note of rated_v_ds (zero-to-peak with AC on DC, peak-to-peak for AC or pulses, each within rated DC voltage; page number): GCM188R71H104KA57-01A p.12 (page image), Rating 3. Applied Voltage, 1-1 (1)",
+    "GCM21B note of rated_v_ds (zero-to-peak with AC on DC, peak-to-peak for AC or pulses, each within rated DC voltage; page number): GCM21BR72A104KA37-01A p.12 (page image), Rating 3. Applied Voltage, 1-1 (1)",
+    "GCM31C note of rated_v_ds (zero-to-peak with AC on DC, peak-to-peak for AC or pulses, each within rated DC voltage; page number): GCM31CR71E475KA55-01A p.13 (page image), Rating 3. Applied Voltage, 1-1 (1)",
+    "removed exclusion covered GCM188 capacitors only (3.3 V rails, reset, crystal); GCM188:rated_v_ds still listed under stress: topology.toml, eda.coverage",
+    "eda.report and eda.coverage at HEAD (copy) against working tree: every requirement margin identical, 0 OPEN; only the ac_peak lines left the coverage list",
+    "change text in lifecycle.toml and README changelog line against git diff HEAD: true",
 ]
 risks = []
 
 [design.files]
 "requirements.toml" = "68bd87576d940c0e47de610710fd5cbc67975f5c8cb7ca78f5a2cee7309533dd"
-"topology.toml" = "915b70eb4da44df5ba2609708aff624a021ab6590d4a43d689a7ca2caa44f171"
+"topology.toml" = "8974fdb7ce01be19ce3c05d4dca9fb495da8bbf4cbcee89ed2120247e10cf95b"
 "analysis.py" = "a153062c8a7da1f00eaf0abf8e16bdfbf15b46824ffa5f7d930c0dafad6adeeb"
 "test_STM32H723Core.py" = "7b19dbd8d3e6e66420bd6d9d6fc8907d1ad801fc344cc796287d9cafe37a6831"
 "STM32H723Core.kicad_sch" = "5c8ce7bd3136bc1e52e1386a28a472ed037364f4f0838f7be29ef95abd456393"

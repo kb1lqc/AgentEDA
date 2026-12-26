@@ -4,21 +4,17 @@
 date = "2026-12-26"
 reviewer = "fresh read-only agent"
 checked = [
-    "old (HEAD) and new netlists equal: nets, pin numbers, pin names, pin types, values, footprints, fields (kicad-cli netlist)",
-    "D1 pins 1-10 (D1+, D1-, GND 3/8, D2+, D2-, NC 6/7/9/10) and straight-through wiring: tpd4e05u06 p.4",
-    "J1 pins 1-6, 8 and LED anode/cathode 9-12 against schematic 009: ARJM11 p.16",
-    "Y1 pins 1-4: ASEseries p.5",
-    "U1 pin numbers and names against component.toml; pins 1-27 table text: dp83826e p.4-8",
-    "sheet text before/after: only the jack remark 'No 3D model' removed; part folder now holds the .step and [model]; sheet rendered and read",
-    "eda.report: 26 of 26 met",
-    "redrawn J1 symbol: TD+/TCT/TD- and RD+/RCT/RD- transformers, 75 ohm from each cable-side centre tap to the common node, capacitor from that node to CHS_GND pin 8 (chokes, spare pairs, LEDs omitted on purpose): ARJM11 p.16, schematic 009",
-    "redrawn sheet: netlist (nets, pin numbers, names, types, values, footprints, fields) identical to HEAD; sheet rendered and reads cleanly",
+    "GCM188 note of rated_v_ds (zero-to-peak with AC on DC, peak-to-peak for AC or pulses, each within rated DC voltage; page number): GCM188R71H104KA57-01A p.12 (page image), Rating 3. Applied Voltage, 1-1 (1)",
+    "GCM31C note of rated_v_ds (zero-to-peak with AC on DC, peak-to-peak for AC or pulses, each within rated DC voltage; page number): GCM31CR71E475KA55-01A p.13 (page image), Rating 3. Applied Voltage, 1-1 (1)",
+    "removed exclusion covered GCM188 capacitors only (rails, bias, centre taps); GCM188:rated_v_ds still listed under stress; CHASSIS-ESD still limits C_CH to its own 630 V rating (GCM31B, untouched): topology.toml, requirements.toml, eda.report",
+    "eda.report and eda.coverage at HEAD (copy) against working tree: every requirement margin identical, 0 OPEN; only the ac_peak lines left the coverage list",
+    "change text in lifecycle.toml and README changelog line against git diff HEAD: true",
 ]
 risks = []
 
 [design.files]
 "requirements.toml" = "b1907d6102e679e41582f2de660735ed4c3d4275cd2572c182091f2216a794aa"
-"topology.toml" = "fb803319d2bf54636c18d7b7e7b26c778e5321aa187fee00e469a719cd49c5c7"
+"topology.toml" = "4a7fb609c4b0613e3b37d6f35730b965b9de07e736fa2352131145ed17d07fc3"
 "analysis.py" = "9018cd07753516659607f5fa5a36e90fb0809d4d36d97a8e3ddfa7bf2de518a7"
 "test_DP83826EthernetPort.py" = "7ba1e979155f3c6828504e8e7908eddd39360c7bf38dba1e033dd20d28b3e13e"
 "DP83826EthernetPort.kicad_sch" = "f3df7a068e1b4b25834d916bbbd932ef94b70f412bcc327fcd3dcc248d434525"

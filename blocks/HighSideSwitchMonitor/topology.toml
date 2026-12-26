@@ -440,6 +440,5 @@ shunt_pulse_rise_c = "ESTIMATE: same calculator: the energy falls on a straight 
 "INA229AIDGS:iin_abs" = "the shunt Kelvin taps carry no fault current; owner: board"
 "WSK2512:max_working_voltage" = "formula rating across the element, tens of mV at 6 A, cannot fail; owner: module"
 "GCM188:self_heating" = "100 nF on a 3.3 V rail has no AC or pulse load; owner: module"
-"GCM188:ac_peak" = "100 nF on a 3.3 V rail has no AC or pulse load; owner: module"
 "ERJ-3EKF:v_overload" = "overload test voltage, far above any voltage across these resistors; owner: module"
 "ERJ-3EKF:rcwv_rule" = "formula rating, far above any voltage across these resistors; owner: module"

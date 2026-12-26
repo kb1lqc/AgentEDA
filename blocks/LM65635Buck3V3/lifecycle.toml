@@ -38,3 +38,9 @@ n = 4
 date = "2026-12-26"
 text = "Symbols on the sheet redrawn from the library's own drawings, made from the datasheets; no part, value or connection changed"
 hash = "1b18eac24b0bd664f80ff834bd30c81bee51879f7da7b7ad828f90e7375b4d4b"
+
+[[rev.change]]
+n = 5
+date = "2026-12-26"
+text = "Input voltage check reads the capacitors' rated voltage as the peak limit, without a separate AC row; no part, value, connection or margin changed"
+hash = "b9d2027371a0ae57c5a357d66c9b73d9fa41d9a13406edb0b7c931289f853844"

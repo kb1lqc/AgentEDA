@@ -28,7 +28,7 @@
 #     (0.1 uF, 50 VDC, DS p.14 section 5 of the X7R sheet); no number is printed, so nothing is stored as a bound (see dc_bias).
 #     capacitance_worst_pct/_ppm exclude it.
 #   - AC voltage characteristic: text only. Self-heating (below 20 degC at 25 degC ambient, rated voltage below 100 VDC) and the
-#     AC peak rule are stored (self_heating, ac_peak); the self-heating row applies to the 16 V X7R part only.
+#     AC peak rule are stored (self_heating, note of rated_v_ds); the self-heating row applies to the 16 V X7R part only.
 #   - Aging (capacitance decrease with time): DS p.15 (X7R sheet, section 6) and DS p.16 (C0G sheet), text only; no rate printed.
 #   - Operating temperature range is a single row (-55 to 125 degC); no derating curve is printed.
 #   - L/W/T tolerance class: the X7R sheet is L 3.2+/-0.3, W 2.5+/-0.2, T 2.5+/-0.2; the C0G sheet is 3.2/2.5/2.5 +/-0.15. The
@@ -529,7 +529,7 @@ max_ref    = "2"
 unchecked  = "the generated rated_voltage check applies the catalog rated voltage of the selected part; this per-part row duplicates it (owner: module)"
 conditions = "Voltage between pin 1 and pin 2 (non-polarized; either polarity)"
 cite       = "DS p.2, Rated Value, Rated Voltage (DC 16V)"
-note       = "DS prints DC 16V with no MIN/MAX label. Stored symmetric (min -16, max 16) because the part is non-polarized. The wrapper checks the catalog rating, not this row."
+note       = "DS prints DC 16V with no MIN/MAX label. Stored symmetric (min -16, max 16) because the part is non-polarized. The wrapper checks the catalog rating, not this row. The limit applies to the peak, not the DC average: zero-to-peak with AC on DC, peak-to-peak for AC or pulses (DS p.13, Rating 3. Applied Voltage, 1-1 (1))."
 
 [param.tolerance_ds]
 parts = ["GCM32ER71C226ME19"]
@@ -883,17 +883,6 @@ unit       = ""
 conditions = "DC voltage applied"
 cite       = "DS p.14, Rating 5. DC Voltage and AC Voltage Characteristic (example figure)"
 note       = "X7R loses capacitance under DC bias; the DS example curve (0.1 uF, 50 VDC sample) shows a large loss approaching rated voltage; it is an example, not a rating for this part. capacitance_worst_pct/_ppm exclude it: do not use capacitance_worst_pct as an in-circuit minimum."
-
-[param.ac_peak]
-parts = ["GCM32ER71C226ME19"]
-name       = "AC or pulse voltage: peak-to-peak (and zero-to-peak with DC) within the rated DC voltage"
-kind       = "rec_op"
-scope      = "na"
-text       = "Vp-p <= rated DC voltage; AC superimposed on DC: zero-to-peak <= rated DC voltage"
-unit       = ""
-conditions = "AC or pulse voltage applied"
-cite       = "DS p.13, Rating 3. Applied Voltage, 1-1 (1)"
-unchecked  = "AC/pulse waveform is not modelled by the DC net-voltage check; owner: module"
 
 # X7R dielectric rows (dielectric X7R, Murata public code R7 / X7R (EIA)). Source: the X7R reference sheet
 # GCM32ER71C226ME19-01A (DS p.2). Every 1210 directory lists these rows.

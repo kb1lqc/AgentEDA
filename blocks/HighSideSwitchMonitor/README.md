@@ -4,7 +4,7 @@
 One channel of a power distribution board: a high-side switch with overload and short-circuit protection, and a current, voltage and
 power measurement over SPI. Both use the same shunt, R10.
 
-**Draft, version 1.11.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 58 of 58 [requirements](requirements.toml) are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
+**Draft, version 1.12.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 58 of 58 [requirements](requirements.toml) are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
 
 | Specification | Value |
 |---|---|
@@ -271,6 +271,7 @@ at the 10 Hz setting below, where noise is lowest.
 
 | Version | Date | Change |
 |---|---|---|
+| 1.12 | 2026-12-26 | Coverage list only: the separate AC peak entry for the 0603 capacitors is gone, because their rated voltage already limits the peak; no part, value or connection changed |
 | 1.11 | 2026-12-26 | Symbols on the sheet redrawn from the library's own drawings, made from the datasheets; no part, value or connection changed |
 | 1.10 | 2026-12-25 | Start limit 39 V, checked by TURNON-VMAX. |
 | 1.9 | 2026-12-25 | Gate resistor 150 kΩ in place of 100 kΩ. INA229 bus limits at 38.4 V and 9.95 V, so its latched alert trips before the TPS48000 turns off and on by itself. |
