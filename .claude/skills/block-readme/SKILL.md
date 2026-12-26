@@ -60,7 +60,8 @@ Outside the theory, keep a sentence only if removing it could make someone wire,
 Leave out:
 - derivations and secondary equations: they go in `ANALYSIS.in.md` (`docs/BLOCK_ANALYSIS.md` has the format), linked from the README;
 - textbook background that does not explain this block, and the history of a value (the basis is in `topology.toml`);
-- parts lists, full margin tables, contents, revision history;
+- parts lists, full margin tables, contents;
+- a changelog: the script writes it at the end of the page from `eda.lc change`. Do not refer to earlier versions in the text;
 - margins that are comfortable, the same fact twice, and any sentence about the document itself.
 
 ## Judgment

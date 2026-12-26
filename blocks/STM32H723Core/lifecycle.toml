@@ -11,3 +11,19 @@ to = "Draft"
 who = "eda.lc"
 date = "2026-12-24"
 reason = "new block from /grill-block 2026-12-24: requirements and topology approved; no analysis or sheet yet"
+
+[[rev.change]]
+n = 0
+date = "2026-12-24"
+text = "First version."
+
+[[rev.change]]
+n = 1
+date = "2026-12-24"
+text = "Resistors are judged with the endurance test limit."
+
+[[rev.change]]
+n = 2
+date = "2026-12-25"
+text = "100 nF at VREF. The board may add at most 100 nF there, was 200 nF."
+hash = "495ea281a44a363795795efb80a0bc6a113ed00c6925f62a7f7ae336c487a0f7"

@@ -229,6 +229,8 @@ def test_updates_name_what_matters_to_the_board(tmp_path):
     (blk / "requirements.toml").write_text('[[req]]\nid = "A"\nstatement = "a"\nlimit = 1\nunit = "V"\n')
     (blk / "README.in.md").write_text("# Blk\n\n## Firmware\n\nx\n\n## Open Risks\n\ny\n")
     (prt / "component.toml").write_text('[part]\nmpn = "P1"\n[param.v_max]\nmax = 40\nunit = "V"\nnote = "a"\n')
+    log = '[[rev]]\nn = 1\nstate = "Draft"\n[[rev.change]]\nn = 0\ndate = "2026-12-01"\ntext = "First version."\n'
+    (blk / "lifecycle.toml").write_text(log)
     git("init", "-q"), git("add", "-A"), git("commit", "-qm", "one")
     (folder / "board.toml").write_text('name = "Brd"\n[[block]]\nname = "Blk"\nas = "X"\n')
     (folder / "parts.lock").write_text("# x\nP1@1 /X/ U1\nGONE LFS@1 / J1\n")
@@ -244,10 +246,12 @@ def test_updates_name_what_matters_to_the_board(tmp_path):
     edit(blk / "requirements.toml", "limit = 1", "limit = 2")
     edit(blk / "README.in.md", "\nx\n", "\nz\n")
     (blk / "Blk.kicad_sch").write_text(sheet.format(' (hierarchical_label "EN" (shape input) (at 0 9 0))'))
+    (blk / "lifecycle.toml").write_text(log + '[[rev.change]]\nn = 1\ndate = "2026-12-02"\ntext = "Enable input."\n')
     git("commit", "-qam", "two")
     text = board_updates.run(folder, root)[2]
-    for want in ("port `EN` added", "`v_max` changed: max 40 V → max 36 V", "`i_a` changed: 6 → 5", "`A` changed: 1 → 2 V", "README changed in: Firmware\n"):
+    for want in ("port `EN` added", "`v_max` changed: max 40 V → max 36 V", "`i_a` changed: 6 → 5", "`A` changed: 1 → 2 V", "README changed in: Firmware\n", "- **1.1** (2026-12-02): Enable input."):
         assert want in text
+    assert "First version" not in text
     lock.write_text('{"agenteda": "%s"}' % ("0" * 40))
     with pytest.raises(ValueError, match="not in this AgentEDA clone"):
         board_updates.updates(folder, root)

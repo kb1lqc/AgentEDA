@@ -3,7 +3,7 @@
 
 An STM32H723ZET6 microcontroller that runs from one 3.3 V rail, with SPI, USB, Ethernet, debug, a voltage reference and 90 free I/O pins and two analog inputs.
 
-**Draft, revision 1.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 15 of 15 [requirements](requirements.toml) are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
+**Draft, version 1.2.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 15 of 15 [requirements](requirements.toml) are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
 
 ```mermaid
 flowchart LR
@@ -192,3 +192,11 @@ t_{edge} = 2.2\,(R_{pin} + R_1)\,C_{bus} = 2.2 \cdot 84\,Ω \cdot 145\,pF = 26.9
 - With the full board capacitance on `VREF`, measure how long it takes to fall by 1 V after ENVR = 0 and HIZ = 0. Use a longer wait than that in firmware step 6.
 - Measure the crystal drive: at most 100 µW.
 - Measure the board temperature at the chip with everything running: at most 70 °C.
+
+## Changelog
+
+| Version | Date | Change |
+|---|---|---|
+| 1.2 | 2026-12-25 | 100 nF at VREF. The board may add at most 100 nF there, was 200 nF. |
+| 1.1 | 2026-12-24 | Resistors are judged with the endurance test limit. |
+| 1.0 | 2026-12-24 | First version. |

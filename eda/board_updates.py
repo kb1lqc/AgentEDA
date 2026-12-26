@@ -103,10 +103,13 @@ def part_changes(old, d):
 
 
 def lifecycle(old, d):
-    """A new revision, or a new state of the latest one."""
-    last = [(t.get("rev") or [{}])[-1] for t in old.toml(d / "lifecycle.toml")]
+    """The changelog entries the board does not have yet, and a new revision or state."""
+    texts = old.toml(d / "lifecycle.toml")
+    last = [(t.get("rev") or [{}])[-1] for t in texts]
+    seen = {v for v, *_ in lc.changelog(texts[0].get("rev", []))}
+    new = [f"**{v}** ({date}): {text}" for v, date, text in lc.changelog(texts[1].get("rev", [])) if v not in seen]
     then, now = ((f"revision {r['n']}, {r['state']}" if r else "none") for r in last)
-    return [f"lifecycle: {then} → {now}"] if then != now else []
+    return new + ([f"lifecycle: {then} → {now}"] if then != now else [])
 
 
 def updates(folder, root=ROOT):
@@ -117,7 +120,7 @@ def updates(folder, root=ROOT):
     found, parts, index = {}, set(), lc.mpn_index(root)
     for name in sorted({b["name"] for b in cfg["block"]}):
         d = root / "blocks" / name
-        found[f"Block {name}"] = block_changes(old, d) + lifecycle(old, d)
+        found[f"Block {name}"] = lifecycle(old, d) + block_changes(old, d)
         if (d / "topology.toml").is_file():
             parts |= {find(p, root)[0] for p in block_parts(read_toml(d / "topology.toml"))}
     for mpn in sorted({e[0] for e in lc.read_lock(folder / "parts.lock")}):

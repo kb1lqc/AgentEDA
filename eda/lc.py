@@ -9,6 +9,10 @@ revision is frozen: when its hash no longer matches the content, `status` fails 
 `revise`, which opens revision N+1 in Draft. Review marks and lifecycle.toml are not content, so marking rows
 never breaks a release.
 
+A block also has a version, <revision>.<change>, such as 2.3: the third design change within revision 2. Every change of a block's content
+gets one line of changelog (`change`), and `status` fails while one is missing. The block's README shows the version and the changelog; a board
+records the versions it uses. A frozen revision takes no change: `revise` first, which starts N.0.
+
 Rollup: an item's effective state is no higher than the lowest state of the parts it uses (RANK; Deprecated and
 Obsolete rank below Draft). A block uses the parts its topology.toml names; a board the parts in its parts.lock and
 the blocks in its board.toml.
@@ -16,6 +20,8 @@ the blocks in its board.toml.
     python -m eda.lc status [<item> ...]              states, effective states, frozen-hash check (exit 1 on a break)
     python -m eda.lc promote <item> <State> [--who <login>] [--reason <text>]    the engineer only
     python -m eda.lc revise <item> [--who <login>] [--reason <text>]
+    python -m eda.lc change <Block> --text "<what changed and why>"    the next version of a Draft or InReview block
+    python -m eda.lc change <Block> --amend [--text "<text>"]           same version: more of the change just recorded, or a note reworded
     python -m eda.lc where-used <item>
     python -m eda.lc board <Board>                    effective state and the items holding it down
     python -m eda.lc dscheck <item> <pdf>             a changed datasheet opens a new Draft revision
@@ -113,6 +119,8 @@ def write(it, revs):
         out.append("")
         for h in r.get("history", []):
             out += ["[[rev.history]]"] + [f"{k} = {_q(h[k])}" for k in ("from", "to", "who", "date", "reason")] + [""]
+        for c in r.get("change", []):
+            out += ["[[rev.change]]", f"n = {c['n']}", *(f"{k} = {_q(c[k])}" for k in ("date", "text", "hash") if c.get(k)), ""]
     it.file.write_text("\n".join(out), encoding="utf-8")
 
 
@@ -124,6 +132,48 @@ def start(it, who="eda.lc", reason="new item"):
     """Create lifecycle.toml with revision 1 in Draft (no-op when it exists)."""
     if not it.file.exists():
         write(it, [{"n": 1, "hash": content_hash(it), "state": "Draft", "history": [_entry("", "Draft", who, reason)]}])
+
+
+def changelog(revs):
+    """[(version, date, text)] of a block's revisions, newest first."""
+    return [(f"{r['n']}.{c['n']}", c["date"], c["text"]) for r in reversed(revs) for c in reversed(r.get("change", []))]
+
+
+def version(it):
+    """'2.3' for a block with a changelog, else its revision number."""
+    log = changelog(it.revs())
+    return log[0][0] if log else str(it.latest()["n"]) if it.latest() else "-"
+
+
+def unlogged(it):
+    """Why a block's changelog is behind its design ([] when it is not, or while the block has no sheet yet)."""
+    if it.kind != "block" or not (it.folder / f"{it.name}.kicad_sch").is_file() or not it.latest() or it.state() in FROZEN:
+        return []
+    log = it.latest().get("change", [])
+    return [] if log and log[-1].get("hash") == content_hash(it) else \
+        [f"{it.name} {version(it)}: the design changed and its changelog does not say how: python -m eda.lc change {it.name}"]
+
+
+def change(it, text, amend=False):
+    """Record a design change of a block; returns problems."""
+    if it.kind != "block" or not it.latest():
+        return [f"{it.name} is not a block with a lifecycle.toml"]
+    if it.state() in FROZEN:
+        return [f"{it.name} rev {it.latest()['n']} is {it.state()}: python -m eda.lc revise {it.name} first"]
+    revs, sha = it.revs(), content_hash(it)
+    log = revs[-1].setdefault("change", [])
+    if amend and not log:
+        return [f"{it.name} has no change to amend"]
+    if not amend and len(text.split()) < 3:
+        return ["give --text: what changed and why, in a line a user of the block understands"]
+    if not amend and log and log[-1].get("hash") == sha:
+        return [f"{it.name} {version(it)}: nothing has changed since; --amend rewords its text"]
+    if amend:
+        log[-1] |= {"hash": sha} | ({"text": text} if text else {})
+    else:
+        log.append({"n": log[-1]["n"] + 1 if log else 0, "date": datetime.date.today().isoformat(), "text": text, "hash": sha})
+    write(it, revs)
+    return []
 
 
 # ---------------------------------------------------------------- uses and rollup
@@ -305,11 +355,12 @@ def cmd_status(names, root=ROOT):
     breaks = frozen_breaks(items)
     for m in missing:
         print(f"FAIL: {m} has no lifecycle.toml")
-    for b in breaks:
+    behind = [p for it in items for p in unlogged(it)]
+    for b in breaks + behind:
         print(f"FAIL: {b}")
-    bad = len(breaks) + len(missing)
+    bad = len(breaks) + len(missing) + len(behind)
     print(f"{'FAIL' if bad else 'PASS'}: {len(items)} items, {len(breaks)} frozen revisions changed, "
-          f"{len(missing)} without lifecycle.toml")
+          f"{len(missing)} without lifecycle.toml" + (f", {len(behind)} changelogs behind" if behind else ""))
     return 1 if bad else 0
 
 
@@ -343,7 +394,8 @@ def revise(it, who, reason):
     if not who or " " in who:
         return ["give --who <login> (or set AGENTEDA_WHO)"]
     revs = it.revs()
-    revs.append({"n": revs[-1]["n"] + 1, "hash": content_hash(it), "state": "Draft",
+    first = [{"n": 0, "date": datetime.date.today().isoformat(), "text": reason or f"Revision after {version(it)}.", "hash": content_hash(it)}]
+    revs.append({"n": revs[-1]["n"] + 1, "hash": content_hash(it), "state": "Draft", "change": first if it.kind == "block" else [],
                  "datasheet_sha256": revs[-1].get("datasheet_sha256", ""),
                  "history": [_entry("", "Draft", who, reason or f"revision after rev {revs[-1]['n']}")]})
     write(it, revs)
@@ -387,7 +439,7 @@ def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
     cmd, rest = (args[0], args[1:]) if args else ("", [])
     who, reason = _who_reason(rest)
-    names = [a for i, a in enumerate(rest) if not a.startswith("--") and (i == 0 or rest[i - 1] not in ("--who", "--reason"))]
+    names = [a for i, a in enumerate(rest) if not a.startswith("--") and (i == 0 or rest[i - 1] not in ("--who", "--reason", "--text"))]
     if cmd == "status":
         return cmd_status(names)
     if cmd == "promote" and len(names) == 2 and names[1] in STATES:
@@ -398,6 +450,11 @@ def main(argv=None):
     if cmd == "revise" and len(names) == 1:
         problems = revise(item(names[0]), who, reason)
         print("\n".join(problems) or f"PASS: {names[0]} rev {item(names[0]).latest()['n']} opened in Draft")
+        return 1 if problems else 0
+    if cmd == "change" and len(names) == 1:
+        text = rest[rest.index("--text") + 1] if "--text" in rest[:-1] else ""
+        problems = change(item(names[0]), text, "--amend" in rest)
+        print("\n".join(problems) or f"PASS: {names[0]} is version {version(item(names[0]))}")
         return 1 if problems else 0
     if cmd == "where-used" and len(names) == 1:
         found = where_used(item(names[0]))

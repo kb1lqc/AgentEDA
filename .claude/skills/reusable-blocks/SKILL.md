@@ -21,6 +21,7 @@ Engineering rules: `ee-design`. Drawing rules: `schematic-style`. The files of a
 - Instance numbers go on the parent sheet (DESIGN VALUES box), never in the reference sheet.
 - Never re-arrange a block's internals on a board. Fix the reference sheet in `blocks/<Block>/`, revise it
   (`eda.lc revise`), then update the boards that use it (`eda.lc where-used`).
+- A block has a version (`eda.lc`, 1.3 is the third change of revision 1) and a changelog in its README; a board's lock file names the versions it uses.
 - A board uses a named block revision, and its analysis is of that same revision; change both together.
 - Equations come first: a result a block reports is a pure function, never inline math. Part equations are called from
   the part's `calc.py`; a block's own equation is a function in its `analysis.py`. When a second block needs it, move it

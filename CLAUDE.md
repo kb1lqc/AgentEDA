@@ -118,7 +118,9 @@ documented.
 - Parts and blocks have revisions with states Draft, InReview, Released, Deprecated, Obsolete (`eda.lc`). Run
   `eda.lc promote` only for the exact item and state the engineer named in chat, as one plain command (no `cd`, `&&`,
   `;` or pipe), with `--who` their login. The guard asks first; the engineer's approval is the release decision.
-- `status`, `where-used`, `board`, `revise` and `dscheck` are yours to run. A frozen revision whose content changed
+- A block's version is `<revision>.<change>` (1.3). After a design change of a block record it once, in a line a user of the block understands: what changed and why
+  (`eda.lc change <Block> --text "..."`), then rerun `eda.readme <Block>`. The gates fail without it. The README's Changelog comes from it: never write one by hand.
+- `status`, `where-used`, `board`, `revise`, `change` and `dscheck` are yours to run. A frozen revision whose content changed
   fails `status`; the way out is `revise`, not editing the hash.
 
 ## Analysis (`/block-report`, `/check-board`)

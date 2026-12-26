@@ -11,3 +11,24 @@ to = "Draft"
 who = "eda.lc"
 date = "2026-12-25"
 reason = "new block from /grill-block 2026-12-25: requirements and topology approved; no analysis or sheet yet"
+
+[[rev.change]]
+n = 0
+date = "2026-12-25"
+text = "First version."
+
+[[rev.change]]
+n = 1
+date = "2026-12-25"
+text = "Input capacitors chosen: two 4.7 µF, 100 V. Input ripple and capacitor heating are checked."
+
+[[rev.change]]
+n = 2
+date = "2026-12-25"
+text = "Four 47 µF, 6.3 V output capacitors in place of six 22 µF, 16 V."
+
+[[rev.change]]
+n = 3
+date = "2026-12-25"
+text = "TDK 10 µF, 100 V input capacitors and a fifth output capacitor, so both keep enough capacitance under bias (CIN-EFF, COUT-EFF)."
+hash = "df1f69f10eadeba059d3db7976b8d9becf9cf88cc83aef41e704215dc4b1283d"

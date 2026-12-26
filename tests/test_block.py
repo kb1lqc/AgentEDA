@@ -11,7 +11,7 @@ SRC = ROOT / "blocks" / "HighSideSwitchMonitor"
 def test_a_new_block_starts_at_its_requirements(tmp_path, capsys):
     (tmp_path / "blocks" / "New").mkdir(parents=True)
     assert block.main(["New"], tmp_path) == 1
-    assert "NEXT: New: requirements, 0 of 10 steps done" in capsys.readouterr().out
+    assert "NEXT: New: requirements, 0 of 11 steps done" in capsys.readouterr().out
 
 
 def test_steps_run_in_order_and_done_needs_all_of_them(tmp_path, monkeypatch, capsys):

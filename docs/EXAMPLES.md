@@ -346,7 +346,7 @@ hazards with no requirement, and values that tie the block to one board. Neither
 After your approval Claude builds the rest without being asked: analysis, schematic, figures, the README as an application note, and two reviews by agents that did
 not write the block, one of the design and one of the page. It reports the block as done only when their findings are fixed or listed for you:
 ```
-DONE: SoftStartSwitch, 10 of 10 steps; the engineer's review marks come next
+DONE: SoftStartSwitch, 11 of 11 steps; the engineer's review marks come next
 ```
 
 ### A board from blocks
@@ -369,6 +369,14 @@ Yours to do: the bus capacitors at BUS_IN, a part number for R1 (0 ohm).
 The top sheet is yours: move things, add parts, rename nets; Claude never writes to it again. The block sheets in `locked/` are copies. If one is
 edited, the next `/check-board` restores it, keeps your version in `edited/` and says what changed. To change a block, change it in AgentEDA. To have
 six channels in place of four, say so: Claude redraws the channel sheet and lists the pins to change on your top sheet.
+
+The board gets its own GitHub repository, set up by script: the schematic PDF follows every change you push, and a weekly check opens an issue when AgentEDA has changes for
+the board, with the changelog entries of its blocks:
+```
+### Block HighSideSwitchMonitor
+- **1.11** (<date>): <what changed and why>
+```
+Say "update the board" to take them over.
 
 ## 11. Check a schematic or board
 

@@ -3,7 +3,7 @@
     python -m eda.block <Block>     one line per step; stops at the first that is not done. DONE only when all are
 
 Steps: requirements, topology (eda.roles), analysis (eda.report), coverage (eda.coverage), schematic (eda.netcheck on its netlist, when
-kicad-cli is here), figures, the README and ANALYSIS drafts, the independent design review (eda.peer), the pages with what is left to write
+kicad-cli is here), figures, the README and ANALYSIS drafts, the independent design review (eda.peer), the changelog (eda.lc change), the pages with what is left to write
 in them, and the independent page review. An unmet requirement stops the run unless the engineer has it on the `# KNOWN FAILS:` line of requirements.toml. Figures, drafts, pages and review briefs are written by the run itself; nothing else is. Run it again after each step: a
 block is not finished, and not reported as finished, before it prints DONE. The engineer's review marks are a separate step after that.
 """
@@ -15,7 +15,7 @@ import tempfile
 from pathlib import Path
 from shutil import which
 
-from . import coverage, figures, netcheck, peer, readme, report, roles
+from . import coverage, figures, lc, netcheck, peer, readme, report, roles
 from .part import ROOT
 
 
@@ -82,6 +82,10 @@ def pages(d, root):
     return []
 
 
+def changelog(d, root):
+    return lc.unlogged(lc.Item(d))
+
+
 def review(scope):
     def step(d, root):
         bad = [p for p in peer.problems(d) if f"independent {scope} review" in p]
@@ -93,7 +97,7 @@ def review(scope):
 
 
 STEPS = (("requirements", requirements), ("topology", topology), ("analysis", analysis), ("coverage", rows), ("schematic", schematic),
-         ("figures", pictures), ("drafts", drafts), ("design review", review("design")), ("pages", pages), ("page review", review("page")))
+         ("figures", pictures), ("drafts", drafts), ("design review", review("design")), ("changelog", changelog), ("pages", pages), ("page review", review("page")))
 
 
 def run(d, root=ROOT):

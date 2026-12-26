@@ -733,6 +733,10 @@ block HighSideSwitchMonitor
 ```
 Not run here, because they change state:
 - `eda.lc revise <item> [--who <login>] [--reason <text>]` opens revision N+1 in Draft.
+- `eda.lc change <Block> --text "<what changed and why>"` records a design change of a block. Its version is `<revision>.<change>`: 1.3 is the third change within revision 1; `revise` starts 2.0.
+  `status` (and so the gates) fails while the block's requirements, topology, analysis or sheet differ from its last entry. `--amend` keeps the version, for more of the change just recorded or a
+  reworded note; never for a change a board may already have. The README's status line and its Changelog section come from these entries (`eda.readme`), `eda.board draw` records each block's
+  version in `locked/blocks.lock`, and `eda.board updates` quotes the entries a board does not have.
 - `eda.lc dscheck <item> <pdf>` records the datasheet's sha256; a changed datasheet opens a new Draft revision.
 - `eda.lc promote <item> <State> [--who <login>] [--reason <text>]` is the engineer's decision (the guard in section 9
   asks first). The move must be a transition (Draft->InReview->Released->Deprecated->Obsolete). To InReview it runs
@@ -1276,7 +1280,7 @@ A board is a folder with a `board.toml`, normally its own repository. `/grill-bo
 |---|---|
 | `<name>.kicad_sch`, `.kicad_pro` | The engineer's. Drawn once, never written again. |
 | `locked/*.kicad_sch` | The script's, read-only: block copies numbered for this board, and one sheet per `repeat`. |
-| `locked/blocks.lock` | The AgentEDA commit and the sha256 of each locked sheet. |
+| `locked/blocks.lock` | The AgentEDA commit, each block's version and the sha256 of each locked sheet. |
 | `<name>.pdf`, `<name>.pdf.sha256` | Every sheet as a PDF, and the fingerprint of the sheets it was plotted from. `.github/workflows/schematic-pdf.yml` plots it again on GitHub after a push of a changed sheet. |
 | `README.in.md`, `readme_values.py` | The board's application note, written by hand; `docs` renders `README.md` and `figures/`. |
 | `edited/` | An edited block sheet, saved before it is restored (git-ignored). |

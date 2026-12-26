@@ -9,7 +9,7 @@
 
 The folder is the board's own repository, or any folder; `name` in board.toml is the project's name (default: the folder's). `draw` writes <name>.kicad_sch (the top sheet)
 ONCE: from then on it is the engineer's, and no command writes to it. locked/ is always the script's: a read-only copy of each block's
-sheet, numbered for this board, one sheet per `repeat`, and blocks.lock (the AgentEDA commit and the sha256 of each sheet). So the board
+sheet, numbered for this board, one sheet per `repeat`, and blocks.lock (the AgentEDA commit, each block's version and the sha256 of each sheet). So the board
 opens in KiCad without this repository. A repeated block works like Altium's Repeat(CH, 0, 3): `as = "CH"`, `repeat = [0, 3]`,
 `sheet = "Channels"` draws the sheets CH0 to CH3 of one block file on Channels.kicad_sch. A port named in `each` becomes a net per copy
 (EN0 to EN3) and leaves the sheet as the bus EN[0..3]; every other port is shared. Change the range and draw again: the script lists
@@ -30,7 +30,7 @@ import uuid
 from collections import Counter
 from pathlib import Path
 
-from . import board_repo, kicad
+from . import board_repo, kicad, lc
 from .part import ROOT, read_toml
 
 G = 2.54
@@ -471,7 +471,8 @@ def draw(folder, root=ROOT):
         write_locked(path, text)
         print(f"wrote locked/{f}")
     git = subprocess.run(["git", "rev-parse", "HEAD"], cwd=b.root, capture_output=True, text=True)
-    write_locked(b.dir / "locked" / "blocks.lock", json.dumps({"agenteda": git.stdout.strip(), "sheets": {f: sha(t) for f, t in files.items()}}, indent=2) + "\n")
+    versions = {n: lc.version(lc.Item(b.root / "blocks" / n)) for n in sorted({x["name"] for x in b.cfg["block"]})}
+    write_locked(b.dir / "locked" / "blocks.lock", json.dumps({"agenteda": git.stdout.strip(), "blocks": versions, "sheets": {f: sha(t) for f, t in files.items()}}, indent=2) + "\n")
     return check(folder, root, restore=False)
 
 

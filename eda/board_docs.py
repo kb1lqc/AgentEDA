@@ -159,10 +159,16 @@ def commit(b):
     return json.loads((b.dir / "locked" / "blocks.lock").read_text(encoding="utf-8"))["agenteda"]
 
 
+def versions(b):
+    """': HighSideSwitchMonitor 1.10, ...' as the lock file has them ('' for a board drawn before blocks had versions)."""
+    v = json.loads((b.dir / "locked" / "blocks.lock").read_text(encoding="utf-8")).get("blocks", {})
+    return ": " + ", ".join(f"{n} {x}" for n, x in v.items()) if v else ""
+
+
 def status(b, met):
     return (f"**Draft, schematic only.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. "
             f"The {len(met)} blocks meet {sum(m for *_, m, _ in met)} of {sum(n for *_, n in met)} requirements of their own analyses. "
-            f"Block sheets are from [AgentEDA](https://github.com/kb1lqc/AgentEDA) at commit `{commit(b)[:7]}`. "
+            f"Block sheets are from [AgentEDA](https://github.com/kb1lqc/AgentEDA) at commit `{commit(b)[:7]}`{versions(b)}. "
             f"[Schematic PDF]({b.name}.pdf), [top sheet](figures/sheet.svg).")
 
 

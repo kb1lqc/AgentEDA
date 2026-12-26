@@ -128,3 +128,27 @@ def test_an_external_part_holds_a_block_down(root):
     (b / "topology.toml").write_text('[role.U]\npart = "ERJ-3EKF"\n\n[external]\nINA229AIDGS = "the chip at the ports"\n')
     assert [d.name for d in lc.uses(lc.item("Port", root), root)] == ["ERJ-3EKF", "INA229AIDGS"]
     assert lc.where_used(lc.item("INA229AIDGS", root), root) == ["block Port"]
+
+
+def test_a_block_change_needs_a_changelog_entry(tmp_path):
+    d = tmp_path / "blocks" / "Blk"
+    d.mkdir(parents=True)
+    (d / "topology.toml").write_text("[design]\na = 1\n")
+    it = lc.Item(d)
+    lc.start(it)
+    assert lc.unlogged(it) == [] and lc.version(it) == "1"  # no sheet yet
+    (d / "Blk.kicad_sch").write_text("(kicad_sch)")
+    assert lc.unlogged(it) and lc.change(it, "x")  # text too short
+    assert lc.change(it, "First version, as grilled.") == [] and lc.unlogged(it) == [] and lc.version(it) == "1.0"
+    assert "nothing has changed" in lc.change(it, "Not a real change.")[0]
+    (d / "topology.toml").write_text("[design]\na = 2\n")
+    assert "changelog" in lc.unlogged(it)[0]
+    assert lc.change(it, "Value a is 2.") == [] and lc.version(it) == "1.1"
+    (d / "topology.toml").write_text("[design]\na = 3\n")
+    assert lc.change(it, "Value a is 3.", amend=True) == [] and lc.version(it) == "1.1" and lc.unlogged(it) == []
+    revs = it.revs()
+    revs[-1]["state"] = "Released"
+    lc.write(it, revs)
+    assert "revise" in lc.change(it, "Not while it is released.")[0]
+    assert lc.revise(it, "eng", "Second revision: more current.") == [] and lc.version(it) == "2.0"
+    assert [v for v, *_ in lc.changelog(it.revs())] == ["2.0", "1.1", "1.0"]

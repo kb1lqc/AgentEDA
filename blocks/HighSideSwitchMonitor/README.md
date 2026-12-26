@@ -4,7 +4,7 @@
 One channel of a power distribution board: a high-side switch with overload and short-circuit protection, and a current, voltage and
 power measurement over SPI. Both use the same shunt, R10.
 
-**Draft, revision 1.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 58 of 58 [requirements](requirements.toml) are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
+**Draft, version 1.10.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 58 of 58 [requirements](requirements.toml) are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
 
 | Specification | Value |
 |---|---|
@@ -266,3 +266,19 @@ at the 10 Hz setting below, where noise is lowest.
 - Short a load cable. U1 must turn Q1 off within 4 µs of the current passing its trip level: that limit is specified with nothing
   on the TMR pin, and R8 stays fitted there. Check that the other channels stay on.
 - Leave a channel on for 10 s. `PGOOD_N` must stay low while U1 tops up C1.
+
+## Changelog
+
+| Version | Date | Change |
+|---|---|---|
+| 1.10 | 2026-12-25 | Start limit 39 V, checked by TURNON-VMAX. |
+| 1.9 | 2026-12-25 | Gate resistor 150 kΩ in place of 100 kΩ. INA229 bus limits at 38.4 V and 9.95 V, so its latched alert trips before the TPS48000 turns off and on by itself. |
+| 1.8 | 2026-12-24 | The same bypass capacitors 470 nF: one part number fewer. |
+| 1.7 | 2026-12-24 | 100 kΩ pull-down on EN. Bypass capacitors of the TPS48000 220 nF in place of 100 nF. |
+| 1.6 | 2026-12-24 | Resistors are judged with the endurance test limit, and the shunt pulse against the Vishay calculator. |
+| 1.5 | 2026-12-24 | Two trip levels: INA229 alert at 10 A for overload, TPS48000 for a short circuit (its trip resistor 100 kΩ, no timer capacitor). |
+| 1.4 | 2026-12-23 | Divider resistor of the load voltage measurement (R_VB) 3.01 kΩ in place of 2.49 kΩ. The cable short is analyzed with every source that feeds it. |
+| 1.3 | 2026-12-23 | Requirement GATE-GOOD replaces GATE-OVERLAP: the gate always gets high enough for short-circuit detection to start. |
+| 1.2 | 2026-12-23 | Overvoltage shutdown releases at 36 V: new divider (169 kΩ, 19.6 kΩ, 5.76 kΩ). Output clamp SMBJ43A in place of SMBJ40A. |
+| 1.1 | 2026-12-23 | The INA229 uses its wide current range only. |
+| 1.0 | 2026-12-22 | First version. |

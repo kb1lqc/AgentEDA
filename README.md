@@ -60,7 +60,7 @@ the built library in KiCad 10 and checks each block's schematic netlist.
 | Tests | a script that stopped working, a documented example that is no longer true, a block margin that moved |
 | Part check | a row with no cite, a wrong unit or range, pins that disagree with the symbol or footprint |
 | Part numbers against design numbers | a resistor or capacitor swapped in a block while its analysis still uses the old value |
-| Lifecycle | a frozen revision whose content changed |
+| Lifecycle | a frozen revision whose content changed, or a block's design change without a changelog entry |
 | 3D models | a model that is tilted, off the board or the wrong height |
 | Library build | a part whose symbol, footprint and pins do not match |
 

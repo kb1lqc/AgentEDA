@@ -18,8 +18,9 @@ format of docs/BLOCK_ANALYSIS.md; what breaks the format is an error. `new` writ
     {{figure <circuit> | <caption>}}              the figure of a circuit (eda.figures), linked, with a numbered caption
     {{caption figure <label> | <caption>}}        the numbered caption of any other figure, or of a table
     {{ref figure <label>}}                        "Figure 3"; for a circuit's figure the label is the circuit
-    {{status}}                                    lifecycle state, requirements met and the links to the other pages
+    {{status}}                                    lifecycle state, version, requirements met and the links to the other pages
 
+README.md ends with the block's changelog, written from lifecycle.toml (eda.lc change); a template has no such section.
 A README without the status line, the specification, port and per-circuit tables, the theory of operation with its block diagram, a governing
 equation with its numbers in each circuit, or the Open Risks section is an error (readme_problems). So are an unmet requirement Open Risks does not name, a
 designator the sheet does not have, and a block with a schematic and no README.
@@ -108,9 +109,16 @@ def status(block_dir, results):
     """The line under a README's first sentence."""
     it, met = lc.Item(block_dir), sum(r["margin"].min >= 0 for r in results.values())
     rev = it.latest()
-    return (f"**{it.state()}{f', revision {rev['n']}' if rev else ''}.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a "
+    return (f"**{it.state()}{f', version {lc.version(it)}' if rev else ''}.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a "
             f"model or an assumption. {met} of {len(results)} [requirements](requirements.toml) are met by [analysis](analysis.py), and "
             "[ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).")
+
+
+def changelog(block_dir):
+    """The last section of a README, from lifecycle.toml."""
+    log = lc.changelog(lc.Item(block_dir).revs())
+    rows = [f"| {v} | {date} | {text.replace('|', '/')} |" for v, date, text in log]
+    return "\n".join(["\n## Changelog\n", "| Version | Date | Change |", "|---|---|---|", *rows, ""]) if rows else ""
 
 
 def facts(text, refs, results):
@@ -283,6 +291,7 @@ def render(block_dir, root=ROOT):
             out[page(f)] = NOTE.format(f.name) + fill(t, nums, circuits)
         except ValueError as e:
             raise ValueError(f"{f.name}: {e}") from None
+    out[block_dir / "README.md"] = out[block_dir / "README.md"].rstrip("\n") + "\n" + changelog(block_dir)
     return out
 
 
