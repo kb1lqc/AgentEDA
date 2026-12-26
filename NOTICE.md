@@ -1,5 +1,9 @@
 # Third-party library files
 
+[NOTICE](NOTICE) says which licence covers what in this repository. This page lists the library files that come from someone else.
+
+## From the KiCad libraries
+
 These files come from the [KiCad libraries](https://www.kicad.org/libraries/) (symbols 10.0.0, footprints 9.0.0, 3D models), by the KiCad
 library contributors, licensed [CC-BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) with the
 [KiCad libraries exception](https://www.kicad.org/libraries/license/): a design that uses them carries no obligation. Sharing the library files
