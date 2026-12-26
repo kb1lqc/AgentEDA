@@ -14,6 +14,7 @@ the board. You spend your time on judgement: reviewing the few numbers that move
   schematic PDF current and tells you when a block or part has changed.
 - A review mark per row, bound to the row's content: any edit makes it stale, so a mark never outlives the data you
   approved. A lifecycle per part and block (Draft to Released), with guarded promotion.
+- [Free to use, change and sell](#licence), as long as you keep the credit: Apache 2.0, and CERN-OHL-P-2.0 for the circuit blocks.
 
 ## How it works
 
@@ -106,6 +107,9 @@ the datasheet: that happens at import and in your review. And a requirement a bl
 2. Type `/setup` the first time. Claude creates the Python environment and runs the tests. It asks before installing
    anything on your system (poppler, for reading datasheet PDFs).
 3. Use the commands below, or just ask in plain words. You never type a script command yourself.
+
+**Getting updates.** Say "update AgentEDA": Claude gets the newest version from GitHub and runs the checks. Then say `/build-library` so that KiCad has the changed parts. Each block's README ends
+with a changelog of what changed and why. A board keeps its copies of the blocks until you say "update the board": see [Boards](#boards).
 
 ## Commands
 
@@ -216,7 +220,8 @@ All four are drafts: none is released yet.
 - **Graphs**: values read from the drawn lines of a datasheet graph, not estimated by eye (a graph stored as a picture
   cannot be read this way).
 - **3D model check**: each STEP model's size, height and position on the board against the datasheet and the pads.
-  A part with no STEP file is listed as unchecked. For a part that comes without one, the import draws it from the datasheet dimensions by script, and the KiCad build draws it again from the same rows.
+  The KiCad build draws each model again from the same rows, so it always follows the part's data. A size the datasheet does not give is a drawing choice: do not use it for a clearance check.
+- **Symbols on a schematic sheet**: when a library symbol is redrawn, a script puts the new drawing on the sheets that use it, and refuses if a pin has moved.
 - **Series passives and families**: resistor and capacitor series decode a full part number (`ERJ3EKF1002V`,
   `GCM1885C1H101JA16D`) into values; families (several orderables sharing rows) load by variant.
 - **Review**: which rows need your eye (pins and footprints first, then rows an analysis reads, largest sensitivity
@@ -326,6 +331,8 @@ The command-line tools exist for Claude to run, and [docs/CLI.md](docs/CLI.md) d
 need them.
 
 ## Licence
+
+Every symbol, footprint and 3D model is drawn here from the manufacturers' datasheets, so no library file from KiCad or a manufacturer is included.
 
 You may use, change and sell this work, also inside a closed product, as long as you keep the credit.
 
