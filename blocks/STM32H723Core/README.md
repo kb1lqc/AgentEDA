@@ -139,7 +139,9 @@ These figures cover the chip alone. Keep power switches away from it.
 the crystal's losses, or the clock may not start when cold.
 
 **Reset and boot.** A pull-up inside the chip holds reset high, and C21 filters noise on it. SW2 or the debug probe pulls it low. R3 holds `BOOT0` low, so the chip starts from
-flash unless SW1 is pressed.
+flash unless SW1 is pressed. **In layout, route no net through SW1 or SW2.** The two pads with the same number are joined
+inside each button, so KiCad reports no missing trace when a net runs in at one pad and out at the other. With the button missing or badly soldered that net is cut: `BOOT0`,
+for example, would lose R3. Join the two pads with copper, or leave the second one unused.
 
 **SPI.** One clock and two data lines serve every channel, and a separate chip select picks the one that answers. R1 and R2 sit at the chip and soften the edges, which
 would otherwise ring along the bus. The edge time is set by the resistance that drives the line and the bus capacitance:

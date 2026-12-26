@@ -264,12 +264,14 @@ class TestOuterLen(unittest.TestCase):
         self.assertEqual((dims["outer_len"], dims["pad_gap"], dims["pad_w"]), (2.5, 0.7, 0.9))
         self.assertNotIn("row_span", dims)
 
-    def test_outer_len_not_on_two_rows(self):
-        dims, _ = self.measure(
-            '(footprint "S"\n' + "\n".join(pad(i + 1, round((i - 1.5) * 1.27, 4), 2.7 if i < 2 else -2.7, 0.6, 1.55)
-                                           for i in range(4)) + "\n)\n")
+    def rows_of(self, count):
+        return self.measure('(footprint "S"\n' + "\n".join(pad(r * count + i + 1, i * 1.27, 2.7 - 5.4 * r, 0.6, 1.55) for r in (0, 1) for i in range(count)) + "\n)\n")[0]
+
+    def test_outer_len_on_two_rows_only_with_two_pads_each(self):
+        dims = self.rows_of(3)
         self.assertIn("row_span", dims)
         self.assertNotIn("outer_len", dims)
+        self.assertEqual(self.rows_of(2)["outer_len"], 1.87)  # a push button's four pads
 
 
 class TestOuterLenCheck(unittest.TestCase):
@@ -472,6 +474,26 @@ class TestReviewDrawing(unittest.TestCase):
         ps += [(str(i + 4), 1 + i * 0.5, 3, 0.3, 1.2) for i in range(3)]
         dims = [d[3] for d in S.footprint_dims(ps)]
         self.assertEqual(dims[:3], ["6X 1.2", "6X 0.3", "4X 0.5"])
+
+    def test_the_drawing_shows_what_the_datasheet_prints(self):
+        """Every mapped quantity of every part is drawn once, with the value eda.kicad measures and the datasheet's letter."""
+        from eda.part import read_toml
+        seen = 0
+        for f in sorted(ROOT.glob("parts/*/*/component.toml")):
+            d = read_toml(f)
+            fp = f.parent / d["part"].get("kicad_footprint", "-")
+            wanted = land.printed(d, fp) if fp.is_file() else {}
+            if not wanted:
+                continue
+            got, measured = land.land_dims(land.pads(fp), wanted), land.measure(fp)[0]
+            text = [t for *_, t, _ in got]
+            self.assertEqual(len(got), len(wanted), (f.parent.name, wanted, text))
+            values = sorted(float(t.split()[-1]) for t in text)
+            for a, b in zip(values, sorted(float(measured[q]) for q in wanted)):
+                self.assertAlmostEqual(a, b, places=3, msg=f.parent.name)
+            self.assertTrue(all(any(t.startswith(f"{s} = ") for t in text) for s in wanted.values() if s), f.parent.name)
+            seen += 1
+        self.assertGreaterEqual(seen, 50)
 
     def test_image_has_dimension_ink(self):
         from eda import sheet as S

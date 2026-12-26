@@ -6,7 +6,7 @@
 	(descr "C&K (Littelfuse) PTS810SJK250SMTRLFS, PTS810, 4.2 x 3.2 x 2.5 mm, J type SMT terminals. Drawn by eda.libdraw from the part's datasheet rows: outer_len land_row_outer, pad_gap land_row_gap, row_gap land_col_gap, row_outer land_col_outer.")
 	(tags "PTS810, 4.2 x 3.2 x 2.5 mm, J type SMT terminals")
 	(property "Reference" "REF**"
-		(at 0 -2.45 0)
+		(at 0 -2.65 0)
 		(layer "F.SilkS")
 		(effects
 			(font
@@ -16,7 +16,7 @@
 		)
 	)
 	(property "Value" "PTS810SJK250SMTRLFS"
-		(at 0 2.45 0)
+		(at 0 2.65 0)
 		(layer "F.Fab")
 		(effects
 			(font
@@ -26,16 +26,67 @@
 		)
 	)
 	(attr smd)
-	(duplicate_pad_numbers_are_jumpers no)
+	(duplicate_pad_numbers_are_jumpers yes)
 	(fp_rect
-		(start -2.85 -1.65)
-		(end 2.85 1.65)
+		(start -2.85 -1.85)
+		(end 2.85 1.85)
 		(stroke
 			(width 0.05)
 			(type solid)
 		)
 		(fill no)
 		(layer "F.CrtYd")
+	)
+	(fp_poly
+		(pts
+			(xy -1.6 -1.6)
+			(xy 2.1 -1.6)
+			(xy 2.1 1.6)
+			(xy -2.1 1.6)
+			(xy -2.1 -1.1)
+		)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+	)
+	(fp_line
+		(start -2.21 -1.71)
+		(end 2.19 -1.71)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+	)
+	(fp_line
+		(start -2.21 1.71)
+		(end 2.19 1.71)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+	)
+	(fp_line
+		(start -2.21 -0.51)
+		(end -2.21 0.54)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+	)
+	(fp_line
+		(start 2.21 -0.51)
+		(end 2.21 0.54)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
 	)
 	(fp_circle
 		(center -2.075 -1.75)

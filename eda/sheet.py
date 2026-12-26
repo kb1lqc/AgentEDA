@@ -175,28 +175,42 @@ def footprint_dims(pads):
     return out
 
 
-def footprint_image(pads, width_px=1000, dpi=150, radii=None):
+def footprint_image(pads, width_px=1000, dpi=150, radii=None, dims=None):
     """A plan view of footprint pads [(number, x, y, w, h)] in mm (KiCad: y down), each pad filled, numbered and drawn
-    with its corner radius (radii: mm per pad, same order; square corners when None), dimensioned in mm like a
-    datasheet land drawing (footprint_dims: pad size, pitch, centre-to-centre span above and left of the copper, the
-    overall extent below and right, each with grey extension lines to the features it measures), with a 1 mm scale
-    bar; None when there are no pads."""
+    with its corner radius (radii: mm per pad, same order; square corners when None), dimensioned in mm with dims
+    (kicad.land_dims: the dimensions the maker's own drawing prints, with its letters), or without them with footprint_dims
+    (pad size, pitch, centre-to-centre span above and left of the copper, the overall extent below and right). Grey extension
+    lines run to the features measured; there is a 1 mm scale bar. None when there are no pads."""
     if not pads:
         return None
     radii = radii or [0.0] * len(pads)
-    dims = footprint_dims(pads)
+    ref = next((p for p in pads if p[0] == "1"), pads[0])
+
+    def placed(d):
+        """A footprint_dims entry with its side; a point on the reference pad's centre line moves to that pad's edge first."""
+        kind, (x0, y0), (x1, y1), label = d
+        if label.endswith("overall"):
+            return *d, "far"
+        if kind == "h" and _same(y0, ref[2]):
+            y0, y1 = y0 - ref[4] / 2, y1 - ref[4] / 2
+        if kind == "v" and _same(x0, ref[1]):
+            x0, x1 = x0 - ref[3] / 2, x1 - ref[3] / 2
+        return kind, (x0, y0), (x1, y1), label, "near"
+
+    dims = dims or [placed(d) for d in footprint_dims(pads)]
     xs = [v for _, x, _, w, _ in pads for v in (x - w / 2, x + w / 2)]
     ys = [v for _, _, y, _, h in pads for v in (y - h / 2, y + h / 2)]
     span_x, span_y = max(xs) - min(xs), max(ys) - min(ys)
     width_pt = width_px * 72 / dpi
-    # dimension lanes: 'h' dims stack above the copper (overall below), 'v' dims stack left (overall right)
-    top = [d for d in dims if d[0] == "h" and not d[3].endswith("overall")]
-    left = [d for d in dims if d[0] == "v" and not d[3].endswith("overall")]
-    right_w = max((_text_w(d[3]) for d in dims if d[0] == "v" and d[3].endswith("overall")), default=0)
+    # dimension lanes, the shortest distance next to the copper: 'h' above (far: below), 'v' left (far: right)
+    size = lambda d: abs(d[2][0] - d[1][0]) if d[0] == "h" else abs(d[2][1] - d[1][1])  # noqa: E731
+    top, left, below, right = (sorted((d for d in dims if (d[0], d[4]) == k), key=size)
+                               for k in (("h", "near"), ("v", "near"), ("h", "far"), ("v", "far")))
     lane_h = 16
-    lane_w = [max(_text_w(d[3]) + 14, 30) for d in left]
-    m_left, m_right = 20 + sum(lane_w), 30 + right_w
-    m_top, m_bot = 14 + lane_h * len(top), 46
+    widths = lambda lane: [max(_text_w(d[3]) + 14, 30) for d in lane]  # noqa: E731
+    lane_w, lane_r = widths(left), widths(right)
+    m_left, m_right = 20 + sum(lane_w), 30 + sum(lane_r)
+    m_top, m_bot = 14 + lane_h * len(top), 30 + lane_h * max(1, len(below))
     k = min((width_pt - m_left - m_right) / max(span_x, 0.1), 360 / max(span_y, 0.1))  # points per mm
     hgt = span_y * k + m_top + m_bot
     ox, oy = m_left - min(xs) * k, hgt - m_top + min(ys) * k  # PDF y up: flip KiCad's y
@@ -208,45 +222,27 @@ def footprint_image(pads, width_px=1000, dpi=150, radii=None):
         ops.append(f"0 0 0 rg BT /F2 {size:.1f} Tf {X(x) - size * 0.3 * len(str(num)):.2f} "
                    f"{Y(y) - size * 0.35:.2f} Td ({_pdf_escape(str(num))}) Tj ET")
     copper = (X(min(xs)), Y(max(ys)), X(max(xs)), Y(min(ys)))  # left, bottom, right, top in points
-    ref = next((p for p in pads if p[0] == "1"), pads[0])
-    # a point on the reference pad's centre line is carried to its top (h dims) or left (v dims) edge first;
-    # a point already on that edge (the pad-size dims) moves no further
-    half_w, half_h = ref[3] * k / 2, ref[4] * k / 2
 
     def ext(x0, y0, x1, y1):
         return f"0.6 0.6 0.6 RG 0.4 w [2 2] 0 d {x0:.2f} {y0:.2f} m {x1:.2f} {y1:.2f} l S [] 0 d"
 
     labels = []  # drawn after every line, so no extension line crosses a label
-    for kind, (x0, y0), (x1, y1), label in dims:
-        if kind == "h":
-            a, b = sorted((X(x0), X(x1)))
-            if label.endswith("overall"):
-                at = copper[1] - 16
-                ops.append(ext(a, copper[1], a, at - 3) + " " + ext(b, copper[1], b, at - 3))
-                ty = at - 3 - DIM_PT
-            else:
-                edge_y = half_h if _same(y0, ref[2]) else 0
-                at = copper[3] + 10 + lane_h * top.index((kind, (x0, y0), (x1, y1), label))
-                ops.append(ext(a, Y(y0) + edge_y, a, at + 3) + " " + ext(b, Y(y1) + edge_y, b, at + 3))
-                ty = at + 3
+    for lane, sign in ((top, 1), (below, -1)):
+        for i, (_, (x0, y0), (x1, y1), label, _) in enumerate(lane):
+            (a, ya), (b, yb) = sorted(((X(x0), Y(y0)), (X(x1), Y(y1))))
+            at = copper[3] + 10 + lane_h * i if sign > 0 else copper[1] - 16 - lane_h * i
+            ops.append(ext(a, ya, a, at + 3 * sign) + " " + ext(b, yb, b, at + 3 * sign))
             ops.append(f"{DIM_RGB} RG {DIM_RGB} rg 0.7 w {a:.2f} {at:.2f} m {b:.2f} {at:.2f} l S "
                        f"{a:.2f} {at - 3:.2f} m {a:.2f} {at + 3:.2f} l S {b:.2f} {at - 3:.2f} m {b:.2f} {at + 3:.2f} l S")
-            labels.append(_label((a + b) / 2 - _text_w(label) / 2, ty, label))
-        else:
-            a, b = sorted((Y(y0), Y(y1)))
-            if label.endswith("overall"):
-                at = copper[2] + 10
-                ops.append(ext(copper[2], a, at + 3, a) + " " + ext(copper[2], b, at + 3, b))
-                tx = at + 5
-            else:
-                i = left.index((kind, (x0, y0), (x1, y1), label))
-                edge_x = half_w if _same(x0, ref[1]) else 0
-                at = copper[0] - 10 - sum(lane_w[:i])
-                ops.append(ext(X(x0) - edge_x, a, at - 3, a) + " " + ext(X(x1) - edge_x, b, at - 3, b))
-                tx = at - 4 - _text_w(label)
+            labels.append(_label((a + b) / 2 - _text_w(label) / 2, at + 3 if sign > 0 else at - 3 - DIM_PT, label))
+    for lane, sign, room in ((left, -1, lane_w), (right, 1, lane_r)):
+        for i, (_, (x0, y0), (x1, y1), label, _) in enumerate(lane):
+            (a, xa), (b, xb) = sorted(((Y(y0), X(x0)), (Y(y1), X(x1))))
+            at = (copper[0] if sign < 0 else copper[2]) + sign * (10 + sum(room[:i]))
+            ops.append(ext(xa, a, at + 3 * sign, a) + " " + ext(xb, b, at + 3 * sign, b))
             ops.append(f"{DIM_RGB} RG {DIM_RGB} rg 0.7 w {at:.2f} {a:.2f} m {at:.2f} {b:.2f} l S "
                        f"{at - 3:.2f} {a:.2f} m {at + 3:.2f} {a:.2f} l S {at - 3:.2f} {b:.2f} m {at + 3:.2f} {b:.2f} l S")
-            labels.append(_label(tx, (a + b) / 2 - DIM_PT * 0.35, label))
+            labels.append(_label(at - 4 - _text_w(label) if sign < 0 else at + 5, (a + b) / 2 - DIM_PT * 0.35, label))
     ops += labels
     ops.append(f"0 0 0 RG 0 0 0 rg 1.5 w 20 12 m {20 + k:.2f} 12 l S BT /F1 8 Tf {24 + k:.2f} 9 Td (1 mm) Tj ET")
     ops.append(f"0.4 0.4 0.4 rg BT /F1 7 Tf {width_pt - 150:.2f} 4 Td (dimensions in mm, from the footprint file) Tj ET")

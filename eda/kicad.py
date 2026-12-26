@@ -125,7 +125,7 @@ def symbol_version(path):
 #   pad_gap     edge-to-edge of adjacent pads in a row (pitch - pad_w)
 #   pad_w       signal pad size along the row (the short side)
 #   pad_w_wide  the same of the wider pads, when some pads of the rows are wider than the rest and as long
-#   outer_len   one-row footprints only: outer edge of the first pad to outer edge of the last (max - min + pad_w)
+#   outer_len   one row, or rows of two pads each: outer edge of the first pad of a row to outer edge of its last (max - min + pad_w)
 #   pad_l       signal pad size across the row (the long side)
 #   row_span    centre-to-centre of opposite rows
 #   row_gap     inner edge-to-edge of opposite rows (row_span - pad_l)
@@ -150,7 +150,7 @@ def symbol_version(path):
 # rows) one of row_span, row_gap or row_outer (row_gap and row_outer together stand in for pad_l, as a drawing that
 # prints only the inner and outer spans fixes the pad length), plus ep_w and ep_l when the footprint has an exposed pad. A Kelvin footprint needs pad_count and all six Kelvin quantities
 # instead (none of pitch, pad_w, pad_l, row_*). On a two-pad
-# footprint pad_gap and outer_len together stand in for pad_w (chip parts print a, b and c, not the pad width).
+# footprint, or one with two pads in every row, pad_gap and outer_len together stand in for pad_w (chip parts print a, b and c, not the pad width).
 #
 # Footprint measurement (deterministic): pads from the .kicad_mod (rotation 90/270 swaps the size); the exposed pad is a
 # single pad whose area is at least EP_AREA_RATIO times the median pad area; signal pads are the rest. A custom-shape pad
@@ -398,7 +398,7 @@ def measure(path, tol=DEFAULT_TOL_MM):
         dims["row_span"] = span.pop()
         dims["row_gap"] = round(dims["row_span"] - dims["pad_l"], 4)
         dims["row_outer"] = round(dims["row_span"] + dims["pad_l"], 4)
-    elif len(rows) == 1:
+    if len(rows) == 1 or len(rows) == 2 and "row_span" in dims and all(len(ms) == 2 for _, _, ms in rows):
         d, _, members = rows[0]
         coords = [m[1] if d == "h" else m[2] for m in members]
         dims["outer_len"] = round(max(coords) - min(coords) + dims["pad_w"], 4)
@@ -456,6 +456,101 @@ def land_table(folder, data):
     return out
 
 
+def printed(data, path):
+    """{quantity: letter or ""} of the dimensions the maker's land drawing prints: the [land] map, or an SMB diode's I, J and K. {} when no row names one."""
+    params, out = data.get("param") or {}, {}
+    mapping = {q: ks[0] for q, ks in land_map(data).items() if ks and q not in UNITLESS}
+    if not mapping and {"land_i", "land_j", "land_k"} <= set(params):
+        upright = "row_span" not in measure(path)[0]  # which side of the pad is its long one decides the quantity's name
+        mapping = dict(zip(("pad_l", "pad_w", "pad_gap") if upright else ("pad_w", "pad_l", "row_gap"), ("land_i", "land_j", "land_k")))
+    for q, k in mapping.items():
+        letter = str((params.get(k) or {}).get("symbol", ""))
+        out[q] = letter if len(letter) <= 3 and "ti.com" not in (data.get("part") or {}).get("datasheet_url", "") else ""  # TI's land drawings print no letters
+    return out
+
+
+def land_dims(pads, wanted):
+    """[(kind, (x0, y0), (x1, y1), label, side)] of the wanted quantities {quantity: letter} on these pads: the same distances the
+    maker's drawing shows, measured from the footprint. kind 'h' runs along x, 'v' along y; side is "near" (above, left) or "far". A
+    quantity that cannot be placed on the pads is left out."""
+    sig = [p for p in pads if p[3] * p[4] < EP_AREA_RATIO * statistics.median(w * h for *_, w, h in pads)]
+    ep = next((p for p in pads if p not in sig), None)
+    top, left = min(p[2] - p[4] / 2 for p in pads), min(p[1] - p[3] / 2 for p in pads)
+    bottom, right = max(p[2] + p[4] / 2 for p in pads), max(p[1] + p[3] / 2 for p in pads)
+    out = []
+
+    def edge(p, kind, sign):
+        i = 1 if kind == "h" else 2
+        return p[i] + sign * p[i + 2] / 2
+
+    def add(q, kind, a, b, p, r, count=0, side=None):
+        """a to b along kind, with extension lines from pads p and r on the side of the copper they are nearer to."""
+        lo, hi, cross = (top, bottom, "v") if kind == "h" else (left, right, "h")
+        near = min(edge(p, cross, -1), edge(r, cross, -1)) - lo <= hi - max(edge(p, cross, 1), edge(r, cross, 1)) + _EPS
+        side, sign = side or ("near" if near else "far"), None
+        sign = -1 if side == "near" else 1
+        if a > b:
+            a, b, p, r = b, a, r, p
+        ends = [((v, edge(o, cross, sign)) if kind == "h" else (edge(o, cross, sign), v)) for v, o in ((a, p), (b, r))]
+        value = f"{round(b - a, 4):g}"
+        out.append((kind, *ends, (f"{wanted[q]} = " if wanted[q] else f"{count}X " if count > 2 else "") + value, side))
+
+    kelvin = _kelvin(pads)
+    if kelvin and not kelvin[1]:
+        small, large = (sorted(g) for g in zip(*[(sorted(pads, key=lambda p: p[3] * p[4])[i], sorted(pads, key=lambda p: p[3] * p[4])[i + 2]) for i in range(2)]))
+        i = 1 if abs(large[0][1] - large[1][1]) >= abs(large[0][2] - large[1][2]) else 2
+        al, ac = ("h", "v") if i == 1 else ("v", "h")
+        f0, f1 = sorted(large, key=lambda p: p[i])
+        s0 = min(small, key=lambda p: p[i])
+        lower, upper = sorted((f0, s0), key=lambda p: p[3 - i])
+        for q, kind, a, b, p, r in (("force_len", al, edge(f0, al, -1), edge(f0, al, 1), f0, f0), ("force_gap", al, edge(f0, al, 1), edge(f1, al, -1), f0, f1),
+                                    ("sense_len", al, edge(s0, al, -1), edge(s0, al, 1), s0, s0), ("sense_wid", ac, edge(s0, ac, -1), edge(s0, ac, 1), s0, s0),
+                                    ("fs_gap", ac, edge(lower, ac, 1), edge(upper, ac, -1), lower, upper), ("end_span", ac, edge(lower, ac, -1), edge(upper, ac, 1), lower, upper)):
+            if q in wanted:
+                add(q, kind, a, b, p, r)
+        return out
+    if ep:
+        for q, kind in (("ep_w", "h"), ("ep_l", "v")):
+            if q in wanted:
+                add(q, kind, edge(ep, kind, -1), edge(ep, kind, 1), ep, ep, side="far")
+    rows = _rows(sig)
+    if not rows:
+        return out
+    one = next((r for r in rows if any(p[0] == "1" for p in r[2])), rows[0])
+    al, ac = ("h", "v") if one[0] == "h" else ("v", "h")
+    i, j = (1, 2) if al == "h" else (2, 1)
+    beside = sorted((r for r in rows if r[0] == one[0]), key=lambda r: r[1])
+    line = sorted(beside[0][2], key=lambda p: p[i])        # the row nearest the dimensions; every row has the same sizes
+    narrow = min(p[i + 2] for p in line)
+    p = next(m for m in line if m[i + 2] == narrow)
+    steps = [(b[i] - a[i], a, b) for a, b in zip(line, line[1:])]
+    _, a, b = min(steps, key=lambda s: round(s[0], 4)) if steps else (0, None, None)
+    if "pad_w" in wanted:
+        add("pad_w", al, edge(p, al, -1), edge(p, al, 1), p, p, len(sig))
+    if "pad_w_wide" in wanted:
+        wide = max(sig, key=lambda m: min(m[3], m[4]))
+        add("pad_w_wide", al, edge(wide, al, -1), edge(wide, al, 1), wide, wide)
+    if "pad_l" in wanted:
+        add("pad_l", ac, edge(p, ac, -1), edge(p, ac, 1), p, p, len(sig))
+    if a and "pitch" in wanted:
+        add("pitch", al, a[i], b[i], a, b)
+    if a and "pad_gap" in wanted:
+        add("pad_gap", al, edge(a, al, 1), edge(b, al, -1), a, b)
+    if "outer_len" in wanted:
+        add("outer_len", al, edge(line[0], al, -1), edge(line[-1], al, 1), line[0], line[-1])
+    if len(beside) > 1:
+        far = min(beside[-1][2], key=lambda m: m[i])
+        for q, sa, sb in (("row_span", 0, 0), ("row_gap", 1, -1), ("row_outer", -1, 1)):
+            if q in wanted:
+                add(q, ac, edge(line[0], ac, sa), edge(far, ac, sb), line[0], far)
+    if "row1_pos" in wanted:
+        q1 = min(one[2], key=lambda m: m[i])
+        add("row1_pos", ac, one[1], 0, q1, q1)
+    if ep and "ep_far" in wanted:
+        add("ep_far", ac, 0, edge(ep, ac, 1 if one[1] < ep[j] else -1), ep, ep, side="far")
+    return out
+
+
 def land_check(folder, data):
     """(state, findings) for one part directory; data is the parsed component.toml.
     UNCHECKED: no [land] map (or it is incomplete, or v1 cannot measure); DIFF: a mapped row and the footprint differ (findings list each); VERIFIED: every mapped row passes."""
@@ -485,7 +580,7 @@ def land_check(folder, data):
     else:
         missing = None
     # DESIGN CHOICE: two pads fix pad_w from pad_gap + outer_len (outer_len = pitch + pad_w), so pad_w need not be printed.
-    two = "force_len" not in dims and dims["pad_count"] - ("ep_w" in dims) == 2 and "outer_len" in dims and "pad_gap" in mapping and "outer_len" in mapping
+    two = "force_len" not in dims and (dims["pad_count"] - ("ep_w" in dims) == 2 or "row_span" in dims) and "outer_len" in dims and "pad_gap" in mapping and "outer_len" in mapping
     need = [] if missing is not None else [("pad_l",), ("pitch", "pad_gap")]
     if "row_span" in dims and "row_gap" in mapping and "row_outer" in mapping and need:
         need.remove(("pad_l",))  # DESIGN CHOICE: the inner and outer spans fix pad_l (row_outer - row_gap = 2 pad_l)

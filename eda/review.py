@@ -36,8 +36,8 @@
         out/review/sheet-<name>-<n>.png (name: the first Ref's part). One line per row: `<n> | <Ref> | <how found> |
         <cite>`, then the picture paths. `<Value>:pins` shows the stored pins over the cited pin table page(s);
         `<Value>:footprint` a drawing of the footprint's pads (numbered, rounded corners, 1 mm scale bar) dimensioned
-        in mm from the file (pad size, pitch, span, gap, overall), a table of each measured quantity beside its [land]
-        row, the land check and, with a [land] map, the cited land-pattern page.
+        in mm from the file with the dimensions and letters of the maker's own land drawing, a table of each beside its [land]
+        row, the land check and, with a [land] map, a close-up of the maker's drawing (its numbers outlined) and the cited page.
     python -m eda.review mark <Ref> [<Ref> ...] [--who <login>]
         The engineer's decision: run only for rows they named OK in chat (the permission prompt is their approval). Writes `reviewed = "<who> <YYYY-MM-DD> <hash12>"` over each row's current content.
         who: --who, else $AGENTEDA_WHO.
@@ -937,6 +937,44 @@ def sheet_pins(folder):
     return label, S.stack(imgs, gap=3) if imgs else None, how
 
 
+def land_area(page, values):
+    """(box, word boxes) round the place on a page where these numbers are printed closest together (a land drawing with its
+    dimensions), in points, or None: they never stand within half the page, or too few are printed (all but one is enough from four on)."""
+    def number(t):
+        t = t.strip("()[]").replace(",", ".")
+        return float(t) if re.fullmatch(r"\d*\.?\d+", t) else None
+    words = [(number(w[4]), w[:4]) for ln in page["lines"] for w in ln["words"]]
+    spots = {v: at for v in set(values) if (at := [b for n, b in words if n == v])}
+    if len(spots) < 2 or len(set(values)) - len(spots) > (len(set(values)) > 3):
+        return None
+    away = lambda a, b: abs(a[0] + a[2] - b[0] - b[2]) + abs(a[1] + a[3] - b[1] - b[3])  # noqa: E731
+    around = lambda bs: (min(b[0] for b in bs), min(b[1] for b in bs), max(b[2] for b in bs), max(b[3] for b in bs))  # noqa: E731
+    size = lambda b: b[2] - b[0] + b[3] - b[1]  # noqa: E731
+    groups = [[min(ws, key=lambda w: away(w, a)) for ws in spots.values()] for a in min(spots.values(), key=len)]
+    best = min(groups, key=lambda g: size(around(g)))
+    x0, y0, x1, y1 = around(best)
+    if size((x0, y0, x1, y1)) > (page["w"] + page["h"]) / 2:
+        return None
+    room = max(60, 0.5 * max(x1 - x0, y1 - y0))            # the drawing reaches past its outermost number
+    return (max(0, x0 - room), max(0, y0 - room), min(page["w"], x1 + room), min(page["h"], y1 + room)), best
+
+
+def land_closeup(data, pdf, pn, width=1000):
+    """The maker's land drawing enlarged, each of the [land] rows' numbers outlined in red; None when it is not found on the page
+    (a drawing with letters has its numbers in a table: the whole page shows both)."""
+    from . import kicad, sheet as S
+    rows = [data["param"].get(ks[0], {}) for q, ks in kicad.land_map(data).items() if q not in kicad.UNITLESS]
+    found = land_area(pdf_info(pdf)["pages"][pn - 1], [float(r["typ"]) for r in rows if "typ" in r])
+    if not found:
+        return None
+    (x0, y0, x1, y1), words = found
+    dpi = min(400, int(width * 72 / (x1 - x0)))
+    img = S.render(pdf, pn, (x0, y0, x1, y1), dpi)
+    for w in words if img else ():
+        S.outline(img, [(v - o) * dpi / 72 + d for v, o, d in zip(w, (x0, y0, x0, y0), (-6, -6, 6, 6))])
+    return img
+
+
 def sheet_footprint(folder):
     """(label lines, image, how) of the footprint: a drawing of its pads, the land check, the land rows' page."""
     from . import kicad, sheet as S
@@ -948,7 +986,9 @@ def sheet_footprint(folder):
     label = [f"{folder.name}:footprint   {review_rows(folder)['footprint']['state']}   {fp.name}: {len(pads)} pads",
              "pad sizes (mm): " + ", ".join(f"{w:g} x {h:g}" for w, h in sizes[:6]),
              f"land check: {state}" + (f" ({'; '.join(findings)[:160]})" if findings else "")]
-    table = kicad.land_table(folder, data)
+    printed = kicad.printed(data, fp) if fp.is_file() else {}
+    dims = kicad.land_dims(pads, printed) if pads and printed else []
+    table = [r for r in kicad.land_table(folder, data) if r[1] or not printed]  # what the maker's drawing prints, and no more
     if table:
         label.append("quantity | datasheet row | datasheet | footprint | check")
         label += [f"{q} | {', '.join(ks) or '-'} | {want} | {'-' if got is None else f'{got:g}'} | {v}"
@@ -956,15 +996,19 @@ def sheet_footprint(folder):
     radii = kicad.pad_radii(fp) if fp.is_file() else None
     if radii:
         label[1] += "   corner radius (mm): " + ", ".join(f"{r:.3g}" for r in sorted(set(radii))[:6])
-    imgs, how = [S.footprint_image(pads, radii=radii)], f"drawing of {len(pads)} pads, dimensioned"
+    imgs = [S.footprint_image(pads, radii=radii, dims=dims)]
+    how = f"drawing of {len(pads)} pads, " + ("with the dimensions of the datasheet's drawing" if dims else "dimensioned")
+    if len(dims) < len(printed):
+        label.append(f"{len(printed) - len(dims)} of the datasheet's dimensions could not be drawn on the pads: compare them in the table")
     land = kicad.land_map(data)
     if land:
         first = data["param"].get(next(iter(land.values()))[0], {})
         pdf, pn, _ = row_page(folder, first)
         if pdf is not None:
+            close = land_closeup(data, pdf, pn)
             img, where = region_crop(pdf, pn, "", height=0)  # the land drawing: the whole page
-            imgs.append(img)
-            how += f"; land rows' page p.{pn} ({where})"
+            imgs += [close, img]
+            how += f"; {'close-up of the land drawing and ' if close else ''}land rows' page p.{pn} ({where})"
             label.append(f"land rows cite: {first.get('cite', '')}")
     else:
         label.append("no [land] map: compare the pads with the datasheet's land pattern by eye")

@@ -173,6 +173,25 @@ def test_wide_ground_pads_and_switch_pads():
     assert libdraw.layout(ROOT, data)[0] == ("1", -2.075, -1.075, 1.05, 0.65)
 
 
+def test_a_push_buttons_length_runs_from_lead_to_lead():
+    data = read_toml(find("PTS810SJK250SMTRLFS")[0] / "component.toml")
+    assert libdraw.body_size(data) == (4.2, 3.2)
+
+
+def test_only_a_part_whose_datasheet_joins_its_pads_lets_kicad_jump_them():
+    folder = find("PTS810SJK250SMTRLFS")[0]
+    data = read_toml(folder / "component.toml")
+    flag = "(duplicate_pad_numbers_are_jumpers {})".format
+    assert flag("yes") in libdraw.footprint_text(folder, data)[0]
+    from eda import check
+    assert not [x for x in check.check_part(data["part"], folder) if "joined_pads_cite" in x]
+    assert [x for x in check.check_part({**data["part"], "joined_pads_cite": "yes"}, folder) if "joined_pads_cite" in x]
+    del data["part"]["joined_pads_cite"]
+    assert flag("no") in libdraw.footprint_text(folder, data)[0]
+    joined = {f.parent.name for f in ROOT.glob("parts/*/*/*.kicad_mod") if flag("yes") in f.read_text(encoding="utf-8")}
+    assert joined == {f.parent.name for f in ROOT.glob("parts/*/*/component.toml") if read_toml(f)["part"].get("joined_pads_cite")}
+
+
 @pytest.mark.parametrize("value, letter, shape", [("150060RS75000", "D", "polyline"), ("ABM8-25.000MHZ-10-D1G-T", "Y", "rectangle"), ("XAL6060", "L", "arc"),
                                                   ("PTS810SJK250SMTRLFS", "SW", "circle"), ("182-009-113R531", "J", "circle"), ("FTSH-105-01-L-DV-K-P", "J", "rectangle")])
 def test_a_part_has_the_symbol_of_its_kind(value, letter, shape):

@@ -17,6 +17,7 @@ datasheet_date  = "2026-02"
 kicad_symbol    = "PTS810SJK250SMTRLFS.kicad_sym"
 kicad_footprint = "PTS810SJK250SMTRLFS.kicad_mod"
 step            = "PTS810SJK250SMTRLFS.step"
+joined_pads_cite = "DS p.1, Schematic, terminals 1 to 2 and 3 to 4 drawn joined"
 
 [ratings]
 Voltage = "v_max"

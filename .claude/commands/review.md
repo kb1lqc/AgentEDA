@@ -23,7 +23,10 @@ Prepare a review session for: $ARGUMENTS
 2. Take the rows up to six at a time. Run `.venv/bin/python -m eda.review show <Ref> ...` and read the crops it writes
    under `out/review/`, then `.venv/bin/python -m eda.review sheet <Ref> ...` for the same refs: one picture with each
    row's stored values over its datasheet line, outlined in red (pins: the stored pins over the pin table;
-   footprint: a dimensioned drawing of the pads, each dimension beside its datasheet row, the land check, the land-pattern page). Look at the picture yourself first.
+   footprint: our pads with the same dimensions and letters as the maker's land drawing, a close-up of that drawing, a table of
+   each dimension beside its datasheet row, the land check, the land-pattern page). The script chooses the dimensions and the crop: do not
+   draw or crop by hand. When a footprint sheet shows a dimension the maker does not print, or misses one it prints, the `[land]` map or
+   `eda.kicad.land_dims` is what to correct, with a test. Look at the picture yourself first.
 3. Show the engineer the picture: if you have a tool that sends files to the user (a cloud session does), send the
    `out/review/sheet-...png` it printed, displayed inline; otherwise (a local terminal cannot draw images) give its
    path. Under it, one line per row: the number on the picture, the Ref, the stored values, the `table_xcheck`

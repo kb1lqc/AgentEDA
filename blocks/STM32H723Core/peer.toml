@@ -21,28 +21,24 @@ risks = []
 "STM32H723Core.kicad_sch" = "5c8ce7bd3136bc1e52e1386a28a472ed037364f4f0838f7be29ef95abd456393"
 
 [page]
-date = "2026-12-25"
+date = "2026-12-26"
 reviewer = "fresh read-only agent"
 checked = [
-    "datasheet: stm32h723ze.pdf; bootloader list: AN2606 Rev 71 Table 143; erratum: ES0491 2.12.1; VREFBUF modes: RM0468 Rev 3 p.1255-1256 (the last three downloaded from st.com)",
-    "README and ANALYSIS equations against analysis.py, including Cmin/Cmax with C24",
-    "5 V tolerance and power-off pin limits: p.89-91",
-    "TT pin list against the pin table",
-    "pin current limits: p.89, p.130",
-    "bootloader and debug pins",
-    "supply supervisor and BOR: p.24, p.94",
-    "reference decoupling and VREFBUF: p.170, p.181",
-    "firmware step 5 output speed: p.131-132, p.211",
-    "crystal drive 100 uW: ABM8.pdf",
-    "SVG figure images not viewed one by one",
-    "VREF discharge rule (ENVR = 0, HIZ = 0, HIZ left at 1 with an outside source, wait time unknown) against ES0491 2.12.1 and RM0468 Rev 3 p.1255-1256",
-    "README firmware step 6 and the first-board discharge measurement",
-    "eda.readme --check: 4 block READMEs, 0 problems",
+    "Earlier finding (layout note covered only V3V3 and ground) is resolved: README.in.md:135-137 now says to route no net through SW1 or SW2, and README.md carries the same text (python3 -m eda.readme --check: PASS)",
+    "SW1/SW2 terminals 1-2 joined and 3-4 joined, footprint pad 1 = terminals 1 and 2, pad 2 = terminals 3 and 4: PTS810 datasheet p.1, Schematic and Recommended PCB Layout (page image), against the .kicad_mod pad numbers and positions",
+    "KiCad reports no missing trace between same-numbered pads: kicad-cli pcb drc on a scratch board with the switch footprint and a trace to each of the two pad 1s: 0 unconnected with duplicate_pad_numbers_are_jumpers yes, unconnected items with no",
+    "BOOT net U.138, R_BOOT.1, SW_BOOT.2 (BOOT0 loses R3 if the net is cut at SW1); NRST net U.25, C_NRST.1, SW_RESET.1, J_DEBUG.10; SW1 pad 1 on V3V3, SW2 pad 2 on GND: topology.toml [[connect]]",
+    "I/O abs max with the supply off (4 V), BOOT0 9 V: stm32h723ze.pdf p.88, Table 9",
+    "20 mA per pin, 1 mA on Pxy_C, 140 mA total, TJ 125 degC: stm32h723ze.pdf p.89, Tables 10 and 11",
+    "TT and Pxy_C inputs limited to VDD + 0.3 V: stm32h723ze.pdf p.90, Table 12",
+    "BOOT0 VIL 0.19 VDD + 0.1 V, VPP leakage 15 nA: stm32h723ze.pdf p.126, Table 51, against the Boot Level equation and analysis.req_boot_low",
+    "VREF 2.5 V, 4 mA, 0.5 to 1.5 uF: stm32h723ze.pdf p.181, Table 88",
+    "python3 -m eda.report STM32H723Core: 15 of 15 requirements met; README/ANALYSIS equations compared with analysis.py and readme_values.py; rendered README read against README.in.md",
 ]
 risks = []
 
 [page.files]
-"README.in.md" = "da60c07c4f31dd1df30b7d9943d0c7ae05ab2d3423e5cc0fb9ecf84dd47670b9"
+"README.in.md" = "1611eddb0a7cc8dfafef95f198dfd59e528fefa6df30cd644c9a745b3811d171"
 "ANALYSIS.in.md" = "6db3c8ef8867c239b88d10d526414dd79ddcc05dd868cd24dcf6f1fcee1dde40"
 "readme_values.py" = "96e42e07345226a4ec944a174ca79f601620697dcc7ca18b7b8bba4940c04c9d"
 "figures/figures.toml" = "585397645097089f3dd28c092b39869c310003b0bdb508754fff7e468120108c"

@@ -586,6 +586,8 @@ def body_size(data):
     """(x, y) of the body from the rows its 3D model is drawn from, or None. Leads along x."""
     from .step import Dims
     dim = Dims(data)
+    if "switch" in data["part"].get("category", ""):       # a push button's leads are at the ends of its length
+        return (dim("body_l"), dim("body_w")) if {"body_l", "body_w"} <= set(data["param"]) else None
     for kx, ky in (("body_w", "body_l"), ("dim_l", "dim_w"), ("dim_a_body", "dim_c"), ("length", "width")):
         try:
             return dim(kx), dim(ky)
@@ -650,7 +652,7 @@ def _head(value, info, descr, top, bottom, attr, x=0.0):
     fonts = lambda s: f"(effects (font (size {n(s)} {n(s)}) (thickness {n(0.15 * s)})))"  # noqa: E731
     return (f'(footprint {q(value)} (version 20260206) (generator {q(GENERATOR)}) (generator_version "10.0") (layer "F.Cu") (descr {q(descr)}) (tags {q(info.get("package", ""))}) '
             f'(property "Reference" "REF**" (at {n(x)} {n(top)} 0) (layer "F.SilkS") {fonts(1)}) (property "Value" {q(value)} (at {n(x)} {n(bottom)} 0) (layer "F.Fab") {fonts(1)}) '
-            f'(attr {attr}) (duplicate_pad_numbers_are_jumpers no)')
+            f'(attr {attr}) (duplicate_pad_numbers_are_jumpers {"yes" if info.get("joined_pads_cite") else "no"})')
 
 
 def connector_text(folder, data, kind):

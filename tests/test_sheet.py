@@ -53,6 +53,16 @@ def test_text_and_footprint_render():
     assert fp[0] == 1000 and fp[1] > 50 and S.footprint_image([]) is None
 
 
+def test_the_land_drawing_is_found_by_its_own_numbers():
+    line = lambda *ws: {"words": [(x, y, x + 10, y + 8, t) for x, y, t in ws]}  # noqa: E731
+    page = {"w": 600, "h": 800, "lines": [line((50, 50, "0.5"), (400, 90, "2.8")), line((300, 500, "(0.50)"), (340, 520, "2,8"), (320, 560, "[5.2]"))]}
+    box, words = review.land_area(page, [0.5, 2.8, 5.2])
+    assert sorted(w[:2] for w in words) == [(300, 500), (320, 560), (340, 520)] and box == (240, 440, 410, 628)
+    assert review.land_area(page, [0.5, 2.8, 9.9]) is None  # one of three is not printed
+    assert len(review.land_area(page, [0.5, 2.8, 5.2, 9.9])[1]) == 3
+    assert review.land_area({**page, "lines": [line((50, 50, "0.5"), (500, 700, "2.8"))]}, [0.5, 2.8]) is None  # too far apart
+
+
 def synthetic(tmp_path, monkeypatch):
     pdf = tmp_path / "docs" / "datasheets" / "ds.pdf"
     pdf.parent.mkdir(parents=True)

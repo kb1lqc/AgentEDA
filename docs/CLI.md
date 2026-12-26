@@ -373,12 +373,14 @@ The row's line is the one that prints its symbol (or its name) and the most of i
 cite's last part breaking ties. `(and 1 more)` means two lines match equally (both are outlined, and the label says
 so: the engineer picks); `row line not found` shows the cited table or the whole page instead, and the label says
 that too. `<Value>:pins` lists the stored pins over the cited pin table page(s); `<Value>:footprint` draws the
-footprint's pads (numbered, corners rounded as the file gives them, with a 1 mm scale bar) dimensioned in mm the way a
-land drawing is: the size of pad 1 with the count of pads that size ("10X 0.3"), its pitch with the count of equal
+footprint's pads (numbered, corners rounded as the file gives them, with a 1 mm scale bar) with the dimensions that the
+maker's own land drawing prints, and its letters (`a = 0.65`), so the two compare one to one. They come from the `[land]` map. A part without a
+map (most connectors) gets a general set: the size of pad 1 with the count of pads that size ("10X 0.3"), its pitch with the count of equal
 steps ("8X 0.5"), the centre-to-centre span across the rows (two pads: centre-to-centre and the gap), and the overall
 extent. Every number on the drawing is measured from the footprint file, never read from the datasheet. Above it a
-table sets each measured quantity beside the `[land]` row it is checked against (`quantity | datasheet row | datasheet
-| footprint | check`), then the land check and, with a `[land]` map, the land-pattern page.
+table sets each of these quantities beside the `[land]` row it is checked against (`quantity | datasheet row | datasheet
+| footprint | check`), then the land check. Under the drawing, with a `[land]` map, comes a close-up of the maker's drawing with the same numbers
+outlined in red, where the page prints them on the drawing, then the whole land-pattern page (a drawing with letters has its numbers in a table there).
 `--name <name>` names the picture (default: the first ref's part). An unknown ref fails with `FAIL: <ref>: no such
 row` and exit 2 (as `show` does).
 
@@ -1224,7 +1226,9 @@ GCM319 | footprint | would be drawn | 2 differences
   MOSFET, TVS diode, LED, crystal, inductor, push button, D-sub, RJ45 jack with magnetics; every other part is a box. A connector with no room for pin names shows a contact at each pin.
 - `footprint` draws from the `[land]` rows: chip parts, two or four rows of leads, an exposed pad (with its mask opening), four-terminal shunts,
   a TDSON-8 with drain tab, two-row pin headers, tactile switches, SMB diodes from their solder pad limits. Connectors whose holes follow no row (`eda/connector_pads.py`: RJ45, USB-C,
-  banana socket) come from their own rows. A missing row is refused, never copied from the old file.
+  banana socket) come from their own rows. A missing row is refused, never copied from the old file. When the datasheet shows that pads with the same number are
+  joined inside the part (a push button), `joined_pads_cite = "DS p.<n>, <drawing>, <what it shows>"` in `[part]` turns on KiCad's `duplicate_pad_numbers_are_jumpers`:
+  KiCad then asks for no trace between them, and does not report a net that runs only through the part.
 - `model` replaces a maker's 3D model by one drawn from the size rows (below), reading the rows it lacks from the package outline.
 - `compare` lists pins or pads that differ from another file. The datasheet page decides, not the other file.
 
