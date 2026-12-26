@@ -228,3 +228,46 @@ def test_a_dsub_is_a_plug_or_a_socket_by_the_side_of_pin_1():
         texts.append(text)
     assert "insulator face" not in texts[0] and "insulator face" in texts[1]
     assert step_shapes.pick("connector_dsub", "182 series, 9 positions, right angle through-hole") == "dsub_right_angle"
+
+
+def test_a_bent_strip_keeps_its_outside_sizes_and_has_round_corners():
+    from eda import step_shapes
+    line = [(0, 0.6), (0.5, 0.6), (0.5, 0.1), (1.0, 0.1)]     # a gull wing lead, 0.2 thick
+    ring, square = (step_shapes.bent(line, 0.2, r) for r in (0.25, 0.05))
+    for path in (ring, square):
+        assert [round(f(p[k] for p in path), 6) for k in (0, 1) for f in (min, max)] == [0, 1, 0, 0.7]
+    assert sorted((round(x, 6), round(y, 6)) for x, y in square) == [(0, 0.5), (0, 0.7), (0.4, 0), (0.4, 0.5), (0.6, 0.2), (0.6, 0.7), (1, 0), (1, 0.2)]
+    assert len(ring) == 2 * (2 + 2 * step_shapes.BEND_STEPS + 1) and (0.6, 0.7) not in ring   # the two bends share a point
+    area = abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(ring, ring[1:] + ring[:1]))) / 2
+    assert 0.24 < area < 0.26                                # length of the bent centre line, 1.285, times 0.2
+
+
+@pytest.mark.parametrize("value", ["LTC4364MS", "STM32H723ZET6", "INA229AIDGS", "INA241DGK", "INA821IDGK", "TPS48000QDGXQ1"])
+def test_bent_leads_keep_the_datasheet_sizes(value, monkeypatch):
+    """Every lead of a drawn package, measured on its outline: span, foot at the 0.25 mm gage plane, thickness, width, seating."""
+    from eda import step_shapes
+    folder, leads = find(value)[0], []
+    data = read_toml(folder / "component.toml")
+    solid = step_shapes.Writer.solid
+    monkeypatch.setattr(step_shapes.Writer, "solid", lambda w, name, lo, hi, *a, **k: (leads.append((lo, hi)) if name.startswith("lead ") else None,
+                                                                                      solid(w, name, lo, hi, *a, **k))[1])
+    _, top = step.bbox(step.Step(step.draw_text(folder, data)).points())
+    dim, rows = step.Dims(data), data["param"]
+
+    def inside(key, got):
+        row = rows[data.get("model", {}).get(key, key)]
+        typ = row.get("typ")
+        assert row.get("min", typ if typ is not None else 0) - 1e-6 <= got <= row.get("max", typ if typ is not None else 99) + 1e-6, (key, got)
+
+    assert len(leads) == len(data["pin"]) and top[2] == pytest.approx(dim("height"))
+    t = dim("lead_t") if dim.has("lead_t") else 0.15
+    for lo, hi in leads:
+        axis = 0 if lo[0][1] == lo[1][1] and lo[0][1] != hi[0][1] else 1   # the way the lead points
+        path = [(abs(p[axis]), p[2]) for p in lo]
+        reach = max(u for u, _ in path)
+        inside("lead_w", abs(hi[0][1 - axis] - lo[0][1 - axis]))
+        inside("span_l" if axis == 1 and dim.has("span_l") else "lead_span", 2 * reach)
+        assert min(z for _, z in path) == pytest.approx(0, abs=1e-6)
+        assert max(z for u, z in path if u == reach) == pytest.approx(t, abs=1e-6)
+        cross = [a[0] + (b[0] - a[0]) * (0.25 - a[1]) / (b[1] - a[1]) for a, b in zip(path, path[1:] + path[:1]) if (a[1] - 0.25) * (b[1] - 0.25) < 0]
+        inside("foot_l", reach - min(cross))

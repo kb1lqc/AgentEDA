@@ -4,14 +4,6 @@
 
 Everything not listed here was drawn for this library by its scripts from the makers' datasheets.
 
-## From a maker or a library vendor, to be replaced
-
-These files stay under their owners' terms; the licences of this repository do not cover them.
-
-| Part | File | What replaces it |
-|---|---|---|
-| `TexasInstruments/INA241DGK` | 3D model | a drawing, once the datasheet revision is settled (docs/IMPROVEMENTS.md, 12) |
-
 ## From the KiCad libraries
 
 These files come from the [KiCad libraries](https://www.kicad.org/libraries/) (symbols 10.0.0, footprints 9.0.0, 3D models), by the KiCad

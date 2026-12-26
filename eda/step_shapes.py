@@ -22,6 +22,7 @@ MARK, GREEN, YELLOW = (0.60, 0.60, 0.60), (0.20, 0.75, 0.25), (0.95, 0.80, 0.15)
 # DRAWING CHOICES, mm, for every shape
 SKIN = 0.01     # moulding stays this far inside its metal, so that the metal shows on the outside
 FLOOR = 0.02    # underside of a body above the board, so that the terminals are what stands on it
+BEND_STEPS = 5  # flat steps in a lead's quarter bend; 2 on a package of more than 48 leads, to keep the file small
 INK = 0.01      # thickness of the pin 1 mark; its top is the package height
 
 
@@ -49,6 +50,32 @@ def box(w, name, x0, x1, y0, y1, z0, z1, rgb, put=lambda x, y, z: (x, y, z)):
 def strip(w, name, path, x0, x1, rgb):
     """An outline in y, z drawn out along x."""
     w.solid(name, [(x0, y, z) for y, z in path], [(x1, y, z) for y, z in path], rgb)
+
+
+def bent(points, t, r, bend=BEND_STEPS):
+    """The outline of a strip of thickness t along a centre line, each corner bent to the centre radius r. Where r leaves no inside radius
+    the corner stays sharp."""
+    left, right = [], []
+    for i, p in enumerate(points):
+        a, b = points[max(i - 1, 0)], points[min(i + 1, len(points) - 1)]
+        into, out = ([(q[k] - o[k]) / (math.dist(o, q) or 1) for k in (0, 1)] for o, q in ((a, p), (p, b)))
+        if i in (0, len(points) - 1):
+            into = out = into if i else out
+        turn = math.atan2(into[0] * out[1] - into[1] * out[0], into[0] * out[0] + into[1] * out[1])
+        sharp, steps = not turn or r < 0.6 * t, 1 if not turn or r < 0.6 * t else bend
+        for j in range(1 if sharp else steps + 1):
+            f = turn * (0.5 if sharp else j / steps)
+            nx, ny = -into[1] * math.cos(f) - into[0] * math.sin(f), into[0] * math.cos(f) - into[1] * math.sin(f)  # left of the way
+            if sharp:
+                x, y, half = *p, t / 2 / math.cos(turn / 2)
+            else:                                          # from the bend's centre, on the side it turns to
+                side, reach = math.copysign(1, turn), math.tan(abs(turn) / 2) * r
+                cx, cy = p[0] - into[0] * reach - into[1] * side * r, p[1] - into[1] * reach + into[0] * side * r
+                x, y, half = cx - side * r * nx, cy - side * r * ny, t / 2
+            left.append((x + nx * half, y + ny * half))
+            right.append((x - nx * half, y - ny * half))
+    ring = left + right[::-1]                              # where one bend runs straight into the next they share a point
+    return [p for p, q in zip(ring, ring[-1:] + ring[:-1]) if math.dist(p, q) > 1e-6]
 
 
 def body(w, outline, inner, z0, height, corner, r, rgb=BLACK):
@@ -107,7 +134,8 @@ def j_bend(name, dim, pads):
     w, g, b, c, h, a, e = Writer(), *(dim(k) / 2 for k in ("dim_g", "dim_b", "dim_c")), dim("dim_d"), dim("dim_a") / 2, dim("dim_e")
     t, low, lean, zm = 0.20, 0.15, 0.10, h / 2             # lead metal, gap under the body, mould draft, where the leads leave (drawn)
     for s, tag in ((-1, "1"), (1, "2")):
-        path = [(g - e, 0), (g, 0), (g, zm + t), (b - 0.2, zm + t), (b - 0.2, zm), (g - t, zm), (g - t, t), (g - e, t)]
+        x, r = g - t / 2, min(g - t / 2 - b, zm / 2, e - t / 2, 2 * t)
+        path = bent([(g - e, t / 2), (x, t / 2), (x, zm + t / 2), (b - 0.2, zm + t / 2)], t, r)
         w.solid(f"lead {tag}", *[[(s * u, v, z) for u, z in path] for v in (-a, a)], TIN)
     full, small = rect(-b, b, -c, c), rect(-b + lean, b - lean, -c + lean, c - lean)
     slab(w, "body, lower half", small, low, zm, BLACK, top=full)
@@ -258,8 +286,8 @@ def gullwing(name, dim, pads):
         heel = max(reach - foot, edge + 0.02)
         if heel + t >= reach:
             raise ValueError("the datasheet sizes do not fit this shape: no room for the leads beside the body")
-        path = [(edge - 0.15, zm - t / 2), (heel, zm - t / 2), (heel, 0), (reach, 0), (reach, t), (heel + t, t), (heel + t, zm + t / 2),
-                (edge - 0.15, zm + t / 2)]
+        x, r = heel + t / 2, min(heel + t / 2 - edge, (zm - t / 2) / 2, 0.6 * (reach - heel - t / 2), 3 * t)  # the bends fill the drop
+        path = bent([(edge - 0.15, zm), (x, zm), (x, t / 2), (reach, t / 2)], t, r, BEND_STEPS if len(sides) <= 48 else 2)
         ends = [[(s * u, v, z) if axis == 0 else (v, s * u, z) for u, z in path] for v in (at - half, at + half)]
         w.solid(f"lead {n}", *ends, TIN)
     if ep:

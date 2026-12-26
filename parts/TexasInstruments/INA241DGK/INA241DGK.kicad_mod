@@ -6,7 +6,7 @@
 	(descr "Texas Instruments INA241DGK, VSSOP-8 (DGK0008A). Drawn by eda.libdraw from the part's datasheet rows: pad_count land_pad_count, pad_w land_pad_w, pad_l land_pad_l, pitch land_pitch, row_span land_row_span.")
 	(tags "VSSOP-8 (DGK0008A)")
 	(property "Reference" "REF**"
-		(at 0 -2.25 0)
+		(at 0 -2.55 0)
 		(layer "F.SilkS")
 		(effects
 			(font
@@ -16,7 +16,7 @@
 		)
 	)
 	(property "Value" "INA241DGK"
-		(at 0 2.25 0)
+		(at 0 2.55 0)
 		(layer "F.Fab")
 		(effects
 			(font
@@ -28,14 +28,47 @@
 	(attr smd)
 	(duplicate_pad_numbers_are_jumpers no)
 	(fp_rect
-		(start -3.15 -1.45)
-		(end 3.15 1.45)
+		(start -3.15 -1.75)
+		(end 3.15 1.75)
 		(stroke
 			(width 0.05)
 			(type solid)
 		)
 		(fill no)
 		(layer "F.CrtYd")
+	)
+	(fp_poly
+		(pts
+			(xy -1 -1.5)
+			(xy 1.5 -1.5)
+			(xy 1.5 1.5)
+			(xy -1.5 1.5)
+			(xy -1.5 -1)
+		)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+	)
+	(fp_line
+		(start -1.61 -1.61)
+		(end 1.59 -1.61)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+	)
+	(fp_line
+		(start -1.61 1.61)
+		(end 1.59 1.61)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
 	)
 	(fp_circle
 		(center -2.2 -1.55)
@@ -52,8 +85,8 @@
 		(layer "F.Fab")
 		(effects
 			(font
-				(size 0.96 0.96)
-				(thickness 0.144)
+				(size 1 1)
+				(thickness 0.15)
 			)
 		)
 	)
