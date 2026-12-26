@@ -1,9 +1,8 @@
 # ARJM11A1-009-AB-EW2: Abracon RJ45 jack with 10/100 magnetics, tab down, EMI fingers, green left and yellow right LED, wave solder. Source: ARJM11 Series datasheet
 #   revision G (10/15/2026), read from the page images 2026-12-25. One sheet for the whole series; only rows for 100 Base-T without PoE, schematic 009, mechanical A (wave), pin layout 1 are here.
 # Decode (DS p.3): A = tab down with EMI fingers, 1 = pin layout 1, 009 = 100 Base-T, A = left LED green, B = right LED yellow, E = -40 to 85 degC, W = wave solder, 2 = 6 u" gold.
-# Symbol: the KiCad library's RJ45_Bel_SI-60062-F (same internal circuit), pins renumbered to schematic 009. Footprint: the KiCad library's RJ45_Bel_SI-60062-F, every hole set to
-#   DS p.12, 8 Pins w/ LED (NOTICE.md). Pad diameters are KiCad's: the sheet prints holes only.
-# LEFT AND RIGHT are seen from the front, jack opening towards the viewer. PIN ORDER differs from the Bel jack: the centre taps are pins 4 and 5.
+# Symbol and footprint drawn for this library by script: pins from schematic 009, holes from DS p.12, 8 Pins w/ LED. The copper round each hole is ours: the sheet prints holes only.
+# LEFT AND RIGHT are seen from the front, jack opening towards the viewer. PIN ORDER: the centre taps are pins 4 and 5.
 # Open item: LED forward voltage is printed as a typical at 20 mA only (DS p.19), so an LED resistor is judged with the LED shorted.
 # Open item: the EMI fingers stand out past the body and the sheet gives no size for them; the courtyard covers the body and pads only. Leave room at the sides.
 # 3D model drawn by `eda.step draw` from the dimension rows; the EMI fingers, port opening and LED windows are measured on the page image, not dimensioned: no clearance check.
@@ -396,3 +395,113 @@ cite       = "DS p.7, Mechanical Specifications, A: Tab Down, w/ EMI Fingers (Wa
 draw = "rj45_jack"
 below_board = "led_pin_below"
 flexible = "EMI finger"
+
+[param.land_pitch]
+name       = "Pitch of pins 1 to 8 across both rows"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.27
+unit       = "mm"
+conditions = ""
+cite       = "DS p.12, Recommended Layout, Pin Layout = 1, 8 Pins, w/ LED, 1.27"
+note       = "Printed layout tolerance +/-0.05 mm."
+
+[param.land_row1]
+name       = "Pegs to the row of pins 1, 3, 5, 7"
+kind       = "mechanical"
+scope      = "na"
+typ        = 6.35
+unit       = "mm"
+conditions = ""
+cite       = "DS p.12, Recommended Layout, Pin Layout = 1, 8 Pins, w/ LED, 6.35"
+note       = "Printed layout tolerance +/-0.05 mm."
+
+[param.land_row2]
+name       = "Pegs to the row of pins 2, 4, 6, 8"
+kind       = "mechanical"
+scope      = "na"
+typ        = 8.89
+unit       = "mm"
+conditions = ""
+cite       = "DS p.12, Recommended Layout, Pin Layout = 1, 8 Pins, w/ LED, 8.89"
+note       = "Printed layout tolerance +/-0.05 mm."
+
+[param.land_hole]
+name       = "Pin hole diameter"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.9
+unit       = "mm"
+conditions = ""
+cite       = "DS p.12, Recommended Layout, Pin Layout = 1, 8 Pins, w/ LED, diameter 0.90"
+note       = "Printed layout tolerance +/-0.05 mm."
+
+[param.land_led_inner]
+name       = "Pins 10 and 11, centre to centre"
+kind       = "mechanical"
+scope      = "na"
+typ        = 8.27
+unit       = "mm"
+conditions = ""
+cite       = "DS p.12, Recommended Layout, Pin Layout = 1, 8 Pins, w/ LED, 8.27"
+note       = "Printed layout tolerance +/-0.05 mm."
+
+[param.land_led_outer]
+name       = "Pins 9 and 12, centre to centre"
+kind       = "mechanical"
+scope      = "na"
+typ        = 13.35
+unit       = "mm"
+conditions = ""
+cite       = "DS p.12, Recommended Layout, Pin Layout = 1, 8 Pins, w/ LED, 13.35"
+note       = "Printed layout tolerance +/-0.05 mm."
+
+[param.land_led_row]
+name       = "Pegs to the LED pins"
+kind       = "mechanical"
+scope      = "na"
+typ        = 4.06
+unit       = "mm"
+conditions = ""
+cite       = "DS p.12, Recommended Layout, Pin Layout = 1, 8 Pins, w/ LED, 4.06"
+note       = "Printed layout tolerance +/-0.05 mm."
+
+[param.land_tab_span]
+name       = "Shield tab holes, centre to centre"
+kind       = "mechanical"
+scope      = "na"
+typ        = 15.7
+unit       = "mm"
+conditions = ""
+cite       = "DS p.12, Recommended Layout, Pin Layout = 1, 8 Pins, w/ LED, 15.70"
+note       = "Printed layout tolerance +/-0.05 mm."
+
+[param.land_tab_row]
+name       = "Pegs to the shield tab holes"
+kind       = "mechanical"
+scope      = "na"
+typ        = 3.05
+unit       = "mm"
+conditions = ""
+cite       = "DS p.12, Recommended Layout, Pin Layout = 1, 8 Pins, w/ LED, 3.05"
+note       = "Printed layout tolerance +/-0.05 mm."
+
+[param.land_tab_hole]
+name       = "Shield tab hole diameter"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.7
+unit       = "mm"
+conditions = ""
+cite       = "DS p.12, Recommended Layout, Pin Layout = 1, 8 Pins, w/ LED, diameter 1.70"
+note       = "Printed layout tolerance +/-0.05 mm."
+
+[param.land_peg_hole]
+name       = "Peg hole diameter"
+kind       = "mechanical"
+scope      = "na"
+typ        = 3.2
+unit       = "mm"
+conditions = ""
+cite       = "DS p.12, Recommended Layout, Pin Layout = 1, 8 Pins, w/ LED, diameter 3.20"
+note       = "Printed layout tolerance +/-0.05 mm."

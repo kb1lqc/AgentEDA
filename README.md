@@ -1,5 +1,8 @@
 # AgentEDA
 
+[![Scripts and library: Apache 2.0](https://img.shields.io/badge/scripts_and_library-Apache_2.0-blue)](LICENSE)
+[![Circuit blocks: CERN-OHL-P-2.0](https://img.shields.io/badge/circuit_blocks-CERN--OHL--P--2.0-blue)](blocks/LICENSE)
+
 An AI-maintained KiCad parts library, reusable circuit blocks with worst-case analysis, and board schematics drawn from those
 blocks. You use it entirely through Claude Code: you say what you want, Claude imports and checks parts with deterministic scripts
 (and writes new scripts, with tests, when a step repeats), builds the KiCad library you design with, runs the analyses and draws
@@ -14,33 +17,44 @@ the board. You spend your time on judgement: reviewing the few numbers that move
   schematic PDF current and tells you when a block or part has changed.
 - A review mark per row, bound to the row's content: any edit makes it stale, so a mark never outlives the data you
   approved. A lifecycle per part and block (Draft to Released), with guarded promotion.
+- [Free to use, change and sell](#licence), as long as you keep the credit: Apache 2.0, and CERN-OHL-P-2.0 for the circuit blocks.
 
 ## How it works
 
 ```mermaid
-flowchart LR
-  A[Datasheet PDF and<br>vendor KiCad files] --> B[Scripts read<br>and compare]
-  B -->|two readings agree| C[component.toml<br>unreviewed rows]
-  B -->|not settled| D[Claude reads<br>the page]
-  D -->|settled| C
-  D -->|your decision| E[You]
-  E --> C
-  C --> F[KiCad library]
-  C --> G[Blocks: schematic,<br>margins, application note]
-  F --> I[Board schematic,<br>drawn from blocks]
-  G --> I
-  C --> H[Your review<br>and release]
+flowchart TD
+  A[Datasheet PDF:<br>all you give] --> B[Scripts read tables, pins,<br>land pattern and outline twice]
+  B --> D{Package drawing<br>in the datasheet?}
+  D -->|yes| F
+  D -->|no| M[Scripts look on the<br>manufacturer's own site]
+  M -->|found| F[component.toml:<br>cited rows, unreviewed]
+  M -->|not found| S[Claude searches<br>that site]
+  S -->|found: address kept<br>for the next part| F
+  S -->|not found| Y[You are asked for<br>one named PDF]
+  Y --> F
+  B -->|two readings differ| C[Claude reads<br>the page]
+  C --> F
+  F --> G[Scripts draw symbol,<br>footprint, 3D model]
+  G --> K[KiCad library]
+  F --> R[Your review<br>and release]
+  K --> N[Blocks: schematic, margins,<br>application note, two reviews]
+  N --> O[Boards drawn<br>from blocks]
 ```
 
 **Scripts do the repeatable work; Claude does the judgement; you decide.** When you import a part:
 
-1. A script files the vendor's symbol, footprint and 3D model, and checks every pin against the datasheet.
-2. Scripts read the datasheet's tables, pin functions and land pattern. Each number is read twice, from the PDF's text
+1. Scripts read the datasheet's tables, pins, land pattern and package outline. Each number is read twice, from the PDF's text
    and from the picture of the page, and is written only when both agree. A new size of a series already in the library
    can instead take a row from its sister parts, when the new sheet prints the same thing.
-3. What the scripts cannot settle becomes a short list of questions. Claude answers from the page, and asks you when the
+2. Some datasheets leave out the land pattern or the package outline, or only point to another document. Scripts then look for the
+   manufacturer's own drawing of exactly that package: in its package list (Texas Instruments, Infineon, Samtec, Vishay and Panasonic), at addresses learned from
+   earlier parts, and behind the datasheet's own links. If they find none, Claude searches the manufacturer's site and saves the address for
+   the next part. Only then are you asked, for one named PDF, with a link to it on the manufacturer's site when a search finds one. This works the same for a manufacturer you have not used before.
+3. Scripts draw the symbol, the footprint and the 3D model from those rows. Nothing comes from Ultra Librarian, SnapEDA or another library.
+   For a kind of part they cannot draw yet, Claude adds it to the scripts once, and the next part of that kind needs only the script.
+4. What the scripts cannot settle becomes a short list of questions. Claude answers from the page, and asks you when the
    answer is a design decision. An answer that will come up again is saved as a rule for that manufacturer.
-4. The checks below run, and the part is ready to use as `unreviewed`.
+5. The checks below run, and the part is ready to use as `unreviewed`.
 
 A number the datasheet does not give stays an open item. Nobody fills it with a guess.
 
@@ -97,13 +111,16 @@ the datasheet: that happens at import and in your review. And a requirement a bl
    anything on your system (poppler, for reading datasheet PDFs).
 3. Use the commands below, or just ask in plain words. You never type a script command yourself.
 
+**Getting updates.** Say "update AgentEDA": Claude gets the newest version from GitHub and runs the checks. Then say `/build-library` so that KiCad has the changed parts. Each block's README ends
+with a changelog of what changed and why. A board keeps its copies of the blocks until you say "update the board": see [Boards](#boards).
+
 ## Commands
 
 | Command | What happens | Best run |
 |---|---|---|
 | `/setup` | Python 3.12+ environment, working folders, poppler and KiCad 10 check (installs both in a cloud session), downloads the datasheets, runs every test and check | either |
 | `/status` | Test and check results, lifecycle, datasheets missing, rows waiting for review | either |
-| `/import-part <Mfr> <Value> [<datasheet-url>]` | Imports a part from the vendor files and its datasheet (a URL, or drag / upload the PDF); it ends `unreviewed` | cloud or local |
+| `/import-part <Mfr> <Value> [<datasheet-url>]` | Imports a part from its datasheet (a URL, or drag / upload the PDF); it ends `unreviewed` | cloud or local |
 | `/review [<Value>]` | Shows a picture of each row's stored values over its datasheet line (and pins over the pin table, footprint pads over the land pattern); stamps the rows you approve | **cloud** (pictures inline) |
 | `/review <Value> tables` | Groups a part's rows by datasheet table, so you approve a whole table at once (e.g. 568 STM32 rows of Table 29 in one decision) | **cloud** |
 | `/build-library` | Builds the KiCad library, loads it in KiCad's own tools to check it, and (if you say yes) installs it into your KiCad | **local** (your KiCad) |
@@ -128,8 +145,8 @@ merge its branch.
 Datasheet PDFs are never stored in the repository: each part records where its PDFs are downloaded from and a
 fingerprint of each, and any session downloads them again and checks the fingerprint (a changed datasheet is caught,
 not used). A few vendors refuse automated downloads; Claude lists exactly which PDFs those are, and you drop or
-upload them. Vendor KiCad files usually need your vendor login: download the zip, then drop or upload it (zips and
-loose files both work), and Claude files it.
+upload them. Symbols, footprints and 3D models are never downloaded: they are drawn from the datasheet, or from the manufacturer's own
+package drawing where the datasheet has none.
 
 ### Drag and drop
 
@@ -147,7 +164,7 @@ the file from disk. Excel files are not supported yet; export a catalog as CSV.
 | You | Claude |
 |---|---|
 | Say what part, library or analysis you want | Runs the scripts, reads the datasheet pages, fills the rows, reports a verdict line and at most five findings |
-| Download the vendor symbol, footprint and STEP in your browser (vendor sites need your login) and say where they are; drag the datasheet PDF into the prompt, or give its URL | Copies them into place, indexes the datasheet, checks every pin against it |
+| Drag the datasheet PDF into the prompt, or give its URL | Indexes the datasheet, reads it, draws the symbol, footprint and 3D model from it |
 | Decide which rows are OK, in chat | Shows the evidence; stamps only the rows you name, after your approval at the permission prompt |
 | Decide when a part or block moves to InReview or Released | Runs the promotion only for the item and state you name, after your approval; lists what blocks it |
 | Say yes to installing the library into your KiCad | Backs up your KiCad config, adds the library and the path variable, tells you to restart KiCad |
@@ -195,17 +212,19 @@ All four are drafts: none is released yet.
 
 ## Everything it can do
 
-- **Import parts** from vendor files and a datasheet: template, pin check against the datasheet, a table cross-check
+- **Import parts** from a datasheet alone: pins, rows, a drawn symbol, footprint and 3D model, a table cross-check
   of every row, structural checks (cites, units, ranges, pins against symbol and footprint pads, equation examples).
 - **Rows by script**: tables, pin functions and land patterns, by the two-reading rule in [How it works](#how-it-works).
-  They read ruled and unruled tables. Land patterns of power packages, exposed pads, ball grids and chip parts are still
-  read by Claude.
+  They read ruled and unruled tables, and land patterns with an exposed pad. Land patterns of power packages with a drain tab, ball grids
+  and chip parts are still read by Claude.
+- **Missing package drawings**: found on the manufacturer's own site and kept as a second, cited datasheet of the part.
 - **New sizes of a series**: a new resistor or capacitor size takes its rows from the sizes already in the library,
   where the new sheet prints the same thing.
 - **Graphs**: values read from the drawn lines of a datasheet graph, not estimated by eye (a graph stored as a picture
   cannot be read this way).
 - **3D model check**: each STEP model's size, height and position on the board against the datasheet and the pads.
-  A part with no STEP file is listed as unchecked. For a part that comes without one, the import draws it from the datasheet dimensions by script, and the KiCad build draws it again from the same rows.
+  The KiCad build draws each model again from the same rows, so it always follows the part's data. A size the datasheet does not give is a drawing choice: do not use it for a clearance check.
+- **Symbols on a schematic sheet**: when a library symbol is redrawn, a script puts the new drawing on the sheets that use it, and refuses if a pin has moved.
 - **Series passives and families**: resistor and capacitor series decode a full part number (`ERJ3EKF1002V`,
   `GCM1885C1H101JA16D`) into values; families (several orderables sharing rows) load by variant.
 - **Review**: which rows need your eye (pins and footprints first, then rows an analysis reads, largest sensitivity
@@ -300,7 +319,7 @@ docs/EXAMPLES.md         conversations showing every feature
 docs/IMPROVEMENTS.md     improvements and defects found along the way, waiting for your decision
 docs/BLOCK_ANALYSIS.md   the standard worst-case method and its write-up, for every block
 docs/CLI.md              script and API reference, for Claude
-docs/vendor/, docs/datasheets/, docs/simsurfing/, out/    vendor downloads, datasheet PDFs, raw Murata curves, generated output: git-ignored
+docs/vendor/, docs/datasheets/, docs/simsurfing/, out/    files you gave, datasheet PDFs, raw Murata curves, generated output: git-ignored
 .claude/                 settings, the guard hook, the slash commands above and the skills for design and library data (`skills/`)
 CLAUDE.md                the rules Claude follows here
 ```
@@ -313,3 +332,16 @@ values. `tests/fixtures/` holds a netlist for the tests.
 
 The command-line tools exist for Claude to run, and [docs/CLI.md](docs/CLI.md) documents them for Claude. You do not
 need them.
+
+## Licence
+
+Every symbol, footprint and 3D model is drawn here from the manufacturers' datasheets, so no library file from KiCad or a manufacturer is included.
+
+You may use, change and sell this work, also inside a closed product, as long as you keep the credit.
+
+| What | Licence |
+|---|---|
+| Scripts, documents, skills, part data, symbols, footprints and 3D models | [Apache 2.0](LICENSE) |
+| Circuit blocks, all of `blocks/` | [CERN-OHL-P-2.0](blocks/LICENSE) |
+
+Copyright 2026 Bryce Salmi. When you pass the work on, keep [NOTICE](NOTICE), and for a block [blocks/NOTICE](blocks/NOTICE) too. Anyone who receives a product made from a block must have access to its notice.

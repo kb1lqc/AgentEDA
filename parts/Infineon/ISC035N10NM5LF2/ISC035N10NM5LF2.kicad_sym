@@ -1,9 +1,10 @@
 (kicad_symbol_lib
 	(version 20251024)
-	(generator "kicad_symbol_editor")
+	(generator "agenteda")
 	(generator_version "10.0")
 	(symbol "ISC035N10NM5LF2"
 		(pin_names
+			(offset 0.254)
 			(hide yes)
 		)
 		(exclude_from_sim no)
@@ -12,29 +13,29 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
-			(at 9.652 -1.778 0)
+			(at 8.89 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left bottom)
+				(justify left)
 			)
 		)
 		(property "Value" "ISC035N10NM5LF2"
-			(at 9.652 -3.81 0)
+			(at 8.89 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left bottom)
+				(justify left)
 			)
 		)
 		(property "Footprint" "ISC035N10NM5LF2"
-			(at 0 2.54 0)
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -44,8 +45,8 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com"
-			(at 0 2.54 0)
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-isc035n10nm5lf2-datasheet-en.pdf"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -56,7 +57,7 @@
 			)
 		)
 		(property "Description" "100 V N-channel OptiMOS 5 Linear FET 2 (hot swap / e-fuse), 164 A, 3.5 mohm max, PG-TDSON-8-59"
-			(at 0 2.54 0)
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -66,19 +67,8 @@
 				)
 			)
 		)
-		(property "Manufacturer_Part_Number" "ISC035N10NM5LF2"
-			(at 0 2.54 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Manufacturer_Name" "Infineon Technologies"
-			(at 0 2.54 0)
+		(property "ki_keywords" "mosfet ISC035N10NM5LF2 PG-TDSON-8-59"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -99,15 +89,15 @@
 				)
 			)
 		)
-		(symbol "ISC035N10NM5LF2_1_0"
+		(symbol "ISC035N10NM5LF2_1_1"
 			(polyline
 				(pts
-					(xy 0 0) (xy 2.032 0)
+					(xy 0 0)
+					(xy 1.905 0)
 				)
 				(stroke
 					(width 0.254)
-					(type solid)
-					(color 32 50 255 1)
+					(type default)
 				)
 				(fill
 					(type none)
@@ -115,12 +105,12 @@
 			)
 			(polyline
 				(pts
-					(xy 2.032 2.286) (xy 2.032 -2.286)
+					(xy 1.905 2.032)
+					(xy 1.905 -2.032)
 				)
 				(stroke
 					(width 0.254)
-					(type solid)
-					(color 0 0 255 1)
+					(type default)
 				)
 				(fill
 					(type none)
@@ -128,12 +118,12 @@
 			)
 			(polyline
 				(pts
-					(xy 2.54 2.286) (xy 2.54 1.27)
+					(xy 2.54 1.143)
+					(xy 2.54 2.413)
 				)
 				(stroke
 					(width 0.254)
-					(type solid)
-					(color 0 0 255 1)
+					(type default)
 				)
 				(fill
 					(type none)
@@ -141,12 +131,82 @@
 			)
 			(polyline
 				(pts
-					(xy 2.54 0) (xy 4.064 -0.508) (xy 4.064 0.508) (xy 2.54 0)
+					(xy 2.54 -0.635)
+					(xy 2.54 0.635)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.413)
+					(xy 2.54 -1.143)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 1.778)
+					(xy 5.08 1.778)
+					(xy 5.08 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -1.778)
+					(xy 5.08 -1.778)
+					(xy 5.08 -2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -1.778)
+					(xy 5.08 0)
+					(xy 2.54 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0)
+					(xy 4.064 0.508)
+					(xy 4.064 -0.508)
+					(xy 2.794 0)
 				)
 				(stroke
 					(width 0)
-					(type solid)
-					(color 37 25 255 1)
+					(type default)
 				)
 				(fill
 					(type outline)
@@ -154,12 +214,14 @@
 			)
 			(polyline
 				(pts
-					(xy 2.54 -0.508) (xy 2.54 0.508)
+					(xy 5.08 2.286)
+					(xy 7.112 2.286)
+					(xy 7.112 -2.286)
+					(xy 5.08 -2.286)
 				)
 				(stroke
-					(width 0.254)
-					(type solid)
-					(color 0 0 255 1)
+					(width 0.1524)
+					(type default)
 				)
 				(fill
 					(type none)
@@ -167,163 +229,30 @@
 			)
 			(polyline
 				(pts
-					(xy 2.54 -2.286) (xy 2.54 -1.27)
+					(xy 6.223 -0.635)
+					(xy 8.001 -0.635)
+					(xy 7.112 0.635)
+					(xy 6.223 -0.635)
 				)
 				(stroke
 					(width 0.254)
-					(type solid)
-					(color 0 0 255 1)
+					(type default)
 				)
 				(fill
-					(type none)
+					(type outline)
 				)
 			)
 			(polyline
 				(pts
-					(xy 5.08 2.54) (xy 7.62 2.54)
+					(xy 6.223 0.635)
+					(xy 8.001 0.635)
 				)
 				(stroke
 					(width 0.254)
-					(type solid)
-					(color 0 0 255 1)
+					(type default)
 				)
 				(fill
 					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 1.778) (xy 2.54 1.778)
-				)
-				(stroke
-					(width 0.254)
-					(type solid)
-					(color 0 0 255 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 1.778) (xy 5.08 2.54)
-				)
-				(stroke
-					(width 0.254)
-					(type solid)
-					(color 0 0 255 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 0) (xy 2.54 0)
-				)
-				(stroke
-					(width 0.254)
-					(type solid)
-					(color 0 0 255 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 0) (xy 5.08 -2.54)
-				)
-				(stroke
-					(width 0.254)
-					(type solid)
-					(color 0 0 255 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 -1.778) (xy 2.54 -1.778)
-				)
-				(stroke
-					(width 0.254)
-					(type solid)
-					(color 0 0 255 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 -2.54) (xy 7.62 -2.54)
-				)
-				(stroke
-					(width 0.254)
-					(type solid)
-					(color 0 0 255 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.604 0.762) (xy 8.636 0.762)
-				)
-				(stroke
-					(width 0.254)
-					(type solid)
-					(color 0 0 255 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 2.54) (xy 7.62 -2.54)
-				)
-				(stroke
-					(width 0.254)
-					(type solid)
-					(color 0 0 255 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 0.762) (xy 6.604 -0.762) (xy 8.636 -0.762) (xy 7.62 0.762) (xy 7.62 0.762)
-				)
-				(stroke
-					(width 0.254)
-					(type solid)
-					(color 15 47 255 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "5, 6, 7, 8"
-				(at 4.572 2.794 900)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "1, 2, 3"
-				(at 4.572 -6.858 900)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-					(justify left bottom)
 				)
 			)
 			(pin passive line

@@ -1,5 +1,6 @@
 """eda.step reads model sizes from STEP text alone; the numbers here came from OpenCASCADE on the same files."""
 
+import re
 import shutil
 from pathlib import Path
 
@@ -10,15 +11,18 @@ from eda.part import ROOT, find, part_dirs, read_toml
 
 # (lowest corner, highest corner) in mm of the model as it stands in the file
 GOLDEN = {
-    "ISC035N10NM5LF2": ((-3.11, -2.705, 0), (3.11, 2.705, 1.01)),
-    "GCM155": ((-0.521, -0.279, 0), (0.521, 0.279, 0.559)),
-    "GCM32E": ((-1.676, -1.321, 0), (1.676, 1.321, 2.642)),
-    "ERJ-8ENF": ((-1.6, -0.8, 0), (1.6, 0.8, 0.711)),
+    "ISC035N10NM5LF2": ((-2.95, -2.603, 0), (2.95, 2.603, 1.05)),
+    "GCM155": ((-0.5, -0.25, 0), (0.5, 0.25, 0.5)),
+    "GCM32E": ((-1.6, -1.25, 0), (1.6, 1.25, 2.5)),
+    "ERJ-8ENF": ((-1.6, -0.8, 0), (1.6, 0.8, 0.6)),
+    "SMBJ40A": ((-2.7, -1.81, 0), (2.7, 1.81, 2.3)),
     "VNF1248F": ((-2.5, -2.5, 0), (2.5, 2.5, 0.9)),
-    "INA229AIDGS": ((-1.5, -0.69, -2.463), (1.5, 0.41, 2.463)),
+    "INA229AIDGS": ((-2.45, -1.5, 0), (2.45, 1.5, 1.1)),
     "INA241DGK": ((-2.451, -1.499, 0), (2.451, 1.499, 1.1)),
     "150060RS75000": ((-0.8, -0.4, 0), (0.8, 0.4, 0.7)),
-    "TPS48000QDGXQ1": ((-2.45, -2.55, 0), (2.45, 2.55, 1.048)),
+    "TPS48000QDGXQ1": ((-2.45, -2.55, 0), (2.45, 2.55, 1.1)),
+    "STM32H723ZET6": ((-11, -11, 0), (11, 11, 1.6)),
+    "PTS810SJK250SMTRLFS": ((-2.3, -1.6, 0), (2.3, 1.6, 2.5)),
 }
 
 
@@ -33,6 +37,8 @@ def broken(tmp_path, value, file, old, new):
     folder = tmp_path / value
     shutil.copytree(find(value)[0], folder)
     text = (folder / file).read_text()
+    if file.endswith(".kicad_mod"):                        # one space or a line break between the words: the same file
+        text = re.sub(r"\s+(?=\))", "", re.sub(r"\s+", " ", text))
     assert old in text
     (folder / file).write_text(text.replace(old, new))
     return folder
@@ -44,9 +50,11 @@ def test_a_model_too_tall_for_the_datasheet_is_a_diff(tmp_path):
 
 
 def test_a_model_on_its_edge_is_a_diff_with_the_turn_that_lays_it_flat(tmp_path):
-    state, _, why = step.check(broken(tmp_path, "INA229AIDGS", "INA229AIDGS.kicad_mod", "(rotate (xyz 270 0 90))",
-                                      "(rotate (xyz 0 0 0))"))
-    assert state == "DIFF" and "rotate (xyz 90 0 90)" in " ".join(why)
+    state, _, why = step.check(broken(tmp_path, "182-009-113R531", "182-009-113R531.kicad_mod", "(rotate (xyz 0 0 0))",
+                                      "(rotate (xyz 90 0 0))"))
+    assert state == "DIFF" and "rotate (xyz 0 0 0)" in " ".join(why)
+    assert step.seat(folder := tmp_path / "182-009-113R531/182-009-113R531.kicad_mod") and step.check(folder.parent)[0] == "OK"
+    assert not step.seat(folder)
 
 
 def test_stakes_through_the_board_need_their_datasheet_length(tmp_path):
@@ -89,9 +97,13 @@ def test_flexible_parts_of_a_model_are_left_out_of_its_size():
 
 
 def test_only_a_drawn_model_skips_the_turned_check(tmp_path):
-    value = "ERJ-8ENF"
+    value = "PTS810SJK250SMTRLFS"
     folder = broken(tmp_path, value, f"{value}.kicad_mod", "(rotate (xyz 0 0 0))", "(rotate (xyz 0 0 90))")
-    state, _, why = step.check(folder)
+    assert step.check(folder)[0] == "OK"
+    data, model = read_toml(folder / "component.toml"), folder / f"{value}.step"
+    del data["model"]["draw"]
+    model.write_text(model.read_text().replace(step.step_draw.DRAWN, "a maker's model"))
+    state, _, why = step.check(folder, data)
     assert state == "DIFF" and "turned" in " ".join(why)
 
 
@@ -187,3 +199,106 @@ def test_no_drawn_face_crosses_itself(value):
         for m, (p, q) in enumerate(edges):
             for r, s in edges[m + 1:]:
                 assert not (cross(p, q, r) * cross(p, q, s) < -1e-12 and cross(r, s, p) * cross(r, s, q) < -1e-12), f"#{i}"
+
+
+def test_a_chip_led_is_marked_at_its_cathode():
+    from eda import step_shapes
+    data = read_toml(ROOT / "parts/Wurth/150060RS75000/component.toml")
+    dim = step.Dims(data)
+    at = lambda s: {"1": [(-0.8 * s, 0, 0.8, 0.8)], "2": [(0.8 * s, 0, 0.8, 0.8)]}  # noqa: E731
+    one, other = (step_shapes.chip_led("X", dim, at(s)) for s in (1, -1))
+    assert "cathode mark" in one and one != other
+
+
+def test_powerpole_housings_lie_toward_the_mounting_holes_and_the_legs_reach_the_printed_depth():
+    from eda import step_shapes
+    data = read_toml(ROOT / "parts/AndersonPower/ASMPR45-1X2-RK/component.toml")
+    pads = {"1": [(0, 0, 1, 1)], "2": [(-7.9, 0, 1, 1)], "MP": [(-11.34, -18.24, 1, 1), (3.44, -18.24, 1, 1)]}
+    text = step_shapes.powerpole_right_angle("X", step.Dims(data), pads)
+    points = [tuple(map(float, m)) for m in re.findall(r"CARTESIAN_POINT\('[^']*',\((-?[\d.E+-]+),(-?[\d.E+-]+),(-?[\d.E+-]+)\)\)", text)]
+    assert (min(p[1] for p in points), min(p[2] for p in points), max(p[2] for p in points)) == (-28.1, -5.7, 7.9)
+
+
+def test_a_dsub_is_a_plug_or_a_socket_by_the_side_of_pin_1():
+    from eda import step_shapes
+    texts = []
+    for value in ("182-009-113R531", "182-009-213R531"):
+        folder = ROOT / "parts/NorComp" / value
+        text = step.draw_text(folder, read_toml(folder / "component.toml"))
+        lo, hi = step.bbox(step.Step(text).points())
+        assert (round(lo[2], 3), round(hi[2], 3)) == (-3.18, 12.55)   # pin_below, height
+        texts.append(text)
+    assert "insulator face" not in texts[0] and "insulator face" in texts[1]
+    assert step_shapes.pick("connector_dsub", "182 series, 9 positions, right angle through-hole") == "dsub_right_angle"
+
+
+def test_a_bent_strip_keeps_its_outside_sizes_and_has_round_corners():
+    from eda import step_shapes
+    line = [(0, 0.6), (0.5, 0.6), (0.5, 0.1), (1.0, 0.1)]     # a gull wing lead, 0.2 thick
+    ring, square = (step_shapes.bent(line, 0.2, r) for r in (0.25, 0.05))
+    for path in (ring, square):
+        assert [round(f(p[k] for p in path), 6) for k in (0, 1) for f in (min, max)] == [0, 1, 0, 0.7]
+    assert sorted((round(x, 6), round(y, 6)) for x, y in square) == [(0, 0.5), (0, 0.7), (0.4, 0), (0.4, 0.5), (0.6, 0.2), (0.6, 0.7), (1, 0), (1, 0.2)]
+    assert len(ring) == 2 * (2 + 2 * step_shapes.BEND_STEPS + 1) and (0.6, 0.7) not in ring   # the two bends share a point
+    area = abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(ring, ring[1:] + ring[:1]))) / 2
+    assert 0.24 < area < 0.26                                # length of the bent centre line, 1.285, times 0.2
+
+
+@pytest.mark.parametrize("value", ["LTC4364MS", "STM32H723ZET6", "INA229AIDGS", "INA241DGK", "INA821IDGK", "TPS48000QDGXQ1", "LM5164", "LM5163-Q1", "THVD1452D", "TCAN3404DQ1", "XTR111AIDGQ"])
+def test_bent_leads_keep_the_datasheet_sizes(value, monkeypatch):
+    """Every lead of a drawn package, measured on its outline: span, foot at the 0.25 mm gage plane, thickness, width, seating."""
+    from eda import step_shapes
+    folder, leads = find(value)[0], []
+    data = read_toml(folder / "component.toml")
+    solid = step_shapes.Writer.solid
+    monkeypatch.setattr(step_shapes.Writer, "solid", lambda w, name, lo, hi, *a, **k: (leads.append((lo, hi)) if name.startswith("lead ") else None,
+                                                                                      solid(w, name, lo, hi, *a, **k))[1])
+    _, top = step.bbox(step.Step(step.draw_text(folder, data)).points())
+    dim, rows = step.Dims(data), data["param"]
+
+    def inside(key, got):
+        row = rows[data.get("model", {}).get(key, key)]
+        typ = row.get("typ")
+        assert row.get("min", typ if typ is not None else 0) - 1e-6 <= got <= row.get("max", typ if typ is not None else 99) + 1e-6, (key, got)
+
+    from eda.extract import outline
+    pads = outline.pads_of(folder, data)
+    assert len(leads) == len(data["pin"]) - bool(step_shapes.thermal_pad(pads)) and top[2] == pytest.approx(dim("height"))
+    t = dim("lead_t") if dim.has("lead_t") else 0.15
+    for lo, hi in leads:
+        axis = 0 if lo[0][1] == lo[1][1] and lo[0][1] != hi[0][1] else 1   # the way the lead points
+        path = [(abs(p[axis]), p[2]) for p in lo]
+        reach = max(u for u, _ in path)
+        inside("lead_w", abs(hi[0][1 - axis] - lo[0][1 - axis]))
+        inside("span_l" if axis == 1 and dim.has("span_l") else "lead_span", 2 * reach)
+        assert min(z for _, z in path) == pytest.approx(0, abs=1e-6)
+        assert max(z for u, z in path if u == reach) == pytest.approx(t, abs=1e-6)
+        cross = [a[0] + (b[0] - a[0]) * (0.25 - a[1]) / (b[1] - a[1]) for a, b in zip(path, path[1:] + path[:1]) if (a[1] - 0.25) * (b[1] - 0.25) < 0]
+        inside("foot_l", reach - min(cross))
+
+
+def test_usb_c_shell_stands_on_its_stakes_and_shows_its_tongue():
+    folder = find("USB4105-GF-A")[0]
+    text = step.draw_text(folder, read_toml(folder / "component.toml"))
+    lo, hi = step.bbox(step.Step(text).points())
+    assert (lo[2], hi[2]) == pytest.approx((-0.95, 3.31)) and hi[0] - lo[0] == pytest.approx(8.94)
+    assert hi[1] - lo[1] == pytest.approx(7.35 + 0.38) and text.count("'contact'") >= 24 and text.count("'tail ") >= 12
+
+
+def test_banana_socket_opens_away_from_its_pin():
+    folder = find("S16N-PC")[0]
+    lo, hi = step.bbox(step.Step(step.draw_text(folder, read_toml(folder / "component.toml"))).points())
+    assert lo[0] == pytest.approx(-13.5 - 14.35) and hi[0] == pytest.approx(19 - 13.5) and (lo[2], hi[2]) == pytest.approx((-3.6, 0.8 + 11.5))
+
+
+def test_a_wider_no_lead_terminal_has_its_own_width():
+    folder = find("TPD4E05U06DQA")[0]
+    text = step.draw_text(folder, read_toml(folder / "component.toml"))
+    assert "lead 3" in text and re.search(r"0\.2\b", text)
+
+
+def test_a_push_button_has_four_leads_and_its_button_on_top():
+    folder = find("PTS810SJK250SMTRLFS")[0]
+    text = step.draw_text(folder, read_toml(folder / "component.toml"))
+    lo, hi = step.bbox(step.Step(text).points())
+    assert (hi[0] - lo[0], hi[1] - lo[1], hi[2]) == pytest.approx((4.6, 3.2, 2.5)) and lo[2] == 0

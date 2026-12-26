@@ -1,13 +1,13 @@
 (kicad_symbol_lib
 	(version 20251024)
-	(generator "kicad_symbol_editor")
+	(generator "agenteda")
 	(generator_version "10.0")
 	(symbol "XAL6030"
 		(pin_numbers
 			(hide yes)
 		)
 		(pin_names
-			(offset 1.016)
+			(offset 0.254)
 			(hide yes)
 		)
 		(exclude_from_sim no)
@@ -16,26 +16,28 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "L"
-			(at -1.27 0 90)
+			(at 2.54 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "XAL6030"
-			(at 1.905 0 90)
+			(at 2.54 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "XAL6030"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46,7 +48,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.coilcraft.com/pdfs/xal60xx.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -57,7 +59,7 @@
 				)
 			)
 		)
-		(property "Description" "Inductor"
+		(property "Description" "Shielded power inductor family, 0.18 to 3.3 uH +/-20 %, 60 V, AEC-Q200, 6.4 x 6.6 x 3.1 mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68,7 +70,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "inductor choke coil reactor magnetic"
+		(property "ki_keywords" "inductor power XAL6030 6.36 x 6.56 3.1 mm max"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79,7 +81,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Choke_* *Coil* Inductor_* L_*"
+		(property "ki_fp_filters" "XAL6030"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90,9 +92,57 @@
 				)
 			)
 		)
-		(symbol "XAL6030_0_1"
+		(symbol "XAL6030_1_1"
+			(arc
+				(start 0 -2.54)
+				(mid 0.635 -1.905)
+				(end 0 -1.27)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 0 -1.27)
+				(mid 0.635 -0.635)
+				(end 0 0)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 0 0)
+				(mid 0.635 0.635)
+				(end 0 1.27)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 0 1.27)
+				(mid 0.635 1.905)
+				(end 0 2.54)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(circle
-				(center -0.889 2.794)
+				(center 1.27 2.159)
 				(radius 0.254)
 				(stroke
 					(width 0)
@@ -102,56 +152,6 @@
 					(type outline)
 				)
 			)
-			(arc
-				(start 0 2.54)
-				(mid 0.6323 1.905)
-				(end 0 1.27)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(arc
-				(start 0 1.27)
-				(mid 0.6323 0.635)
-				(end 0 0)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(arc
-				(start 0 0)
-				(mid 0.6323 -0.635)
-				(end 0 -1.27)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(arc
-				(start 0 -1.27)
-				(mid 0.6323 -1.905)
-				(end 0 -2.54)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-		)
-		(symbol "XAL6030_1_1"
 			(pin passive line
 				(at 0 3.81 270)
 				(length 1.27)

@@ -650,3 +650,10 @@ note       = "Read from the X7R reference sheet of GCM21BR72A104KA37. lib.catalo
 # Second sheets the cites name in parentheses: where eda.fetch downloads them.
 [sources]
 "GCM21BR72A104KA37-01A-EN.pdf" = { url = "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM21BR72A104KA37-01A-EN_PDF_CERAMICCAPACITORSMD", sha256 = "c066a74bf78261e704b54d05baee57e4397ac891b2c446e7554b8f6aca0c9d1b" }
+
+[model]
+length      = "length_c0g"
+width       = "width_c0g"
+thickness_t = "thickness_t_c0g"
+dim_e       = "dim_e_c0g"
+draw        = "chip_capacitor"

@@ -1,10 +1,10 @@
 (kicad_symbol_lib
 	(version 20251024)
-	(generator "kicad_symbol_editor")
+	(generator "agenteda")
 	(generator_version "10.0")
 	(symbol "LTC4364MS"
 		(pin_names
-			(offset 0.762)
+			(offset 1.016)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -12,23 +12,25 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0.00 20.32 0)
+			(at -15.24 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
-					(size 1.524 1.524)
+					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "LTC4364MS"
-			(at 0.00 17.78 0)
+			(at -15.24 -13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
-					(size 1.524 1.524)
+					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "LTC4364MS"
@@ -39,7 +41,6 @@
 			(effects
 				(font
 					(size 1.27 1.27)
-					(italic yes)
 				)
 			)
 		)
@@ -51,11 +52,10 @@
 			(effects
 				(font
 					(size 1.27 1.27)
-					(italic yes)
 				)
 			)
 		)
-		(property "Description" "Surge stopper with ideal diode, latch-off, 4-80 V, H grade, MSOP-16 (MS)"
+		(property "Description" "Surge stopper with ideal diode, 4-80 V, MSOP-16 (MS); -1 latch-off or -2 auto-retry, C/I/H grade"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66,17 +66,7 @@
 				)
 			)
 		)
-		(property "ki_locked" ""
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "ki_keywords" "LTC4364 surge stopper MSOP-16"
+		(property "ki_keywords" "surge stopper LTC4364MS MSOP-16 MS LTC DWG 05-08-1669 Rev A"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98,73 +88,16 @@
 				)
 			)
 		)
-		(property "Manufacturer_Name" "Analog Devices"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer_Part_Number" "LTC4364xMS-x (variant: see variants.toml)"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-				(hide yes)
-			)
-		)
-		(symbol "LTC4364MS_0_1"
-			(polyline
-				(pts
-					(xy -15.24 12.70) (xy -15.24 -15.24)
-				)
+		(symbol "LTC4364MS_1_1"
+			(rectangle
+				(start -15.24 10.16)
+				(end 15.24 -12.7)
 				(stroke
-					(width 0.127)
+					(width 0.254)
 					(type default)
 				)
 				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -15.24 -15.24) (xy 15.24 -15.24)
-				)
-				(stroke
-					(width 0.127)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 15.24 12.70) (xy -15.24 12.70)
-				)
-				(stroke
-					(width 0.127)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 15.24 -15.24) (xy 15.24 12.70)
-				)
-				(stroke
-					(width 0.127)
-					(type default)
-				)
-				(fill
-					(type none)
+					(type background)
 				)
 			)
 			(pin input line
@@ -222,7 +155,7 @@
 				)
 			)
 			(pin output line
-				(at -22.86 0.00 0)
+				(at -22.86 0 0)
 				(length 7.62)
 				(name "DGATE"
 					(effects
@@ -384,7 +317,7 @@
 				)
 			)
 			(pin open_collector line
-				(at 22.86 0.00 180)
+				(at 22.86 0 180)
 				(length 7.62)
 				(name "FLT"
 					(effects

@@ -1,5 +1,5 @@
 # LM5164-Q1: Texas Instruments 100 V synchronous buck converter, 1 A, automotive (AEC-Q100 grade 1). Source: SNVSB51C, December 2025, read 2026-12-25.
-# Symbol, footprint and 3D model from the KiCad library (NOTICE.md). The pads, solder mask and paste openings are set to this sheet's land pattern.
+# Symbol, footprint and 3D model drawn for this library by script from these rows. The pads, solder mask and paste openings are set to this sheet's land pattern.
 # No thermal vias in the footprint: the drawing shows eight, and the layout has to add them.
 # Open items: typical graphs not stored; on-times, on-resistance and thermal shutdown are printed as typical only.
 
@@ -928,5 +928,94 @@ ep_l      = "land_ep_l"
 
 # The 3D model includes the leads: along x it spans the leads, along y the body length.
 [model]
+draw = "gullwing"
 length = "lead_span"
 width  = "length"
+
+[param.body_l]
+name       = "Body length, along the lead rows"
+kind       = "mechanical"
+scope      = "na"
+min        = 4.8
+max        = 5.0
+unit       = "mm"
+conditions = ""
+cite       = "DS p.28, Package Outline DDA0008B, 5.0 / 4.8 NOTE 3"
+origin     = "script"
+
+[param.lead_w]
+name       = "Lead width"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.31
+max        = 0.51
+unit       = "mm"
+conditions = ""
+cite       = "DS p.28, Package Outline DDA0008B, 8X 0.51 / 0.31"
+origin     = "script"
+
+[param.body_w]
+name       = "Body width, across the lead rows"
+kind       = "mechanical"
+scope      = "na"
+min        = 3.8
+max        = 4.0
+unit       = "mm"
+conditions = ""
+cite       = "DS p.28, Package Outline DDA0008B, 4.0 / 3.8 NOTE 4"
+origin     = "script"
+
+[param.foot_l]
+name       = "Lead foot length"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.4
+max        = 1.27
+unit       = "mm"
+conditions = ""
+cite       = "DS p.28, Package Outline DDA0008B, 1.27 / 0.40"
+origin     = "script"
+
+[param.lead_t]
+name       = "Lead thickness"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.1
+max        = 0.25
+unit       = "mm"
+conditions = ""
+cite       = "DS p.28, Package Outline DDA0008B, 0.25 / 0.10 TYP"
+origin     = "script"
+
+[param.stand_off]
+name       = "Gap under the body"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.0
+max        = 0.15
+unit       = "mm"
+conditions = ""
+cite       = "DS p.28, Package Outline DDA0008B, 0.15 / 0.00"
+origin     = "script"
+
+[param.ep_l]
+name       = "Exposed pad length"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.8
+max        = 3.4
+unit       = "mm"
+conditions = ""
+cite       = "DS p.28, Package Outline DDA0008B, 3.4 / 2.8"
+origin     = "script"
+
+[param.ep_w]
+name       = "Exposed pad width"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.11
+max        = 2.71
+unit       = "mm"
+conditions = ""
+cite       = "DS p.28, Package Outline DDA0008B, 2.71 / 2.11"
+origin     = "script"

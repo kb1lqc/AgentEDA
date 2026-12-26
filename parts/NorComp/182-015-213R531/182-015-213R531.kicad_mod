@@ -49,5 +49,5 @@
 	(fp_line (start -22.520 17.320) (end -22.520 11.420) (stroke (width 0.05) (type solid)) (layer "F.CrtYd"))
 	(fp_line (start -22.520 11.420) (end -29.765 11.420) (stroke (width 0.05) (type solid)) (layer "F.CrtYd"))
 	(fp_line (start -29.765 11.420) (end -29.765 -2.030) (stroke (width 0.05) (type solid)) (layer "F.CrtYd"))
-	(model "182-015-213R531.step" (offset (xyz -29.2650 -10.9200 0.0000)) (scale (xyz 1 1 1)) (rotate (xyz -90 0 0)))
+	(model "182-015-213R531.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 )

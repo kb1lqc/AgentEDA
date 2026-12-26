@@ -32,9 +32,9 @@ datasheet_file = "docs/datasheets/panasonic-fixed-resistors-catalog-2026-12.pdf"
 datasheet_rev  = "Products catalog 2026.12; page footers dated 29-May-25 (printed pp.8-11)"
 datasheet_date = "2025-05-29"
 temp_grade     = "-55 to 155 degC"           # informational; the number lives in param category_temp (catalog p.10, Ratings)
-kicad_symbol    = "ERJ-6ENF.kicad_sym"       # vendor (Ultra Librarian) symbol, fixed up
-kicad_footprint = "ERJ-6ENF.kicad_mod"       # vendor N footprint, pads from DMM0000COL17 (middle of each land range)
-step            = "ERJ-6ENF.step"            # Panasonic model via Ultra Librarian (generic 0.711 mm height: visual only)
+kicad_symbol    = "ERJ-6ENF.kicad_sym"       # drawn by eda.libdraw
+kicad_footprint = "ERJ-6ENF.kicad_mod"       # drawn by eda.libdraw, pads from DMM0000COL17 (middle of each land range)
+step            = "ERJ-6ENF.step"               # drawn from the size rows (eda.step_shapes)
 # Land pattern: not in the catalog; from DMM0000COL17 (land_a/b/c rows); footprint pads 1.15 x 1.15 mm at +/-1.175 mm.
 
 # Symbol fields (eda.ratings): field -> the cited row (or row.column) it shows, with that row's review state.
@@ -399,3 +399,6 @@ pad_l     = "land_c"
 # Second sheets the cites name in parentheses: where eda.fetch downloads them.
 [sources]
 "DMM0000COL17.pdf" = { url = "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/DMM0000COL17.pdf", sha256 = "fc707b230cce91d464bc3aaf1ed614fa5b412f40cbe7df7cab1541d2c164a882" }
+
+[model]
+draw = "chip_resistor"

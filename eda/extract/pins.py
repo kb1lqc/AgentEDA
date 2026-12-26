@@ -1,12 +1,15 @@
-"""Pin functions from a datasheet's Pin Functions table, matched to the pins the symbol already gave.
+"""The pins of a part, and their functions, from a datasheet's Pin Functions table.
 
     python -m eda.extract.pins <Value>
         Prints, per pin, `<number> <name> | OK|ASK | <function> | <cite>` as eda.intake would write it. Writes nothing.
 
 A pin is filled only when one row of the table holds both its number and its name (N.C and one name on several numbers
-included); the function is that row's description text as printed, bounded by the ruling lines above and below it. The
-number and name come from the symbol, the pairing from the datasheet, so this is also the pin-table check. Everything
+included); the function is that row's description text as printed, bounded by the ruling lines above and below it. Everything
 else is a question.
+
+A part without [[pin]] rows gets them from the table itself (`propose`), all or none: the rows must hold every number from 1 to the
+package's pin count exactly once, and the page image must show the same numbers as the text layer. The electrical type follows the
+table's I/O column and the name (`kind`); one it cannot tell is a question.
 """
 
 import re
@@ -18,6 +21,7 @@ from . import rows as R
 
 NAME_HEAD = re.compile(r"(?i)^(?:pin\s*)?(?:name|symbol)$")
 NUM_HEAD = re.compile(r"(?i)^(?:no\.?|pin|#|number|nr\.?)$")
+TYPE_CELL = re.compile(r"(?i)(?:I|O|I/O|P|G|S|PWR|GND|AI|AO|DI|DO|DIO|A|IO|input|output|power|ground|[-\u2013\u2014])(?:\(\d\))?")
 DESC_HEAD = re.compile(r"(?i)^(?:descriptions?|functions?)$")
 
 
@@ -67,6 +71,9 @@ def read(lines, rules, head, name, height):
     numbered = lambda c: sum(bool(re.fullmatch(r"[A-Z]?\d{1,3},?", w[4])) for w in words if c[0] - 1 <= R.mid(w) <= c[1] + 1)  # noqa: E731
     pcol = max((c for c in cols if c != ncol), key=numbered)
     dcol = max(cols, key=lambda c: c[1] - c[0])
+    kinds = lambda c: sum(bool(TYPE_CELL.fullmatch(w[4])) for w in words if c[0] - 1 <= R.mid(w) <= c[1] + 1)  # noqa: E731
+    tcol = max((c for c in cols if c not in (ncol, pcol, dcol)), key=kinds, default=None)
+    several = sum(numbered(c) >= 3 for c in cols if c not in (ncol, dcol)) > 1
     if dcol in (ncol, pcol) or not numbered(pcol):
         return []
     inside = lambda c, lo, hi: [w for w in words if c[0] - 1 <= R.mid(w) <= c[1] + 1 and lo <= R.ymid(w) <= hi]  # noqa: E731
@@ -78,9 +85,16 @@ def read(lines, rules, head, name, height):
         nums = re.findall(r"[A-Z]?\d{1,3}", R.join(inside(pcol, lo, hi)))
         text = R.join(inside(dcol, lo, hi))
         names = R.join(inside(ncol, lo, hi))
-        if nums and names and text:
-            out.append({"numbers": nums, "names": names, "text": text})
+        if (nums or PAD_NAME.fullmatch(plain_name(names))) and names and text:
+            out.append({"numbers": nums, "names": names, "text": text, "type": R.join(inside(tcol, lo, hi)) if tcol and kinds(tcol) else "",
+                        "boxes": inside(pcol, lo, hi), "several": several})
     return out
+
+
+def plain_name(t):
+    """A pin name on one line: words printed once per pin number are one name, no blanks round a slash."""
+    words = re.sub(r"\s*/\s*", "/", R.clean(t)).split()
+    return words[0] if words and len(set(words)) == 1 else " ".join(words)
 
 
 def match(pins, tabs):
@@ -136,6 +150,108 @@ def fill(text, data, pdf, known=None):
     names = {str(p["number"]): p["name"] for p in empty}
     return text, done, [{"about": "pin", "page": "-", "table": "pins", "label": f"{n} {names[n]}", "printed": "-", "why": w}
                         for n, w in bad.items()]
+
+
+SUPPLY = re.compile(r"(?i)[ADP]?(?:GND|VSS|VDD|VCC|VEE|VIN|AVIN|PVIN|VBAT|VS|VSP|VM|VDDIO|VDDA|VSSA)\d*|[+-]V[SC]?C?|V[+-]")
+PADDED = re.compile(r"(?i)powerpad|\bQFN|QFN\b|SON\b|\bHV?T?SS?OP|\bHSOIC|exposed pad")
+PAD_NAME = re.compile(r"(?i)(?:EP|PAD|DAP|(?:exposed|thermal)\s*(?:thermal\s*)?pad|epad|powerpad)")
+
+
+def kind(name, column, text):
+    """(electrical type, sure) of a pin from its name, the table's I/O column and its description."""
+    c = re.sub(r"\(\d\)", "", R.clean(column)).strip().upper()
+    if re.fullmatch(r"(?i)(?:N\.?/?C\.?|DNC)\d*", name):
+        return "no_connect", True
+    if re.search(r"(?i)open[- ](?:drain|collector)", text):
+        return "open_collector", True
+    if PAD_NAME.fullmatch(name):
+        return "passive", True
+    if SUPPLY.fullmatch(name) or c in ("P", "G", "PWR", "GND", "POWER", "GROUND", "S") and not re.search(r"(?i)switch|output", text):
+        return "power_in", True
+    says = {w.lower() for w in re.findall(r"(?i)\b(?:input|output)\b", text)}
+    if c in ("I", "AI", "DI", "INPUT"):
+        return "input", says != {"output"}
+    if c in ("O", "AO", "DO", "OUTPUT"):
+        return "output", says != {"input"}
+    if c in ("I/O", "IO", "DIO"):
+        return "bidirectional", True
+    last = re.search(r"(?i)\b(input|output)\b[^.\w]*(?:\.|$)", re.split(r"[.,(]\s", text + " ")[0] + ".")
+    if last and len(says) == 1:                            # "SPI digital data input."
+        return last[1].lower(), True
+    return (says.pop() if len(says) == 1 else "passive"), False
+
+
+def pin_count(package):
+    """The pin count a package name prints (VSSOP-10, 14-pin SOIC, LQFP144), or None."""
+    m = re.search(r"(?i)[A-Z]-?(\d{1,3})L?\b(?!\s*[x.])|\b(\d{1,3})[- ]?(?:pins?|lead)", re.sub(r"(?i)\b(?:SOT|SC|TO|DO)-?\d+", "SOT", (package or "").split("(")[0]))
+    return int(m[1] or m[2]) if m else None
+
+
+def propose(data, pdf):
+    """([[[pin]] table], [question]) for a part that has no [[pin]] rows: every pin from the pin table, or none with the reason."""
+    from . import ink
+    from ..intake import plain
+    tabs, count = tables(pdf), pin_count(data["part"].get("package"))
+    ask = lambda why, label="[[pin]]", page="-": {"about": "pin", "page": page, "table": "pins", "label": label, "printed": "-", "why": why}  # noqa: E731
+    if not tabs:
+        return [], [ask("no pin table the script can read: write the [[pin]] rows (number, name, type, function, cite) from the page image, then run fill again")]
+    groups = []                                            # a table runs on over following pages; a new package starts another
+    for t in tabs:
+        held = {x for g in groups[-1:] for u in g for r in u["rows"] for x in r["numbers"]}
+        if groups and t["page"] == groups[-1][-1]["page"] + 1 and not held & {x for r in t["rows"] for x in r["numbers"]}:
+            groups[-1].append(t)
+        else:
+            groups.append([t])
+    fits, why, absent = [], [], []
+    for g in groups:
+        rows = [(t, r) for t in g for r in t["rows"]]
+        nums = [x for _, r in rows for x in r["numbers"]]
+        want = count or max((int(x) for x in nums if x.isdigit()), default=0)
+        lost = [str(i) for i in range(1, want + 1) if str(i) not in nums]
+        page = g[0]["printed"] or f"PDF {g[0]['page']}"
+        if any(r["several"] for _, r in rows):
+            why.append(f"p.{page}: the table has a number column per package")
+        elif any(len(r["numbers"]) > 1 and " " in plain_name(r["names"]) and "," not in r["names"] for _, r in rows):
+            why.append(f"p.{page}: rows of the table run together")
+        elif len(set(nums)) != len(nums):
+            why.append(f"p.{page}: a pin number stands in two rows")
+        elif count and len(nums) == count and lost and max(map(int, nums)) <= count + len(lost):
+            fits.append(rows)                              # a position without a pin, as TI's DGX0019A
+            absent += lost
+        elif lost or any(x.isdigit() and int(x) > want + 1 for x in nums):
+            why.append(f"p.{page}: read {len(nums)} pins of {want}" + (f", without {', '.join(lost[:8])}" if lost else ""))
+        else:
+            fits.append(rows)
+    if len(fits) != 1:
+        return [], [ask(("more than one pin table fits the package" if fits else "; ".join(why)) + ": write the [[pin]] rows from the page image, then run fill again")]
+    pages, out = {}, []
+    more = [ask(f"the package has no pin {', '.join(absent)}: is that position empty on its outline drawing?")] if absent else []
+    for t, r in fits[0]:
+        if t["page"] not in pages:
+            pages[t["page"]] = ink.gray(pdf, t["page"])
+        for w in r["boxes"]:
+            if not any(ink.agrees(w[4].rstrip(","), seen) or ink.agrees(w[4], seen) for seen in ink.read_word(pages[t["page"]], w[:4])):
+                return [], [ask(f"the page image does not confirm the pin number {w[4]!r} ({plain(r['names'])}): write the [[pin]] rows from the page image")]
+        name = plain_name(plain(r["names"]))
+        if not r["numbers"] and count and PADDED.search(data["part"]["package"]):
+            r = dict(r, numbers=[str(count + 1)])          # the pad's number is the library's choice: the next one
+        if not r["numbers"]:
+            more.append(ask("a pad without a printed number: if this package has it, add its [[pin]] with the next number and run fill again", name))
+            continue
+        page = f"p.{t['printed']}" if t["printed"] else f"PDF p.{t['page']}"
+        split = name.split(", ") if len(r["numbers"]) > 1 else []
+        for i, num in enumerate(r["numbers"]):
+            own = split[i] if len(split) == len(r["numbers"]) else name
+            typ, sure = kind(own, r["type"], r["text"])
+            text = plain(r["text"]).rstrip(".")
+            out.append({"number": num, "name": own, "type": typ, "function": text, "cite": f"DS {page}, {plain(t['title'])}, {own} (pin {num})"})
+            if not sure:
+                more.append(ask(f"the I/O column says {r['type'] or 'nothing'!r} and the description does not settle it: is this pin {typ}?", f"{num} {own}", page[2:]))
+            if re.search(r"(?i)active[- ]low", text) and "~" not in own:
+                more.append(ask("active low: does the datasheet print a bar over the name? The text layer has none", f"{num} {own}", page[2:]))
+            if " " in own:
+                more.append(ask("one name for the pin? The table prints several words", f"{num} {own}", page[2:]))
+    return sorted(out, key=lambda p: (len(p["number"]), p["number"])), more
 
 
 def main(argv=None):

@@ -1,5 +1,5 @@
 # LM5163-Q1: Texas Instruments 100 V synchronous buck converter, 0.5 A, automotive (AEC-Q100 grade 1). Source: SNVSBC2A, April 2024, read 2026-12-25.
-# Symbol, footprint and 3D model from the KiCad library (NOTICE.md). The pads, solder mask and paste openings are set to this sheet's land pattern.
+# Symbol, footprint and 3D model drawn for this library by script from these rows. The pads, solder mask and paste openings are set to this sheet's land pattern.
 # No thermal vias in the footprint: the drawing shows six, and the layout has to add them.
 # This sheet prints an older DDA drawing than LM5163, LM5164 and LM5164-Q1: longer, narrower lands and a smaller exposed pad. Its footprint is its own.
 # Open items: typical graphs not stored; on-times, on-resistance and thermal shutdown are printed as typical only.
@@ -927,5 +927,85 @@ ep_l      = "land_ep_l"
 
 # The 3D model includes the leads: along x it spans the leads, along y the body length.
 [model]
+draw   = "gullwing"
 length = "lead_span"
 width  = "length"
+
+[param.body_l]
+name       = "Body length, along the lead rows"
+kind       = "mechanical"
+scope      = "na"
+min        = 4.8
+max        = 5.0
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.31, Mechanical Data DDA (R-PDSO-G8), 4202561/F, 5,00 / 4,80"
+
+[param.body_w]
+name       = "Body width, across the lead rows"
+kind       = "mechanical"
+scope      = "na"
+min        = 3.8
+max        = 4.0
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.31, Mechanical Data DDA (R-PDSO-G8), 4202561/F, 4,00 / 3,80"
+
+[param.lead_w]
+name       = "Lead width"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.31
+max        = 0.51
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.31, Mechanical Data DDA (R-PDSO-G8), 4202561/F, 0,51 / 0,31"
+
+[param.foot_l]
+name       = "Lead foot length"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.4
+max        = 1.27
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.31, Mechanical Data DDA (R-PDSO-G8), 4202561/F, 1,27 / 0,40"
+
+[param.lead_t]
+name       = "Lead thickness"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.2
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.31, Mechanical Data DDA (R-PDSO-G8), 4202561/F, 0,20 NOM"
+
+[param.stand_off]
+name       = "Gap under the body"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.0
+max        = 0.15
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.31, Mechanical Data DDA (R-PDSO-G8), 4202561/F, 0,15 / 0,00"
+
+[param.ep_l]
+name       = "Exposed pad length"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.65
+max        = 3.1
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.32, Thermal Pad Mechanical Data DDA (R-PDSO-G8), 4206322-6/L, 3,10 / 2,65"
+
+[param.ep_w]
+name       = "Exposed pad width"
+kind       = "mechanical"
+scope      = "na"
+min        = 1.65
+max        = 2.4
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.32, Thermal Pad Mechanical Data DDA (R-PDSO-G8), 4206322-6/L, 2,40 / 1,65"

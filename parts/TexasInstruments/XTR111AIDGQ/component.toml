@@ -1,6 +1,6 @@
 # XTR111AIDGQ: Texas Instruments voltage-to-current converter for 0-20 mA and 4-20 mA outputs. Source: SBOS375D, October 2024, read 2026-12-25.
 # Needs an external P-channel MOSFET and RSET; the current is sourced from VSP into a load to ground. Specified from 8 V to 40 V.
-# Symbol and footprint from the KiCad library (NOTICE.md); pads set to the land drawing DGQ0010D. No thermal vias in the footprint: the layout adds them.
+# Symbol, footprint and 3D model drawn for this library by script from these rows; pads set to the land drawing DGQ0010D. No thermal vias in the footprint: the layout adds them.
 # Dynamic response is text (Section 6.3.2), typical graphs are not stored.
 
 [part]
@@ -25,6 +25,7 @@ Supply = "vvsp_rec"
 Temperature = "ta_rec"
 
 [model]
+draw = "gullwing"
 length = "lead_span"
 width = "length"
 height = "height"
@@ -834,3 +835,91 @@ pitch     = "land_pitch"
 row_span  = "land_row_span"
 ep_w      = "land_ep_w"
 ep_l      = "land_ep_l"
+
+[param.body_l]
+name       = "Body length, along the lead rows"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.9
+max        = 3.1
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.33, Package Outline DGQ0010D, 3.1 / 2.9 NOTE 3"
+origin     = "script"
+
+[param.lead_w]
+name       = "Lead width"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.17
+max        = 0.27
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.33, Package Outline DGQ0010D, 10X 0.27 / 0.17"
+origin     = "script"
+
+[param.body_w]
+name       = "Body width, across the lead rows"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.9
+max        = 3.1
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.33, Package Outline DGQ0010D, 3.1 / 2.9 NOTE 4"
+origin     = "script"
+
+[param.foot_l]
+name       = "Lead foot length"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.4
+max        = 0.7
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.33, Package Outline DGQ0010D, 0.7 / 0.4"
+origin     = "script"
+
+[param.lead_t]
+name       = "Lead thickness"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.13
+max        = 0.23
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.33, Package Outline DGQ0010D, 0.23 / 0.13 TYP"
+origin     = "script"
+
+[param.stand_off]
+name       = "Gap under the body"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.05
+max        = 0.15
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.33, Package Outline DGQ0010D, 0.15 / 0.05"
+origin     = "script"
+
+[param.ep_l]
+name       = "Exposed pad length"
+kind       = "mechanical"
+scope      = "na"
+min        = 1.69
+max        = 1.89
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.33, Package Outline DGQ0010D, 1.89 / 1.69"
+origin     = "script"
+
+[param.ep_w]
+name       = "Exposed pad width"
+kind       = "mechanical"
+scope      = "na"
+min        = 1.63
+max        = 1.83
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.33, Package Outline DGQ0010D, 1.83 / 1.63"
+origin     = "script"

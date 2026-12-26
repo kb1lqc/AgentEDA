@@ -56,6 +56,8 @@ ALONE = re.compile(r"T([AJC]|amb|case)?\s*=\s*([-+]?\d+)\s*degC(?!\s*to)", re.I)
 
 TEMPERATURE = "at what temperature do the limits of this table hold?"
 
+ELSEWHERE = ". If this datasheet does not print it, `eda.pkgdoc find {}` gets the maker's own package document"
+
 
 def plain(t):
     for a, b in ASCII:
@@ -518,13 +520,28 @@ def fill(value, dry=False, root=ROOT):
     how = f"{len(sisters)} sister parts ({', '.join(x[0] for x in sisters[:3])}{', ...' if len(sisters) > 3 else ''})" if sisters else \
         f"{len(printed)} printed rows read"
     lines.append(f"rows | {len(new)} new | {how}, {len(ask)} need judgement")
+    added = []
+    if not data.get("pin"):
+        if not part.get("category") or not part.get("package"):
+            ask.append({"about": "pin", "page": "-", "table": "pins", "label": "[[pin]]", "printed": "-",
+                        "why": "set category and package first, then run fill again: the package picks the pin table and the drawings"})
+        else:
+            added, more = pins.propose(data, str(pdf))
+            ask += more
+            text = text.rstrip("\n") + "\n" + "".join("\n" + toml_table("[pin]", p) for p in added)
+            data = {**data, "pin": added} if added else data
+            lines.append(f"pins | {len(added)} read | " + ("from the datasheet's pin table" if added else more[0]["why"]))
     text, done, more = pins.fill(text, data, str(pdf))
     if more and sisters:
         text, again, more = pins.fill(text, tomllib.loads(text), str(pdf), sibling.pins(sisters, str(pdf)))
         done += again
     lines.append(f"pins | {done} filled | {len(more)} need judgement")
     ask += more
-    block, keys, more = land.propose(data, str(pdf))
+    others = [str(p) for n, p in sheets.items() if n and p.is_file()]
+    block, keys, more = land.propose(data, str(pdf), others)
+    for q in more:
+        if "PDF p." not in q["why"]:                       # nothing to read here: the maker has a document of the package
+            q["why"] += ELSEWHERE.format(value)
     lines.append(f"land | {len(keys)} rows | {'; '.join(q['why'] for q in more) or 'map written' if keys or more else 'map already there'}")
     ask += more
     if new or block:
@@ -535,7 +552,11 @@ def fill(value, dry=False, root=ROOT):
             text += "".join("\n" + toml_table(f"param.{k}", p) for k, p in new.items())
         text += block
     held_now = tomllib.loads(text)
-    extra, table, file, more = model3d(folder, held_now, str(pdf))
+    for kind in ("symbol", "footprint"):
+        state, why, more = drawing(kind, folder, held_now, dry)
+        lines.append(f"{kind} | {state} | {why}")
+        ask += [] if kind == "footprint" and any(q["about"] in ("land", "pin") for q in ask) else more  # that question comes first
+    extra, table, file, more = model3d(folder, held_now, str(pdf), others)
     if extra:
         text = text.rstrip("\n") + "\n" + "".join("\n" + toml_table(f"param.{k}", p) for k, p in extra.items())
         new = {**new, **extra}
@@ -553,6 +574,8 @@ def fill(value, dry=False, root=ROOT):
             ask.append({"about": "step", "page": "-", "table": "3D model", "label": table["draw"], "printed": "-", "why": f"cannot be drawn: {e}"})
             text = with_model(text, {}, "none")
             data_now = tomllib.loads(text)
+    if not dry and libdraw_again(folder, held_now, data_now):
+        lines.append("footprint | OK | drew it again with the body and its courtyard")
     lines.append(f"size | {len(extra)} rows | " + (", ".join(extra) or "nothing new from the package outline"))
     state, size, why = ("UNCHECKED", None, []) if drew and dry else step.check(folder, data_now)
     lines.append(f"step | {state} | {'; '.join([drew] * bool(drew) + why) or 'ok'}")
@@ -572,7 +595,44 @@ def fill(value, dry=False, root=ROOT):
     return lines, ask
 
 
-def model3d(folder, data, pdf):
+def drawing(kind, folder, data, dry=False):
+    """(state, what was done, [question]): draw a symbol or footprint that is not there, or one eda.libdraw drew from rows that have
+    changed since. A file with another origin is only compared."""
+    from . import libdraw
+    file = folder / data["part"].get(f"kicad_{kind}", "-")
+    question = lambda why: [{"about": kind, "page": "-", "table": kind, "label": file.name, "printed": "-", "why": why}]  # noqa: E731
+    if not data.get("pin"):
+        return "UNCHECKED", "needs the [[pin]] rows", []
+    ours = file.is_file() and libdraw.drew(file)
+    try:
+        diff = libdraw.draw(kind, folder.name, dry or file.is_file() and not ours, folder=folder, data=data, keep=True)
+    except (ValueError, KeyError) as e:
+        if file.is_file():
+            return "OK", f"kept; the rows do not give a drawing to compare it with ({e})", []
+        return "UNCHECKED", f"not drawn: {e}", question(f"cannot be drawn yet: {e}")
+    if not file.is_file() or diff == [libdraw.NEW]:
+        return "OK", "would draw it" if dry else "drew it", []
+    if not diff:
+        return "OK", "same as the rows give", []
+    if ours:
+        return "OK", f"{'would redraw' if dry else 'redrew'} it: {'; '.join(diff)[:300]}", []
+    return "DIFF", "; ".join(diff)[:300], question("differs from the drawing its rows give: " + "; ".join(diff)[:300] + ". Which is right on the page?")
+
+
+def libdraw_again(folder, before, now):
+    """True after drawing a footprint of ours again because this run read the body it is drawn around; one the engineer reviewed stays."""
+    from . import libdraw
+    file = folder / now["part"].get("kicad_footprint", "-")
+    if not now.get("pin") or libdraw.body_size(before) or not libdraw.body_size(now) or not file.is_file() or not libdraw.drew(file) or (now.get("footprint") or {}).get("reviewed"):
+        return False
+    try:
+        libdraw.draw("footprint", folder.name, folder=folder, data=now)
+    except ValueError:                                     # its rows are not all there: drawing() has asked for them
+        return False
+    return True
+
+
+def model3d(folder, data, pdf, others=()):
     """({new key: row}, {[model] key: value}, file to draw or None, [question]): what the part's 3D model still lacks.
 
     A maker's model stays; the outline's rows are read so that eda.step can check its size. With no model the shape comes from a sister part of
@@ -584,11 +644,11 @@ def model3d(folder, data, pdf):
         return {}, {}, None, []
     params, pads = dict(data.get("param") or {}), outline.pads_of(folder, data)
     wanted = part.get("step", "none") == "none"
-    table = {} if given else dict(sister_model(folder, part) or {})
+    table = {} if given else {k: v for k, v in (sister_model(folder, part) or {}).items() if k == "draw" or v in params or v == k}
     shape = given.get("draw") or table.get("draw") or S.pick(part["category"], part.get("package"))
     if not shape:
-        return {}, {}, None, [] if not wanted else [model_question(part, "-", "no shape in eda/step_shapes.py fits this category and package: is there a "
-                                                                   "maker's STEP file, or does it need a new shape?")]
+        return {}, {}, None, [] if not wanted else [model_question(part, "-", "no shape in eda/step_shapes.py fits this category and package: add "
+                                                                   "one there, drawn from size rows")]
     names = {**table, **given}
     lacks = lambda: [k for k in S.needs(shape, pads) if names.get(k, k) not in params]  # noqa: E731
     rows, found, why = {}, None, []
@@ -598,7 +658,7 @@ def model3d(folder, data, pdf):
             if same and len({tuple(params[n].get(c) for c in ("min", "typ", "max")) for n in same}) == 1:
                 table[k] = names[k] = same[0]
     if lacks():
-        read, found, why = outline.read(data, pdf, shape, pads)
+        read, found, why = outline.read(data, pdf, shape, pads, others)
         rows = {k: r for k, r in read.items() if names.get(k, k) == k and k not in params}
         params.update(rows)
     if shape == "gullwing" and "length" not in names and {"lead_span", "body_l"} <= params.keys():
@@ -617,7 +677,8 @@ def model3d(folder, data, pdf):
     if left:
         page = found["printed"] or f"PDF {found['page']}" if found else "-"
         return rows, table, None, [model_question(part, page, f"drawing it as {shape} (eda/step_shapes.py) still needs the rows {', '.join(left)}"
-                                                  + "".join(f"; {w}" for w in why))]
+                                                  + "".join(f"; {w}" for w in why)
+                                                  + ("" if found else ELSEWHERE.format(folder.name)))]
     table["draw"] = shape
     return rows, table, f"{folder.name}.step", []
 

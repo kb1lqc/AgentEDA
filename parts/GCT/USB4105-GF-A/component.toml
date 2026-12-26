@@ -1,7 +1,6 @@
 # USB4105-GF-A: GCT USB 2.0 Type-C receptacle, 16 contacts, top mount, shell stakes 0.95 mm, gold flash. Source: drawing USB4105 rev B4 (18/12/23), read from the page image 2026-12-25.
-# Symbol USB_C_Receptacle_USB2.0_16P, footprint USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal and 3D model from the KiCad library (NOTICE.md).
-# Land pattern compared by hand 2026-12-25 with Recommended PCB Layout: pads 0.60 and 0.30 x 1.15 mm, spans 6.40, 4.80, 3.50 and 0.50 mm, stakes 8.64 x 4.18 mm,
-#   slots 0.60 x 1.70 and 0.60 x 1.40 mm, posts 0.65 mm at 5.78 mm: all as drawn. eda.kicad.land_check cannot measure two pad widths.
+# Symbol, footprint and 3D model drawn for this library by script from these rows (eda.connector_pads for the footprint). The tongue inside the opening is measured on the front view, not dimensioned.
+# The drawn pads and holes were compared 2026-12-26 with the footprint of the KiCad library: the same. eda.kicad.land_check cannot measure them.
 # USB 2.0 only: no SuperSpeed contacts. The board needs 5.1 kohm from CC1 and from CC2 to GND to be seen as a device (USB Type-C specification, not in this sheet).
 
 [part]
@@ -25,6 +24,7 @@ Voltage = "v_max"
 Temperature = "t_op"
 
 [model]
+draw = "usb_c_receptacle"
 height = "height"
 below_board = "stake_below"
 
@@ -319,3 +319,301 @@ typ        = 2.6
 unit       = "mm"
 conditions = ""
 cite       = "DS p.1, Recommended PCB Layout, 2x 2.60, PCB Edge"
+
+[param.land_slot_span]
+name       = "Shell slots, centre to centre across"
+kind       = "mechanical"
+scope      = "na"
+typ        = 8.64
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Recommended PCB Layout, 8.64"
+note       = "Printed layout tolerance +/-0.05 mm."
+
+[param.land_slot_pitch]
+name       = "Front to rear shell slots; also front slots to the near end of the pads"
+kind       = "mechanical"
+scope      = "na"
+typ        = 4.18
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Recommended PCB Layout, 4.18"
+note       = "Printed layout tolerance +/-0.05 mm."
+
+[param.land_slot_rear_l]
+name       = "Rear shell pad length"
+kind       = "mechanical"
+scope      = "na"
+typ        = 2.1
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Recommended PCB Layout, 2x 2.10"
+note       = "Printed layout tolerance +/-0.05 mm."
+
+[param.land_slot_rear_drill]
+name       = "Rear shell slot length"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.7
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Recommended PCB Layout, 2x 1.70"
+note       = "Printed layout tolerance +/-0.05 mm."
+
+[param.land_slot_front_l]
+name       = "Front shell pad length"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.8
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Recommended PCB Layout, 2x 1.80"
+note       = "Printed layout tolerance +/-0.05 mm."
+
+[param.land_slot_front_drill]
+name       = "Front shell slot length"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.4
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Recommended PCB Layout, 2x 1.40"
+note       = "Printed layout tolerance +/-0.05 mm."
+
+[param.land_slot_w]
+name       = "Shell pad width"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.0
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Recommended PCB Layout, 4x 1.00"
+note       = "Printed layout tolerance +/-0.05 mm."
+
+[param.land_slot_drill_w]
+name       = "Shell slot width"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.6
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Recommended PCB Layout, 4x 0.60"
+note       = "Printed layout tolerance +/-0.05 mm."
+
+[param.land_pad_l]
+name       = "Pad length"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.15
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Recommended PCB Layout, 12x 1.15"
+note       = "Printed layout tolerance +/-0.05 mm."
+
+[param.land_pad_wide]
+name       = "Pad width, GND and VBUS"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.6
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Recommended PCB Layout, 4x 0.60"
+note       = "Printed layout tolerance +/-0.05 mm."
+
+[param.land_pad_narrow]
+name       = "Pad width, signals"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.3
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Recommended PCB Layout, 8x 0.30"
+note       = "Printed layout tolerance +/-0.05 mm."
+
+[param.land_gnd_span]
+name       = "GND pads, centre to centre"
+kind       = "mechanical"
+scope      = "na"
+typ        = 6.4
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Recommended PCB Layout, 6.40"
+note       = "Printed layout tolerance +/-0.05 mm."
+
+[param.land_vbus_span]
+name       = "VBUS pads, centre to centre"
+kind       = "mechanical"
+scope      = "na"
+typ        = 4.8
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Recommended PCB Layout, 4.80"
+note       = "Printed layout tolerance +/-0.05 mm."
+
+[param.land_signal_span]
+name       = "Outer signal pads, centre to centre"
+kind       = "mechanical"
+scope      = "na"
+typ        = 3.5
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Recommended PCB Layout, 3.50"
+note       = "Printed layout tolerance +/-0.05 mm."
+
+[param.land_signal_pitch]
+name       = "Signal pad pitch"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.5
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Recommended PCB Layout, 0.50"
+note       = "Printed layout tolerance +/-0.05 mm."
+
+[param.land_peg_hole]
+name       = "Peg hole diameter"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.65
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Recommended PCB Layout, 2x diameter 0.65"
+note       = "Printed layout tolerance +/-0.05 mm."
+
+[param.land_peg_span]
+name       = "Peg holes, centre to centre"
+kind       = "mechanical"
+scope      = "na"
+typ        = 5.78
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Recommended PCB Layout, 5.78"
+note       = "Printed layout tolerance +/-0.05 mm."
+
+[param.land_peg_row]
+name       = "Front slots to the peg holes"
+kind       = "mechanical"
+scope      = "na"
+typ        = 3.68
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Recommended PCB Layout, 2x 3.68"
+note       = "Printed layout tolerance +/-0.05 mm."
+
+[param.axis_z]
+name       = "Middle of the opening above the board"
+kind       = "mechanical"
+scope      = "na"
+min        = 1.58
+typ        = 1.73
+max        = 1.88
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, side view, 1.73"
+note       = "Tolerance from the title block, two decimals: +/-0.15 mm."
+
+[param.opening_w]
+name       = "Opening width"
+kind       = "mechanical"
+scope      = "na"
+min        = 8.32
+typ        = 8.34
+max        = 8.4
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, front view, 8.34 +0.06/-0.02"
+
+[param.opening_h]
+name       = "Opening height"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.52
+typ        = 2.56
+max        = 2.6
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, front view, 2.56 +/-0.04"
+
+[param.stake_front_w]
+name       = "Front shell stake width"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.65
+typ        = 0.8
+max        = 0.95
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, side view, 0.80"
+note       = "Tolerance from the title block, two decimals: +/-0.15 mm."
+
+[param.stake_rear_w]
+name       = "Rear shell stake width"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.95
+typ        = 1.1
+max        = 1.25
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, side view, 1.10"
+note       = "Tolerance from the title block, two decimals: +/-0.15 mm."
+
+[param.peg_d]
+name       = "Peg diameter"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.35
+typ        = 0.5
+max        = 0.65
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, bottom view, 2x diameter 0.50"
+note       = "Tolerance from the title block, two decimals: +/-0.15 mm."
+
+[param.peg_below]
+name       = "Peg length below the board"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.45
+typ        = 0.6
+max        = 0.75
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, rear view, 0.60"
+note       = "Tolerance from the title block, two decimals: +/-0.15 mm."
+
+[param.tail_out]
+name       = "Solder tails behind the shell"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.23
+typ        = 0.38
+max        = 0.53
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, bottom view, 0.38"
+note       = "Tolerance from the title block, two decimals: +/-0.15 mm."
+
+[param.tail_w]
+name       = "Solder tail width, signals"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.05
+typ        = 0.2
+max        = 0.35
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, bottom view, 16x 0.20"
+note       = "Tolerance from the title block, two decimals: +/-0.15 mm."
+
+[param.tail_w_wide]
+name       = "Solder tail width, GND and VBUS"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.3
+typ        = 0.45
+max        = 0.6
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, bottom view, 4x 0.45"
+note       = "Tolerance from the title block, two decimals: +/-0.15 mm."

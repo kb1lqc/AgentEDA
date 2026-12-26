@@ -31,10 +31,9 @@ datasheet_file = "docs/datasheets/AOA0000C304.pdf"
 datasheet_rev  = "29-May-25 (page footers, pp.1-4)"    # printed footer date on each page; no separate revision letter printed
 datasheet_date = "2025-05-29"
 temp_grade     = "-55 to 155 degC"           # informational; the number lives in param category_temp (DS PDF p.3, Ratings)
-kicad_symbol    = "ERJ-3EKF.kicad_sym"       # vendor (Ultra Librarian) symbol, fixed up
-kicad_footprint = "ERJ-3EKF.kicad_mod"       # vendor N footprint, pads per Panasonic DMM0000COL17 land pattern
-step            = "ERJ-3EKF.step"            # Panasonic model via Ultra Librarian, height scaled from 0.711 to 0.45 mm (dim_t typ) with eda.step fit
-# OPEN ITEM: the STEP is 0.711 mm tall vs DS thickness T 0.45 mm (DS p.4 Dimensions); length and width match.
+kicad_symbol    = "ERJ-3EKF.kicad_sym"       # drawn by eda.libdraw
+kicad_footprint = "ERJ-3EKF.kicad_mod"       # drawn by eda.libdraw, pads per Panasonic DMM0000COL17 land pattern
+step            = "ERJ-3EKF.step"               # drawn from the size rows (eda.step_shapes)
 # Use it for visual checks only, not for height or clearance checks.
 
 # Symbol fields (eda.ratings): field -> the cited row (or row.column) it shows, with that row's review state.
@@ -437,3 +436,6 @@ reviewed = "kb1lqc 2026-11-26 0b6eb34da570"
 
 [footprint]
 reviewed = "kb1lqc 2026-12-19 ba8e6aa1a449"
+
+[model]
+draw = "chip_resistor"

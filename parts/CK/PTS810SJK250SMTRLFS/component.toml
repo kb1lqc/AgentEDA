@@ -1,8 +1,7 @@
 # PTS810SJK250SMTR LFS: C&K (Littelfuse) PTS810 tactile switch, 4.2 x 3.2 mm. Source: PTS810 series datasheet VL 02/02/26, read from the page image 2026-12-24.
-# Symbol SW_Push, footprint SW_SPST_PTS810 and 3D model from the KiCad library (NOTICE.md); the pads match the datasheet layout as drawn.
+# Symbol, footprint and 3D model drawn for this library by script from these rows. The rounding of the button and the thickness of the leads are not dimensioned.
 # The datasheet numbers four terminals: 1 and 2 are joined, 3 and 4 are joined. The symbol has two pins: pad 1 (both pads of the 1-2 side), pad 2 (3-4 side).
 # Land check: the sheet prints spans, not the pad width, so eda.kicad.land_check stays incomplete. By hand 2026-12-24: (2.8 - 1.5) / 2 = 0.65 mm, as drawn.
-# Open item: the actuation force and life of the SJK 250 option are not on this one-page sheet.
 
 [part]
 value           = "PTS810SJK250SMTRLFS"
@@ -11,7 +10,7 @@ manufacturer    = "C&K (Littelfuse)"
 description     = "Tactile switch, SPST normally open, top actuated, 16 V, 50 mA, SMT"
 category        = "misc_tactile_switch"
 package         = "PTS810, 4.2 x 3.2 x 2.5 mm, J type SMT terminals"
-datasheet_url   = ""   # open item: no download link confirmed; the engineer supplied the PDF
+datasheet_url   = "https://www.littelfuse.com/assetdocs/littelfuse-ck-tactile-pts810-series-datasheet?assetguid=f1e4bc97-66e9-4beb-99c6-eaef0bd3bff4"   # refuses scripts: opens in a browser
 datasheet_file  = "docs/datasheets/littelfuse-c-k-tactile-pts810-series-datasheet.pdf"
 datasheet_rev   = "VL 02/02/26"
 datasheet_date  = "2026-02"
@@ -38,9 +37,13 @@ function = "Contact side 2: datasheet terminals 3 and 4, joined inside; connecte
 cite     = "DS p.1, Schematic, terminals 3 and 4"
 
 [land]
+outer_len = "land_row_outer"
 pad_gap = "land_row_gap"
 row_gap = "land_col_gap"
 row_outer = "land_col_outer"
+
+[model]
+draw = "tactile_switch"
 
 [param.v_max]
 name       = "Maximum voltage"
@@ -115,6 +118,7 @@ name       = "Height over the actuator"
 kind       = "mechanical"
 scope      = "na"
 min        = 2.4
+typ        = 2.5
 max        = 2.7
 unit       = "mm"
 conditions = ""
@@ -165,3 +169,108 @@ typ        = 2.8
 unit       = "mm"
 conditions = ""
 cite       = "DS p.1, Recommended PCB Layout, 2.8"
+
+[param.body_l]
+name       = "Body length"
+kind       = "mechanical"
+scope      = "na"
+typ        = 4.2
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Dimensions (mm), top view, 4.2"
+
+[param.body_w]
+name       = "Body width"
+kind       = "mechanical"
+scope      = "na"
+typ        = 3.2
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Dimensions (mm), top view, 3.2"
+
+[param.body_h]
+name       = "Body height at the corners"
+kind       = "mechanical"
+scope      = "na"
+min        = 1.6
+typ        = 1.8
+max        = 2.0
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Dimensions (mm), end view, 1.8 +/-0.2"
+
+[param.cover_h]
+name       = "Height over the metal cover"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.6
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Dimensions (mm), side view, 1.6"
+
+[param.button_l]
+name       = "Button length"
+kind       = "mechanical"
+scope      = "na"
+typ        = 3.0
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Dimensions (mm), side view, 3"
+
+[param.button_w]
+name       = "Button width"
+kind       = "mechanical"
+scope      = "na"
+typ        = 2.2
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Dimensions (mm), end view, 2.2"
+
+[param.lead_up]
+name       = "Height of a lead end above the board"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.3
+typ        = 0.5
+max        = 0.7
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Dimensions (mm), side view, 0.5 +/-0.2"
+
+[param.lead_gap]
+name       = "Gap between the two leads of an end"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.6
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Dimensions (mm), top view, 1.6"
+
+[param.lead_outer]
+name       = "Outer span of the two leads of an end"
+kind       = "mechanical"
+scope      = "na"
+typ        = 2.7
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, Dimensions (mm), top view, 2.7"
+
+[param.f_press]
+name       = "Operating force"
+kind       = "electrical"
+scope      = "na"
+min        = 1.9
+typ        = 2.6
+max        = 3.3
+unit       = "N"
+conditions = ""
+cite       = "DS p.3, Mechanical Characteristics, PTS810SJK250SMTR LFS, Operating Force Fa, 2.6 +/- 0.7"
+
+[param.n_cycles]
+name       = "Operating life"
+kind       = "electrical"
+scope      = "na"
+typ        = 50000
+unit       = "cycles"
+conditions = ""
+cite       = "DS p.3, Mechanical Characteristics, PTS810SJK250SMTR LFS, Operating Life, 50,000"

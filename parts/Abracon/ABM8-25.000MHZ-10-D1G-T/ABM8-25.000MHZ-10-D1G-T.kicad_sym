@@ -1,10 +1,10 @@
 (kicad_symbol_lib
 	(version 20251024)
-	(generator "kicad_symbol_editor")
+	(generator "agenteda")
 	(generator_version "10.0")
 	(symbol "ABM8-25.000MHZ-10-D1G-T"
 		(pin_names
-			(offset 1.016)
+			(offset 0.254)
 			(hide yes)
 		)
 		(exclude_from_sim no)
@@ -13,28 +13,26 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Y"
-			(at 3.175 5.08 0)
+			(at 0 4.318 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "ABM8-25.000MHZ-10-D1G-T"
-			(at 3.175 3.175 0)
+			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ABM8-25.000MHZ-10-D1G-T"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -45,7 +43,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://abracon.com/Resonators/ABM8.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -56,7 +54,7 @@
 				)
 			)
 		)
-		(property "Description" "Four pin crystal, GND on pins 2 and 4"
+		(property "Description" "Crystal, 25 MHz, 10 pF, +/-10 ppm, 50 ohm max ESR, -40 to 85 degC, 3.2 x 2.5 mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67,29 +65,7 @@
 				)
 			)
 		)
-		(property private "KLC_S3.3" "The rectangle is not a symbol body but a graphical element"
-			(at 0 -12.7 0)
-			(show_name yes)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property private "KLC_S4.1" "Some pins are on 50mil grid to make the symbol small"
-			(at 0 -15.24 0)
-			(show_name yes)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "ki_keywords" "quartz ceramic resonator oscillator"
+		(property "ki_keywords" "misc crystal ABM8-25.000MHZ-10-D1G-T ABM8 ceramic SMD 3.2 x 2.5 0.8 mm 4 pads"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -100,7 +76,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Crystal*"
+		(property "ki_fp_filters" "ABM8-25.000MHZ-10-D1G-T"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111,13 +87,14 @@
 				)
 			)
 		)
-		(symbol "ABM8-25.000MHZ-10-D1G-T_0_1"
+		(symbol "ABM8-25.000MHZ-10-D1G-T_1_1"
 			(polyline
 				(pts
-					(xy -2.54 2.286) (xy -2.54 3.556) (xy 2.54 3.556) (xy 2.54 2.286)
+					(xy -2.54 0)
+					(xy -1.27 0)
 				)
 				(stroke
-					(width 0)
+					(width 0.1524)
 					(type default)
 				)
 				(fill
@@ -126,10 +103,11 @@
 			)
 			(polyline
 				(pts
-					(xy -2.54 0) (xy -2.032 0)
+					(xy -1.27 1.27)
+					(xy -1.27 -1.27)
 				)
 				(stroke
-					(width 0)
+					(width 0.508)
 					(type default)
 				)
 				(fill
@@ -138,10 +116,11 @@
 			)
 			(polyline
 				(pts
-					(xy -2.54 -2.286) (xy -2.54 -3.556) (xy 2.54 -3.556) (xy 2.54 -2.286)
+					(xy 2.54 0)
+					(xy 1.27 0)
 				)
 				(stroke
-					(width 0)
+					(width 0.1524)
 					(type default)
 				)
 				(fill
@@ -150,7 +129,8 @@
 			)
 			(polyline
 				(pts
-					(xy -2.032 -1.27) (xy -2.032 1.27)
+					(xy 1.27 1.27)
+					(xy 1.27 -1.27)
 				)
 				(stroke
 					(width 0.508)
@@ -161,10 +141,10 @@
 				)
 			)
 			(rectangle
-				(start -1.143 2.54)
-				(end 1.143 -2.54)
+				(start -0.635 1.905)
+				(end 0.635 -1.905)
 				(stroke
-					(width 0.3048)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -173,10 +153,13 @@
 			)
 			(polyline
 				(pts
-					(xy 0 -3.81) (xy 0 -3.556)
+					(xy -2.54 -1.524)
+					(xy -2.54 -2.54)
+					(xy 2.54 -2.54)
+					(xy 2.54 -1.524)
 				)
 				(stroke
-					(width 0)
+					(width 0.1524)
 					(type default)
 				)
 				(fill
@@ -185,10 +168,13 @@
 			)
 			(polyline
 				(pts
-					(xy 2.032 0) (xy 2.54 0)
+					(xy -2.54 1.524)
+					(xy -2.54 2.54)
+					(xy 2.54 2.54)
+					(xy 2.54 1.524)
 				)
 				(stroke
-					(width 0)
+					(width 0.1524)
 					(type default)
 				)
 				(fill
@@ -197,18 +183,30 @@
 			)
 			(polyline
 				(pts
-					(xy 2.032 -1.27) (xy 2.032 1.27)
+					(xy 0 -3.81)
+					(xy 0 -2.54)
 				)
 				(stroke
-					(width 0.508)
+					(width 0.1524)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-		)
-		(symbol "ABM8-25.000MHZ-10-D1G-T_1_1"
+			(polyline
+				(pts
+					(xy 0 -3.81)
+					(xy 0 -2.54)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(pin passive line
 				(at -3.81 0 0)
 				(length 1.27)

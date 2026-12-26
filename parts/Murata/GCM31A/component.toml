@@ -6,7 +6,7 @@
 # not checked (no web access). Row scopes: rows without a restriction apply to every part; rows with dielectric = "X7R" /
 # "C0G" to every part of that dielectric; rows with parts = [...] only to the catalog values named there.
 # Shared rows: the land rows (land_*_020, land_*_030) from the -01A 1206 X7R sheet, DS p.28 (same rows as the GCM31M and GCM319
-# -01A sheets, p.27). Footprint: a 1.9 / b 1.1 / c 1.7 mm, chosen to fit both printed rows (a 1.9 is inside 1.8-2.0 and
+# -01A sheets, p.27). Footprint: a 1.95 / b 1.1 / c 1.7 mm, chosen to fit both printed rows (a 1.95 is inside 1.8-2.0 and
 # 1.9-2.1; b 1.1 is inside 0.9-1.2 and 1.0-1.3; c 1.7 is inside 1.5-1.7 and 1.7-1.9).
 #
 # Part decode (DS p.2, example GCM31A5C2J101FX01-00B): GCM series, 31 = 3216M (1206), A = T 1.0 mm (thickness code A),
@@ -27,7 +27,7 @@
 #   - Beam load: more than 15 N at 2.5 mm/s (the -01A sheets 0.5 mm/s).
 # Open items (DS gives no numbers, so nothing is stored):
 #   - Land pattern: the -00B sheet's own land table (DS p.29, 3.2x1.6, one row, no tolerance split) prints a 2.2-2.4, b 0.8-0.9,
-#     c 1.0-1.4 mm. That row differs from the -01A rows used here (land_*_020/030). The footprint (a 1.9) does NOT fit the -00B row.
+#     c 1.0-1.4 mm. That row differs from the -01A rows used here (land_*_020/030). The footprint (a 1.95) does NOT fit the -00B row.
 #     Not used: open item for the footprint owner.
 #   - Aging (capacitance decrease with time): not read on this sheet; not stored.
 #   - Operating temperature range is a single row (-55 to 125 degC); no derating curve is printed.
@@ -594,3 +594,10 @@ note       = "Text row: the limit is the larger of a percentage and an absolute 
 # Second sheets the cites name in parentheses: where eda.fetch downloads them.
 [sources]
 "GCM31CR71E475KA55-01A-EN.pdf" = { url = "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM31CR71E475KA55-01A-EN_PDF_CERAMICCAPACITORSMD", sha256 = "87ece5c944c1c8178de10ba9fd8104632693922446e6828f68a54aa5844e87aa" }
+
+[model]
+draw        = "chip_capacitor"
+length      = "length_c0g"
+width       = "width_c0g"
+thickness_t = "thickness_t_c0g"
+dim_e       = "dim_e_c0g"

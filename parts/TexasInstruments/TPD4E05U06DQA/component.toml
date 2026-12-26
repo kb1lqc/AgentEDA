@@ -1,8 +1,8 @@
 # TPD4E05U06DQA: Texas Instruments 4-channel ESD array. Source: TPDxE05U06 datasheet SLVSBO7O (Rev. O, August 2024); hand rows read from the page images 2026-12-25.
 # The sheet covers three parts: rows of TPD1E05U06 (DPY, DYA) and TPD6E05U06 (RVZ) are left out.
-# Symbol TPD4E05U06DQA, footprint USON-10_2.5x1.0mm_P0.5mm and 3D model from the KiCad library (NOTICE.md); pads edited to TI's land drawing DQA0010A (DS p.29).
-# Open item: the sheet prints two outlines for DQA, DQA0010A (2015) and DQA0010B (2023, pins 3 and 8 joined under the body), and does not say which one
-#   an orderable has. The eight signal and NC lands are the same; B also draws copper between pads 3 and 8. Both pads are GND: join them on the board.
+# Symbol, footprint and 3D model drawn for this library by script from these rows; pads from TI's land drawing DQA0010A (DS p.29).
+# The sheet prints two outlines for DQA, DQA0010A (2015) and DQA0010B (2023, pins 3 and 8 joined under the body), and does not say which one
+#   an orderable has. TI's package list gives DQA0010A for TPD4E05U06DQAR (eda.pkgdoc list, 2026-12-26). The eight signal and NC lands are the same; B also draws copper between pads 3 and 8. Both pads are GND: join them on the board.
 # Clamp voltages are typical only: the sheet prints no maximum.
 
 [part]
@@ -12,7 +12,7 @@ alternates      = ["TPD4E05U06DQARG4"]
 manufacturer    = "Texas Instruments"
 description     = "4-channel unidirectional ESD protection array, 5.5 V working voltage, 0.5 pF, flow-through USON-10"
 category        = "tvs_diode_array"
-package         = "USON-10 (DQA), 2.5 x 1.0 mm, 0.5 mm pitch"
+package         = "USON-10 (DQA0010A), 2.5 x 1.0 mm, 0.5 mm pitch"
 datasheet_url   = "https://www.ti.com/lit/ds/symlink/tpd4e05u06.pdf"
 datasheet_file  = "docs/datasheets/tpd4e05u06.pdf"
 datasheet_rev   = "SLVSBO7O"
@@ -99,6 +99,13 @@ function = "Not connected inside; used for straight-through routing of the line 
 cite     = "DS p.4, Table 4-2. Pin Functions TPD4E05U06 DQA, NC (pin 10)"
 
 # No [land] map: the drawing has two pad widths, which eda.kicad.land_check cannot measure. The pads were set to the drawing's numbers.
+
+[land]
+pad_w      = "land_pad_w"
+pad_w_wide = "land_gnd_w"
+pad_l      = "land_pad_l"
+pitch      = "land_pitch"
+row_span   = "land_row_span"
 
 [param.ipp_eft]
 name       = "Electrical fast transient peak current"
@@ -490,3 +497,45 @@ typ        = 0.835
 unit       = "mm"
 conditions = ""
 cite       = "DS p.29, Example Board Layout DQA0010A, Land Pattern Example, (0.835)"
+
+[model]
+draw = "qfn"
+
+[param.lead_w]
+name       = "Lead width"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.15
+max        = 0.25
+unit       = "mm"
+conditions = ""
+cite       = "DS p.28, Package Outline DQA0010A, 8X 0.25 / 0.15"
+
+[param.lead_w_wide]
+name       = "Lead width, pins 3 and 8"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.35
+max        = 0.45
+unit       = "mm"
+conditions = ""
+cite       = "DS p.28, Package Outline DQA0010A, 2X 0.45 / 0.35"
+
+[param.lead_l]
+name       = "Lead length"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.3
+max        = 0.43
+unit       = "mm"
+conditions = ""
+cite       = "DS p.28, Package Outline DQA0010A, 10X 0.43 / 0.30"
+
+[param.lead_t]
+name       = "Lead metal height"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.13
+unit       = "mm"
+conditions = ""
+cite       = "DS p.28, Package Outline DQA0010A, (0.13) TYP"

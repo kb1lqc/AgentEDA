@@ -1,8 +1,11 @@
 (kicad_symbol_lib
 	(version 20251024)
-	(generator "kicad_symbol_editor")
+	(generator "agenteda")
 	(generator_version "10.0")
 	(symbol "XTR111AIDGQ"
+		(pin_names
+			(offset 1.016)
+		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -20,7 +23,7 @@
 			)
 		)
 		(property "Value" "XTR111AIDGQ"
-			(at 1.27 -11.43 0)
+			(at -7.62 -13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -30,8 +33,8 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
-			(at 0 -2.54 0)
+		(property "Footprint" "XTR111AIDGQ"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -52,7 +55,7 @@
 				)
 			)
 		)
-		(property "Description" "Voltage-to-current converter and 4-20 mA transmitter, 8 V to 40 V, HVSSOP-10"
+		(property "Description" "Precision voltage-to-current converter and 4-20 mA transmitter, 8 V to 40 V, external MOSFET"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63,7 +66,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "0-20mA 4-20mA Current Loop Transmitter Voltage To Current"
+		(property "ki_keywords" "current loop converter XTR111AIDGQ HVSSOP-10 PowerPAD DGQ0010D"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74,7 +77,18 @@
 				)
 			)
 		)
-		(symbol "XTR111AIDGQ_0_1"
+		(property "ki_fp_filters" "XTR111AIDGQ"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "XTR111AIDGQ_1_1"
 			(rectangle
 				(start -7.62 10.16)
 				(end 7.62 -10.16)
@@ -86,8 +100,6 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "XTR111AIDGQ_1_1"
 			(pin power_in line
 				(at 0 12.7 270)
 				(length 2.54)

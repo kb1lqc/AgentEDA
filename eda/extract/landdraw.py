@@ -8,6 +8,8 @@ rectangles in evenly spaced rows are the pads, and the scale is the one at which
 measured. A number is taken only when it is the single printed number within FIT of the measured length, and a drawing
 only when the pitch, both pad sides and (with several rows) a row distance all fit at one scale and agree with each other. So every value has two
 readings, the printed text and the geometry; the footprint in the library is never looked at.
+A rectangle in the middle, inside the rows, is offered as an exposed pad ("ep"), its sides matched the same way; eda.extract.land takes it only when
+the part has exactly one pin more than the drawing has pads in rows, since a drawn package body looks the same.
 Not read: a drawing stored as a picture, pads broken into fragments, a drawing that is not to scale.
 """
 
@@ -133,13 +135,32 @@ def fit(drawn, numbers):
     return got, best[0][4]
 
 
+def middle(g, bs, mx, my, k, nums):
+    """{"ep_w", "ep_l": printed number} of the largest box in the middle, inside the rows of a footprint, along and across a row turned upright (as
+    eda.kicad wants it: leads along x); {} when there is none or a side fits no single number."""
+    o, span = g[0], [abs(r["at"] - (my if r["axis"] == 0 else mx)) for r in g]
+    inner = min(span) - o["l"] / 2
+    if len(g) not in (2, 4) or inner <= 0:
+        return {}
+    room = (inner, inner) if len(g) == 4 else (inner, 1e9) if o["axis"] else (1e9, inner)
+    mid = [b for b in bs if abs((b[0] + b[2]) / 2 - mx) < 1 and abs((b[1] + b[3]) / 2 - my) < 1
+           and b[2] - b[0] <= 2 * room[0] and b[3] - b[1] <= 2 * room[1] and (b[2] - b[0]) * (b[3] - b[1]) > 1.5 * o["w"] * o["l"]]
+    if not mid:
+        return {}
+    b = max(mid, key=lambda b: (b[2] - b[0]) * (b[3] - b[1]))
+    sides = (b[2] - b[0], b[3] - b[1]) if len(g) == 4 or o["axis"] else (b[3] - b[1], b[2] - b[0])
+    hits = [[n for n in nums if abs(n * k - d) <= max(FIT * d, 0.02 * k)] for d in sides]
+    return {"ep_w": hits[0][0], "ep_l": hits[1][0]} if all(len(h) == 1 for h in hits) else {}
+
+
 def read(pdf, page, words=None, bs=None):
     """([{sizes, count, pages, words}], why) of the footprints drawn on a page."""
     if words is None:
         rc, xhtml, _ = D.run(["pdftotext", "-f", str(page), "-l", str(page), "-bbox-layout", str(pdf), "-"])
         words = [w for pg in (D.parse_bbox(xhtml) if rc == 0 else []) for ln in R.page_lines(pg) for w in ln["words"]]
     found, why = [], "no evenly spaced rows of equal pads are drawn as shapes on the page"
-    for g in groups(rows_of(boxes(pdf, page) if bs is None else bs)):
+    bs = boxes(pdf, page) if bs is None else bs
+    for g in groups(rows_of(bs)):
         o = g[0]
         reach = max(r["n"] * r["pitch"] for r in g) * 1.2 + 60
         cx = [r["at"] if r["axis"] else r["first"] + r["pitch"] * (r["n"] - 1) / 2 for r in g]
@@ -154,7 +175,8 @@ def read(pdf, page, words=None, bs=None):
         if not got:
             why = k
             continue
-        found.append({"sizes": got, "count": sum(r["n"] for r in g), "rows": len(g), "scale": k,
+        ep = middle(g, bs, mx, my, k, sorted(nums))
+        found.append({"sizes": got, "ep": {q: (v, nums[v]) for q, v in ep.items()}, "count": sum(r["n"] for r in g), "rows": len(g), "scale": k,
                       "words": {q: nums[v] for q, v in got.items()}, "pad": (o["w"] / k, o["l"] / k)})
     return found, "" if found else why
 

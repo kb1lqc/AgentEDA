@@ -1,8 +1,11 @@
 (kicad_symbol_lib
 	(version 20251024)
-	(generator "kicad_symbol_editor")
+	(generator "agenteda")
 	(generator_version "10.0")
 	(symbol "GCM32Q"
+		(pin_numbers
+			(hide yes)
+		)
 		(pin_names
 			(offset 0.254)
 			(hide yes)
@@ -13,22 +16,22 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "C"
-			(at 1.27 3.81 0)
+			(at 1.27 3.556 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
-					(size 1.524 1.524)
+					(size 1.27 1.27)
 				)
 			)
 		)
 		(property "Value" "GCM32Q"
-			(at 3.81 -3.81 0)
+			(at 1.27 -3.556 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
-					(size 1.524 1.524)
+					(size 1.27 1.27)
 				)
 			)
 		)
@@ -40,23 +43,10 @@
 			(effects
 				(font
 					(size 1.27 1.27)
-					(italic yes)
 				)
 			)
 		)
-		(property "Datasheet" "per catalog row: Murata reference sheet"
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-					(italic yes)
-				)
-			)
-		)
-		(property "Description" ""
+		(property "Datasheet" "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM32Q7U2J682JX01-00B-EN_PDF_CERAMICCAPACITORSMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67,7 +57,7 @@
 				)
 			)
 		)
-		(property "Manufacturer_Part_Number" "GCM32Q family: part number per catalog row (catalog.csv)"
+		(property "Description" "Chip multilayer ceramic capacitors, X7R (R7), 3225M (1210), thickness 1.5 mm (code Q), AEC-Q200 (GCM series)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78,28 +68,7 @@
 				)
 			)
 		)
-		(property "Manufacturer_Name" "Murata"
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "ki_locked" ""
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "ki_keywords" "capacitor MLCC GCM32Q"
+		(property "ki_keywords" "capacitor mlcc GCM32Q 3225M 1210"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124,10 +93,11 @@
 		(symbol "GCM32Q_1_1"
 			(polyline
 				(pts
-					(xy 0 0) (xy 0.9398 0)
+					(xy 0 0)
+					(xy 0.889 0)
 				)
 				(stroke
-					(width 0.2032)
+					(width 0.1524)
 					(type default)
 				)
 				(fill
@@ -136,10 +106,11 @@
 			)
 			(polyline
 				(pts
-					(xy 0.9398 -1.905) (xy 0.9398 1.905)
+					(xy 0.889 -1.778)
+					(xy 0.889 1.778)
 				)
 				(stroke
-					(width 0.2032)
+					(width 0.3048)
 					(type default)
 				)
 				(fill
@@ -148,10 +119,11 @@
 			)
 			(polyline
 				(pts
-					(xy 1.5748 0) (xy 2.54 0)
+					(xy 1.651 -1.778)
+					(xy 1.651 1.778)
 				)
 				(stroke
-					(width 0.2032)
+					(width 0.3048)
 					(type default)
 				)
 				(fill
@@ -160,10 +132,11 @@
 			)
 			(polyline
 				(pts
-					(xy 1.5748 -1.905) (xy 1.5748 1.905)
+					(xy 1.651 0)
+					(xy 2.54 0)
 				)
 				(stroke
-					(width 0.2032)
+					(width 0.1524)
 					(type default)
 				)
 				(fill

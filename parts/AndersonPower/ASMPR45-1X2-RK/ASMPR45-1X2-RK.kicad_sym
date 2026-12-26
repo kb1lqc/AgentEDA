@@ -1,10 +1,10 @@
 (kicad_symbol_lib
 	(version 20251024)
-	(generator "kicad_symbol_editor")
+	(generator "agenteda")
 	(generator_version "10.0")
 	(symbol "ASMPR45-1X2-RK"
 		(pin_names
-			(offset 1.016)
+			(offset 0.254)
 			(hide yes)
 		)
 		(exclude_from_sim no)
@@ -13,17 +13,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "J"
-			(at 0 2.54 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "ASMPR45-1X2-RK"
-			(at 1.27 -5.08 0)
+			(at -1.27 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -33,7 +23,18 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Value" "ASMPR45-1X2-RK"
+			(at -1.27 -8.89 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "ASMPR45-1X2-RK"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -44,7 +45,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://p1.aprimocdn.net/idealindustries/"
+		(property "Datasheet" "https://p1.aprimocdn.net/idealindustries/5d665ad6-38c3-4088-98b6-b3f0007370ef/ap-web_product-assets_default_data-sheets_DS-PP1545_Original%20file.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -55,7 +56,7 @@
 				)
 			)
 		)
-		(property "Description" "Powerpole PP45 1x2 bonded DC connector, red and black standard housings, right angle PCB, 45 A"
+		(property "Description" "Powerpole PP45 1x2 bonded DC connector, red and black standard housings, right angle PCB, 45 A UL, 160 V IEC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66,7 +67,18 @@
 				)
 			)
 		)
-		(property "ki_keywords" "connector"
+		(property "ki_keywords" "connector power ASMPR45-1X2-RK PP15 45 1x2 right angle through-hole"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "ASMPR45-1X2-RK"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -79,8 +91,8 @@
 		)
 		(symbol "ASMPR45-1X2-RK_1_1"
 			(rectangle
-				(start -1.27 1.27)
-				(end 1.27 -3.81)
+				(start -1.27 2.54)
+				(end 2.54 -4.572)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -89,22 +101,13 @@
 					(type background)
 				)
 			)
-			(rectangle
-				(start -1.27 0.127)
-				(end 0 -0.127)
-				(stroke
-					(width 0.1524)
-					(type default)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 0 0)
 				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start -1.27 -2.413)
-				(end 0 -2.667)
 				(stroke
-					(width 0.1524)
+					(width 0.508)
 					(type default)
 				)
 				(fill
@@ -113,22 +116,15 @@
 			)
 			(polyline
 				(pts
-					(xy -1.016 -4.572) (xy 1.016 -4.572)
+					(xy -1.27 -2.54)
+					(xy 0 -2.54)
 				)
 				(stroke
-					(width 0.1524)
+					(width 0.508)
 					(type default)
 				)
 				(fill
 					(type none)
-				)
-			)
-			(text "Mounting"
-				(at 0 -4.191 0)
-				(effects
-					(font
-						(size 0.381 0.381)
-					)
 				)
 			)
 			(pin passive line

@@ -1,15 +1,17 @@
-"""File vendor CAD downloads for an import: python -m eda.vendor <Value> <file> [<file> ...]
+"""File CAD files the engineer chose to give for an import: python -m eda.vendor <Value> <file> [<file> ...]
+
+An import needs none: symbol, footprint and 3D model are drawn from the datasheet (eda.intake fill). Never ask for these files.
 
 Each file is a zip archive or a single CAD file the engineer dragged in, uploaded to a cloud session or left in
 ~/Downloads. A zip is unpacked into its own new directory docs/vendor/<Value>/<zip name>/ (members with absolute paths
 or `..` are refused; nothing is run, the contents are data); any other file is copied into docs/vendor/<Value>/.
 A different file already at a destination is a FAIL and nothing is written. Then it reports what `eda.newpart part`
-will take from docs/vendor/<Value>/: one `.kicad_sym`, one `.kicad_mod` (the one ending -N among several), zero or
-one `.step`/`.stp`, and why it cannot when it cannot (none, several, or only KiCad 5 `.lib`/`.mod` files, which need a
+will take from docs/vendor/<Value>/: at most one `.kicad_sym`, one `.kicad_mod` (the one ending -N among several) and
+one `.step`/`.stp` (what is not there is drawn), and why it cannot when it cannot (several, or only KiCad 5 `.lib`/`.mod` files, which need a
 KiCad 6+ export from the vendor).
 
 One line per input (`<file> | unpacked <n> files -> <dir>` or `copied -> <path>`), one line per kind
-(`symbol|footprint|step | OK|UNSURE|FAIL | <file or why>`), then PASS or FAIL. Exit 1 on any FAIL.
+(`symbol|footprint|step | OK|FAIL | <file or why>`), then PASS or FAIL. Exit 1 on any FAIL.
 """
 
 import shutil
@@ -93,12 +95,10 @@ def picks(value, root=ROOT):
             found = [p for p in found if p.stem.endswith("-N")] or found
         if len(found) == 1:
             out.append((kind, "OK", str(found[0].relative_to(root))))
-        elif not found and kind == "step":
-            out.append((kind, "UNSURE", 'none: step = "none"; eda.intake fill draws one from the datasheet sizes'))
         elif not found:
-            legacy = [p.name for p in files if p.suffix.lower() in LEGACY]
-            out.append((kind, "FAIL", "only KiCad 5 files (" + ", ".join(legacy[:3]) + "): ask for a KiCad 6+ export"
-                        if legacy else "none in the files given"))
+            legacy = [p.name for p in files if p.suffix.lower() in LEGACY] if kind != "step" else []
+            out.append((kind, "OK", "none" + (" (KiCad 5 files are not used: " + ", ".join(legacy[:3]) + ")" if legacy else "")
+                        + "; eda.intake fill draws it from the datasheet"))
         else:
             out.append((kind, "FAIL", "several: " + ", ".join(str(p.relative_to(vend)) for p in found)
                         + " (keep the one wanted)"))

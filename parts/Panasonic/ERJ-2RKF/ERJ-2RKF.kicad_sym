@@ -1,8 +1,11 @@
 (kicad_symbol_lib
 	(version 20251024)
-	(generator "kicad_symbol_editor")
+	(generator "agenteda")
 	(generator_version "10.0")
 	(symbol "ERJ-2RKF"
+		(pin_numbers
+			(hide yes)
+		)
 		(pin_names
 			(offset 0.254)
 			(hide yes)
@@ -13,22 +16,22 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "R"
-			(at 0 3.81 0)
+			(at 1.27 2.794 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
-					(size 1.524 1.524)
+					(size 1.27 1.27)
 				)
 			)
 		)
 		(property "Value" "ERJ-2RKF"
-			(at 0 -3.81 0)
+			(at 1.27 -2.794 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
-					(size 1.524 1.524)
+					(size 1.27 1.27)
 				)
 			)
 		)
@@ -40,7 +43,6 @@
 			(effects
 				(font
 					(size 1.27 1.27)
-					(italic yes)
 				)
 			)
 		)
@@ -52,7 +54,6 @@
 			(effects
 				(font
 					(size 1.27 1.27)
-					(italic yes)
 				)
 			)
 		)
@@ -67,39 +68,7 @@
 				)
 			)
 		)
-		(property "Manufacturer_Part_Number" "ERJ-2RKF series: part number set by value (calc.mpn)"
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Manufacturer_Name" "Panasonic"
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "ki_locked" ""
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "ki_keywords" "resistor thick film ERJ-2RKF"
+		(property "ki_keywords" "resistor thick film ERJ-2RKF 0402 1005 metric"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124,82 +93,17 @@
 		(symbol "ERJ-2RKF_1_1"
 			(polyline
 				(pts
-					(xy -2.54 0) (xy -1.905 1.27)
+					(xy -2.54 0)
+					(xy -1.905 1.016)
+					(xy -0.635 -1.016)
+					(xy 0.635 1.016)
+					(xy 1.905 -1.016)
+					(xy 3.175 1.016)
+					(xy 4.445 -1.016)
+					(xy 5.08 0)
 				)
 				(stroke
-					(width 0.2032)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -1.905 1.27) (xy -0.635 -1.27)
-				)
-				(stroke
-					(width 0.2032)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -0.635 -1.27) (xy 0.635 1.27)
-				)
-				(stroke
-					(width 0.2032)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.635 1.27) (xy 1.905 -1.27)
-				)
-				(stroke
-					(width 0.2032)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.905 -1.27) (xy 3.175 1.27)
-				)
-				(stroke
-					(width 0.2032)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.175 1.27) (xy 4.445 -1.27)
-				)
-				(stroke
-					(width 0.2032)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.445 -1.27) (xy 5.08 0)
-				)
-				(stroke
-					(width 0.2032)
+					(width 0.254)
 					(type default)
 				)
 				(fill

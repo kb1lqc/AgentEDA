@@ -1,0 +1,9 @@
+AgentEDA
+Copyright 2026 Bryce Salmi
+https://github.com/kb1lqc/AgentEDA
+
+This product includes AgentEDA, an AI-maintained electronics parts library, circuit blocks and worst-case analysis method by Bryce Salmi.
+
+Licences:
+- Scripts, documents, skills, part data and library files (everything not named below): Apache License 2.0, see LICENSE.
+- Circuit blocks, everything in blocks/: CERN Open Hardware Licence Version 2 - Permissive (CERN-OHL-P-2.0), see blocks/LICENSE.

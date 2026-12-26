@@ -27,9 +27,9 @@ def test_mark_states():
 def test_migrated_marks_are_current():
     rows = review_rows(INA)
     assert rows["pins"]["state"] == "reviewed"
-    # every mark the part carries is current (none stale); more get added as the engineer reviews
+    # every row mark the part carries is current; the footprint was redrawn from the datasheet and waits for the engineer's review
     assert sum(r["state"] == "reviewed" for r in rows.values()) >= 39
-    assert not [k for k, r in rows.items() if r["state"] == "stale"]
+    assert not [k for k, r in rows.items() if r["state"] == "stale" and k != "footprint"]
 
 
 def test_edit_makes_mark_stale_and_set_mark_round_trip(tmp_path):

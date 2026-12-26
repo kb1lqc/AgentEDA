@@ -1,8 +1,7 @@
 # SMBJ43A: Littelfuse SMBJ series unidirectional 600 W TVS, DO-214AA. Source: docs/datasheets/Littelfuse-TVS-Diode-SMBJ-Datasheet.pdf,
 # Revised GK 11/30/26 v4. The part's own row (p.2) read from the page image 2026-12-23;
 # every other row is the series' and is the same as in SMBJ40A, read 2026-12-22. TA = 25 degC unless otherwise noted (table headers).
-# Symbol: vendor SMBJ10 download (same package and polarity); pin names K/A added (the vendor's are blank), its second body
-# style removed. Footprint: vendor pads widened from 2.1844 to 2.286 mm across, because DS dimension I is 2.26 mm minimum.
+# Symbol, footprint and 3D model drawn by script (eda.libdraw) from this datasheet: pads from its solder pad limits I, J and K and the lead sizes.
 # Open item: VF is printed at 50 A only; no VF bound above 50 A or over temperature.
 
 [part]
@@ -31,7 +30,7 @@ Tj = "tj_oper"
 number   = "1"
 name     = "K"
 type     = "passive"
-function = "Cathode (banded end); the vendor symbol draws the bar at pin 1"
+function = "Cathode (banded end); the symbol and the footprint draw the bar at pin 1"
 cite     = "DS p.5, Dimensions, DO-214AA drawing, Cathode Band (uni-directional products only)"
 
 [[pin]]
@@ -337,3 +336,9 @@ conditions = "Percentage of the 25 degC rating; 100 % up to 25 degC, straight li
 cite       = "DS p.4, Figure 3 Peak Pulse Power Derating Curve"
 curve      = true
 note       = "Read off the graph: the line meets the 60 % grid line at 150 degC."
+
+[model]
+draw   = "j_bend"
+length = "dim_g"
+width  = "dim_c"
+height = "dim_d"

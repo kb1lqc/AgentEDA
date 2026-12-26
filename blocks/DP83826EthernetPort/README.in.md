@@ -196,7 +196,7 @@ flowchart TD
 ## Open Risks
 
 - **The jack is not settled.** Stock was 68 pieces at one distributor on 2026-12-25, and no second source is chosen. Its transformer ratio is ±3 % where TI asks for
-  ±2 %, and its crosstalk is -30 dB where TI recommends -35 dB at 30 MHz. It has no 3D model, and the size of its shield fingers is not printed. Settle all of this
+  ±2 %, and its crosstalk is -30 dB where TI recommends -35 dB at 30 MHz. The size of its shield fingers is not printed. Settle all of this
   before release, and do not order boards before a source and an alternate are confirmed.
 - **Static discharge on the signal pairs is not proven.** D1 lets through more than the PHY's rating, and only a test can show that the PHY survives.
 - **The jack's capacitor to `CHASSIS` is 1 nF** where TI's circuit shows 10 nF. This is accepted; it can affect radiated noise.

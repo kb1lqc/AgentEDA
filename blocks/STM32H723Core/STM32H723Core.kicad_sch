@@ -15,6 +15,9 @@
 	)
 	(lib_symbols
 		(symbol "AgentEDA_Capacitors:GCM1885C2A100JA16D"
+			(pin_numbers
+				(hide yes)
+			)
 			(pin_names
 				(offset 0.254)
 				(hide yes)
@@ -246,10 +249,11 @@
 			(symbol "GCM1885C2A100JA16D_1_1"
 				(polyline
 					(pts
-						(xy 0 0) (xy 0.9398 0)
+						(xy 0 0)
+						(xy 0.889 0)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.1524)
 						(type default)
 					)
 					(fill
@@ -258,10 +262,11 @@
 				)
 				(polyline
 					(pts
-						(xy 0.9398 -1.905) (xy 0.9398 1.905)
+						(xy 0.889 -1.778)
+						(xy 0.889 1.778)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.3048)
 						(type default)
 					)
 					(fill
@@ -270,10 +275,11 @@
 				)
 				(polyline
 					(pts
-						(xy 1.5748 0) (xy 2.54 0)
+						(xy 1.651 -1.778)
+						(xy 1.651 1.778)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.3048)
 						(type default)
 					)
 					(fill
@@ -282,10 +288,11 @@
 				)
 				(polyline
 					(pts
-						(xy 1.5748 -1.905) (xy 1.5748 1.905)
+						(xy 1.651 0)
+						(xy 2.54 0)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.1524)
 						(type default)
 					)
 					(fill
@@ -332,6 +339,9 @@
 			(embedded_fonts no)
 		)
 		(symbol "AgentEDA_Capacitors:GCM188R71C105KA64D"
+			(pin_numbers
+				(hide yes)
+			)
 			(pin_names
 				(offset 0.254)
 				(hide yes)
@@ -563,10 +573,11 @@
 			(symbol "GCM188R71C105KA64D_1_1"
 				(polyline
 					(pts
-						(xy 0 0) (xy 0.9398 0)
+						(xy 0 0)
+						(xy 0.889 0)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.1524)
 						(type default)
 					)
 					(fill
@@ -575,10 +586,11 @@
 				)
 				(polyline
 					(pts
-						(xy 0.9398 -1.905) (xy 0.9398 1.905)
+						(xy 0.889 -1.778)
+						(xy 0.889 1.778)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.3048)
 						(type default)
 					)
 					(fill
@@ -587,10 +599,11 @@
 				)
 				(polyline
 					(pts
-						(xy 1.5748 0) (xy 2.54 0)
+						(xy 1.651 -1.778)
+						(xy 1.651 1.778)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.3048)
 						(type default)
 					)
 					(fill
@@ -599,10 +612,11 @@
 				)
 				(polyline
 					(pts
-						(xy 1.5748 -1.905) (xy 1.5748 1.905)
+						(xy 1.651 0)
+						(xy 2.54 0)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.1524)
 						(type default)
 					)
 					(fill
@@ -649,6 +663,9 @@
 			(embedded_fonts no)
 		)
 		(symbol "AgentEDA_Capacitors:GCM188R71H104KA57D"
+			(pin_numbers
+				(hide yes)
+			)
 			(pin_names
 				(offset 0.254)
 				(hide yes)
@@ -880,10 +897,11 @@
 			(symbol "GCM188R71H104KA57D_1_1"
 				(polyline
 					(pts
-						(xy 0 0) (xy 0.9398 0)
+						(xy 0 0)
+						(xy 0.889 0)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.1524)
 						(type default)
 					)
 					(fill
@@ -892,10 +910,11 @@
 				)
 				(polyline
 					(pts
-						(xy 0.9398 -1.905) (xy 0.9398 1.905)
+						(xy 0.889 -1.778)
+						(xy 0.889 1.778)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.3048)
 						(type default)
 					)
 					(fill
@@ -904,10 +923,11 @@
 				)
 				(polyline
 					(pts
-						(xy 1.5748 0) (xy 2.54 0)
+						(xy 1.651 -1.778)
+						(xy 1.651 1.778)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.3048)
 						(type default)
 					)
 					(fill
@@ -916,10 +936,11 @@
 				)
 				(polyline
 					(pts
-						(xy 1.5748 -1.905) (xy 1.5748 1.905)
+						(xy 1.651 0)
+						(xy 2.54 0)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.1524)
 						(type default)
 					)
 					(fill
@@ -966,6 +987,9 @@
 			(embedded_fonts no)
 		)
 		(symbol "AgentEDA_Capacitors:GCM21BR71C225KA64L"
+			(pin_numbers
+				(hide yes)
+			)
 			(pin_names
 				(offset 0.254)
 				(hide yes)
@@ -1197,10 +1221,11 @@
 			(symbol "GCM21BR71C225KA64L_1_1"
 				(polyline
 					(pts
-						(xy 0 0) (xy 0.9398 0)
+						(xy 0 0)
+						(xy 0.889 0)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.1524)
 						(type default)
 					)
 					(fill
@@ -1209,10 +1234,11 @@
 				)
 				(polyline
 					(pts
-						(xy 0.9398 -1.905) (xy 0.9398 1.905)
+						(xy 0.889 -1.778)
+						(xy 0.889 1.778)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.3048)
 						(type default)
 					)
 					(fill
@@ -1221,10 +1247,11 @@
 				)
 				(polyline
 					(pts
-						(xy 1.5748 0) (xy 2.54 0)
+						(xy 1.651 -1.778)
+						(xy 1.651 1.778)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.3048)
 						(type default)
 					)
 					(fill
@@ -1233,10 +1260,11 @@
 				)
 				(polyline
 					(pts
-						(xy 1.5748 -1.905) (xy 1.5748 1.905)
+						(xy 1.651 0)
+						(xy 2.54 0)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.1524)
 						(type default)
 					)
 					(fill
@@ -1283,6 +1311,9 @@
 			(embedded_fonts no)
 		)
 		(symbol "AgentEDA_Capacitors:GCM21BR71E105KA56L"
+			(pin_numbers
+				(hide yes)
+			)
 			(pin_names
 				(offset 0.254)
 				(hide yes)
@@ -1514,10 +1545,11 @@
 			(symbol "GCM21BR71E105KA56L_1_1"
 				(polyline
 					(pts
-						(xy 0 0) (xy 0.9398 0)
+						(xy 0 0)
+						(xy 0.889 0)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.1524)
 						(type default)
 					)
 					(fill
@@ -1526,10 +1558,11 @@
 				)
 				(polyline
 					(pts
-						(xy 0.9398 -1.905) (xy 0.9398 1.905)
+						(xy 0.889 -1.778)
+						(xy 0.889 1.778)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.3048)
 						(type default)
 					)
 					(fill
@@ -1538,10 +1571,11 @@
 				)
 				(polyline
 					(pts
-						(xy 1.5748 0) (xy 2.54 0)
+						(xy 1.651 -1.778)
+						(xy 1.651 1.778)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.3048)
 						(type default)
 					)
 					(fill
@@ -1550,10 +1584,11 @@
 				)
 				(polyline
 					(pts
-						(xy 1.5748 -1.905) (xy 1.5748 1.905)
+						(xy 1.651 0)
+						(xy 2.54 0)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.1524)
 						(type default)
 					)
 					(fill
@@ -1600,6 +1635,9 @@
 			(embedded_fonts no)
 		)
 		(symbol "AgentEDA_Capacitors:GCM31CR71C475KA37L"
+			(pin_numbers
+				(hide yes)
+			)
 			(pin_names
 				(offset 0.254)
 				(hide yes)
@@ -1831,10 +1869,11 @@
 			(symbol "GCM31CR71C475KA37L_1_1"
 				(polyline
 					(pts
-						(xy 0 0) (xy 0.9398 0)
+						(xy 0 0)
+						(xy 0.889 0)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.1524)
 						(type default)
 					)
 					(fill
@@ -1843,10 +1882,11 @@
 				)
 				(polyline
 					(pts
-						(xy 0.9398 -1.905) (xy 0.9398 1.905)
+						(xy 0.889 -1.778)
+						(xy 0.889 1.778)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.3048)
 						(type default)
 					)
 					(fill
@@ -1855,10 +1895,11 @@
 				)
 				(polyline
 					(pts
-						(xy 1.5748 0) (xy 2.54 0)
+						(xy 1.651 -1.778)
+						(xy 1.651 1.778)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.3048)
 						(type default)
 					)
 					(fill
@@ -1867,10 +1908,11 @@
 				)
 				(polyline
 					(pts
-						(xy 1.5748 -1.905) (xy 1.5748 1.905)
+						(xy 1.651 0)
+						(xy 2.54 0)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.1524)
 						(type default)
 					)
 					(fill
@@ -1918,7 +1960,7 @@
 		)
 		(symbol "AgentEDA_Connectors:FTSH-105-01-L-DV-K-P"
 			(pin_names
-				(offset 1.016)
+				(offset 0.254)
 				(hide yes)
 			)
 			(exclude_from_sim no)
@@ -2091,8 +2133,8 @@
 			)
 			(symbol "FTSH-105-01-L-DV-K-P_1_1"
 				(rectangle
-					(start -1.27 6.35)
-					(end 3.81 -6.35)
+					(start -1.27 7.62)
+					(end 3.81 -7.62)
 					(stroke
 						(width 0.254)
 						(type default)
@@ -2101,110 +2143,130 @@
 						(type background)
 					)
 				)
-				(rectangle
-					(start -1.27 5.207)
-					(end 0 4.953)
+				(polyline
+					(pts
+						(xy -1.27 5.08)
+						(xy 0 5.08)
+					)
 					(stroke
-						(width 0.1524)
+						(width 0.508)
 						(type default)
 					)
 					(fill
 						(type none)
 					)
 				)
-				(rectangle
-					(start -1.27 2.667)
-					(end 0 2.413)
+				(polyline
+					(pts
+						(xy 3.81 5.08)
+						(xy 2.54 5.08)
+					)
 					(stroke
-						(width 0.1524)
+						(width 0.508)
 						(type default)
 					)
 					(fill
 						(type none)
 					)
 				)
-				(rectangle
-					(start -1.27 0.127)
-					(end 0 -0.127)
+				(polyline
+					(pts
+						(xy -1.27 2.54)
+						(xy 0 2.54)
+					)
 					(stroke
-						(width 0.1524)
+						(width 0.508)
 						(type default)
 					)
 					(fill
 						(type none)
 					)
 				)
-				(rectangle
-					(start -1.27 -2.413)
-					(end 0 -2.667)
+				(polyline
+					(pts
+						(xy 3.81 2.54)
+						(xy 2.54 2.54)
+					)
 					(stroke
-						(width 0.1524)
+						(width 0.508)
 						(type default)
 					)
 					(fill
 						(type none)
 					)
 				)
-				(rectangle
-					(start -1.27 -4.953)
-					(end 0 -5.207)
+				(polyline
+					(pts
+						(xy -1.27 0)
+						(xy 0 0)
+					)
 					(stroke
-						(width 0.1524)
+						(width 0.508)
 						(type default)
 					)
 					(fill
 						(type none)
 					)
 				)
-				(rectangle
-					(start 3.81 5.207)
-					(end 2.54 4.953)
+				(polyline
+					(pts
+						(xy 3.81 0)
+						(xy 2.54 0)
+					)
 					(stroke
-						(width 0.1524)
+						(width 0.508)
 						(type default)
 					)
 					(fill
 						(type none)
 					)
 				)
-				(rectangle
-					(start 3.81 2.667)
-					(end 2.54 2.413)
+				(polyline
+					(pts
+						(xy -1.27 -2.54)
+						(xy 0 -2.54)
+					)
 					(stroke
-						(width 0.1524)
+						(width 0.508)
 						(type default)
 					)
 					(fill
 						(type none)
 					)
 				)
-				(rectangle
-					(start 3.81 0.127)
-					(end 2.54 -0.127)
+				(polyline
+					(pts
+						(xy 3.81 -2.54)
+						(xy 2.54 -2.54)
+					)
 					(stroke
-						(width 0.1524)
+						(width 0.508)
 						(type default)
 					)
 					(fill
 						(type none)
 					)
 				)
-				(rectangle
-					(start 3.81 -2.413)
-					(end 2.54 -2.667)
+				(polyline
+					(pts
+						(xy -1.27 -5.08)
+						(xy 0 -5.08)
+					)
 					(stroke
-						(width 0.1524)
+						(width 0.508)
 						(type default)
 					)
 					(fill
 						(type none)
 					)
 				)
-				(rectangle
-					(start 3.81 -4.953)
-					(end 2.54 -5.207)
+				(polyline
+					(pts
+						(xy 3.81 -5.08)
+						(xy 2.54 -5.08)
+					)
 					(stroke
-						(width 0.1524)
+						(width 0.508)
 						(type default)
 					)
 					(fill
@@ -2399,7 +2461,7 @@
 				(hide yes)
 			)
 			(pin_names
-				(offset 1.016)
+				(offset 0.254)
 				(hide yes)
 			)
 			(exclude_from_sim no)
@@ -2603,69 +2665,67 @@
 					)
 				)
 			)
-			(symbol "150060RS75000_0_1"
-				(polyline
-					(pts
-						(xy -3.048 -0.762) (xy -4.572 -2.286) (xy -3.81 -2.286) (xy -4.572 -2.286) (xy -4.572 -1.524)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.778 -0.762) (xy -3.302 -2.286) (xy -2.54 -2.286) (xy -3.302 -2.286) (xy -3.302 -1.524)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.27 0) (xy 1.27 0)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.27 -1.27) (xy -1.27 1.27)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.27 -1.27) (xy 1.27 1.27) (xy -1.27 0) (xy 1.27 -1.27)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
 			(symbol "150060RS75000_1_1"
+				(polyline
+					(pts
+						(xy 1.27 1.27)
+						(xy 1.27 -1.27)
+						(xy -1.27 0)
+						(xy 1.27 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 1.27)
+						(xy -1.27 -1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.635 1.524)
+						(xy 0.635 2.794)
+						(xy -0.127 2.794)
+						(xy 0.635 2.794)
+						(xy 0.635 2.032)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.635 1.524)
+						(xy 1.905 2.794)
+						(xy 1.143 2.794)
+						(xy 1.905 2.794)
+						(xy 1.905 2.032)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
 				(pin passive line
 					(at -3.81 0 0)
 					(length 2.54)
@@ -2912,52 +2972,15 @@
 				)
 			)
 			(symbol "STM32H723ZET6_1_1"
-				(polyline
-					(pts
-						(xy -22.86 45.72) (xy -22.86 -45.72)
-					)
+				(rectangle
+					(start -22.86 43.18)
+					(end 22.86 -43.18)
 					(stroke
-						(width 0.127)
+						(width 0.254)
 						(type default)
 					)
 					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -22.86 -45.72) (xy 22.86 -45.72)
-					)
-					(stroke
-						(width 0.127)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 22.86 45.72) (xy -22.86 45.72)
-					)
-					(stroke
-						(width 0.127)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 22.86 -45.72) (xy 22.86 45.72)
-					)
-					(stroke
-						(width 0.127)
-						(type default)
-					)
-					(fill
-						(type none)
+						(type background)
 					)
 				)
 				(pin bidirectional line
@@ -4114,52 +4137,15 @@
 				)
 			)
 			(symbol "STM32H723ZET6_2_1"
-				(polyline
-					(pts
-						(xy -20.32 45.72) (xy -20.32 -45.72)
-					)
+				(rectangle
+					(start -20.32 43.18)
+					(end 20.32 -43.18)
 					(stroke
-						(width 0.127)
+						(width 0.254)
 						(type default)
 					)
 					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -20.32 -45.72) (xy 20.32 -45.72)
-					)
-					(stroke
-						(width 0.127)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 20.32 45.72) (xy -20.32 45.72)
-					)
-					(stroke
-						(width 0.127)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 20.32 -45.72) (xy 20.32 45.72)
-					)
-					(stroke
-						(width 0.127)
-						(type default)
-					)
-					(fill
-						(type none)
+						(type background)
 					)
 				)
 				(pin bidirectional line
@@ -5118,52 +5104,15 @@
 				)
 			)
 			(symbol "STM32H723ZET6_3_1"
-				(polyline
-					(pts
-						(xy -17.78 30.48) (xy -17.78 -33.02)
-					)
+				(rectangle
+					(start -17.78 27.94)
+					(end 17.78 -30.48)
 					(stroke
-						(width 0.127)
+						(width 0.254)
 						(type default)
 					)
 					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -17.78 -33.02) (xy 17.78 -33.02)
-					)
-					(stroke
-						(width 0.127)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 17.78 30.48) (xy -17.78 30.48)
-					)
-					(stroke
-						(width 0.127)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 17.78 -33.02) (xy 17.78 30.48)
-					)
-					(stroke
-						(width 0.127)
-						(type default)
-					)
-					(fill
-						(type none)
+						(type background)
 					)
 				)
 				(pin power_in line
@@ -5657,7 +5606,7 @@
 		)
 		(symbol "AgentEDA_Misc:ABM8-25.000MHZ-10-D1G-T"
 			(pin_names
-				(offset 1.016)
+				(offset 0.254)
 				(hide yes)
 			)
 			(exclude_from_sim no)
@@ -5874,13 +5823,14 @@
 					)
 				)
 			)
-			(symbol "ABM8-25.000MHZ-10-D1G-T_0_1"
+			(symbol "ABM8-25.000MHZ-10-D1G-T_1_1"
 				(polyline
 					(pts
-						(xy -2.54 2.286) (xy -2.54 3.556) (xy 2.54 3.556) (xy 2.54 2.286)
+						(xy -2.54 0)
+						(xy -1.27 0)
 					)
 					(stroke
-						(width 0)
+						(width 0.1524)
 						(type default)
 					)
 					(fill
@@ -5889,10 +5839,11 @@
 				)
 				(polyline
 					(pts
-						(xy -2.54 0) (xy -2.032 0)
+						(xy -1.27 1.27)
+						(xy -1.27 -1.27)
 					)
 					(stroke
-						(width 0)
+						(width 0.508)
 						(type default)
 					)
 					(fill
@@ -5901,10 +5852,11 @@
 				)
 				(polyline
 					(pts
-						(xy -2.54 -2.286) (xy -2.54 -3.556) (xy 2.54 -3.556) (xy 2.54 -2.286)
+						(xy 2.54 0)
+						(xy 1.27 0)
 					)
 					(stroke
-						(width 0)
+						(width 0.1524)
 						(type default)
 					)
 					(fill
@@ -5913,7 +5865,8 @@
 				)
 				(polyline
 					(pts
-						(xy -2.032 -1.27) (xy -2.032 1.27)
+						(xy 1.27 1.27)
+						(xy 1.27 -1.27)
 					)
 					(stroke
 						(width 0.508)
@@ -5924,10 +5877,10 @@
 					)
 				)
 				(rectangle
-					(start -1.143 2.54)
-					(end 1.143 -2.54)
+					(start -0.635 1.905)
+					(end 0.635 -1.905)
 					(stroke
-						(width 0.3048)
+						(width 0.254)
 						(type default)
 					)
 					(fill
@@ -5936,10 +5889,13 @@
 				)
 				(polyline
 					(pts
-						(xy 0 -3.81) (xy 0 -3.556)
+						(xy -2.54 -1.524)
+						(xy -2.54 -2.54)
+						(xy 2.54 -2.54)
+						(xy 2.54 -1.524)
 					)
 					(stroke
-						(width 0)
+						(width 0.1524)
 						(type default)
 					)
 					(fill
@@ -5948,10 +5904,13 @@
 				)
 				(polyline
 					(pts
-						(xy 2.032 0) (xy 2.54 0)
+						(xy -2.54 1.524)
+						(xy -2.54 2.54)
+						(xy 2.54 2.54)
+						(xy 2.54 1.524)
 					)
 					(stroke
-						(width 0)
+						(width 0.1524)
 						(type default)
 					)
 					(fill
@@ -5960,18 +5919,30 @@
 				)
 				(polyline
 					(pts
-						(xy 2.032 -1.27) (xy 2.032 1.27)
+						(xy 0 -3.81)
+						(xy 0 -2.54)
 					)
 					(stroke
-						(width 0.508)
+						(width 0.1524)
 						(type default)
 					)
 					(fill
 						(type none)
 					)
 				)
-			)
-			(symbol "ABM8-25.000MHZ-10-D1G-T_1_1"
+				(polyline
+					(pts
+						(xy 0 -3.81)
+						(xy 0 -2.54)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
 				(pin passive line
 					(at -3.81 0 0)
 					(length 1.27)
@@ -6053,7 +6024,7 @@
 				(hide yes)
 			)
 			(pin_names
-				(offset 1.016)
+				(offset 0.254)
 				(hide yes)
 			)
 			(exclude_from_sim no)
@@ -6214,24 +6185,12 @@
 					)
 				)
 			)
-			(symbol "PTS810SJK250SMTRLFS_0_1"
+			(symbol "PTS810SJK250SMTRLFS_1_1"
 				(circle
 					(center -2.032 0)
 					(radius 0.508)
 					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 1.27) (xy 0 3.048)
-					)
-					(stroke
-						(width 0)
+						(width 0.254)
 						(type default)
 					)
 					(fill
@@ -6242,7 +6201,7 @@
 					(center 2.032 0)
 					(radius 0.508)
 					(stroke
-						(width 0)
+						(width 0.254)
 						(type default)
 					)
 					(fill
@@ -6251,10 +6210,24 @@
 				)
 				(polyline
 					(pts
-						(xy 2.54 1.27) (xy -2.54 1.27)
+						(xy -2.54 1.27)
+						(xy 2.54 1.27)
 					)
 					(stroke
-						(width 0)
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 1.27)
+						(xy 0 3.048)
+					)
+					(stroke
+						(width 0.254)
 						(type default)
 					)
 					(fill
@@ -6301,6 +6274,9 @@
 			(embedded_fonts no)
 		)
 		(symbol "AgentEDA_Resistors:ERJ3EKF1002V"
+			(pin_numbers
+				(hide yes)
+			)
 			(pin_names
 				(offset 0.254)
 				(hide yes)
@@ -6532,82 +6508,17 @@
 			(symbol "ERJ3EKF1002V_1_1"
 				(polyline
 					(pts
-						(xy -2.54 0) (xy -1.905 1.27)
+						(xy -2.54 0)
+						(xy -1.905 1.016)
+						(xy -0.635 -1.016)
+						(xy 0.635 1.016)
+						(xy 1.905 -1.016)
+						(xy 3.175 1.016)
+						(xy 4.445 -1.016)
+						(xy 5.08 0)
 					)
 					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.905 1.27) (xy -0.635 -1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -0.635 -1.27) (xy 0.635 1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.635 1.27) (xy 1.905 -1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.905 -1.27) (xy 3.175 1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 3.175 1.27) (xy 4.445 -1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 4.445 -1.27) (xy 5.08 0)
-					)
-					(stroke
-						(width 0.2032)
+						(width 0.254)
 						(type default)
 					)
 					(fill
@@ -6654,6 +6565,9 @@
 			(embedded_fonts no)
 		)
 		(symbol "AgentEDA_Resistors:ERJ3EKF1801V"
+			(pin_numbers
+				(hide yes)
+			)
 			(pin_names
 				(offset 0.254)
 				(hide yes)
@@ -6885,82 +6799,17 @@
 			(symbol "ERJ3EKF1801V_1_1"
 				(polyline
 					(pts
-						(xy -2.54 0) (xy -1.905 1.27)
+						(xy -2.54 0)
+						(xy -1.905 1.016)
+						(xy -0.635 -1.016)
+						(xy 0.635 1.016)
+						(xy 1.905 -1.016)
+						(xy 3.175 1.016)
+						(xy 4.445 -1.016)
+						(xy 5.08 0)
 					)
 					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.905 1.27) (xy -0.635 -1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -0.635 -1.27) (xy 0.635 1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.635 1.27) (xy 1.905 -1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.905 -1.27) (xy 3.175 1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 3.175 1.27) (xy 4.445 -1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 4.445 -1.27) (xy 5.08 0)
-					)
-					(stroke
-						(width 0.2032)
+						(width 0.254)
 						(type default)
 					)
 					(fill
@@ -7007,6 +6856,9 @@
 			(embedded_fonts no)
 		)
 		(symbol "AgentEDA_Resistors:ERJ3EKF33R0V"
+			(pin_numbers
+				(hide yes)
+			)
 			(pin_names
 				(offset 0.254)
 				(hide yes)
@@ -7238,82 +7090,17 @@
 			(symbol "ERJ3EKF33R0V_1_1"
 				(polyline
 					(pts
-						(xy -2.54 0) (xy -1.905 1.27)
+						(xy -2.54 0)
+						(xy -1.905 1.016)
+						(xy -0.635 -1.016)
+						(xy 0.635 1.016)
+						(xy 1.905 -1.016)
+						(xy 3.175 1.016)
+						(xy 4.445 -1.016)
+						(xy 5.08 0)
 					)
 					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.905 1.27) (xy -0.635 -1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -0.635 -1.27) (xy 0.635 1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.635 1.27) (xy 1.905 -1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.905 -1.27) (xy 3.175 1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 3.175 1.27) (xy 4.445 -1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 4.445 -1.27) (xy 5.08 0)
-					)
-					(stroke
-						(width 0.2032)
+						(width 0.254)
 						(type default)
 					)
 					(fill

@@ -37,8 +37,8 @@
 #   - Aging (capacitance decrease with time): DS p.15 (section 6, text only, of the X7R 1210 sheet) and DS p.16 (C0G); no rate printed.
 #   - Operating temperature range is a single row (-55 to 125 degC); no derating curve is printed.
 #   - L/W/T of the X7R 2.0 mm parts: the export's class (thickness 2.0 mm) is not confirmed by a sheet (open item).
-#   - Land pattern: footprint uses a 2.2 / b 1.1 / c 2.0 mm (inside the 3.2x2.5 row of the shared land
-#     table, GCM32ER71C226ME19-01A DS p.28: a and b at their midpoints; c 2.0, inside 1.8-2.3, midpoint 2.05).
+#   - Land pattern: footprint uses a 2.2 / b 1.1 / c 2.05 mm (inside the 3.2x2.5 row of the shared land
+#     table, GCM32ER71C226ME19-01A DS p.28: each at its midpoint).
 #     The -00B C0G sheets (GCM32D5C3A682GX01-00B DS p.29, GCM32E5C2J223FX03-00B DS p.29) print the same 3.2x2.5 row (a 2.0-2.4,
 #     b 1.0-1.2, c 1.8-2.3): no -00B vs -01A difference for the 1210 land row.
 # Product URL: the reference sheet prints none; datasheet_url is where Murata serves the sheet (eda.fetch downloads it).
@@ -88,7 +88,7 @@ cite     = "DS p.2, Type & Dimension, image:Dimension"
 # Land pattern (footprint, reflow), shared by every 1210 directory. Source: the 1210 X7R reference sheet
 # (docs/datasheets/GCM32ER71C226ME19-01A-EN.pdf), DS p.28, "2. Land Dimensions", Table 2 Reflow Soldering Method, row
 # 3.2x2.5. The DS labels the dimensions only by letter: neutral names. Inferred meaning, not printed: a = land-to-land gap,
-# b = land length, c = land width (as for GCM21). Footprint used: a 2.2 / b 1.1 / c 2.0 mm (c 2.0 is inside the printed 1.8-2.3).
+# b = land length, c = land width (as for GCM21). Footprint used: a 2.2 / b 1.1 / c 2.05 mm (c is inside the printed 1.8-2.3).
 
 [param.land_a]
 name       = "Land pattern dimension a (reflow)"
@@ -1413,3 +1413,10 @@ note       = "Read from the X7S sheet GCM32DC72A475KE02-02A. eda.catalog refuses
 "GCM32D5C2J123FX01-00B-EN.pdf" = { url = "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM32D5C2J123FX01-00B-EN_PDF_CERAMICCAPACITORSMD", sha256 = "ca5ccfb67ea709911dfaa4069f5ba71b371281d166134183a83e05d4c53dae4c" }
 "GCM32ER71C226ME19-01A-EN.pdf" = { url = "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM32ER71C226ME19-01A-EN_PDF_CERAMICCAPACITORSMD", sha256 = "7276cd9d7e5409cb34fae381aa71b729ef43910e8a1fdfa8b0d8d8924c873744" }
 "GCM32DC72A475KE02-02A-EN.pdf" = { url = "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM32DC72A475KE02-02A-EN_PDF_CERAMICCAPACITORSMD", sha256 = "8b0745b435fb4f2cbd04da1cb3e171d6fdc951ad6be879d23bed12f1e7f276aa" }
+
+[model]
+draw = "chip_capacitor"
+length = "length_475_x7s"
+width = "width_475_x7s"
+thickness_t = "thickness_t_475_x7s"
+dim_e = "dim_e_475_x7s"

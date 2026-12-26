@@ -5,7 +5,7 @@
 
 Two kinds of outline are read, for packages with bent leads (gullwing) and flat no-lead packages (qfn):
   drawing   Texas Instruments 'PACKAGE OUTLINE' pages. The way a number is printed says what it is: 'MAX' the height (it must equal
-            the height in the title), the largest 'TYP' pair the span over the leads, 'NOTE 3' the body along the lead rows,
+            the height in the title; a range whose upper number is that height does as well), the largest 'TYP' pair the span over the leads, 'NOTE 3' the body along the lead rows,
             'NOTE 4' across them, 'NX' in front of a pair one side of a lead.
   table     a table with the letters of the JEDEC outlines (A, A1, D, D1, E, E1, b, c, L, D2, E2) and columns min, typ or nom, max.
 A quantity with more than one candidate is left out, never chosen; what a 3D model still needs becomes one question. Every number written
@@ -91,6 +91,8 @@ def from_drawing(ss, shape, ep, title_height):
     """{quantity: size} that a drawing names without doubt."""
     got = {"height": one([s for s in ss if "MAX" in s["tags"] and s["lo"] is None and s["hi"] == title_height])}
     pairs = [s for s in ss if s["lo"] is not None and s["lo"] < s["hi"]]
+    if not got["height"]:                                  # flat packages print it as a range: '0.8 over 0.7' under a title of 0.8 mm max height
+        got["height"] = one([s for s in pairs if s["hi"] == title_height and not s["count"] and not s.get("pm") and s["lo"] >= 0.6 * s["hi"]])
     most = max((s["count"] for s in pairs if s["count"]), default=None)
     counted = [s for s in pairs if s["count"] == most and most]
     plain = [s for s in pairs if not s["count"]]
@@ -115,7 +117,7 @@ def from_drawing(ss, shape, ep, title_height):
         if span and across and across["hi"] >= span["lo"]:
             got["lead_span"] = got["body_w"] = None
     else:
-        big = sorted((s for s in plain if not s.get("pm") and s["lo"] >= 0.8), key=lambda s: -s["hi"])
+        big = sorted((s for s in plain if s is not got["height"] and not s.get("pm") and s["lo"] >= 0.8), key=lambda s: -s["hi"])
         if len(big) == 2:
             got["side_1"], got["side_2"] = big
         leads = sorted(counted, key=lambda s: s["hi"] + s["lo"])
@@ -232,8 +234,18 @@ def misfit(rows, shape, reach):
     return ""
 
 
-def read(data, pdf, shape, pads):
-    """({key: param row}, outline or None, [why]) for a package of a readable shape."""
+def read(data, pdf, shape, pads, others=()):
+    """({key: param row}, outline or None, [why]) for a package of a readable shape: from the datasheet, else, when it prints no outline of this
+    package, from the one second sheet (others: paths) that does."""
+    got = from_sheet(data, pdf, shape, pads)
+    if got[1] or not others or shape not in ("gullwing", "qfn"):
+        return got
+    more = [g for o in others if (g := from_sheet(data, str(o), shape, pads, str(o).replace("\\", "/").rsplit("/", 1)[-1]))[1]]
+    return more[0] if len(more) == 1 else got
+
+
+def from_sheet(data, pdf, shape, pads, sheet=""):
+    """read() for one PDF; sheet: its file name when it is not the datasheet, for the cites."""
     from ..intake import ORIGIN, plain
     from ..step_shapes import lead_sides, thermal_pad
     if shape not in ("gullwing", "qfn"):
@@ -266,7 +278,7 @@ def read(data, pdf, shape, pads):
     for c in checks:                                       # a dimension line that ends beside a number adds a '-' or a dot to its image
         c["why"] = [w for w in c["why"] if not (m := re.search(r"reads '([^']*)' where the text says '([^']*)'", w))
                     or re.sub(r"\.+", ".", m[1]).strip(".-") != m[2]]
-    page = f"p.{o['printed']}" if o["printed"] else f"PDF p.{o['page']}"
+    page = (f"p.{o['printed']}" if o["printed"] else f"PDF p.{o['page']}") + (f" ({sheet})" if sheet else "")
     rows, whys = {}, []
     for (k, s), seen in zip(got.items(), checks):
         if seen["why"]:

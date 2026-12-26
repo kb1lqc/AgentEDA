@@ -183,7 +183,7 @@ def read_word(img, box, off=(0, 0), dpi=DPI):
     for dark in (110, 170, 215, 245):
         bs = shapes(img, *px, dark=dark)
         hs = sorted(b[3] - b[1] for b in bs if b[3] - b[1] > 0.4 * (box[3] - box[1]) * s)
-        for size in (hs[-1:], hs[(len(hs) - 1) // 2:][:1]):  # brackets are taller than digits: then the middle height
+        for size in (hs[-1:], hs[(len(hs) - 1) // 2:][:1], hs[:1]):  # brackets are taller than digits: the middle height, in '(2)' the lowest
             tall = max(0.5 * (box[3] - box[1]) * s, *size, 0)
             seen = "".join(read_shape(img, b, tall) for b in bs)
             if seen and seen not in out:

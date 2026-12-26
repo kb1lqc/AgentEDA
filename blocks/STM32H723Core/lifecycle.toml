@@ -27,3 +27,9 @@ n = 2
 date = "2026-12-25"
 text = "100 nF at VREF. The board may add at most 100 nF there, was 200 nF."
 hash = "495ea281a44a363795795efb80a0bc6a113ed00c6925f62a7f7ae336c487a0f7"
+
+[[rev.change]]
+n = 3
+date = "2026-12-26"
+text = "Symbols on the sheet redrawn from the library's own drawings, made from the datasheets; no part, value or connection changed"
+hash = "d774ad8294f02c3199f00cbd202cfa71058f6986e5f64dfc4cc39f0d0c2549b4"

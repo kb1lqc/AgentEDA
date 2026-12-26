@@ -124,6 +124,7 @@ def symbol_version(path):
 #   pitch       centre-to-centre of adjacent pads in a row (a 2-pad part: its two pads)
 #   pad_gap     edge-to-edge of adjacent pads in a row (pitch - pad_w)
 #   pad_w       signal pad size along the row (the short side)
+#   pad_w_wide  the same of the wider pads, when some pads of the rows are wider than the rest and as long
 #   outer_len   one-row footprints only: outer edge of the first pad to outer edge of the last (max - min + pad_w)
 #   pad_l       signal pad size across the row (the long side)
 #   row_span    centre-to-centre of opposite rows
@@ -154,12 +155,12 @@ def symbol_version(path):
 # Footprint measurement (deterministic): pads from the .kicad_mod (rotation 90/270 swaps the size); the exposed pad is a
 # single pad whose area is at least EP_AREA_RATIO times the median pad area; signal pads are the rest. A custom-shape pad
 # counts as its bounding box (anchor and primitives). A signal pad's long side points across its row; two square pads
-# form one row along the line through their centres. Supported: footprints whose signal pads share one size, one pitch
+# form one row along the line through their centres. Supported: footprints whose signal pads share one size (or one length and two widths), one pitch
 # (a gap of a whole number of pitches is a position left without a pad: reported as a note, never a DIFF) and one row
 # span, plus the Kelvin case (4 pads: two large force pads and two small sense pads, point symmetric, each sense pad
 # flush with the force pad outer edge of its end); anything else is reported as not supported by v1 and leaves the state UNCHECKED.
 
-QUANTITIES = ("pad_count", "positions", "row1_pos", "ep_far", "pitch", "pad_gap", "pad_w", "pad_l", "outer_len", "row_span", "row_gap", "row_outer",
+QUANTITIES = ("pad_count", "positions", "row1_pos", "ep_far", "pitch", "pad_gap", "pad_w", "pad_w_wide", "pad_l", "outer_len", "row_span", "row_gap", "row_outer",
               "ep_w", "ep_l", "force_len", "force_gap", "sense_len", "sense_wid", "fs_gap", "end_span")
 KELVIN_QUANTITIES = ("pad_count", "force_len", "force_gap", "sense_len", "sense_wid", "fs_gap", "end_span")
 # DESIGN CHOICE: 0.01 mm, the resolution a datasheet land drawing prints and vendor files round to.
@@ -359,6 +360,9 @@ def measure(path, tol=DEFAULT_TOL_MM):
         if dims["far_row_in_ep"]:
             tab_pads = far[2]
     sizes = {(round(min(q[3], q[4]), 4), round(max(q[3], q[4]), 4)) for q in sig if not any(q is t for t in tab_pads)}
+    if len(sizes) == 2 and len({long for _, long in sizes}) == 1:
+        dims["pad_w_wide"] = max(sizes)[0]
+        sizes = {min(sizes)}
     if len(sizes) != 1:
         return dims, [f"{len(sizes)} signal pad sizes; v1 needs one"]
     dims["pad_w"], dims["pad_l"] = next(iter(sizes))
@@ -489,6 +493,8 @@ def land_check(folder, data):
         need.insert(0, ("pad_w",))
     if "row_span" in dims and not (dims.get("far_row_in_ep") and "row1_pos" in mapping and "ep_far" in mapping):
         need.append(("row_span", "row_gap", "row_outer"))
+    if "pad_w_wide" in dims:
+        need.append(("pad_w_wide",))
     if "ep_w" in dims:
         need += [("ep_w",), ("ep_l",)]
     missing = [" or ".join(n) for n in need if not any(q in mapping for q in n)]

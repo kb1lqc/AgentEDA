@@ -1,5 +1,5 @@
 # ASMPR45-1X2-RK: Anderson Powerpole PP45, two bonded standard housings side by side, red and black, right angle PCB contacts (1336G1), 45 A.
-# Sources: DS-PP1545 rev 12 and drawing B02021S rev 6, read from the page images 2026-12-25. Symbol from the KiCad library, 3D model built from Anderson's 1336G1 model (NOTICE.md).
+# Sources: DS-PP1545 rev 12 and drawing B02021S rev 6, read from the page images 2026-12-25. Symbol and 3D model drawn by script from these rows.
 # POLARITY: the position picture on DS PDF p.4 is drawn hood up. The right angle legs leave on the hood side, so on the board the block sits hood down and the picture turns over:
 #   red (position 1) is on the RIGHT seen from the front of the mounted connector. Checked against B02021S sheet 2 (front view) and the 1336G1 model.
 # Footprint drawn for this library from Sample PCB Layout; pad sizes are ours. The outer staple holes are plated for the staple 114555P2, a separate part.
@@ -27,6 +27,7 @@ Current = "i_csa"
 Temperature = "t_op"
 
 [model]
+draw = "powerpole_right_angle"
 below_board = "leg_below"
 
 [[pin]]
@@ -272,3 +273,66 @@ note       = "Tolerance from the title block: one decimal mm +/-0.5."
 
 [sources]
 "B02021S.pdf" = { url = "https://p1.aprimocdn.net/idealindustries/03480861-2607-4e12-aed3-b3f00073a52e/ap-web_product-assets_default_drawings_b02021s_Original%20file.pdf", sha256 = "7a32189a34ff2feea3bf173c788f3dd63229ea98dfefed8009b1bc5738e8cd2c" }
+
+[param.housing_w]
+name       = "Housing width, one pole"
+kind       = "mechanical"
+scope      = "na"
+typ        = 7.9
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.1, Finger Proof, Standard & Ground Housing Dimensions, front view, 7.9"
+
+[param.housing_h]
+name       = "Housing height"
+kind       = "mechanical"
+scope      = "na"
+typ        = 7.9
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.1, Finger Proof, Standard & Ground Housing Dimensions, front view, 7.9"
+
+[param.housing_l]
+name       = "Housing length"
+kind       = "mechanical"
+scope      = "na"
+typ        = 24.6
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.1, Finger Proof, Standard & Ground Housing Dimensions, side view, 24.6"
+
+[param.contact_w]
+name       = "Contact width"
+kind       = "mechanical"
+scope      = "na"
+min        = 3.3
+typ        = 3.8
+max        = 4.3
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1 (B02021S.pdf), right angle contact, 3.8"
+note       = "Tolerance from the title block: one decimal mm +/-0.5."
+
+[param.contact_t]
+name       = "Contact thickness"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.5
+typ        = 1.0
+max        = 1.5
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1 (B02021S.pdf), right angle contact, 1.0"
+note       = "Tolerance from the title block: one decimal mm +/-0.5."
+
+[param.contact_drop]
+name       = "Contact height, top face to leg end"
+kind       = "mechanical"
+scope      = "na"
+min        = 11.4
+typ        = 11.9
+max        = 12.4
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1 (B02021S.pdf), table, 1336G1, B 11.9"
+note       = "Tolerance from the title block: one decimal mm +/-0.5."

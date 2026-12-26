@@ -7,7 +7,7 @@ Set up the AgentEDA workspace from this directory. Do each step, report the resu
 1. Python: use `python3.12` if present, else `python3`; it must be 3.12 or newer. If it is older, stop and say what to
    install.
 2. If `.venv` is missing: `<python> -m venv .venv`, then `.venv/bin/pip install pytest`.
-3. `mkdir -p docs/vendor docs/datasheets` (git-ignored folders for vendor downloads and datasheet PDFs).
+3. `mkdir -p docs/vendor docs/datasheets` (git-ignored folders for datasheet PDFs and any files the engineer gives).
 4. Check `pdftotext` and `pdftoppm` exist (`command -v`). If not: in a cloud session (a Linux container) run
    `apt-get install -y poppler-utils`; on the engineer's computer ask in chat whether to run `brew install poppler`
    and run it only after they say yes.

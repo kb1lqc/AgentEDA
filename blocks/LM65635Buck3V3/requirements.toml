@@ -35,8 +35,8 @@
 #
 # OPEN: OI-cin-aging (TDK prints no aging rate for C_IN: ask TDK, and for the delivery specification of the automotive part; the self-heating limit, the
 #     reflow limit and the land pattern come from the 2017 commercial grade specification of the same series); OI-fb-open (output voltage if FB loses its ground: not found in the datasheet); OI-loop (the load-step results assume a loop crossover, TI
-#     gives none: measure); OI-stock (no distributor stock found for LM65635SRZTRQ1); OI-3d (no 3D model of the regulator; its footprint was
-#     drawn from the datasheet: review it).
+#     gives none: measure); OI-stock (no distributor stock found for LM65635SRZTRQ1); OI-3d (footprint and 3D model of the
+#     regulator were drawn from the datasheet: review them).
 
 [[req]]
 id = "VOUT-STEADY"

@@ -1,6 +1,6 @@
 # TCAN3404DQ1: Texas Instruments 3.3 V CAN FD transceiver with standby and shutdown, AEC-Q100. Source: SLLSFQ6A, June 2024, read 2026-12-25.
 # Only the TCAN3404 rows are stored; rows the sheet prints for the TCAN3403 alone (VIO pin) are left out. Rows were read from the page images.
-# Symbol, footprint and 3D model from the KiCad library (NOTICE.md); pads set to the land drawing D0008A.
+# Symbol, footprint and 3D model drawn for this library by script from these rows; pads set to the land drawing D0008A.
 # Open item: no ambient temperature row is printed. The limit is the junction: 150 degC (tj_rec).
 
 [part]
@@ -25,6 +25,7 @@ Supply = "vcc_rec"
 Tj = "tj_rec"
 
 [model]
+draw = "gullwing"
 length = "lead_span"
 width = "length"
 height = "height"
@@ -1489,3 +1490,69 @@ pad_w     = "land_pad_w"
 pad_l     = "land_pad_l"
 pitch     = "land_pitch"
 row_span  = "land_row_span"
+
+[param.body_l]
+name       = "Body length, along the lead rows"
+kind       = "mechanical"
+scope      = "na"
+min        = 4.81
+max        = 5.0
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.39, Package Outline D0008A, [4.81-5.00] NOTE 3"
+origin     = "script"
+
+[param.lead_w]
+name       = "Lead width"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.31
+max        = 0.51
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.39, Package Outline D0008A, 8X [0.31-0.51]"
+origin     = "script"
+
+[param.body_w]
+name       = "Body width, across the lead rows"
+kind       = "mechanical"
+scope      = "na"
+min        = 3.81
+max        = 3.98
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.39, Package Outline D0008A, [3.81-3.98] NOTE 4"
+origin     = "script"
+
+[param.foot_l]
+name       = "Lead foot length"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.41
+max        = 1.27
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.39, Package Outline D0008A, [0.41-1.27]"
+origin     = "script"
+
+[param.lead_t]
+name       = "Lead thickness"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.13
+max        = 0.25
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.39, Package Outline D0008A, [0.13-0.25] TYP"
+origin     = "script"
+
+[param.stand_off]
+name       = "Gap under the body"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.11
+max        = 0.25
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.39, Package Outline D0008A, [0.11-0.25]"
+origin     = "script"

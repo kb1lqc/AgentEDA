@@ -1,13 +1,13 @@
 (kicad_symbol_lib
 	(version 20251024)
-	(generator "kicad_symbol_editor")
+	(generator "agenteda")
 	(generator_version "10.0")
 	(symbol "PTS810SJK250SMTRLFS"
 		(pin_numbers
 			(hide yes)
 		)
 		(pin_names
-			(offset 1.016)
+			(offset 0.254)
 			(hide yes)
 		)
 		(exclude_from_sim no)
@@ -16,18 +16,17 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "SW"
-			(at 1.27 2.54 0)
+			(at 0 4.826 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "PTS810SJK250SMTRLFS"
-			(at 0 -1.524 0)
+			(at 0 -4.826 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -36,29 +35,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
-			(at 0 5.08 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 5.08 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Push button switch, generic, two pins"
+		(property "Footprint" "PTS810SJK250SMTRLFS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69,7 +46,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "switch normally-open pushbutton push-button"
+		(property "Datasheet" "docs/datasheets/littelfuse-c-k-tactile-pts810-series-datasheet.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -80,24 +57,45 @@
 				)
 			)
 		)
-		(symbol "PTS810SJK250SMTRLFS_0_1"
+		(property "Description" "Tactile switch, SPST normally open, top actuated, 16 V, 50 mA, SMT"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "misc tactile switch PTS810SJK250SMTRLFS PTS810 4.2 x 3.2 2.5 mm J type SMT terminals"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "PTS810SJK250SMTRLFS"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "PTS810SJK250SMTRLFS_1_1"
 			(circle
 				(center -2.032 0)
 				(radius 0.508)
 				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 1.27) (xy 0 3.048)
-				)
-				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -108,7 +106,7 @@
 				(center 2.032 0)
 				(radius 0.508)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -117,10 +115,24 @@
 			)
 			(polyline
 				(pts
-					(xy 2.54 1.27) (xy -2.54 1.27)
+					(xy -2.54 1.27)
+					(xy 2.54 1.27)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27)
+					(xy 0 3.048)
+				)
+				(stroke
+					(width 0.254)
 					(type default)
 				)
 				(fill

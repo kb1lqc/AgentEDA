@@ -1498,5 +1498,39 @@ conditions = ""
 cite       = "DS PDF p.35, Package Outline DGX0019A, 1.1 MAX"
 
 [model]
+draw = "gullwing"
 length = "body_l"
 width = "lead_span"
+
+[param.lead_w]
+name       = "Lead width"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.165
+max        = 0.275
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.35, Package Outline DGX0019A, 20X 0.275 / 0.165"
+origin     = "script"
+
+[param.body_w]
+name       = "Body width, across the lead rows"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.9
+max        = 3.1
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.35, Package Outline DGX0019A, 3.1 / 2.9"
+origin     = "script"
+
+[param.foot_l]
+name       = "Lead foot length"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.4
+max        = 0.7
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.35, Package Outline DGX0019A, 0.7 / 0.4"
+origin     = "script"

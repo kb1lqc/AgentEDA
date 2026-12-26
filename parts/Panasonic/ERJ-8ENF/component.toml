@@ -37,9 +37,9 @@ datasheet_date = "2025-05-29"
 production_status      = "NRFND"             # as printed; eda.check and eda.newpart warn about it
 production_status_cite = "DS p.10, Ratings <+/-1 %>, ERJ8EN row: NRFND mark, legend 'Not recommended for new design' (also pp.9 and 11)"
 temp_grade     = "-55 to 155 degC"           # informational; the number lives in param category_temp (catalog p.10, Ratings)
-kicad_symbol    = "ERJ-8ENF.kicad_sym"       # vendor (Ultra Librarian) symbol, fixed up
-kicad_footprint = "ERJ-8ENF.kicad_mod"       # vendor N footprint, pads from DMM0000COL17 (middle of each land range)
-step            = "ERJ-8ENF.step"            # Panasonic model via Ultra Librarian (generic 0.711 mm height: visual only)
+kicad_symbol    = "ERJ-8ENF.kicad_sym"       # drawn by eda.libdraw
+kicad_footprint = "ERJ-8ENF.kicad_mod"       # drawn by eda.libdraw, pads from DMM0000COL17 (middle of each land range)
+step            = "ERJ-8ENF.step"               # drawn from the size rows (eda.step_shapes)
 # Land pattern: not in the catalog; from DMM0000COL17 (land_a/b/c rows); footprint pads 1.25 x 1.5 mm at +/-1.725 mm.
 # OPEN ITEM: NRFND (see LIFECYCLE above). Confirm availability and whether a successor is preferred before use in a new design.
 
@@ -405,3 +405,6 @@ pad_l     = "land_c"
 # Second sheets the cites name in parentheses: where eda.fetch downloads them.
 [sources]
 "DMM0000COL17.pdf" = { url = "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/DMM0000COL17.pdf", sha256 = "fc707b230cce91d464bc3aaf1ed614fa5b412f40cbe7df7cab1541d2c164a882" }
+
+[model]
+draw = "chip_resistor"
