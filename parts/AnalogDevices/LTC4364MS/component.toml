@@ -17,7 +17,7 @@ datasheet_rev   = "Rev. B"
 datasheet_date  = "2023-01"                   # DS p.28, Revision History, B 1/23
 kicad_symbol    = "LTC4364MS.kicad_sym"
 kicad_footprint = "LTC4364MS.kicad_mod"
-step            = "LTC4364MS.step"            # a vendor library's file, still to be replaced: the datasheet with the outline is needed (NOTICE.md); same MS model for every variant
+step            = "LTC4364MS.step"            # same MS model for every variant
 
 # Symbol fields (eda.ratings): field -> the cited row (or row.column) it shows, with that row's review state.
 [ratings]
@@ -1237,6 +1237,89 @@ unit       = "mm"
 conditions = "Recommended solder pad layout, MS package (LTC DWG 05-08-1669 Rev A)"
 cite       = "DS p.26, MS Package 16-Lead Plastic MSOP, Recommended Solder Pad Layout, 5.10 MIN"
 note       = "Printed 5.10 (.201) MIN, outer edge to outer edge of the two rows. Minimum only, so it is not in the [land] map (the check needs typ or min and max); the footprint's row_outer is 5.1."
+
+[param.lead_span]
+name       = "Length over the leads"
+kind       = "mechanical"
+scope      = "na"
+min        = 4.748
+max        = 5.052
+unit       = "mm"
+conditions = ""
+cite       = "DS p.26, MS Package 16-Lead Plastic MSOP, package drawing, 4.90 +/-0.152"
+
+[param.body_w]
+name       = "Body width, across the lead rows"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.898
+max        = 3.102
+unit       = "mm"
+conditions = ""
+cite       = "DS p.26, MS Package 16-Lead Plastic MSOP, package drawing, 3.00 +/-0.102 (NOTE 4)"
+
+[param.body_l]
+name       = "Body length, along the lead rows"
+kind       = "mechanical"
+scope      = "na"
+min        = 3.937
+max        = 4.141
+unit       = "mm"
+conditions = ""
+cite       = "DS p.26, MS Package 16-Lead Plastic MSOP, package drawing, 4.039 +/-0.102 (NOTE 3)"
+
+[param.height]
+name       = "Height"
+kind       = "mechanical"
+scope      = "na"
+max        = 1.1
+unit       = "mm"
+conditions = ""
+cite       = "DS p.26, MS Package 16-Lead Plastic MSOP, package drawing, 1.10 MAX"
+
+[param.lead_w]
+name       = "Lead width"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.17
+max        = 0.27
+unit       = "mm"
+conditions = ""
+cite       = "DS p.26, MS Package 16-Lead Plastic MSOP, package drawing, 0.17 - 0.27 TYP"
+
+[param.foot_l]
+name       = "Lead foot length"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.378
+max        = 0.682
+unit       = "mm"
+conditions = ""
+cite       = "DS p.26, MS Package 16-Lead Plastic MSOP, package drawing, DETAIL A, 0.53 +/-0.152"
+
+[param.lead_t]
+name       = "Lead thickness"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.18
+unit       = "mm"
+conditions = ""
+cite       = "DS p.26, MS Package 16-Lead Plastic MSOP, package drawing, 0.18"
+
+[param.stand_off]
+name       = "Gap under the body"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.0508
+max        = 0.1524
+unit       = "mm"
+conditions = ""
+cite       = "DS p.26, MS Package 16-Lead Plastic MSOP, package drawing, 0.1016 +/-0.0508"
+
+[model]
+draw = "gullwing"
+length = "lead_span"
+width = "body_l"
 
 [land]
 pad_count = "land_pad_count"

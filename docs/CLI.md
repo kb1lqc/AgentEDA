@@ -1270,7 +1270,7 @@ The optional `[model]` table of a part steers the check. It names rows, never nu
 
 `.venv/bin/python -m eda.step draw <Value>` draws the model itself, for a part whose maker gives no usable model or one that may not be shared in
 this repository. The shapes are in `eda/step_shapes.py`, each with the rows it reads: `chip_capacitor`, `chip_resistor`, `kelvin_strip` (four-terminal
-current-sense resistor), `j_bend` (SMA, SMB, SMC diodes), `molded_inductor`, `ceramic_can` (oscillator), `gullwing` (SOIC, SSOP, MSOP, SOT-23, QFP), `qfn`, `tdson8`, `tdson8_fused` (three source leads in one strap), `smt_header_keyed`, `rj45_jack`, `vhdci_vertical`, `vhdci_right_angle` and
+current-sense resistor), `j_bend` (SMA, SMB, SMC diodes), `molded_inductor`, `ceramic_can` (oscillator, crystal), `chip_led`, `gullwing` (SOIC, SSOP, MSOP, SOT-23, QFP), `qfn`, `tdson8`, `tdson8_fused` (three source leads in one strap), `smt_header_keyed`, `rj45_jack`, `vhdci_vertical`, `vhdci_right_angle`, `powerpole_right_angle` and
 `stacked_frame` (two chip capacitors in a metal frame, `eda/step_draw.py`). Sizes are nominal: the typ, else the middle of min and max, else the one
 limit printed (`stacked_frame`: the highest height). Terminals stand where the footprint has its pads, so the footprint file does not
 change. What the datasheet does not dimension is a drawing choice in those files, never a row. It never replaces a file it did not draw: move a

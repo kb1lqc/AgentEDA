@@ -16,6 +16,8 @@ from .step_draw import CERAMIC, METAL, TIN, Writer, rounded, stacked_frame
 
 BLACK, DARK, GOLD, LID = (0.10, 0.10, 0.10), (0.18, 0.18, 0.20), (0.83, 0.68, 0.30), (0.80, 0.78, 0.70)
 WHITE = (0.92, 0.92, 0.90)
+LENS = (0.95, 0.93, 0.80)
+RED = (0.75, 0.10, 0.10)
 MARK, GREEN, YELLOW = (0.60, 0.60, 0.60), (0.20, 0.75, 0.25), (0.95, 0.80, 0.15)
 # DRAWING CHOICES, mm, for every shape
 SKIN = 0.01     # moulding stays this far inside its metal, so that the metal shows on the outside
@@ -163,6 +165,27 @@ def ceramic_can(name, dim, pads):
 
 
 # ---- moulded packages ----
+
+def chip_led(name, dim, pads):
+    """A chip LED: a moulded lens on a small board with plated, notched ends. Rows: dim_l, dim_w, height, base_h (the board), lens_l,
+    term_gap (between the terminals underneath), term_w, notch_r. The mark is on the corner at pad 1, the cathode."""
+    w, x, y, h, base = Writer(), dim("dim_l") / 2, dim("dim_w") / 2, dim("height"), dim("base_h")
+    lens, gap, tw, r = dim("lens_l") / 2, dim("term_gap") / 2, dim("term_w") / 2, dim("notch_r")
+    foil, lean, n = 0.03, 0.05, 8                          # plating, mould draft of the lens (drawn), sides of a notch
+    notch = [(x - r * math.sin(math.pi * k / n), r * math.cos(math.pi * k / n)) for k in range(n + 1)]    # from +y to -y
+    half = lambda inner, wide: [(inner, -wide), (x, -wide), *reversed(notch), (x, wide), (inner, wide)]  # noqa: E731
+    left = [(-u, -v) for u, v in half(0, y)]
+    slab(w, "board", half(0, y)[1:-1] + left[1:-1], foil, base - foil, WHITE)
+    for s, tag in ((sign(pads["1"][0][0]), "1"), (sign(pads["2"][0][0]), "2")):
+        turn = lambda ring: [(s * u, s * v) for u, v in ring]  # noqa: E731, B023
+        slab(w, f"terminal {tag}", turn(half(gap, tw)), 0, foil, GOLD)
+        slab(w, f"plating {tag}", turn(half(lens - lean, y)), base - foil, base, GOLD)
+    full, small = rect(-lens, lens, -y, y), rect(-lens + lean, lens - lean, -y + lean, y - lean)
+    slab(w, "lens", full, base, h, LENS, top=small)
+    s, c = sign(pads["1"][0][0]), 0.8 * (x - lens)
+    slab(w, "cathode mark", [(s * x, -y), (s * x, -y + c), (s * (x - c), -y)], base, base + INK, BLACK)
+    return w.text(name)
+
 
 def qfn(name, dim, pads):
     """A flat no-lead package. Rows: width (x), length (y), height, lead_w, lead_l, lead_t (metal height on the side face; optional), and with an
@@ -513,8 +536,35 @@ def vhdci_right_angle(name, dim, pads):
     return w.text(name)
 
 
+def powerpole_right_angle(name, dim, pads):
+    """Two single-pole power housings side by side, lying on the board, each with a right-angle contact into its slot (pads 1 and 2, red
+    and black). Rows: housing_w (one pole), housing_h, housing_l, leg_to_front, leg_below, contact_w, contact_t, contact_drop."""
+    w, wide, h, long, front = Writer(), dim("housing_w") / 2, dim("housing_h"), dim("housing_l"), dim("leg_to_front")
+    cw, t, below = dim("contact_w") / 2, dim("contact_t"), dim("leg_below")
+    top = dim("contact_drop") - below                      # upper face of the contact above the board
+    s = sign(sum(p[1] for p in pads["MP"]))                # the mounting holes lie toward the mating side
+    # DRAWING CHOICES, measured on the side view: length of the two mating halves, how far they stand in, the gap between them, moulding wall
+    mate, inset, gap, wall = 7.8, 0.6, 0.6, 1.2
+    for n, tag, rgb in (("1", "red", RED), ("2", "black", BLACK)):
+        x, y = pads[n][0][:2]
+        far, back = y + s * front, y + s * (front - long)
+        ys = lambda a, b: sorted((a, b))                   # noqa: E731
+        neck, deep = far - s * mate, back + s * 3          # the wire opening is drawn 3 mm deep
+        box(w, f"housing {tag}", x - wide, x + wide, *ys(deep, neck), 0, h, rgb)
+        slab_z = (("floor", 0, wall, -wide, wide), ("roof", h - wall, h, -wide, wide), ("left wall", wall, h - wall, -wide, -wide + wall),
+                  ("right wall", wall, h - wall, wide - wall, wide))
+        for part, z0, z1, x0, x1 in slab_z:
+            box(w, f"housing {tag}, {part}", x + x0, x + x1, *ys(back, deep), z0, z1, rgb)
+        for part, z0, z1 in (("tongue", inset, (h - gap) / 2), ("hood", (h + gap) / 2, h - inset)):
+            box(w, f"housing {tag}, {part}", x - wide + inset, x + wide - inset, *ys(neck, far), z0, z1, rgb)
+        path = [(y - s * t / 2, -below), (y + s * t / 2, -below), (y + s * t / 2, top - t), (deep, top - t), (deep, top), (y - s * t / 2, top)]
+        w.solid(f"contact {n}", *[[(v, u, z) for u, z in path] for v in (x - cw, x + cw)], TIN)
+    return w.text(name)
+
+
 SHAPES = {f.__name__: f for f in (stacked_frame, chip_capacitor, chip_resistor, kelvin_strip, j_bend, molded_inductor, ceramic_can, qfn, gullwing,
-                                  tdson8, tdson8_fused, smt_header_keyed, rj45_jack, vhdci_vertical, vhdci_right_angle)}
+                                  tdson8, tdson8_fused, smt_header_keyed, rj45_jack, vhdci_vertical, vhdci_right_angle, chip_led,
+                                  powerpole_right_angle)}
 
 # The rows a shape cannot do without: what eda.intake looks for and asks about. The thermal pad's rows join when the footprint has one.
 NEEDS = {
@@ -524,6 +574,8 @@ NEEDS = {
     "j_bend": ("dim_g", "dim_b", "dim_c", "dim_d", "dim_a", "dim_e"),
     "molded_inductor": ("width", "length", "height", "term_w", "term_l", "term_gap"),
     "ceramic_can": ("dim_l", "dim_w", "height", "term_l", "term_w", "term_gap_l", "term_gap_w"),
+    "chip_led": ("dim_l", "dim_w", "height", "base_h", "lens_l", "term_gap", "term_w", "notch_r"),
+    "powerpole_right_angle": ("housing_w", "housing_h", "housing_l", "leg_to_front", "leg_below", "contact_w", "contact_t", "contact_drop"),
     "qfn": ("width", "length", "height", "lead_w", "lead_l"),
     "gullwing": ("lead_span", "body_w", "body_l", "height", "lead_w", "foot_l"),
     "tdson8": ("length", "body_l", "width", "height", "lead_t", "lead_w", "lead_l", "tab_w", "tab_l", "tab_notch", "tie_out"),
@@ -539,7 +591,9 @@ KINDS = (
     ("chip_capacitor", r"capacitor_mlcc", r"^\d{4}M?\b"),
     ("j_bend", r"diode", r"DO-?214|\bSM[ABC]\b"),
     ("molded_inductor", r"inductor", r""),
-    ("ceramic_can", r"oscillator", r""),
+    ("ceramic_can", r"oscillator|crystal", r""),
+    ("chip_led", r"diode_led", r"^(?:0402|0603|0805|1206)\b"),
+    ("powerpole_right_angle", r"connector_power", r"^PP15/45.*right angle"),
     ("tdson8_fused", r"mosfet", r"TDSON-?8-(?:59|U04)\b"),
     ("tdson8", r"mosfet", r"TDSON-?8\b"),
     ("qfn", r"", r"(?:QFN|DFN|(?<!TD)SON)(?![A-Z])"),

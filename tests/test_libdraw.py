@@ -149,3 +149,8 @@ def test_a_real_pin_table_gives_the_librarys_numbers_and_names(value):
         pytest.skip("datasheet not on this machine")
     got, _ = pins.propose(data, str(f))
     assert {(p["number"], p["name"]) for p in got} == {(str(p["number"]), p["name"]) for p in data["pin"]}
+
+
+def test_corner_pads_of_a_crystal():
+    data = read_toml(ROOT / "parts/Abracon/ABM8-25.000MHZ-10-D1G-T/component.toml")
+    assert libdraw.layout(ROOT, data) == [("1", -1.15, 0.875, 1.3, 1.05), ("2", 1.15, 0.875, 1.3, 1.05), ("3", 1.15, -0.875, 1.3, 1.05), ("4", -1.15, -0.875, 1.3, 1.05)]

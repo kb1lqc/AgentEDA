@@ -195,3 +195,21 @@ def test_no_drawn_face_crosses_itself(value):
         for m, (p, q) in enumerate(edges):
             for r, s in edges[m + 1:]:
                 assert not (cross(p, q, r) * cross(p, q, s) < -1e-12 and cross(r, s, p) * cross(r, s, q) < -1e-12), f"#{i}"
+
+
+def test_a_chip_led_is_marked_at_its_cathode():
+    from eda import step_shapes
+    data = read_toml(ROOT / "parts/Wurth/150060RS75000/component.toml")
+    dim = step.Dims(data)
+    at = lambda s: {"1": [(-0.8 * s, 0, 0.8, 0.8)], "2": [(0.8 * s, 0, 0.8, 0.8)]}  # noqa: E731
+    one, other = (step_shapes.chip_led("X", dim, at(s)) for s in (1, -1))
+    assert "cathode mark" in one and one != other
+
+
+def test_powerpole_housings_lie_toward_the_mounting_holes_and_the_legs_reach_the_printed_depth():
+    from eda import step_shapes
+    data = read_toml(ROOT / "parts/AndersonPower/ASMPR45-1X2-RK/component.toml")
+    pads = {"1": [(0, 0, 1, 1)], "2": [(-7.9, 0, 1, 1)], "MP": [(-11.34, -18.24, 1, 1), (3.44, -18.24, 1, 1)]}
+    text = step_shapes.powerpole_right_angle("X", step.Dims(data), pads)
+    points = [tuple(map(float, m)) for m in re.findall(r"CARTESIAN_POINT\('[^']*',\((-?[\d.E+-]+),(-?[\d.E+-]+),(-?[\d.E+-]+)\)\)", text)]
+    assert (min(p[1] for p in points), min(p[2] for p in points), max(p[2] for p in points)) == (-28.1, -5.7, 7.9)

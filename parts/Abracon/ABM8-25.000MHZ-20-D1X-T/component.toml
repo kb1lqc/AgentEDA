@@ -224,3 +224,46 @@ typ        = 0.7
 unit       = "mm"
 conditions = ""
 cite       = "DS p.2, Outline Drawing, Recommended land pattern, (0.7)"
+
+[param.term_l]
+name       = "Terminal length along the part"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.8
+max        = 1.0
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, Outline Drawing, BOTTOM VIEW, 0.9 +/-0.10"
+
+[param.term_w]
+name       = "Terminal width across the part"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.7
+max        = 0.9
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, Outline Drawing, BOTTOM VIEW, 0.80 +/-0.10"
+
+[param.term_gap_l]
+name       = "Gap between terminals along the part"
+kind       = "mechanical"
+scope      = "na"
+min        = 1.1
+max        = 1.3
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, Outline Drawing, BOTTOM VIEW, 1.2 +/-0.10"
+
+[param.term_gap_w]
+name       = "Gap between terminals across the part"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.6
+max        = 0.8
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, Outline Drawing, BOTTOM VIEW, 0.70 +/-0.10"
+
+[model]
+draw = "ceramic_can"

@@ -312,6 +312,12 @@ def pads_rows(land, numbers, sides):
     return out
 
 
+def pads_corners(land, numbers):
+    """Four pads at the corners of a crystal or oscillator, counted counter-clockwise from the bottom left; row_gap along x, pad_gap along y."""
+    x, y = _snap((land("row_gap") + land("pad_l")) / 2), _snap((land("pad_gap") + land("pad_w")) / 2)
+    return [(num, sx * x, sy * y, land("pad_l"), land("pad_w")) for num, sx, sy in zip(sorted(numbers), (-1, 1, 1, -1), (1, 1, -1, -1))]
+
+
 def pads_header(land, numbers):
     """A two-row surface-mount pin header: odd numbers along the bottom, even along the top, from the left."""
     pitch, w, length, (span, _) = land("pitch"), land("pad_w"), land("pad_l"), (land("row_outer") - land("pad_l"), 0)
@@ -363,6 +369,8 @@ def layout(folder, data):
         return pads_chip(land, set(names))
     if len(names) == 2 and land.has("pitch", "pad_w", "pad_l"):
         return [(n, s * _snap(land("pitch") / 2), 0, land("pad_w"), land("pad_l")) for n, s in zip(sorted(names), (-1, 1))]
+    if len(names) == 4 and land.has("pad_gap", "row_gap", "pad_w", "pad_l"):
+        return pads_corners(land, set(names))
     if land.has("row1_pos"):
         return pads_tab(land, names)
     if re.search("connector_header", category) and land.has("pitch", "row_outer", "pad_w", "pad_l"):
