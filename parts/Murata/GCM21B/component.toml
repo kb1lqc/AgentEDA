@@ -767,7 +767,7 @@ reviewed = "kb1lqc 2026-11-24 b78130ca19ed"
 "GCM21A5C2E101FX01-00B-EN.pdf" = { url = "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM21A5C2E101FX01-00B-EN_PDF_CERAMICCAPACITORSMD", sha256 = "3d70643598e13efc9091495a9990c1304a7b4b0e014cca8112bd50c3d2fcc403" }
 
 [footprint]
-reviewed = "kb1lqc 2026-12-19 ac663c7babc2"
+reviewed = "kb1lqc 2026-12-26 4c47763a0d96"
 
 [model]
 draw = "chip_capacitor"
