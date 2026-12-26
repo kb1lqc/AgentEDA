@@ -1064,7 +1064,7 @@ reviewed = "kb1lqc 2026-11-27 b78130ca19ed"
 "GCM1885C1H101GA16-01A-EN.pdf" = { url = "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM1885C1H101GA16-01A-EN_PDF_CERAMICCAPACITORSMD", sha256 = "0f6e6a1b2bd8caa59b44ecbe0fe2fa027c5825c5211762b5905be76f3049b250" }
 
 [footprint]
-reviewed = "kb1lqc 2026-12-19 bcb958503972"
+reviewed = "kb1lqc 2026-12-26 5f2fb1875aa2"
 
 [model]
 draw = "chip_capacitor"
