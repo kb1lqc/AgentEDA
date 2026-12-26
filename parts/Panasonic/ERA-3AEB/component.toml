@@ -67,6 +67,7 @@ cite     = "DS p.21, Construction (figure; no pin drawing or pin table in this c
 # ---- Ratings: ERA3AEB row of the Ratings table (DS p.20). ----
 
 [param.p85]
+reviewed = "kb1lqc 2026-12-26 43ef62d20dbc"
 name       = "Power rating at 85 degC"
 symbol     = "P85"
 kind       = "rec_op"
@@ -79,6 +80,7 @@ note       = "Printed 0.1 W for this size (DS p.20). Printed with no MIN/TYP/MAX
 unchecked  = "series_power: used by the wrapper rated_voltage check (85 degC rating, optimistic above 85 degC ambient)"
 
 [param.v_limit]
+reviewed = "kb1lqc 2026-12-26 e2fd0a604f3b"
 name       = "Limiting element voltage"
 symbol     = "V limit"
 kind       = "rec_op"
@@ -155,6 +157,7 @@ unchecked  = "curve value; used by calc.rated_power"
 # ---- Resistance and T.C.R. (DS p.20 Ratings; DS p.19 part-number decode) ----
 
 [param.tol]
+reviewed = "kb1lqc 2026-12-26 c537e28bab52"
 name       = "Resistance tolerance, code B"
 symbol     = "TOL"
 kind       = "electrical"
@@ -178,6 +181,7 @@ cite       = "DS p.20, Ratings, Resistance range (ohm), ERA3AEB row '47 to 330 k
 note       = "The printed range for this size's EB grade, as printed (the range differs by size). Printed in k and M: written out in ohm. Duplicate values follow the E24 part number (DS note *5). Values in E96 below 100 ohm have no printed code (calc.mpn raises)."
 
 [param.tcr_25]
+reviewed = "kb1lqc 2026-12-26 39c3fa625f77"
 name       = "Temperature coefficient of resistance, +/-25 ppm/degC"
 symbol     = "TCR"
 kind       = "electrical"
@@ -203,6 +207,7 @@ cite       = "DS p.21, Performance, Overload, R>=47 ohm: +/-0.1 %"
 note       = "Printed +/-0.1 % (R>=47 ohm row)."
 
 [param.perf_soldering_heat]
+reviewed = "kb1lqc 2026-12-26 3d550c160727"
 name       = "Resistance change, resistance to soldering heat"
 kind       = "electrical"
 scope      = "na"
@@ -258,6 +263,7 @@ cite       = "DS p.21, Performance, Load life in humidity, R>=47 ohm: +/-0.1 %"
 note       = "Printed +/-0.1 % (R>=47 ohm row)."
 
 [param.perf_endurance_85c]
+reviewed = "kb1lqc 2026-12-26 1698e530ceff"
 name       = "Resistance change, endurance at 85 degC"
 kind       = "electrical"
 scope      = "na"

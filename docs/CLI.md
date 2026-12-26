@@ -331,7 +331,7 @@ limit: library row INA229AIDGS:vin_diff_abs.max (reviewed); cite: DS p.3, 6.1 Ab
 limit value: 40 V   worst margin: 2.2 V (best 2.2 V)   PASS   analysis: req_diff_short() in analysis.py
 inputs by sensitivity (input | its min / typ / max | span of the margin | library row | review):
   vbus | 37.8 V / - / 37.8 V | 0 V | design value | -
-library rows this block's analysis reads that are not reviewed: ERA-3AEB:p85, ...
+library rows this block's analysis reads that are not reviewed: GCM188[GCM1885C2A682JE02]:capacitance, ...
 ```
 `--unused` lists the rank-2 rows one by one instead of the summary lines; `--all` lists every row, reviewed ones too,
 and closes with `<n> rows: <n> pins/footprint, <n> used by an analysis, <n> other`. Never tell the engineer the
@@ -998,8 +998,8 @@ PASS | /SW1/Q101 ISC035N10NM5LF2 | vgs G | 0 V to 13.86 V to S | abs_max min -20
 PASS | /SW1/R110 WSK25125L000FEA | resistor power | 233.5 mW (34 mV, V^2 / Rmin) | 1 W at 70 degC x 0.5 | margin 266.5 mW | reviewed | DS p.1, Standard Electrical Specifications, POWER RATING P70 degC, W, 1.0
 PASS | /SW1/C103 GCM21BR71H474KA55L | capacitor voltage | 37.8 V | 50Vdc x 0.8 | margin 2.2 V | unreviewed | catalog.csv GCM21BR71H474KA55
 ...
-rows the board relies on: 34, reviewed 27, not reviewed 7
-not reviewed: ERA-3AEB:category_temp, ERA-3AEB:p85, ERA-3AEB:v_limit, GCM188[GCM1885C2A682JE02], GCM188[GCM188R71H104KA57], GCM21B[GCM21BR71H474KA55], TPS48000QDGXQ1:ta_grade_1
+rows the board relies on: 34, reviewed 29, not reviewed 5
+not reviewed: ERA-3AEB:category_temp, GCM188[GCM1885C2A682JE02], GCM188[GCM188R71H104KA57], GCM21B[GCM21BR71H474KA55], TPS48000QDGXQ1:ta_grade_1
 PASS: tests/fixtures/netlist/Fixture.net: 166 checks, 0 FAIL, 8 OPEN, 158 PASS
 ```
 FAIL lines come first, then OPEN, then PASS. `--md` also writes the table as Markdown. Exit 1 on any FAIL or problem
