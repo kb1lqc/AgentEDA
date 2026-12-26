@@ -1065,3 +1065,9 @@ check_ambient = true
 
 [model]
 draw = "chip_capacitor"
+
+[pins]
+reviewed = "kb1lqc 2026-12-26 b78130ca19ed"
+
+[footprint]
+reviewed = "kb1lqc 2026-12-26 3d982692b7d2"
