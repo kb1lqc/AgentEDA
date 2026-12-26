@@ -17,8 +17,8 @@
         itself says about where its drawing is.
     python -m eda.pkgdoc list [<Value>...]
         Asks those lists about every part (or these) and compares: SAME (the package the part names), ADDS (the list is more exact), DIFFERS (another
-        drawing than the part names: read both before changing anything), LISTED (documents, no package name), NOTHING (the list does not know the
-        part), NO ANSWER (the site did not answer), NO LIST (no script can ask this maker). Changes nothing; exit 1 on DIFFERS and NO ANSWER.
+        drawing than the part names: the part's own datasheet wins, change nothing), LISTED (documents, no package name), NOTHING (the list does not know the
+        part), NO ANSWER (the site did not answer), NO LIST (no script can ask this maker). Changes nothing; exit 1 on NO ANSWER.
     python -m eda.pkgdoc learn <Value> "<URL>"
         Keeps an address for every later part of this maker, after checking that it gives this part's drawing. {mpn}, {value}, {series} and
         {package} (the drawing code, else the first word of `package`) stand for the part's own; {mpn_lc} and so on in lower case. An address
@@ -376,7 +376,7 @@ def compare(folder, root=ROOT, lists=None):
         return f"{folder.name} | NO ANSWER | {e}"
     mine = exact(part.get("package", ""))
     state = ("SAME" if code == mine else "DIFFERS" if mine else "ADDS") if code else "LISTED" if docs else "NOTHING"
-    return f"{folder.name} | {state} | {'the part names ' + mine + '; ' if state == 'DIFFERS' else ''}{why}" + "".join(f" | {d[1]}" for d in docs if len(d) > 2)
+    return f"{folder.name} | {state} | {'the part names ' + mine + ', which stays; ' if state == 'DIFFERS' else ''}{why}" + "".join(f" | {d[1]}" for d in docs if len(d) > 2)
 
 
 def compare_all(values=(), root=ROOT, lists=None, pause=PAUSE):
@@ -548,7 +548,7 @@ def main(argv=None, root=ROOT):
         del args[i:i + 2]
     if args[:1] == ["list"] and not dry:
         lines = compare_all(args[1:], root)
-        done = not any(" | DIFFERS | " in ln or " | NO ANSWER | " in ln for ln in lines)
+        done = not any(" | NO ANSWER | " in ln for ln in lines)
     elif args[:1] == ["find"] and len(args) == 2:
         lines, done = look(args[1], dry, root)
     elif args[:1] == ["file"] and len(args) == 3 and not dry:

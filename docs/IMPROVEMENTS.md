@@ -54,6 +54,3 @@ is deleted when it is done or declined. Numbers come from the script or page nam
 22. **More makers with a package list.** `eda.pkgdoc list` asks Texas Instruments, Infineon, Samtec, Vishay and Panasonic. Tried on 2026-12-26 and refused to a script: Abracon,
     Coilcraft, GCT, Honda (MinebeaMitsumi), Littelfuse with C&K, TDK, Wurth (HTTP 403), Analog Devices and ST (connection closed). No list found: Anderson Power, Cliff, NorComp.
     Murata's product page is built by its scripts, which are not to be called. Do not try to get around a refusal; try again when a part needs it.
-23. **LM5163 family: which DDA drawing.** TI's list puts LM5163DDAR, LM5163QDDARQ1 and LM5164QDDARQ1 in DDA0008E, LM5164DDAR in DDA0008B. The LM5163 and LM5164-Q1 datasheets print
-    DDA0008B, and so do those of four other parts the list puts in E (LMR38010, LMR38020, THS3491, TPS2378). No TI document found prints DDA0008E. The parts follow their datasheets. LM5163-Q1's
-    datasheet prints an older drawing with other lands (exposed pad opening 2.4 x 3.1 mm, not 2.71 x 3.4 mm). Ask TI which one holds before a layout uses the parts.

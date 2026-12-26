@@ -1193,11 +1193,13 @@ A family or a series is asked by its first orderable number (`variants.toml`, `p
 ```
 ```
 BSC040N10NS5 | SAME | BSC040N10NS5 is in package PG-TDSON-8-7, 2 drawings there | https://www.infineon.com/assets/... | https://www.infineon.com/assets/...
-LM5163 | DIFFERS | the part names DDA0008B; LM5163DDAR is in drawing DDA0008E, package document MPDS092F
+LM5163 | DIFFERS | the part names DDA0008B, which stays; LM5163DDAR is in drawing DDA0008E, package document MPDS092F
 LM5164 | SAME | LM5164DDAR is in drawing DDA0008B, package document MPDS092F
 ```
-`ADDS`: the list is more exact than the part's `package`; put the code there when the datasheet's drawing is that one. `DIFFERS`: the datasheet and the maker's list disagree; the datasheet's drawing stays, and the engineer is
-told. `NOTHING`, `NO LIST`: nothing to compare. `NO ANSWER`: the site refused or is busy; try later, never around it.
+`ADDS`: the list is more exact than the part's `package`; put the code there when the datasheet's drawing is that one. `DIFFERS`: the maker's list names another drawing than
+the part. The part's own datasheet wins (the engineer's decision, 2026-12-26): change nothing. TI's list puts LM5163, LM5163-Q1 and LM5164-Q1 in DDA0008E, which no TI document
+found prints; each part follows the drawing in its own datasheet.
+`NOTHING`, `NO LIST`: nothing to compare. `NO ANSWER`: the site refused or is busy; try later, never around it.
 
 - `.venv/bin/python -m eda.pkgdoc file <Value> <pdf or URL> [--url <URL>]` files a document you found (URL, on the maker's own site) or the engineer gave (PDF). A site with other
   people's symbols and footprints is refused.
