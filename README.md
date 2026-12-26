@@ -1,5 +1,8 @@
 # AgentEDA
 
+[![Scripts and library: Apache 2.0](https://img.shields.io/badge/scripts_and_library-Apache_2.0-blue)](LICENSE)
+[![Circuit blocks: CERN-OHL-P-2.0](https://img.shields.io/badge/circuit_blocks-CERN--OHL--P--2.0-blue)](blocks/LICENSE)
+
 An AI-maintained KiCad parts library, reusable circuit blocks with worst-case analysis, and board schematics drawn from those
 blocks. You use it entirely through Claude Code: you say what you want, Claude imports and checks parts with deterministic scripts
 (and writes new scripts, with tests, when a step repeats), builds the KiCad library you design with, runs the analyses and draws
