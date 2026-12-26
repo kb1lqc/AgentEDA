@@ -22,7 +22,7 @@ documented.
 ## Scripts first
 - A deterministic script does every step it can: `eda.newpart`, `eda.vendor`, `eda.fetch`, `eda.extract.*`,
   `eda.intake`, `eda.step`, `eda.check`, `eda.review`, `eda.kicad`, `eda.lc`, `eda.report`, `eda.coverage`,
-  `eda.netcheck`, `eda.resistor`, `eda.figures`, `eda.readme`, `eda.simsurfing`, `eda.catalog`, `eda.peer`, `eda.block`, `eda.gates`.
+  `eda.netcheck`, `eda.resistor`, `eda.figures`, `eda.readme`, `eda.simsurfing`, `eda.catalog`, `eda.peer`, `eda.block`, `eda.board`, `eda.gates`.
 - A repeatable step with no script gets one: write it in `eda/` with a test in `tests/`, stdlib only, then use it.
   Model judgement is for reading datasheet page images and deciding what a row means.
 - Before importing data for many parts, or writing a script that fetches, reduces or checks part data, load `library-data`.
@@ -30,6 +30,7 @@ documented.
 ## Numbers
 - Every number comes from a cited datasheet row in `parts/<Mfr>/<Value>/component.toml`, with its conditions
   (`DS p.<n>, <table>, <row>`). A number lives in one place: analysis code reads it through `eda.part`.
+- Board dimensions are in mils (thickness, traces, spacing, holes), copper area in square inches, cable in feet. A datasheet row keeps the unit it is printed in.
 - Never compute in prose: run the code and quote its output.
 - Never guess a number. A missing row is an open item, not an estimate.
 - A script may write a row (`eda.intake`) only when two readers agree on its numbers, the PDF text and the rendered
@@ -117,7 +118,9 @@ documented.
 - Parts and blocks have revisions with states Draft, InReview, Released, Deprecated, Obsolete (`eda.lc`). Run
   `eda.lc promote` only for the exact item and state the engineer named in chat, as one plain command (no `cd`, `&&`,
   `;` or pipe), with `--who` their login. The guard asks first; the engineer's approval is the release decision.
-- `status`, `where-used`, `board`, `revise` and `dscheck` are yours to run. A frozen revision whose content changed
+- A block's version is `<revision>.<change>` (1.3). After a design change of a block record it once, in a line a user of the block understands: what changed and why
+  (`eda.lc change <Block> --text "..."`), then rerun `eda.readme <Block>`. The gates fail without it. The README's Changelog comes from it: never write one by hand.
+- `status`, `where-used`, `board`, `revise`, `change` and `dscheck` are yours to run. A frozen revision whose content changed
   fails `status`; the way out is `revise`, not editing the hash.
 
 ## Analysis (`/block-report`, `/check-board`)
@@ -139,6 +142,11 @@ documented.
   "rshunt_ohm", ...}`); `eda.roles` compares them. When they disagree, ask the engineer which is right.
 - `eda.report <Block>` writes the margin report; `eda.netcheck` checks a KiCad netlist against the library and the
   block topologies (netlists come from `kicad-cli sch export netlist --format kicadsexpr`).
+- A board is drawn from blocks by `/grill-board` and `eda.board` (docs/CLI.md section 20) in its own folder, normally its own repository. Its top sheet is the
+  engineer's once drawn: never write to it unasked. Never edit a sheet in `locked/`: change the block here, then `eda.board draw`. After any change to a board run `eda.board docs`:
+  the schematic PDF, figures and README in its repository always match the schematic. The README follows `board-readme` and has a recorded independent review, as a block's does: a board is not
+  done, and is not reported as done, until `eda.board check` prints PASS with no note. The standing order for block reviews covers that agent.
+  A board's own repository is set up by `eda.board repo` (workflows for the PDF and the weekly AgentEDA check, `CLAUDE.md`, GitHub side), and is done when it prints 0 problems.
 - `eda.stress <netlist> <stress.toml>` checks every part on the netlist against its cited ratings at the board's
   operating conditions (pin voltages against `check_pins` rows, ambient against `check_ambient` rows, resistor power
   and voltage through the part's `calc.py`, capacitor voltage against the catalog). `stress.toml` (ambient, derating,
@@ -149,7 +157,7 @@ documented.
 ## Electronics design skills (`.claude/skills/`)
 - For circuit, board, schematic or library-part work load `agent-roles` first (always, including discussion-only
   turns): who does what, who verifies, how to brief subagents. Give each subagent the skill paths it needs.
-- Then `ee-design` (design rules), `schematic-style` (any schematic) and `reusable-blocks` (blocks) as the work needs.
+- Then `ee-design` (design rules), `schematic-style` (any schematic), `reusable-blocks` (blocks) and `board-readme` (boards) as the work needs.
   Where a skill and this file differ, this file wins.
 - A schematic is not done until it carries engineering notes and titled group boxes, with numbers only from the
   block's `requirements.toml`, its `[design]` values and the `eda.report` margin report.

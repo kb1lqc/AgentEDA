@@ -733,6 +733,10 @@ block HighSideSwitchMonitor
 ```
 Not run here, because they change state:
 - `eda.lc revise <item> [--who <login>] [--reason <text>]` opens revision N+1 in Draft.
+- `eda.lc change <Block> --text "<what changed and why>"` records a design change of a block. Its version is `<revision>.<change>`: 1.3 is the third change within revision 1; `revise` starts 2.0.
+  `status` (and so the gates) fails while the block's requirements, topology, analysis or sheet differ from its last entry. `--amend` keeps the version, for more of the change just recorded or a
+  reworded note; never for a change a board may already have. The README's status line and its Changelog section come from these entries (`eda.readme`), `eda.board draw` records each block's
+  version in `locked/blocks.lock`, and `eda.board updates` quotes the entries a board does not have.
 - `eda.lc dscheck <item> <pdf>` records the datasheet's sha256; a changed datasheet opens a new Draft revision.
 - `eda.lc promote <item> <State> [--who <login>] [--reason <text>]` is the engineer's decision (the guard in section 9
   asks first). The move must be a transition (Draft->InReview->Released->Deprecated->Obsolete). To InReview it runs
@@ -862,13 +866,13 @@ and reread the prose around it.
 ### Building a block (eda.block)
 
 `eda.block <Block>` runs the steps of a block in order, does each that a script can do, and stops at the first that needs a person or an agent: requirements, topology,
-analysis, coverage, schematic, figures, drafts, design review, pages, page review. Run it again after each step; it exits 0 only with `DONE`. For a block just changed:
+analysis, coverage, schematic, figures, drafts, design review, changelog, pages, page review. Run it again after each step; it exits 0 only with `DONE`. For a block just changed:
 ```
 .venv/bin/python -m eda.block LM65635Buck3V3
 ok | requirements
 ...
 design review | give out/peer/LM65635Buck3V3-design.md to a fresh agent, fix what it finds, then eda.peer record
-NEXT: LM65635Buck3V3: design review, 7 of 10 steps done
+NEXT: LM65635Buck3V3: design review, 7 of 11 steps done
 ```
 An unmet requirement stops it, unless the engineer has it on the `# KNOWN FAILS:` line of `requirements.toml` (ids up to the first full stop or bracket).
 
@@ -937,8 +941,8 @@ requirement (analysis helpers may cache), so only a requirement's limit names it
 
 ## 14. Netlist check and boards
 
-`eda.netcheck` checks a KiCad netlist against the library and the block topologies: every component's MPN is in the
-library and its `PartRev` is the part's latest revision; each block instance has exactly one component per role with
+`eda.netcheck` checks a KiCad netlist against the library and the block topologies: every block component's MPN is in the
+library (a part on a board's own sheet that the library lacks, such as a mounting hole, is a NOTE) and its `PartRev` is the part's latest revision; each block instance has exactly one component per role with
 the role's MPN and no extras; the block's MPNs agree with its `[design]` numbers (`eda.roles`); each `[[connect]]` holds; repeated instances of a block are identical. Export the
 netlist with KiCad first:
 ```
@@ -1258,3 +1262,67 @@ taken from a similar part.
 
 Columns: `value, characteristic, temperature_c, ac_vrms, x, y, production_status, source_date`. `characteristic` is `dc_bias` (x in V, y in F),
 `temp` (x in degC, y in F, at 0 V DC), `temp_dc<V>V` (the same at that DC voltage), `temp_rise_<frequency>` (x in Arms, y in degC), `not_listed`, or `no_data` (Murata lists the part but exports zeros only).
+
+## 20. Draw a board from blocks (eda.board)
+
+A board is a folder with a `board.toml`, normally its own repository. `/grill-board` settles what goes in it. The library must be built first (section 11).
+
+```
+.venv/bin/python -m eda.board pins <folder>     # processor pins for the repeated signals: a line for board.toml
+.venv/bin/python -m eda.board draw <folder>     # the KiCad project
+.venv/bin/python -m eda.board check <folder>    # block sheets unchanged? top sheet fits? documents current?
+.venv/bin/python -m eda.board docs <folder>     # schematic PDF, figures and README.md (needs kicad-cli)
+.venv/bin/python -m eda.board repo <folder>     # its own repository: files, git, and the GitHub side
+.venv/bin/python -m eda.board updates <folder>  # what changed in AgentEDA for this board since its sheets were drawn
+```
+
+| File | Whose |
+|---|---|
+| `<name>.kicad_sch`, `.kicad_pro` | The engineer's. Drawn once, never written again. |
+| `locked/*.kicad_sch` | The script's, read-only: block copies numbered for this board, and one sheet per `repeat`. |
+| `locked/blocks.lock` | The AgentEDA commit, each block's version and the sha256 of each locked sheet. |
+| `<name>.pdf`, `<name>.pdf.sha256` | Every sheet as a PDF, and the fingerprint of the sheets it was plotted from. `.github/workflows/schematic-pdf.yml` plots it again on GitHub after a push of a changed sheet. |
+| `README.in.md`, `readme_values.py` | The board's application note, written by hand; `docs` renders `README.md` and `figures/`. |
+| `edited/` | An edited block sheet, saved before it is restored (git-ignored). |
+
+`board.toml`: `name` (the KiCad project's name; write it, because a repository can be cloned under any folder name), `title`, `date`, `rev`, `company`, `author`, `repo` (title block); `ground_at`; `fed_by_connector` (nets that get a power flag, so KiCad's
+rule check knows they are fed). `at` is in 2.54 mm grid units on a USLedger sheet.
+
+| `[[block]]` key | Meaning |
+|---|---|
+| `name`, `as` | The block, and its sheet name (the prefix of each copy's name when repeated). |
+| `ref`, `ref_step` | Added to the block's reference numbers; the step per copy (default 100). |
+| `repeat = [0, 3]`, `sheet`, `each` | Copies, the sheet that holds them, and the ports that become one net per copy (`EN0`..`EN3`, bus `EN[0..3]`). |
+| `at`, `width`, `left`, `right` | Placement and pin order (`""` leaves a gap). Ports not listed fill the shorter side. |
+| `nets = {PORT = "NET"}` | A port joins the net of its own name unless it is renamed here. |
+| `notes` | Lines under the sheet; `{key}` and `{key*1e6}` print a `[design]` value. |
+| `pins`, `interrupt` | For `pins`: the signals per copy that need a processor pin, and those that need their own interrupt line. |
+
+`[[part]]`: `ref`, `part` (a library part) or `plain` (`"hole"`, `"resistor"`: KiCad's own symbols, no library part), `value`, `at`, `nets` by pin number, `notes`,
+`note_dy`. A pin alone on its net gets a no-connect mark, and `draw` lists it.
+
+`docs` renders `README.in.md`, in the form of a block README (the `board-readme` skill), with the tags of `eda.readme`. A block's numbers carry its sheet name: `{{CH.design.i_design_a}}`,
+`{{MCU.most.TJ-MAX}}`. `values(blocks, find)` in the board's `readme_values.py` computes the board's own. `{{connector J1}}` and `{{processor MCU}}` are pin tables from the netlist, so they
+follow the engineer's edits. `{{agenteda}}` links to the block pages at the locked commit. `[figures]` in `board.toml` names what each figure shows of the top sheet: `power = ["J1", "J2", "Supply"]`. The first run takes under a minute, because it runs every
+block's analysis; the results are kept in `out/board/` until a file they depend on changes. LOOK lines are numbers typed into the prose: check each one's source.
+Without a `README.in.md`, `docs` writes a draft with a TODO wherever prose is due. A TODO left, a part the board does not have, or a length in mm or cm (board dimensions are in mils) stops it.
+
+The page gets an independent review, as a block's does: `check` notes when it is missing or out of date.
+```
+.venv/bin/python -m eda.peer brief <folder> board             # out/peer/<name>-board.md, for a fresh agent
+.venv/bin/python -m eda.peer record <folder> <report.json>    # <folder>/peer.toml, only without an open finding
+```
+
+`updates` compares the last commit here with the one in `locked/blocks.lock`, for the board's blocks and the parts in `parts.lock`: ports, sheets, requirements, `[design]` values, README
+sections, datasheet rows, footprints, lifecycle. Review marks and notes do not count. It writes `out/board/<name>-updates.md` when there is something and changes nothing on the board.
+`.github/workflows/agenteda-updates.yml` in the board's repository runs it every Monday against `main` and keeps one issue open until the board has taken the changes over (`draw`, then `docs` and
+the review). It can be started by hand on GitHub, against another AgentEDA branch too. The locked commit has to stay in AgentEDA's history: merge with a merge commit, not a squash.
+
+`repo` makes the board's own repository ready to use AgentEDA, and can be run at any time. It writes the two workflows, `.gitignore` and `CLAUDE.md` (the rules for a Claude session opened in the
+board's repository; the engineer's own rules go below the marked part and are kept), and starts git. Then it checks GitHub: everything pushed, issues on, both workflows active, their last run good, the
+locked AgentEDA commit on `main`. It starts the weekly check once if it never ran. It never creates a repository, commits or pushes. `draw` writes the same files, and `check` notes one that is
+older than AgentEDA's. A board kept in `boards/` here has none of this.
+
+`check` ignores reference numbers. An edited block sheet is a PROBLEM: it is saved in `edited/` and restored. A block that is newer in AgentEDA than
+on the board is a NOTE; `draw` takes it over. If the sheet was edited and the block has changed since, it is not restored: use the board's git history.
+When `repeat` changes, `draw` redraws the repeat sheet and lists the pins to change on the top sheet.

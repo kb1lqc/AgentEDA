@@ -175,12 +175,12 @@ cite       = "DS PDF p.10, IEC Information, PP15/45 Standard, PCB - 45A, Creepag
 name       = "Board thickness"
 kind       = "mechanical"
 scope      = "na"
-min        = 2.3
-max        = 3.8
-unit       = "mm"
+min        = 0.090
+max        = 0.150
+unit       = "in"
 conditions = ""
-cite       = "DS PDF p.9, PP15/45 & Powerpole Pak Specifications, PCB Specifications, PCB Thickness"
-note       = "A 1.6 mm board is below the printed range."
+cite       = "DS PDF p.9, PP15/45 & Powerpole Pak Specifications, PCB Specifications, PCB Thickness - in. (mm)"
+note       = "Printed in inches, with 2.3 to 3.8 mm beside it. A 62 mil board is below the printed range."
 
 [param.pole_pitch]
 name       = "Pole pitch"

@@ -9,6 +9,7 @@ from eda.wca import sensitivity, wca
 
 def test_units():
     assert to_si(5.49, "kohm") == (5490.0, "ohm")
+    assert to_si(0.090, "in") == (0.002286, "m")
     assert to_si(0.5, "%") == (0.005, "1")
     assert to_si(2, "V/us") == (2e6, "V/s")
     assert eng(5490, "ohm") == "5.49 kohm"

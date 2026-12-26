@@ -4,7 +4,7 @@
 One isolated 10/100 Mbit/s Ethernet port: a DP83826E transceiver (PHY), its 50 MHz oscillator, and an RJ45 jack with a built-in transformer. It
 connects to the RMII pins of an [STM32H723Core](../STM32H723Core/README.md) block and clocks both chips.
 
-**Draft, revision 1.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 26 of 26 [requirements](requirements.toml) are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
+**Draft, version 1.0.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 26 of 26 [requirements](requirements.toml) are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
 
 > **The jack J1 is accepted for now, not for release** (engineer, 2026-12-25). See [Open Risks](#open-risks).
 
@@ -219,3 +219,9 @@ flowchart TD
 - Dip `V3V3` to about 1 V and back. Check whether a reset with `PHY_RST_N` brings the link back.
 - Run the longest cable you plan to use at 100 Mbit/s and count receive errors. Errors here can point to the
   jack's two missed figures or Y1's phase noise.
+
+## Changelog
+
+| Version | Date | Change |
+|---|---|---|
+| 1.0 | 2026-12-25 | First version. |

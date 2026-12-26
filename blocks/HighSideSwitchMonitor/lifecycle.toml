@@ -11,3 +11,59 @@ to = "Draft"
 who = "eda.lc"
 date = "2026-12-21"
 reason = "new block from /grill-block 2026-12-21: shared-shunt switch and monitor"
+
+[[rev.change]]
+n = 0
+date = "2026-12-22"
+text = "First version."
+
+[[rev.change]]
+n = 1
+date = "2026-12-23"
+text = "The INA229 uses its wide current range only."
+
+[[rev.change]]
+n = 2
+date = "2026-12-23"
+text = "Overvoltage shutdown releases at 36 V: new divider (169 kΩ, 19.6 kΩ, 5.76 kΩ). Output clamp SMBJ43A in place of SMBJ40A."
+
+[[rev.change]]
+n = 3
+date = "2026-12-23"
+text = "Requirement GATE-GOOD replaces GATE-OVERLAP: the gate always gets high enough for short-circuit detection to start."
+
+[[rev.change]]
+n = 4
+date = "2026-12-23"
+text = "Divider resistor of the load voltage measurement (R_VB) 3.01 kΩ in place of 2.49 kΩ. The cable short is analyzed with every source that feeds it."
+
+[[rev.change]]
+n = 5
+date = "2026-12-24"
+text = "Two trip levels: INA229 alert at 10 A for overload, TPS48000 for a short circuit (its trip resistor 100 kΩ, no timer capacitor)."
+
+[[rev.change]]
+n = 6
+date = "2026-12-24"
+text = "Resistors are judged with the endurance test limit, and the shunt pulse against the Vishay calculator."
+
+[[rev.change]]
+n = 7
+date = "2026-12-24"
+text = "100 kΩ pull-down on EN. Bypass capacitors of the TPS48000 220 nF in place of 100 nF."
+
+[[rev.change]]
+n = 8
+date = "2026-12-24"
+text = "The same bypass capacitors 470 nF: one part number fewer."
+
+[[rev.change]]
+n = 9
+date = "2026-12-25"
+text = "Gate resistor 150 kΩ in place of 100 kΩ. INA229 bus limits at 38.4 V and 9.95 V, so its latched alert trips before the TPS48000 turns off and on by itself."
+
+[[rev.change]]
+n = 10
+date = "2026-12-25"
+text = "Start limit 39 V, checked by TURNON-VMAX."
+hash = "42bcf468927967e8394f9771cb1d59aff6d1012c36ef87be4ce0eaa9467788ba"

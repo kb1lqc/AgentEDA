@@ -3,13 +3,14 @@
     python -m eda.netcheck <netlist> [--lock <parts.lock>]
 
 Checks:
-  - every component has an MPN that is in the library (eda.lc.part_for_mpn), and its PartRev field is the part's
-    latest lifecycle revision;
+  - every component on a block sheet has an MPN that is in the library (eda.lc.part_for_mpn), and the PartRev field of every
+    library part is the part's latest lifecycle revision. A part the engineer put on a board sheet that the library does not
+    have (a mounting hole, a test point) is a NOTE, not a problem, and is not in the lock;
   - a component drawn on a block sheet (its Sheetfile stem names blocks/<Block>) belongs to one instance of that
     block, keyed by sheet path; each instance has exactly one component per topology.toml role, with the role's MPN,
     and no component without a role or with an unknown one;
   - each [[connect]] of the block holds in each instance: its role.pin terms share one net, and for `exact` nothing
-    else is on it. A term's pin matches a pad by number or by pin function (KiCad writes '<name>_<number>' when
+    else on the block's sheet is on it. A term's pin matches a pad by number or by pin function (KiCad writes '<name>_<number>' when
     several pads share a name);
   - the block's MPNs agree with the [design] numbers its analysis uses (eda.roles);
   - repeated instances of one block are identical: the same roles, MPNs and connections.
@@ -98,7 +99,7 @@ def check_instance(block, sheet, roles, comps, nets, root=ROOT):
         elif con.get("exact"):
             net = common.pop()
             extra = [f"{r}.{f or p}" for r, p, f in nets[net]
-                     if not any(r == ref_of[t.rsplit('.', 1)[0]] and _matches(t.rsplit('.', 1)[1], p, f) for t in terms)]
+                     if comps[r]["sheet"] == sheet and not any(r == ref_of[t.rsplit('.', 1)[0]] and _matches(t.rsplit('.', 1)[1], p, f) for t in terms)]
             if extra:
                 problems.append(f"{at}: connect {con['id']} is exact but {net} also has {', '.join(extra)}")
     signature = (sorted((role, comps[ref]["fields"].get("MPN", "")) for role, ref in ref_of.items()),
@@ -108,14 +109,15 @@ def check_instance(block, sheet, roles, comps, nets, root=ROOT):
 
 
 def check(path, root=ROOT):
-    """(problems, lock lines, summary) of a netlist."""
+    """(problems, lock lines, summary, notes) of a netlist."""
     comps, nets = read_netlist(path)
-    index, problems, lock = mpn_index(root), [], []
+    index, problems, lock, notes = mpn_index(root), [], [], []
     for c in sorted(comps.values(), key=lambda c: (c["sheet"], c["ref"])):
         mpn, rev = c["fields"].get("MPN", ""), c["fields"].get("PartRev", "")
         d = part_for_mpn(mpn, root, index) if mpn else None
         if d is None:
-            problems.append(f"{c['sheet']} {c['ref']}: MPN '{mpn}' is not in the library")
+            on_block = (Path(root) / "blocks" / c["block"] / "topology.toml").exists()
+            (problems if on_block else notes).append(f"{c['sheet']} {c['ref']}: MPN '{mpn}' is not in the library")
             continue
         latest = Item(d).latest()
         current = str(latest["n"]) if latest else ""
@@ -134,7 +136,7 @@ def check(path, root=ROOT):
             problems.append(f"{sheet} ({block}) differs from {seen[block][0]}: repeated instances must be identical")
         seen.setdefault(block, (sheet, sig))
     summary = f"{len(comps)} components, {len(insts)} block instances"
-    return problems, sorted(lock, key=lambda s: (s.split()[1], s.split()[2])), summary
+    return problems, sorted(lock, key=lambda s: s.rsplit(maxsplit=2)[1:]), summary, notes
 
 
 def main(argv=None):
@@ -147,7 +149,9 @@ def main(argv=None):
     if len(args) != 1:
         print(__doc__.strip().splitlines()[2].strip())
         return 2
-    problems, lines, summary = check(args[0])
+    problems, lines, summary, notes = check(args[0])
+    for n in notes:
+        print("  NOTE " + n)
     for p in problems:
         print("  " + p)
     if problems:

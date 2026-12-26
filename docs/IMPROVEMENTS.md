@@ -43,3 +43,9 @@ is deleted when it is done or declined. Numbers come from the script or page nam
     (shell and housing details) hold shapes that the sheets do not dimension. A STEP file from Abracon or Honda would replace them.
 17. **More outlines for `eda.extract.outline`.** Not read by script yet: the size of an exposed pad when Texas Instruments prints it only on the land pattern
     page (DP83826ERHB), older drawings without `max height` (LM5163-Q1), Infineon and Vishay letter tables (sister parts cover the packages the library has).
+18. **`ALERT_N` on a bootloader pin.** The STM32H723Core README allows anything but `EN` on bootloader and debug pins. A pull-up of the MCU on the switch block's
+    `ALERT_N` can also turn a load on, so the rule should name both. `eda.board pins` already keeps every switch signal off those pins.
+19. **STM32H723ZET6 notes name functions that do not exist** in its `calc.py`: `vin_ft_max`, `vin_io_max`, `vih_cmos_min`, `vil_cmos_max`.
+20. **Boards in their own repositories and `eda.lc`.** `where-used` and `board` read `boards/` of this repository only, so they do not see such a board.
+21. **Metric board dimensions on three block pages.** Board dimensions are now in mils and copper area in square inches. DP83826EthernetPort (trace lengths in cm), HighSideSwitchMonitor
+    (copper in cm²) and LM65635Buck3V3 (capacitor height in mm) still use metric. Changing them needs a new `page` review of each block.

@@ -1,0 +1,39 @@
+name: schematic-pdf
+# Keeps the schematic PDF equal to the schematic: after a push that changed a sheet, plots it again and commits it.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: schematic-pdf
+jobs:
+  pdf:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - id: sheets
+        run: |
+          # The same fingerprint as eda.board_docs.sheets_hash in AgentEDA.
+          sha=$(find . -name '*.kicad_sch' -not -path './edited/*' -not -name '_autosave*' | LC_ALL=C sort | tr '\n' '\0' | xargs -0 cat | sha256sum | cut -d' ' -f1)
+          pro=$(ls *.kicad_pro); name=${pro%.kicad_pro}
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          if [ -f "$name.pdf" ] && [ "$(cat "$name.pdf.sha256" 2>/dev/null)" = "$sha" ]; then echo "The PDF is current."; else echo "stale=yes" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.sheets.outputs.stale == 'yes'
+        run: |
+          sudo add-apt-repository -y ppa:kicad/kicad-10.0-releases
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends kicad-cli || sudo apt-get install -y --no-install-recommends kicad
+      - if: steps.sheets.outputs.stale == 'yes'
+        env:
+          NAME: ${{ steps.sheets.outputs.name }}
+          SHA: ${{ steps.sheets.outputs.sha }}
+        run: |
+          kicad-cli sch export pdf -o "$NAME.pdf" "$NAME.kicad_sch"
+          echo "$SHA" > "$NAME.pdf.sha256"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$NAME.pdf" "$NAME.pdf.sha256"
+          git commit -m "Plot the schematic PDF"
+          git push

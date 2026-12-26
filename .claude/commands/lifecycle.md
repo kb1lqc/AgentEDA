@@ -11,6 +11,7 @@ Use `.venv/bin/python -m eda.lc` (docs/CLI.md has every subcommand and its outpu
   findings (a frozen revision whose content changed, items without a `lifecycle.toml`, what holds a board's effective
   state down).
 - `revise <item>` (a frozen revision changed, or new work starts): run it and say which revision opened.
+- `change <Block>`: the version and changelog entry of a design change (what changed and why), then `eda.readme <Block>`. "What changed in <Block>": show its README's Changelog.
 - `dscheck <item> <pdf>` when the engineer gives a new datasheet PDF for a part.
 - Promotion (Draft -> InReview -> Released -> Deprecated -> Obsolete) is the engineer's decision. Only when they name
   the item and the state in chat: restate it, run one plain `eda.lc promote <item> <State> --who <login>` (ask once for

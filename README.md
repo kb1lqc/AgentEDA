@@ -1,14 +1,17 @@
 # AgentEDA
 
-An AI-maintained KiCad parts library with worst-case analysis data. You use it entirely through Claude Code: you say
-what you want, Claude imports and checks parts with deterministic scripts (and writes new scripts, with tests, when a
-step repeats), builds the KiCad library you design with, and runs the analyses. You spend your time on judgement:
-reviewing the few numbers that move a margin, releasing, and designing.
+An AI-maintained KiCad parts library, reusable circuit blocks with worst-case analysis, and board schematics drawn from those
+blocks. You use it entirely through Claude Code: you say what you want, Claude imports and checks parts with deterministic scripts
+(and writes new scripts, with tests, when a step repeats), builds the KiCad library you design with, runs the analyses and draws
+the board. You spend your time on judgement: reviewing the few numbers that move a margin, releasing, and designing.
 
 - One directory per manufacturer part number: a `component.toml` with every number cited to a datasheet page and its
   conditions, plus the KiCad symbol, footprint and STEP model.
 - A KiCad 10 library built from those parts (symbols, footprints, 3D models) that you load in KiCad and design with.
-- Worst-case analysis of circuit blocks on those numbers, so every margin traces back to a cited row.
+- [Circuit blocks](#blocks) with a schematic, an application note, a version and a changelog, and a worst-case analysis whose every margin
+  traces back to a cited row.
+- [Boards](#boards) drawn from the blocks as hierarchical KiCad schematics, each normally in its own GitHub repository, which keeps the
+  schematic PDF current and tells you when a block or part has changed.
 - A review mark per row, bound to the row's content: any edit makes it stale, so a mark never outlives the data you
   approved. A lifecycle per part and block (Draft to Released), with guarded promotion.
 
@@ -23,7 +26,9 @@ flowchart LR
   D -->|your decision| E[You]
   E --> C
   C --> F[KiCad library]
-  C --> G[Block margins and<br>board checks]
+  C --> G[Blocks: schematic,<br>margins, application note]
+  F --> I[Board schematic,<br>drawn from blocks]
+  G --> I
   C --> H[Your review<br>and release]
 ```
 
@@ -53,14 +58,16 @@ A number the datasheet does not give stays an open item. Nobody fills it with a 
 ### What is checked, and when
 
 Claude runs all of these together before every commit. GitHub runs the same set on every pull request, and also loads
-the built library in KiCad 10 and checks each block's schematic netlist.
+the built library in KiCad 10 and checks each block's schematic netlist. A board is checked in its own repository: see [Boards](#boards).
 
 | Check | What it catches |
 |---|---|
 | Tests | a script that stopped working, a documented example that is no longer true, a block margin that moved |
 | Part check | a row with no cite, a wrong unit or range, pins that disagree with the symbol or footprint |
 | Part numbers against design numbers | a resistor or capacitor swapped in a block while its analysis still uses the old value |
-| Lifecycle | a frozen revision whose content changed |
+| Lifecycle | a frozen revision whose content changed, or a block's design change without a changelog entry |
+| Block pages | a README, analysis page or figure that no longer matches the design, a block without one |
+| Independent reviews | a block that changed after its design or its page was reviewed |
 | 3D models | a model that is tilted, off the board or the wrong height |
 | Library build | a part whose symbol, footprint and pins do not match |
 
@@ -75,6 +82,9 @@ the datasheet: that happens at import and in your review. And a requirement a bl
 | row | one datasheet number with its unit, conditions and cite |
 | series | one directory for a whole range of resistors or capacitors; the full part number gives the value |
 | block | a reusable circuit with its requirements, analysis and schematic sheet |
+| version | of a block, such as 1.3: revision 1, third design change since its first version |
+| board | a schematic drawn from blocks: a top sheet that is yours, and locked copies of the block sheets |
+| repeat | one block drawn several times, such as channels `CH0` to `CH3`, like Repeat in Altium |
 | role | one part's job in a block, such as `SHUNT` |
 | margin | how far a requirement is from its limit in the worst case; below zero it fails |
 | mark | your approval of a row, tied to its exact content |
@@ -97,11 +107,12 @@ the datasheet: that happens at import and in your review. And a requirement a bl
 | `/review [<Value>]` | Shows a picture of each row's stored values over its datasheet line (and pins over the pin table, footprint pads over the land pattern); stamps the rows you approve | **cloud** (pictures inline) |
 | `/review <Value> tables` | Groups a part's rows by datasheet table, so you approve a whole table at once (e.g. 568 STM32 rows of Table 29 in one decision) | **cloud** |
 | `/build-library` | Builds the KiCad library, loads it in KiCad's own tools to check it, and (if you say yes) installs it into your KiCad | **local** (your KiCad) |
-| `/lifecycle [<request>]` | Lifecycle status, where a part is used, revising, releasing (promotion only on your word) | either |
+| `/lifecycle [<request>]` | Lifecycle status, where a part is used, what changed in a block, revising, releasing (promotion only on your word) | either |
 | `/block-report <Block>` | Worst-case margin of every requirement of a block, the inputs that move them, and what is unreviewed | either |
 | `/grill-block <Block> [what it does]` | Interviews you about a new block, in rounds of numbered questions each with a recommended answer: its boundary and what it will not do, the operating envelope, which numbers are parameters so other boards can reuse it, each part's failure modes (e.g. MOSFET SOA in a soft start), and supply and manufacturing risks (single-source parts, lifecycle, lead time, assembly and test); ends with proposed requirements, written only on your approval | either |
 | `/grill-block-review <Block>` | Interviews you about an existing block: requirements that no longer make sense, unbounded inputs, missing failure modes, scope creep, board-specific values and supply or manufacturing risks; ends with an agreed list of changes, made only on your approval | either |
-| `/check-board [<Block or Board>]` | Exports the schematic netlist with KiCad, checks it against the library and the block definitions, and stress-checks every part against its datasheet ratings at your board's voltages and ambient | **local** (needs KiCad) |
+| `/grill-board <Board> [what it does]` | Interviews you about a new board (blocks, repeats, power, connectors, processor pins), then draws its hierarchical KiCad schematic, writes its application note and sets up its GitHub repository. See [Boards](#boards) | either |
+| `/check-board [<Block or Board>]` | Exports the schematic netlist with KiCad, checks it against the library and the block definitions, and stress-checks every part against its datasheet ratings at your board's voltages and ambient. For a board from `/grill-board` it also restores an edited block sheet and brings the PDF, README and review up to date | **local** (needs KiCad) |
 
 Worked conversations for each of these: **[docs/EXAMPLES.md](docs/EXAMPLES.md)**.
 
@@ -140,10 +151,47 @@ the file from disk. Excel files are not supported yet; export a catalog as CSV.
 | Decide which rows are OK, in chat | Shows the evidence; stamps only the rows you name, after your approval at the permission prompt |
 | Decide when a part or block moves to InReview or Released | Runs the promotion only for the item and state you name, after your approval; lists what blocks it |
 | Say yes to installing the library into your KiCad | Backs up your KiCad config, adds the library and the path variable, tells you to restart KiCad |
-| Approve requirements for a block | Proposes them first, then writes and runs the analysis |
+| Approve requirements for a block | Proposes them first, then builds the whole block: analysis, schematic, application note, and two reviews by agents that did not write it |
+| Decide what is on a board, own its top sheet, and say when to take over a newer block | Draws it, checks it, writes its application note, and tells you when AgentEDA has changes for it |
 
 Claude never stamps or releases on its own, never guesses a number (a missing number is an open item), and never
 calls anything verified or final unless the tool's own state says so.
+
+## Blocks
+
+A block is a circuit you use unchanged on many boards. Each has a schematic sheet, approved requirements, a worst-case analysis, and a README that is its application note.
+
+| Block | What it is |
+|---|---|
+| [HighSideSwitchMonitor](blocks/HighSideSwitchMonitor/README.md) | One 6 A high-side switch channel for a 10.8 to 37.8 V bus: overload and short-circuit protection, and current, voltage and power measured over SPI |
+| [LM65635Buck3V3](blocks/LM65635Buck3V3/README.md) | 3.3 V supply, up to 3 A from 10.8 to 37.8 V |
+| [STM32H723Core](blocks/STM32H723Core/README.md) | STM32H723 processor on one 3.3 V rail, with clock, reset, debug, SPI, USB and Ethernet pins |
+| [DP83826EthernetPort](blocks/DP83826EthernetPort/README.md) | Isolated 10/100 Mbit/s Ethernet port for that processor |
+
+All four are drafts: none is released yet.
+
+- **Making one.** `/grill-block` settles the requirements with you. After your approval Claude builds the rest without being asked, and reports the block as done only when every step is.
+- **Independent reviews.** Two agents that did not write the block review its design and its page against the datasheets. Their findings are fixed, or listed for you. This is not your review mark.
+- **Version and changelog.** Every design change gets a line saying what changed and why, and the next version number: 1.3, then 1.4. The README shows both. The first number is the
+  revision you release and freeze; a change after that starts revision 2.
+
+## Boards
+
+`/grill-board` asks what is on the board, then draws it. A board normally has its own private repository, so AgentEDA stays a library.
+
+| Part of the board | Whose it is |
+|---|---|
+| Top sheet | **Yours.** Claude draws it once and never writes to it again unless you ask. Move things, add parts, rename nets |
+| Block sheets, in `locked/` | Copies of the blocks. Do not edit them: KiCad may let you, and the next check puts the sheet back and keeps your version in `edited/`. Change the block here instead |
+| Repeated sheets | One block drawn several times, counted from 0. Say "six channels" to change it; you get the list of pins to change on your top sheet |
+| README | The board's application note, with an independent review like a block's: supply order, shared currents, connectors, faults, firmware steps, open risks, first-board tests |
+| Schematic PDF | Plotted again on GitHub after every schematic change you push. Pull before your next edit |
+
+- **Updates from AgentEDA.** A weekly check in the board's repository opens one issue when a block or part on the board has changed here: the block's changelog, changed ports, values, datasheet numbers
+  and footprints. It never changes the board. Say "update the board" to take the changes over.
+- **What the board was drawn from.** It records the AgentEDA commit and the version of each block. Merge branches here with a merge commit, not a squash, so that commit stays in the history.
+- **Checks.** `/check-board` compares the netlist with the library and the blocks, and stress-checks every part. A board as a whole has no worst-case analysis yet; its blocks do.
+- **Layout** starts only when you say so. Board dimensions are in mils, copper area in square inches.
 
 ## Everything it can do
 
@@ -170,7 +218,8 @@ calls anything verified or final unless the tool's own state says so.
   models, one symbol per family variant and per orderable part number (no series symbols; the standard set is every E96 resistor in 0402 and 0603 and E12 C0G/X7R capacitors, added with `eda.newpart std`), checked to load in KiCad 10; installed on request.
 - **Footprint land check**: the footprint's pads against the datasheet's land-pattern numbers, where the part maps them.
 - **Lifecycle**: Draft, InReview, Released, Deprecated, Obsolete for parts and blocks, a frozen-content check,
-  where-used, board roll-up, a datasheet-change check.
+  where-used, board roll-up, a datasheet-change check. Blocks also have a version and a changelog.
+- **Block and board pages**: README, analysis page, figures cut from the schematic, and a board's schematic PDF. The numbers come from the analysis, so a changed value cannot leave an old one on the page.
 - **Blocks and analysis**: requirements, worst-case margin per requirement over every min/max corner, a ranked report
   of what moves each margin.
 - **Resistors, new and aged**: for the seven Panasonic ERA and ERJ series, the lowest and highest resistance of a part number over a temperature
@@ -242,9 +291,9 @@ promotes a lifecycle state, so the permission prompt is always your approval.
 ```
 parts/<Mfr>/<Value>/     component.toml, <Value>.kicad_sym, .kicad_mod, .step, lifecycle.toml (calc.py, catalog.csv, simsurfing.csv, variants.toml)
 parts/series_used.toml   series part numbers used in designs (created when first needed)
-blocks/<Block>/          topology.toml, requirements.toml, analysis.py, tests, the schematic sheet (README.md explains the design and ANALYSIS.md shows its math; both are generated)
-boards/<Board>/          board.toml, parts.lock, the sheet and its netlist
-eda/                     the scripts Claude runs (parts, import, review, KiCad library, lifecycle, analysis, netlist check)
+blocks/<Block>/          topology.toml, requirements.toml, analysis.py, tests, the schematic sheet, lifecycle.toml (version and changelog), peer.toml (independent reviews); README.md explains the design and ANALYSIS.md shows its math, both generated
+boards/<Board>/          a board kept here: board.toml, parts.lock, the sheet and its netlist (a board from `/grill-board` has its own repository)
+eda/                     the scripts Claude runs (parts, import, review, KiCad library, lifecycle, analysis, blocks, boards, netlist check)
 tests/                   pytest, including the documented examples and a check that every command is documented
 rules/<Manufacturer>.toml  answers about how a manufacturer prints things (created when first needed)
 docs/EXAMPLES.md         conversations showing every feature
@@ -260,7 +309,7 @@ CLAUDE.md                the rules Claude follows here
 and optionally `[land]`. Series passives (ERJ, ERA, WSK resistors; GCM capacitors) are one directory per series; a part
 with `calc.py` carries its datasheet equations; a Murata series has `simsurfing.csv`, typical X7R capacitance against DC bias from
 Murata SimSurfing (typical curves, never limits; ask Claude "what is GCM188R71A225KE02 at 1.2 V?"); a family directory with `variants.toml` holds several orderable
-values. `blocks/` holds [HighSideSwitchMonitor](blocks/HighSideSwitchMonitor/README.md), a high-side switch and power monitor, and the other blocks. Each has a README that is its application note, and `peer.toml`, the record of the independent reviews every block gets before it is called done; no board ships; the tools read whatever blocks and boards you add. `tests/fixtures/` holds a netlist for the tests.
+values. `tests/fixtures/` holds a netlist for the tests.
 
 The command-line tools exist for Claude to run, and [docs/CLI.md](docs/CLI.md) documents them for Claude. You do not
 need them.

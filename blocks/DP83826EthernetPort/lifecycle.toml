@@ -11,3 +11,9 @@ to = "Draft"
 who = "eda.lc"
 date = "2026-12-25"
 reason = "new block from /grill-block 2026-12-25: requirements approved by the engineer"
+
+[[rev.change]]
+n = 0
+date = "2026-12-25"
+text = "First version."
+hash = "66a1520f5dfb22b980684555f159bedddf753a5a9ef61661301e13124d6c9890"
