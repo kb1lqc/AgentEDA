@@ -866,7 +866,7 @@ and reread the prose around it.
 ### Building a block (eda.block)
 
 `eda.block <Block>` runs the steps of a block in order, does each that a script can do, and stops at the first that needs a person or an agent: requirements, topology,
-analysis, coverage, schematic, figures, drafts, design review, pages, page review. Run it again after each step; it exits 0 only with `DONE`. For a block just changed:
+analysis, coverage, schematic, figures, drafts, design review, changelog, pages, page review. Run it again after each step; it exits 0 only with `DONE`. For a block just changed:
 ```
 .venv/bin/python -m eda.block LM65635Buck3V3
 ok | requirements
