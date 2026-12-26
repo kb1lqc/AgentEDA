@@ -60,3 +60,8 @@ def test_readme_links_resolve():
             assert target[1:] in anchors, target
         elif "://" not in target:
             assert (ROOT / target.split("#")[0]).exists(), target
+
+
+def test_readme_lists_every_block():
+    missing = [d.parent.name for d in (ROOT / "blocks").glob("*/README.md") if f"](blocks/{d.parent.name}/README.md) |" not in README]
+    assert not missing, missing
