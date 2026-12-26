@@ -1,5 +1,5 @@
 # 182-015-113R531: NorComp 182 series D-sub, 15 positions, plug, male pins, right angle, 8.08 mm (0.318 in), 4-40 flush inserts, fork board locks, gold flash contacts.
-# Source: drawing 182-YYY-113RYY1 rev 16, read from the page images 2026-12-25. Symbol from the KiCad library, 3D model from NorComp (NOTICE.md).
+# Source: drawing 182-YYY-113RYY1 rev 16, read from the page images 2026-12-25. Symbol and 3D model drawn by script from these rows.
 # Footprint drawn for this library from Recommended PCB Layout; pad diameters are ours, holes and spacing are the sheet's. Compared by hand and with the 3D model.
 # The 3D model is the plain-hole version: no inserts and no board locks are drawn in it.
 # Open items: mating cycles and current derating are not printed. Male and female cable ends need 4-40 jackscrews; option 56 has the hex standoffs fitted.

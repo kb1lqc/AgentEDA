@@ -5,50 +5,48 @@ is deleted when it is done or declined. Numbers come from the script or page nam
 
 ## Defects
 
-1. **Cliff S16N-PC model:** its nose ends about 0.35 mm short of the 14.35 mm on the maker's drawing (measured on the KiCad model). A small
-   error for a clearance check at the panel; drawing it again would need a round shape in `eda/step_shapes.py`.
-2. **LTC4364MS datasheet in later cloud sessions:** analog.com refuses the download, so each new cloud session needs the PDF
+1. **LTC4364MS datasheet in later cloud sessions:** analog.com refuses the download, so each new cloud session needs the PDF
    uploaded again (Rev. B, sha256 in the part's `lifecycle.toml`) until a URL that serves the same file is recorded.
 
 ## Improvements
 
-3. **STM32H723 rows still open.** `eda.intake questions STM32H723ZET6` lists them: most are package drawings of the
+2. **STM32H723 rows still open.** `eda.intake questions STM32H723ZET6` lists them: most are package drawings of the
    sheet, limits printed as formulas of a clock period, or cells such as `80/66`. They need a decision each.
-4. **Faster block analysis.** One full run of the HighSideSwitchMonitor analysis takes several seconds, and tests, README and report each
+3. **Faster block analysis.** One full run of the HighSideSwitchMonitor analysis takes several seconds, and tests, README and report each
    repeat it. A shared cache would help, but editing `analysis.py` changes the block's content hash, so it is a revision.
-5. **Reread the other graph rows** (WSK) with `eda.extract.curves` where the graph is drawn as lines.
-6. **Symbol-font units.** onsemi datasheets give `m` for a printed µ and `W` for Ω in their text. The page image shows the
+4. **Reread the other graph rows** (WSK) with `eda.extract.curves` where the graph is drawn as lines.
+5. **Symbol-font units.** onsemi datasheets give `m` for a printed µ and `W` for Ω in their text. The page image shows the
    difference, and today each such row is a question; the script could take the unit from the image.
-7. **Conditions stacked over several lines** (Texas Instruments: one limit per line inside one cell) are questions today and
+6. **Conditions stacked over several lines** (Texas Instruments: one limit per line inside one cell) are questions today and
    could be split by script.
-8. **Land patterns still read by hand:** power packages with a drain tab (Infineon, onsemi, ST PowerFLAT),
+7. **Land patterns still read by hand:** power packages with a drain tab (Infineon, onsemi, ST PowerFLAT),
    ball grids, chip parts. A drawing with one row of pads fits a wrong scale by chance (BSC040N10NS5: the stencil opening
    0.4 x 0.825 mm instead of the copper 0.5 x 0.925 mm), so `eda.extract.landdraw` refuses them.
-9. **Current-sense resistors (WSK2512):** the sister reader finds 1 of 39 rows for WSK2512 and 1 of 42 for WSK2512-LOW. Their
+8. **Current-sense resistors (WSK2512):** the sister reader finds 1 of 39 rows for WSK2512 and 1 of 42 for WSK2512-LOW. Their
     sheet needs its own rule; worth it only if more parts of that kind are coming.
-10. **Tables the row reader drops without a question.** On the LM656x5-Q1 sheet `eda.extract.rows` returns no row for any of the 13 lines of
+9. **Tables the row reader drops without a question.** On the LM656x5-Q1 sheet `eda.extract.rows` returns no row for any of the 13 lines of
     6.3 Recommended Operating Conditions (p.6), the HBM and corner-pin ESD lines (p.6), and four current-limit and hiccup lines (p.8);
     `eda.intake` therefore asks nothing about them. A count of the printed lines against the rows read would turn each gap into a question.
-11. **Coilcraft inductance curves.** `eda.extract.curves` cannot read the L vs current graphs of the XAL60xx sheet (p.3: tick labels do not
+10. **Coilcraft inductance curves.** `eda.extract.curves` cannot read the L vs current graphs of the XAL60xx sheet (p.3: tick labels do not
     stand at grid lines), so the library holds only the 30 % drop point (`isat`).
-12. **Pin tables no script reads yet.** `eda.extract.pins` leaves these as a question: a number column per package (THVD1452D, STM32H7), a pin group per
+11. **Pin tables no script reads yet.** `eda.extract.pins` leaves these as a question: a number column per package (THVD1452D, STM32H7), a pin group per
     column (DP83826ERHB), tables without a title that says pin (TCAN3404DQ1), Infineon's pin diagram, passive parts without a pin table. Land patterns still
     read by eye: Infineon power packages, exposed pads that are no plain rectangle (TI DRC0010J), flip-chip QFNs with uneven pads (TI RNX0012B, RZT0020A),
     chip parts, inductors.
-13. **TI tables with section headings** (DP83826 supply, timing and crystal tables): the row reader drops the heading that tells two
+12. **TI tables with section headings** (DP83826 supply, timing and crystal tables): the row reader drops the heading that tells two
     equal rows apart, and garbles subscripts such as `I(VDDIO=3V3)`. Those rows were written by hand from the page images.
-14. **Draw a schematic sheet by script.** The DP83826EthernetPort sheet was generated by a one-time script from the library symbols and a placement
+13. **Draw a schematic sheet by script.** The DP83826EthernetPort sheet was generated by a one-time script from the library symbols and a placement
     list, with checks for crossings and four-way junctions. A command in `eda/` would serve the next block.
-15. **Maker models for the drawn connectors.** The 3D models of ARJM11A1-009-AB-EW2 (EMI fingers, port opening) and the two Honda HDRA parts
+14. **Maker models for the drawn connectors.** The 3D models of ARJM11A1-009-AB-EW2 (EMI fingers, port opening) and the two Honda HDRA parts
     (shell and housing details) hold shapes that the sheets do not dimension. A STEP file from Abracon or Honda would replace them.
-16. **More outlines for `eda.extract.outline`.** Not read by script yet: the size of an exposed pad when Texas Instruments prints it only on the land pattern
+15. **More outlines for `eda.extract.outline`.** Not read by script yet: the size of an exposed pad when Texas Instruments prints it only on the land pattern
     page (DP83826ERHB), older drawings without `max height` (LM5163-Q1), Infineon and Vishay letter tables (sister parts cover the packages the library has).
-17. **`ALERT_N` on a bootloader pin.** The STM32H723Core README allows anything but `EN` on bootloader and debug pins. A pull-up of the MCU on the switch block's
+16. **`ALERT_N` on a bootloader pin.** The STM32H723Core README allows anything but `EN` on bootloader and debug pins. A pull-up of the MCU on the switch block's
     `ALERT_N` can also turn a load on, so the rule should name both. `eda.board pins` already keeps every switch signal off those pins.
-18. **STM32H723ZET6 notes name functions that do not exist** in its `calc.py`: `vin_ft_max`, `vin_io_max`, `vih_cmos_min`, `vil_cmos_max`.
-19. **Boards in their own repositories and `eda.lc`.** `where-used` and `board` read `boards/` of this repository only, so they do not see such a board.
-20. **Metric board dimensions on three block pages.** Board dimensions are now in mils and copper area in square inches. DP83826EthernetPort (trace lengths in cm), HighSideSwitchMonitor
+17. **STM32H723ZET6 notes name functions that do not exist** in its `calc.py`: `vin_ft_max`, `vin_io_max`, `vih_cmos_min`, `vil_cmos_max`.
+18. **Boards in their own repositories and `eda.lc`.** `where-used` and `board` read `boards/` of this repository only, so they do not see such a board.
+19. **Metric board dimensions on three block pages.** Board dimensions are now in mils and copper area in square inches. DP83826EthernetPort (trace lengths in cm), HighSideSwitchMonitor
     (copper in cm²) and LM65635Buck3V3 (capacitor height in mm) still use metric. Changing them needs a new `page` review of each block.
-21. **More makers with a package list.** `eda.pkgdoc list` asks Texas Instruments, Infineon, Samtec, Vishay and Panasonic. Tried on 2026-12-26 and refused to a script: Abracon,
+20. **More makers with a package list.** `eda.pkgdoc list` asks Texas Instruments, Infineon, Samtec, Vishay and Panasonic. Tried on 2026-12-26 and refused to a script: Abracon,
     Coilcraft, GCT, Honda (MinebeaMitsumi), Littelfuse with C&K, TDK, Wurth (HTTP 403), Analog Devices and ST (connection closed). No list found: Anderson Power, Cliff, NorComp.
     Murata's product page is built by its scripts, which are not to be called. Do not try to get around a refusal; try again when a part needs it.

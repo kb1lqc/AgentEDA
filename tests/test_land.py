@@ -85,10 +85,23 @@ class TestMeasure(unittest.TestCase):
         self.assertIn("square", p[0])
         _, p = self.measure("(footprint \"S\"\n" + sq(1, 0, 0) + sq(2, 2, 1) + ")")
         self.assertIn("square", p[0])
-        _, p = self.measure(soic8().replace("(size 0.6 1.55)", "(size 0.7 1.55)", 1))
+        _, p = self.measure(soic8().replace("(size 0.6 1.55)", "(size 0.7 1.5)", 1))
         self.assertIn("signal pad sizes", p[0])
         _, p = self.measure(soic8().replace("(at -0.635 2.7)", "(at -0.5 2.7)", 1))
         self.assertIn("pitch not uniform", p[0])
+
+    def test_pads_of_two_widths(self):
+        """Some pads wider than the rest and as long (TI USON-10): both widths are measured, and the map has to name the wide one."""
+        text = soic8().replace("(size 0.6 1.55)", "(size 0.7 1.55)", 1)
+        dims, p = self.measure(text)
+        self.assertEqual((p, dims["pad_w"], dims["pad_w_wide"], dims["pad_l"]), ([], 0.6, 0.7, 1.55))
+        with tempfile.TemporaryDirectory() as tmp:
+            names = {"pad_w": "b", "pad_l": "c", "pitch": "e", "row_span": "s"}
+            rows = "".join(row(k, typ=v) for k, v in (("b", 0.6), ("c", 1.55), ("e", 1.27), ("s", 5.4)))
+            d = part_dir(Path(tmp), text, names, rows)
+            state, why = land_check(d, data(d))
+        self.assertEqual(state, "UNCHECKED")
+        self.assertIn("pad_w_wide", why[0])
 
     def test_two_square_pads_one_row(self):
         """An 0805 chip land: two square pads; the row runs through their centres (either axis)."""

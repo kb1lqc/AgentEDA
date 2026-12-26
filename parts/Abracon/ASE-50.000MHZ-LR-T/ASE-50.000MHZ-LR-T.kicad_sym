@@ -1,10 +1,11 @@
 (kicad_symbol_lib
 	(version 20251024)
-	(generator "kicad_symbol_editor")
+	(generator "agenteda")
 	(generator_version "10.0")
 	(symbol "ASE-50.000MHZ-LR-T"
 		(pin_names
 			(offset 0.254)
+			(hide yes)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -23,7 +24,7 @@
 			)
 		)
 		(property "Value" "ASE-50.000MHZ-LR-T"
-			(at 1.27 -6.35 0)
+			(at -5.08 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -33,29 +34,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
-			(at 17.78 -8.89 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at -2.54 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "3.3V CMOS SMD Crystal Clock Oscillator, Abracon"
+		(property "Footprint" "ASE-50.000MHZ-LR-T"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66,7 +45,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "3.3V CMOS SMD Crystal Clock Oscillator"
+		(property "Datasheet" "https://abracon.com/Oscillators/ASEseries.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77,7 +56,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Oscillator*SMD*Abracon*ASE*3.2x2.5mm*"
+		(property "Description" "Oscillator, 50 MHz, 3.3 V CMOS, +/-25 ppm, 19 mA max, 15 pF load, -40 to 85 degC, 3.2 x 2.5 mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88,7 +67,29 @@
 				)
 			)
 		)
-		(symbol "ASE-50.000MHZ-LR-T_0_1"
+		(property "ki_keywords" "misc oscillator ASE-50.000MHZ-LR-T ASE ceramic SMD 3.2 x 2.5 1.2 mm 4 pads"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "ASE-50.000MHZ-LR-T"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "ASE-50.000MHZ-LR-T_1_1"
 			(rectangle
 				(start -5.08 5.08)
 				(end 5.08 -5.08)
@@ -100,21 +101,40 @@
 					(type background)
 				)
 			)
-			(polyline
-				(pts
-					(xy -1.27 -0.762) (xy -1.016 -0.762) (xy -1.016 0.762) (xy -0.508 0.762) (xy -0.508 -0.762) (xy 0 -0.762)
-					(xy 0 0.762) (xy 0.508 0.762) (xy 0.508 -0.762) (xy 0.762 -0.762)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+			(text "EN"
+				(at -4.064 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
 				)
 			)
-		)
-		(symbol "ASE-50.000MHZ-LR-T_1_1"
+			(text "OUT"
+				(at 4.064 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify right)
+				)
+			)
+			(text "GND"
+				(at 0 -4.13 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(text "Vdd"
+				(at 0 4.13 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
 			(pin input line
 				(at -7.62 0 0)
 				(length 2.54)

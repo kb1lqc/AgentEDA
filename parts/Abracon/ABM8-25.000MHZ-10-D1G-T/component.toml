@@ -1,6 +1,6 @@
 # ABM8-25.000MHZ-10-D1G-T: Abracon ABM8 25 MHz crystal, 10 pF, +/-10 ppm, +/-15 ppm over -40 to +85 degC. Source: ABM8 datasheet revised 07-29-20, read from the page images 2026-12-24.
-# Symbol Crystal_GND24 and footprint from the KiCad library (NOTICE.md), pads edited to the datasheet land pattern; 3D model from the KiCad library (the Ultra Librarian model is 3.60 mm long, over the 3.40 mm maximum).
-# The Ultra Librarian footprint was NOT used: its pads 1 and 3 sit where the datasheet top view has the ground pads (2 and 4), which would short the crystal to ground.
+# Symbol, footprint and 3D model drawn for this library by script from these rows.
+# Ultra Librarian's footprint is wrong: its pads 1 and 3 sit where the datasheet top view has the ground pads (2 and 4), which would short the crystal to ground.
 
 [part]
 value           = "ABM8-25.000MHZ-10-D1G-T"

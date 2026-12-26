@@ -22,8 +22,6 @@ GOLDEN = {
     "150060RS75000": ((-0.8, -0.4, 0), (0.8, 0.4, 0.7)),
     "TPS48000QDGXQ1": ((-2.45, -2.55, 0), (2.45, 2.55, 1.1)),
     "STM32H723ZET6": ((-11, -11, 0), (11, 11, 1.6)),
-    "THVD1452D": ((-3.0, -4.35, 0), (3.0, 4.35, 1.75)),
-    "LM5164": ((-3.0, -2.45, 0), (3.0, 2.45, 1.63)),
     "PTS810SJK250SMTRLFS": ((-2.3, -1.6, 0), (2.3, 1.6, 2.5)),
 }
 
@@ -99,7 +97,7 @@ def test_flexible_parts_of_a_model_are_left_out_of_its_size():
 
 
 def test_only_a_drawn_model_skips_the_turned_check(tmp_path):
-    value = "THVD1452D"
+    value = "PTS810SJK250SMTRLFS"
     folder = broken(tmp_path, value, f"{value}.kicad_mod", "(rotate (xyz 0 0 0))", "(rotate (xyz 0 0 90))")
     state, _, why = step.check(folder)
     assert state == "DIFF" and "turned" in " ".join(why)
@@ -242,7 +240,7 @@ def test_a_bent_strip_keeps_its_outside_sizes_and_has_round_corners():
     assert 0.24 < area < 0.26                                # length of the bent centre line, 1.285, times 0.2
 
 
-@pytest.mark.parametrize("value", ["LTC4364MS", "STM32H723ZET6", "INA229AIDGS", "INA241DGK", "INA821IDGK", "TPS48000QDGXQ1"])
+@pytest.mark.parametrize("value", ["LTC4364MS", "STM32H723ZET6", "INA229AIDGS", "INA241DGK", "INA821IDGK", "TPS48000QDGXQ1", "LM5164", "LM5163-Q1", "THVD1452D", "TCAN3404DQ1", "XTR111AIDGQ"])
 def test_bent_leads_keep_the_datasheet_sizes(value, monkeypatch):
     """Every lead of a drawn package, measured on its outline: span, foot at the 0.25 mm gage plane, thickness, width, seating."""
     from eda import step_shapes
@@ -259,7 +257,9 @@ def test_bent_leads_keep_the_datasheet_sizes(value, monkeypatch):
         typ = row.get("typ")
         assert row.get("min", typ if typ is not None else 0) - 1e-6 <= got <= row.get("max", typ if typ is not None else 99) + 1e-6, (key, got)
 
-    assert len(leads) == len(data["pin"]) and top[2] == pytest.approx(dim("height"))
+    from eda.extract import outline
+    pads = outline.pads_of(folder, data)
+    assert len(leads) == len(data["pin"]) - bool(step_shapes.thermal_pad(pads)) and top[2] == pytest.approx(dim("height"))
     t = dim("lead_t") if dim.has("lead_t") else 0.15
     for lo, hi in leads:
         axis = 0 if lo[0][1] == lo[1][1] and lo[0][1] != hi[0][1] else 1   # the way the lead points
@@ -271,3 +271,23 @@ def test_bent_leads_keep_the_datasheet_sizes(value, monkeypatch):
         assert max(z for u, z in path if u == reach) == pytest.approx(t, abs=1e-6)
         cross = [a[0] + (b[0] - a[0]) * (0.25 - a[1]) / (b[1] - a[1]) for a, b in zip(path, path[1:] + path[:1]) if (a[1] - 0.25) * (b[1] - 0.25) < 0]
         inside("foot_l", reach - min(cross))
+
+
+def test_usb_c_shell_stands_on_its_stakes_and_shows_its_tongue():
+    folder = find("USB4105-GF-A")[0]
+    text = step.draw_text(folder, read_toml(folder / "component.toml"))
+    lo, hi = step.bbox(step.Step(text).points())
+    assert (lo[2], hi[2]) == pytest.approx((-0.95, 3.31)) and hi[0] - lo[0] == pytest.approx(8.94)
+    assert hi[1] - lo[1] == pytest.approx(7.35 + 0.38) and text.count("'contact'") >= 24 and text.count("'tail ") >= 12
+
+
+def test_banana_socket_opens_away_from_its_pin():
+    folder = find("S16N-PC")[0]
+    lo, hi = step.bbox(step.Step(step.draw_text(folder, read_toml(folder / "component.toml"))).points())
+    assert lo[0] == pytest.approx(-13.5 - 14.35) and hi[0] == pytest.approx(19 - 13.5) and (lo[2], hi[2]) == pytest.approx((-3.6, 0.8 + 11.5))
+
+
+def test_a_wider_no_lead_terminal_has_its_own_width():
+    folder = find("TPD4E05U06DQA")[0]
+    text = step.draw_text(folder, read_toml(folder / "component.toml"))
+    assert "lead 3" in text and re.search(r"0\.2\b", text)

@@ -1,5 +1,5 @@
 # 150060RS75000: Wurth Elektronik WL-SMCW red 0603 chip LED. Source: datasheet revision 002.009, read from the page images 2026-12-24.
-# Symbol LED and footprint LED_0603_1608Metric from the KiCad library (NOTICE.md), pads edited to the datasheet land pattern; 3D model from Wurth.
+# Symbol, footprint and 3D model drawn for this library by script from these rows.
 # No minimum forward voltage is printed; the low-current value is read off the typical curve.
 
 [part]

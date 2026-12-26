@@ -32,3 +32,9 @@ n = 3
 date = "2026-12-25"
 text = "TDK 10 µF, 100 V input capacitors and a fifth output capacitor, so both keep enough capacitance under bias (CIN-EFF, COUT-EFF)."
 hash = "df1f69f10eadeba059d3db7976b8d9becf9cf88cc83aef41e704215dc4b1283d"
+
+[[rev.change]]
+n = 4
+date = "2026-12-26"
+text = "Symbols on the sheet redrawn from the library's own drawings, made from the datasheets; no part, value or connection changed"
+hash = "1b18eac24b0bd664f80ff834bd30c81bee51879f7da7b7ad828f90e7375b4d4b"

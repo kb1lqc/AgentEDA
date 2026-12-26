@@ -1,5 +1,5 @@
 # ASMPR45-1X2-RK: Anderson Powerpole PP45, two bonded standard housings side by side, red and black, right angle PCB contacts (1336G1), 45 A.
-# Sources: DS-PP1545 rev 12 and drawing B02021S rev 6, read from the page images 2026-12-25. Symbol from the KiCad library, 3D model built from Anderson's 1336G1 model (NOTICE.md).
+# Sources: DS-PP1545 rev 12 and drawing B02021S rev 6, read from the page images 2026-12-25. Symbol and 3D model drawn by script from these rows.
 # POLARITY: the position picture on DS PDF p.4 is drawn hood up. The right angle legs leave on the hood side, so on the board the block sits hood down and the picture turns over:
 #   red (position 1) is on the RIGHT seen from the front of the mounted connector. Checked against B02021S sheet 2 (front view) and the 1336G1 model.
 # Footprint drawn for this library from Sample PCB Layout; pad sizes are ours. The outer staple holes are plated for the staple 114555P2, a separate part.

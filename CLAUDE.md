@@ -21,7 +21,7 @@ documented.
 
 ## Scripts first
 - A deterministic script does every step it can: `eda.newpart`, `eda.vendor`, `eda.fetch`, `eda.pkgdoc`, `eda.extract.*`,
-  `eda.intake`, `eda.libdraw`, `eda.step`, `eda.check`, `eda.review`, `eda.kicad`, `eda.lc`, `eda.report`, `eda.coverage`,
+  `eda.intake`, `eda.libdraw`, `eda.sheet_symbols`, `eda.step`, `eda.check`, `eda.review`, `eda.kicad`, `eda.lc`, `eda.report`, `eda.coverage`,
   `eda.netcheck`, `eda.resistor`, `eda.figures`, `eda.readme`, `eda.simsurfing`, `eda.catalog`, `eda.peer`, `eda.block`, `eda.board`, `eda.gates`.
 - A repeatable step with no script gets one: write it in `eda/` with a test in `tests/`, stdlib only, then use it.
   Model judgement is for reading datasheet page images and deciding what a row means.

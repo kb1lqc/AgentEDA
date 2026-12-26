@@ -154,3 +154,56 @@ def test_a_real_pin_table_gives_the_librarys_numbers_and_names(value):
 def test_corner_pads_of_a_crystal():
     data = read_toml(ROOT / "parts/Abracon/ABM8-25.000MHZ-10-D1G-T/component.toml")
     assert libdraw.layout(ROOT, data) == [("1", -1.15, 0.875, 1.3, 1.05), ("2", 1.15, 0.875, 1.3, 1.05), ("3", 1.15, -0.875, 1.3, 1.05), ("4", -1.15, -0.875, 1.3, 1.05)]
+
+
+@pytest.mark.parametrize("value", ["USB4105-GF-A", "ARJM11A1-009-AB-EW2", "S16N-PC"])
+def test_connector_pads_are_the_pins_and_the_holes_have_copper_round_them(value):
+    from eda import connector_pads
+    from eda.step import Dims
+    data = read_toml(find(value)[0] / "component.toml")
+    pads, (x0, y0, x1, y1) = connector_pads.pick(data["part"]["category"])(Dims(data), [str(p["number"]) for p in data["pin"]])
+    assert {p[0] for p in pads} - {""} == {str(p["number"]) for p in data["pin"]} and x0 < x1 and y0 < y1
+    assert all(p[4] > p[6] and p[5] > p[7] for p in pads if p[1] == "thru") and all(p[4] == p[6] for p in pads if p[1] == "hole")
+
+
+def test_wide_ground_pads_and_switch_pads():
+    data = read_toml(find("TPD4E05U06DQA")[0] / "component.toml")
+    assert {p[0]: p[4] for p in libdraw.layout(ROOT, data)} == {**{str(i): 0.2 for i in range(1, 11)}, "3": 0.4, "8": 0.4}
+    data = read_toml(find("PTS810SJK250SMTRLFS")[0] / "component.toml")
+    assert libdraw.layout(ROOT, data)[0] == ("1", -2.075, -1.075, 1.05, 0.65)
+
+
+@pytest.mark.parametrize("value, letter, shape", [("150060RS75000", "D", "polyline"), ("ABM8-25.000MHZ-10-D1G-T", "Y", "rectangle"), ("XAL6060", "L", "arc"),
+                                                  ("PTS810SJK250SMTRLFS", "SW", "circle"), ("182-009-113R531", "J", "circle"), ("FTSH-105-01-L-DV-K-P", "J", "rectangle")])
+def test_a_part_has_the_symbol_of_its_kind(value, letter, shape):
+    folder = find(value)[0]
+    data = read_toml(folder / "component.toml")
+    for places in (libdraw.old_pins(folder / f"{value}.kicad_sym"), libdraw.place(data)):
+        if "dsub" in data["part"]["category"] and len({p[3] for p in places}) == 2 and any(p[3] == 180 for p in places):
+            continue                                       # a D-sub without a symbol yet: its pins are placed by hand once
+        text = libdraw.symbol_text(folder, data, places)
+        assert f'(property "Reference" "{letter}"' in text and f"({shape}" in text
+
+
+def test_a_symbol_in_units_keeps_them(tmp_path):
+    folder = find("STM32H723ZET6")[0]
+    file, data = folder / "STM32H723ZET6.kicad_sym", read_toml(folder / "component.toml")
+    units = libdraw.old_units(file)
+    assert set(units.values()) == {1, 2, 3}
+    flat = tmp_path / "a.kicad_sym"
+    flat.write_text(libdraw.symbol_text(folder, data, libdraw.old_pins(file)))
+    assert libdraw.compare(flat, file) and libdraw.symbol_text(folder, data, libdraw.old_pins(file), units) == file.read_text()
+
+
+def test_names_that_would_collide_lie_flat():
+    text = (find("ASE-50.000MHZ-LR-T")[0] / "ASE-50.000MHZ-LR-T.kicad_sym").read_text()
+    assert '(text "GND"' in text and "(hide yes)" in text
+    assert '(text "' not in (find("LM5164")[0] / "LM5164.kicad_sym").read_text()
+
+
+def test_a_jack_shows_its_transformers_and_the_capacitor_to_the_chassis():
+    folder = find("ARJM11A1-009-AB-EW2")[0]
+    data = read_toml(folder / "component.toml")
+    text = libdraw.symbol_text(folder, data, libdraw.old_pins(folder / "ARJM11A1-009-AB-EW2.kicad_sym"))
+    assert text.count("(arc") == 16 and all(f'(text "{t}"' in text for t in ("TX+", "RX-", "CHS_GND"))
+    assert "(arc" not in libdraw.symbol_text(folder, data, libdraw.place(data))        # pins elsewhere: a plain box

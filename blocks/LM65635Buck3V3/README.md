@@ -3,7 +3,7 @@
 
 A buck converter that makes 3.3 V at up to 3 A from the switched channels' bus or from a separate 12 V or 24 V rail.
 
-**Draft, version 1.3.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 21 of 21 [requirements](requirements.toml) are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
+**Draft, version 1.4.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 21 of 21 [requirements](requirements.toml) are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
 
 | Specification | Value |
 |---|---|
@@ -153,6 +153,7 @@ These figures cover the converter alone.
 
 | Version | Date | Change |
 |---|---|---|
+| 1.4 | 2026-12-26 | Symbols on the sheet redrawn from the library's own drawings, made from the datasheets; no part, value or connection changed |
 | 1.3 | 2026-12-25 | TDK 10 µF, 100 V input capacitors and a fifth output capacitor, so both keep enough capacitance under bias (CIN-EFF, COUT-EFF). |
 | 1.2 | 2026-12-25 | Four 47 µF, 6.3 V output capacitors in place of six 22 µF, 16 V. |
 | 1.1 | 2026-12-25 | Input capacitors chosen: two 4.7 µF, 100 V. Input ripple and capacitor heating are checked. |

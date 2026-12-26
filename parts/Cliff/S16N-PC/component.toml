@@ -1,5 +1,5 @@
 # S16N-PC: Cliff 4 mm shrouded banana socket for shrouded or plain plugs, right angle, gold plated. The seven colours are in variants.toml (FCR7350x).
-# Source: 4mm PANEL SOCKET S16N-PC, ISS.4, 07/2025, read from the page image 2026-12-25. Symbol, footprint and 3D model from the KiCad library (NOTICE.md); the model is red for every colour.
+# Source: 4mm PANEL SOCKET S16N-PC, ISS.4, 07/2025, read from the page image 2026-12-25. Symbol, footprint and 3D model drawn by script from these rows; the model is black for every colour.
 # Holes compared by hand with PCB Layout: 2.20 mm contact, four 1.20 mm posts 10.16 mm apart, 13.50 and 3.80 mm: all as drawn. The posts are metal pins; their holes are plated here so they can be soldered.
 # Open items: no temperature range, contact resistance or mating cycles are printed. The sheet does not say whether the four posts are insulated from the contact: keep copper away from them.
 
@@ -22,6 +22,7 @@ Voltage = "v_max"
 Current = "i_max"
 
 [model]
+draw = "banana_socket"
 below_board = "pin_below"
 
 [[pin]]
@@ -176,3 +177,57 @@ typ        = 1.2
 unit       = "mm"
 conditions = ""
 cite       = "DS p.1, PCB Layout, diameter 1.20"
+
+[param.nose_bore]
+name       = "Shroud inside diameter"
+kind       = "mechanical"
+scope      = "na"
+typ        = 9.0
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, section, diameter 9.00"
+
+[param.contact_bore]
+name       = "Inner sleeve inside diameter"
+kind       = "mechanical"
+scope      = "na"
+typ        = 4.4
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, section, diameter 4.40"
+
+[param.contact_recess]
+name       = "Contact behind the front face"
+kind       = "mechanical"
+scope      = "na"
+typ        = 5.5
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, section, 5.5"
+
+[param.axis_up]
+name       = "Socket centre above the underside of the body"
+kind       = "mechanical"
+scope      = "na"
+typ        = 5.5
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, front view, 5.5 CTR"
+
+[param.pin_dia]
+name       = "Pin diameter"
+kind       = "mechanical"
+scope      = "na"
+typ        = 2.0
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, section, diameter 2.00"
+
+[param.post_w]
+name       = "Post width"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.8
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, front view, 0.80"

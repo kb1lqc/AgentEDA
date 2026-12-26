@@ -1252,6 +1252,19 @@
 					)
 				)
 			)
+		)
+		(symbol "STM32H723ZET6_2_1"
+			(rectangle
+				(start -20.32 43.18)
+				(end 20.32 -43.18)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
 			(pin bidirectional line
 				(at -27.94 35.56 0)
 				(length 7.62)
@@ -2204,6 +2217,19 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "STM32H723ZET6_3_1"
+			(rectangle
+				(start -17.78 27.94)
+				(end 17.78 -30.48)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
 				)
 			)
 			(pin power_in line

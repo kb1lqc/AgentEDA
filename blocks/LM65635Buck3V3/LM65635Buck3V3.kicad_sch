@@ -208,7 +208,7 @@
 					)
 				)
 			)
-			(symbol "LM65635-Q1_0_1"
+			(symbol "LM65635-Q1_1_1"
 				(rectangle
 					(start -10.16 15.24)
 					(end 10.16 -15.24)
@@ -220,8 +220,6 @@
 						(type background)
 					)
 				)
-			)
-			(symbol "LM65635-Q1_1_1"
 				(pin power_in line
 					(at -12.7 12.7 0)
 					(length 2.54)
@@ -614,7 +612,7 @@
 				(hide yes)
 			)
 			(pin_names
-				(offset 1.016)
+				(offset 0.254)
 				(hide yes)
 			)
 			(exclude_from_sim no)
@@ -840,9 +838,57 @@
 					)
 				)
 			)
-			(symbol "XAL6060-682ME_0_1"
+			(symbol "XAL6060-682ME_1_1"
+				(arc
+					(start 0 -2.54)
+					(mid 0.635 -1.905)
+					(end 0 -1.27)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 0 -1.27)
+					(mid 0.635 -0.635)
+					(end 0 0)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 0 0)
+					(mid 0.635 0.635)
+					(end 0 1.27)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 0 1.27)
+					(mid 0.635 1.905)
+					(end 0 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
 				(circle
-					(center -0.889 2.794)
+					(center 1.27 2.159)
 					(radius 0.254)
 					(stroke
 						(width 0)
@@ -852,56 +898,6 @@
 						(type outline)
 					)
 				)
-				(arc
-					(start 0 2.54)
-					(mid 0.6323 1.905)
-					(end 0 1.27)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(arc
-					(start 0 1.27)
-					(mid 0.6323 0.635)
-					(end 0 0)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(arc
-					(start 0 0)
-					(mid 0.6323 -0.635)
-					(end 0 -1.27)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(arc
-					(start 0 -1.27)
-					(mid 0.6323 -1.905)
-					(end 0 -2.54)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "XAL6060-682ME_1_1"
 				(pin passive line
 					(at 0 3.81 270)
 					(length 1.27)
@@ -942,6 +938,9 @@
 			(embedded_fonts no)
 		)
 		(symbol "AgentEDA_Capacitors:GCM32ER70J476KE19L"
+			(pin_numbers
+				(hide yes)
+			)
 			(pin_names
 				(offset 0.254)
 				(hide yes)
@@ -1174,10 +1173,10 @@
 				(polyline
 					(pts
 						(xy 0 0)
-						(xy 0.9398 0)
+						(xy 0.889 0)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.1524)
 						(type default)
 					)
 					(fill
@@ -1186,11 +1185,11 @@
 				)
 				(polyline
 					(pts
-						(xy 0.9398 -1.905)
-						(xy 0.9398 1.905)
+						(xy 0.889 -1.778)
+						(xy 0.889 1.778)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.3048)
 						(type default)
 					)
 					(fill
@@ -1199,24 +1198,24 @@
 				)
 				(polyline
 					(pts
-						(xy 1.5748 0)
+						(xy 1.651 -1.778)
+						(xy 1.651 1.778)
+					)
+					(stroke
+						(width 0.3048)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.651 0)
 						(xy 2.54 0)
 					)
 					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.5748 -1.905)
-						(xy 1.5748 1.905)
-					)
-					(stroke
-						(width 0.2032)
+						(width 0.1524)
 						(type default)
 					)
 					(fill
@@ -1263,6 +1262,9 @@
 			(embedded_fonts no)
 		)
 		(symbol "AgentEDA_Capacitors:GCM21BR72A104KA37L"
+			(pin_numbers
+				(hide yes)
+			)
 			(pin_names
 				(offset 0.254)
 				(hide yes)
@@ -1495,10 +1497,10 @@
 				(polyline
 					(pts
 						(xy 0 0)
-						(xy 0.9398 0)
+						(xy 0.889 0)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.1524)
 						(type default)
 					)
 					(fill
@@ -1507,11 +1509,11 @@
 				)
 				(polyline
 					(pts
-						(xy 0.9398 -1.905)
-						(xy 0.9398 1.905)
+						(xy 0.889 -1.778)
+						(xy 0.889 1.778)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.3048)
 						(type default)
 					)
 					(fill
@@ -1520,24 +1522,24 @@
 				)
 				(polyline
 					(pts
-						(xy 1.5748 0)
+						(xy 1.651 -1.778)
+						(xy 1.651 1.778)
+					)
+					(stroke
+						(width 0.3048)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.651 0)
 						(xy 2.54 0)
 					)
 					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.5748 -1.905)
-						(xy 1.5748 1.905)
-					)
-					(stroke
-						(width 0.2032)
+						(width 0.1524)
 						(type default)
 					)
 					(fill
@@ -1584,6 +1586,9 @@
 			(embedded_fonts no)
 		)
 		(symbol "AgentEDA_Capacitors:GCM188R71H104KA57D"
+			(pin_numbers
+				(hide yes)
+			)
 			(pin_names
 				(offset 0.254)
 				(hide yes)
@@ -1816,10 +1821,10 @@
 				(polyline
 					(pts
 						(xy 0 0)
-						(xy 0.9398 0)
+						(xy 0.889 0)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.1524)
 						(type default)
 					)
 					(fill
@@ -1828,11 +1833,11 @@
 				)
 				(polyline
 					(pts
-						(xy 0.9398 -1.905)
-						(xy 0.9398 1.905)
+						(xy 0.889 -1.778)
+						(xy 0.889 1.778)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.3048)
 						(type default)
 					)
 					(fill
@@ -1841,24 +1846,24 @@
 				)
 				(polyline
 					(pts
-						(xy 1.5748 0)
+						(xy 1.651 -1.778)
+						(xy 1.651 1.778)
+					)
+					(stroke
+						(width 0.3048)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.651 0)
 						(xy 2.54 0)
 					)
 					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.5748 -1.905)
-						(xy 1.5748 1.905)
-					)
-					(stroke
-						(width 0.2032)
+						(width 0.1524)
 						(type default)
 					)
 					(fill
@@ -1905,6 +1910,9 @@
 			(embedded_fonts no)
 		)
 		(symbol "AgentEDA_Capacitors:GCM188R71C105KA64D"
+			(pin_numbers
+				(hide yes)
+			)
 			(pin_names
 				(offset 0.254)
 				(hide yes)
@@ -2137,10 +2145,10 @@
 				(polyline
 					(pts
 						(xy 0 0)
-						(xy 0.9398 0)
+						(xy 0.889 0)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.1524)
 						(type default)
 					)
 					(fill
@@ -2149,11 +2157,11 @@
 				)
 				(polyline
 					(pts
-						(xy 0.9398 -1.905)
-						(xy 0.9398 1.905)
+						(xy 0.889 -1.778)
+						(xy 0.889 1.778)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.3048)
 						(type default)
 					)
 					(fill
@@ -2162,24 +2170,24 @@
 				)
 				(polyline
 					(pts
-						(xy 1.5748 0)
+						(xy 1.651 -1.778)
+						(xy 1.651 1.778)
+					)
+					(stroke
+						(width 0.3048)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.651 0)
 						(xy 2.54 0)
 					)
 					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.5748 -1.905)
-						(xy 1.5748 1.905)
-					)
-					(stroke
-						(width 0.2032)
+						(width 0.1524)
 						(type default)
 					)
 					(fill
@@ -2226,6 +2234,9 @@
 			(embedded_fonts no)
 		)
 		(symbol "AgentEDA_Resistors:ERA3AEB104V"
+			(pin_numbers
+				(hide yes)
+			)
 			(pin_names
 				(offset 0.254)
 				(hide yes)
@@ -2458,88 +2469,16 @@
 				(polyline
 					(pts
 						(xy -2.54 0)
-						(xy -1.905 1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.905 1.27)
-						(xy -0.635 -1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -0.635 -1.27)
-						(xy 0.635 1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.635 1.27)
-						(xy 1.905 -1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.905 -1.27)
-						(xy 3.175 1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 3.175 1.27)
-						(xy 4.445 -1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 4.445 -1.27)
+						(xy -1.905 1.016)
+						(xy -0.635 -1.016)
+						(xy 0.635 1.016)
+						(xy 1.905 -1.016)
+						(xy 3.175 1.016)
+						(xy 4.445 -1.016)
 						(xy 5.08 0)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.254)
 						(type default)
 					)
 					(fill
@@ -2586,6 +2525,9 @@
 			(embedded_fonts no)
 		)
 		(symbol "AgentEDA_Resistors:ERA3AEB153V"
+			(pin_numbers
+				(hide yes)
+			)
 			(pin_names
 				(offset 0.254)
 				(hide yes)
@@ -2818,88 +2760,16 @@
 				(polyline
 					(pts
 						(xy -2.54 0)
-						(xy -1.905 1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.905 1.27)
-						(xy -0.635 -1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -0.635 -1.27)
-						(xy 0.635 1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.635 1.27)
-						(xy 1.905 -1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.905 -1.27)
-						(xy 3.175 1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 3.175 1.27)
-						(xy 4.445 -1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 4.445 -1.27)
+						(xy -1.905 1.016)
+						(xy -0.635 -1.016)
+						(xy 0.635 1.016)
+						(xy 1.905 -1.016)
+						(xy 3.175 1.016)
+						(xy 4.445 -1.016)
 						(xy 5.08 0)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.254)
 						(type default)
 					)
 					(fill
@@ -2946,6 +2816,9 @@
 			(embedded_fonts no)
 		)
 		(symbol "AgentEDA_Resistors:ERA3AEB103V"
+			(pin_numbers
+				(hide yes)
+			)
 			(pin_names
 				(offset 0.254)
 				(hide yes)
@@ -3178,88 +3051,16 @@
 				(polyline
 					(pts
 						(xy -2.54 0)
-						(xy -1.905 1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.905 1.27)
-						(xy -0.635 -1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -0.635 -1.27)
-						(xy 0.635 1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.635 1.27)
-						(xy 1.905 -1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.905 -1.27)
-						(xy 3.175 1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 3.175 1.27)
-						(xy 4.445 -1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 4.445 -1.27)
+						(xy -1.905 1.016)
+						(xy -0.635 -1.016)
+						(xy 0.635 1.016)
+						(xy 1.905 -1.016)
+						(xy 3.175 1.016)
+						(xy 4.445 -1.016)
 						(xy 5.08 0)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.254)
 						(type default)
 					)
 					(fill
@@ -3306,6 +3107,9 @@
 			(embedded_fonts no)
 		)
 		(symbol "AgentEDA_Capacitors:CKG57NX7R2A106M500JJ"
+			(pin_numbers
+				(hide yes)
+			)
 			(pin_names
 				(offset 0.254)
 				(hide yes)
@@ -3527,10 +3331,10 @@
 				(polyline
 					(pts
 						(xy 0 0)
-						(xy 0.9398 0)
+						(xy 0.889 0)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.1524)
 						(type default)
 					)
 					(fill
@@ -3539,11 +3343,11 @@
 				)
 				(polyline
 					(pts
-						(xy 0.9398 -1.905)
-						(xy 0.9398 1.905)
+						(xy 0.889 -1.778)
+						(xy 0.889 1.778)
 					)
 					(stroke
-						(width 0.2032)
+						(width 0.3048)
 						(type default)
 					)
 					(fill
@@ -3552,24 +3356,24 @@
 				)
 				(polyline
 					(pts
-						(xy 1.5748 0)
+						(xy 1.651 -1.778)
+						(xy 1.651 1.778)
+					)
+					(stroke
+						(width 0.3048)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.651 0)
 						(xy 2.54 0)
 					)
 					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.5748 -1.905)
-						(xy 1.5748 1.905)
-					)
-					(stroke
-						(width 0.2032)
+						(width 0.1524)
 						(type default)
 					)
 					(fill

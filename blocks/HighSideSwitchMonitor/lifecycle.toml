@@ -67,3 +67,9 @@ n = 10
 date = "2026-12-25"
 text = "Start limit 39 V, checked by TURNON-VMAX."
 hash = "42bcf468927967e8394f9771cb1d59aff6d1012c36ef87be4ce0eaa9467788ba"
+
+[[rev.change]]
+n = 11
+date = "2026-12-26"
+text = "Symbols on the sheet redrawn from the library's own drawings, made from the datasheets; no part, value or connection changed"
+hash = "2bfa277a36e1e580f494c17b3c6e45b395d165e20207227b5be6688bd04771c7"

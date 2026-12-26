@@ -4,7 +4,7 @@
 One isolated 10/100 Mbit/s Ethernet port: a DP83826E transceiver (PHY), its 50 MHz oscillator, and an RJ45 jack with a built-in transformer. It
 connects to the RMII pins of an [STM32H723Core](../STM32H723Core/README.md) block and clocks both chips.
 
-**Draft, version 1.0.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 26 of 26 [requirements](requirements.toml) are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
+**Draft, version 1.1.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 26 of 26 [requirements](requirements.toml) are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
 
 > **The jack J1 is accepted for now, not for release** (engineer, 2026-12-25). See [Open Risks](#open-risks).
 
@@ -201,7 +201,7 @@ flowchart TD
 ## Open Risks
 
 - **The jack is not settled.** Stock was 68 pieces at one distributor on 2026-12-25, and no second source is chosen. Its transformer ratio is ±3 % where TI asks for
-  ±2 %, and its crosstalk is -30 dB where TI recommends -35 dB at 30 MHz. It has no 3D model, and the size of its shield fingers is not printed. Settle all of this
+  ±2 %, and its crosstalk is -30 dB where TI recommends -35 dB at 30 MHz. The size of its shield fingers is not printed. Settle all of this
   before release, and do not order boards before a source and an alternate are confirmed.
 - **Static discharge on the signal pairs is not proven.** D1 lets through more than the PHY's rating, and only a test can show that the PHY survives.
 - **The jack's capacitor to `CHASSIS` is 1 nF** where TI's circuit shows 10 nF. This is accepted; it can affect radiated noise.
@@ -224,4 +224,5 @@ flowchart TD
 
 | Version | Date | Change |
 |---|---|---|
+| 1.1 | 2026-12-26 | Symbols on the sheet redrawn from the library's own drawings, made from the datasheets; no part, value or connection changed. The note on the jack no longer says that it has no 3D model |
 | 1.0 | 2026-12-25 | First version. |

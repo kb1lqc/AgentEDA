@@ -67,7 +67,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "mosfet ISC750P10LM PG-TDSON-8 SuperSO8"
+		(property "ki_keywords" "mosfet ISC750P10LM PG-TDSON-8-58 SuperSO8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

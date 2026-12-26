@@ -23,7 +23,7 @@
 			)
 		)
 		(property "Value" "LM656x5-Q1"
-			(at -10.16 -16.51 0)
+			(at -10.16 -19.05 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

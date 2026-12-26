@@ -218,11 +218,12 @@ def chip_led(name, dim, pads):
 def qfn(name, dim, pads):
     """A flat no-lead package. Rows: width (x), length (y), height, lead_w, lead_l, lead_t (metal height on the side face; optional), and with an
     exposed pad ep_w, ep_l.
-    With rows flank_d and flank_h the outer end of each lead is cut back (wettable flank); with corner_x and corner_y the pads that
+    With a row lead_w_wide the leads on the wider pads have that width. With rows flank_d and flank_h the outer end of each lead is cut back (wettable flank); with corner_x and corner_y the pads that
     reach both edges have that size. Leads and the exposed pad (the one in the middle, if any) stand where the footprint has them. The exposed
     pad has its cut corner at pin 1, or, with rows ep_cut_far and ep_cut_near, at the other three corners."""
     w, x, y, h = Writer(), dim("width") / 2, dim("length") / 2, dim("height")
-    lw, ll, lt = dim("lead_w"), dim("lead_l"), dim("lead_t") if dim.has("lead_t") else 0.20   # 0.20: drawn when there is no row
+    narrow = min(min(p[0][2:4]) for n, p in pads.items() if n != thermal_pad(pads))
+    ll, lt = dim("lead_l"), dim("lead_t") if dim.has("lead_t") else 0.20   # 0.20: drawn when there is no row
     fd, fh = (dim("flank_d"), dim("flank_h")) if dim.has("flank_d") else (0, 0)
     one = pads["1"][0]
     px, py = sign(one[0]), sign(one[1])
@@ -231,6 +232,7 @@ def qfn(name, dim, pads):
         if n == ep:
             continue
         cx, cy, pw, ph = places[0]
+        lw = dim("lead_w_wide") if dim.has("lead_w_wide") and min(pw, ph) > 1.5 * narrow else dim("lead_w")
         corner = dim.has("corner_x") and abs(cx) > x - dim("corner_x") - lw and abs(cy) > y - dim("corner_y") - lw
         sx, sy = sign(cx), sign(cy)
 
@@ -644,9 +646,73 @@ def dsub_right_angle(name, dim, pads):
     return w.text(name)
 
 
+def usb_c_receptacle(name, dim, pads):
+    """A USB Type-C receptacle on the board, opening towards -y, the origin in the middle of its shell. Rows: shell_width, shell_depth,
+    height, axis_z (middle of the opening above the board), opening_w, opening_h, stake_below, stake_front_w, stake_rear_w, peg_d, peg_below,
+    tail_out (behind the shell), tail_w, tail_w_wide."""
+    # DRAWING CHOICES, mm: depth of the opening, the tongue in it (measured on the front view), its contacts, thickness of the solder tails
+    deep, tongue_w, tongue_t, recess, tail_t = 4.8, 6.7, 0.7, 0.4, 0.15
+    w, half, back, axis = Writer(), dim("shell_width") / 2, dim("shell_depth") / 2, dim("axis_z")
+    put = lambda u, v, z: (u, z - back, axis + v)          # noqa: E731  z into the opening from the front face
+
+    def stadium(wide, high):
+        return rounded(-wide / 2, wide / 2, -high / 2, high / 2, 0.98 * high / 2)
+
+    ow, oh, wall = dim("opening_w"), dim("opening_h"), dim("height") - axis - dim("opening_h") / 2
+    inner = stadium(ow, oh)
+    slab(w, "shell", stadium(2 * half, oh + 2 * wall), 0, 2 * back, METAL, holes=[inner], put=put)
+    slab(w, "insulator", inner, deep, 2 * back - 0.05, BLACK, put=put)
+    box(w, "tongue", -tongue_w / 2, tongue_w / 2, -tongue_t / 2, tongue_t / 2, recess, deep, BLACK, put=put)
+    for i in range(12):
+        for s in (-1, 1):
+            u = (i - 5.5) * 0.5
+            box(w, "contact", u - 0.125, u + 0.125, *sorted((s * tongue_t / 2, s * (tongue_t / 2 + 0.03))), recess + 0.5, deep, GOLD, put=put)
+    done = set()
+    for n, places in pads.items():
+        x, y, pw, _ = places[0]
+        if n == "SH" or x in done:
+            continue
+        done.add(x)
+        t = (dim("tail_w_wide") if pw > 0.45 else dim("tail_w")) / 2
+        box(w, f"tail {n}", x - t, x + t, back - 1.0, back + dim("tail_out"), 0, tail_t, GOLD)
+    mid = sum(p[1] for p in pads["SH"]) / len(pads["SH"])
+    for x, y, pw, _ in pads["SH"]:
+        t, s = (dim("stake_front_w") if y < mid else dim("stake_rear_w")) / 2, sign(x)
+        box(w, "shell stake", *sorted((s * half, s * (half - wall))), y - t, y + t, -dim("stake_below"), axis, METAL)
+    for s in (-1, 1):
+        slab(w, "peg", circle(s * dim("land_peg_span") / 2, -(back - dim("edge_offset")) + dim("land_peg_row"), dim("peg_d") / 2, 16), -dim("peg_below"),
+             axis - oh / 2 - wall, BLACK)
+    return w.text(name)
+
+
+def banana_socket(name, dim, pads):
+    """A shrouded 4 mm socket lying on the board, its pin at the origin, opening towards -x. Rows: body_width, height (of the body),
+    stand_off (under it), body_length, nose_length, nose_dia, nose_bore, contact_bore, contact_recess, axis_up (above the body's underside),
+    pin_below, pin_dia, post_w, pcb_pin_to_panel, pcb_pin_to_post, pcb_post_pitch."""
+    # DRAWING CHOICES, mm: wall of the inner sleeve, bore of the contact (a 4 mm plug), width of a post's shoulder (measured); both bores end at the body
+    sleeve, plug, shoulder = 0.9, 4.0, 1.5
+    w, under, half, panel, long = Writer(), dim("stand_off"), dim("body_width") / 2, -dim("pcb_pin_to_panel"), dim("nose_length")
+    axis = under + dim("axis_up")
+    put = lambda u, v, z: (panel - z, u, axis + v)         # noqa: E731  z out of the body towards the opening
+    box(w, "body", panel, panel + dim("body_length"), -half, half, under, under + dim("height"), BLACK)
+    ring = lambda d: circle(0, 0, d / 2, 32)               # noqa: E731
+    bore, reach = dim("contact_bore"), long - dim("contact_recess")
+    slab(w, "shroud", ring(dim("nose_dia")), 0, long, BLACK, holes=[ring(dim("nose_bore"))], put=put)
+    slab(w, "sleeve", ring(bore + 2 * sleeve), 0, long, BLACK, holes=[ring(bore)], put=put)
+    slab(w, "contact", ring(bore), 0, reach, GOLD, holes=[ring(plug)], put=put)
+    slab(w, "pin 1", circle(*pads["1"][0][:2], dim("pin_dia") / 2), -dim("pin_below"), under, GOLD)
+    t, back, pitch = dim("post_w") / 2, dim("pcb_pin_to_post"), dim("pcb_post_pitch")
+    for x in (back - pitch, back):
+        for s in (-1, 1):
+            y = s * pitch / 2
+            box(w, "post shoulder", x - shoulder / 2, x + shoulder / 2, y - t, y + t, 0, under, GOLD)
+            box(w, "post", x - t, x + t, y - t, y + t, -dim("pin_below"), 0, GOLD)
+    return w.text(name)
+
+
 SHAPES = {f.__name__: f for f in (stacked_frame, chip_capacitor, chip_resistor, kelvin_strip, j_bend, molded_inductor, ceramic_can, qfn, gullwing,
                                   tdson8, tdson8_fused, smt_header_keyed, rj45_jack, vhdci_vertical, vhdci_right_angle, chip_led,
-                                  powerpole_right_angle, dsub_right_angle)}
+                                  powerpole_right_angle, dsub_right_angle, usb_c_receptacle, banana_socket)}
 
 # The rows a shape cannot do without: what eda.intake looks for and asks about. The thermal pad's rows join when the footprint has one.
 NEEDS = {
@@ -660,6 +726,10 @@ NEEDS = {
     "powerpole_right_angle": ("housing_w", "housing_h", "housing_l", "leg_to_front", "leg_below", "contact_w", "contact_t", "contact_drop"),
     "dsub_right_angle": ("flange_width", "height", "depth", "shell_width", "shell_depth", "row_to_flange", "pin_below", "pcb_row_pitch",
                          "screw_spacing", "screw_hole", "pin_w"),
+    "usb_c_receptacle": ("shell_width", "shell_depth", "height", "axis_z", "opening_w", "opening_h", "stake_below", "stake_front_w", "stake_rear_w",
+                         "peg_d", "peg_below", "tail_out", "tail_w", "tail_w_wide", "edge_offset", "land_peg_span", "land_peg_row"),
+    "banana_socket": ("body_width", "height", "stand_off", "body_length", "nose_length", "nose_dia", "nose_bore", "contact_bore", "contact_recess", "axis_up",
+                      "pin_below", "pin_dia", "post_w", "pcb_pin_to_panel", "pcb_pin_to_post", "pcb_post_pitch"),
     "qfn": ("width", "length", "height", "lead_w", "lead_l"),
     "gullwing": ("lead_span", "body_w", "body_l", "height", "lead_w", "foot_l"),
     "tdson8": ("length", "body_l", "width", "height", "lead_t", "lead_w", "lead_l", "tab_w", "tab_l", "tab_notch", "tie_out"),
@@ -678,6 +748,8 @@ KINDS = (
     ("ceramic_can", r"oscillator|crystal", r""),
     ("chip_led", r"diode_led", r"^(?:0402|0603|0805|1206)\b"),
     ("powerpole_right_angle", r"connector_power", r"^PP15/45.*right angle"),
+    ("usb_c_receptacle", r"connector_usb_c", r""),
+    ("banana_socket", r"connector_banana", r"right angle"),
     ("dsub_right_angle", r"connector_dsub", r"right angle"),
     ("tdson8_fused", r"mosfet", r"TDSON-?8-(?:59|U04)\b"),
     ("tdson8", r"mosfet", r"TDSON-?8\b"),

@@ -17,3 +17,9 @@ n = 0
 date = "2026-12-25"
 text = "First version."
 hash = "66a1520f5dfb22b980684555f159bedddf753a5a9ef61661301e13124d6c9890"
+
+[[rev.change]]
+n = 1
+date = "2026-12-26"
+text = "Symbols on the sheet redrawn from the library's own drawings, made from the datasheets; no part, value or connection changed. The note on the jack no longer says that it has no 3D model"
+hash = "0b77010e686822c8d7b19ee5a233d2e0c1a146a5fcb7cbc0632e102d1d5fcccf"

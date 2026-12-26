@@ -1,10 +1,10 @@
 (kicad_symbol_lib
 	(version 20251024)
-	(generator "kicad_symbol_editor")
+	(generator "agenteda")
 	(generator_version "10.0")
 	(symbol "FTSH-105-01-L-DV-K-P"
 		(pin_names
-			(offset 1.016)
+			(offset 0.254)
 			(hide yes)
 		)
 		(exclude_from_sim no)
@@ -13,26 +13,28 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "J"
-			(at 1.27 7.62 0)
+			(at -1.27 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "FTSH-105-01-L-DV-K-P"
-			(at 1.27 -7.62 0)
+			(at -1.27 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "FTSH-105-01-L-DV-K-P"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43,7 +45,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://suddendocs.samtec.com/catalog_english/ftsh_smt.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54,7 +56,7 @@
 				)
 			)
 		)
-		(property "Description" "Generic connector, double row, 02x05, odd/even pin numbering scheme (row 1 odd numbers, row 2 even numbers), script generated (kicad-library-utils/schlib/autogen/connector/)"
+		(property "Description" "Header, 2 x 5, 1.27 mm pitch, vertical SMT, keying shroud, 10-pin Arm debug size"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65,7 +67,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "connector"
+		(property "ki_keywords" "connector header FTSH-105-01-L-DV-K-P FTSH-105-DV 2 x 5 1.27 mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76,7 +78,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Connector*:*_2x??_*"
+		(property "ki_fp_filters" "FTSH-105-01-L-DV-K-P"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89,8 +91,8 @@
 		)
 		(symbol "FTSH-105-01-L-DV-K-P_1_1"
 			(rectangle
-				(start -1.27 6.35)
-				(end 3.81 -6.35)
+				(start -1.27 7.62)
+				(end 3.81 -7.62)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -99,110 +101,130 @@
 					(type background)
 				)
 			)
-			(rectangle
-				(start -1.27 5.207)
-				(end 0 4.953)
+			(polyline
+				(pts
+					(xy -1.27 5.08)
+					(xy 0 5.08)
+				)
 				(stroke
-					(width 0.1524)
+					(width 0.508)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(rectangle
-				(start -1.27 2.667)
-				(end 0 2.413)
+			(polyline
+				(pts
+					(xy 3.81 5.08)
+					(xy 2.54 5.08)
+				)
 				(stroke
-					(width 0.1524)
+					(width 0.508)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(rectangle
-				(start -1.27 0.127)
-				(end 0 -0.127)
+			(polyline
+				(pts
+					(xy -1.27 2.54)
+					(xy 0 2.54)
+				)
 				(stroke
-					(width 0.1524)
+					(width 0.508)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(rectangle
-				(start -1.27 -2.413)
-				(end 0 -2.667)
+			(polyline
+				(pts
+					(xy 3.81 2.54)
+					(xy 2.54 2.54)
+				)
 				(stroke
-					(width 0.1524)
+					(width 0.508)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(rectangle
-				(start -1.27 -4.953)
-				(end 0 -5.207)
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 0 0)
+				)
 				(stroke
-					(width 0.1524)
+					(width 0.508)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(rectangle
-				(start 3.81 5.207)
-				(end 2.54 4.953)
+			(polyline
+				(pts
+					(xy 3.81 0)
+					(xy 2.54 0)
+				)
 				(stroke
-					(width 0.1524)
+					(width 0.508)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(rectangle
-				(start 3.81 2.667)
-				(end 2.54 2.413)
+			(polyline
+				(pts
+					(xy -1.27 -2.54)
+					(xy 0 -2.54)
+				)
 				(stroke
-					(width 0.1524)
+					(width 0.508)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(rectangle
-				(start 3.81 0.127)
-				(end 2.54 -0.127)
+			(polyline
+				(pts
+					(xy 3.81 -2.54)
+					(xy 2.54 -2.54)
+				)
 				(stroke
-					(width 0.1524)
+					(width 0.508)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(rectangle
-				(start 3.81 -2.413)
-				(end 2.54 -2.667)
+			(polyline
+				(pts
+					(xy -1.27 -5.08)
+					(xy 0 -5.08)
+				)
 				(stroke
-					(width 0.1524)
+					(width 0.508)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(rectangle
-				(start 3.81 -4.953)
-				(end 2.54 -5.207)
+			(polyline
+				(pts
+					(xy 3.81 -5.08)
+					(xy 2.54 -5.08)
+				)
 				(stroke
-					(width 0.1524)
+					(width 0.508)
 					(type default)
 				)
 				(fill

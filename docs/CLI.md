@@ -1220,14 +1220,25 @@ GCM319 | footprint | would be drawn | 2 differences
     pad 1: 1.1 x 1.7 at -1.525, 0 | was 1.1 x 1.7 at -1.5, 0
 ```
 - `symbol` draws from the `[[pin]]` rows. The pins of a new part are placed by kind (two terminals, MOSFET, box with supplies and inputs left, outputs right);
-  a part that has a symbol keeps the place of every pin, so sheets that use it stay connected.
+  a part that has a symbol keeps the place and the unit of every pin, so sheets that use it stay connected. The body follows the category: capacitor, resistor,
+  MOSFET, TVS diode, LED, crystal, inductor, push button, D-sub, RJ45 jack with magnetics; every other part is a box. A connector with no room for pin names shows a contact at each pin.
 - `footprint` draws from the `[land]` rows: chip parts, two or four rows of leads, an exposed pad (with its mask opening), four-terminal shunts,
-  a TDSON-8 with drain tab, two-row pin headers, SMB diodes from their solder pad limits. A missing row is refused, never copied from the old file.
+  a TDSON-8 with drain tab, two-row pin headers, tactile switches, SMB diodes from their solder pad limits. Connectors whose holes follow no row (`eda/connector_pads.py`: RJ45, USB-C,
+  banana socket) come from their own rows. A missing row is refused, never copied from the old file.
 - `model` replaces a maker's 3D model by one drawn from the size rows (below), reading the rows it lacks from the package outline.
 - `compare` lists pins or pads that differ from another file. The datasheet page decides, not the other file.
 
 What no datasheet prints (text, silkscreen, courtyard) is a drawing choice in `eda/libdraw.py`. A new kind of package gets its own function there, with a test in
 `tests/test_libdraw.py`; look at it once rendered. A redrawn footprint makes a reviewed one `stale`.
+
+**Symbols inside a sheet.** A KiCad sheet holds its own copy of each symbol, so a new drawing does not reach it by itself. After `eda.kicad build`:
+```
+.venv/bin/python -m eda.sheet_symbols <Block or sheet.kicad_sch>...
+.venv/bin/python -m eda.sheet_symbols --write <Block or sheet.kicad_sch>...
+```
+The first names each symbol drawn differently from the library, the second replaces the drawings. Fields, wires and placed parts stay as they are. A symbol whose
+pins have another place, unit, number, name or type is refused. A board's `locked/` sheets follow their blocks (`eda.board draw`); its top sheet is the engineer's: ask first.
+Look at the sheet once rendered: a field may now stand in a drawing. A block's symbols that differ from the library fail `tests/test_sheet_symbols.py`.
 
 **3D models.** `.venv/bin/python -m eda.step [<Value> ...]` reads each STEP file (units, assembly positions, body box after the
 footprint's own turn and offset) and compares it with the part's body rows and pads:
@@ -1270,7 +1281,8 @@ The optional `[model]` table of a part steers the check. It names rows, never nu
 
 `.venv/bin/python -m eda.step draw <Value>` draws the model itself, for a part whose maker gives no usable model or one that may not be shared in
 this repository. The shapes are in `eda/step_shapes.py`, each with the rows it reads: `chip_capacitor`, `chip_resistor`, `kelvin_strip` (four-terminal
-current-sense resistor), `j_bend` (SMA, SMB, SMC diodes), `molded_inductor`, `ceramic_can` (oscillator, crystal), `chip_led`, `gullwing` (SOIC, SSOP, MSOP, SOT-23, QFP), `qfn`, `tdson8`, `tdson8_fused` (three source leads in one strap), `smt_header_keyed`, `rj45_jack`, `vhdci_vertical`, `vhdci_right_angle`, `powerpole_right_angle`, `dsub_right_angle` and
+current-sense resistor), `j_bend` (SMA, SMB, SMC diodes), `molded_inductor`, `ceramic_can` (oscillator, crystal), `chip_led`, `gullwing` (SOIC, SSOP, MSOP, SOT-23, QFP), `qfn`, `tdson8`, `tdson8_fused` (three source leads in one strap), `smt_header_keyed`, `rj45_jack`, `vhdci_vertical`, `vhdci_right_angle`, `powerpole_right_angle`, `dsub_right_angle`,
+`usb_c_receptacle`, `banana_socket` and
 `stacked_frame` (two chip capacitors in a metal frame, `eda/step_draw.py`). Sizes are nominal: the typ, else the middle of min and max, else the one
 limit printed (`stacked_frame`: the highest height). Terminals stand where the footprint has its pads, so the footprint file does not
 change, except that an offset or turn that an earlier maker's model needed is taken out of its model line. What the datasheet does not dimension is a drawing choice in those files, never a row. It never replaces a file it did not draw: move a
