@@ -27,15 +27,15 @@
 # Open items (DS gives no numbers, so nothing is stored):
 #   - No X7R reference sheet for thickness code Q: no per-part rows (capacitance, tolerance, L/W/T, DF, IR, stress tests).
 #   - Thickness T 1.5 +0/-0.3 mm and g 1.2 min., e 0.3 min. are printed on the U2J sheet (DS p.2) only, for a different dielectric;
-#     they are recorded here and not stored as rows (no per-part row exists for this dielectric).
+#     the rows with that note size the 3D model only (_u2j); they are no X7R part's limits.
 #   - DC voltage characteristic (X7R capacitance loss under DC bias): the DS figure is an example for another sample (1210 X7R
 #     sheet, DS p.14 section 5); no number is printed, so nothing is stored as a bound. capacitance_worst_pct excludes it.
 #   - AC voltage characteristic: text only; self-heating (below 20 degC, rated voltage below 100 VDC, DS p.14 section 4) is printed
 #     for the 1210 X7R sheet and not stored per part for this directory (no per-part sheet).
 #   - Aging (capacitance decrease with time): DS p.15 (X7R 1210 sheet, section 6), text only; no rate printed.
 #   - Operating temperature range is a single row (-55 to 125 degC); no derating curve is printed.
-#   - Land pattern: footprint uses a 2.2 / b 1.1 / c 2.0 mm (inside the 3.2x2.5 row of the shared land table,
-#     GCM32ER71C226ME19-01A DS p.28). a and b at midpoints; c 2.0 is inside 1.8-2.3 (midpoint 2.05).
+#   - Land pattern: footprint uses a 2.2 / b 1.1 / c 2.05 mm (inside the 3.2x2.5 row of the shared land table,
+#     GCM32ER71C226ME19-01A DS p.28). all at midpoints; c is inside 1.8-2.3.
 #   - Product URL: the reference sheet prints none; datasheet_url is where Murata serves the sheet (eda.fetch downloads it).
 
 # Open item: X7R qualification text rows not stored: No. 14 Resistance to Soldering Heat ('Capacitance: within the specified
@@ -83,7 +83,7 @@ cite     = "DS p.2, Type & Dimension, image:Dimension"
 # Land pattern (footprint, reflow), shared by every 1210 directory. Source: the 1210 X7R reference sheet
 # (docs/datasheets/GCM32ER71C226ME19-01A-EN.pdf), DS p.28, "2. Land Dimensions", Table 2 Reflow Soldering Method, row
 # 3.2x2.5. The DS labels the dimensions only by letter: neutral names. Inferred meaning, not printed: a = land-to-land gap,
-# b = land length, c = land width (as for GCM21). Footprint used: a 2.2 / b 1.1 / c 2.0 mm (c 2.0 is inside the printed 1.8-2.3).
+# b = land length, c = land width (as for GCM21). Footprint used: a 2.2 / b 1.1 / c 2.05 mm (c is inside the printed 1.8-2.3).
 
 [param.land_a]
 reviewed = "kb1lqc 2026-11-22 59ce756e3e23"
@@ -166,3 +166,55 @@ reviewed = "kb1lqc 2026-11-22 b78130ca19ed"
 # Second sheets the cites name in parentheses: where eda.fetch downloads them.
 [sources]
 "GCM32ER71C226ME19-01A-EN.pdf" = { url = "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM32ER71C226ME19-01A-EN_PDF_CERAMICCAPACITORSMD", sha256 = "7276cd9d7e5409cb34fae381aa71b729ef43910e8a1fdfa8b0d8d8924c873744" }
+
+[param.length_u2j]
+name       = "Length (L)"
+kind       = "mechanical"
+scope      = "na"
+min        = 3.0
+typ        = 3.2
+max        = 3.4
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, Type & Dimension, L (3.2+/-0.2)"
+note       = "Printed for the U2J part of this size and thickness code, the only sheet with this height: it sizes the 3D model."
+
+[param.width_u2j]
+name       = "Width (W)"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.3
+typ        = 2.5
+max        = 2.7
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, Type & Dimension, W (2.5+/-0.2)"
+note       = "Printed for the U2J part of this size and thickness code, the only sheet with this height: it sizes the 3D model."
+
+[param.thickness_t_u2j]
+name       = "Thickness (T)"
+kind       = "mechanical"
+scope      = "na"
+min        = 1.2
+max        = 1.5
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, Type & Dimension, T (1.5+0/-0.3)"
+note       = "Printed for the U2J part of this size and thickness code, the only sheet with this height: it sizes the 3D model."
+
+[param.dim_e_u2j]
+name       = "External electrode width (e)"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.3
+unit       = "mm"
+conditions = ""
+cite       = "DS p.2, Type & Dimension, e (0.3 min.)"
+note       = "Printed for the U2J part of this size and thickness code, the only sheet with this height: it sizes the 3D model."
+
+[model]
+draw        = "chip_capacitor"
+length      = "length_u2j"
+width       = "width_u2j"
+thickness_t = "thickness_t_u2j"
+dim_e       = "dim_e_u2j"

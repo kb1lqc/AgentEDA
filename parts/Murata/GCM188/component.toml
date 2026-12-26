@@ -1065,3 +1065,6 @@ reviewed = "kb1lqc 2026-11-27 b78130ca19ed"
 
 [footprint]
 reviewed = "kb1lqc 2026-12-19 bcb958503972"
+
+[model]
+draw = "chip_capacitor"

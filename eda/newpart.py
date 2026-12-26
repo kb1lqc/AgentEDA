@@ -1,15 +1,17 @@
 """Start a new part, or record a series part number.
 
     python -m eda.newpart part <Mfr> <Value> [--datasheet-url <url>] [--datasheet-pdf <pdf>]   (at least one)
-        Creates parts/<Mfr>/<Value>/ from the vendor files in docs/vendor/<Value>/ (exactly one .kicad_sym; one
-        .kicad_mod, or the one ending -N among several; zero or one .step). component.toml is a template with empty
-        values and the [[pin]] skeleton read from the symbol (eda.extract.pins_from_sym: number, name, vendor type;
-        function and cite left empty), so `python -m eda.check` rejects it until it is filled from the datasheet.
+        Creates parts/<Mfr>/<Value>/component.toml, a template with empty values, so `python -m eda.check` rejects it until
+        it is filled from the datasheet. No symbol, footprint or 3D model is needed: `eda.intake fill` reads the pins, the
+        land pattern and the sizes from the datasheet and draws all three.
+        Only when the engineer gave files of their own (eda.vendor puts them in docs/vendor/<Value>/) are those used: at most
+        one .kicad_sym, one .kicad_mod (or the one ending -N among several) and one .step; what is not there is drawn. A
+        symbol given that way also gives the [[pin]] skeleton (eda.extract.pins_from_sym).
         With --datasheet-pdf (any path: dragged into Claude Code, in ~/Downloads, or under the repo) the PDF is copied
         to docs/datasheets/<name>.pdf (unsafe characters in the name become "_"; an existing different file of that
-        name is a FAIL), indexed (eda.extract.ds_index into out/ds/<Value>/), and every pin name and number is checked
-        against the datasheet's Pin Functions table so a pin can be OK instead of UNSURE; datasheet_file records the
-        copy. A PDF that is missing or not a PDF is a FAIL; one with no usable text layer is UNSURE (pins unchecked).
+        name is a FAIL), indexed (eda.extract.ds_index into out/ds/<Value>/), and the pins of a given symbol are checked
+        against the datasheet's Pin Functions table; datasheet_file records the
+        copy. A PDF that is missing or not a PDF is a FAIL; one with no usable text layer is UNSURE.
         Without --datasheet-url, datasheet_url stays empty (an open item for eda.check).
     python -m eda.newpart std <Series> [<Series> ...]
         Adds the standard set of each series to parts/series_used.toml: every E96 value of a resistor series, and
@@ -52,7 +54,7 @@ kicad_symbol    = "{value}.kicad_sym"
 kicad_footprint = "{value}.kicad_mod"
 step            = "{step}"
 
-# One [[pin]] per package pin, matching the symbol; fill function and cite from the DS pin table.
+# One [[pin]] per package pin: number, name, type, function, cite. eda.intake fill reads them from the DS pin table.
 {pins}
 # One [param.<key>] table per datasheet row: name, kind (abs_max|rec_op|electrical|thermal|mechanical),
 # scope (25C|full|partial|na), unit, conditions, cite ("DS p.<n>, <table>, <row>"), and min/typ/max or text.
@@ -61,10 +63,10 @@ USED = ROOT / "parts" / "series_used.toml"
 
 
 def new_part(mfr, value, url=None, root=ROOT, pdf=None):
-    """(exit code, lines). Copies the vendor files and writes the template; writes nothing on any FAIL
+    """(exit code, lines). Writes the template (and copies files the engineer gave in docs/vendor/<Value>/); writes nothing on any FAIL
     (the datasheet copy in docs/datasheets/ and the index in out/ are git-ignored and may remain).
     pdf: the datasheet PDF, any path (relative paths are relative to root); it is copied to docs/datasheets/,
-    indexed and used to check the pins. url: optional when a PDF is given."""
+    and indexed. url: optional when a PDF is given."""
     items, copies = [], []
     root = Path(root)
     pdf_path = local = None
@@ -90,26 +92,22 @@ def new_part(mfr, value, url=None, root=ROOT, pdf=None):
     dest, vend = root / "parts" / mfr / value, root / "docs" / "vendor" / value
     if dest.exists():
         items.append(("directory", "FAIL", f"{dest.relative_to(root)} already exists"))
-    if not vend.is_dir():
-        items.append(("vendor", "FAIL", f"missing: docs/vendor/{value}/ (put the vendor .kicad_sym, .kicad_mod and .step there first)"))
-    files = [] if items else sorted(p for p in vend.rglob("*") if p.is_file())
+    files = [] if items or not vend.is_dir() else sorted(p for p in vend.rglob("*") if p.is_file())
     for kind, suffixes, dst in (("symbol", (".kicad_sym",), ".kicad_sym"), ("footprint", (".kicad_mod",), ".kicad_mod"),
-                                ("step", (".step", ".stp"), ".step")) if files else ():
+                                ("step", (".step", ".stp"), ".step")) if not items else ():
         found = [p for p in files if p.suffix.lower() in suffixes]
         if kind == "footprint" and len(found) > 1:
             found = [p for p in found if p.stem.endswith("-N")] or found
         if len(found) == 1:
             items.append((kind, "OK", f"{found[0].relative_to(root)} -> {value}{dst}"))
             copies.append((found[0], value + dst))
-        elif not found and kind == "step":
-            items.append((kind, "UNSURE", 'no STEP: step = "none"; eda.intake fill draws one from the datasheet sizes'))
+        elif not found:
+            items.append((kind, "OK", "eda.intake fill draws it from the datasheet"))
         else:
-            items.append((kind, "FAIL", "ambiguous: " + ", ".join(p.name for p in found) if found else "missing"))
-    if vend.is_dir() and not files and not items:
-        items.append(("vendor", "FAIL", f"docs/vendor/{value}/ is empty"))
+            items.append((kind, "FAIL", "ambiguous: " + ", ".join(p.name for p in found)))
     pins = ""
     sym = next((src for src, dst in copies if dst.endswith(".kicad_sym")), None)
-    if sym and not any(s == "FAIL" for _, s, _ in items):
+    if not any(s == "FAIL" for _, s, _ in items):
         index = None
         if pdf_path:
             copied = local.resolve() != pdf_path.resolve()
@@ -126,11 +124,14 @@ def new_part(mfr, value, url=None, root=ROOT, pdf=None):
                           f"{'copied and ' if copied else ''}indexed {local.relative_to(root).as_posix()}: "
                           f"{summary[-1] if summary else 'no summary'}" if rc == 0 else
                           f"not indexed ({summary[0] if summary else 'failed'}); pins unchecked"))
-        found, head, fatal = pins_from_sym.run(str(sym), index, pdf=str(pdf_path) if index else None)
-        pins, c = pins_from_sym.render(found, head, fatal)
-        status = "FAIL" if c.get("FAIL") else "UNSURE" if c.get("UNSURE") else "OK"
-        items.append(("pins", status, f"{c.get('OK', 0)} OK, {c.get('UNSURE', 0)} UNSURE, {c.get('FAIL', 0)} FAIL "
-                                      "from the symbol; fill function and cite from the DS pin table"))
+        if sym:
+            found, head, fatal = pins_from_sym.run(str(sym), index, pdf=str(pdf_path) if index else None)
+            pins, c = pins_from_sym.render(found, head, fatal)
+            status = "FAIL" if c.get("FAIL") else "UNSURE" if c.get("UNSURE") else "OK"
+            items.append(("pins", status, f"{c.get('OK', 0)} OK, {c.get('UNSURE', 0)} UNSURE, {c.get('FAIL', 0)} FAIL "
+                                          "from the symbol; fill function and cite from the DS pin table"))
+        else:
+            items.append(("pins", "OK", "eda.intake fill reads them from the datasheet's pin table"))
     if not any(s == "FAIL" for _, s, _ in items):
         dest.mkdir(parents=True)
         step = f"{value}.step" if any(d.endswith(".step") for _, d in copies) else "none"

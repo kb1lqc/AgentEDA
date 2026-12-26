@@ -276,6 +276,29 @@ def tdson8(name, dim, pads):
     return w.text(name)
 
 
+def tdson8_fused(name, dim, pads):
+    """Infineon PG-TDSON-8-59 (outline U04): leads 1 to 3 are one source strap, the leads end flush with the body, tie bars at the tab.
+    Rows: length (E), width (D3, over the tie bars), body_w (D), height (A), lead_t (c), lead_w (b), gate_l (L1), source_w (D2),
+    source_l (E2), lead_l (L), tab_w (D1), tab_l (E1, the tab without its leads)."""
+    w, x, y, h, t = Writer(), dim("length") / 2, dim("body_w") / 2, dim("height"), dim("lead_t")
+    b, s = dim("lead_w") / 2, sign(pads["1"][0][0])
+    mid = pads["2"][0][1]
+    box(w, "source", *sorted((s * x, s * (x - dim("source_l")))), mid - dim("source_w") / 2, mid + dim("source_w") / 2, 0, t, TIN)
+    cy = pads["4"][0][1]
+    box(w, "gate", *sorted((s * x, s * (x - dim("gate_l")))), cy - b, cy + b, 0, t, TIN)
+    neck, half, wide = -s * (x - dim("lead_l")), dim("tab_w") / 2, dim("width") / 2
+    far, bar = neck + s * dim("tab_l"), 0.25               # tie bar width (measured)
+    comb = [(neck, half), (far - s * 2 * bar, half), (far - s * 2 * bar, wide), (far - s * bar, wide), (far - s * bar, half), (far, half),
+            (far, -half), (far - s * bar, -half), (far - s * bar, -wide), (far - s * 2 * bar, -wide), (far - s * 2 * bar, -half), (neck, -half)]
+    for cy in sorted(next(p[1] for p in pads[n] if p[3] < 1) for n in "5678"):
+        comb += [(neck, cy - b), (-s * x, cy - b), (-s * x, cy + b), (neck, cy + b)]
+    slab(w, "drain", comb, 0, t, TIN)
+    e, slope = x - 0.02, 0.15                              # the lead ends stay visible; the sides lean in at the top (measured)
+    box(w, "body foot", -e, e, -y, y, FLOOR, t, BLACK)
+    body(w, rect(-e, e, -y, y), rect(-e + slope, e - slope, -y + slope, y - slope), t, h, (s * (e - 0.9), sign(pads["1"][0][1]) * (y - 1.0)), 0.27)
+    return w.text(name)
+
+
 # ---- connectors ----
 
 def smt_header_keyed(name, dim, pads):
@@ -491,7 +514,7 @@ def vhdci_right_angle(name, dim, pads):
 
 
 SHAPES = {f.__name__: f for f in (stacked_frame, chip_capacitor, chip_resistor, kelvin_strip, j_bend, molded_inductor, ceramic_can, qfn, gullwing,
-                                  tdson8, smt_header_keyed, rj45_jack, vhdci_vertical, vhdci_right_angle)}
+                                  tdson8, tdson8_fused, smt_header_keyed, rj45_jack, vhdci_vertical, vhdci_right_angle)}
 
 # The rows a shape cannot do without: what eda.intake looks for and asks about. The thermal pad's rows join when the footprint has one.
 NEEDS = {
@@ -504,6 +527,7 @@ NEEDS = {
     "qfn": ("width", "length", "height", "lead_w", "lead_l"),
     "gullwing": ("lead_span", "body_w", "body_l", "height", "lead_w", "foot_l"),
     "tdson8": ("length", "body_l", "width", "height", "lead_t", "lead_w", "lead_l", "tab_w", "tab_l", "tab_notch", "tie_out"),
+    "tdson8_fused": ("length", "width", "body_w", "height", "lead_t", "lead_w", "gate_l", "source_w", "source_l", "lead_l", "tab_w", "tab_l"),
 }
 # Which rows are the outside sizes eda.step compares, where the keys do not say so
 SIZES = {"j_bend": {"length": "dim_g", "width": "dim_c", "height": "dim_d"}, "kelvin_strip": {"length": "dim_l", "width": "dim_w", "height": "dim_h"},
@@ -516,6 +540,7 @@ KINDS = (
     ("j_bend", r"diode", r"DO-?214|\bSM[ABC]\b"),
     ("molded_inductor", r"inductor", r""),
     ("ceramic_can", r"oscillator", r""),
+    ("tdson8_fused", r"mosfet", r"TDSON-?8-(?:59|U04)\b"),
     ("tdson8", r"mosfet", r"TDSON-?8\b"),
     ("qfn", r"", r"(?:QFN|DFN|(?<!TD)SON)(?![A-Z])"),
     ("gullwing", r"", r"SOIC|SSOP|MSOP|TSSOP|HTSSOP|\bSOP|\bSO\b|\bSO-\d|SO ?PowerPAD|SOT-?23|SC-?70|QFP"),

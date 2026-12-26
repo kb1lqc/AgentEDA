@@ -1,5 +1,5 @@
 # FTSH-105-01-L-DV-K-P: Samtec 2 x 5 header, 1.27 mm, SMT, keying shroud, pick and place pad. Sources: FTSH SMT catalog page F-226, recommended PCB layout rev H, product drawing rev FZ; read from the page images 2026-12-24.
-# Symbol Conn_02x05_Odd_Even from the KiCad library (NOTICE.md). Footprint from Ultra Librarian (FTSH-105-01-L-DV), pads edited from 0.762 x 2.794 to the drawing: Table 1 gives no alignment hole for -K or -P.
+# Symbol Conn_02x05_Odd_Even from the KiCad library (NOTICE.md). Footprint drawn by eda.libdraw from the land rows: Table 1 gives no alignment hole for -K or -P.
 # 3D model drawn by `eda.step draw` from the dimension rows; with the keying shroud, without the pick and place pad, which comes off after placing.
 
 [part]

@@ -6,7 +6,7 @@
 # not checked (no web access). Row scopes: rows without a restriction apply to every part; rows with dielectric = "X7R" /
 # "C0G" to every part of that dielectric; rows with parts = [...] only to the catalog values named there.
 # Shared rows: the land rows (land_*_020, land_*_030) from the -01A 1206 X7R sheet, DS p.28 (same rows as the GCM31M and GCM319
-# -01A sheets, p.27). Footprint: a 1.9 / b 1.1 / c 1.7 mm, chosen to fit both printed rows (a 1.9 is inside 1.8-2.0 and
+# -01A sheets, p.27). Footprint: a 1.95 / b 1.1 / c 1.7 mm, chosen to fit both printed rows (a 1.95 is inside 1.8-2.0 and
 # 1.9-2.1; b 1.1 is inside 0.9-1.2 and 1.0-1.3; c 1.7 is inside 1.5-1.7 and 1.7-1.9).
 #
 # Part decode (DS p.2, example GCM31B5C2E123FX01-00B): GCM series, 31 = 3216M (1206), B = T 1.25 mm (thickness code B),
@@ -27,7 +27,7 @@
 #   - X7R rows (tc_x7r, op_temp_x7r) are from the 1.6 mm X7R 1206 sheet GCM31CR71E475KA55-01A (DS p.2): used for the X7R
 #     catalog rows of this 1.25 mm directory. No X7R sheet exists for this thickness code (open item).
 #   - Land pattern: the -00B sheet's land table (DS p.29, 3.2x1.6, one row) prints a 2.2-2.4, b 0.8-0.9, c 1.0-1.4 mm.
-#     That row differs from the -01A rows used here (land_*_020/030). Footprint a 1.9 does NOT fit it. Not used: open item.
+#     That row differs from the -01A rows used here (land_*_020/030). Footprint a 1.95 does NOT fit it. Not used: open item.
 #   - Aging: not read on this sheet; not stored. Capacitance drift between -10 and 25 degC has no printed number.
 #   - Operating temperature range is a single row (-55 to 125 degC); no derating curve is printed.
 #   - Product URL: the reference sheet prints none; datasheet_url is where Murata serves the sheet (eda.fetch downloads it).
@@ -620,3 +620,10 @@ check_ambient = true
 # Second sheets the cites name in parentheses: where eda.fetch downloads them.
 [sources]
 "GCM31CR71E475KA55-01A-EN.pdf" = { url = "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM31CR71E475KA55-01A-EN_PDF_CERAMICCAPACITORSMD", sha256 = "87ece5c944c1c8178de10ba9fd8104632693922446e6828f68a54aa5844e87aa" }
+
+[model]
+draw        = "chip_capacitor"
+length      = "length_c0g"
+width       = "width_c0g"
+thickness_t = "thickness_t_c0g"
+dim_e       = "dim_e_c0g"

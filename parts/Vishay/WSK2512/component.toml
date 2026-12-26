@@ -1,4 +1,4 @@
-# Open item: no pin-1 marker in the vendor footprint (none added; the part is symmetric about its centre); check the orientation in KiCad.
+# Footprint drawn by eda.libdraw with a pin 1 dot; the part itself is symmetric about its centre.
 [part]
 value          = "WSK2512"
 series         = "resistor"                  # value and tolerance are design inputs; calc.mpn(value, tol_code) gives the part number

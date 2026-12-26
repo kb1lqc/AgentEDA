@@ -43,33 +43,25 @@ You can also just ask: "which parts have no datasheet URL?", "what is left to re
 
 ## 3. Add a part
 
-You download the vendor symbol, footprint and STEP in your browser (the vendor sites need your login). Then drag the
-datasheet PDF into the prompt (in most terminals that pastes its file path; a URL works too, and is optional if you
-drop the PDF):
+Drag the datasheet PDF into the prompt (in most terminals that pastes its file path; a URL works too, and is optional if you
+drop the PDF). That is all: the symbol, the footprint and the 3D model are drawn from the datasheet, so there is nothing to download from a
+library site.
 
 ```
 > /import-part TexasInstruments INA821IDGK  [PDF dragged here: '/Users/you/Downloads/INA821 datasheet.pdf']
 
-Found INA821IDGK.zip in ~/Downloads; unzipping to docs/vendor/INA821IDGK/. Copying the datasheet into docs/datasheets/.
+Copied the datasheet into docs/datasheets/.
 PASS: eda.check INA821IDGK. The part is unreviewed.
-- <n> parameter rows, <n> pin functions and the land pattern were written by script; the datasheet's text and the
+- <n> parameter rows, <n> pins and the land pattern were written by script; the datasheet's text and the
   picture of the page agree on every number. They are unreviewed like any new row.
+- The scripts drew the symbol, the footprint and the 3D model from those rows, 4.90 x 3.00 x 1.10 mm (outline DS PDF p.40).
 - The script asked <n> questions; I answered <n> from the page and kept <n> as a rule for Texas Instruments parts.
 - One is yours: <question>.
-- No STEP file came with it: the script drew the 3D model from the package outline (DS PDF p.40), 4.90 x 3.00 x 1.10 mm. Its size rows are unreviewed.
-- The table prints a pin type that disagrees with the symbol on pins 2 and 3; I kept the symbol's and noted why.
+- The table prints a pin type that disagrees with the pin's description on pin 4; I took the description's and noted why.
 Next: /review INA821IDGK
 ```
-In a cloud session, give the datasheet URL and upload the vendor zip (or the files one by one):
-
-```
-> /import-part TexasInstruments INA821IDGK https://www.ti.com/lit/ds/symlink/ina821.pdf  [uploaded: ul_INA821IDGK.zip]
-
-Downloaded the datasheet. Filed the zip: symbol OK, footprint OK, no STEP file (the import draws one).
-...
-```
-If anything is missing, Claude names exactly what to get ("the KiCad 6+ footprint of the DGK0008A package"; a vendor
-zip holding only KiCad 5 `.lib` files does not do), and you upload just that.
+In a cloud session, give the datasheet URL or upload the PDF. If a datasheet prints no land pattern, Claude uses the maker's own land
+pattern document and says so. For a kind of package the scripts have never drawn, Claude teaches them that kind first and shows you a picture.
 
 (`<n>` stands for the counts Claude reports on a real import.) If your client attaches the PDF without giving Claude
 a file path, Claude says so and asks for the path or a URL, because the scripts read the file from disk. You can say it in words
@@ -435,9 +427,8 @@ Claude reports failures in plain words with what it tried. Common ones:
 
 | Claude says | What it means and what to do |
 |---|---|
-| "I need the vendor files for <Value>" | Download the symbol, footprint and STEP, then tell Claude where they are. |
+| "The sheet prints no land pattern (or no package outline) for <Value>" | Claude needs the maker's own drawing of it: drop that PDF, or give its URL. |
 | "The part already exists" | Edit it, or pick another name. |
-| "More than one symbol or footprint in the vendor folder" | Tell Claude which to use. |
 | "No page evidence: datasheet missing" | Claude could not download the PDF. Drag the datasheet PDF into the prompt, or give a working URL. |
 | "I got the PDF but no file path" | Your client attached the PDF without a path, and the scripts read files from disk. Give Claude the path (for example `~/Downloads/<file>.pdf`) or a URL. |
 | "A different PDF is already filed under that name" | Tell Claude which one is right; it will not overwrite one datasheet with another. |

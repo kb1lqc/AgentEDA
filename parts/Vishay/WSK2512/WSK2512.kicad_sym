@@ -1,10 +1,11 @@
 (kicad_symbol_lib
 	(version 20251024)
-	(generator "kicad_symbol_editor")
+	(generator "agenteda")
 	(generator_version "10.0")
 	(symbol "WSK2512"
 		(pin_names
-			(offset 0.762)
+			(offset 0.254)
+			(hide yes)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -12,22 +13,22 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "R"
-			(at 0 7.62 0)
+			(at 0 4.318 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
-					(size 1.524 1.524)
+					(size 1.27 1.27)
 				)
 			)
 		)
 		(property "Value" "WSK2512"
-			(at 0 5.08 0)
+			(at 0 -5.08 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
-					(size 1.524 1.524)
+					(size 1.27 1.27)
 				)
 			)
 		)
@@ -39,7 +40,6 @@
 			(effects
 				(font
 					(size 1.27 1.27)
-					(italic yes)
 				)
 			)
 		)
@@ -51,11 +51,10 @@
 			(effects
 				(font
 					(size 1.27 1.27)
-					(italic yes)
 				)
 			)
 		)
-		(property "Description" "WSK2512 series 4-terminal (Kelvin) Power Metal Strip current-sense resistor, 2512, 0.005 to 0.2 ohm"
+		(property "Description" "0.005 to 0.2 ohm (decade values) +/-0.1 % / +/-0.5 % / +/-1.0 % 1 W 4-terminal (Kelvin) Power Metal Strip current-sense resistor series, 2512"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66,17 +65,7 @@
 				)
 			)
 		)
-		(property "ki_locked" ""
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "ki_keywords" "WSK2512 shunt Kelvin current sense"
+		(property "ki_keywords" "current sense resistor WSK2512 2512 4-terminal Kelvin Power Metal Strip"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98,78 +87,18 @@
 				)
 			)
 		)
-		(property "Manufacturer_Name" "Vishay Dale"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer_Part_Number" "WSK2512 series: part number set by value and tolerance (calc.mpn)"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-				(hide yes)
-			)
-		)
-		(symbol "WSK2512_0_1"
+		(symbol "WSK2512_1_1"
 			(polyline
 				(pts
-					(xy -5.08 2.54) (xy -5.08 -5.08)
+					(xy -3.81 0)
+					(xy -3.175 1.016)
+					(xy -1.905 -1.016)
+					(xy -0.635 1.016)
+					(xy 0.635 -1.016)
+					(xy 1.905 1.016)
+					(xy 3.175 -1.016)
+					(xy 3.81 0)
 				)
-				(stroke
-					(width 0.127)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -5.08 0) (xy -3.81 0)
-				)
-				(stroke
-					(width 0.127)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -5.08 -5.08) (xy 5.08 -5.08)
-				)
-				(stroke
-					(width 0.127)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -3.81 0) (xy -3.81 -2.54)
-				)
-				(stroke
-					(width 0.127)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center -3.81 -1.27)
-				(radius 0.127)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -180,163 +109,9 @@
 			)
 			(polyline
 				(pts
-					(xy -3.81 -2.54) (xy -5.08 -2.54)
+					(xy -5.08 0)
+					(xy -3.81 0)
 				)
-				(stroke
-					(width 0.127)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -2.286 -1.27) (xy -3.81 -1.27)
-				)
-				(stroke
-					(width 0.127)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -2.286 -1.27) (xy -1.778 -0.508)
-				)
-				(stroke
-					(width 0.127)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -1.778 -0.508) (xy -1.27 -2.032)
-				)
-				(stroke
-					(width 0.127)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -1.27 -2.032) (xy -0.762 -0.508)
-				)
-				(stroke
-					(width 0.127)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -0.762 -0.508) (xy -0.254 -2.032)
-				)
-				(stroke
-					(width 0.127)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -0.254 -2.032) (xy 0.254 -0.508)
-				)
-				(stroke
-					(width 0.127)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.254 -0.508) (xy 0.762 -2.032)
-				)
-				(stroke
-					(width 0.127)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 -2.032) (xy 1.27 -0.508)
-				)
-				(stroke
-					(width 0.127)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -0.508) (xy 1.778 -2.032)
-				)
-				(stroke
-					(width 0.127)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.778 -2.032) (xy 2.286 -1.27)
-				)
-				(stroke
-					(width 0.127)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.81 0) (xy 3.81 -2.54)
-				)
-				(stroke
-					(width 0.127)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.81 -1.27) (xy 2.286 -1.27)
-				)
-				(stroke
-					(width 0.127)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 3.81 -1.27)
-				(radius 0.127)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -347,10 +122,11 @@
 			)
 			(polyline
 				(pts
-					(xy 5.08 2.54) (xy -5.08 2.54)
+					(xy 3.81 0)
+					(xy 5.08 0)
 				)
 				(stroke
-					(width 0.127)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -359,38 +135,52 @@
 			)
 			(polyline
 				(pts
-					(xy 5.08 0) (xy 3.81 0)
+					(xy -5.08 -2.54)
+					(xy -3.81 -2.54)
+					(xy -3.81 0)
 				)
 				(stroke
-					(width 0.127)
+					(width 0.1524)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
+			(circle
+				(center -3.81 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
 			(polyline
 				(pts
-					(xy 5.08 -2.54) (xy 3.81 -2.54)
+					(xy 5.08 -2.54)
+					(xy 3.81 -2.54)
+					(xy 3.81 0)
 				)
 				(stroke
-					(width 0.127)
+					(width 0.1524)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 5.08 -5.08) (xy 5.08 2.54)
-				)
+			(circle
+				(center 3.81 0)
+				(radius 0.254)
 				(stroke
-					(width 0.127)
+					(width 0)
 					(type default)
 				)
 				(fill
-					(type none)
+					(type outline)
 				)
 			)
 			(pin passive line

@@ -1155,5 +1155,61 @@ conditions = ""
 cite       = "DS PDF p.40, Package Outline DGK0008A, 1.1 MAX"
 
 [model]
+draw = "gullwing"
 length = "lead_span"
 width = "body_l"
+
+[param.lead_w]
+name       = "Lead width"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.25
+max        = 0.38
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.40, Package Outline DGK0008A, 8X 0.38 / 0.25"
+origin     = "script"
+
+[param.body_w]
+name       = "Body width, across the lead rows"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.9
+max        = 3.1
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.40, Package Outline DGK0008A, 3.1 / 2.9 NOTE 4"
+origin     = "script"
+
+[param.foot_l]
+name       = "Lead foot length"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.4
+max        = 0.7
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.40, Package Outline DGK0008A, 0.7 / 0.4"
+origin     = "script"
+
+[param.lead_t]
+name       = "Lead thickness"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.13
+max        = 0.23
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.40, Package Outline DGK0008A, 0.23 / 0.13"
+origin     = "script"
+
+[param.stand_off]
+name       = "Gap under the body"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.05
+max        = 0.15
+unit       = "mm"
+conditions = ""
+cite       = "DS PDF p.40, Package Outline DGK0008A, 0.15 / 0.05"
+origin     = "script"

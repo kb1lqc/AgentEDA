@@ -30,9 +30,43 @@ Example: a Texas Instruments INA821 in the VSSOP-8 package.
 
 The `/import-part TexasInstruments INA821IDGK https://www.ti.com/lit/ds/symlink/ina821.pdf` steps, in order:
 
-**a. Get the files.** Locally the engineer saves the vendor symbol, footprint and STEP in `~/Downloads` (or tells
-Claude where they are); in a cloud session they upload them (a zip, or the files one by one), which gives file paths.
-File them with one command, zips and loose files alike:
+**a. Get the datasheet.** It is all an import needs: symbol, footprint and 3D model are drawn from its rows (section 17).
+The datasheet PDF is usually dragged into the prompt (or uploaded), which gives a file path (any location, spaces and
+parentheses allowed): pass it as `--datasheet-pdf` and `newpart` copies it into `docs/datasheets/`. With only a URL,
+download the PDF first (and record the URL: `eda.fetch` gets it again on any other machine). A PDF with no usable
+path (an inline attachment) cannot be used by the scripts: ask for the path or the URL.
+
+**b. Create the template and index the datasheet.**
+```
+.venv/bin/python -m eda.newpart part TexasInstruments INA821IDGK --datasheet-url https://www.ti.com/lit/ds/symlink/ina821.pdf --datasheet-pdf docs/datasheets/ina821.pdf
+```
+Output with the test datasheet in `tests/fixtures` (`Acme GOOD1`):
+```
+component.toml | OK | template written; eda.check rejects it until filled
+datasheet | OK | indexed docs/datasheets/good.pdf: summary: OK=3 UNSURE=13 FAIL=0 complete=false not_found=[esd,thermal,...]
+footprint | OK | eda.intake fill draws it from the datasheet
+lifecycle.toml | OK | rev 1 Draft
+pins | OK | eda.intake fill reads them from the datasheet's pin table
+step | OK | eda.intake fill draws it from the datasheet
+symbol | OK | eda.intake fill draws it from the datasheet
+PASS: newpart Acme/GOOD1, 0 FAIL
+```
+`--datasheet-url` and `--datasheet-pdf` are each optional but at least one is required; without a URL `datasheet_url`
+stays empty (an open item in `eda.check`). A PDF dropped from outside the repo, such as
+`~/Downloads/INA 821 (rev D).pdf`, is copied to `docs/datasheets/INA_821__rev_D_.pdf` (characters outside
+`A-Za-z0-9_.+-` become `_`), and the output line reads `datasheet | OK | copied and indexed docs/datasheets/...`. An
+existing file of that name with different content is a FAIL.
+
+With `--datasheet-pdf` the script indexes the PDF into `out/ds/<Value>/` and writes `datasheet_file = "docs/datasheets/good.pdf"` into the
+template; without the option `datasheet_file` is a placeholder. A missing or non-PDF file stops it, and a PDF with no text layer is `UNSURE`.
+Failures write nothing:
+```
+datasheet | FAIL | docs/datasheets/nope.pdf: file missing
+FAIL: newpart Acme/GOOD2, 1 FAIL
+```
+Set `category`, `package` and `description` next, then run `eda.intake fill` (section 17). Every other value in the new file is empty.
+
+**Files the engineer gives unasked.** Never ask for them. When a symbol, footprint or STEP file is given anyway, zips and loose files are filed with
 ```
 .venv/bin/python -m eda.vendor INA999 /path/to/ul_INA999.zip /path/to/DGK0008A.step
 ```
@@ -44,59 +78,10 @@ footprint | OK | docs/vendor/INA999/ul_INA999/KiCad/footprints.pretty/DGK0008A-N
 step | OK | docs/vendor/INA999/DGK0008A.step
 PASS: docs/vendor/INA999/ is ready for eda.newpart part
 ```
-A zip goes into its own new directory (a member with an absolute path or `..` is refused, nothing is written); the
-contents are data, never run. The kind lines apply `eda.newpart`'s rules for the vendor folder: one `.kicad_sym`; one
-`.kicad_mod` (among several, the one whose name ends `-N`); zero or one `.step` (none is `UNSURE`: `eda.intake fill` then draws one, section 17).
-`FAIL | several: ...` means delete the unwanted copies from `docs/vendor/<Value>/`; `FAIL | only KiCad 5 files (...):
-ask for a KiCad 6+ export` means the vendor download was the legacy format. When the vendor offers its KiCad files
-without a login you may download them yourself (to a temporary path, then `eda.vendor`); otherwise ask the engineer,
-naming exactly which files are missing.
-
-The datasheet PDF is usually dragged into the prompt (or uploaded), which gives a file path (any location, spaces and
-parentheses allowed): pass it as `--datasheet-pdf` and `newpart` copies it into `docs/datasheets/`. With only a URL,
-download the PDF first (and record the URL: `eda.fetch` gets it again on any other machine). A PDF with no usable
-path (an inline attachment) cannot be used by the scripts: ask for the path or the URL.
-
-**b. Create the template, indexing the datasheet and checking the pins against it.**
-```
-.venv/bin/python -m eda.newpart part TexasInstruments INA821IDGK --datasheet-url https://www.ti.com/lit/ds/symlink/ina821.pdf --datasheet-pdf docs/datasheets/ina821.pdf
-```
-Output below is from the 3-pin test symbol and the test datasheet in `tests/fixtures` (`Acme GOOD1`), since the real
-datasheets are not on this machine:
-```
-component.toml | OK | template written; eda.check rejects it until filled
-datasheet | OK | indexed docs/datasheets/good.pdf: summary: OK=3 UNSURE=13 FAIL=0 complete=false not_found=[esd,thermal,...]
-footprint | OK | docs/vendor/GOOD1/GOOD1.kicad_mod -> GOOD1.kicad_mod
-pins | OK | 3 OK, 0 UNSURE, 0 FAIL from the symbol; fill function and cite from the DS pin table
-step | UNSURE | no STEP: step = "none"; eda.intake fill draws one from the datasheet sizes
-symbol | OK | docs/vendor/GOOD1/GOOD1.kicad_sym -> GOOD1.kicad_sym
-PASS: newpart Acme/GOOD1, 0 FAIL
-```
-`--datasheet-url` and `--datasheet-pdf` are each optional but at least one is required; without a URL `datasheet_url`
-stays empty (an open item in `eda.check`). A PDF dropped from outside the repo, such as
-`~/Downloads/INA 821 (rev D).pdf`, is copied to `docs/datasheets/INA_821__rev_D_.pdf` (characters outside
-`A-Za-z0-9_.+-` become `_`), and the output line reads `datasheet | OK | copied and indexed docs/datasheets/...`. An
-existing file of that name with different content is a FAIL.
-
-With `--datasheet-pdf` the script indexes the PDF into `out/ds/<Value>/`, checks every pin name and number against the
-datasheet's Pin Functions table (a pin that matches is `OK`, the rest `UNSURE` for Claude to check by eye) and writes
-`datasheet_file = "docs/datasheets/good.pdf"` into the template. Without the option the pins are all `UNSURE`
-(`pins | UNSURE | 0 OK, 8 UNSURE ...`) and `datasheet_file` is a placeholder. A missing or non-PDF file stops it, and
-a PDF with no text layer is `UNSURE` (pins unchecked). `UNSURE` is a to-do for Claude, not an error. Failures write
-nothing:
-```
-datasheet | FAIL | docs/datasheets/nope.pdf: file missing
-vendor | FAIL | missing: docs/vendor/GOOD2/ (put the vendor .kicad_sym, .kicad_mod and .step there first)
-FAIL: newpart Acme/GOOD2, 2 FAIL
-```
-The new `component.toml` has every value empty except the pin names, numbers and types copied from the symbol:
-```toml
-# status: OK parsed cleanly, unique, and matched on a DS pin-table line
-[[pin]]
-number   = "1"
-name     = "OUT"
-type     = "output"
-```
+`eda.newpart` then uses them in place of a drawing (pins of a given symbol are checked against the Pin Functions table: `OK`, or `UNSURE` for
+Claude to check by eye); a kind that was not given is drawn. A zip goes into its own new directory (a member with an absolute path or `..` is
+refused, nothing is written); the contents are data, never run. `FAIL | several: ...` means delete the unwanted copies. Such files stay under
+their owner's terms: list the part in `NOTICE.md`, or better, compare them with the drawing (`eda.libdraw compare`) and keep the drawing.
 
 **c. Find the tables in the datasheet** (`newpart` already did this; rerun it to add figures with `--figures`, or after
 replacing the PDF).
@@ -610,7 +595,7 @@ the engineer's stamp: if it does not appear, stop and tell the engineer, and do 
 
 | Output | Meaning and fix |
 |---|---|
-| `vendor FAIL: missing: docs/vendor/<Value>/` | Put the vendor files there first (section 2a). |
+| `footprint UNCHECKED: not drawn: ...` from `eda.intake fill` | A row is missing: answer the question it lists, then run `fill` again (section 17). |
 | `directory FAIL: ... already exists` | The part exists. Edit it, or pick another `<Value>`. |
 | `symbol FAIL: ambiguous: a.kicad_sym, b.kicad_sym` | Keep one file of each kind in the vendor folder. |
 | `pin 1: missing 'function'` from `eda.check` | The template is not filled yet; fill from the pin table. |
@@ -1099,16 +1084,19 @@ After `eda.newpart part`, one command fills what scripts can settle and lists th
 Output of a fresh import of that part (into a copy of the repository, `category`, `package` and `description` filled
 first), about 4 s:
 ```
-rows | 69 new | 85 printed rows read, 15 need judgement
-pins | 10 filled | 0 need judgement
+rows | 68 new | 85 printed rows read, 17 need judgement
+pins | 10 read | from the datasheet's pin table
+pins | 0 filled | 0 need judgement
 land | 5 rows | map written
+symbol | OK | drew it
+footprint | OK | drew it
 size | 7 rows | height, lead_span, body_l, body_w, foot_l, lead_t, stand_off
-step | DIFF | seated: lowest point at z = -2.46 mm, not on the board; lies flat with rotate (xyz 90 0 90) ...
+step | UNCHECKED | step = "none"
 14 x 6.6 Timing Requirements (SPI) | at what temperature do the limits of this table hold?
     983a65 p.7 | SPI bit frequency, fSPI | - / - / 10 MHz
     ...
+1 x 3D model | drawing it as gullwing (eda/step_shapes.py) still needs the rows lead_w; lead_w: the page image reads '?' where the text says '0.17' (lead_w)
 1 x component.toml | which pins does each of these rows limit?
-19 open questions, 6 different
 ```
 Fill `category` before the first run: it decides whether the part has sister parts (below). `fill --dry-run` writes
 nothing. A row, pin field or land map that exists is never touched, so it can be run again after every answer.
@@ -1129,6 +1117,9 @@ The questions are the only part that needs you. Answer each kind once:
 | `what kind of table is this?` | `eda.intake rule <Value> kind "<table title>" abs_max\|rec_op\|electrical\|thermal\|mechanical\|skip` |
 | `unknown unit '..'` | `eda.intake rule <Value> unit "<printed>" <unit>` |
 | `the page image reads .. where the text says ..`, `several lines`, `between two columns`, `same labels` | Read the crop and write that row by hand (no `origin`); it leaves the list at the next fill |
+| `no pin table the script can read`, `a number column per package`, `read .. pins of ..` | Write the `[[pin]]` rows (number, name, type, function, cite) from the page image, then run `fill` again: it draws the rest |
+| `the I/O column says .. is this pin ..?`, `active low: .. a bar over the name?`, `the package has no pin 16` | Read the page; correct the `[[pin]]` row it wrote (`~{CS}` for a bar), then run `fill` again and it redraws the symbol |
+| `footprint ... cannot be drawn yet` | Write the `[land]` rows it names from the land pattern drawing; for a new kind of package add its layout to `eda/libdraw.py` |
 | `which pins does each of these rows limit?` and the other `component.toml` ones | Fill `check_pins`, `check_ambient`, `[ratings]` or the `[part]` fields |
 | a row that needs no entry (text of a figure, a duplicate) | `eda.intake drop <Value> <id> ... --why "<reason>"` |
 
@@ -1142,7 +1133,8 @@ The readers can be run alone; none of these write anything:
 - `.venv/bin/python -m eda.extract.rows <pdf> [--pages a-b] [--package text] [--out json]`: every parameter table row with
   its cells, unit, conditions and state, `READY` or `ASK` with the reasons.
 - `.venv/bin/python -m eda.extract.ink <pdf> <page> <x0> <y0> <x1> <y1>`: what the picture of one box reads as.
-- `.venv/bin/python -m eda.extract.pins <Value>`: function and cite per pin, from the row that holds its number and name.
+- `.venv/bin/python -m eda.extract.pins <Value>`: function and cite per pin, from the row that holds its number and name. For a part
+  without `[[pin]]` rows `eda.intake fill` takes the pins themselves from the table, all or none: every number once, and seen in the page image too.
 - `.venv/bin/python -m eda.extract.land <Value>`: land rows from the datasheet's land pattern drawing: Texas Instruments
   drawings by their printed counts (`8X (0.45)`), others (ST, Microchip) by measuring the drawn pads. The library
   footprint is not looked at, so `eda.kicad.land_check` stays an independent check.
@@ -1161,6 +1153,28 @@ axes and curves; add a graph number and x values to read every curve there:
 ```
 Which curve is which is your judgement: compare the order of the curves with their labels on the page image, then
 write the rows with `curve = true`. `NOT READ` gives the reason; a graph stored as a picture is not listed.
+
+**Symbols and footprints.** `eda.intake fill` draws them when they are not there, and redraws one that `eda.libdraw` drew when its rows changed. A
+file with another origin is only compared (`DIFF` is a question). By hand:
+```
+.venv/bin/python -m eda.libdraw symbol GCM188
+.venv/bin/python -m eda.libdraw footprint GCM319 --dry-run
+.venv/bin/python -m eda.libdraw model GCM188
+.venv/bin/python -m eda.libdraw compare INA229AIDGS /path/to/other.kicad_mod
+```
+```
+GCM319 | footprint | would be drawn | 2 differences
+    pad 1: 1.1 x 1.7 at -1.525, 0 | was 1.1 x 1.7 at -1.5, 0
+```
+- `symbol` draws from the `[[pin]]` rows. The pins of a new part are placed by kind (two terminals, MOSFET, box with supplies and inputs left, outputs right);
+  a part that has a symbol keeps the place of every pin, so sheets that use it stay connected.
+- `footprint` draws from the `[land]` rows: chip parts, two or four rows of leads, an exposed pad (with its mask opening), four-terminal shunts,
+  a TDSON-8 with drain tab, two-row pin headers, SMB diodes from their solder pad limits. A missing row is refused, never copied from the old file.
+- `model` replaces a maker's 3D model by one drawn from the size rows (below), reading the rows it lacks from the package outline.
+- `compare` lists pins or pads that differ from another file. The datasheet page decides, not the other file.
+
+What no datasheet prints (text, silkscreen, courtyard) is a drawing choice in `eda/libdraw.py`. A new kind of package gets its own function there, with a test in
+`tests/test_libdraw.py`; look at it once rendered. A redrawn footprint makes a reviewed one `stale`.
 
 **3D models.** `.venv/bin/python -m eda.step [<Value> ...]` reads each STEP file (units, assembly positions, body box after the
 footprint's own turn and offset) and compares it with the part's body rows and pads:
@@ -1203,7 +1217,7 @@ The optional `[model]` table of a part steers the check. It names rows, never nu
 
 `.venv/bin/python -m eda.step draw <Value>` draws the model itself, for a part whose maker gives no usable model or one that may not be shared in
 this repository. The shapes are in `eda/step_shapes.py`, each with the rows it reads: `chip_capacitor`, `chip_resistor`, `kelvin_strip` (four-terminal
-current-sense resistor), `j_bend` (SMA, SMB, SMC diodes), `molded_inductor`, `ceramic_can` (oscillator), `gullwing` (SOIC, SSOP, MSOP, SOT-23, QFP), `qfn`, `tdson8`, `smt_header_keyed`, `rj45_jack`, `vhdci_vertical`, `vhdci_right_angle` and
+current-sense resistor), `j_bend` (SMA, SMB, SMC diodes), `molded_inductor`, `ceramic_can` (oscillator), `gullwing` (SOIC, SSOP, MSOP, SOT-23, QFP), `qfn`, `tdson8`, `tdson8_fused` (three source leads in one strap), `smt_header_keyed`, `rj45_jack`, `vhdci_vertical`, `vhdci_right_angle` and
 `stacked_frame` (two chip capacitors in a metal frame, `eda/step_draw.py`). Sizes are nominal: the typ, else the middle of min and max, else the one
 limit printed (`stacked_frame`: the highest height). Terminals stand where the footprint has its pads, so the footprint file does not
 change. What the datasheet does not dimension is a drawing choice in those files, never a row. It never replaces a file it did not draw: move a

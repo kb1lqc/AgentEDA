@@ -8,5 +8,5 @@ Licences:
 - Scripts, documents, skills and part data (everything not named below): Apache License 2.0, see LICENSE.
 - Circuit blocks, everything in blocks/: CERN Open Hardware Licence Version 2 - Permissive (CERN-OHL-P-2.0), see blocks/LICENSE.
 - Library files from the KiCad libraries: CC-BY-SA 4.0 with the KiCad libraries exception. They are listed in NOTICE.md.
-- Symbols, footprints and 3D models from a manufacturer or a library vendor, listed in NOTICE.md: not covered by the licences above. They stay under their
+- A few 3D models from a manufacturer or a library vendor, listed in NOTICE.md: not covered by the licences above. They stay under their
   owners' terms until they are replaced by files drawn here from the datasheets.

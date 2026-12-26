@@ -1,6 +1,6 @@
 # LM656x5-Q1: Texas Instruments 65 V automotive synchronous buck converters, 2.5 / 3.5 / 4.5 A. Source: SNVSCH2A, May 2025, read 2026-12-25.
 # The three current options are in variants.toml (current limits and output current); all other rows are shared.
-# Symbol and footprint drawn by script from this datasheet (Ultra Librarian files not available), not vendor files: Figure 5-1 and Table 5-1,
+# Symbol and footprint drawn by script from this datasheet: Figure 5-1 and Table 5-1,
 # land pattern p.61, stencil p.62. The pads were compared with the drawing's own vector outlines. No thermal vias in the footprint (p.61 shows six).
 # 3D model drawn by `eda.step draw` from the dimension rows.
 # Open items: the graphs of pp.10-11 are not stored; RDS(on) and most supply currents are printed as typical only, with no maximum.

@@ -2050,3 +2050,106 @@ max        = 5.61
 unit       = "mm"
 conditions = ""
 cite       = "DS p.12, Figure 1 Outline PG-TDSON-8, D3"
+
+[param.length]
+name       = "Package length, E"
+kind       = "mechanical"
+scope      = "na"
+min        = 5.7
+max        = 6.1
+unit       = "mm"
+conditions = ""
+cite       = "DS p.12, Figure 1 Outline PG-TDSON-8, E"
+
+[param.body_w]
+name       = "Body width, D"
+kind       = "mechanical"
+scope      = "na"
+min        = 4.8
+max        = 5.35
+unit       = "mm"
+conditions = ""
+cite       = "DS p.12, Figure 1 Outline PG-TDSON-8, D"
+
+[param.lead_t]
+name       = "Lead thickness, c"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.15
+max        = 0.35
+unit       = "mm"
+conditions = ""
+cite       = "DS p.12, Figure 1 Outline PG-TDSON-8, c"
+
+[param.lead_w]
+name       = "Lead width, b"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.26
+max        = 0.54
+unit       = "mm"
+conditions = ""
+cite       = "DS p.12, Figure 1 Outline PG-TDSON-8, b"
+
+[param.gate_l]
+name       = "Gate lead length, L1"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.69
+max        = 0.9
+unit       = "mm"
+conditions = ""
+cite       = "DS p.12, Figure 1 Outline PG-TDSON-8, L1"
+
+[param.source_w]
+name       = "Source strap width, D2"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.94
+max        = 3.25
+unit       = "mm"
+conditions = ""
+cite       = "DS p.12, Figure 1 Outline PG-TDSON-8, D2"
+
+[param.source_l]
+name       = "Source strap length, E2"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.69
+max        = 0.9
+unit       = "mm"
+conditions = ""
+cite       = "DS p.12, Figure 1 Outline PG-TDSON-8, E2"
+
+[param.lead_l]
+name       = "Drain lead length, L"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.45
+max        = 0.72
+unit       = "mm"
+conditions = ""
+cite       = "DS p.12, Figure 1 Outline PG-TDSON-8, L"
+
+[param.tab_w]
+name       = "Drain tab width, D1"
+kind       = "mechanical"
+scope      = "na"
+min        = 3.7
+max        = 4.4
+unit       = "mm"
+conditions = ""
+cite       = "DS p.12, Figure 1 Outline PG-TDSON-8, D1"
+
+[param.tab_l]
+name       = "Drain tab length without its leads, E1"
+kind       = "mechanical"
+scope      = "na"
+min        = 3.4
+max        = 3.76
+unit       = "mm"
+conditions = ""
+cite       = "DS p.12, Figure 1 Outline PG-TDSON-8, E1"
+
+[model]
+draw = "tdson8_fused"

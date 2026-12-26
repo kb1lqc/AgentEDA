@@ -940,3 +940,6 @@ note       = "Assembly acceptance criterion, not a circuit limit."
 # Second sheets the cites name in parentheses: where eda.fetch downloads them.
 [sources]
 "GCM1555C1H101FA16-01A-EN.pdf" = { url = "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM1555C1H101FA16-01A-EN_PDF_CERAMICCAPACITORSMD", sha256 = "cd97b208daae0aea15da8da90690e3e12f9a5bd7875dc0f67513f9ab967f413a" }
+
+[model]
+draw = "chip_capacitor"

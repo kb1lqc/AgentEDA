@@ -41,10 +41,10 @@ def test_unsafe_zip_writes_nothing(tmp_path, capsys):
     assert not (tmp_path / "docs").exists() and not (tmp_path / "evil.kicad_sym").exists()
 
 
-def test_kicad5_only_and_missing_files_are_named(tmp_path, capsys):
+def test_what_is_missing_is_drawn(tmp_path, capsys):
     z = make_zip(tmp_path / "old.zip", {"lib/X2.lib": "EESchema-LIBRARY", "lib/X2.mod": "PCBNEW-LibModule"})
-    assert vendor.main(["X2", str(z)], root=tmp_path) == 1
+    assert vendor.main(["X2", str(z)], root=tmp_path) == 0
     out = capsys.readouterr().out
-    assert "symbol | FAIL | only KiCad 5 files (X2.lib, X2.mod): ask for a KiCad 6+ export" in out
-    assert 'step | UNSURE | none: step = "none"; eda.intake fill draws one from the datasheet sizes' in out
-    assert "FAIL: docs/vendor/X2/ is not ready for eda.newpart part" in out
+    assert "symbol | OK | none (KiCad 5 files are not used: X2.lib, X2.mod); eda.intake fill draws it from the datasheet" in out
+    assert "step | OK | none; eda.intake fill draws it from the datasheet" in out
+    assert "PASS: docs/vendor/X2/ is ready for eda.newpart part" in out

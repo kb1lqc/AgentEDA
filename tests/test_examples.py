@@ -25,8 +25,9 @@ def test_series_part_numbers_section3(tmp_path):
 
 
 def test_new_part_section2(tmp_path):
-    rc, lines = newpart.new_part("TI", "FOO", "https://x.com/a.pdf", root=tmp_path)
-    assert rc == 1 and lines[0].startswith("vendor | FAIL | missing: docs/vendor/FOO/")
+    rc, lines = newpart.new_part("TI", "FOO", "https://x.com/a.pdf", root=tmp_path)  # a datasheet is all it takes
+    assert rc == 0 and "symbol | OK | eda.intake fill draws it from the datasheet" in lines and not (tmp_path / "docs/vendor").exists()
+    assert "[[pin]]\n" not in (tmp_path / "parts/TI/FOO/component.toml").read_text()
     src = ROOT / "parts" / "TexasInstruments" / "INA821IDGK"
     vend = tmp_path / "docs" / "vendor" / "INA821COPY"
     vend.mkdir(parents=True)
@@ -35,7 +36,7 @@ def test_new_part_section2(tmp_path):
     rc, lines = newpart.new_part("TexasInstruments", "INA821COPY", "https://www.ti.com/lit/ds/symlink/ina821.pdf",
                                  root=tmp_path)
     assert rc == 0
-    assert "step | UNSURE | no STEP: step = \"none\"; eda.intake fill draws one from the datasheet sizes" in lines
+    assert "step | OK | eda.intake fill draws it from the datasheet" in lines
     assert lines[-1] == "PASS: newpart TexasInstruments/INA821COPY, 0 FAIL"
     text = (tmp_path / "parts" / "TexasInstruments" / "INA821COPY" / "component.toml").read_text()
     assert 'number   = "1"\nname     = "-IN"\ntype     = "input"' in text

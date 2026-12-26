@@ -180,7 +180,7 @@ def test_every_drawn_part_asks_only_for_the_rows_its_shape_names():
 
 @pytest.mark.parametrize("category, package, shape", [
     ("resistor_thick_film", "0603 (1608 metric)", "chip_resistor"), ("capacitor_mlcc", "1608M (0603)", "chip_capacitor"),
-    ("tvs_diode", "DO-214AA (SMB J-Bend)", "j_bend"), ("mosfet", "PG-TDSON-8-59", "tdson8"), ("regulator", "WQFN-20", "qfn"),
+    ("tvs_diode", "DO-214AA (SMB J-Bend)", "j_bend"), ("mosfet", "PG-TDSON-8-59", "tdson8_fused"), ("mosfet", "PG-TDSON-8 (SuperSO8)", "tdson8"), ("regulator", "WQFN-20", "qfn"),
     ("amplifier", "SOT-23-5", "gullwing"), ("microcontroller", "LQFP144", "gullwing"), ("regulator", "SOT-223", None), ("connector_usb_c", "USB4105", None)])
 def test_shape_of_a_package(category, package, shape):
     assert step_shapes.pick(category, package) == shape

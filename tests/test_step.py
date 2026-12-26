@@ -1,5 +1,6 @@
 """eda.step reads model sizes from STEP text alone; the numbers here came from OpenCASCADE on the same files."""
 
+import re
 import shutil
 from pathlib import Path
 
@@ -10,15 +11,20 @@ from eda.part import ROOT, find, part_dirs, read_toml
 
 # (lowest corner, highest corner) in mm of the model as it stands in the file
 GOLDEN = {
-    "ISC035N10NM5LF2": ((-3.11, -2.705, 0), (3.11, 2.705, 1.01)),
-    "GCM155": ((-0.521, -0.279, 0), (0.521, 0.279, 0.559)),
-    "GCM32E": ((-1.676, -1.321, 0), (1.676, 1.321, 2.642)),
-    "ERJ-8ENF": ((-1.6, -0.8, 0), (1.6, 0.8, 0.711)),
+    "ISC035N10NM5LF2": ((-2.95, -2.603, 0), (2.95, 2.603, 1.05)),
+    "GCM155": ((-0.5, -0.25, 0), (0.5, 0.25, 0.5)),
+    "GCM32E": ((-1.6, -1.25, 0), (1.6, 1.25, 2.5)),
+    "ERJ-8ENF": ((-1.6, -0.8, 0), (1.6, 0.8, 0.6)),
+    "SMBJ40A": ((-2.7, -1.81, 0), (2.7, 1.81, 2.3)),
     "VNF1248F": ((-2.5, -2.5, 0), (2.5, 2.5, 0.9)),
-    "INA229AIDGS": ((-1.5, -0.69, -2.463), (1.5, 0.41, 2.463)),
+    "INA229AIDGS": ((-2.45, -1.5, 0), (2.45, 1.5, 1.1)),
     "INA241DGK": ((-2.451, -1.499, 0), (2.451, 1.499, 1.1)),
     "150060RS75000": ((-0.8, -0.4, 0), (0.8, 0.4, 0.7)),
-    "TPS48000QDGXQ1": ((-2.45, -2.55, 0), (2.45, 2.55, 1.048)),
+    "TPS48000QDGXQ1": ((-2.45, -2.55, 0), (2.45, 2.55, 1.1)),
+    "STM32H723ZET6": ((-11, -11, 0), (11, 11, 1.6)),
+    "THVD1452D": ((-3.0, -4.35, 0), (3.0, 4.35, 1.75)),
+    "LM5164": ((-3.0, -2.45, 0), (3.0, 2.45, 1.63)),
+    "PTS810SJK250SMTRLFS": ((-2.3, -1.6, 0), (2.3, 1.6, 2.5)),
 }
 
 
@@ -33,6 +39,8 @@ def broken(tmp_path, value, file, old, new):
     folder = tmp_path / value
     shutil.copytree(find(value)[0], folder)
     text = (folder / file).read_text()
+    if file.endswith(".kicad_mod"):                        # one space or a line break between the words: the same file
+        text = re.sub(r"\s+(?=\))", "", re.sub(r"\s+", " ", text))
     assert old in text
     (folder / file).write_text(text.replace(old, new))
     return folder
@@ -44,9 +52,9 @@ def test_a_model_too_tall_for_the_datasheet_is_a_diff(tmp_path):
 
 
 def test_a_model_on_its_edge_is_a_diff_with_the_turn_that_lays_it_flat(tmp_path):
-    state, _, why = step.check(broken(tmp_path, "INA229AIDGS", "INA229AIDGS.kicad_mod", "(rotate (xyz 270 0 90))",
+    state, _, why = step.check(broken(tmp_path, "182-009-113R531", "182-009-113R531.kicad_mod", "(rotate (xyz -90 0 0))",
                                       "(rotate (xyz 0 0 0))"))
-    assert state == "DIFF" and "rotate (xyz 90 0 90)" in " ".join(why)
+    assert state == "DIFF" and "rotate (xyz 270 0 0)" in " ".join(why)
 
 
 def test_stakes_through_the_board_need_their_datasheet_length(tmp_path):
@@ -89,7 +97,7 @@ def test_flexible_parts_of_a_model_are_left_out_of_its_size():
 
 
 def test_only_a_drawn_model_skips_the_turned_check(tmp_path):
-    value = "ERJ-8ENF"
+    value = "THVD1452D"
     folder = broken(tmp_path, value, f"{value}.kicad_mod", "(rotate (xyz 0 0 0))", "(rotate (xyz 0 0 90))")
     state, _, why = step.check(folder)
     assert state == "DIFF" and "turned" in " ".join(why)

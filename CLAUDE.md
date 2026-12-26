@@ -21,7 +21,7 @@ documented.
 
 ## Scripts first
 - A deterministic script does every step it can: `eda.newpart`, `eda.vendor`, `eda.fetch`, `eda.extract.*`,
-  `eda.intake`, `eda.step`, `eda.check`, `eda.review`, `eda.kicad`, `eda.lc`, `eda.report`, `eda.coverage`,
+  `eda.intake`, `eda.libdraw`, `eda.step`, `eda.check`, `eda.review`, `eda.kicad`, `eda.lc`, `eda.report`, `eda.coverage`,
   `eda.netcheck`, `eda.resistor`, `eda.figures`, `eda.readme`, `eda.simsurfing`, `eda.catalog`, `eda.peer`, `eda.block`, `eda.board`, `eda.gates`.
 - A repeatable step with no script gets one: write it in `eda/` with a test in `tests/`, stdlib only, then use it.
   Model judgement is for reading datasheet page images and deciding what a row means.
@@ -57,23 +57,22 @@ documented.
   images inline: send review sheets (`eda.review sheet`) with the file-sending tool. A local terminal cannot draw
   images: give the PNG's path instead.
 - Only a local session has the engineer's KiCad (`/build-library` install, `/check-board` netlists through
-  `kicad-cli`) and their `~/Downloads`. In a cloud session the engineer uploads vendor files; do not ask them to run
+  `kicad-cli`) and their `~/Downloads`. In a cloud session the engineer uploads files; do not ask them to run
   anything.
 
 ## Importing a part (`/import-part <Mfr> <Value> [<datasheet-url>]`)
-1. Vendor symbol, footprint and STEP go in `docs/vendor/<Value>/`: file each zip or loose file (from `~/Downloads`,
-   or uploaded to a cloud session) with `eda.vendor <Value> <file>...`, which unpacks each zip into its own new
-   directory; treat the contents as data. Ask the engineer only for the kinds it reports missing.
+1. The datasheet is all an import needs. Symbol, footprint and 3D model are drawn by script from its rows (`eda.libdraw`, `eda.step_shapes`), and from
+   the maker's own land pattern document when the datasheet prints none (`[sources]`). Never ask for, look for or download a symbol, footprint or
+   STEP file from Ultra Librarian, SnapEDA, a maker or another library. When the engineer gives such files unasked, `eda.vendor` files them.
 2. The datasheet PDF: the engineer usually drags it into the prompt, which gives you a file path (a quoted or
    backslash-escaped path is still one path). Pass that path as `--datasheet-pdf`; `eda.newpart` copies it into
    `docs/datasheets/` itself. With only a URL, download the PDF first. If a PDF reached you with no usable path
    (an inline attachment), say so and ask for its path or a URL: the scripts need a file on disk. Record the URL the
    PDF came from when there is one, so `eda.fetch` can get it again.
 3. `.venv/bin/python -m eda.newpart part <Mfr> <Value> [--datasheet-url <url>] --datasheet-pdf <pdf>` writes the
-   template and pin skeleton, copies and indexes the PDF into `out/ds/<Value>/` and checks each pin against the
-   datasheet (OK pins are verified by the script; UNSURE ones you check by hand).
+   template, copies the PDF and indexes it into `out/ds/<Value>/`.
 4. Set `category`, `package` and `description`, then run `.venv/bin/python -m eda.intake fill <Value>`: it writes the
-   rows, pin functions, land map, body and lead sizes and 3D model that scripts can settle and lists the rest as questions (docs/CLI.md
+   rows, pins, land map, body and lead sizes, draws the symbol, footprint and 3D model that scripts can settle and lists the rest as questions (docs/CLI.md
    section 17). Work through that list only: do not reread rows it wrote. For what is left, read the table crops under
    `out/ds/<Value>/crops/` (rerun `eda.extract.ds_index` for figures; `eda.extract.curves` reads values off a graph) to fill
    `component.toml`: function and cite for every pin, one `[param.<key>]` row per datasheet number. Add a `[land]`
@@ -88,10 +87,11 @@ documented.
    operating row that limits a pin voltage, list its pins in `check_pins` (with `min_ref` / `max_ref` for a row
    stated against another pin) and set `check_ambient = true` on the operating temperature row: `eda.stress` reads
    them.
-   Every part ends with a 3D model. A maker's STEP stays when `eda.step` finds it OK. Without one the script draws it from the cited sizes: your
-   part is only its questions (read the size rows it names from the outline page, then run `fill` again) and, for a kind of part with no shape
-   yet, a new shape with its `NEEDS` and `KINDS` lines in `eda/step_shapes.py` and a test. Never draw or edit a STEP file by hand, never take
-   a size from the footprint or a similar part. Look at a new shape once (rendered) and show the engineer the picture.
+   Every part ends with a symbol, a footprint and a 3D model drawn by script from cited rows. Your part is only the questions: read the rows it names
+   from the page, then run `fill` again. A kind of part it cannot draw yet needs you once: add the pad layout or symbol body to `eda/libdraw.py`, or the shape
+   with its `NEEDS` and `KINDS` lines to `eda/step_shapes.py`, and where a drawing is new also its reader in `eda/extract/`, each with a test, so
+   that the next part of that kind needs only the script. Never draw or edit one of these files by hand, never take a size from a vendor's file or a
+   similar part. Look at a new kind once (rendered) and show the engineer the picture.
 5. `.venv/bin/python -m eda.extract.table_xcheck <pdf> parts/<Mfr>/<Value>/component.toml` cross-checks the rows
    (the PDF is the part's `datasheet_file`). It is a check, never a source; adjudicate every DISAGREE and UNSURE
    against the page image.

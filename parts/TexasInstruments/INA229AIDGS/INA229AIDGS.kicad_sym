@@ -1,110 +1,284 @@
 (kicad_symbol_lib
 	(version 20251024)
-	(generator "kicad_symbol_editor")
+	(generator "agenteda")
 	(generator_version "10.0")
 	(symbol "INA229AIDGS"
-		(pin_names (offset 1.016))
+		(pin_names
+			(offset 1.016)
+		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -12.7 12.7 0)
-			(effects (font (size 1.524 1.524)))
+			(at -12.7 8.89 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(property "Value" "INA229AIDGS"
-			(at -12.7 10.16 0)
-			(effects (font (size 1.524 1.524)))
+			(at -12.7 -8.89 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(property "Footprint" "INA229AIDGS"
 			(at 0 0 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
 		)
 		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/ina229.pdf"
 			(at 0 0 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
 		)
-		(property "Description" "85-V, 20-bit, ultra-precise digital power monitor with SPI, VSSOP-10 (DGS)"
+		(property "Description" "85 V, 20-bit power/energy/charge monitor with SPI interface"
 			(at 0 0 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "power monitor INA229AIDGS VSSOP-10 DGS0010A"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
 		)
 		(property "ki_fp_filters" "INA229AIDGS"
 			(at 0 0 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
 		)
-		(property "Manufacturer_Name" "Texas Instruments"
-			(at 0 0 0)
-			(effects (font (size 1.27 1.27)) (justify left top) (hide yes))
-		)
-		(property "Manufacturer_Part_Number" "INA229AIDGSR"
-			(at 0 0 0)
-			(effects (font (size 1.27 1.27)) (justify left top) (hide yes))
-		)
-		(symbol "INA229AIDGS_0_1"
-			(polyline (pts (xy -12.7 7.62) (xy -12.7 -7.62)) (stroke (width 0.127) (type default)) (fill (type none)))
-			(polyline (pts (xy -12.7 -7.62) (xy 12.7 -7.62)) (stroke (width 0.127) (type default)) (fill (type none)))
-			(polyline (pts (xy 12.7 -7.62) (xy 12.7 7.62)) (stroke (width 0.127) (type default)) (fill (type none)))
-			(polyline (pts (xy 12.7 7.62) (xy -12.7 7.62)) (stroke (width 0.127) (type default)) (fill (type none)))
+		(symbol "INA229AIDGS_1_1"
+			(rectangle
+				(start -12.7 7.62)
+				(end 12.7 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
 			(pin input line
 				(at -20.32 5.08 0)
 				(length 7.62)
-				(name "CS" (effects (font (size 1.27 1.27))))
-				(number "1" (effects (font (size 1.27 1.27))))
+				(name "CS"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
 			)
 			(pin input line
 				(at -20.32 2.54 0)
 				(length 7.62)
-				(name "MOSI" (effects (font (size 1.27 1.27))))
-				(number "2" (effects (font (size 1.27 1.27))))
+				(name "MOSI"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
 			)
 			(pin open_collector line
 				(at -20.32 0 0)
 				(length 7.62)
-				(name "ALERT" (effects (font (size 1.27 1.27))))
-				(number "3" (effects (font (size 1.27 1.27))))
+				(name "ALERT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
 			)
 			(pin output line
 				(at -20.32 -2.54 0)
 				(length 7.62)
-				(name "MISO" (effects (font (size 1.27 1.27))))
-				(number "4" (effects (font (size 1.27 1.27))))
+				(name "MISO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
 			)
 			(pin input line
 				(at -20.32 -5.08 0)
 				(length 7.62)
-				(name "SCLK" (effects (font (size 1.27 1.27))))
-				(number "5" (effects (font (size 1.27 1.27))))
+				(name "SCLK"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
 			)
 			(pin input line
 				(at 20.32 5.08 180)
 				(length 7.62)
-				(name "IN+" (effects (font (size 1.27 1.27))))
-				(number "10" (effects (font (size 1.27 1.27))))
+				(name "IN+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
 			)
 			(pin input line
 				(at 20.32 2.54 180)
 				(length 7.62)
-				(name "IN-" (effects (font (size 1.27 1.27))))
-				(number "9" (effects (font (size 1.27 1.27))))
+				(name "IN-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
 			)
 			(pin input line
 				(at 20.32 0 180)
 				(length 7.62)
-				(name "VBUS" (effects (font (size 1.27 1.27))))
-				(number "8" (effects (font (size 1.27 1.27))))
+				(name "VBUS"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
 			)
 			(pin power_in line
 				(at 20.32 -2.54 180)
 				(length 7.62)
-				(name "GND" (effects (font (size 1.27 1.27))))
-				(number "7" (effects (font (size 1.27 1.27))))
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
 			)
 			(pin power_in line
 				(at 20.32 -5.08 180)
 				(length 7.62)
-				(name "VS" (effects (font (size 1.27 1.27))))
-				(number "6" (effects (font (size 1.27 1.27))))
+				(name "VS"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
 			)
 		)
 		(embedded_fonts no)

@@ -27788,4 +27788,15 @@ cite       = "DS p.214, Table 120. Dynamics SWD characteristics, SWCLK clock fre
 origin     = "script"
 
 [model]
+draw = "gullwing"
+lead_span = "mech_d"
+span_l = "mech_e"
+body_w = "mech_d1"
+body_l = "mech_e1"
+lead_w = "mech_b"
+foot_l = "mech_l"
+lead_t = "mech_c"
+stand_off = "mech_a1"
+length = "mech_d"
+width = "mech_e"
 height = "mech_a"
