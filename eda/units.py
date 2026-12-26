@@ -9,7 +9,7 @@ are converted (mm, in, g, mg, %, ppm, ppm/degC, ppm/V, kcycles -> cycles) and a 
 
 SCALABLE = {"V", "A", "S", "ohm", "W", "F", "H", "Hz", "s", "C", "J"}
 SUFFIXES = ["pp", "/rtHz", "/degC", "/us", "/MHz", "/V", "/Hz"]  # "/Hz" only so eng() can prefix A/Hz
-UNSCALED = {"", "dB", "degC", "degC/W", "bits", "LSB", "cycles", "years"}
+UNSCALED = {"", "dB", "degC", "degC/W", "bits", "LSB", "cycles", "years", "N"}
 # Printed unit -> (power of ten, SI base unit) for units that are converted.
 CONVERTED = {"mm": (-3, "m"), "g": (-3, "kg"), "mg": (-6, "kg"),
              "%": (-2, "1"), "m%": (-5, "1"), "ppm": (-6, "1"), "ppm/degC": (-6, "1/degC"), "ppm/V": (-6, "1/V"),

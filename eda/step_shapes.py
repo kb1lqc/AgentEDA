@@ -710,9 +710,32 @@ def banana_socket(name, dim, pads):
     return w.text(name)
 
 
+def tactile_switch(name, dim, pads):
+    """A top actuated push button with four J leads at the ends of the x axis. Rows: body_l (x), body_w (y), body_h (corner posts), cover_h (metal
+    cover), height (over the button), button_l, button_w, dim_l (over the leads), lead_up (height of a lead's end), lead_gap and lead_outer (the two leads
+    of one end, inner and outer edges)."""
+    # DRAWING CHOICES, mm: lead thickness, length of a lead under the body, thickness of the cover, side of a corner post (measured)
+    t, under, plate, post, white = 0.12, 0.5, 0.2, 0.9, (0.9, 0.9, 0.88)
+    w, x, y = Writer(), dim("body_l") / 2, dim("body_w") / 2
+    cover, out = dim("cover_h"), dim("dim_l") / 2
+    box(w, "body", -x, x, -y, y, t, cover - plate, BLACK)
+    octagon = [(-x + post, -y), (x - post, -y), (x, -y + post), (x, y - post), (x - post, y), (-x + post, y), (-x, y - post), (-x, -y + post)]
+    slab(w, "cover", [(a * 0.995, b * 0.995) for a, b in octagon], cover - plate, cover, METAL)
+    for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+        corner = [(sx * x, sy * y), (sx * (x - post), sy * y), (sx * x, sy * (y - post))]
+        slab(w, "corner post", corner if sx * sy > 0 else corner[::-1], cover - plate, dim("body_h"), BLACK)
+        y0, y1 = sorted((sy * dim("lead_gap") / 2, sy * dim("lead_outer") / 2))
+        ring = [(x - under, 0), (x, 0), (out, dim("lead_up")), (out - t, dim("lead_up")), (x - t / 2, t), (x - under, t)]
+        put = lambda u, v, z, s=sx: (s * u, z, v)          # noqa: E731
+        slab(w, "lead", ring, y0, y1, TIN, put=put)
+    bl, bw = dim("button_l") / 2, dim("button_w") / 2
+    slab(w, "button", rounded(-bl, bl, -bw, bw, 0.98 * bw), cover, dim("height"), white)
+    return w.text(name)
+
+
 SHAPES = {f.__name__: f for f in (stacked_frame, chip_capacitor, chip_resistor, kelvin_strip, j_bend, molded_inductor, ceramic_can, qfn, gullwing,
                                   tdson8, tdson8_fused, smt_header_keyed, rj45_jack, vhdci_vertical, vhdci_right_angle, chip_led,
-                                  powerpole_right_angle, dsub_right_angle, usb_c_receptacle, banana_socket)}
+                                  powerpole_right_angle, dsub_right_angle, usb_c_receptacle, banana_socket, tactile_switch)}
 
 # The rows a shape cannot do without: what eda.intake looks for and asks about. The thermal pad's rows join when the footprint has one.
 NEEDS = {
@@ -726,6 +749,7 @@ NEEDS = {
     "powerpole_right_angle": ("housing_w", "housing_h", "housing_l", "leg_to_front", "leg_below", "contact_w", "contact_t", "contact_drop"),
     "dsub_right_angle": ("flange_width", "height", "depth", "shell_width", "shell_depth", "row_to_flange", "pin_below", "pcb_row_pitch",
                          "screw_spacing", "screw_hole", "pin_w"),
+    "tactile_switch": ("body_l", "body_w", "body_h", "cover_h", "height", "button_l", "button_w", "dim_l", "lead_up", "lead_gap", "lead_outer"),
     "usb_c_receptacle": ("shell_width", "shell_depth", "height", "axis_z", "opening_w", "opening_h", "stake_below", "stake_front_w", "stake_rear_w",
                          "peg_d", "peg_below", "tail_out", "tail_w", "tail_w_wide", "edge_offset", "land_peg_span", "land_peg_row"),
     "banana_socket": ("body_width", "height", "stand_off", "body_length", "nose_length", "nose_dia", "nose_bore", "contact_bore", "contact_recess", "axis_up",
@@ -748,6 +772,7 @@ KINDS = (
     ("ceramic_can", r"oscillator|crystal", r""),
     ("chip_led", r"diode_led", r"^(?:0402|0603|0805|1206)\b"),
     ("powerpole_right_angle", r"connector_power", r"^PP15/45.*right angle"),
+    ("tactile_switch", r"tactile_switch", r"J type|J.?lead"),
     ("usb_c_receptacle", r"connector_usb_c", r""),
     ("banana_socket", r"connector_banana", r"right angle"),
     ("dsub_right_angle", r"connector_dsub", r"right angle"),

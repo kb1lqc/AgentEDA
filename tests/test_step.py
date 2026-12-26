@@ -99,7 +99,11 @@ def test_flexible_parts_of_a_model_are_left_out_of_its_size():
 def test_only_a_drawn_model_skips_the_turned_check(tmp_path):
     value = "PTS810SJK250SMTRLFS"
     folder = broken(tmp_path, value, f"{value}.kicad_mod", "(rotate (xyz 0 0 0))", "(rotate (xyz 0 0 90))")
-    state, _, why = step.check(folder)
+    assert step.check(folder)[0] == "OK"
+    data, model = read_toml(folder / "component.toml"), folder / f"{value}.step"
+    del data["model"]["draw"]
+    model.write_text(model.read_text().replace(step.step_draw.DRAWN, "a maker's model"))
+    state, _, why = step.check(folder, data)
     assert state == "DIFF" and "turned" in " ".join(why)
 
 
@@ -291,3 +295,10 @@ def test_a_wider_no_lead_terminal_has_its_own_width():
     folder = find("TPD4E05U06DQA")[0]
     text = step.draw_text(folder, read_toml(folder / "component.toml"))
     assert "lead 3" in text and re.search(r"0\.2\b", text)
+
+
+def test_a_push_button_has_four_leads_and_its_button_on_top():
+    folder = find("PTS810SJK250SMTRLFS")[0]
+    text = step.draw_text(folder, read_toml(folder / "component.toml"))
+    lo, hi = step.bbox(step.Step(text).points())
+    assert (hi[0] - lo[0], hi[1] - lo[1], hi[2]) == pytest.approx((4.6, 3.2, 2.5)) and lo[2] == 0

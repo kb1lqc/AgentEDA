@@ -331,8 +331,7 @@ You may use, change and sell this work, also inside a closed product, as long as
 
 | What | Licence |
 |---|---|
-| Scripts, documents, skills and part data | [Apache 2.0](LICENSE) |
+| Scripts, documents, skills, part data, symbols, footprints and 3D models | [Apache 2.0](LICENSE) |
 | Circuit blocks, all of `blocks/` | [CERN-OHL-P-2.0](blocks/LICENSE) |
-| Library files from KiCad or a manufacturer | Their own terms, see [NOTICE.md](NOTICE.md) |
 
 Copyright 2026 Bryce Salmi. When you pass the work on, keep [NOTICE](NOTICE), and for a block [blocks/NOTICE](blocks/NOTICE) too. Anyone who receives a product made from a block must have access to its notice.
