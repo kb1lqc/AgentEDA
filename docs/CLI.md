@@ -872,7 +872,7 @@ analysis, coverage, schematic, figures, drafts, design review, pages, page revie
 ok | requirements
 ...
 design review | give out/peer/LM65635Buck3V3-design.md to a fresh agent, fix what it finds, then eda.peer record
-NEXT: LM65635Buck3V3: design review, 7 of 10 steps done
+NEXT: LM65635Buck3V3: design review, 7 of 11 steps done
 ```
 An unmet requirement stops it, unless the engineer has it on the `# KNOWN FAILS:` line of `requirements.toml` (ids up to the first full stop or bracket).
 
