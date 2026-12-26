@@ -65,7 +65,7 @@ documented.
    the maker's own package or land pattern document when the datasheet prints none. In this order, for any maker: `eda.pkgdoc find <Value>`; the
    datasheet pages it names (`READ BY EYE`); a search of the maker's own site, following what the datasheet says (its `named` lines), then
    `eda.pkgdoc file <Value> <URL>` and `eda.pkgdoc learn` so that the maker's next part needs no search; last, ask the engineer for the one PDF
-   that is missing, by maker, package code and what it must show. Never leave the part without a footprint or model without asking. Never ask for, look for or download a symbol, footprint or
+   that is missing, by maker, package code and what it must show, with a link to it on the maker's own site when web search finds one (a site that refuses scripts opens in their browser). Never leave the part without a footprint or model without asking. Never ask for, look for or download a symbol, footprint or
    STEP file from Ultra Librarian, SnapEDA, a maker or another library. When the engineer gives such files unasked, `eda.vendor` files them.
 2. The datasheet PDF: the engineer usually drags it into the prompt, which gives you a file path (a quoted or
    backslash-escaped path is still one path). Pass that path as `--datasheet-pdf`; `eda.newpart` copies it into

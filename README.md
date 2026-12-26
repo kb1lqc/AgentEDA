@@ -45,7 +45,7 @@ flowchart TD
 2. Some datasheets leave out the land pattern or the package outline, or only point to another document. Scripts then look for the
    manufacturer's own drawing of exactly that package: in its package list (Texas Instruments, Infineon, Samtec, Vishay and Panasonic), at addresses learned from
    earlier parts, and behind the datasheet's own links. If they find none, Claude searches the manufacturer's site and saves the address for
-   the next part. Only then are you asked, for one named PDF. This works the same for a manufacturer you have not used before.
+   the next part. Only then are you asked, for one named PDF, with a link to it on the manufacturer's site when a search finds one. This works the same for a manufacturer you have not used before.
 3. Scripts draw the symbol, the footprint and the 3D model from those rows. Nothing comes from Ultra Librarian, SnapEDA or another library.
    For a kind of part they cannot draw yet, Claude adds it to the scripts once, and the next part of that kind needs only the script.
 4. What the scripts cannot settle becomes a short list of questions. Claude answers from the page, and asks you when the

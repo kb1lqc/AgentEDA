@@ -30,8 +30,9 @@ Follow "Importing a part" in CLAUDE.md, step by step (data for a whole series or
    it draws them.
    When the datasheet does not print the land pattern or the package outline, run `eda.pkgdoc find <Value>` and then `eda.intake fill <Value>` again.
    On `READ BY EYE` read the pages it names. On `MISSING` follow its `named` lines: search the maker's own site (any maker), file the document with
-   `eda.pkgdoc file <Value> <URL>`, and keep its address with `eda.pkgdoc learn <Value> "<URL>"`. If the site has none or refuses the download, ask the
-   engineer for exactly that PDF (maker, package code, land pattern or outline) and file what they give with `eda.pkgdoc file <Value> <pdf>`.
+   `eda.pkgdoc file <Value> <URL>`, and keep its address with `eda.pkgdoc learn <Value> "<URL>"`. If the site refuses scripts, web search still finds
+   its pages: give the engineer the link to the PDF, or to the product page that offers it, on the maker's own site, and say what to download. Say when you could not open the
+   link yourself. Never give a distributor's or a footprint library's copy. If search finds none either, ask the engineer for exactly that PDF (maker, package code, land pattern or outline) and file what they give with `eda.pkgdoc file <Value> <pdf>`.
 3. Report one verdict line (the `eda.check` PASS/FAIL), then at most five findings: UNSURE or DISAGREE rows, open
    items, anything the engineer must decide. Quote numbers only from tool output or cited pages.
 4. The part is `unreviewed`. Offer `/review <Value>` next; never mark anything.

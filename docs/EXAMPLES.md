@@ -71,7 +71,7 @@ When the drawing is nowhere on the manufacturer's site, or the site refuses the 
 
 ```
 - I need one file: <manufacturer>'s package drawing of <package>, with the land pattern. The datasheet refers to it on p.<n>,
-  and the site refuses automated downloads. Drop the PDF here; the symbol is drawn, the footprint and 3D model wait for it.
+  and the site refuses automated downloads. Open <link on the manufacturer's site> in your browser and drop the PDF here; the symbol is drawn, the footprint and 3D model wait for it.
 ``` For a kind of package the scripts have never drawn, Claude teaches them that kind first and shows you a picture.
 
 (`<n>` stands for the counts Claude reports on a real import.) If your client attaches the PDF without giving Claude
