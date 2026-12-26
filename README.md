@@ -18,18 +18,23 @@ the board. You spend your time on judgement: reviewing the few numbers that move
 ## How it works
 
 ```mermaid
-flowchart LR
-  A[Datasheet PDF] --> B[Scripts read<br>and compare]
-  B -->|two readings agree| C[component.toml<br>unreviewed rows]
-  B -->|not settled| D[Claude reads<br>the page]
-  D -->|settled| C
-  D -->|your decision| E[You]
-  E --> C
-  C --> F[KiCad library]
-  C --> G[Blocks: schematic,<br>margins, application note]
-  F --> I[Board schematic,<br>drawn from blocks]
-  G --> I
-  C --> H[Your review<br>and release]
+flowchart TD
+  A[Datasheet PDF:<br>all you give] --> B[Scripts read tables, pins,<br>land pattern and outline twice]
+  B --> D{Package drawing<br>in the datasheet?}
+  D -->|yes| F
+  D -->|no| M[Scripts look on the<br>manufacturer's own site]
+  M -->|found| F[component.toml:<br>cited rows, unreviewed]
+  M -->|not found| S[Claude searches<br>that site]
+  S -->|found: address kept<br>for the next part| F
+  S -->|not found| Y[You are asked for<br>one named PDF]
+  Y --> F
+  B -->|two readings differ| C[Claude reads<br>the page]
+  C --> F
+  F --> G[Scripts draw symbol,<br>footprint, 3D model]
+  G --> K[KiCad library]
+  F --> R[Your review<br>and release]
+  K --> N[Blocks: schematic, margins,<br>application note, two reviews]
+  N --> O[Boards drawn<br>from blocks]
 ```
 
 **Scripts do the repeatable work; Claude does the judgement; you decide.** When you import a part:
@@ -37,11 +42,15 @@ flowchart LR
 1. Scripts read the datasheet's tables, pins, land pattern and package outline. Each number is read twice, from the PDF's text
    and from the picture of the page, and is written only when both agree. A new size of a series already in the library
    can instead take a row from its sister parts, when the new sheet prints the same thing.
-2. Scripts draw the symbol, the footprint and the 3D model from those rows. No symbol, footprint or model from a vendor library is needed.
+2. Some datasheets leave out the land pattern or the package outline, or only point to another document. Scripts then look for the
+   manufacturer's own drawing of exactly that package: in its package list (Texas Instruments so far), at addresses learned from
+   earlier parts, and behind the datasheet's own links. If they find none, Claude searches the manufacturer's site and saves the address for
+   the next part. Only then are you asked, for one named PDF. This works the same for a manufacturer you have not used before.
+3. Scripts draw the symbol, the footprint and the 3D model from those rows. Nothing comes from Ultra Librarian, SnapEDA or another library.
    For a kind of part they cannot draw yet, Claude adds it to the scripts once, and the next part of that kind needs only the script.
-3. What the scripts cannot settle becomes a short list of questions. Claude answers from the page, and asks you when the
+4. What the scripts cannot settle becomes a short list of questions. Claude answers from the page, and asks you when the
    answer is a design decision. An answer that will come up again is saved as a rule for that manufacturer.
-4. The checks below run, and the part is ready to use as `unreviewed`.
+5. The checks below run, and the part is ready to use as `unreviewed`.
 
 A number the datasheet does not give stays an open item. Nobody fills it with a guess.
 
@@ -129,7 +138,8 @@ merge its branch.
 Datasheet PDFs are never stored in the repository: each part records where its PDFs are downloaded from and a
 fingerprint of each, and any session downloads them again and checks the fingerprint (a changed datasheet is caught,
 not used). A few vendors refuse automated downloads; Claude lists exactly which PDFs those are, and you drop or
-upload them. Symbols, footprints and 3D models are never downloaded: they are drawn from the datasheet.
+upload them. Symbols, footprints and 3D models are never downloaded: they are drawn from the datasheet, or from the manufacturer's own
+package drawing where the datasheet has none.
 
 ### Drag and drop
 
@@ -198,8 +208,9 @@ All four are drafts: none is released yet.
 - **Import parts** from a datasheet alone: pins, rows, a drawn symbol, footprint and 3D model, a table cross-check
   of every row, structural checks (cites, units, ranges, pins against symbol and footprint pads, equation examples).
 - **Rows by script**: tables, pin functions and land patterns, by the two-reading rule in [How it works](#how-it-works).
-  They read ruled and unruled tables. Land patterns of power packages, exposed pads, ball grids and chip parts are still
-  read by Claude.
+  They read ruled and unruled tables, and land patterns with an exposed pad. Land patterns of power packages with a drain tab, ball grids
+  and chip parts are still read by Claude.
+- **Missing package drawings**: found on the manufacturer's own site and kept as a second, cited datasheet of the part.
 - **New sizes of a series**: a new resistor or capacitor size takes its rows from the sizes already in the library,
   where the new sheet prints the same thing.
 - **Graphs**: values read from the drawn lines of a datasheet graph, not estimated by eye (a graph stored as a picture

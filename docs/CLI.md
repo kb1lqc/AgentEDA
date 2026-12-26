@@ -596,6 +596,7 @@ the engineer's stamp: if it does not appear, stop and tell the engineer, and do 
 | Output | Meaning and fix |
 |---|---|
 | `footprint UNCHECKED: not drawn: ...` from `eda.intake fill` | A row is missing: answer the question it lists, then run `fill` again (section 17). |
+| `MISSING` from `eda.pkgdoc find` | No document prints the package drawing: search the maker's site, then ask the engineer for that PDF (section 17). |
 | `directory FAIL: ... already exists` | The part exists. Edit it, or pick another `<Value>`. |
 | `symbol FAIL: ambiguous: a.kicad_sym, b.kicad_sym` | Keep one file of each kind in the vendor folder. |
 | `pin 1: missing 'function'` from `eda.check` | The template is not filled yet; fill from the pin table. |
@@ -1136,11 +1137,11 @@ The readers can be run alone; none of these write anything:
 - `.venv/bin/python -m eda.extract.pins <Value>`: function and cite per pin, from the row that holds its number and name. For a part
   without `[[pin]]` rows `eda.intake fill` takes the pins themselves from the table, all or none: every number once, and seen in the page image too.
 - `.venv/bin/python -m eda.extract.land <Value>`: land rows from the datasheet's land pattern drawing: Texas Instruments
-  drawings by their printed counts (`8X (0.45)`), others (ST, Microchip) by measuring the drawn pads. The library
+  drawings by their printed counts (`8X (0.45)`) and, with an exposed pad, by measuring the drawing; others (ST, Microchip) by measuring the drawn pads. The library
   footprint is not looked at, so `eda.kicad.land_check` stays an independent check.
 - `.venv/bin/python -m eda.extract.landdraw <pdf> <page>`: the pad rows drawn on one page and the printed number each size
-  fits. `eda.intake` takes them only for two or four rows whose pad count is the part's pin count. Power packages with
-  a drain tab, exposed pads, ball grids, chip parts and drawings stored as pictures stay questions: read those yourself.
+  fits. `eda.intake` takes them only for two or four rows whose pad count is the part's pin count,
+  or one less with a rectangle in the middle: then that is the exposed pad. Power packages with a drain tab, ball grids, chip parts and drawings stored as pictures stay questions: read those yourself.
 - `.venv/bin/python -m eda.extract.sibling <Value>`: rows of a new size of a series from its sister parts (same maker
   and `category`, `series` set). A row is taken only when the new sheet prints the same block word for word or the
   cell under the same heading (in ruled tables too, merged cells included), and the sisters agree. Where the sisters'
@@ -1153,6 +1154,34 @@ axes and curves; add a graph number and x values to read every curve there:
 ```
 Which curve is which is your judgement: compare the order of the curves with their labels on the page image, then
 write the rows with `curve = true`. `NOT READ` gives the reason; a graph stored as a picture is not listed.
+
+**A package drawing the datasheet does not print** (`eda.pkgdoc`, for any maker). After a `fill` that asks for the land pattern or the outline:
+```
+.venv/bin/python -m eda.pkgdoc find TPS61093QDSK
+```
+Output for that part's datasheet with its drawing pages taken out, 8 s:
+```
+datasheet | scripts cannot read the land pattern and the package outline | docs/datasheets/nodraw.pdf
+maker's package list | OK | TPS61093QDSKRQ1 is in drawing DSK0010A, package document MPDS326A
+package | OK | now "WSON-10 (DSK0010A)"
+other places | 0 | 0 learned for Texas Instruments, 0 from the datasheet's links to the maker's site
+mpds326a.pdf | NO | no readable drawing of this package | https://www.ti.com/lit/pdf/MPDS326A
+ina223.pdf | FILED | gives the land pattern and package outline | https://www.ti.com/lit/ds/symlink/ina223.pdf
+```
+The document is a second sheet of the part (`[sources]`, with its sha256; `eda.fetch` gets it on any machine). Run `eda.intake fill` again: it reads the rows from
+it, with cites such as `DS PDF p.30 (ina223.pdf), Example Board Layout DSK0010A, ...`, and draws the footprint and the 3D model. `--dry-run` files nothing.
+
+| Last lines | What to do |
+|---|---|
+| `FILED` | run `eda.intake fill` again |
+| `READ BY EYE \| <file> PDF p.<n>` | the drawing is printed, but as a picture or in a form no script reads: write its rows from the page image |
+| `MISSING \| <maker>'s own drawing of package ...` | look at the datasheet's drawing pages; follow the `named` lines (what the datasheet says about the drawing) and search the maker's own site; then `file` and `learn`. Only when that fails ask the engineer for the PDF the line names |
+
+- `.venv/bin/python -m eda.pkgdoc file <Value> <pdf or URL> [--url <URL>]` files a document you found (URL, on the maker's own site) or the engineer gave (PDF). A site with other
+  people's symbols and footprints is refused.
+- `.venv/bin/python -m eda.pkgdoc learn <Value> "<URL>"` keeps an address in `rules/<Manufacturer>.toml` for every later part of the maker, after checking that it gives this part's
+  drawing. `{mpn}`, `{value}`, `{series}` and `{package}` stand for the part's own words, `{package_lc}` for lower case. Without them it is one document for many parts:
+  Panasonic's land pattern guide for chip resistors is the first one kept.
 
 **Symbols and footprints.** `eda.intake fill` draws them when they are not there, and redraws one that `eda.libdraw` drew when its rows changed. A
 file with another origin is only compared (`DIFF` is a question). By hand:
@@ -1196,7 +1225,7 @@ the datasheet's nominal height; the footprint file does not change.
 3. When all are there it writes `[model]`, draws `<Value>.step`, sets `step` and checks it: `step | OK | drew INA821IDGK.step (gullwing)`.
 4. Else it asks one question that names the missing rows and the page. Write those rows from the page image and run `fill` again: it draws the model.
 A maker's STEP file is never replaced; its size rows are still written, so that `eda.step` can compare them. Connectors and other one-off parts have no
-general shape: the question then asks for the maker's file or a new shape.
+general shape: add one to `eda/step_shapes.py`.
 
 `.venv/bin/python -m eda.extract.outline <Value>` prints what the outline gives, without writing:
 ```

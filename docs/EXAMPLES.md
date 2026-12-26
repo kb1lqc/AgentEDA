@@ -60,8 +60,19 @@ PASS: eda.check INA821IDGK. The part is unreviewed.
 - The table prints a pin type that disagrees with the pin's description on pin 4; I took the description's and noted why.
 Next: /review INA821IDGK
 ```
-In a cloud session, give the datasheet URL or upload the PDF. If a datasheet prints no land pattern, Claude uses the maker's own land
-pattern document and says so. For a kind of package the scripts have never drawn, Claude teaches them that kind first and shows you a picture.
+In a cloud session, give the datasheet URL or upload the PDF. If a datasheet prints no land pattern or package outline, scripts look for
+the manufacturer's own drawing of that package and Claude tells you which document was used:
+
+```
+- The datasheet has no package drawing. TI's package list puts this part in drawing DSK0010A; the INA223 datasheet prints it.
+  Filed as a second sheet, and the footprint and 3D model are drawn from it (DS PDF p.30 (ina223.pdf)).
+```
+When the drawing is nowhere on the manufacturer's site, or the site refuses the download, Claude asks you for that one document:
+
+```
+- I need one file: <manufacturer>'s package drawing of <package>, with the land pattern. The datasheet refers to it on p.<n>,
+  and the site refuses automated downloads. Drop the PDF here; the symbol is drawn, the footprint and 3D model wait for it.
+``` For a kind of package the scripts have never drawn, Claude teaches them that kind first and shows you a picture.
 
 (`<n>` stands for the counts Claude reports on a real import.) If your client attaches the PDF without giving Claude
 a file path, Claude says so and asks for the path or a URL, because the scripts read the file from disk. You can say it in words

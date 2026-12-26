@@ -20,7 +20,7 @@ documented.
   below.
 
 ## Scripts first
-- A deterministic script does every step it can: `eda.newpart`, `eda.vendor`, `eda.fetch`, `eda.extract.*`,
+- A deterministic script does every step it can: `eda.newpart`, `eda.vendor`, `eda.fetch`, `eda.pkgdoc`, `eda.extract.*`,
   `eda.intake`, `eda.libdraw`, `eda.step`, `eda.check`, `eda.review`, `eda.kicad`, `eda.lc`, `eda.report`, `eda.coverage`,
   `eda.netcheck`, `eda.resistor`, `eda.figures`, `eda.readme`, `eda.simsurfing`, `eda.catalog`, `eda.peer`, `eda.block`, `eda.board`, `eda.gates`.
 - A repeatable step with no script gets one: write it in `eda/` with a test in `tests/`, stdlib only, then use it.
@@ -62,7 +62,10 @@ documented.
 
 ## Importing a part (`/import-part <Mfr> <Value> [<datasheet-url>]`)
 1. The datasheet is all an import needs. Symbol, footprint and 3D model are drawn by script from its rows (`eda.libdraw`, `eda.step_shapes`), and from
-   the maker's own land pattern document when the datasheet prints none (`[sources]`). Never ask for, look for or download a symbol, footprint or
+   the maker's own package or land pattern document when the datasheet prints none. In this order, for any maker: `eda.pkgdoc find <Value>`; the
+   datasheet pages it names (`READ BY EYE`); a search of the maker's own site, following what the datasheet says (its `named` lines), then
+   `eda.pkgdoc file <Value> <URL>` and `eda.pkgdoc learn` so that the maker's next part needs no search; last, ask the engineer for the one PDF
+   that is missing, by maker, package code and what it must show. Never leave the part without a footprint or model without asking. Never ask for, look for or download a symbol, footprint or
    STEP file from Ultra Librarian, SnapEDA, a maker or another library. When the engineer gives such files unasked, `eda.vendor` files them.
 2. The datasheet PDF: the engineer usually drags it into the prompt, which gives you a file path (a quoted or
    backslash-escaped path is still one path). Pass that path as `--datasheet-pdf`; `eda.newpart` copies it into

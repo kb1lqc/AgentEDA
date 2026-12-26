@@ -9,7 +9,7 @@ Follow "Importing a part" in CLAUDE.md, step by step (data for a whole series or
 
 1. Get the datasheet. With a URL, download the PDF yourself (and pass the URL as `--datasheet-url`). A PDF the engineer
    dragged in or uploaded comes as a file path (any location; `eda.newpart` copies it into `docs/datasheets/`).
-   If the PDF arrived with no usable path, ask for its path or the URL. Nothing else is needed: symbol, footprint and 3D model are drawn by
+   If the PDF arrived with no usable path, ask for its path or the URL. Nothing else is needed at the start: symbol, footprint and 3D model are drawn by
    script. Never ask for a vendor's KiCad files; only if the engineer gave some unasked, file them with `eda.vendor <Value> <zip or file> ...`.
 2. Run `eda.newpart part <Mfr> <Value> [--datasheet-url <url>] --datasheet-pdf <pdf-path>` (it copies and indexes the
    datasheet). Fill `category`, `package` and `description`, then run
@@ -27,8 +27,11 @@ Follow "Importing a part" in CLAUDE.md, step by step (data for a whole series or
    stress-check the part.
    The part is not finished while `eda.step <Value>` says `UNCHECKED` or `DIFF`: or `eda.intake fill` still asks about the symbol, footprint or 3D model: answer it
    (rows read from the page, or for a new kind of part a new layout in `eda/libdraw.py` or shape in `eda/step_shapes.py`, with a test), run `eda.intake fill` again and
-   it draws them. If the outline is not in the
-   datasheet, look for the maker's own package or land pattern drawing, else ask the engineer for it.
+   it draws them.
+   When the datasheet does not print the land pattern or the package outline, run `eda.pkgdoc find <Value>` and then `eda.intake fill <Value>` again.
+   On `READ BY EYE` read the pages it names. On `MISSING` follow its `named` lines: search the maker's own site (any maker), file the document with
+   `eda.pkgdoc file <Value> <URL>`, and keep its address with `eda.pkgdoc learn <Value> "<URL>"`. If the site has none or refuses the download, ask the
+   engineer for exactly that PDF (maker, package code, land pattern or outline) and file what they give with `eda.pkgdoc file <Value> <pdf>`.
 3. Report one verdict line (the `eda.check` PASS/FAIL), then at most five findings: UNSURE or DISAGREE rows, open
    items, anything the engineer must decide. Quote numbers only from tool output or cited pages.
 4. The part is `unreviewed`. Offer `/review <Value>` next; never mark anything.
