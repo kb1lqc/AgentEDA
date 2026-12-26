@@ -384,6 +384,20 @@ def draw_text(folder, data):
     return step_shapes.SHAPES[shape](folder.name, Dims(data), pads)
 
 
+def seat(footprint):
+    """Take out the offset, scale and turn that another maker's model needed: a drawn model stands in the footprint's own frame. True when
+    the footprint changed."""
+    if placement(footprint) == [(0.0,) * 3, (1.0,) * 3, (0.0,) * 3]:
+        return False
+    text = footprint.read_text(encoding="utf-8")
+    at = text.index("(model")
+    tail = text[at:]
+    for name, zero in (("offset", "0 0 0"), ("scale", "1 1 1"), ("rotate", "0 0 0")):
+        tail = re.sub(rf"(\({name}\s*\(xyz )[^)]*\)", rf"\g<1>{zero})", tail, count=1)
+    footprint.write_text(text[:at] + tail, encoding="utf-8", newline="\n")
+    return True
+
+
 def draw(value):
     """Write the part's STEP model from its datasheet rows; return (file, (x, y, z) in mm)."""
     folder = find(value)[0]
@@ -422,6 +436,8 @@ def main(argv=None):
             print(f"FAIL: {args[1]}: {e}; nothing written")
             return 1
         print(f"{args[1]} | drew {file.name} | {' x '.join(f'{c:.2f}' for c in size)} mm")
+        if seat(file.with_name(read_toml(file.parent / "component.toml")["part"]["kicad_footprint"])):
+            print(f"{args[1]} | footprint | the old model's offset and turn taken out")
         args = args[1:]
     counts = {"OK": 0, "DIFF": 0, "UNCHECKED": 0}
     for d in [find(a)[0] for a in args] if args else part_dirs():

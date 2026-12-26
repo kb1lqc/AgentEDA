@@ -52,9 +52,11 @@ def test_a_model_too_tall_for_the_datasheet_is_a_diff(tmp_path):
 
 
 def test_a_model_on_its_edge_is_a_diff_with_the_turn_that_lays_it_flat(tmp_path):
-    state, _, why = step.check(broken(tmp_path, "182-009-113R531", "182-009-113R531.kicad_mod", "(rotate (xyz -90 0 0))",
-                                      "(rotate (xyz 0 0 0))"))
-    assert state == "DIFF" and "rotate (xyz 270 0 0)" in " ".join(why)
+    state, _, why = step.check(broken(tmp_path, "182-009-113R531", "182-009-113R531.kicad_mod", "(rotate (xyz 0 0 0))",
+                                      "(rotate (xyz 90 0 0))"))
+    assert state == "DIFF" and "rotate (xyz 0 0 0)" in " ".join(why)
+    assert step.seat(folder := tmp_path / "182-009-113R531/182-009-113R531.kicad_mod") and step.check(folder.parent)[0] == "OK"
+    assert not step.seat(folder)
 
 
 def test_stakes_through_the_board_need_their_datasheet_length(tmp_path):
@@ -213,3 +215,16 @@ def test_powerpole_housings_lie_toward_the_mounting_holes_and_the_legs_reach_the
     text = step_shapes.powerpole_right_angle("X", step.Dims(data), pads)
     points = [tuple(map(float, m)) for m in re.findall(r"CARTESIAN_POINT\('[^']*',\((-?[\d.E+-]+),(-?[\d.E+-]+),(-?[\d.E+-]+)\)\)", text)]
     assert (min(p[1] for p in points), min(p[2] for p in points), max(p[2] for p in points)) == (-28.1, -5.7, 7.9)
+
+
+def test_a_dsub_is_a_plug_or_a_socket_by_the_side_of_pin_1():
+    from eda import step_shapes
+    texts = []
+    for value in ("182-009-113R531", "182-009-213R531"):
+        folder = ROOT / "parts/NorComp" / value
+        text = step.draw_text(folder, read_toml(folder / "component.toml"))
+        lo, hi = step.bbox(step.Step(text).points())
+        assert (round(lo[2], 3), round(hi[2], 3)) == (-3.18, 12.55)   # pin_below, height
+        texts.append(text)
+    assert "insulator face" not in texts[0] and "insulator face" in texts[1]
+    assert step_shapes.pick("connector_dsub", "182 series, 9 positions, right angle through-hole") == "dsub_right_angle"

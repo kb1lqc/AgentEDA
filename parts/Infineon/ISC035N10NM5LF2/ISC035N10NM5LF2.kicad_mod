@@ -43,5 +43,5 @@
   (fp_line (start 3.52 -2.93) (end 3.52 2.93) (stroke (width 0.05) (type solid)) (layer "F.CrtYd") (tstamp 122109af-b263-5e8f-9964-f0b66f463ac6))
   (fp_line (start 3.52 2.93) (end -3.64 2.93) (stroke (width 0.05) (type solid)) (layer "F.CrtYd") (tstamp 171d7c22-1e70-5406-91ff-ff23d0c169e6))
   (fp_line (start -3.64 2.93) (end -3.64 -2.93) (stroke (width 0.05) (type solid)) (layer "F.CrtYd") (tstamp 1fac9129-3336-53bd-bc7a-5bad1e922ccb))
-  (model "ISC035N10NM5LF2.step" (offset (xyz -0.06356 -0.00008 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+  (model "ISC035N10NM5LF2.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 )

@@ -562,9 +562,63 @@ def powerpole_right_angle(name, dim, pads):
     return w.text(name)
 
 
+def dsub_right_angle(name, dim, pads):
+    """A two-row D-sub lying on the board, opening towards -y, plug or socket, with board locks in the SH holes. Seen from the front pin 1
+    is on the left of a plug and on the right of a socket, so the footprint tells which. Rows: flange_width, height, depth, shell_width
+    (inside of a plug's shell, outside of a socket's), shell_depth, row_to_flange, pin_below, pcb_row_pitch, screw_spacing,
+    screw_hole, pin_w."""
+    # DRAWING CHOICES, mm, measured on the drawing: inside height of a plug's shell, shell sheet, corner radius, slope of the ends, flange
+    # sheet, depth of the full-width block, its top below the flange's, top of the rear body and of the feet, body past the end contacts,
+    # contact diameter
+    tall, sheet, corner, slope, metal, bar, lower, rear_z, foot_z, past, pin_d = 8.5, 0.4, 2.0, math.tan(math.radians(10)), 0.33, 3.3, 0.3, 11.2, 2.6, 1.33, 1.0
+    # Not from the drawing: the play between a plug's shell and a socket's (0.6 is the difference of their printed widths), how far a
+    # plug's pins end inside its shell, depth of a socket's holes, bore of the threaded insert, the two prongs of a board lock
+    play, short, bore_d, insert, prong, gap, lock_l = 0.6, 0.8, 4.0, 1.15, 0.5, 0.6, 2.8
+    w, high, half, screw = Writer(), dim("height"), dim("flange_width") / 2, dim("screw_hole") / 2
+    contacts = {n: p[0][:2] for n, p in pads.items() if n.isdigit()}
+    cx = sum(p[0] for p in pads["SH"]) / len(pads["SH"])
+    near, far = min(y for _, y in contacts.values()), max(y for _, y in contacts.values())
+    front, plug, out = near - dim("row_to_flange"), contacts["1"][0] < cx, dim("shell_depth")
+    rear = front + dim("depth") - out                      # rear face of the body
+    put = lambda u, v, z: (cx + u, front - z, high / 2 + v)  # noqa: E731  u, v on the flange face, z out of it
+    holes = [circle(s * dim("screw_spacing") / 2, 0, screw) for s in (-1, 1)]
+
+    def dee(width, height, r):
+        """The D outline with this widest measure, long side up."""
+        grow = width / 2 - max(x for x, _ in _dee(width / 2, height / 2, height * slope, r))
+        return _dee(width / 2 + grow, height / 2, height * slope, r)
+
+    slab(w, "flange", rounded(-half, half, -high / 2, high / 2, 1.0), -metal, 0, METAL, holes=holes, put=put)
+    slab(w, "insulator block", rect(-half, half, -high / 2 + FLOOR, high / 2 - lower), -bar, -metal, BLACK, holes=holes, put=put)
+    for hole, s in zip(holes, (-1, 1)):
+        slab(w, "threaded insert", hole, -bar, -metal, METAL, holes=[circle(s * dim("screw_spacing") / 2, 0, insert)], put=put)
+    inside, tall = dim("shell_width") - (0 if plug else 2 * sheet), tall if plug else tall - play - 2 * sheet
+    inner = dee(inside, tall, corner)
+    slab(w, "shell", dee(inside + 2 * sheet, tall + 2 * sheet, corner + sheet), 0, out, METAL, holes=[inner], put=put)
+    at = {n: (x - cx, dim("pcb_row_pitch") / 2 * (1 if y == far else -1)) for n, (x, y) in contacts.items()}
+    if plug:
+        for n, (u, v) in at.items():
+            slab(w, f"contact {n}", circle(u, v, pin_d / 2, 12), 0, out - short, GOLD, put=put)
+    else:
+        slab(w, "insulator", inner, 0, out - bore_d, BLACK, put=put)
+        slab(w, "insulator face", inner, out - bore_d, out - 0.1, BLACK, holes=[circle(u, v, pin_d / 2, 12) for u, v in at.values()], put=put)
+    wide = max(abs(u) for u, _ in at.values()) + past
+    box(w, "insulator body", cx - wide, cx + wide, front + bar, rear, FLOOR, rear_z, BLACK)
+    for sx, sy, _, _ in pads["SH"]:
+        s = sign(sx - cx)
+        slab(w, "insulator foot", rect(*sorted((cx + s * wide, cx + s * half)), front + bar, rear), FLOOR, foot_z, BLACK,
+             holes=[circle(sx, sy, screw)])
+        for e in (-1, 1):
+            box(w, "board lock", *sorted((sx + e * gap / 2, sx + e * (gap / 2 + prong))), sy - 0.5, sy + 0.5, -lock_l, foot_z, TIN)
+    t = dim("pin_w") / 2
+    for n, (x, y) in contacts.items():
+        box(w, f"contact {n} tail", x - t, x + t, y - t, y + t, -dim("pin_below"), FLOOR, TIN)
+    return w.text(name)
+
+
 SHAPES = {f.__name__: f for f in (stacked_frame, chip_capacitor, chip_resistor, kelvin_strip, j_bend, molded_inductor, ceramic_can, qfn, gullwing,
                                   tdson8, tdson8_fused, smt_header_keyed, rj45_jack, vhdci_vertical, vhdci_right_angle, chip_led,
-                                  powerpole_right_angle)}
+                                  powerpole_right_angle, dsub_right_angle)}
 
 # The rows a shape cannot do without: what eda.intake looks for and asks about. The thermal pad's rows join when the footprint has one.
 NEEDS = {
@@ -576,6 +630,8 @@ NEEDS = {
     "ceramic_can": ("dim_l", "dim_w", "height", "term_l", "term_w", "term_gap_l", "term_gap_w"),
     "chip_led": ("dim_l", "dim_w", "height", "base_h", "lens_l", "term_gap", "term_w", "notch_r"),
     "powerpole_right_angle": ("housing_w", "housing_h", "housing_l", "leg_to_front", "leg_below", "contact_w", "contact_t", "contact_drop"),
+    "dsub_right_angle": ("flange_width", "height", "depth", "shell_width", "shell_depth", "row_to_flange", "pin_below", "pcb_row_pitch",
+                         "screw_spacing", "screw_hole", "pin_w"),
     "qfn": ("width", "length", "height", "lead_w", "lead_l"),
     "gullwing": ("lead_span", "body_w", "body_l", "height", "lead_w", "foot_l"),
     "tdson8": ("length", "body_l", "width", "height", "lead_t", "lead_w", "lead_l", "tab_w", "tab_l", "tab_notch", "tie_out"),
@@ -594,6 +650,7 @@ KINDS = (
     ("ceramic_can", r"oscillator|crystal", r""),
     ("chip_led", r"diode_led", r"^(?:0402|0603|0805|1206)\b"),
     ("powerpole_right_angle", r"connector_power", r"^PP15/45.*right angle"),
+    ("dsub_right_angle", r"connector_dsub", r"right angle"),
     ("tdson8_fused", r"mosfet", r"TDSON-?8-(?:59|U04)\b"),
     ("tdson8", r"mosfet", r"TDSON-?8\b"),
     ("qfn", r"", r"(?:QFN|DFN|(?<!TD)SON)(?![A-Z])"),

@@ -25,6 +25,7 @@ Current = "i_max"
 Temperature = "t_op"
 
 [model]
+draw = "dsub_right_angle"
 length = "flange_width"
 width = "depth"
 height = "height"
@@ -352,3 +353,27 @@ max        = 9.75
 unit       = "mm"
 conditions = ""
 cite       = "DS p.1, bottom view, 9.5 +/-0.25"
+
+[param.screw_hole]
+name       = "Screw hole diameter in the flange"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.92
+typ        = 3.05
+max        = 3.18
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, front view, diameter 3.05"
+note       = "Hole tolerance from the title block, +/-0.13 mm."
+
+[param.pin_w]
+name       = "Pin width, square"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.49
+typ        = 0.64
+max        = 0.79
+unit       = "mm"
+conditions = ""
+cite       = "DS p.1, side view, 0.64 x 0.64 SQUARE PIN"
+note       = "Tolerance from the title block, +/-0.15 mm."
