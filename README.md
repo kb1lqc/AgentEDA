@@ -43,7 +43,7 @@ flowchart TD
    and from the picture of the page, and is written only when both agree. A new size of a series already in the library
    can instead take a row from its sister parts, when the new sheet prints the same thing.
 2. Some datasheets leave out the land pattern or the package outline, or only point to another document. Scripts then look for the
-   manufacturer's own drawing of exactly that package: in its package list (Texas Instruments so far), at addresses learned from
+   manufacturer's own drawing of exactly that package: in its package list (Texas Instruments, Infineon, Samtec, Vishay and Panasonic), at addresses learned from
    earlier parts, and behind the datasheet's own links. If they find none, Claude searches the manufacturer's site and saves the address for
    the next part. Only then are you asked, for one named PDF. This works the same for a manufacturer you have not used before.
 3. Scripts draw the symbol, the footprint and the 3D model from those rows. Nothing comes from Ultra Librarian, SnapEDA or another library.

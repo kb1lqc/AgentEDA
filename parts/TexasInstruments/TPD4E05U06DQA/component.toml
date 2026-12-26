@@ -1,8 +1,8 @@
 # TPD4E05U06DQA: Texas Instruments 4-channel ESD array. Source: TPDxE05U06 datasheet SLVSBO7O (Rev. O, August 2024); hand rows read from the page images 2026-12-25.
 # The sheet covers three parts: rows of TPD1E05U06 (DPY, DYA) and TPD6E05U06 (RVZ) are left out.
 # Symbol TPD4E05U06DQA, footprint USON-10_2.5x1.0mm_P0.5mm and 3D model from the KiCad library (NOTICE.md); pads edited to TI's land drawing DQA0010A (DS p.29).
-# Open item: the sheet prints two outlines for DQA, DQA0010A (2015) and DQA0010B (2023, pins 3 and 8 joined under the body), and does not say which one
-#   an orderable has. The eight signal and NC lands are the same; B also draws copper between pads 3 and 8. Both pads are GND: join them on the board.
+# The sheet prints two outlines for DQA, DQA0010A (2015) and DQA0010B (2023, pins 3 and 8 joined under the body), and does not say which one
+#   an orderable has. TI's package list gives DQA0010A for TPD4E05U06DQAR (eda.pkgdoc list, 2026-12-26). The eight signal and NC lands are the same; B also draws copper between pads 3 and 8. Both pads are GND: join them on the board.
 # Clamp voltages are typical only: the sheet prints no maximum.
 
 [part]
@@ -12,7 +12,7 @@ alternates      = ["TPD4E05U06DQARG4"]
 manufacturer    = "Texas Instruments"
 description     = "4-channel unidirectional ESD protection array, 5.5 V working voltage, 0.5 pF, flow-through USON-10"
 category        = "tvs_diode_array"
-package         = "USON-10 (DQA), 2.5 x 1.0 mm, 0.5 mm pitch"
+package         = "USON-10 (DQA0010A), 2.5 x 1.0 mm, 0.5 mm pitch"
 datasheet_url   = "https://www.ti.com/lit/ds/symlink/tpd4e05u06.pdf"
 datasheet_file  = "docs/datasheets/tpd4e05u06.pdf"
 datasheet_rev   = "SLVSBO7O"

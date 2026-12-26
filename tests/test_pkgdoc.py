@@ -1,8 +1,10 @@
 """eda.pkgdoc: a part whose datasheet prints no package drawing gets the maker's own, whoever the maker is, and nobody else's."""
 
+import json
 import re
 import shutil
 import sys
+import urllib.error
 from pathlib import Path
 
 import pytest
@@ -128,6 +130,72 @@ def test_ti_names_the_drawing_and_other_parts_that_print_it():
     assert code == "DSK0010A" and [n for n, _ in docs] == ["mpds326a.pdf", "ina223.pdf"]
     assert pkgdoc.ti({"mpn": "TPS1"}, page, 0)[1] == []      # not an orderable number
     assert 'package = "WSON-10 (DSK0010A)"' in pkgdoc.with_code('package = "WSON-10 (DSK)"\n', code)
+
+
+def pages(**by):
+    """A site: the page whose key is in the address, 404 for the rest."""
+    def page(url):
+        for k, v in by.items():
+            if k in url:
+                return v
+        raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+    return page
+
+
+def test_infineon_names_the_package_and_its_drawings():
+    home = "https://www.infineon.com/assets/row/public/packages/"
+    doc = lambda name, file, ext="pdf": {"documentDisplayName": name, "assetExtension": ext, "confidentialityLevel": "Public", "assetDmPath": home + file}  # noqa: E731
+    held = json.dumps({"documents": {"data": {"getDocumentDetails": {"content": [
+        doc("PG-X-8-7_Footprint Drawing", "f.pdf"), doc("PG-X-8-7_Package Outline", "o.pdf"), doc("PG-X-8-7_Tape and Reel", "t.pdf"), doc("PG-X-8-7_Package Outline", "o.stp", "stp")]}}}})
+    page = pages(**{"/part/Q7": '<a href="/package/PG-Y-3-1">other</a><a data-package-flag="true" href="/package/PG-X-8-7">', "/part/Q8": "<p>PG-X-8</p>",
+                    "product-document": held, "/package/PG-X-8-7": '<div data-api="/dataApi/en/package.product-document.en.json?path=/a&amp;packageId=9">'})
+    code, docs, _ = pkgdoc.infineon({"mpn": "Q7"}, page, 0)
+    assert code == "PG-X-8-7" and docs == [("f.pdf", home + "f.pdf", {"land pattern"}), ("o.pdf", home + "o.pdf", {"package outline"})]
+    assert len(pkgdoc.infineon({"mpn": "Q8", "package": "PG-X-8-7"}, page, 0)[1]) == 2    # the datasheet names the package, the page does not
+    assert pkgdoc.infineon({"mpn": "Q9", "package": "PG-X-8"}, page, 0)[:2] == ("", [])
+
+
+def test_samtec_vishay_and_panasonic_offer_drawings():
+    button = '<a href="https://suddendocs.samtec.com/{0}" class="x doc-button m-4"><span>{1}</span></a>'
+    docs = pkgdoc.samtec({"mpn": "AB-1"}, pages(**{"/ab-1": button.format("p/ab-mkt.pdf", "Print") + button.format("p/ab-footprint.pdf", "Footprint") + button.format("c.pdf", "Catalog Page")}))[1]
+    assert [(n, *k) for n, _, k in docs] == [("ab-mkt.pdf", "package outline"), ("ab-footprint.pdf", "land pattern")]
+    row = '<tr role="row"><td>{0}</td><td><a href="/docs/{1}">{2}</a></td><td>{3}</td></tr>'
+    page = pages(**{"/product/68807/": row.format("Datasheet", "68807/a.pdf", "A", "MOSFET") + row.format("Pad Guidelines", "72599/land.pdf", "PAD Pattern", "Minimum PADs")
+                    + row.format("Package Drawings", "71655/pack.pdf", "Package Information", "SO-8") + row.format("Packaging Information", "1/reel.pdf", "Reel", "")})
+    docs = pkgdoc.vishay({"mpn": "A", "datasheet_url": "https://www.vishay.com/doc?68807"}, page)[1]
+    assert [(n, *k) for n, _, k in docs] == [("land.pdf", "land pattern"), ("pack.pdf", "package outline")]
+    model = "https://industrial.panasonic.com/ww/products/pt/chips/models/ERX1"
+    page = pages(**{"search": f'<a href="{model}">ERX1</a>', "models/ERX1": '<a href="https://industrial.panasonic.com/a.pdf"><span>Recommended land pattern dimensions</span></a><a href="/b.pdf">Data</a>'})
+    assert pkgdoc.panasonic({"mpn": "ERX1"}, page, 0)[1] == [("a.pdf", "https://industrial.panasonic.com/a.pdf", {"land pattern"})]
+    assert pkgdoc.panasonic({"mpn": "ERX"}, page, 0)[1] == []
+
+
+def test_the_list_is_compared_with_the_part(acme):
+    root, web, look, _ = acme
+    toml = root / "parts/Acme/Q1/component.toml"
+    line = lambda ask: pkgdoc.compare_all((), root, {"Acme": ask}, 0)[0].split(" | ")[1]  # noqa: E731
+    says = lambda code, docs=(): lambda part: (code, list(docs), "why")  # noqa: E731
+
+    def broken(part):
+        raise OSError("HTTP 429")
+    assert [line(says("DSK0010A")), line(says("", [("a.pdf", "u")])), line(says("")), line(broken)] == ["ADDS", "LISTED", "NOTHING", "NO ANSWER"]
+    toml.write_text(pkgdoc.with_code(toml.read_text(), "DSK0010A"))
+    assert line(says("DSK0010A")) == "SAME" and line(says("DSK0010C")) == "DIFFERS"
+    assert pkgdoc.compare_all((), root, {}, 0) == ["Q1 | NO LIST | Acme Devices"]
+
+
+def test_a_drawing_the_maker_lists_is_filed_though_it_names_no_part(acme):
+    root, web, look, _ = acme
+    web["https://www.acme.com/9.pdf"] = qfn(NUMBERS)
+    lines, done = look("Nothing about packages here", lists={"Acme": lambda part: ("", [("9.pdf", "https://www.acme.com/9.pdf", {"land pattern"})], "1 drawing")})
+    assert done and "9.pdf | FILED | gives the land pattern" in "\n".join(lines)
+
+
+def test_exact_package_names():
+    assert pkgdoc.with_code('package = "PG-TDSON-8 (SuperSO8)"', "PG-TDSON-8-7") == 'package = "PG-TDSON-8-7 (SuperSO8)"'
+    assert pkgdoc.with_code('package = "PG-TDSON-8-59"', "PG-TDSON-8-7") == 'package = "PG-TDSON-8-59"'
+    assert pkgdoc.orderable(ROOT / "parts/TexasInstruments/INA241DGK", {}) == "INA241A1IDGKR"
+    assert pkgdoc.orderable(ROOT / "parts/Panasonic/ERA-3AEB", {}).startswith("ERA3AEB")
 
 
 def test_saved_addresses_are_on_the_makers_site():

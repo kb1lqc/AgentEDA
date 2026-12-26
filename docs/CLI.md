@@ -1177,6 +1177,28 @@ it, with cites such as `DS PDF p.30 (ina223.pdf), Example Board Layout DSK0010A,
 | `READ BY EYE \| <file> PDF p.<n>` | the drawing is printed, but as a picture or in a form no script reads: write its rows from the page image |
 | `MISSING \| <maker>'s own drawing of package ...` | look at the datasheet's drawing pages; follow the `named` lines (what the datasheet says about the drawing) and search the maker's own site; then `file` and `learn`. Only when that fails ask the engineer for the PDF the line names |
 
+The maker's own list is asked first where a script can ask one:
+
+| Maker | Asked by | Gives |
+|---|---|---|
+| Texas Instruments | `mpn` | drawing code, package document, other TI parts in the same drawing |
+| Infineon | `mpn` | exact package (`PG-TDSON-8-58`), footprint and outline drawings |
+| Samtec | `mpn` | print and footprint of the part number |
+| Vishay | document number in `datasheet_url` | package drawings and pad guidelines (none for the resistors) |
+| Panasonic | an orderable number | land pattern document |
+
+A family or a series is asked by its first orderable number (`variants.toml`, `parts/series_used.toml`). `list` asks about every part, or the ones you name, and changes nothing:
+```
+.venv/bin/python -m eda.pkgdoc list BSC040N10NS5 LM5163 LM5164
+```
+```
+BSC040N10NS5 | SAME | BSC040N10NS5 is in package PG-TDSON-8-7, 2 drawings there | https://www.infineon.com/assets/... | https://www.infineon.com/assets/...
+LM5163 | DIFFERS | the part names DDA0008B; LM5163DDAR is in drawing DDA0008E, package document MPDS092F
+LM5164 | SAME | LM5164DDAR is in drawing DDA0008B, package document MPDS092F
+```
+`ADDS`: the list is more exact than the part's `package`; put the code there when the datasheet's drawing is that one. `DIFFERS`: the datasheet and the maker's list disagree; the datasheet's drawing stays, and the engineer is
+told. `NOTHING`, `NO LIST`: nothing to compare. `NO ANSWER`: the site refused or is busy; try later, never around it.
+
 - `.venv/bin/python -m eda.pkgdoc file <Value> <pdf or URL> [--url <URL>]` files a document you found (URL, on the maker's own site) or the engineer gave (PDF). A site with other
   people's symbols and footprints is refused.
 - `.venv/bin/python -m eda.pkgdoc learn <Value> "<URL>"` keeps an address in `rules/<Manufacturer>.toml` for every later part of the maker, after checking that it gives this part's

@@ -3,8 +3,11 @@
     python -m eda.pkgdoc find <Value> [--dry-run]
         Checks what the datasheet gives (land pattern, package outline). For what is missing it tries documents of the maker, any maker, in this
         order, until one prints the drawing of exactly this package:
-          1. the maker's package list, where a script can ask one (LISTS; Texas Instruments: the list names the drawing, DSK0010A, for the part's
-             `mpn`, its package document, and other TI parts in the same numbered drawing, whose datasheets print it);
+          1. the maker's own list of which drawing a part is in, where a script can ask one (LISTS):
+             Texas Instruments: the drawing (DSK0010A) and package document of the part's `mpn`, and other TI parts in the same numbered drawing,
+             whose datasheets print it; Infineon: the exact package (PG-TDSON-8-58) and its footprint and outline drawings; Samtec: the print and
+             the footprint of the part number; Vishay: the package drawings and pad guidelines of the product; Panasonic: the land pattern
+             document of the model;
           2. the addresses learned for this maker (rules/<Manufacturer>.toml, written by `learn`);
           3. the links in the datasheet that lead to the maker's own site, and the PDFs a linked page offers under a drawing's name.
         The document becomes a second sheet of the part: its URL and sha256 go in [sources], and `eda.intake fill` reads the land pattern and the
@@ -12,6 +15,10 @@
         A drawing that is printed but that no script can read (a picture, an irregular pad) is not missing: the line READ BY EYE names its pages.
         Only when no document prints it does the last line start MISSING. It says what to look for. The lines `named` list what the datasheet
         itself says about where its drawing is.
+    python -m eda.pkgdoc list [<Value>...]
+        Asks those lists about every part (or these) and compares: SAME (the package the part names), ADDS (the list is more exact), DIFFERS (another
+        drawing than the part names: read both before changing anything), LISTED (documents, no package name), NOTHING (the list does not know the
+        part), NO ANSWER (the site did not answer), NO LIST (no script can ask this maker). Changes nothing; exit 1 on DIFFERS and NO ANSWER.
     python -m eda.pkgdoc learn <Value> "<URL>"
         Keeps an address for every later part of this maker, after checking that it gives this part's drawing. {mpn}, {value}, {series} and
         {package} (the drawing code, else the first word of `package`) stand for the part's own; {mpn_lc} and so on in lower case. An address
@@ -25,12 +32,15 @@ One line per step: `<what> | <state> | <detail>`; exit 1 on FAIL, MISSING and NE
 """
 
 import html
+import json
 import re
 import shutil
 import sys
 import time
 import urllib.parse
+import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from . import fetch
@@ -78,7 +88,7 @@ def ti(part, page=get, pause=PAUSE):
     ask = lambda **q: ti_list(page(f"{TI}/packaging/docs/searchproductbypackage.tsp?{urllib.parse.urlencode({**q, 'results': 'results'})}"))  # noqa: E731
     mine = [r for r in ask(orderablePartNumber=part["mpn"]) if r["part"] == part["mpn"]]
     if len(mine) != 1:
-        return "", [], f"TI's package list has {len(mine)} lines for {part['mpn']}: is `mpn` the exact orderable number?"
+        return "", [], f"TI's package list has {len(mine) or 'no'} line{'s' * bool(mine)} for {part['mpn']}: a part it leaves out, or `mpn` is not the exact orderable number"
     me = mine[0]
     docs = [(f"{me['document'].lower()}.pdf", f"{TI}/lit/pdf/{me['document']}")] if me["document"] else []
     if not me["drawing"]:
@@ -90,7 +100,109 @@ def ti(part, page=get, pause=PAUSE):
     return me["drawing"], docs, f"{part['mpn']} is in drawing {me['drawing']}, package document {me['document'] or '-'}"
 
 
-LISTS = {"Texas Instruments": ti}  # makers whose site answers "which drawing is this orderable in?"
+def kinds(label):
+    """What a maker's own label says a document shows."""
+    return {k for k, words in (("land pattern", r"(?i)footprint|\bpads?\b|land.?pattern"), ("package outline", r"(?i)outline|package (?:drawing|info)|\bprint\b"))
+            if re.search(words, label)}
+
+
+def there(page, url):
+    """A page, or "" when the site says there is none (404)."""
+    try:
+        return page(url)
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return ""
+        raise
+
+
+def infineon(part, page=get, pause=PAUSE):
+    """The product page names the exact package; the package's page names its document list, with the footprint and the outline."""
+    home = "https://www.infineon.com"
+    seen = there(page, f"{home}/part/{urllib.parse.quote(part['mpn'])}")
+    tag = next((t for t in re.findall(r"<a\b[^>]*>", seen) if 'data-package-flag="true"' in t), "")
+    code = (re.search(r'href="/package/([\w-]+)"', tag) or ["", ""])[1]
+    said = f"{part['mpn']} is in package {code}"
+    if not code:
+        code, said = exact(part.get("package", "")), f"Infineon's site names no numbered package for {part['mpn']}"
+        if not code:
+            return "", [], said
+        said += f"; its datasheet names {code}"
+    time.sleep(pause)
+    api = re.search(r'"(/dataApi/en/package\.product-document\.en\.json[^"]*)"', html.unescape(there(page, f"{home}/package/{code}")))
+    docs = []
+    if api:
+        time.sleep(pause)
+        held = json.loads(page(home + api[1]))["documents"]["data"]["getDocumentDetails"]["content"]
+        for d in held or []:
+            what = kinds(d["documentDisplayName"].replace("_", " "))
+            if what and d["assetExtension"] == "pdf" and d["confidentialityLevel"] == "Public":
+                docs.append((file_name(d["assetDmPath"]), d["assetDmPath"], what))
+    return code if docs or not said.startswith("Infineon's") else "", docs, f"{said}, {len(docs)} drawings there"
+
+
+def samtec(part, page=get, pause=PAUSE):
+    """The product page's part-specific documents: the print and the footprint of this part number."""
+    seen = there(page, f"https://www.samtec.com/products/{urllib.parse.quote(part['mpn'].lower())}")
+    docs = []
+    for tag, label in re.findall(r"(<a\b[^>]*\bdoc-button\b[^>]*>)(.*?)</a>", seen, re.S):
+        url, what = html.unescape((re.search(r'href="([^"]+)"', tag) or ["", ""])[1]), kinds(re.sub(r"<[^>]+>", " ", label))
+        if what and ".pdf" in url.lower():
+            docs.append((file_name(url), url, what))
+    return "", docs, f"{len(docs)} drawings of {part['mpn']}" if docs else f"Samtec's site names no drawing for {part['mpn']}"
+
+
+def vishay(part, page=get, pause=PAUSE):
+    """The product page (its number is the datasheet's) lists package drawings and pad guidelines."""
+    number = re.search(r"vishay\.com/(?:docs/|doc\?)(\d+)", part.get("datasheet_url", ""))
+    if not number:
+        return "", [], "the datasheet_url has no Vishay document number"
+    seen = there(page, f"https://www.vishay.com/en/product/{number[1]}/")
+    docs = []
+    for row in re.findall(r"<tr\b[^>]*>(.*?)</tr>", seen, re.S):
+        cells = [" ".join(re.sub(r"<[^>]+>", " ", c).split()) for c in re.findall(r"<td\b[^>]*>(.*?)</td>", row, re.S)]
+        to = re.search(r'href="(/docs/[^"]+\.pdf)"', row)
+        if to and cells and re.match(r"(?i)package drawing|pad guideline", cells[0]) and kinds(" ".join(cells[:3])):
+            docs.append((file_name(to[1]), "https://www.vishay.com" + to[1], kinds(" ".join(cells[:3]))))
+    docs = list({d[1]: d for d in docs}.values())
+    return "", docs, f"product {number[1]} lists {len(docs)} package drawings or pad guidelines" if seen else f"Vishay has no page for product {number[1]}"
+
+
+def panasonic(part, page=get, pause=PAUSE):
+    """The site search leads to the model's page, which offers its land pattern document."""
+    ask = f"https://industrial.panasonic.com/ww/search?keyword={urllib.parse.quote(part['mpn'])}"
+    to = re.search(rf'href="(https://industrial\.panasonic\.com/ww/products/[^"]*/models/{re.escape(part["mpn"])})"', page(ask))
+    if not to:
+        return "", [], f"Panasonic's search has no model {part['mpn']}"
+    time.sleep(pause)
+    docs = []
+    for url, label in re.findall(r'<a\b[^>]*?href="([^"]+\.pdf)"[^>]*>(.*?)</a>', there(page, to[1]), re.S):
+        if what := kinds(re.sub(r"<[^>]+>", " ", label)):
+            docs.append((file_name(url), html.unescape(url), what))
+    docs = list({d[1]: d for d in docs}.values())
+    return "", docs, f"the page of {part['mpn']} offers {len(docs)} drawings"
+
+
+# makers whose site tells a script which drawing a part is in, by the start of `manufacturer`: (part with its mpn) -> (code or "", documents, why);
+# a document is (file name, URL) or, where the maker says what it shows, (file name, URL, kinds)
+LISTS = {"Texas Instruments": ti, "Infineon": infineon, "Samtec": samtec, "Vishay": vishay, "Panasonic": panasonic}
+
+
+def asker(maker, lists=None):
+    return next((f for k, f in (LISTS if lists is None else lists).items() if maker.startswith(k)), None)
+
+
+def orderable(folder, part, root=ROOT):
+    """The part's orderable number; a family's or series' first one."""
+    if part.get("mpn"):
+        return part["mpn"]
+    f = folder / "variants.toml"
+    first = next((v["mpn"] for v in read_toml(f).get("variant", {}).values() if v.get("mpn")), "") if f.is_file() else ""
+    used = root / "parts" / "series_used.toml"
+    if first or not used.is_file():
+        return first
+    name = f"{folder.parent.name}/{folder.name}"
+    return next((p["pn"] for p in read_toml(used).get("part") or [] if p["series"] == name), "")
 
 
 def site(url):
@@ -237,13 +349,51 @@ def keep(folder, pdf, name, url, root=ROOT):
     return ""
 
 
+def exact(package):
+    """The numbered drawing a `package` names ('DSK0010A', 'PG-TDSON-8-58'), or ""."""
+    return (land.CODE.search(package) or re.search(r"\b(PG(?:-[A-Z0-9]+)+-\d+-\d+)\b", package) or ["", ""])[1]
+
+
 def with_code(text, code):
     """component.toml text whose `package` names the exact drawing: the family's own word becomes the code, else it is added."""
     m = re.search(r'(?m)^package\s*=\s*"([^"]*)"', text)
-    if not m or re.search(land.CODE, m[1]):
+    if not m or exact(m[1]):
         return text
-    new, hit = re.subn(rf"\b{re.match('[A-Z]+', code)[0]}\b", code, m[1], count=1)
+    family = code.rsplit("-", 1)[0] if "-" in code else re.match("[A-Z]+", code)[0]
+    new, hit = re.subn(rf"(?<![\w-]){re.escape(family)}(?![\w-])", code, m[1], count=1)
     return text[:m.start(1)] + (new if hit else f"{m[1]} ({code})".strip()) + text[m.end(1):]
+
+
+def compare(folder, root=ROOT, lists=None):
+    """'<Value> | <state> | <detail>' of `list` for one part."""
+    part = read_toml(folder / "component.toml")["part"]
+    ask, mpn = asker(part.get("manufacturer", ""), lists), orderable(folder, part, root)
+    if not ask or not mpn:
+        return f"{folder.name} | {'NOTHING | no orderable number' if ask else 'NO LIST | ' + (part.get('manufacturer') or 'no manufacturer')}"
+    try:
+        code, docs, why = ask({**part, "mpn": mpn})
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        return f"{folder.name} | NO ANSWER | {e}"
+    mine = exact(part.get("package", ""))
+    state = ("SAME" if code == mine else "DIFFERS" if mine else "ADDS") if code else "LISTED" if docs else "NOTHING"
+    return f"{folder.name} | {state} | {'the part names ' + mine + '; ' if state == 'DIFFERS' else ''}{why}" + "".join(f" | {d[1]}" for d in docs if len(d) > 2)
+
+
+def compare_all(values=(), root=ROOT, lists=None, pause=PAUSE):
+    """`list` for every part or these: one site at a time gets one question at a time, different sites side by side."""
+    folders = [find(v, root)[0] for v in values] or [f.parent for f in sorted((root / "parts").glob("*/*/component.toml"))]
+    groups = {}
+    for f in folders:
+        groups.setdefault(asker(read_toml(f / "component.toml")["part"].get("manufacturer", ""), lists), []).append(f)
+
+    def run(item):
+        out = []
+        for f in item[1]:
+            out.append(compare(f, root, lists))
+            time.sleep(pause if item[0] else 0)
+        return out
+    with ThreadPoolExecutor(len(groups) or 1) as pool:
+        return [line for lines in pool.map(run, groups.items()) for line in lines]
 
 
 def look(value, dry=False, root=ROOT, lists=None, download=fetch.download, page=get, pause=PAUSE):
@@ -270,11 +420,11 @@ def look(value, dry=False, root=ROOT, lists=None, download=fetch.download, page=
     if have == wanted:
         return lines, True
     maker, code, docs = part.get("manufacturer", ""), "", []
-    ask = (LISTS if lists is None else lists).get(maker)
-    if ask and part.get("mpn"):
+    ask, mpn = asker(maker, lists), orderable(folder, part, root)
+    if ask and mpn:
         try:
-            code, docs, why = ask(part)
-        except OSError as e:
+            code, docs, why = ask({**part, "mpn": mpn})
+        except (OSError, ValueError, KeyError, TypeError) as e:
             why = f"the maker's site did not answer ({e})"
         lines.append(f"maker's package list | {'OK' if docs else 'NOTHING'} | {why}")
         if code and not dry:
@@ -284,25 +434,30 @@ def look(value, dry=False, root=ROOT, lists=None, download=fetch.download, page=
                 toml.write_text(new, encoding="utf-8")
                 data = read_toml(toml)
                 lines.append(f"package | OK | now \"{data['part']['package']}\"")
+                code = code if land.CODE.fullmatch(code) else ""
                 have |= gives(data, pdf, code)             # the datasheet may hold several drawings: now one of them is named
+    code = code if land.CODE.fullmatch(code) else ""       # only TI prints the code in the title of each drawing
     known = [(file_name(u), u) for t in learned(maker, root) if (u := fill_in(t, part, code))]
     linked = [] if have == wanted else from_links(part, pdf, page, pause)
     lines.append(f"other places | {len(known) + len(linked)} | {len(known)} learned for {maker or '?'}, {len(linked)} from the datasheet's links to the maker's site")
-    docs += known + linked
+    docs = [*docs, *known, *linked]
     eyes = {k: (part["datasheet_file"], p) for k, p in printed(pdf, code).items()}
     spare = {}                                             # documents that print the drawing in a form no script reads
-    for name, url in docs:
+    for name, url, *says in docs:                          # says: what the maker's list calls it
         if have == wanted:
             break
+        if says and not says[0] - have:
+            continue
         tmp = root / "out" / "pkgdoc" / folder.name / name
         tmp.parent.mkdir(parents=True, exist_ok=True)
         time.sleep(pause)
         why = download(url, tmp) or D.check_file(str(tmp))
-        if not why and not code and not about(part, tmp):
+        if not why and not code and not says and not about(part, tmp):
             why = "names neither this package nor this part"
         more = set() if why else gives(data, tmp, code) - have
-        for k in () if why else printed(tmp, code):
-            spare.setdefault(k, (name, url, tmp))
+        shows = {} if why else {**{k: [1] for k in (says[0] if says else ())}, **printed(tmp, code)}
+        for k in shows:
+            spare.setdefault(k, (name, url, tmp, shows[k]))
         if more and not dry:
             why = keep(folder, tmp, name, url, root)
             more = set() if why else more
@@ -310,11 +465,11 @@ def look(value, dry=False, root=ROOT, lists=None, download=fetch.download, page=
         state = ("WOULD FILE" if dry else "FILED") if more else "NO"
         lines.append(f"{name} | {state} | {'gives the ' + ' and '.join(sorted(more)) if more else why or 'no readable drawing of this package'} | {url}")
     for k in sorted((wanted - have - eyes.keys()) & spare.keys()):
-        name, url, tmp = spare[k]
+        name, url, tmp, pages = spare[k]
         if not dry and (why := keep(folder, tmp, name, url, root)):
             lines.append(f"{name} | FAIL | {why}")
             continue
-        eyes[k] = (f"docs/datasheets/{name}", printed(tmp, code)[k])
+        eyes[k] = (f"docs/datasheets/{name}", pages)
     for k in sorted((wanted - have) & eyes.keys()):
         lines.append(f"{k} | READ BY EYE | {eyes[k][0]} PDF p.{', '.join(map(str, eyes[k][1][:6]))}: no script reads this drawing; write its rows from the page image")
     have |= eyes.keys()
@@ -391,7 +546,10 @@ def main(argv=None, root=ROOT):
         i = args.index("--url")
         url = args[i + 1]
         del args[i:i + 2]
-    if args[:1] == ["find"] and len(args) == 2:
+    if args[:1] == ["list"] and not dry:
+        lines = compare_all(args[1:], root)
+        done = not any(" | DIFFERS | " in ln or " | NO ANSWER | " in ln for ln in lines)
+    elif args[:1] == ["find"] and len(args) == 2:
         lines, done = look(args[1], dry, root)
     elif args[:1] == ["file"] and len(args) == 3 and not dry:
         lines, done = file(args[1], args[2], url, root)
