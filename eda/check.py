@@ -48,8 +48,6 @@ def check_part(info, folder, family=False):
     url = info.get("datasheet_url", "")
     if url and not str(url).startswith(("http://", "https://")):
         out.append(f"datasheet_url must start with http:// or https:// (got '{url}')")
-    if "joined_pads_cite" in info and not CITE_RE.match(str(info["joined_pads_cite"])):  # eda.libdraw: same-numbered pads joined inside
-        out.append(f"[part] joined_pads_cite '{info['joined_pads_cite']}' is not 'DS p.<n>, <drawing>, <what it shows>'")
     return out + check_production(info)
 
 

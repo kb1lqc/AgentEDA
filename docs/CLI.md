@@ -1226,13 +1226,12 @@ GCM319 | footprint | would be drawn | 2 differences
   MOSFET, TVS diode, LED, crystal, inductor, push button, D-sub, RJ45 jack with magnetics; every other part is a box. A connector with no room for pin names shows a contact at each pin.
 - `footprint` draws from the `[land]` rows: chip parts, two or four rows of leads, an exposed pad (with its mask opening), four-terminal shunts,
   a TDSON-8 with drain tab, two-row pin headers, tactile switches, SMB diodes from their solder pad limits. Connectors whose holes follow no row (`eda/connector_pads.py`: RJ45, USB-C,
-  banana socket) come from their own rows. A missing row is refused, never copied from the old file. When the datasheet shows that pads with the same number are
-  joined inside the part (a push button), `joined_pads_cite = "DS p.<n>, <drawing>, <what it shows>"` in `[part]` turns on KiCad's `duplicate_pad_numbers_are_jumpers`:
-  KiCad then asks for no trace between them, and does not report a net that runs only through the part.
+  banana socket, Powerpole pair) come from their own rows. A missing row is refused, never copied from the old file.
 - `model` replaces a maker's 3D model by one drawn from the size rows (below), reading the rows it lacks from the package outline.
 - `compare` lists pins or pads that differ from another file. The datasheet page decides, not the other file.
 
-What no datasheet prints (text, silkscreen, courtyard) is a drawing choice in `eda/libdraw.py`. A new kind of package gets its own function there, with a test in
+What no datasheet prints (text, silkscreen, courtyard) is a drawing choice in `eda/libdraw.py`. The courtyard stands 0.25 mm off every pad and the body, 0.5 mm for a
+connector; a test measures it on every footprint of the library. A new kind of package gets its own function there, with a test in
 `tests/test_libdraw.py`; look at it once rendered. A redrawn footprint makes a reviewed one `stale`.
 
 **Symbols inside a sheet.** A KiCad sheet holds its own copy of each symbol, so a new drawing does not reach it by itself. After `eda.kicad build`:

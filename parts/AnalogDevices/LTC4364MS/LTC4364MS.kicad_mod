@@ -6,7 +6,7 @@
 	(descr "Analog Devices LTC4364MS, MSOP-16 (MS), LTC DWG 05-08-1669 Rev A. Drawn by eda.libdraw from the part's datasheet rows: pad_count land_pad_count, pad_w land_pad_w, pad_l land_pad_l, pitch land_pitch, row_gap land_row_gap.")
 	(tags "MSOP-16 (MS), LTC DWG 05-08-1669 Rev A")
 	(property "Reference" "REF**"
-		(at 0 -3 0)
+		(at 0 -3.1 0)
 		(layer "F.SilkS")
 		(effects
 			(font
@@ -16,7 +16,7 @@
 		)
 	)
 	(property "Value" "LTC4364MS"
-		(at 0 3 0)
+		(at 0 3.1 0)
 		(layer "F.Fab")
 		(effects
 			(font
@@ -28,14 +28,47 @@
 	(attr smd)
 	(duplicate_pad_numbers_are_jumpers no)
 	(fp_rect
-		(start -2.8 -2.2)
-		(end 2.8 2.2)
+		(start -2.8 -2.3)
+		(end 2.8 2.3)
 		(stroke
 			(width 0.05)
 			(type solid)
 		)
 		(fill no)
 		(layer "F.CrtYd")
+	)
+	(fp_poly
+		(pts
+			(xy -1 -2.0195)
+			(xy 1.5 -2.0195)
+			(xy 1.5 2.0195)
+			(xy -1.5 2.0195)
+			(xy -1.5 -1.5195)
+		)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+	)
+	(fp_line
+		(start -1.61 -2.1295)
+		(end 1.59 -2.1295)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+	)
+	(fp_line
+		(start -1.61 2.1295)
+		(end 1.59 2.1295)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
 	)
 	(fp_circle
 		(center -2.105 -2.2525)

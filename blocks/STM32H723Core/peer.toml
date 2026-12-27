@@ -1,44 +1,49 @@
 # Independent reviews of STM32H723Core (python -m eda.peer record). Not an engineer's review mark.
 
 [design]
-date = "2026-12-26"
+date = "2026-12-27"
 reviewer = "fresh read-only agent"
 checked = [
-    "GCM188 note of rated_v_ds (zero-to-peak with AC on DC, peak-to-peak for AC or pulses, each within rated DC voltage; page number): GCM188R71H104KA57-01A p.12 (page image), Rating 3. Applied Voltage, 1-1 (1)",
-    "GCM21B note of rated_v_ds (zero-to-peak with AC on DC, peak-to-peak for AC or pulses, each within rated DC voltage; page number): GCM21BR72A104KA37-01A p.12 (page image), Rating 3. Applied Voltage, 1-1 (1)",
-    "GCM31C note of rated_v_ds (zero-to-peak with AC on DC, peak-to-peak for AC or pulses, each within rated DC voltage; page number): GCM31CR71E475KA55-01A p.13 (page image), Rating 3. Applied Voltage, 1-1 (1)",
-    "removed exclusion covered GCM188 capacitors only (3.3 V rails, reset, crystal); GCM188:rated_v_ds still listed under stress: topology.toml, eda.coverage",
-    "eda.report and eda.coverage at HEAD (copy) against working tree: every requirement margin identical, 0 OPEN; only the ac_peak lines left the coverage list",
-    "change text in lifecycle.toml and README changelog line against git diff HEAD: true",
+    "PTS810 terminals: 1-2 joined, 3-4 joined, the contact between the two sides; component.toml four [[pin]] rows: littelfuse-c-k-tactile-pts810-series-datasheet.pdf p.1 (page image), Schematic",
+    "footprint pads 1 top-left, 2 top-right, 3 bottom-left, 4 bottom-right at (+/-2.075, +/-1.075) mm, 1.05 x 0.65 mm, against spans 3.1/5.2 and 1.5/2.8: same PDF p.1, top view and Recommended PCB Layout; duplicate_pad_numbers_are_jumpers no",
+    "symbol pins 1 and 2 on one side, 3 and 4 on the other, joined by a line in the body: .kicad_sym against the Schematic on p.1; eda.sheet_symbols STM32H723Core: 14 same",
+    "kicad-cli netlist, working sheet against HEAD: 125 nets and 34 components (values, footprints) in both; only SW1.2 added to V3V3, SW1.2 to SW1.3 and SW1.4 on BOOT0, SW2.2 added to NRST, SW2.2 to SW2.3 and SW2.4 on GND; eda.netcheck 0 problems; ERC output identical to HEAD",
+    "SW1 and SW2 wiring seen on the exported sheet; topology.toml [[connect]] V3V3, GND, NRST, BOOT match the netlist",
+    "lifecycle.toml change 5 and the README changelog and reset/boot text against git diff HEAD: true (four distinct pads need copper, so the old routing warning no longer applies)",
+    "eda.report and eda.coverage on a HEAD copy against the working tree: identical, 15 of 15 met, 0 OPEN",
+    "eda.check, eda.lc status, eda.roles, eda.readme --check, eda.figures --check, tests of the block, libdraw, step, sheet_symbols and kicad: pass",
 ]
 risks = []
 
 [design.files]
 "requirements.toml" = "68bd87576d940c0e47de610710fd5cbc67975f5c8cb7ca78f5a2cee7309533dd"
-"topology.toml" = "8974fdb7ce01be19ce3c05d4dca9fb495da8bbf4cbcee89ed2120247e10cf95b"
+"topology.toml" = "35bc96cfe5c210c95a5c2ed695952d88e0aa88450a238d7b740f1dfbfaf42b95"
 "analysis.py" = "a153062c8a7da1f00eaf0abf8e16bdfbf15b46824ffa5f7d930c0dafad6adeeb"
 "test_STM32H723Core.py" = "7b19dbd8d3e6e66420bd6d9d6fc8907d1ad801fc344cc796287d9cafe37a6831"
-"STM32H723Core.kicad_sch" = "5c8ce7bd3136bc1e52e1386a28a472ed037364f4f0838f7be29ef95abd456393"
+"STM32H723Core.kicad_sch" = "a567f5c0b733c5e505a2c6e18f9e0ecea629164868aa5e63964851ffaad7626c"
 
 [page]
-date = "2026-12-26"
+date = "2026-12-27"
 reviewer = "fresh read-only agent"
 checked = [
-    "Earlier finding (layout note covered only V3V3 and ground) is resolved: README.in.md:135-137 now says to route no net through SW1 or SW2, and README.md carries the same text (python3 -m eda.readme --check: PASS)",
-    "SW1/SW2 terminals 1-2 joined and 3-4 joined, footprint pad 1 = terminals 1 and 2, pad 2 = terminals 3 and 4: PTS810 datasheet p.1, Schematic and Recommended PCB Layout (page image), against the .kicad_mod pad numbers and positions",
-    "KiCad reports no missing trace between same-numbered pads: kicad-cli pcb drc on a scratch board with the switch footprint and a trace to each of the two pad 1s: 0 unconnected with duplicate_pad_numbers_are_jumpers yes, unconnected items with no",
-    "BOOT net U.138, R_BOOT.1, SW_BOOT.2 (BOOT0 loses R3 if the net is cut at SW1); NRST net U.25, C_NRST.1, SW_RESET.1, J_DEBUG.10; SW1 pad 1 on V3V3, SW2 pad 2 on GND: topology.toml [[connect]]",
-    "I/O abs max with the supply off (4 V), BOOT0 9 V: stm32h723ze.pdf p.88, Table 9",
-    "20 mA per pin, 1 mA on Pxy_C, 140 mA total, TJ 125 degC: stm32h723ze.pdf p.89, Tables 10 and 11",
-    "TT and Pxy_C inputs limited to VDD + 0.3 V: stm32h723ze.pdf p.90, Table 12",
-    "BOOT0 VIL 0.19 VDD + 0.1 V, VPP leakage 15 nA: stm32h723ze.pdf p.126, Table 51, against the Boot Level equation and analysis.req_boot_low",
+    "SW1/SW2 four terminals, 1-2 and 3-4 joined, pad 1 top left, 2 top right, 3 bottom left, 4 bottom right, pad sizes from 1.5/2.8/3.1/5.2: PTS810 datasheet p.1, Schematic and Recommended PCB Layout (page image) against the .kicad_mod",
+    "Removed layout warning: scratch board with the new footprint, kicad-cli pcb drc: 2 unconnected items with no track (1-2 and 3-4), 0 with a track for each pair",
+    "Netlist of the sheet (kicad-cli): V3V3 SW1.1 SW1.2; BOOT0 R3.1 SW1.3 SW1.4 U1.138; NRST C21.1 J1.10 SW2.1 SW2.2 U1.25; GND SW2.3 SW2.4",
+    "figures/support.svg rendered: RESET and BOOT SELECT wired as the netlist, notes match the page's text; all four figures carry the current sheet sha256",
+    "Changelog 1.5 against git diff HEAD; eda.lc status PASS; eda.readme --check PASS (4 READMEs, 0 problems); tests test_readme, test_libdraw, test_sheet_symbols pass",
+    "20 mA per pin, 1 mA Pxy_C, 140 mA total, TJ 125 degC: stm32h723ze.pdf p.89, Tables 10 and 11",
+    "TT and Pxy_C inputs at most VDD + 0.3 V, BOOT0 up to 9 V: stm32h723ze.pdf p.90, Table 12",
+    "Run current VOS1 300 MHz all peripherals, 330 mA at 125 degC and 250 mA at 105 degC: stm32h723ze.pdf p.99, Table 21",
+    "HSE Gm critical 1.5 mA/V: stm32h723ze.pdf p.113, Table 33",
+    "BOOT0 VIL 0.19 VDD + 0.1 V and 15 nA leakage, CIO 5 pF: stm32h723ze.pdf p.126, Table 51, against the Boot Level equation and req_boot_low",
     "VREF 2.5 V, 4 mA, 0.5 to 1.5 uF: stm32h723ze.pdf p.181, Table 88",
-    "python3 -m eda.report STM32H723Core: 15 of 15 requirements met; README/ANALYSIS equations compared with analysis.py and readme_values.py; rendered README read against README.in.md",
+    "Theta JB 24.4 degC/W, LQFP144: stm32h723ze.pdf p.228, Table 127",
+    "eda.report: 15 of 15 requirements met; equations in README.in.md and ANALYSIS.in.md against analysis.py and readme_values.py",
 ]
 risks = []
 
 [page.files]
-"README.in.md" = "1611eddb0a7cc8dfafef95f198dfd59e528fefa6df30cd644c9a745b3811d171"
+"README.in.md" = "da60c07c4f31dd1df30b7d9943d0c7ae05ab2d3423e5cc0fb9ecf84dd47670b9"
 "ANALYSIS.in.md" = "6db3c8ef8867c239b88d10d526414dd79ddcc05dd868cd24dcf6f1fcee1dde40"
 "readme_values.py" = "96e42e07345226a4ec944a174ca79f601620697dcc7ca18b7b8bba4940c04c9d"
 "figures/figures.toml" = "585397645097089f3dd28c092b39869c310003b0bdb508754fff7e468120108c"

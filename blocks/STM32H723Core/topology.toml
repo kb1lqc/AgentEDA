@@ -169,12 +169,12 @@ mpn = "ABM8-25.000MHZ-10-D1G-T"
 [[connect]]
 id = "V3V3"
 what = "every supply pin, PDR_ON (internal reset enabled), VDDA, VBAT and VDD33USB on V3V3 with their capacitors"
-contains = ["U.17", "U.30", "U.39", "U.52", "U.62", "U.72", "U.84", "U.108", "U.121", "U.131", "U.144", "U.33", "U.6", "U.95", "U.143", "C_VDD1.1", "C_VDD2.1", "C_VDD3.1", "C_VDD4.1", "C_VDD5.1", "C_VDD6.1", "C_VDD7.1", "C_VDD8.1", "C_VDD9.1", "C_VDD10.1", "C_VDD11.1", "C_BULK.1", "C_VDDA.1", "C_VDDA_HF.1", "C_USB.1", "C_USB_HF.1", "C_VBAT.1", "SW_BOOT.1", "J_DEBUG.1"]
+contains = ["U.17", "U.30", "U.39", "U.52", "U.62", "U.72", "U.84", "U.108", "U.121", "U.131", "U.144", "U.33", "U.6", "U.95", "U.143", "C_VDD1.1", "C_VDD2.1", "C_VDD3.1", "C_VDD4.1", "C_VDD5.1", "C_VDD6.1", "C_VDD7.1", "C_VDD8.1", "C_VDD9.1", "C_VDD10.1", "C_VDD11.1", "C_BULK.1", "C_VDDA.1", "C_VDDA_HF.1", "C_USB.1", "C_USB_HF.1", "C_VBAT.1", "SW_BOOT.1", "SW_BOOT.2", "J_DEBUG.1"]
 
 [[connect]]
 id = "GND"
 what = "every ground pin and every capacitor return on GND"
-contains = ["U.16", "U.38", "U.51", "U.61", "U.83", "U.94", "U.107", "U.120", "U.130", "U.31", "C_VDD1.2", "C_VDD2.2", "C_VDD3.2", "C_VDD4.2", "C_VDD5.2", "C_VDD6.2", "C_VDD7.2", "C_VDD8.2", "C_VDD9.2", "C_VDD10.2", "C_VDD11.2", "C_BULK.2", "C_VDDA.2", "C_VDDA_HF.2", "C_USB.2", "C_USB_HF.2", "C_VBAT.2", "C_VREF.2", "C_VREF_HF.2", "C_VCAP1.2", "C_VCAP2.2", "C_NRST.2", "C_X1.2", "C_X2.2", "R_BOOT.2", "SW_RESET.2", "J_DEBUG.3", "J_DEBUG.5", "J_DEBUG.9", "D_LED.1", "Y1.2", "Y1.4"]
+contains = ["U.16", "U.38", "U.51", "U.61", "U.83", "U.94", "U.107", "U.120", "U.130", "U.31", "C_VDD1.2", "C_VDD2.2", "C_VDD3.2", "C_VDD4.2", "C_VDD5.2", "C_VDD6.2", "C_VDD7.2", "C_VDD8.2", "C_VDD9.2", "C_VDD10.2", "C_VDD11.2", "C_BULK.2", "C_VDDA.2", "C_VDDA_HF.2", "C_USB.2", "C_USB_HF.2", "C_VBAT.2", "C_VREF.2", "C_VREF_HF.2", "C_VCAP1.2", "C_VCAP2.2", "C_NRST.2", "C_X1.2", "C_X2.2", "R_BOOT.2", "SW_RESET.3", "SW_RESET.4", "J_DEBUG.3", "J_DEBUG.5", "J_DEBUG.9", "D_LED.1", "Y1.2", "Y1.4"]
 
 [[connect]]
 id = "VCAP"
@@ -189,12 +189,12 @@ contains = ["U.32", "C_VREF.1", "C_VREF_HF.1"]
 [[connect]]
 id = "NRST"
 what = "reset pin, its 100 nF (DS p.135, Figure 18), the reset button and debug header pin 10"
-contains = ["U.25", "C_NRST.1", "SW_RESET.1", "J_DEBUG.10"]
+contains = ["U.25", "C_NRST.1", "SW_RESET.1", "SW_RESET.2", "J_DEBUG.10"]
 
 [[connect]]
 id = "BOOT"
 what = "BOOT0 pulled down; the button takes it to V3V3: runs from flash unless the button is held at reset"
-contains = ["U.138", "R_BOOT.1", "SW_BOOT.2"]
+contains = ["U.138", "R_BOOT.1", "SW_BOOT.3", "SW_BOOT.4"]
 
 [[connect]]
 id = "XTAL-IN"

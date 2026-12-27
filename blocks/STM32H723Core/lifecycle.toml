@@ -39,3 +39,9 @@ n = 4
 date = "2026-12-26"
 text = "Coverage list only: the separate AC peak entry for the 0603 capacitors is gone, because their rated voltage already limits the peak; no part, value or connection changed"
 hash = "1d75c7ca41d3ea071bd7bd261fae779fad065be834ead508cc2a54c98bced063"
+
+[[rev.change]]
+n = 5
+date = "2026-12-27"
+text = "The two buttons have four pins, numbered as their datasheet numbers the terminals, so each pad gets its own trace on the board; no part, value or function changed"
+hash = "f395eef622a949a1d543500772f70fc04fbafd018b41884809b63c3e922def04"

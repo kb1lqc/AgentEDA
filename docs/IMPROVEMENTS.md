@@ -52,7 +52,3 @@ is deleted when it is done or declined. Numbers come from the script or page nam
     Murata's product page is built by its scripts, which are not to be called. Do not try to get around a refusal; try again when a part needs it.
 21. **Peak-to-peak AC in `eda.stress`.** A capacitor's rated DC voltage also limits the peak-to-peak voltage of AC or pulses without DC (Murata, Rating 3. Applied Voltage,
     1-1 (1)). `eda.stress` compares only the larger zero-to-peak value, so a capacitor that swings both ways may pass at up to twice the allowed swing. No capacitor in today's blocks does.
-22. **Four courtyards that are smaller than the library's own rule** (0.25 mm round pads and body, 0.5 mm for a connector; measured on all 67 footprints on 2026-12-26). ASMPR45-1X2-RK: the plated mounting
-    hole at x = 3.44 mm reaches 0.07 mm outside the courtyard. LTC4364MS: drawn before its body rows existed, so it has no body outline and its courtyard goes round the pads only.
-    XTR111AIDGQ: 0.20 mm at the exposed pad, which `eda.libdraw` leaves out of the sum. FTSH-105-01-L-DV-K-P: 0.27 mm, drawn as an IC and not as a connector. A test over every
-    footprint would keep the rule.
