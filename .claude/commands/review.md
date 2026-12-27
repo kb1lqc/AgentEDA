@@ -15,11 +15,14 @@ Prepare a review session for: $ARGUMENTS
      part until they give it. A PDF that arrived with no usable path cannot be used: ask for its path or a URL.
 1. No argument: run `.venv/bin/python -m eda.review list` and propose the first part, pins and footprint rows first,
    then rows an analysis uses. `R | <Block>:<REQ-ID> | ...` lines are a block's requirements: releasing the block
-   needs each reviewed; review them as rows (steps 2 to 4: the sheet shows the requirement, its limit and source,
-   the worst margin and its inputs, and no datasheet page). The `2 | <Value> | <n> rows | ...` lines are rows no analysis uses: say they are not
+   needs each reviewed; review them by step 1a, never as a picture. The `2 | <Value> | <n> rows | ...` lines are rows no analysis uses: say they are not
    needed for release, and offer a table review (step 6) only if the engineer wants them reviewed anyway.
    A bare `<Value>`: run `eda.review list --unused` and take that part's rows, rank 0 and 1 first. If it has more than
    a few dozen rank-2 rows, offer a table review (step 6) for them instead of row by row.
+1a. Block requirements, five at a time: run `.venv/bin/python -m eda.review reqs <Block>:<REQ-ID> ...` (a bare `<Block>` gives all not reviewed) and
+   give the engineer that table in the chat, the statement and the limit's source shortened to plain words, the numbers as printed. Send no
+   picture. Read the `req_<id>()` functions yourself and add a line only for a finding: a FAIL, an ASSUMPTION or ESTIMATE the margin rests on, a limit that is not
+   reviewed, or an analysis that does not do what the statement says. Then steps 4 and 5.
 2. Take the rows up to six at a time. Run `.venv/bin/python -m eda.review show <Ref> ...` for the stored values and hashes (read its text, not
    the crops), then `.venv/bin/python -m eda.review sheet <Ref> ...` for the same refs: one picture with each
    row's stored values over its datasheet line, outlined in red (pins: the stored pins over the pin table;
@@ -30,10 +33,11 @@ Prepare a review session for: $ARGUMENTS
    the package and compares every pin with the pin table itself: show one side at a time, and mark after the last. Read the datasheet lines in that picture yourself first.
    The engineer sees every image you open. Open the review sheet and nothing else: no datasheet page, crop or test picture before it. When a line on
    the sheet cannot be read, use the PDF's text (`pdftotext -layout`); when only the page image can settle it, say so in words before you open it.
-3. Show the engineer the picture: if you have a tool that sends files to the user (a cloud session does), send the
+3. A picture earns its place only when it shows a datasheet page to compare with our value. Never send one that only repeats our own text: a line
+   `NO PICTURE` means that there is no page evidence, so say so and get the PDF (step 0). Show the engineer the picture: if you have a tool that sends files to the user (a cloud session does), send the
    `out/review/sheet-...png` it printed, displayed inline; otherwise (a local terminal cannot draw images) give its
-   path. Under it, one line per row: the number on the picture, the Ref, the stored values, the `table_xcheck`
-   verdict and your read of the page. Flag every row that is UNSURE, DISAGREE, `(and 1 more)`, `row line not found`
+   path. Under it, one short table: the number on the picture, the Ref, our value, the datasheet's value and whether they match.
+   Comment only on rows that differ or are unsure. Flag every row that is UNSURE, DISAGREE, `(and 1 more)`, `row line not found`
    or missing its datasheet file, and every place your reading differs from the stored row. Do not mark anything
    yet.
 4. Ask which rows are OK. "OK", "verified", "correct" or "approved" count only when they name rows or say "all of

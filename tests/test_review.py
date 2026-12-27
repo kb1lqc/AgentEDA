@@ -308,8 +308,18 @@ def test_mark_requirement_writes_only_its_mark(blk, capsys):
     assert review.req_rows(blk)["R-ONE"]["state"] == "stale"
 
 
-def test_sheet_of_a_requirement_is_text_only(blk, capsys):
-    assert review.cmd_sheet(["B1:R-ONE"]) == 0
-    out = capsys.readouterr().out
-    assert "1 | B1:R-ONE | requirement: row, limit and margin | requirements.toml" in out
-    assert (blk.parent.parent / "out" / "review" / "sheet-b1-1.png").is_file()
+def test_a_requirement_gets_a_table_and_never_a_picture(blk, capsys):
+    assert review.cmd_sheet(["B1:R-ONE"]) == 2
+    assert "eda.review reqs B1:R-ONE" in capsys.readouterr().out
+    assert not list(blk.parent.parent.rglob("*.png"))
+    assert review.cmd_reqs(["B1"]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert out[2] == "| 1 | R-ONE | First | 1.0 V | a number in requirements.toml | - | no analysis |"
+    assert out[3] == "| 2 | R-TWO | Second | 5.0 V | design value: rail max, DESIGN CHOICE | - | no analysis |"
+    assert review.cmd_reqs(["B1:R-TWO"]) == 0
+    assert "| 1 | R-TWO |" in capsys.readouterr().out
+    assert review.cmd_reqs(["B1:R-NONE"]) == review.cmd_reqs(["B2"]) == 2
+    assert review.cmd_mark(["B1:R-ONE", "--who", "eng"]) == 0
+    capsys.readouterr()
+    assert review.cmd_reqs(["B1"]) == 0  # a bare block: only what is not reviewed
+    assert "R-ONE" not in capsys.readouterr().out

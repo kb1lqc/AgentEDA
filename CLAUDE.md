@@ -178,8 +178,8 @@ documented.
 ## Review marks
 - The engineer works only through you. A mark is their review decision. Run `eda.review mark` only for the exact rows
   the engineer named as OK in chat, as one plain command (no `cd`, `&&`, `;` or pipe), with `--who` their login (ask
-  once per session, never guess). Their approval at the permission prompt is the stamp. Present the evidence first, the review
-  sheet picture included (`/review`); never mark on your own initiative, never mark rows they did not name, never write a `reviewed = ` line
+  once per session, never guess). Their approval at the permission prompt is the stamp. Present the evidence first (`/review`): the
+  review sheet picture where there is a datasheet page to compare, a short table (`eda.review reqs`) for block requirements, never a picture of our own text; never mark on your own initiative, never mark rows they did not name, never write a `reviewed = ` line
   into a `.toml` any other way.
 - The engineer may confirm in any words ("OK", "verified", "correct", "approved"). It counts only when it names rows
   (or a whole part) or refers to the list you just showed ("all of those"). A bare "correct" stamps nothing: ask which

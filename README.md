@@ -121,7 +121,7 @@ with a changelog of what changed and why. A board keeps its copies of the blocks
 | `/setup` | Python 3.12+ environment, working folders, poppler and KiCad 10 check (installs both in a cloud session), downloads the datasheets, runs every test and check | either |
 | `/status` | Test and check results, lifecycle, datasheets missing, rows waiting for review | either |
 | `/import-part <Mfr> <Value> [<datasheet-url>]` | Imports a part from its datasheet (a URL, or drag / upload the PDF); it ends `unreviewed` | cloud or local |
-| `/review [<Value>]` | Shows a picture of each row's stored values over its datasheet line (and pins over the pin table, footprint pads over the land pattern); stamps the rows you approve | **cloud** (pictures inline) |
+| `/review [<Value>]` | Shows a picture of each row's stored values over its datasheet line (and pins over the pin table, footprint pads over the land pattern), and a block's requirements as a short table; stamps the rows you approve | **cloud** (pictures inline) |
 | `/review <Value> tables` | Groups a part's rows by datasheet table, so you approve a whole table at once (e.g. 568 STM32 rows of Table 29 in one decision) | **cloud** |
 | `/build-library` | Builds the KiCad library, loads it in KiCad's own tools to check it, and (if you say yes) installs it into your KiCad | **local** (your KiCad) |
 | `/lifecycle [<request>]` | Lifecycle status, where a part is used, what changed in a block, revising, releasing (promotion only on your word) | either |

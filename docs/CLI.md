@@ -314,11 +314,13 @@ section 12), so they are one rank-2 summary line per part, largest first:
 ```
 A block's requirements come first, as `R | <Block>:<REQ-ID> | <state> | - | requirement: <statement>` lines (all blocks,
 or the one `--block` names; none with `--board`), and the closing line then counts them (`<n> block requirements, `):
-releasing a block needs every requirement reviewed (section 12). A requirement Ref works like a row's in `show`,
-`sheet` and `mark`: `show` prints the `[[req]]` row as written, its limit resolved (the library row and its review
+releasing a block needs every requirement reviewed (section 12). A requirement Ref works like a row's in `show`
+and `mark`: `show` prints the `[[req]]` row as written, its limit resolved (the library row and its review
 state, the `[design]` value and its basis, or the number written), the worst margin from the block's analysis
 (`eda.report`), each input with its min / typ / max, its span of the margin, library row and review state, and the
-library rows the analysis reads that are not reviewed. `sheet` puts the same lines in the picture (no datasheet page);
+library rows the analysis reads that are not reviewed. `sheet` refuses a requirement,
+because there is no page to compare. `.venv/bin/python -m eda.review reqs <Block>` prints what the engineer reviews instead, a Markdown table of the
+requirements not reviewed yet (or of the `<Block>:<REQ-ID>` refs named): id, statement, limit, where the limit comes from, worst margin, result.
 `mark` writes `reviewed = "<who> <date> <hash12>"` into that `[[req]]` row of `requirements.toml` (a text edit:
 comments stay; the file must re-read differing only in the mark), and any edit to the row makes the mark stale.
 ```
@@ -355,7 +357,8 @@ row's symbol, and writes a crop to `out/review/<Value>/<key>.png` for Claude to 
 get the PDF first. Pass `<Value>:pins` and `<Value>:footprint` for the pin table and the `.kicad_mod`; a family
 variant's own row is `<Variant>:<key>`.
 
-**The review sheet: what the engineer looks at.** `show` writes crops for you to read; the engineer should see the
+**The review sheet: what the engineer looks at.** A picture is made only where there is a datasheet page to compare with: a ref without one
+is printed as `NO PICTURE: <why>` and left out. `show` writes crops for you to read; the engineer should see the
 page too, not only your reading of it. `.venv/bin/python -m eda.review sheet TPS48000QDGXQ1:v_g_good
 TPS48000QDGXQ1:v_scp_r10k5 ISC035N10NM5LF2:vbr_dss VNF1248F:pins INA229AIDGS:footprint` writes one picture per six
 refs: per row a label (number, Ref, state, name, the stored `min / typ / max unit` and conditions, the cite and the

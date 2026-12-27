@@ -193,6 +193,15 @@ def test_sheet_of_an_unknown_row_fails_without_a_traceback(tmp_path, monkeypatch
     assert review.cmd_show(["X:nope"]) == 2
 
 
+def test_a_row_without_its_page_gets_no_picture(tmp_path, monkeypatch, capsys):
+    synthetic(tmp_path, monkeypatch)
+    next(tmp_path.rglob("ds.pdf")).unlink()
+    assert review.cmd_sheet(["X:vos"]) == 0
+    out = capsys.readouterr().out
+    assert out.startswith("1 | X:vos | NO PICTURE: ") and "sheet:" not in out
+    assert not list(tmp_path.rglob("sheet-*.png"))
+
+
 def test_rows_go_six_to_a_picture(tmp_path, monkeypatch, capsys):
     synthetic(tmp_path, monkeypatch)
     assert review.cmd_sheet(["X:vos"] * 7 + ["--name", "Big Batch"]) == 0

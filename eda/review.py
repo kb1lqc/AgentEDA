@@ -38,6 +38,11 @@
         `<Value>:footprint` a drawing of the footprint's pads (numbered, rounded corners, 1 mm scale bar) dimensioned
         in mm from the file with the dimensions and letters of the maker's own land drawing, a table of each beside its [land]
         row, the land check and, with a [land] map, a close-up of the maker's drawing (its numbers outlined) and the cited page.
+        A picture is made only of something to compare with a page: a Ref with no page image is listed as NO PICTURE and
+        left out, and a block requirement is refused (`reqs` prints its table).
+    python -m eda.review reqs <Block> | <Block>:<REQ-ID> ...
+        Block requirements as one Markdown table for the chat: id, statement, limit, where the limit comes from (cite and
+        review state, or the design value's basis), worst margin and PASS or FAIL. A bare <Block> gives those not reviewed.
     python -m eda.review mark <Ref> [<Ref> ...] [--who <login>]
         The engineer's decision: run only for rows they named OK in chat (the permission prompt is their approval). Writes `reviewed = "<who> <YYYY-MM-DD> <hash12>"` over each row's current content.
         who: --who, else $AGENTEDA_WHO.
@@ -50,7 +55,7 @@
 
 A Ref is "<Dir>:<key>": the part directory name (or a family's variant Value), and a [param] key, `pins` or
 `footprint` (a variant's own row: "<Variant>:<key>" or "<Dir>:variant.<Variant>.<key>"). "<Block>:<REQ-ID>" is a
-block requirement: `show` and `sheet` give the row, its limit resolved and its worst margin from the block's analysis;
+block requirement: `reqs` and `show` give the row, its limit resolved and its worst margin from the block's analysis;
 `mark` writes the mark into that [[req]] row of blocks/<Block>/requirements.toml.
 """
 
@@ -250,6 +255,17 @@ def req_ref(ref):
 _EVAL = {}  # block dir -> eda.report.evaluate results, once per process
 
 
+def evaluated(block_dir):
+    """eda.report.evaluate(block_dir), once per process; the exception when the analysis cannot run (evidence too)."""
+    from . import report
+    if block_dir not in _EVAL:
+        try:
+            _EVAL[block_dir] = report.evaluate(block_dir)
+        except Exception as e:
+            _EVAL[block_dir] = e
+    return _EVAL[block_dir]
+
+
 def req_evidence(block_dir, rid):
     """Lines of evidence for one requirement: the limit resolved (its library row and that row's review state, or
     the [design] value and its basis), the worst margin from the block's analysis, the inputs ranked by
@@ -278,12 +294,7 @@ def req_evidence(block_dir, rid):
         lines.append(f"limit: {lim} {r.get('unit', '')} (a number written in requirements.toml)")
     if not (block_dir / "analysis.py").is_file():
         return lines + ["analysis: no analysis.py: no margin"]
-    if block_dir not in _EVAL:
-        try:
-            _EVAL[block_dir] = report.evaluate(block_dir)
-        except Exception as e:  # an analysis that cannot run is evidence too
-            _EVAL[block_dir] = e
-    res = _EVAL[block_dir]
+    res = evaluated(block_dir)
     if isinstance(res, Exception):
         return lines + [f"analysis: FAILS to run: {type(res).__name__}: {res}"]
     x = next((q for q in res if q["id"] == rid), None)
@@ -306,6 +317,63 @@ def req_evidence(block_dir, rid):
     lines.append(f"library rows this block's analysis reads that are not reviewed: "
                  f"{', '.join(open_rows) if open_rows else 'none'}")
     return lines
+
+
+def req_cells(block_dir, rid):
+    """[id, statement, limit, limit source, worst margin, result] of one requirement, for the review table."""
+    from . import report
+    r = req_rows(block_dir)[rid]["row"]
+    lim, unit = r["limit"], r.get("unit", "")
+    value = f"{lim} {unit}"
+    if isinstance(lim, str) and lim.startswith("design:"):
+        topo = read_toml(block_dir / "topology.toml")
+        value = f"{topo.get('design', {}).get(lim[7:])} {unit}"
+        source = f"design value: {topo.get('basis', {}).get(lim[7:], 'no basis recorded')}"
+    elif isinstance(lim, str):
+        try:
+            folder, key = resolve(lim.rsplit(".", 1)[0])
+            row = review_rows(folder)[key]
+            source = f"{folder.name}, {row['cite']} ({row['state']})"
+        except KeyError as e:
+            source = f"NOT FOUND: {e.args[0]}"
+    else:
+        source = "a number in requirements.toml"
+    margin, result = "-", "no analysis"
+    if (block_dir / "analysis.py").is_file():
+        res = evaluated(block_dir)
+        x = None if isinstance(res, Exception) else next((q for q in res if q["id"] == rid), None)
+        if x:
+            value, margin = report.show(x, x["limit_si"]), report.show(x, x["margin"].min)
+            result = "PASS" if x["margin"].min >= 0 else "**FAIL**"
+        else:
+            result = f"analysis FAILS to run: {res}" if isinstance(res, Exception) else "no result"
+    return [rid, r.get("statement", ""), value, source, margin, result]
+
+
+def cmd_reqs(refs):
+    todo = []
+    for ref in refs:
+        d = ROOT / "blocks" / ref
+        try:
+            if ":" not in ref and (d / "requirements.toml").is_file():
+                todo += [(d, rid) for rid, r in req_rows(d).items() if r["state"] != "reviewed"]
+                continue
+            rq = req_ref(ref)
+        except KeyError as e:
+            print(f"FAIL: {e.args[0]}")
+            return 2
+        if not rq:
+            print(f"FAIL: {ref} is not a block or a block requirement")
+            return 2
+        todo.append(rq)
+    if not todo:
+        print("every requirement is reviewed")
+        return 0
+    print("| # | Requirement | What it checks | Limit | Limit from | Worst margin | Result |")
+    print("|" + "---|" * 7)
+    for n, (d, rid) in enumerate(todo, 1):
+        print("| " + " | ".join(str(c).replace("|", "\\|") for c in [n, *req_cells(d, rid)]) + " |")
+    return 0
 
 
 def req_text(block_dir, rid):
@@ -1168,20 +1236,6 @@ def sheet_footprint(folder):
     return label, S.stack(imgs, gap=3), how
 
 
-def sheet_req(block_dir, rid):
-    """(label lines, None, how) of a block requirement: no datasheet page, the evidence is the row and its margin."""
-    r = req_rows(block_dir)[rid]
-    row = r["row"]
-    label = [f"{block_dir.name}:{rid}   {r['state']}   requirement",
-             f"statement: {row.get('statement', '')}",
-             f"limit as written: {row.get('limit')}   unit: {row.get('unit', '')}"]
-    label += req_evidence(block_dir, rid)
-    import textwrap  # the sheet is 1200 px wide: wrap long lines rather than cut them off
-    label = [label[0]] + [w for ln in label[1:]
-                          for w in textwrap.wrap(ln, 120, subsequent_indent="      ", break_on_hyphens=False) or [""]]
-    return label, None, "requirement: row, limit and margin"
-
-
 def cmd_sheet(args):
     from . import sheet as S
     name = option(args, "--name")
@@ -1189,8 +1243,10 @@ def cmd_sheet(args):
     items = []
     for ref in refs:
         try:
-            rq = req_ref(ref)
-            folder, key = rq if rq else resolve(ref)
+            if req_ref(ref):
+                print(f"FAIL: {ref} is a block requirement: it has no page to show, so no picture. Use `eda.review reqs {ref}`")
+                return 2
+            folder, key = resolve(ref)
         except KeyError as e:
             print(f"FAIL: {e.args[0]}")
             return 2
@@ -1200,7 +1256,7 @@ def cmd_sheet(args):
             table, total = pin_table_check(folder, pdf), sum(len(x[2]) for x in sides)
             items += [(ref, folder, ("side", pdf, pn, side, table, total)) for side in sides]
         else:
-            items.append((ref, folder, ("req", key) if rq else key))
+            items.append((ref, folder, key))
     if not items:
         print("usage: python -m eda.review sheet <Ref> [<Ref> ...] [--name <name>]")
         return 2
@@ -1219,18 +1275,20 @@ def cmd_sheet(args):
             if key[0] == "side":
                 label, img, how = sheet_side(folder, *key[1:])
                 cite = "[[pin]] table"
-            elif isinstance(key, tuple):
-                label, img, how = sheet_req(folder, key[1])
-                cite = "requirements.toml"
             else:
                 make = {"pins": lambda: sheet_pins(folder), "footprint": lambda: sheet_footprint(folder)}.get(
                     key, lambda: sheet_row(folder, key))
                 label, img, how = make()
                 cite = review_rows(folder)[key]["cite"]
+            if not img:                                        # nothing to compare: a picture of our own text is no evidence
+                print(f"{n} | {ref} | NO PICTURE: {how} | {cite}")
+                continue
             label[0] = f"{n}  {label[0]}"
-            blocks.append(S.text_image(label, max(img[0] if img else 0, 1200)))
+            blocks.append(S.text_image(label, max(img[0], 1200)))
             blocks.append(img)
             print(f"{n} | {ref} | {how} | {cite}")
+        if not blocks:
+            continue
         out = ROOT / "out" / "review" / f"sheet-{name}-{number}.png"
         out.parent.mkdir(parents=True, exist_ok=True)
         S.write_png(out, S.stack(blocks, gap=6, gap_color=(90, 90, 90)))
@@ -1309,7 +1367,7 @@ def mark_table(names, title, want_hash, who, today):
 def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
     cmds = {"list": cmd_list, "pdfs": cmd_pdfs, "attach": cmd_attach, "show": cmd_show, "mark": cmd_mark,
-            "tables": cmd_tables, "sheet": cmd_sheet}
+            "tables": cmd_tables, "sheet": cmd_sheet, "reqs": cmd_reqs}
     if not args or args[0] not in cmds or (args[0] not in ("list", "pdfs") and len(args) < 2):
         print(__doc__)
         return 2
