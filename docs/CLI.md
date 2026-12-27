@@ -370,7 +370,7 @@ of context above and below, the row's line outlined in red:
 sheet: out/review/sheet-tps48000qdgxq1-1.png
 ```
 In a fully ruled table the row is found by its cells (`eda.extract.grid.locate`): the value cells are outlined thick, the cells that label them
-thin, and the note says `DIFFERS` when a cell prints another number than the row. In any other table the row's line is the one that prints its symbol (or its name) and the most of its stored numbers, with words of the
+thin, and the note says `DIFFERS` when a cell prints another number than the row. A limit printed as a share of a rail (`0.3VDD`) is matched to the row's `text`, and one `+/-` cell to its min and max. In any other table the row's line is the one that prints its symbol (or its name) and the most of its stored numbers, with words of the
 cite's last part breaking ties. `(and 1 more)` means two lines match equally (both are outlined, and the label says
 so: the engineer picks); `row line not found` shows the cited table or the whole page instead, and the label says
 that too. `<Value>:pins` lists the stored pins over the cited pin table page(s). When the table runs over

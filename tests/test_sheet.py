@@ -123,6 +123,22 @@ def test_a_row_is_found_by_its_cells_in_a_table_with_merged_labels():
     assert G.locate({**row, "cite": "DS p.1, Table 5. Other, VUSB"}, title + words, lines, rules) is None
 
 
+def test_formula_and_plus_minus_cells_are_found():
+    from eda.extract import grid as G
+    assert G.formula("0.47V + DD (2) 0.25") == G.formula("0.47 x VDD + 0.25") != G.formula("0.7 x VDD") == G.formula("0.7V DD(1)")
+    assert G.formula("350") is None and G.formula("see note") is None
+    w = lambda x, y, t: (x, y, x + 12, y + 8, t)  # noqa: E731
+    rules = ([(y, 0, 230) for y in (20, 40, 60, 80, 100)], [(x, 20, 100) for x in (0, 50, 110, 150, 190, 230)])
+    title = [w(60, 5, "Table"), w(75, 5, "4."), w(90, 5, "Levels")]
+    body = [("VIL", "all", "-", "0.3VDD(1)", "V"), ("VIL", "all", "-", "0.4VDD-0.1", "V"), ("Ilkg", "FT_u", "-", "+/-350", "nA")]
+    words = [w(x, 26, t) for x, t in zip((10, 60, 120, 160, 200), ("Symbol", "Conditions", "Min", "Max", "Unit"))]
+    words += [w(x, 46 + 20 * i, t) for i, r in enumerate(body) for x, t in zip((10, 60, 120, 155, 200), r)]
+    lines = [{"words": title}] + [{"words": [x for x in words if x[1] == y]} for y in (26, 46, 66, 86)]
+    see = lambda row: [c["text"] for c in (G.locate({"name": "", **row}, title + words, lines, rules) or {"values": []})["values"]]  # noqa: E731
+    assert see({"text": "0.3 x VDD", "cite": "DS p.1, Table 4. Levels, VIL, all"}) == ["0.3VDD(1)"]
+    assert see({"min": -350.0, "max": 350.0, "cite": "DS p.1, Table 4. Levels, Ilkg, FT_u"}) == ["+/-350"]
+
+
 def test_rotate_and_beside():
     img = (2, 1, bytearray((1, 1, 1, 2, 2, 2)))
     assert S.rotate_cw(img) == (1, 2, bytearray((1, 1, 1, 2, 2, 2)))

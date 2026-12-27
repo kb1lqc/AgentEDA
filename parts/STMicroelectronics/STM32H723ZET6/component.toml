@@ -1507,6 +1507,7 @@ cite         = "DS p.90, Table 12. General operating conditions, VDDLDO"
 unchecked    = "VDDLDO is an internal domain with no package pin (DS p.90, follows VDD); owner: module"
 
 [param.vdd33usb_op_usb]
+reviewed = "kb1lqc 2026-12-27 94c657198013"
 name         = "Standard operating voltage, USB domain, USB used"
 symbol       = "VDD33USB"
 kind         = "rec_op"
@@ -1572,6 +1573,7 @@ cite         = "DS p.90, Table 12. General operating conditions, VDDA, OPAMP use
 unchecked    = "minimum applies only when the OPAMP is used; owner: module (check VDDA against this row when OPAMP is used)"
 
 [param.vdda_op_vrefbuf]
+reviewed = "kb1lqc 2026-12-27 bcbde89aed3e"
 name         = "Analog operating voltage, VREFBUF used"
 symbol       = "VDDA"
 kind         = "rec_op"
@@ -2231,6 +2233,7 @@ cite         = "DS p.94, Table 16. Reset and power control block characteristics
 note         = "Scope full: DS p.94 derives the table from tests under the Table 12 ambient and VDD conditions; the DS does not print a temperature here (open item)."
 
 [param.vbor3_rise]
+reviewed = "kb1lqc 2026-12-27 a5365d0328f1"
 name         = "Brown-out reset threshold 3, rising edge"
 symbol       = "VBOR3"
 kind         = "electrical"
@@ -2761,6 +2764,7 @@ conditions   = ""
 cite         = "DS p.96, Table 19. USB regulator characteristics, VREGOUTV33V"
 
 [param.iout_usb]
+reviewed = "kb1lqc 2026-12-27 40128a017509"
 name         = "Output current load sinked by USB block"
 symbol       = "IOUT"
 kind         = "electrical"
@@ -5292,6 +5296,7 @@ cite       = "DS p.99, Table 21. Typical and maximum current consumption in Run 
 note       = "Max columns are junction temperature TJ, not ambient TA. Guaranteed by characterization (DS note 2). Data in DTCM; cache has no influence (DS note 1)."
 
 [param.idd_run_flash_cacheon_pen_vos1_300mhz_max_tj125]
+reviewed = "kb1lqc 2026-12-27 1112e9c81bf6"
 name       = "Run-mode supply current, max at TJ=125 degC (code from flash, cache ON)"
 symbol     = "IDD"
 kind       = "electrical"
@@ -13648,6 +13653,7 @@ cite       = "DS p.113, Table 33. 4-50 MHz HSE oscillator characteristics, IDD(H
 note       = "Typ only."
 
 [param.hse_xtal_gm_critmax]
+reviewed = "kb1lqc 2026-12-27 63dd1761422f"
 name       = "Maximum critical crystal gm (HSE)"
 symbol     = "Gmcritmax"
 kind       = "electrical"
@@ -15890,6 +15896,7 @@ cite       = "DS p.126, 6.3.16 I/O port characteristics, Table 51. I/O static ch
 note       = "Printed +/-250 as a limit: min = -250, max = 250. Pad leakage note (DS p.127 footnote 4): the pad leakage of the I/O itself; total product pad leakage is 10 uA + (number of I/Os where VIN is applied) x Ilkg(max). Table 51 footnotes on DS p.127."
 
 [param.io_ilkg_vpp_vdd]
+reviewed = "kb1lqc 2026-12-27 1a95c879b57a"
 name       = "VPP (BOOT0 alternate function) input leakage current, 0 < VIN <= VDD"
 symbol     = "Ilkg"
 kind       = "electrical"
@@ -15962,6 +15969,7 @@ cite       = "DS p.129, 6.3.16 I/O port characteristics, Table 52. Output voltag
 note       = "Footnote 2: CMOS/TTL compatible with JESD36/JESD52. Footnote 1: sum of I/O currents limited by ΣIIO."
 
 [param.io_voh_cmos_8ma]
+reviewed = "kb1lqc 2026-12-27 60f8072a4d5a"
 name       = "Output high level voltage, CMOS port"
 symbol     = "VOH"
 kind       = "electrical"
