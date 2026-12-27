@@ -33,7 +33,7 @@ NEW = "there was no file"
 GRID = 0.01           # pads are rounded to this
 COURTYARD = 0.25      # around pads and body, then outwards to 0.05 mm
 SILK, FAB, CRTYD = 0.12, 0.10, 0.05
-CONNECTOR_ROOM = 0.50   # courtyard of a connector
+CONNECTOR_ROOM = 0.50   # the same for a connector
 SILK_CLEAR = 0.20     # silkscreen line to copper, line centre
 TI_RADIUS = 0.05      # Texas Instruments land drawings print (R0.05) TYP on their lead pads
 SMB_TOE, SMB_HEEL = 0.35, 0.10  # solder beyond the longest lead and inside the shortest foot, SMB diodes
@@ -179,10 +179,10 @@ def body_inductor(pins, info):
 
 
 def body_button(pins, info):
-    """A push button that closes: two contacts and the bar above them."""
-    a, b = _ends(pins)
-    r = 0.508
-    return [_dot(a + r, 0, r), _dot(b - r, 0, r), _line([(a, 1.27), (b, 1.27)]), _line([((a + b) / 2, 1.27), ((a + b) / 2, 3.048)])], 3.048
+    """A push button that closes: two contacts and the bar above them; the two terminals of a side are joined, as the maker's schematic shows."""
+    a, b = max(p[1] + p[4] for p in pins if p[3] == 0), min(p[1] - p[4] for p in pins if p[3] == 180)
+    r, low = 0.508, min(p[2] for p in pins)
+    return [*(_line([(x, 0), (x, low)]) for x in (a, b)), _dot(a + r, 0, r), _dot(b - r, 0, r), _line([(a, 1.27), (b, 1.27)]), _line([((a + b) / 2, 1.27), ((a + b) / 2, 3.048)])], 3.048
 
 
 def body_dsub(pins, info):
@@ -289,6 +289,8 @@ def place(data):
         return [(num, *at[name], 7.62, False) for num, name, _ in table]
     if len(table) == 2:
         return [(num, *((-5.08, 0, 0) if i == 0 else (5.08, 0, 180)), 2.54, False) for i, (num, *_) in enumerate(table)]
+    if "tactile_switch" in category and len(table) == 4:   # terminals 1 and 2 are one side of the contact, 3 and 4 the other
+        return [(num, *at, 2.54, False) for (num, *_), at in zip(sorted(table), ((-5.08, 0, 0), (-5.08, -2.54, 0), (5.08, 0, 180), (5.08, -2.54, 180)))]
     if "mosfet" in category and names == {"G", "D", "S"}:
         up = "S" if re.search(r"(?i)\bP-?channel", data["part"].get("description", "")) else "D"
         seen, out = set(), []
@@ -419,7 +421,7 @@ def symbol_text(folder, data, places, units=None):
              prop("ki_keywords", keys), prop("ki_fp_filters", value)]
     pins = [f"(pin {table[num]['type']} line (at {n(x)} {n(y)} {a}) (length {n(length)}) {'(hide yes) ' if hidden else ''}"
             f"(name {q(table[num]['name'])} (effects {font})) (number {q(num)} (effects {font})))" for num, x, y, a, length, hidden in places]
-    small = draw in (body_capacitor, body_resistor, body_tvs, body_led, body_inductor, body_button)
+    small = draw in (body_capacitor, body_resistor, body_tvs, body_led, body_inductor)
     head = ("(pin_numbers (hide yes)) " if small else "") + ("(pin_names (offset 1.016))" if not bare else "(pin_names (offset 0.254) (hide yes))")
     text = (f"(kicad_symbol_lib (version 20251024) (generator {q(GENERATOR)}) (generator_version \"10.0\") (symbol {q(value)} {head} (exclude_from_sim no) "
             f"(in_bom yes) (on_board yes) (in_pos_files yes) (duplicate_pin_numbers_are_jumpers no) {' '.join(props)} "
@@ -513,10 +515,10 @@ def pads_corners(land, numbers):
 
 
 def pads_switch(land):
-    """A push button with four terminals: pin 1 along the top, pin 2 along the bottom, both on either side."""
+    """A push button with four terminals: 1 and 2 along the top, 3 and 4 along the bottom, from the left."""
     span, length = _span(land)
     gap, outer = land("pad_gap"), land("outer_len")
-    return [(num, sx * span / 2, sy * (gap + outer) / 4, length, round((outer - gap) / 2, 4)) for num, sy in (("1", -1), ("2", 1)) for sx in (-1, 1)]
+    return [(num, sx * span / 2, sy * (gap + outer) / 4, length, round((outer - gap) / 2, 4)) for num, sx, sy in (("1", -1, -1), ("2", 1, -1), ("3", -1, 1), ("4", 1, 1))]
 
 
 def pads_header(land, numbers):
@@ -566,7 +568,7 @@ def layout(folder, data):
         return pads_kelvin(land, names)
     if re.search("diode", category) and {"land_i", "land_j", "land_k"} <= set(data["param"]):
         return pads_smb(Dims(data))
-    if len(names) == 2 and land.has("pad_gap", "row_gap", "row_outer", "outer_len"):
+    if set(names) == set("1234") and land.has("pad_gap", "row_gap", "row_outer", "outer_len"):
         return pads_switch(land)
     if len(names) == 2 and land.has("pad_gap"):
         return pads_chip(land, set(names))
@@ -586,6 +588,8 @@ def body_size(data):
     """(x, y) of the body from the rows its 3D model is drawn from, or None. Leads along x."""
     from .step import Dims
     dim = Dims(data)
+    if "switch" in data["part"].get("category", ""):       # a push button's leads are at the ends of its length
+        return (dim("body_l"), dim("body_w")) if {"body_l", "body_w"} <= set(data["param"]) else None
     for kx, ky in (("body_w", "body_l"), ("dim_l", "dim_w"), ("dim_a_body", "dim_c"), ("length", "width")):
         try:
             return dim(kx), dim(ky)
@@ -628,7 +632,9 @@ def footprint_text(folder, data):
     px, py = max(abs(x) + w / 2 for _, x, y, w, h in leads), max(abs(y) + h / 2 for _, x, y, w, h in leads)
     cathode = next((str(p["number"]) for p in data["pin"] if len(pads) == 2 and p["name"] in ("K", "C") and "diode" in info.get("category", "")), None)
     mark = SILK_CLEAR + SILK / 2 if cathode else 0
-    cx, cy = (math.ceil(round((max(a + max(COURTYARD, mark), b + COURTYARD)) / 0.05, 6)) * 0.05 for a, b in ((px, bx), (py, by)))
+    room = CONNECTOR_ROOM if "connector" in info.get("category", "") else COURTYARD
+    wide = [max([edge] + [abs(p[i]) + p[i + 2] / 2 for p in pads]) for i, edge in ((1, px), (2, py))]  # an exposed pad can reach past the leads
+    cx, cy = (math.ceil(round((max(a + max(room, mark), b + room)) / 0.05, 6)) * 0.05 for a, b in zip(wide, (bx, by)))
     art = [_outline("fp_rect", -cx, -cy, cx, cy, CRTYD, "F.CrtYd")]
     if bx and by:
         polar = len(pads) > 2 or "diode" in info.get("category", "")
@@ -657,7 +663,7 @@ def connector_text(folder, data, kind):
     """The .kicad_mod text of a connector laid out by eda.connector_pads, and its numbered pads."""
     from .step import Dims
     info, value = data["part"], folder.name
-    pads, (x0, y0, x1, y1) = kind(Dims(data), [str(p["number"]) for p in data["pin"]])
+    pads, (x0, y0, x1, y1), *more = kind(Dims(data), [str(p["number"]) for p in data["pin"]])
     if {p[0] for p in pads} - {""} != {str(p["number"]) for p in data["pin"]}:
         raise ValueError("the drawn pads are not the pins of the part")
     out, first = [], str(data["pin"][0]["number"])
@@ -666,7 +672,7 @@ def connector_text(folder, data, kind):
         if how == "smd":
             out.append(_pad(num, x, y, w, h))
             continue
-        if num == "1" and len(data["pin"]) > 1:
+        if num == "1" and len(data["pin"]) > 1 and dw == dh:
             shape = "rect"
         drill = f"(drill {n(dw)})" if dw == dh else f"(drill oval {n(dw)} {n(dh)})"
         ring = "np_thru_hole" if how == "hole" else "thru_hole"
@@ -689,13 +695,17 @@ def connector_text(folder, data, kind):
                 if end - run >= 0.3:
                     art.append(_outline("fp_line", *((run, edge, end, edge) if across else (edge, run, edge, end)), SILK, "F.SilkS"))
                 run = None
-    if len(data["pin"]) > 1:                               # a dot at pin 1, on the side away from the body's middle
+    names = {str(p["number"]): str(p["name"]) for p in data["pin"]}
+    for num, x, y in more[0] if more else ():              # the names of the pins, where a mix-up would do harm
+        art.append(f'(fp_text user {q(names[num])} (at {n(x)} {n(y)} 0) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))')
+        box[1] = min(box[1], y - 0.5)
+    if len(data["pin"]) > 1 and not more:                  # a dot at pin 1, on the side away from the body's middle
         _, _, x, y, w, h, _, _ = next(p for p in pads if p[0] == first)
         at = (x - w / 2 - 0.45, y)
         art.append(f'(fp_circle (center {n(at[0])} {n(at[1])}) (end {n(at[0] + 0.15)} {n(at[1])}) (stroke (width {SILK}) (type solid)) (fill yes) (layer "F.SilkS"))')
     mid = (x0 + x1) / 2
     descr = f"{info.get('manufacturer', '')} {value}, {info.get('package', '')}. Drawn by eda.libdraw from the part's datasheet rows."
-    head = _head(value, info, descr, room[1] - 0.8, room[3] + 0.8, "through_hole" if sum(p[1] == "smd" for p in pads) < 3 else "smd", mid)
+    head = _head(value, info, descr, min(room[1], box[1]) - 0.8, room[3] + 0.8, "through_hole" if sum(p[1] == "smd" for p in pads) < 3 else "smd", mid)
     ref = f'(fp_text user "${{REFERENCE}}" (at {n(mid)} {n((y0 + y1) / 2)} 0) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))'
     model = "" if info.get("step", "none") in ("none", "embedded") else f'(model "{value}.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))'
     return kicad.dump(kicad.parse(f"{head} {' '.join(art)} {ref} {' '.join(out)} (embedded_fonts no) {model})")) + "\n", [(p[0], *p[2:6]) for p in pads if p[0]]

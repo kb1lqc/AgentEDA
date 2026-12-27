@@ -3,7 +3,7 @@
 
 An STM32H723ZET6 microcontroller that runs from one 3.3 V rail, with SPI, USB, Ethernet, debug, a voltage reference and 90 free I/O pins and two analog inputs.
 
-**Draft, version 1.3.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 15 of 15 [requirements](requirements.toml) are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
+**Draft, version 1.5.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 15 of 15 [requirements](requirements.toml) are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
 
 ```mermaid
 flowchart LR
@@ -197,6 +197,8 @@ t_{edge} = 2.2\,(R_{pin} + R_1)\,C_{bus} = 2.2 \cdot 84\,Ω \cdot 145\,pF = 26.9
 
 | Version | Date | Change |
 |---|---|---|
+| 1.5 | 2026-12-27 | The two buttons have four pins, numbered as their datasheet numbers the terminals, so each pad gets its own trace on the board; no part, value or function changed |
+| 1.4 | 2026-12-26 | Coverage list only: the separate AC peak entry for the 0603 capacitors is gone, because their rated voltage already limits the peak; no part, value or connection changed |
 | 1.3 | 2026-12-26 | Symbols on the sheet redrawn from the library's own drawings, made from the datasheets; no part, value or connection changed |
 | 1.2 | 2026-12-25 | 100 nF at VREF. The board may add at most 100 nF there, was 200 nF. |
 | 1.1 | 2026-12-24 | Resistors are judged with the endurance test limit. |

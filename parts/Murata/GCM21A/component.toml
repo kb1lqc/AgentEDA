@@ -28,7 +28,7 @@
 #   - DC voltage characteristic (X7R capacitance loss under DC bias): the DS figure is an example for another sample
 #     (0.1 uF, 50 VDC, ref. p.13 section 5); no number is printed, so nothing is stored as a bound (see the dc_bias row).
 #     capacitance_worst_pct/_ppm exclude it.
-#   - AC voltage characteristic: text only. Self-heating (< 20 degC) and the AC peak rule are stored (self_heating, ac_peak).
+#   - AC voltage characteristic: text only. Self-heating (< 20 degC) and the AC peak rule are stored on the X7R reference part only (GCM21B: self_heating, note of rated_v_ds).
 #     The self-heating row is per-part on the X7R reference part only (C0G self-heating is not printed as a number).
 #   - Aging (capacitance decrease with time): DS p.16 (C0G) and DS p.14 (X7R), section 6, text only; no rate printed.
 #   - Operating temperature range is a single row (-55 to 125 degC); no derating curve is printed.

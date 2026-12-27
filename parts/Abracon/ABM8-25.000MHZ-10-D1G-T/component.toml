@@ -58,6 +58,7 @@ row_gap = "land_gap_x"
 pad_gap = "land_gap_y"
 
 [param.f_nom]
+reviewed = "kb1lqc 2026-12-27 40fd5e315cf5"
 name       = "Frequency"
 kind       = "electrical"
 scope      = "25C"
@@ -67,6 +68,7 @@ conditions = "ordering code 25.000MHZ"
 cite       = "DS p.1, Options and Part Identification, Frequency in MHz"
 
 [param.cl]
+reviewed = "kb1lqc 2026-12-27 10d40b2b8617"
 name       = "Load capacitance"
 symbol     = "CL"
 kind       = "electrical"
@@ -107,6 +109,7 @@ cite       = "DS p.1, Standard Specifications, Aging"
 sym        = true
 
 [param.esr]
+reviewed = "kb1lqc 2026-12-27 15fc1207cfe6"
 name       = "Equivalent series resistance"
 symbol     = "R1"
 kind       = "electrical"
@@ -117,6 +120,7 @@ conditions = "20.000 to 29.999 MHz, fundamental"
 cite       = "DS p.1, Table 1 Standard ESR, 20.000 - 29.999 (Fund)"
 
 [param.c0]
+reviewed = "kb1lqc 2026-12-27 b2ecf6ebc171"
 name       = "Shunt capacitance"
 symbol     = "C0"
 kind       = "electrical"

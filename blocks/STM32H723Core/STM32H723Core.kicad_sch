@@ -6020,9 +6020,6 @@
 			(embedded_fonts no)
 		)
 		(symbol "AgentEDA_Misc:PTS810SJK250SMTRLFS"
-			(pin_numbers
-				(hide yes)
-			)
 			(pin_names
 				(offset 0.254)
 				(hide yes)
@@ -6075,7 +6072,7 @@
 					)
 				)
 			)
-			(property "Description" "PTS810SJK250SMTRLFS: Voltage 16 V, Current 50 mA. Push button switch, generic, two pins"
+			(property "Description" "PTS810SJK250SMTRLFS: Voltage 16 V, Current 50 mA. Tactile switch, SPST normally open, top actuated, 16 V, 50 mA, SMT"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -6186,6 +6183,32 @@
 				)
 			)
 			(symbol "PTS810SJK250SMTRLFS_1_1"
+				(polyline
+					(pts
+						(xy -2.54 0)
+						(xy -2.54 -2.54)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 0)
+						(xy 2.54 -2.54)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
 				(circle
 					(center -2.032 0)
 					(radius 0.508)
@@ -6253,7 +6276,7 @@
 					)
 				)
 				(pin passive line
-					(at 5.08 0 180)
+					(at -5.08 -2.54 0)
 					(length 2.54)
 					(name "2"
 						(effects
@@ -6263,6 +6286,42 @@
 						)
 					)
 					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 0 180)
+					(length 2.54)
+					(name "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 -2.54 180)
+					(length 2.54)
+					(name "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -7831,6 +7890,30 @@
 		(uuid "01181ea8-08bd-53b1-affc-591debce314d")
 	)
 	(junction
+		(at 189.23 171.45)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "c942ffde-1271-50b5-8fdd-605f60adab30")
+	)
+	(junction
+		(at 186.69 182.88)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "93098127-c783-5940-bf90-8c39f4529718")
+	)
+	(junction
+		(at 132.08 172.72)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "a4ebb258-cd0a-545f-9c44-36e40164cba9")
+	)
+	(junction
+		(at 132.08 193.04)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "a6146847-ab39-51bb-8ee6-67abc221041a")
+	)
+	(junction
 		(at 311.15 134.62)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -8207,6 +8290,46 @@
 			(type default)
 		)
 		(uuid "00566108-99e7-521c-b6a8-bf1454270cc0")
+	)
+	(wire
+		(pts
+			(xy 186.69 171.45) (xy 189.23 171.45)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5f92f97c-c61c-5205-9c64-02b56fa0db9f")
+	)
+	(wire
+		(pts
+			(xy 186.69 181.61) (xy 186.69 182.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "557d7c18-982a-5726-8963-319cbb5563bc")
+	)
+	(wire
+		(pts
+			(xy 132.08 177.8) (xy 132.08 172.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "935289d8-078f-5e28-9063-d59b819e993b")
+	)
+	(wire
+		(pts
+			(xy 132.08 187.96) (xy 132.08 193.04)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f3d12207-54ed-5e38-8bdb-25eeadb1d2e2")
 	)
 	(wire
 		(pts
@@ -14333,7 +14456,7 @@
 				)
 			)
 		)
-		(property "Description" "PTS810SJK250SMTRLFS: Voltage 16 V, Current 50 mA. Push button switch, generic, two pins"
+		(property "Description" "PTS810SJK250SMTRLFS: Voltage 16 V, Current 50 mA. Tactile switch, SPST normally open, top actuated, 16 V, 50 mA, SMT"
 			(at 189.23 176.53 0)
 			(hide yes)
 			(show_name no)
@@ -14437,6 +14560,12 @@
 		)
 		(pin "2"
 			(uuid "dace467d-1507-551b-ae22-66af4fa83562")
+		)
+		(pin "3"
+			(uuid "234af1ee-91dc-54e1-ae71-3819fb9df6aa")
+		)
+		(pin "4"
+			(uuid "93728b7f-8ed6-53d7-8610-2ba32ede63bd")
 		)
 		(instances
 			(project ""
@@ -18287,7 +18416,7 @@
 				)
 			)
 		)
-		(property "Description" "PTS810SJK250SMTRLFS: Voltage 16 V, Current 50 mA. Push button switch, generic, two pins"
+		(property "Description" "PTS810SJK250SMTRLFS: Voltage 16 V, Current 50 mA. Tactile switch, SPST normally open, top actuated, 16 V, 50 mA, SMT"
 			(at 134.62 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -18391,6 +18520,12 @@
 		)
 		(pin "2"
 			(uuid "dd47d2d0-df6a-5d7b-895f-69f036f432c4")
+		)
+		(pin "3"
+			(uuid "de156928-7a42-5432-a13f-3af7b81a3941")
+		)
+		(pin "4"
+			(uuid "e77dcf91-54f8-52fa-a6da-71de71bb7626")
 		)
 		(instances
 			(project ""

@@ -6,7 +6,7 @@
 	(descr "Texas Instruments THVD1452D, SOIC-14 (D0014A). Drawn by eda.libdraw from the part's datasheet rows: pad_count land_pad_count, pad_w land_pad_w, pad_l land_pad_l, pitch land_pitch, row_span land_row_span.")
 	(tags "SOIC-14 (D0014A)")
 	(property "Reference" "REF**"
-		(at 0 -5.2 0)
+		(at 0 -5.4 0)
 		(layer "F.SilkS")
 		(effects
 			(font
@@ -16,7 +16,7 @@
 		)
 	)
 	(property "Value" "THVD1452D"
-		(at 0 5.2 0)
+		(at 0 5.4 0)
 		(layer "F.Fab")
 		(effects
 			(font
@@ -28,8 +28,8 @@
 	(attr smd)
 	(duplicate_pad_numbers_are_jumpers no)
 	(fp_rect
-		(start -4.6 -4.4)
-		(end 4.6 4.4)
+		(start -3.75 -4.6)
+		(end 3.75 4.6)
 		(stroke
 			(width 0.05)
 			(type solid)
@@ -39,11 +39,11 @@
 	)
 	(fp_poly
 		(pts
-			(xy -3.825 -3)
-			(xy 4.325 -3)
-			(xy 4.325 3)
-			(xy -4.325 3)
-			(xy -4.325 -2.5)
+			(xy -1.45 -4.325)
+			(xy 1.95 -4.325)
+			(xy 1.95 4.325)
+			(xy -1.95 4.325)
+			(xy -1.95 -3.825)
 		)
 		(stroke
 			(width 0.1)
@@ -53,8 +53,8 @@
 		(layer "F.Fab")
 	)
 	(fp_line
-		(start -4.435 -3.11)
-		(end 4.415 -3.11)
+		(start -2.06 -4.435)
+		(end 2.04 -4.435)
 		(stroke
 			(width 0.12)
 			(type solid)
@@ -62,26 +62,8 @@
 		(layer "F.SilkS")
 	)
 	(fp_line
-		(start -4.435 3.11)
-		(end 4.415 3.11)
-		(stroke
-			(width 0.12)
-			(type solid)
-		)
-		(layer "F.SilkS")
-	)
-	(fp_line
-		(start -4.435 -3.11)
-		(end -4.435 3.09)
-		(stroke
-			(width 0.12)
-			(type solid)
-		)
-		(layer "F.SilkS")
-	)
-	(fp_line
-		(start 4.435 -3.11)
-		(end 4.435 3.09)
+		(start -2.06 4.435)
+		(end 2.04 4.435)
 		(stroke
 			(width 0.12)
 			(type solid)

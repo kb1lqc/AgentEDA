@@ -1,45 +1,44 @@
 # Independent reviews of STM32H723Core (python -m eda.peer record). Not an engineer's review mark.
 
 [design]
-date = "2026-12-26"
+date = "2026-12-27"
 reviewer = "fresh read-only agent"
 checked = [
-    "netlist (kicad-cli kicadsexpr) HEAD sheet vs working sheet: nets, pins, pin functions and types equal; only Sheetfile path strings differ",
-    "outside lib_symbols the sheet is unchanged (parsed comparison)",
-    "python3 -m eda.sheet_symbols: all 24 embedded symbols match the library; pin number, name, type and unit unchanged against HEAD (PTS810 unit 0 to 1, a single-unit symbol)",
-    "rendered sheet (kicad-cli pdf, pdftoppm) viewed, old and new",
-    "D1 cathode pin 1 on GND, anode pin 2 to R4, arrows emitting: 150060RS75000.pdf p.1",
-    "Y1 terminals 1 and 3 on OSC_IN/OSC_OUT, case pins 2 and 4 on GND: ABM8.pdf p.2",
-    "SW1, SW2 normally-open push button symbol, pins 1 and 2 against component.toml (PTS810 datasheet PDF not present here, page not looked at)",
-    "U1 three units, 144 pins: numbers, names, types, units unchanged from HEAD",
+    "PTS810 terminals: 1-2 joined, 3-4 joined, the contact between the two sides; component.toml four [[pin]] rows: littelfuse-c-k-tactile-pts810-series-datasheet.pdf p.1 (page image), Schematic",
+    "footprint pads 1 top-left, 2 top-right, 3 bottom-left, 4 bottom-right at (+/-2.075, +/-1.075) mm, 1.05 x 0.65 mm, against spans 3.1/5.2 and 1.5/2.8: same PDF p.1, top view and Recommended PCB Layout; duplicate_pad_numbers_are_jumpers no",
+    "symbol pins 1 and 2 on one side, 3 and 4 on the other, joined by a line in the body: .kicad_sym against the Schematic on p.1; eda.sheet_symbols STM32H723Core: 14 same",
+    "kicad-cli netlist, working sheet against HEAD: 125 nets and 34 components (values, footprints) in both; only SW1.2 added to V3V3, SW1.2 to SW1.3 and SW1.4 on BOOT0, SW2.2 added to NRST, SW2.2 to SW2.3 and SW2.4 on GND; eda.netcheck 0 problems; ERC output identical to HEAD",
+    "SW1 and SW2 wiring seen on the exported sheet; topology.toml [[connect]] V3V3, GND, NRST, BOOT match the netlist",
+    "lifecycle.toml change 5 and the README changelog and reset/boot text against git diff HEAD: true (four distinct pads need copper, so the old routing warning no longer applies)",
+    "eda.report and eda.coverage on a HEAD copy against the working tree: identical, 15 of 15 met, 0 OPEN",
+    "eda.check, eda.lc status, eda.roles, eda.readme --check, eda.figures --check, tests of the block, libdraw, step, sheet_symbols and kicad: pass",
 ]
 risks = []
 
 [design.files]
 "requirements.toml" = "68bd87576d940c0e47de610710fd5cbc67975f5c8cb7ca78f5a2cee7309533dd"
-"topology.toml" = "915b70eb4da44df5ba2609708aff624a021ab6590d4a43d689a7ca2caa44f171"
+"topology.toml" = "35bc96cfe5c210c95a5c2ed695952d88e0aa88450a238d7b740f1dfbfaf42b95"
 "analysis.py" = "a153062c8a7da1f00eaf0abf8e16bdfbf15b46824ffa5f7d930c0dafad6adeeb"
 "test_STM32H723Core.py" = "7b19dbd8d3e6e66420bd6d9d6fc8907d1ad801fc344cc796287d9cafe37a6831"
-"STM32H723Core.kicad_sch" = "5c8ce7bd3136bc1e52e1386a28a472ed037364f4f0838f7be29ef95abd456393"
+"STM32H723Core.kicad_sch" = "a567f5c0b733c5e505a2c6e18f9e0ecea629164868aa5e63964851ffaad7626c"
 
 [page]
-date = "2026-12-25"
+date = "2026-12-27"
 reviewer = "fresh read-only agent"
 checked = [
-    "datasheet: stm32h723ze.pdf; bootloader list: AN2606 Rev 71 Table 143; erratum: ES0491 2.12.1; VREFBUF modes: RM0468 Rev 3 p.1255-1256 (the last three downloaded from st.com)",
-    "README and ANALYSIS equations against analysis.py, including Cmin/Cmax with C24",
-    "5 V tolerance and power-off pin limits: p.89-91",
-    "TT pin list against the pin table",
-    "pin current limits: p.89, p.130",
-    "bootloader and debug pins",
-    "supply supervisor and BOR: p.24, p.94",
-    "reference decoupling and VREFBUF: p.170, p.181",
-    "firmware step 5 output speed: p.131-132, p.211",
-    "crystal drive 100 uW: ABM8.pdf",
-    "SVG figure images not viewed one by one",
-    "VREF discharge rule (ENVR = 0, HIZ = 0, HIZ left at 1 with an outside source, wait time unknown) against ES0491 2.12.1 and RM0468 Rev 3 p.1255-1256",
-    "README firmware step 6 and the first-board discharge measurement",
-    "eda.readme --check: 4 block READMEs, 0 problems",
+    "SW1/SW2 four terminals, 1-2 and 3-4 joined, pad 1 top left, 2 top right, 3 bottom left, 4 bottom right, pad sizes from 1.5/2.8/3.1/5.2: PTS810 datasheet p.1, Schematic and Recommended PCB Layout (page image) against the .kicad_mod",
+    "Removed layout warning: scratch board with the new footprint, kicad-cli pcb drc: 2 unconnected items with no track (1-2 and 3-4), 0 with a track for each pair",
+    "Netlist of the sheet (kicad-cli): V3V3 SW1.1 SW1.2; BOOT0 R3.1 SW1.3 SW1.4 U1.138; NRST C21.1 J1.10 SW2.1 SW2.2 U1.25; GND SW2.3 SW2.4",
+    "figures/support.svg rendered: RESET and BOOT SELECT wired as the netlist, notes match the page's text; all four figures carry the current sheet sha256",
+    "Changelog 1.5 against git diff HEAD; eda.lc status PASS; eda.readme --check PASS (4 READMEs, 0 problems); tests test_readme, test_libdraw, test_sheet_symbols pass",
+    "20 mA per pin, 1 mA Pxy_C, 140 mA total, TJ 125 degC: stm32h723ze.pdf p.89, Tables 10 and 11",
+    "TT and Pxy_C inputs at most VDD + 0.3 V, BOOT0 up to 9 V: stm32h723ze.pdf p.90, Table 12",
+    "Run current VOS1 300 MHz all peripherals, 330 mA at 125 degC and 250 mA at 105 degC: stm32h723ze.pdf p.99, Table 21",
+    "HSE Gm critical 1.5 mA/V: stm32h723ze.pdf p.113, Table 33",
+    "BOOT0 VIL 0.19 VDD + 0.1 V and 15 nA leakage, CIO 5 pF: stm32h723ze.pdf p.126, Table 51, against the Boot Level equation and req_boot_low",
+    "VREF 2.5 V, 4 mA, 0.5 to 1.5 uF: stm32h723ze.pdf p.181, Table 88",
+    "Theta JB 24.4 degC/W, LQFP144: stm32h723ze.pdf p.228, Table 127",
+    "eda.report: 15 of 15 requirements met; equations in README.in.md and ANALYSIS.in.md against analysis.py and readme_values.py",
 ]
 risks = []
 

@@ -20,10 +20,15 @@ Prepare a review session for: $ARGUMENTS
    needed for release, and offer a table review (step 6) only if the engineer wants them reviewed anyway.
    A bare `<Value>`: run `eda.review list --unused` and take that part's rows, rank 0 and 1 first. If it has more than
    a few dozen rank-2 rows, offer a table review (step 6) for them instead of row by row.
-2. Take the rows up to six at a time. Run `.venv/bin/python -m eda.review show <Ref> ...` and read the crops it writes
-   under `out/review/`, then `.venv/bin/python -m eda.review sheet <Ref> ...` for the same refs: one picture with each
+2. Take the rows up to six at a time. Run `.venv/bin/python -m eda.review show <Ref> ...` for the stored values and hashes (read its text, not
+   the crops), then `.venv/bin/python -m eda.review sheet <Ref> ...` for the same refs: one picture with each
    row's stored values over its datasheet line, outlined in red (pins: the stored pins over the pin table;
-   footprint: a dimensioned drawing of the pads, each dimension beside its datasheet row, the land check, the land-pattern page). Look at the picture yourself first.
+   footprint: our pads with the same dimensions and letters as the maker's land drawing, a close-up of that drawing, a table of
+   each dimension beside its datasheet row, the land check, the land-pattern page). The script chooses the dimensions and the crop: do not
+   draw or crop by hand. When a footprint sheet shows a dimension the maker does not print, or misses one it prints, the `[land]` map or
+   `eda.kicad.land_dims` is what to correct, with a test. Read the datasheet lines in that picture yourself first.
+   The engineer sees every image you open. Open the review sheet and nothing else: no datasheet page, crop or test picture before it. When a line on
+   the sheet cannot be read, use the PDF's text (`pdftotext -layout`); when only the page image can settle it, say so in words before you open it.
 3. Show the engineer the picture: if you have a tool that sends files to the user (a cloud session does), send the
    `out/review/sheet-...png` it printed, displayed inline; otherwise (a local terminal cannot draw images) give its
    path. Under it, one line per row: the number on the picture, the Ref, the stored values, the `table_xcheck`
@@ -36,7 +41,8 @@ Prepare a review session for: $ARGUMENTS
    `cd`, `&&`, `;` or pipe): `.venv/bin/python -m eda.review mark <Ref> <Ref> ... --who <login>`. Ask once for their
    login; never guess it. The permission prompt that appears is their approval: do not work around it. If they
    decline, nothing is stamped.
-5. Run `eda.review list` again and report the remaining count, and anything the engineer did not name.
+5. Run `eda.review list` again and report the remaining count, and anything the engineer did not name. Before committing marks alone, run
+   `eda.check` and `eda.lc status`, not `eda.gates`: the pull request runs every gate. Any other change in the commit needs the gates.
 
 Table review (`<Value> tables`, `<Value> table <title>`, or words such as "review Table 29 of the STM32"):
 

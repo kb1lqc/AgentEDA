@@ -1,7 +1,7 @@
 """Footprints of connectors whose holes and pads follow no row pattern, for `eda.libdraw footprint` (docs/CLI.md section 17).
 
 One function per kind, chosen by the part's category in KINDS. Each reads its places from the part's rows, dim(key), and returns
-(pads, body): pads [(number or "", "smd" | "thru" | "hole", x, y, w, h, drill w, drill h)] with y down and the drill 0 for a surface pad, and the
+(pads, body) or (pads, body, [(number, x, y) of a pin's name on the silkscreen]): pads [(number or "", "smd" | "thru" | "hole", x, y, w, h, drill w, drill h)] with y down and the drill 0 for a surface pad, and the
 body's outline (x0, y0, x1, y1) on the board. The copper ring round a hole is a DRAWING CHOICE where the maker prints the hole alone.
 """
 
@@ -50,7 +50,19 @@ def banana(dim, names):
     return out, (panel - dim("nose_length"), -half, panel + dim("body_length"), half)
 
 
-KINDS = ((r"connector_rj45", rj45), (r"connector_usb_c", usb_c), (r"connector_banana", banana))
+def powerpole(dim, names):
+    """Two power housings side by side, red (pin 1, at the origin) to the right of black, opening towards +y, with the two plated holes of their
+    mounting staple. The third value names the two contacts on the silkscreen: a swapped pair would reverse the supply."""
+    pitch, ring = dim("pole_pitch"), 1.35                  # copper beyond the slot, both sides together
+    slot = (dim("slot_l"), dim("slot_w"))
+    out = [(num, "thru", x, 0, *(round(v + ring, 1) for v in slot), *slot) for num, x in (("1", 0), ("2", -pitch))]
+    out += [("MP", "thru", -pitch / 2 + s * dim("staple_spacing") / 2, dim("staple_to_slot"), *[dim("staple_hole") + 1.0] * 2, *[dim("staple_hole")] * 2) for s in (-1, 1)]
+    front = dim("staple_to_slot") + dim("staple_to_front")
+    half = dim("housing_w") / 2
+    return out, (-pitch - half, front - dim("housing_l"), half, front), [("1", 0, -2.4), ("2", -pitch, -2.4)]
+
+
+KINDS = ((r"connector_power$", powerpole), (r"connector_rj45", rj45), (r"connector_usb_c", usb_c), (r"connector_banana", banana))
 
 
 def pick(category):

@@ -203,4 +203,6 @@ documented.
 ## After every change
 - Run `.venv/bin/python -m eda.gates`: every test, `eda.check`, `eda.lc status`, `eda.step` and `eda.kicad build`, side by side. All
   must pass before a commit.
+- One exception: a commit whose only change is review marks written by `eda.review mark` needs just `eda.check` and `eda.lc status`. Do not run
+  the gates after each reviewed part; the pull request runs them all.
 - An improvement you notice but were not asked for goes in `docs/IMPROVEMENTS.md`, and you ask the engineer.

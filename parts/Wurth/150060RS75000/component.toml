@@ -278,3 +278,9 @@ cite       = "DS p.1, Dimensions, bottom view, R 0,175 typ."
 
 [model]
 draw = "chip_led"
+
+[pins]
+reviewed = "kb1lqc 2026-12-26 b2fdec74abf4"
+
+[footprint]
+reviewed = "kb1lqc 2026-12-26 088390d5baa7"

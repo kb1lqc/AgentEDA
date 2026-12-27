@@ -28,7 +28,7 @@
 #   - DC voltage characteristic (X7R capacitance loss under DC bias): the DS figure is an example for another sample
 #     (0.1 uF, 50 VDC, DS p.13 section 5); no number is printed, so nothing is stored as a bound (see the dc_bias row).
 #     capacitance_worst_pct/_ppm exclude it.
-#   - AC voltage characteristic: text only. Self-heating (< 20 degC) and the AC peak rule are stored (self_heating, ac_peak).
+#   - AC voltage characteristic: text only. Self-heating (< 20 degC) and the AC peak rule are stored (self_heating, note of rated_v_ds).
 #   - Aging (capacitance decrease with time): DS p.14, section 6, text only; no rate printed.
 #   - Operating temperature range is a single row (-55 to 125 degC); no derating curve is printed.
 #   - L/W/T tolerance class: the export has 92 rows at 2.0 +/-0.15 x 1.25 +/-0.15 x 1.25 +/-0.15 (this sheet's class) and 45 rows
@@ -200,7 +200,7 @@ max_ref    = "2"
 unchecked  = "the generated rated_voltage check applies the catalog rated voltage of the selected part; this per-part row duplicates it (owner: module)"
 conditions = "Voltage between pin 1 and pin 2 (non-polarized; either polarity)"
 cite       = "DS p.2, Rated Value, Rated Voltage (DC 100V)"
-note       = "DS prints DC 100V with no MIN/MAX label. Stored symmetric (min -100, max 100) because the part is non-polarized: |V(1)-V(2)| <= 100 V. The wrapper checks the catalog rating (same value for this part), not this row."
+note       = "DS prints DC 100V with no MIN/MAX label. Stored symmetric (min -100, max 100) because the part is non-polarized: |V(1)-V(2)| <= 100 V. The wrapper checks the catalog rating (same value for this part), not this row. The limit applies to the peak, not the DC average: zero-to-peak with AC on DC, peak-to-peak for AC or pulses (DS p.12, Rating 3. Applied Voltage, 1-1 (1))."
 
 [param.tolerance_ds]
 parts = ["GCM21BR72A104KA37"]
@@ -661,17 +661,6 @@ conditions = "DC voltage applied"
 cite       = "DS p.13, Rating 5. DC Voltage and AC Voltage Characteristic (example figure)"
 note       = "Not a rating for this part: the DS example curve (0.1 uF, 50 VDC sample) shows large X7R loss near rated voltage. capacitance_worst_pct/_ppm exclude it; do not use them as an in-circuit minimum. The DS also limits AC/pulse zero-to-peak voltage to the rated DC voltage; the Zener check is DC steady state only."
 
-[param.ac_peak]
-parts = ["GCM21BR72A104KA37"]
-name       = "AC or pulse voltage: peak-to-peak (and zero-to-peak with DC) within the rated DC voltage"
-kind       = "rec_op"
-scope      = "na"
-text       = "Vp-p <= rated DC voltage; AC superimposed on DC: zero-to-peak <= rated DC voltage"
-unit       = ""
-conditions = "AC or pulse voltage applied"
-cite       = "DS p.12, Rating 3. Applied Voltage, 1-1 (1)"
-unchecked  = "AC/pulse waveform is not modelled by the DC net-voltage check; owner: module"
-
 # C0G dielectric rows of this directory (the C0G rows are shared with GCM21A; they are listed here so that both
 # dielectrics are present in every 0805 directory). Source: the C0G reference sheet of GCM21A5C2E101FX01 (DS p.2, p.5-7).
 
@@ -767,7 +756,7 @@ reviewed = "kb1lqc 2026-11-24 b78130ca19ed"
 "GCM21A5C2E101FX01-00B-EN.pdf" = { url = "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM21A5C2E101FX01-00B-EN_PDF_CERAMICCAPACITORSMD", sha256 = "3d70643598e13efc9091495a9990c1304a7b4b0e014cca8112bd50c3d2fcc403" }
 
 [footprint]
-reviewed = "kb1lqc 2026-12-19 ac663c7babc2"
+reviewed = "kb1lqc 2026-12-26 4c47763a0d96"
 
 [model]
 draw = "chip_capacitor"

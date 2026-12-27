@@ -23,7 +23,7 @@
 #   - Murata supplied no STEP for this thickness code: the 3D model is drawn by `eda.step draw` from the dimension rows.
 #   - X7R temperature characteristic: tc_x7r from the same X7R sheet (DS p.2).
 #   - DC-bias and AC behaviour: the X7R sheet's examples are for another sample (0.1 uF, 50 V; 10 uF, 6.3 V); not stored as
-#     bounds (dc_bias, ac_peak text rows). The self-heating limit (below 20 degC at 25 degC ambient, rated voltage below 100 VDC)
+#     bounds (dc_bias text row, note of rated_v_ds). The self-heating limit (below 20 degC at 25 degC ambient, rated voltage below 100 VDC)
 #     applies to this 25 V part and is stored as text, unchecked (module owns AC/pulse current).
 #   - Aging: not read on either sheet; not stored.
 #   - Land pattern: the -01A C0G sheet's land table (p.27) was not read for this directory; the shared rows are from the X7R
@@ -533,7 +533,7 @@ min_ref    = "2"
 max_ref    = "2"
 conditions = "Voltage between pin 1 and pin 2 (non-polarized; either polarity)"
 cite       = "DS p.2 (GCM31CR71E475KA55-01A-EN.pdf), Rated Value, Rated Voltage (DC 25V)"
-note       = "DS prints DC 25V with no MIN/MAX label. Stored symmetric (min -25, max 25) because the part is non-polarized: |V(1)-V(2)| <= 25 V. The wrapper checks the catalog rating (same value for this part), not this row."
+note       = "DS prints DC 25V with no MIN/MAX label. Stored symmetric (min -25, max 25) because the part is non-polarized: |V(1)-V(2)| <= 25 V. The wrapper checks the catalog rating (same value for this part), not this row. The limit applies to the peak, not the DC average: zero-to-peak with AC on DC, peak-to-peak for AC or pulses (DS p.13, Rating 3. Applied Voltage, 1-1 (1))."
 unchecked  = "the generated rated_voltage check applies the catalog rated voltage of the selected part; this per-part row duplicates it (owner: module)"
 
 [param.tolerance_ds]
@@ -950,17 +950,6 @@ conditions = "DC voltage applied"
 cite       = "DS p.14, Rating 5. DC Voltage and AC Voltage Characteristic (example figure)"
 note       = "X7R loses capacitance under DC bias; the DS example curve (0.1 uF, 50 VDC sample) is an example, not a rating for this part. capacitance_worst_pct/_ppm exclude it: do not use capacitance_worst_pct as an in-circuit minimum."
 
-[param.ac_peak]
-parts = ["GCM31CR71E475KA55"]
-name       = "AC or pulse voltage: peak-to-peak (and zero-to-peak with DC) within the rated DC voltage"
-kind       = "rec_op"
-scope      = "na"
-unit       = ""
-text       = "Vp-p <= rated DC voltage; AC superimposed on DC: zero-to-peak <= rated DC voltage"
-conditions = "AC or pulse voltage applied"
-cite       = "DS p.13, Rating 3. Applied Voltage, 1-1 (1)"
-unchecked  = "AC/pulse waveform is not modelled by the DC net-voltage check; owner: module"
-
 
 # C0G dielectric rows (dielectric C0G, Murata public code C0G (EIA)). Source: the C0G sheet of GCM31C5C1H104FA16.
 
@@ -1076,3 +1065,9 @@ check_ambient = true
 
 [model]
 draw = "chip_capacitor"
+
+[pins]
+reviewed = "kb1lqc 2026-12-26 b78130ca19ed"
+
+[footprint]
+reviewed = "kb1lqc 2026-12-26 3d982692b7d2"

@@ -331,7 +331,7 @@ limit: library row INA229AIDGS:vin_diff_abs.max (reviewed); cite: DS p.3, 6.1 Ab
 limit value: 40 V   worst margin: 2.2 V (best 2.2 V)   PASS   analysis: req_diff_short() in analysis.py
 inputs by sensitivity (input | its min / typ / max | span of the margin | library row | review):
   vbus | 37.8 V / - / 37.8 V | 0 V | design value | -
-library rows this block's analysis reads that are not reviewed: ERA-3AEB:p85, ...
+library rows this block's analysis reads that are not reviewed: GCM188[GCM1885C2A682JE02]:capacitance, ...
 ```
 `--unused` lists the rank-2 rows one by one instead of the summary lines; `--all` lists every row, reviewed ones too,
 and closes with `<n> rows: <n> pins/footprint, <n> used by an analysis, <n> other`. Never tell the engineer the
@@ -373,12 +373,14 @@ The row's line is the one that prints its symbol (or its name) and the most of i
 cite's last part breaking ties. `(and 1 more)` means two lines match equally (both are outlined, and the label says
 so: the engineer picks); `row line not found` shows the cited table or the whole page instead, and the label says
 that too. `<Value>:pins` lists the stored pins over the cited pin table page(s); `<Value>:footprint` draws the
-footprint's pads (numbered, corners rounded as the file gives them, with a 1 mm scale bar) dimensioned in mm the way a
-land drawing is: the size of pad 1 with the count of pads that size ("10X 0.3"), its pitch with the count of equal
+footprint's pads (numbered, corners rounded as the file gives them, with a 1 mm scale bar) with the dimensions that the
+maker's own land drawing prints, and its letters (`a = 0.65`), so the two compare one to one. They come from the `[land]` map. A part without a
+map (most connectors) gets a general set: the size of pad 1 with the count of pads that size ("10X 0.3"), its pitch with the count of equal
 steps ("8X 0.5"), the centre-to-centre span across the rows (two pads: centre-to-centre and the gap), and the overall
 extent. Every number on the drawing is measured from the footprint file, never read from the datasheet. Above it a
-table sets each measured quantity beside the `[land]` row it is checked against (`quantity | datasheet row | datasheet
-| footprint | check`), then the land check and, with a `[land]` map, the land-pattern page.
+table sets each of these quantities beside the `[land]` row it is checked against (`quantity | datasheet row | datasheet
+| footprint | check`), then the land check. Under the drawing, with a `[land]` map, comes a close-up of the maker's drawing with the same numbers
+outlined in red, where the page prints them on the drawing, then the whole land-pattern page (a drawing with letters has its numbers in a table there).
 `--name <name>` names the picture (default: the first ref's part). An unknown ref fails with `FAIL: <ref>: no such
 row` and exit 2 (as `show` does).
 
@@ -998,8 +1000,8 @@ PASS | /SW1/Q101 ISC035N10NM5LF2 | vgs G | 0 V to 13.86 V to S | abs_max min -20
 PASS | /SW1/R110 WSK25125L000FEA | resistor power | 233.5 mW (34 mV, V^2 / Rmin) | 1 W at 70 degC x 0.5 | margin 266.5 mW | reviewed | DS p.1, Standard Electrical Specifications, POWER RATING P70 degC, W, 1.0
 PASS | /SW1/C103 GCM21BR71H474KA55L | capacitor voltage | 37.8 V | 50Vdc x 0.8 | margin 2.2 V | unreviewed | catalog.csv GCM21BR71H474KA55
 ...
-rows the board relies on: 34, reviewed 27, not reviewed 7
-not reviewed: ERA-3AEB:category_temp, ERA-3AEB:p85, ERA-3AEB:v_limit, GCM188[GCM1885C2A682JE02], GCM188[GCM188R71H104KA57], GCM21B[GCM21BR71H474KA55], TPS48000QDGXQ1:ta_grade_1
+rows the board relies on: 34, reviewed 29, not reviewed 5
+not reviewed: ERA-3AEB:category_temp, GCM188[GCM1885C2A682JE02], GCM188[GCM188R71H104KA57], GCM21B[GCM21BR71H474KA55], TPS48000QDGXQ1:ta_grade_1
 PASS: tests/fixtures/netlist/Fixture.net: 166 checks, 0 FAIL, 8 OPEN, 158 PASS
 ```
 FAIL lines come first, then OPEN, then PASS. `--md` also writes the table as Markdown. Exit 1 on any FAIL or problem
@@ -1224,11 +1226,12 @@ GCM319 | footprint | would be drawn | 2 differences
   MOSFET, TVS diode, LED, crystal, inductor, push button, D-sub, RJ45 jack with magnetics; every other part is a box. A connector with no room for pin names shows a contact at each pin.
 - `footprint` draws from the `[land]` rows: chip parts, two or four rows of leads, an exposed pad (with its mask opening), four-terminal shunts,
   a TDSON-8 with drain tab, two-row pin headers, tactile switches, SMB diodes from their solder pad limits. Connectors whose holes follow no row (`eda/connector_pads.py`: RJ45, USB-C,
-  banana socket) come from their own rows. A missing row is refused, never copied from the old file.
+  banana socket, Powerpole pair) come from their own rows. A missing row is refused, never copied from the old file.
 - `model` replaces a maker's 3D model by one drawn from the size rows (below), reading the rows it lacks from the package outline.
 - `compare` lists pins or pads that differ from another file. The datasheet page decides, not the other file.
 
-What no datasheet prints (text, silkscreen, courtyard) is a drawing choice in `eda/libdraw.py`. A new kind of package gets its own function there, with a test in
+What no datasheet prints (text, silkscreen, courtyard) is a drawing choice in `eda/libdraw.py`. The courtyard stands 0.25 mm off every pad and the body, 0.5 mm for a
+connector; a test measures it on every footprint of the library. A new kind of package gets its own function there, with a test in
 `tests/test_libdraw.py`; look at it once rendered. A redrawn footprint makes a reviewed one `stale`.
 
 **Symbols inside a sheet.** A KiCad sheet holds its own copy of each symbol, so a new drawing does not reach it by itself. After `eda.kicad build`:

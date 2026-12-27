@@ -32,7 +32,7 @@
 #   - DC voltage characteristic (X7R capacitance loss under DC bias): the DS figure is an example for another sample
 #     (0.1 uF, 50 VDC, DS p.14 section 5 of the X7R sheet); no number is printed, so nothing is stored as a bound (see dc_bias).
 #     capacitance_worst_pct/_ppm exclude it.
-#   - AC voltage characteristic: text only. The AC peak rule is stored (ac_peak). Self-heating for the X7R 2.0 mm parts is
+#   - AC voltage characteristic: text only. The AC peak rule is stored (note of rated_v_ds_475_x7s). Self-heating for the X7R 2.0 mm parts is
 #     not stored (no X7R 2.0 mm sheet; the 1210 X7R sheet of thickness code E is used only for the E directory).
 #   - Aging (capacitance decrease with time): DS p.15 (section 6, text only, of the X7R 1210 sheet) and DS p.16 (C0G); no rate printed.
 #   - Operating temperature range is a single row (-55 to 125 degC); no derating curve is printed.
@@ -1010,7 +1010,7 @@ max_ref    = "2"
 unchecked  = "the generated rated_voltage check applies the catalog rated voltage of the selected part; this per-part row duplicates it (owner: module)"
 conditions = "Voltage between pin 1 and pin 2 (non-polarized; either polarity)"
 cite       = "DS p.2 (GCM32DC72A475KE02-02A-EN.pdf), Rated Value, Rated Voltage (DC 100V)"
-note       = "DS prints DC 100V with no MIN/MAX label. Stored symmetric (min -100, max 100) because the part is non-polarized. The wrapper checks the catalog rating, not this row."
+note       = "DS prints DC 100V with no MIN/MAX label. Stored symmetric (min -100, max 100) because the part is non-polarized. The wrapper checks the catalog rating, not this row. The limit applies to the peak, not the DC average: zero-to-peak with AC on DC, peak-to-peak for AC or pulses (DS p.13 (GCM32DC72A475KE02-02A-EN.pdf), Rating 3. Applied Voltage, 1-1 (1))."
 
 [param.tolerance_ds_475_x7s]
 parts = ["GCM32DC72A475KE02"]
@@ -1364,17 +1364,6 @@ unit       = ""
 conditions = "DC voltage applied"
 cite       = "DS p.14 (GCM32DC72A475KE02-02A-EN.pdf), Rating 5. DC Voltage and AC Voltage Characteristic (example figure)"
 note       = "X7S loses capacitance under DC bias; the DS example curve (0.1 uF, 50 VDC sample) shows a large loss approaching rated voltage; it is an example, not a rating for this part. capacitance_worst_pct/_ppm exclude it: do not use capacitance_worst_pct as an in-circuit minimum."
-
-[param.ac_peak_475_x7s]
-parts = ["GCM32DC72A475KE02"]
-name       = "AC or pulse voltage: peak-to-peak (and zero-to-peak with DC) within the rated DC voltage"
-kind       = "rec_op"
-scope      = "na"
-text       = "Vp-p <= rated DC voltage; AC superimposed on DC: zero-to-peak <= rated DC voltage"
-unit       = ""
-conditions = "AC or pulse voltage applied"
-cite       = "DS p.13 (GCM32DC72A475KE02-02A-EN.pdf), Rating 3. Applied Voltage, 1-1 (1)"
-unchecked  = "AC/pulse waveform is not modelled by the DC net-voltage check; owner: module"
 
 # X7S dielectric rows (dielectric X7S, Murata public code C7 / X7S (EIA)). Source: the X7S reference sheet above (DS p.2).
 

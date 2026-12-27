@@ -4,18 +4,17 @@
 date = "2026-12-26"
 reviewer = "fresh read-only agent"
 checked = [
-    "old (HEAD) and new netlists equal: nets, pin numbers, pin names, pin types, values, footprints, fields (kicad-cli netlist)",
-    "Q1 pins S 1-3, G 4, D 5-8, N-channel arrow and body diode anode at source; source on BUS_OUT: infineon ISC035N10NM5LF2 p.1",
-    "R10 Kelvin terminals 4/3 one end, 1/2 other end; BUS_IN, SENSE_P, DRAIN, SENSE_N: wsk2512 p.3 and footprint pads",
-    "D1 cathode pin 1 (bar) on BUS_OUT, anode pin 2 on GND: component.toml only (cites DS p.5); Littelfuse PDF absent from docs/datasheets, page not looked at",
-    "U1 pins 1-20 (no 16): tps4800-q1 p.3; U2 pins 1-10: ina229 p.3",
-    "sheet rendered and read; sheet text unchanged apart from the old symbols' own lettering; eda.report: 58 of 58 met",
+    "GCM188 note of rated_v_ds (zero-to-peak with AC on DC, peak-to-peak for AC or pulses, each within rated DC voltage; page number): GCM188R71H104KA57-01A p.12 (page image), Rating 3. Applied Voltage, 1-1 (1)",
+    "GCM21B note of rated_v_ds (zero-to-peak with AC on DC, peak-to-peak for AC or pulses, each within rated DC voltage; page number): GCM21BR72A104KA37-01A p.12 (page image), Rating 3. Applied Voltage, 1-1 (1)",
+    "surge and pulse checks remain: C1 gate capacitor, C_BST and VS/SRC bypass against rated_v in analysis.py (lines 645, 688-690), BUS_IN peak against cbyp_rated_v in requirements.toml line 386",
+    "eda.report and eda.coverage at HEAD (copy) against working tree: every requirement margin identical, 0 OPEN; only the ac_peak lines left the coverage list",
+    "change text in lifecycle.toml and README changelog line against git diff HEAD: true",
 ]
 risks = []
 
 [design.files]
 "requirements.toml" = "6da2fad4a600086113744e813b89c0b5271b672cb1d9386d9a5f03bcc51d9d3b"
-"topology.toml" = "331fe93aa299d986b2bd628840683e463ca23ce57011003d7bca7c363c481ae0"
+"topology.toml" = "8cbb36176952fee5bc05be5f404e915b455bd0f6c88657a786f1259943a948e7"
 "analysis.py" = "7709a9b6292eba5b5c06a5f7db4fab1ba8121eb1a58cb9abeb49367363a5766c"
 "test_HighSideSwitchMonitor.py" = "ec494f7c51d69d71cca831bcefa345cf6ee71de799ba992542c2c5031c749254"
 "HighSideSwitchMonitor.kicad_sch" = "33e6a7427b081df2d8f083c514f292d369ced42febc7dbc72b3867f271c605c1"

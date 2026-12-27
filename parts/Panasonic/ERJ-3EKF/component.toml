@@ -261,6 +261,7 @@ cite       = "DS PDF p.4, Performance, ERJ XGN...3EK...series +/-1 % (F), Load l
 note       = "Printed +/-2 % (the +/-3 % limit is for ERJXG, 1G only, not this part)."
 
 [param.perf_endurance_70c]
+reviewed = "kb1lqc 2026-12-26 cd8abaa6c4ee"
 name       = "Resistance change, endurance at 70 degC"
 kind       = "electrical"
 scope      = "na"
@@ -435,7 +436,7 @@ reviewed = "kb1lqc 2026-11-26 0b6eb34da570"
 "DMM0000COL17.pdf" = { url = "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/DMM0000COL17.pdf", sha256 = "fc707b230cce91d464bc3aaf1ed614fa5b412f40cbe7df7cab1541d2c164a882" }
 
 [footprint]
-reviewed = "kb1lqc 2026-12-19 ba8e6aa1a449"
+reviewed = "kb1lqc 2026-12-26 cb9da2c76330"
 
 [model]
 draw = "chip_resistor"

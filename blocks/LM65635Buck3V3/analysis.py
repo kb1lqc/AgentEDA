@@ -219,8 +219,7 @@ def req_cout_eff():
 
 
 def req_vin_pk():
-    """The input capacitors' rated voltage is also their limit for AC on top of DC, zero to peak (ac_peak and rated_v rows)."""
-    assert "zero-to-peak <= rated DC voltage" in SEL_INHF.part.param("ac_peak").text
+    """The input capacitors' rated voltage limits the peak, AC on top of DC included (rated_v rows)."""
     lim = min(limit(HERE, "VIN-PK"), reg.param("abs_vin").max, CAP_IN.param("rated_v").max, SEL_INHF.row.v)
     return wca(lambda: lim - D["vin_pk_v"], unit="V")
 

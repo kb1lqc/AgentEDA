@@ -287,3 +287,9 @@ length = "length"
 height = "height"
 draw = "smt_header_keyed"
 width = "tail_span"
+
+[footprint]
+reviewed = "kb1lqc 2026-12-27 9984c4c05a78"
+
+[pins]
+reviewed = "kb1lqc 2026-12-27 f27f12df6d58"

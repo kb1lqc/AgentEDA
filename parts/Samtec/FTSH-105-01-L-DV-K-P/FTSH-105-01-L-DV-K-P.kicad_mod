@@ -6,7 +6,7 @@
 	(descr "Samtec FTSH-105-01-L-DV-K-P, FTSH-105-DV, 2 x 5, 1.27 mm. Drawn by eda.libdraw from the part's datasheet rows: pitch land_pitch, pad_w land_w, pad_l land_l, row_outer land_outer.")
 	(tags "FTSH-105-DV, 2 x 5, 1.27 mm")
 	(property "Reference" "REF**"
-		(at 0 -4.5 0)
+		(at 0 -4.75 0)
 		(layer "F.SilkS")
 		(effects
 			(font
@@ -16,7 +16,7 @@
 		)
 	)
 	(property "Value" "FTSH-105-01-L-DV-K-P"
-		(at 0 4.5 0)
+		(at 0 4.75 0)
 		(layer "F.Fab")
 		(effects
 			(font
@@ -28,8 +28,8 @@
 	(attr smd)
 	(duplicate_pad_numbers_are_jumpers no)
 	(fp_rect
-		(start -3.45 -3.7)
-		(end 3.45 3.7)
+		(start -3.7 -3.95)
+		(end 3.7 3.95)
 		(stroke
 			(width 0.05)
 			(type solid)

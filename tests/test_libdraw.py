@@ -1,5 +1,6 @@
 """eda.libdraw: symbols and footprints drawn from a part's own rows, and the pins eda.extract.pins reads for a new part."""
 
+import math
 import shutil
 import sys
 import tomllib
@@ -33,6 +34,8 @@ def test_every_drawn_file_is_what_its_rows_give(kind):
         if kind == "footprint" and not (data.get("land") or data["part"]["category"] == "tvs_diode"):
             continue                                       # a connector drawn before eda.libdraw
         off += [f"{name}: {ln}" for ln in libdraw.draw(kind, name, dry=True)]
+        if kind == "footprint" and libdraw.footprint_text(folder, data)[0] != (folder / data["part"]["kicad_footprint"]).read_text(encoding="utf-8"):
+            off.append(f"{name}: body outline, silkscreen or courtyard is not what the rows give; draw it again")
     assert len(names) >= 30 and not off
 
 
@@ -156,12 +159,12 @@ def test_corner_pads_of_a_crystal():
     assert libdraw.layout(ROOT, data) == [("1", -1.15, 0.875, 1.3, 1.05), ("2", 1.15, 0.875, 1.3, 1.05), ("3", 1.15, -0.875, 1.3, 1.05), ("4", -1.15, -0.875, 1.3, 1.05)]
 
 
-@pytest.mark.parametrize("value", ["USB4105-GF-A", "ARJM11A1-009-AB-EW2", "S16N-PC"])
+@pytest.mark.parametrize("value", ["USB4105-GF-A", "ARJM11A1-009-AB-EW2", "S16N-PC", "ASMPR45-1X2-RK"])
 def test_connector_pads_are_the_pins_and_the_holes_have_copper_round_them(value):
     from eda import connector_pads
     from eda.step import Dims
     data = read_toml(find(value)[0] / "component.toml")
-    pads, (x0, y0, x1, y1) = connector_pads.pick(data["part"]["category"])(Dims(data), [str(p["number"]) for p in data["pin"]])
+    pads, (x0, y0, x1, y1), *_ = connector_pads.pick(data["part"]["category"])(Dims(data), [str(p["number"]) for p in data["pin"]])
     assert {p[0] for p in pads} - {""} == {str(p["number"]) for p in data["pin"]} and x0 < x1 and y0 < y1
     assert all(p[4] > p[6] and p[5] > p[7] for p in pads if p[1] == "thru") and all(p[4] == p[6] for p in pads if p[1] == "hole")
 
@@ -171,6 +174,49 @@ def test_wide_ground_pads_and_switch_pads():
     assert {p[0]: p[4] for p in libdraw.layout(ROOT, data)} == {**{str(i): 0.2 for i in range(1, 11)}, "3": 0.4, "8": 0.4}
     data = read_toml(find("PTS810SJK250SMTRLFS")[0] / "component.toml")
     assert libdraw.layout(ROOT, data)[0] == ("1", -2.075, -1.075, 1.05, 0.65)
+
+
+def test_a_push_buttons_length_runs_from_lead_to_lead():
+    data = read_toml(find("PTS810SJK250SMTRLFS")[0] / "component.toml")
+    assert libdraw.body_size(data) == (4.2, 3.2)
+
+
+def test_a_push_button_has_the_makers_four_terminals():
+    """PTS810 p.1: 1 and 2 above, 3 and 4 below on the board; 1 to 2 and 3 to 4 joined in its schematic."""
+    data = read_toml(find("PTS810SJK250SMTRLFS")[0] / "component.toml")
+    assert [(p[0], p[1] > 0, p[2] > 0) for p in libdraw.layout(ROOT, data)] == [("1", False, False), ("2", True, False), ("3", False, True), ("4", True, True)]
+    assert [(p[0], p[1] > 0) for p in libdraw.place(data)] == [("1", False), ("2", False), ("3", True), ("4", True)]
+
+
+def extent(tree, layer):
+    """(x0, y0, x1, y1) of the lines, rectangles, polygons and circles of a footprint on one layer, or None."""
+    pts = []
+    for g in (c for c in tree if isinstance(c, list) and str(c[0]).startswith("fp_") and ["layer", layer] in [k[:2] for k in c if isinstance(k, list)]):
+        at = {k: [(float(c[1]), float(c[2])) for c in kicad.find_all(g, k)] for k in ("start", "mid", "end", "xy", "center")}
+        if g[0] == "fp_circle":
+            (cx, cy), (ex, ey) = at["center"][0], at["end"][0]
+            r = math.hypot(ex - cx, ey - cy)
+            pts += [(cx - r, cy - r), (cx + r, cy + r)]
+        elif g[0] != "fp_text":
+            pts += at["start"] + at["mid"] + at["end"] + at["xy"]
+    return pts and (min(x for x, _ in pts), min(y for _, y in pts), max(x for x, _ in pts), max(y for _, y in pts)) or None
+
+
+def test_every_footprint_has_a_courtyard_round_its_pads_and_body():
+    """0.25 mm all round, 0.5 mm for a connector (libdraw.COURTYARD, CONNECTOR_ROOM), whoever drew the footprint."""
+    off, count = [], 0
+    for file in sorted(ROOT.glob("parts/*/*/*.kicad_mod")):
+        tree, count = kicad.read(file), count + 1
+        yard, body = extent(tree, "F.CrtYd"), extent(tree, "F.Fab")
+        if not yard or not body:
+            off.append(f"{file.stem}: no {'body outline' if yard else 'courtyard'}")
+            continue
+        want = libdraw.CONNECTOR_ROOM if "connector" in read_toml(file.parent / "component.toml")["part"]["category"] else libdraw.COURTYARD
+        boxes = [body] + [(x - w / 2, y - h / 2, x + w / 2, y + h / 2) for _, x, y, w, h in kicad.pads(file)]
+        room = min(min(b[0] - yard[0], b[1] - yard[1], yard[2] - b[2], yard[3] - b[3]) for b in boxes)
+        if room < want - 1e-4:
+            off.append(f"{file.stem}: {room:.3f} mm, needs {want}")
+    assert count > 60 and not off, off
 
 
 @pytest.mark.parametrize("value, letter, shape", [("150060RS75000", "D", "polyline"), ("ABM8-25.000MHZ-10-D1G-T", "Y", "rectangle"), ("XAL6060", "L", "arc"),
