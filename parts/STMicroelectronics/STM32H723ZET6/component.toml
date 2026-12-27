@@ -15938,6 +15938,7 @@ cite       = "DS p.126, 6.3.16 I/O port characteristics, Table 51. I/O static ch
 note       = "Footnote 8: true resistance in series with a switchable NMOS; NMOS contribution ~10%. Footnote 9: Max(VDDXXX) is the maximum of all I/O supplies. Table 51 footnotes on DS p.127."
 
 [param.io_cio]
+reviewed = "kb1lqc 2026-12-27 a00e77bde8fb"
 name       = "I/O pin capacitance"
 symbol     = "CIO"
 kind       = "electrical"
@@ -15949,6 +15950,7 @@ cite       = "DS p.126, 6.3.16 I/O port characteristics, Table 51. I/O static ch
 note       = "Typical only: a typ, not a bound. Scope full inferred from the Table 51 preamble. Table 51 footnotes on DS p.127."
 
 [param.io_vol_cmos_8ma]
+reviewed = "kb1lqc 2026-12-27 68ff8be4c3e1"
 name       = "Output low level voltage, CMOS port"
 symbol     = "VOL"
 kind       = "electrical"
@@ -23011,6 +23013,7 @@ cite       = "DS p.180, Table 87. DAC accuracy (continued), ENOB, buffer OFF"
 note       = "Footnote 6: signal is -0.5 dBFS with Fsampling = 1 MHz. Guaranteed by characterization results (Table 87 note 1)."
 
 [param.vrefbuf_vdda_normal_v000]
+reviewed = "kb1lqc 2026-12-27 8d5ae08e6951"
 name       = "VREFBUF input VDDA range, normal mode, VSCALE = 000"
 symbol     = "VDDA"
 kind       = "rec_op"
@@ -23116,6 +23119,7 @@ note       = "Footnote 2 (p.182): in degraded mode the buffer cannot accurately 
 unchecked  = "range set by VSCALE (firmware); owner: module"
 
 [param.vrefbuf_out_normal_v000]
+reviewed = "kb1lqc 2026-12-27 0ad8ec6a103a"
 name       = "VREFBUF output voltage, normal mode, VSCALE = 000"
 symbol     = "VREFBUF_OUT"
 kind       = "electrical"
@@ -23233,6 +23237,7 @@ conditions = "-"
 cite       = "DS p.181, Table 88. VREFBUF characteristics, TRIM"
 
 [param.vrefbuf_cl]
+reviewed = "kb1lqc 2026-12-27 a83b12deedb0"
 name       = "Load capacitor"
 symbol     = "CL"
 kind       = "electrical"
@@ -23255,6 +23260,7 @@ conditions = "-"
 cite       = "DS p.181, Table 88. VREFBUF characteristics, esr"
 
 [param.vrefbuf_iload]
+reviewed = "kb1lqc 2026-12-27 472eb8157d5e"
 name       = "Static load current"
 symbol     = "ILOAD"
 kind       = "electrical"
@@ -27541,6 +27547,7 @@ cite       = "DS p.211, Table 116. Dynamics characteristics: Ethernet MAC signal
 origin     = "script"
 
 [param.td_mdio_full_x2]
+reviewed = "kb1lqc 2026-12-27 3aef1d5c434f"
 name       = "Write data valid time"
 symbol     = "Td(MDIO)"
 kind       = "electrical"
@@ -27554,6 +27561,7 @@ cite       = "DS p.211, Table 116. Dynamics characteristics: Ethernet MAC signal
 origin     = "script"
 
 [param.tsu_mdio_full_x2]
+reviewed = "kb1lqc 2026-12-27 5da2b78d11d5"
 name       = "Read data setup time"
 symbol     = "tsu(MDIO)"
 kind       = "electrical"
@@ -27565,6 +27573,7 @@ cite       = "DS p.211, Table 116. Dynamics characteristics: Ethernet MAC signal
 origin     = "script"
 
 [param.th_mdio_full_x2]
+reviewed = "kb1lqc 2026-12-27 3227e9025066"
 name       = "Read data hold time"
 symbol     = "th(MDIO)"
 kind       = "electrical"
@@ -27576,6 +27585,7 @@ cite       = "DS p.211, Table 116. Dynamics characteristics: Ethernet MAC signal
 origin     = "script"
 
 [param.tsu_rxd_full]
+reviewed = "kb1lqc 2026-12-27 816fc33f846e"
 name       = "Receive data setup time"
 symbol     = "tsu(RXD)"
 kind       = "electrical"
@@ -27587,6 +27597,7 @@ cite       = "DS p.212, Table 117. Dynamics characteristics: Ethernet MAC signal
 origin     = "script"
 
 [param.tih_rxd_full]
+reviewed = "kb1lqc 2026-12-27 f9e10f097768"
 name       = "Receive data hold time"
 symbol     = "tih(RXD)"
 kind       = "electrical"
@@ -27598,6 +27609,7 @@ cite       = "DS p.212, Table 117. Dynamics characteristics: Ethernet MAC signal
 origin     = "script"
 
 [param.tsu_crs_full]
+reviewed = "kb1lqc 2026-12-27 b7edb89172bd"
 name       = "Carrier sense setup time"
 symbol     = "tsu(CRS)"
 kind       = "electrical"
@@ -27609,6 +27621,7 @@ cite       = "DS p.212, Table 117. Dynamics characteristics: Ethernet MAC signal
 origin     = "script"
 
 [param.tih_crs_full]
+reviewed = "kb1lqc 2026-12-27 9ab13e3b74a1"
 name       = "Carrier sense hold time"
 symbol     = "tih(CRS)"
 kind       = "electrical"
@@ -27620,6 +27633,7 @@ cite       = "DS p.212, Table 117. Dynamics characteristics: Ethernet MAC signal
 origin     = "script"
 
 [param.td_txen_full]
+reviewed = "kb1lqc 2026-12-27 97695ad71c9d"
 name       = "Transmit enable valid delay time"
 symbol     = "td(TXEN)"
 kind       = "electrical"
@@ -27633,6 +27647,7 @@ cite       = "DS p.212, Table 117. Dynamics characteristics: Ethernet MAC signal
 origin     = "script"
 
 [param.td_txd_full]
+reviewed = "kb1lqc 2026-12-27 066e620e328a"
 name       = "Transmit data valid delay time"
 symbol     = "td(TXD)"
 kind       = "electrical"
