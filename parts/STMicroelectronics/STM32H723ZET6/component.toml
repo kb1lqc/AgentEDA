@@ -561,7 +561,7 @@ cite     = "DS p.63, Table 7 (LQFP144 column), pin 70"
 number   = "71"
 name     = "VCAP"
 type     = "passive"
-function = "Regulator capacitor pin. Core regulator output; external 2.2 uF capacitor (Table 14). Pin 71 and pin 106 are both VCAP (DS note 3: connect all VCAP pins)"
+function = "Core regulator output; external 2.2 uF capacitor on each of pins 71 and 106 (Table 14)"
 cite     = "DS p.63, Table 7 (LQFP144 column), pin 71"
 
 [[pin]]
