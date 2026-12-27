@@ -475,6 +475,21 @@ class TestReviewDrawing(unittest.TestCase):
         dims = [d[3] for d in S.footprint_dims(ps)]
         self.assertEqual(dims[:3], ["6X 1.2", "6X 0.3", "4X 0.5"])
 
+    def test_four_equal_rows_have_one_length(self):
+        """An LQFP land drawing prints the length of a row; rows of different lengths have none."""
+        import tempfile
+        from pathlib import Path
+
+        def measured(last):
+            at = [(x, y, w, h) for k in range(4) for x, y, w, h in ((-5, k * 0.5 - 0.75, 1.2, 0.3), (5, k * 0.5 - 0.75, 1.2, 0.3), (k * 0.5 - 0.75, -5, 0.3, 1.2))]
+            at += [(k * 0.5 - 0.75, 5, 0.3, 1.2) for k in range(last)]
+            pads = " ".join(f'(pad "{i}" smd rect (at {x} {y}) (size {w} {h}) (layers "F.Cu"))' for i, (x, y, w, h) in enumerate(at, 1))
+            with tempfile.TemporaryDirectory() as d:
+                f = Path(d) / "a.kicad_mod"
+                f.write_text(f'(footprint "a" {pads})')
+                return land.measure(f)[0].get("outer_len")
+        self.assertEqual((measured(4), measured(3)), (1.8, None))
+
     def test_the_drawing_shows_what_the_datasheet_prints(self):
         """Every mapped quantity of every part is drawn once, with the value eda.kicad measures and the datasheet's letter."""
         from eda.part import read_toml

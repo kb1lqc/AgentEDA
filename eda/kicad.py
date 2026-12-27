@@ -125,7 +125,7 @@ def symbol_version(path):
 #   pad_gap     edge-to-edge of adjacent pads in a row (pitch - pad_w)
 #   pad_w       signal pad size along the row (the short side)
 #   pad_w_wide  the same of the wider pads, when some pads of the rows are wider than the rest and as long
-#   outer_len   one row, or rows of two pads each: outer edge of the first pad of a row to outer edge of its last (max - min + pad_w)
+#   outer_len   one row, rows of two pads each, or four equal rows: outer edge of the first pad of a row to outer edge of its last (max - min + pad_w)
 #   pad_l       signal pad size across the row (the long side)
 #   row_span    centre-to-centre of opposite rows
 #   row_gap     inner edge-to-edge of opposite rows (row_span - pad_l)
@@ -402,6 +402,11 @@ def measure(path, tol=DEFAULT_TOL_MM):
         d, _, members = rows[0]
         coords = [m[1] if d == "h" else m[2] for m in members]
         dims["outer_len"] = round(max(coords) - min(coords) + dims["pad_w"], 4)
+    elif len(rows) == 4 and "pad_w_wide" not in dims:      # a four-sided package: its land drawing prints one length for every row
+        ends = [[m[1] if d == "h" else m[2] for m in ms] for d, _, ms in rows]
+        lengths = {round(max(c) - min(c) + dims["pad_w"], 4) for c in ends}
+        if len(lengths) == 1:
+            dims["outer_len"] = lengths.pop()
     return dims, []
 
 

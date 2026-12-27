@@ -24616,6 +24616,15 @@ conditions = "LQFP144 footprint example"
 cite       = "DS PDF p.226, Figure 69. LQFP144 - Footprint example, 22.60"
 note       = "Printed 22.60 twice (vertical and horizontal), between the outer edges of opposite rows."
 
+[param.land_outer_len]
+name       = "Land pattern row length (outer edge of the first pad to outer edge of the last pad)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 17.85
+unit       = "mm"
+conditions = "LQFP144 footprint example"
+cite       = "DS PDF p.226, Figure 69. LQFP144 - Footprint example, 17.85"
+
 [land]
 pad_count = "land_pad_count"
 pad_w     = "land_pad_w"
@@ -24623,6 +24632,7 @@ pad_l     = "land_pad_l"
 pitch     = "land_pitch"
 row_gap   = "land_row_gap"
 row_outer = "land_row_outer"
+outer_len = "land_outer_len"
 
 # ---- rows written by eda.intake (origin = script): unreviewed
 

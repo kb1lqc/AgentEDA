@@ -3,7 +3,7 @@
 	(generator "agenteda")
 	(generator_version "10.0")
 	(layer "F.Cu")
-	(descr "STMicroelectronics STM32H723ZET6, LQFP144 (20 x 20 mm, 0.5 mm pitch), ECOPACK2. Drawn by eda.libdraw from the part's datasheet rows: pad_count land_pad_count, pad_w land_pad_w, pad_l land_pad_l, pitch land_pitch, row_gap land_row_gap, row_outer land_row_outer.")
+	(descr "STMicroelectronics STM32H723ZET6, LQFP144 (20 x 20 mm, 0.5 mm pitch), ECOPACK2. Drawn by eda.libdraw from the part's datasheet rows: pad_count land_pad_count, pad_w land_pad_w, pad_l land_pad_l, pitch land_pitch, row_gap land_row_gap, row_outer land_row_outer, outer_len land_outer_len.")
 	(tags "LQFP144 (20 x 20 mm, 0.5 mm pitch), ECOPACK2")
 	(property "Reference" "REF**"
 		(at 0 -12.35 0)
