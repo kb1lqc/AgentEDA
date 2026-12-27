@@ -41,7 +41,8 @@ Prepare a review session for: $ARGUMENTS
    `cd`, `&&`, `;` or pipe): `.venv/bin/python -m eda.review mark <Ref> <Ref> ... --who <login>`. Ask once for their
    login; never guess it. The permission prompt that appears is their approval: do not work around it. If they
    decline, nothing is stamped.
-5. Run `eda.review list` again and report the remaining count, and anything the engineer did not name.
+5. Run `eda.review list` again and report the remaining count, and anything the engineer did not name. Before committing marks alone, run
+   `eda.check` and `eda.lc status`, not `eda.gates`: the pull request runs every gate. Any other change in the commit needs the gates.
 
 Table review (`<Value> tables`, `<Value> table <title>`, or words such as "review Table 29 of the STM32"):
 
