@@ -52,3 +52,5 @@ is deleted when it is done or declined. Numbers come from the script or page nam
     Murata's product page is built by its scripts, which are not to be called. Do not try to get around a refusal; try again when a part needs it.
 21. **Peak-to-peak AC in `eda.stress`.** A capacitor's rated DC voltage also limits the peak-to-peak voltage of AC or pulses without DC (Murata, Rating 3. Applied Voltage,
     1-1 (1)). `eda.stress` compares only the larger zero-to-peak value, so a capacitor that swings both ways may pass at up to twice the allowed swing. No capacitor in today's blocks does.
+22. **Review sheets for a datasheet whose drawing is a picture.** ABM8's land pattern has no text in the PDF, so the sheet shows the whole page with no close-up,
+    and its row sheet picks a wrong line for `esr`. `eda.review` could find the drawing by its title, and the row by the cite's own table title.
