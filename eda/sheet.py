@@ -67,12 +67,13 @@ def beside(a, b):
 
 
 def column_image(rows, width_pt, height_pt, dpi, size=5.5):
-    """Lines of text at given heights: rows = [(y centre from the top in points, [(x, text), ...])], each on a thin rule."""
+    """Lines of text at given heights: rows = [(y centre from the top in points, [(x, text, colour), ...])], each on a thin
+    rule; the first text of a line is bold, a colour is "r g b" from 0 to 1."""
     ops = []
     for y, cells in rows:
         base = height_pt - y - size * 0.35
         ops.append(f"0.85 0.85 0.85 RG 0.3 w 0 {base - size * 0.35:.2f} m {width_pt:.2f} {base - size * 0.35:.2f} l S")
-        ops += [f"{DIM_RGB} rg BT /F{2 if i == 0 else 1} {size} Tf {x:.2f} {base:.2f} Td ({_pdf_escape(t)}) Tj ET" for i, (x, t) in enumerate(cells)]
+        ops += [f"{rgb} rg BT /F{2 if i == 0 else 1} {size} Tf {x:.2f} {base:.2f} Td ({_pdf_escape(t)}) Tj ET" for i, (x, t, rgb) in enumerate(cells)]
     return _raster(_pdf(width_pt, height_pt, "\n".join(ops).encode("latin-1")), dpi)
 
 

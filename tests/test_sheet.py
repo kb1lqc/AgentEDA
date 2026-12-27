@@ -83,6 +83,26 @@ def test_a_side_of_the_pinout_puts_each_pin_beside_the_makers():
     assert review.pin_side(page, (0, 0, 600, 800), pins[:2]) is None  # "1" is printed twice
 
 
+def test_pin_table_rows_are_read_between_their_ruling_lines():
+    from eda.extract import pin_grid as P
+    w = lambda x, y, t: (x, y, x + 20, y + 8, t)  # noqa: E731
+    xs, ys = (0, 40, 80, 140, 180, 220, 400), (0, 30, 60, 100, 130)
+    rules = ([(y, 0, 400) for y in ys], [(x, 0, 130) for x in xs])
+    words = [w(8, 10, "LQFP100"), w(48, 10, "LQFP144"), w(100, 10, "name"), w(150, 10, "type"), w(190, 10, "structure"), w(280, 10, "Functions"),
+             w(8, 40, "1"), w(48, 40, "2"), w(100, 40, "PA0"), w(150, 40, "I/O"), w(190, 40, "FT_h"), w(280, 40, "ADC1_INP16,"),
+             w(8, 78, "2"), w(48, 78, "3"), w(100, 72, "PC2_C(2)"), w(150, 68, "AN"), w(150, 84, "A"), w(190, 78, "TT_a"), w(280, 64, "WKUP2,"), w(280, 88, "ADC3_INP0"),
+             w(8, 110, "-"), w(48, 110, "4"), w(100, 110, "VSS"), w(150, 110, "S"), w(190, 110, "-"), w(280, 110, "-")]
+    rows = P.page_rows(words, rules, "LQFP144")
+    assert {k: (r["name"], r["type"], r["structure"]) for k, r in rows.items()} == {
+        "2": ("PA0", "I/O", "FT_h"), "3": ("PC2_C", "ANA", "TT_a"), "4": ("VSS", "S", "-")}
+    pin = lambda n, name, kind, text: {"number": n, "name": name, "type": kind, "function": text}  # noqa: E731
+    pins = [pin("2", "PA0", "bidirectional", "I/O structure FT_h. ADC1_INP16, WKUP2"), pin("3", "PC2_C", "bidirectional", "I/O structure TT_h. ADC3_INP0"),
+            pin("4", "VSS", "power_in", "Ground"), pin("5", "VDD", "power_in", "Supply")]
+    _, bad = P.check(pins, "LQFP144 (20 x 20 mm)", lambda p: 1, lambda n: words, lambda n: rules)
+    assert bad == {"2": ["WKUP2 not in this row"], "3": ["type ANA, ours bidirectional", "I/O structure TT_a"], "5": ["row not read on the cited page"]}
+    assert P.page_rows(words, rules, "TFBGA100") == {}
+
+
 def test_rotate_and_beside():
     img = (2, 1, bytearray((1, 1, 1, 2, 2, 2)))
     assert S.rotate_cw(img) == (1, 2, bytearray((1, 1, 1, 2, 2, 2)))
