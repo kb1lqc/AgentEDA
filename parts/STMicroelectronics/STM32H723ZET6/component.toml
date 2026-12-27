@@ -27813,3 +27813,6 @@ height = "mech_a"
 
 [pins]
 reviewed = "kb1lqc 2026-12-27 edf7947e80ea"
+
+[footprint]
+reviewed = "kb1lqc 2026-12-27 7a6bb9d42c0f"
