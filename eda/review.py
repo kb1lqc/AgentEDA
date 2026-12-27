@@ -27,7 +27,7 @@
         table_xcheck verdict; rows a table mark would leave out first, with the reason) and one crop per cited page
         (out/review/<Dir>/table-<slug>-p<n>.png, e.g. table-29-peripheral-...-p104.png). <title> is the title `tables` prints, or a unique start of it
         ("Table 29").
-    python -m eda.review sheet <Ref> [<Ref> ...] [--name <name>]
+    python -m eda.review sheet <Ref> [<Ref> ...] [--pins <first>-<last>] [--name <name>]
         One labelled picture of several rows for the engineer to look at (in a cloud session Claude shows it inline):
         per row a label (number, Ref, state, the stored min / typ / max unit and conditions, the cite and the
         table_xcheck verdict) over a tight crop of the cited page: the table's column header and the row's own line,
@@ -60,6 +60,7 @@ import os
 import re
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
 from .extract import ds_index as D
@@ -915,22 +916,105 @@ def sheet_row(folder, key):
     return label, img, how
 
 
+PIN_PAGES = 2  # a pin table over more pages than this is shown by the maker's pinout drawing
+
+
+def pinout_page(pages, pins):
+    """(page number, box of its pins) of the one page that prints every pin's number and name (the pinout drawing of a many-pin
+    package), or None when no page or several do: each number at least once, each name at least as often as we store it."""
+    names, numbers = Counter(p["name"] for p in pins), {p["number"] for p in pins}
+    hits = []
+    for n, page in enumerate(pages, 1):
+        words = [w for ln in page["lines"] for w in ln["words"]]
+        printed = Counter(w[4] for w in words)
+        if not (names - printed) and not (numbers - set(printed)):
+            at = [w for w in words if w[4] in names]
+            hits.append((n, (max(0, min(w[0] for w in at) - 25), max(0, min(w[1] for w in at) - 25),
+                             min(page["w"], max(w[2] for w in at) + 25), min(page["h"], max(w[3] for w in at) + 25))))
+    return hits[0] if len(hits) == 1 else None
+
+
+def pin_side(page, box, pins):
+    """(turned, box of the strip, [(pin, place along the side, printed name)]) of pins on one side of a pinout drawing, or None when a
+    number is not printed once inside the drawing or the pins are not on one side. The printed name is the pin name standing in the
+    number's own line, read by position. turned: the side's text runs upwards (top and bottom sides)."""
+    words = [w for ln in page["lines"] for w in ln["words"] if box[0] <= w[0] and w[2] <= box[2] and box[1] <= w[1] and w[3] <= box[3]]
+    mid = lambda w, i: (w[i] + w[i + 2]) / 2  # noqa: E731
+    at = [[w for w in words if w[4] == p["number"]] for p in pins]
+    if any(len(a) != 1 for a in at):
+        return None
+    nums = [a[0] for a in at]
+    spread = [max(mid(w, i) for w in nums) - min(mid(w, i) for w in nums) for i in (0, 1)]
+    if min(spread) > 8:
+        return None
+    turned = spread[1] < spread[0]
+    i, j = (0, 1) if turned else (1, 0)                       # i runs along the side, j across it
+    found, out = [], []
+    for p, n in zip(pins, nums):
+        line = [w for w in words if w is not n and re.search("[A-Za-z]", w[4]) and abs(mid(w, i) - mid(n, i)) < 2]
+        name = min(line, key=lambda w: max(w[j] - n[j + 2], n[j] - w[j + 2]), default=None)
+        found += [n] + ([name] if name else [])
+        out.append((p, mid(n, i), name[4] if name else "-"))
+    pad = 6
+    strip = tuple(min(w[k] for w in found) - pad for k in (0, 1)) + tuple(max(w[k] for w in found) + pad for k in (2, 3))
+    return turned, strip, out
+
+
+def sheet_pin_range(folder, first, last):
+    """(label lines, image, how) of pins first..last: the maker's pinout drawing with our pin on the same line, to its right."""
+    from . import sheet as S
+    pins = read_toml(folder / "component.toml").get("pin", [])
+    some = [p for p in pins if p["number"].isdigit() and first <= int(p["number"]) <= last]
+    label = [f"{folder.name}:pins   pins {first} to {last} of {len(pins)}   (black: the maker's drawing; red: ours)"]
+    pdf, _, why = row_page(folder, {"cite": pins[0].get("cite", "").split(";")[0]}) if some else (None, None, "no such pins")
+    pages = pdf_info(pdf)["pages"] if pdf else []
+    drawing = pinout_page(pages, pins)
+    side = pin_side(pages[drawing[0] - 1], drawing[1], some) if drawing else None
+    if not side:
+        how = why if not pdf else "no pinout drawing with every pin" if not drawing else "these pins are not on one side of the drawing"
+        return label + ["NO CROP: " + how], None, how
+    turned, strip, rows = side
+    dpi, along = 300, 0 if turned else 1
+    img = S.render(pdf, drawing[0], strip, dpi)
+    img = S.rotate_cw(img) if turned else img
+    text = [(at - strip[along], [(4, f"{p['number']}  {p['name']}"), (75, p["type"]), (115, p["function"][:88])]) for p, at, _ in rows]
+    ours = S.column_image(text, 360, strip[along + 2] - strip[along], dpi)
+    differ = [f"{p['number']} ({p['name']} / {seen})" for p, _, seen in rows if seen != p["name"]]
+    printed = pdf_info(pdf)["printed"].get(drawing[0], drawing[0])
+    label.append(f"datasheet p.{printed}, pinout drawing   names that differ, by script: {', '.join(differ) or 'none'}")
+    return label, S.beside(img, ours), f"pins {first}-{last}: p.{printed} pinout drawing, {len(differ)} names differ"
+
+
 def sheet_pins(folder):
-    """(label lines, image, how) of the pin table: the stored pins over the cited pin table page(s)."""
+    """(label lines, image, how) of the pin table: the stored pins over the cited pin table page(s), or over the maker's pinout
+    drawing when the table runs over more than PIN_PAGES pages."""
     from . import sheet as S
     pins = read_toml(folder / "component.toml").get("pin", [])
     cells = [f"{p['number']} {p['name']} ({p['type']})" for p in pins]
     label = [f"{folder.name}:pins   {review_rows(folder)['pins']['state']}   {len(pins)} pins as stored:"]
     label += ["   ".join(cells[i:i + 6]) for i in range(0, len(cells), 6)]
-    pages, imgs, hows = [], [], []
+    pages, imgs, hows = {}, [], []
     for p in pins:
         cite = p.get("cite", "").split(";")[0]
         pdf, pn, _ = row_page(folder, {"cite": cite})
-        if pdf is not None and (pdf, pn) not in pages and len(pages) < 2:
-            pages.append((pdf, pn))
+        if pdf is not None:
+            pages.setdefault((pdf, pn), cite)
+    drawing = None
+    if len(pages) > PIN_PAGES:
+        pdf = next(iter(pages))[0]
+        drawing = pinout_page(pdf_info(pdf)["pages"], pins)
+    if drawing:
+        imgs.append(S.render(pdf, drawing[0], drawing[1], 260))
+        printed = pdf_info(pdf)["printed"].get(drawing[0], drawing[0])
+        hows.append(f"p.{printed} pinout drawing (the table is on {len(pages)} pages)")
+        label.append(f"datasheet p.{printed}: the maker's pinout drawing; the pin table runs over {len(pages)} pages")
+    else:
+        for (pdf, pn), cite in list(pages.items())[:PIN_PAGES]:
             img, how = region_crop(pdf, pn, cite)
             imgs.append(img)
             hows.append(f"p.{pn} {how}")
+        if len(pages) > PIN_PAGES:
+            label.append(f"NOTE: {PIN_PAGES} of the pin table's {len(pages)} pages shown")
     how = "pin table: " + ", ".join(hows) if hows else "no cited pin table page on this machine"
     if not hows:
         label.append("NO CROP: " + how)
@@ -1031,8 +1115,12 @@ def sheet_req(block_dir, rid):
 
 def cmd_sheet(args):
     from . import sheet as S
-    name = option(args, "--name")
-    refs = [a for i, a in enumerate(args) if a != "--name" and (i == 0 or args[i - 1] != "--name")]
+    name, some = option(args, "--name"), option(args, "--pins")
+    flags = ("--name", "--pins")
+    refs = [a for i, a in enumerate(args) if a not in flags and (i == 0 or args[i - 1] not in flags)]
+    if some and not re.fullmatch(r"\d+-\d+", some):
+        print("FAIL: --pins takes a range of pin numbers, such as 1-36")
+        return 2
     items = []
     for ref in refs:
         try:
@@ -1043,7 +1131,7 @@ def cmd_sheet(args):
             return 2
         items.append((ref, folder, ("req", key) if rq else key))
     if not items:
-        print("usage: python -m eda.review sheet <Ref> [<Ref> ...] [--name <name>]")
+        print("usage: python -m eda.review sheet <Ref> [<Ref> ...] [--pins <first>-<last>] [--name <name>]")
         return 2
     name = slug(name or items[0][1].name)
     out_paths, n = [], 0
@@ -1055,7 +1143,7 @@ def cmd_sheet(args):
                 label, img, how = sheet_req(folder, key[1])
                 cite = "requirements.toml"
             else:
-                make = {"pins": lambda: sheet_pins(folder), "footprint": lambda: sheet_footprint(folder)}.get(
+                make = {"pins": lambda: sheet_pin_range(folder, *map(int, some.split("-"))) if some else sheet_pins(folder), "footprint": lambda: sheet_footprint(folder)}.get(
                     key, lambda: sheet_row(folder, key))
                 label, img, how = make()
                 cite = review_rows(folder)[key]["cite"]

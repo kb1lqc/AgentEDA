@@ -26,7 +26,8 @@ Prepare a review session for: $ARGUMENTS
    footprint: our pads with the same dimensions and letters as the maker's land drawing, a close-up of that drawing, a table of
    each dimension beside its datasheet row, the land check, the land-pattern page). The script chooses the dimensions and the crop: do not
    draw or crop by hand. When a footprint sheet shows a dimension the maker does not print, or misses one it prints, the `[land]` map or
-   `eda.kicad.land_dims` is what to correct, with a test. Read the datasheet lines in that picture yourself first.
+   `eda.kicad.land_dims` is what to correct, with a test. A part with more than about 40 pins goes one side of the package at a time
+   (`--pins 1-36`) and is marked after the last side. Read the datasheet lines in that picture yourself first.
    The engineer sees every image you open. Open the review sheet and nothing else: no datasheet page, crop or test picture before it. When a line on
    the sheet cannot be read, use the PDF's text (`pdftotext -layout`); when only the page image can settle it, say so in words before you open it.
 3. Show the engineer the picture: if you have a tool that sends files to the user (a cloud session does), send the

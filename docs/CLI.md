@@ -372,7 +372,9 @@ sheet: out/review/sheet-tps48000qdgxq1-1.png
 The row's line is the one that prints its symbol (or its name) and the most of its stored numbers, with words of the
 cite's last part breaking ties. `(and 1 more)` means two lines match equally (both are outlined, and the label says
 so: the engineer picks); `row line not found` shows the cited table or the whole page instead, and the label says
-that too. `<Value>:pins` lists the stored pins over the cited pin table page(s); `<Value>:footprint` draws the
+that too. `<Value>:pins` lists the stored pins over the cited pin table page(s), or over the maker's pinout drawing when the table runs over
+more than two pages. For a many-pin part add `--pins 1-36` (pins on one side of the drawing): each pin of the maker's drawing with ours
+on the same line, and the names that differ. `<Value>:footprint` draws the
 footprint's pads (numbered, corners rounded as the file gives them, with a 1 mm scale bar) with the dimensions that the
 maker's own land drawing prints, and its letters (`a = 0.65`), so the two compare one to one. They come from the `[land]` map. A part without a
 map (most connectors) gets a general set: the size of pad 1 with the count of pads that size ("10X 0.3"), its pitch with the count of equal

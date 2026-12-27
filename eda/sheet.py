@@ -46,6 +46,36 @@ def render(pdf, pn, box, dpi=150):
         return read_ppm(f.read_bytes()) if r.returncode == 0 and f.exists() else None
 
 
+def rotate_cw(img):
+    """The image turned 90 degrees clockwise (text that reads bottom to top becomes upright)."""
+    w, h, px = img
+    out = bytearray(w * h * 3)
+    for y in range(h):
+        for x in range(w):
+            i, j = (y * w + x) * 3, (x * h + h - 1 - y) * 3
+            out[j:j + 3] = px[i:i + 3]
+    return h, w, out
+
+
+def beside(a, b):
+    """Image a with image b to its right, white below the shorter one."""
+    h, out = max(a[1], b[1]), bytearray()
+    for y in range(h):
+        for w, ih, px in (a, b):
+            out += px[y * w * 3:(y + 1) * w * 3] if y < ih else bytes(WHITE) * w
+    return a[0] + b[0], h, out
+
+
+def column_image(rows, width_pt, height_pt, dpi, size=5.5):
+    """Lines of text at given heights: rows = [(y centre from the top in points, [(x, text), ...])], each on a thin rule."""
+    ops = []
+    for y, cells in rows:
+        base = height_pt - y - size * 0.35
+        ops.append(f"0.85 0.85 0.85 RG 0.3 w 0 {base - size * 0.35:.2f} m {width_pt:.2f} {base - size * 0.35:.2f} l S")
+        ops += [f"{DIM_RGB} rg BT /F{2 if i == 0 else 1} {size} Tf {x:.2f} {base:.2f} Td ({_pdf_escape(t)}) Tj ET" for i, (x, t) in enumerate(cells)]
+    return _raster(_pdf(width_pt, height_pt, "\n".join(ops).encode("latin-1")), dpi)
+
+
 def _pdf_escape(t):
     t = t.encode("latin-1", "replace").decode("latin-1")
     return t.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")

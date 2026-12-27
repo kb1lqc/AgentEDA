@@ -63,6 +63,33 @@ def test_the_land_drawing_is_found_by_its_own_numbers():
     assert review.land_area({**page, "lines": [line((50, 50, "0.5"), (500, 700, "2.8"))]}, [0.5, 2.8]) is None  # too far apart
 
 
+def test_the_pinout_drawing_is_the_one_page_with_every_pin():
+    page = lambda *ts: {"w": 600, "h": 800, "lines": [{"words": [(100, 100 + 20 * i, 130, 108 + 20 * i, t) for i, t in enumerate(ts)]}]}  # noqa: E731
+    pins = [{"number": n, "name": m} for n, m in (("1", "PA0"), ("2", "VSS"), ("3", "VSS"))]
+    full, part = page("1", "2", "3", "PA0", "VSS", "VSS"), page("1", "2", "3", "PA0", "VSS")
+    assert review.pinout_page([part, full], pins) == (2, (75, 135, 155, 233))
+    assert review.pinout_page([part], pins) is None        # a second VSS is not printed
+    assert review.pinout_page([full, full], pins) is None  # two pages fit: never a guess
+
+
+def test_a_side_of_the_pinout_puts_each_pin_beside_the_makers():
+    w = lambda x, y, t, h=6: (x, y, x + 10, y + h, t)  # noqa: E731
+    page = {"w": 600, "h": 800, "lines": [{"words": [w(60, 100, "PA0"), w(80, 100, "1"), w(60, 108, "PB9"), w(80, 108, "2"),
+                                                     w(100, 140, "3"), w(100, 160, "VSS", 14), w(400, 700, "1")]}]}
+    pins = [{"number": n, "name": m} for n, m in (("1", "PA0"), ("2", "PA1"), ("3", "VSS"))]
+    turned, strip, rows = review.pin_side(page, (0, 0, 300, 300), pins[:2])
+    assert not turned and strip == (54, 94, 96, 120) and [(p["name"], seen) for p, _, seen in rows] == [("PA0", "PA0"), ("PA1", "PB9")]
+    assert review.pin_side(page, (0, 0, 300, 300), pins) is None  # round a corner
+    assert review.pin_side(page, (0, 0, 600, 800), pins[:2]) is None  # "1" is printed twice
+
+
+def test_rotate_and_beside():
+    img = (2, 1, bytearray((1, 1, 1, 2, 2, 2)))
+    assert S.rotate_cw(img) == (1, 2, bytearray((1, 1, 1, 2, 2, 2)))
+    assert S.rotate_cw(S.rotate_cw(img)) == (2, 1, bytearray((2, 2, 2, 1, 1, 1)))
+    assert S.beside(img, S.blank(1, 2, (9, 9, 9))) == (3, 2, bytearray((1, 1, 1, 2, 2, 2, 9, 9, 9) + S.WHITE * 2 + (9, 9, 9)))
+
+
 def synthetic(tmp_path, monkeypatch):
     pdf = tmp_path / "docs" / "datasheets" / "ds.pdf"
     pdf.parent.mkdir(parents=True)
