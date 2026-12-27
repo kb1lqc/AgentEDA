@@ -1180,6 +1180,7 @@ unchecked    = "magnitude rating between ground pins (board layout), not a singl
 # -----------------------------------------------------------------------------------------------------------
 
 [param.abs_i_sum_vdd]
+reviewed = "kb1lqc 2026-12-27 f6b4107a12b8"
 name         = "Total current into sum of all VDD power lines (source)"
 symbol       = "SUM IVDD"
 kind         = "abs_max"
@@ -1202,6 +1203,7 @@ cite         = "DS p.89, Table 10. Current characteristics, SUM IVSS (note 1)"
 unchecked    = "current rating, not a voltage check; owner: module"
 
 [param.abs_i_vdd_pin]
+reviewed = "kb1lqc 2026-12-27 ee9b9b1b2656"
 name         = "Maximum current into each VDD power pin (source)"
 symbol       = "IVDD"
 kind         = "abs_max"
@@ -1224,6 +1226,7 @@ cite         = "DS p.89, Table 10. Current characteristics, IVSS (note 1)"
 unchecked    = "current rating, not a voltage check; owner: module"
 
 [param.abs_i_io]
+reviewed = "kb1lqc 2026-12-27 8a518b25dfe0"
 name         = "Output current sunk or sourced by any I/O and control pin, except Pxy_C"
 symbol       = "IIO"
 kind         = "abs_max"
@@ -1327,6 +1330,7 @@ cite         = "DS p.89, Table 11. Thermal characteristics, TSTG"
 unchecked    = "owner: assembly (storage)"
 
 [param.abs_tj_range6]
+reviewed = "kb1lqc 2026-12-27 cc86be2eab90"
 name         = "Maximum junction temperature, industrial temperature range 6"
 symbol       = "TJ"
 kind         = "abs_max"
@@ -1793,6 +1797,7 @@ note         = ""
 unchecked    = "clock frequency limit, not a voltage or temperature check; owner: module"
 
 [param.fcpu_vos1]
+reviewed = "kb1lqc 2026-12-27 4d7bb7ba3e7f"
 name         = "Arm Cortex-M7 clock frequency, VOS1"
 symbol       = "fCPU"
 kind         = "rec_op"
@@ -2792,6 +2797,7 @@ cite         = "DS PDF p.229, Table 127. Thermal characteristics, theta_JA, LQFP
 note         = "Printed in the Value column with no MIN/TYP/MAX label: stored as max (defaults table). Board and test condition not printed in the DS."
 
 [param.theta_jb_lqfp144]
+reviewed = "kb1lqc 2026-12-27 e10e5d4fb018"
 name         = "Thermal resistance junction-board, LQFP144 20 x 20 mm / 0.5 mm pitch"
 symbol       = "theta_JB"
 kind         = "thermal"
