@@ -659,8 +659,14 @@ def slug(text):
 
 
 def fmt_values(t):
-    vals = " / ".join("-" if t.get(k) is None else str(t[k]) for k in ("min", "typ", "max"))
-    return f"{vals} {t.get('unit', '')}".strip()
+    """The stored limit as a person reads it: 'min / typ / max unit', a number stated against another pin with that pin ('VDD -0.4'),
+    and a limit stored as text ('0.7 x VDD', unit V) as that text."""
+    def one(k):
+        return "-" if t.get(k) is None else f"{t[k + '_ref']} {t[k]:+g}" if t.get(k + "_ref") else str(t[k])
+    if t.get("text") and all(t.get(k) is None for k in ("min", "typ", "max")):
+        return f"{t['text']}" + (f"   (unit {t['unit']})" if t.get("unit") else "")
+    vals = " / ".join(one(k) for k in ("min", "typ", "max"))
+    return f"{vals} {t.get('unit', '')}".strip() + (f"   {t['text']}" if t.get("text") else "")
 
 
 def cmd_show_table(name, title):
@@ -949,7 +955,7 @@ def sheet_row(folder, key):
         verdict = _CHECKS[ck].get(key, ("UNSURE", "not checked"))[0]
     label = [f"{folder.name}:{key}   {review_rows(folder)[key]['state']}   {row.get('name', '')}",
              f"stored: {fmt_values(row)}" + (f"   conditions: {row['conditions']}" if row.get("conditions") else ""),
-             f"{row.get('cite', '')}   xcheck: {verdict}"]
+             f"xcheck: {verdict}   {row.get('cite', '')}"]
     if not how.startswith(("line found", "cell found")) or "more)" in how or "DIFFERS" in how:
         label.append(("NO CROP: " if not img else "NOTE: ") + how)
     return label, img, how

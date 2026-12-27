@@ -139,6 +139,13 @@ def test_formula_and_plus_minus_cells_are_found():
     assert see({"min": -350.0, "max": 350.0, "cite": "DS p.1, Table 4. Levels, Ilkg, FT_u"}) == ["+/-350"]
 
 
+def test_the_sheet_prints_every_kind_of_stored_limit():
+    from eda.review import fmt_values
+    assert fmt_values({"min": 3.0, "max": 3.6, "unit": "V"}) == "3.0 / - / 3.6 V"
+    assert fmt_values({"text": "0.7 x VDD", "unit": "V"}) == "0.7 x VDD   (unit V)"
+    assert fmt_values({"min": -0.4, "min_ref": "VDD", "unit": "V"}) == "VDD -0.4 / - / - V"
+
+
 def test_rotate_and_beside():
     img = (2, 1, bytearray((1, 1, 1, 2, 2, 2)))
     assert S.rotate_cw(img) == (1, 2, bytearray((1, 1, 1, 2, 2, 2)))
