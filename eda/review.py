@@ -829,9 +829,45 @@ def header_line(lines, i):
     return None
 
 
-def row_crop(pdf, pn, row):
-    """(image, how) for one row: header strip and the row's line outlined, or the whole table / page."""
+TALL = 200  # points: a label cell taller than this (one symbol over half a page) does not set how much of the table is shown
+
+
+def cell_crop(pdf, pn, row):
+    """(image, how) of a row in a fully ruled table: the header, then whole rows as far as the row's label cells reach, its value cells
+    outlined thick and its label cells thin; None when eda.extract.grid does not find the row's cells."""
     from . import sheet as S
+    pages = pdf_info(pdf)["pages"]
+    page = pages[pn - 1]
+    rules = G.page_rules(str(pdf), pn)
+    at = rules and G.locate(row, [w for ln in page["lines"] for w in ln["words"]], page["lines"], rules, pages[pn - 2]["lines"] if pn > 1 else None)
+    if not at:
+        return None
+    x0, top, x1, _ = at["table"]["bbox"]
+    short = [c["box"] for c in at["values"] + at["labels"] if c["box"][3] - c["box"][1] <= TALL] or [c["box"] for c in at["values"]]
+    y0, y1 = min(b[1] for b in short), max(b[3] for b in short)
+    dpi, s, parts = 150, 150 / 72, []
+    if y0 - at["head"] <= 40:
+        y0 = top - 18                                          # the header is close: one piece, with the table's title
+    else:
+        parts.append(S.render(pdf, pn, (x0 - 4, top - 18, x1 + 4, at["head"] + 1), dpi))
+    img = S.render(pdf, pn, (x0 - 4, y0 - 1, x1 + 4, y1 + 1), dpi)
+    if not img:
+        return None
+    for cs, t in ((at["labels"], 1), (at["values"], 4)):
+        for c in cs:
+            b = c["box"]
+            S.outline(img, ((b[0] - x0 + 5) * s, (b[1] - y0 + 2) * s, (b[2] - x0 + 3) * s, (b[3] - y0) * s), t=t)
+    text = " / ".join(c["text"] for c in at["values"])
+    how = f"cell found: '{text}'" + (f"; DIFFERS from the stored {', '.join(at['differs'])}" if at["differs"] else "")
+    return S.stack(parts + [img], gap=3), how
+
+
+def row_crop(pdf, pn, row):
+    """(image, how) for one row: its cells in a ruled table, else header strip and the row's line outlined, or the whole table / page."""
+    from . import sheet as S
+    found = cell_crop(pdf, pn, row)
+    if found:
+        return found
     pi = pdf_info(pdf)
     page = pi["pages"][pn - 1]
     want = re.sub(r"\s+", " ", row.get("cite", "").lower())
@@ -914,7 +950,7 @@ def sheet_row(folder, key):
     label = [f"{folder.name}:{key}   {review_rows(folder)[key]['state']}   {row.get('name', '')}",
              f"stored: {fmt_values(row)}" + (f"   conditions: {row['conditions']}" if row.get("conditions") else ""),
              f"{row.get('cite', '')}   xcheck: {verdict}"]
-    if not how.startswith("line found") or "more)" in how:
+    if not how.startswith(("line found", "cell found")) or "more)" in how or "DIFFERS" in how:
         label.append(("NO CROP: " if not img else "NOTE: ") + how)
     return label, img, how
 

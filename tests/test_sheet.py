@@ -104,6 +104,25 @@ def test_pin_table_rows_are_read_between_their_ruling_lines():
     assert P.differences(pin("4", "VSS", "power_in", "I/O structure S. TRACECLK"), rows["4"]) == ["I/O structure -, ours S", "TRACECLK not in this row"]
 
 
+def test_a_row_is_found_by_its_cells_in_a_table_with_merged_labels():
+    from eda.extract import grid as G
+    w = lambda x, y, t: (x, y, x + 12, y + 8, t)  # noqa: E731
+    xs, ys = (0, 50, 110, 150, 190, 230), (20, 40, 60, 80)
+    rules = ([(y, 0, 230) for y in (20, 40, 80)] + [(60, 50, 230)], [(x, 20, 80) for x in xs])
+    title = [w(60, 5, "Table"), w(75, 5, "4."), w(90, 5, "Supplies")]
+    words = [w(10, 26, "Symbol"), w(60, 26, "Conditions"), w(120, 26, "Min"), w(160, 26, "Max"), w(200, 26, "Unit"), w(10, 56, "VUSB"),
+             w(55, 46, "USB"), w(80, 46, "used"), w(120, 46, "3.0"), w(160, 46, "3.6"), w(200, 46, "V"),
+             w(55, 66, "USB"), w(70, 66, "not"), w(90, 66, "used"), w(120, 66, "0"), w(160, 66, "3.6"), w(200, 66, "V")]
+    lines = [{"words": title}] + [{"words": [x for x in words if x[1] == y]} for y in (26, 46, 56, 66)]
+    row = {"min": 3.0, "max": 3.6, "cite": "DS p.1, Table 4. Supplies, VUSB, USB used", "conditions": "USB used", "name": "Supply"}
+    at = G.locate(row, title + words, lines, rules)
+    assert [c["box"] for c in at["values"]] == [(110, 40, 150, 60), (150, 40, 190, 60)] and not at["differs"] and at["head"] == 40
+    assert {"VUSB", "USB used"} <= {c["text"] for c in at["labels"]}
+    low = G.locate({**row, "min": 2.5, "cite": "DS p.1, Table 4. Supplies, VUSB, not used", "conditions": ""}, title + words, lines, rules)
+    assert low["values"][0]["text"] == "0" and low["differs"] == ["min"]  # the cited cell is shown, and said to differ
+    assert G.locate({**row, "cite": "DS p.1, Table 5. Other, VUSB"}, title + words, lines, rules) is None
+
+
 def test_rotate_and_beside():
     img = (2, 1, bytearray((1, 1, 1, 2, 2, 2)))
     assert S.rotate_cw(img) == (1, 2, bytearray((1, 1, 1, 2, 2, 2)))
