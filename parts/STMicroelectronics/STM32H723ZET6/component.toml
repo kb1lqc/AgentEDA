@@ -1065,8 +1065,8 @@ cite     = "DS p.71, Table 7 (LQFP144 column), pin 142"
 number   = "143"
 name     = "PDR_ON"
 type     = "input"
-function = "I/O structure S. Power-down reset disable input (DS Table 7 pin type S); configuration pin tied to VDD or VSS"
-cite     = "DS p.71, Table 7 (LQFP144 column), pin 143; DS p.71, Table 12 note 1"
+function = "Power-down reset (PDR) control: tied to VDD, the internal reset is on; tied to VSS, it is off (DS p.34)"
+cite     = "DS p.71, Table 7 (LQFP144 column), pin 143; DS p.91, Table 12 note 1"
 
 [[pin]]
 number   = "144"
@@ -27800,3 +27800,6 @@ stand_off = "mech_a1"
 length = "mech_d"
 width = "mech_e"
 height = "mech_a"
+
+[pins]
+reviewed = "kb1lqc 2026-12-27 edf7947e80ea"
