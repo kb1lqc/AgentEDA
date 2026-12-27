@@ -375,7 +375,8 @@ so: the engineer picks); `row line not found` shows the cited table or the whole
 that too. `<Value>:pins` lists the stored pins over the cited pin table page(s). When the table runs over
 more than two pages and the maker prints a pinout drawing with every pin, it writes one picture per side of the package instead:
 each pin of the drawing with ours on the same line (ours red, the datasheet black). `eda.extract.pin_grid` compares each pin with its row of the pin
-table (name, type, I/O structure, every function our text names); what differs is listed on the picture and in the output. `<Value>:footprint` draws the
+table (name, type, I/O structure, every function our text names); what differs is listed on the picture and in the output.
+The picture leaves the function text out: the script checks the names in it, and a sentence of ours in it is checked by you and reported in words. `<Value>:footprint` draws the
 footprint's pads (numbered, corners rounded as the file gives them, with a 1 mm scale bar) with the dimensions that the
 maker's own land drawing prints, and its letters (`a = 0.65`), so the two compare one to one. They come from the `[land]` map. A part without a
 map (most connectors) gets a general set: the size of pad 1 with the count of pads that size ("10X 0.3"), its pitch with the count of equal

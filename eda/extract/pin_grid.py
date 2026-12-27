@@ -12,7 +12,7 @@ import re
 from . import grid as G
 
 TYPES = {"S": "power_in", "I": "input", "O": "output", "I/O": "bidirectional", "ANA": "input"}
-FUNCTION = re.compile(r"\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b|\b[A-Z]{3,}\d+\b")
+FUNCTION = re.compile(r"\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b|\b[A-Z]{3,}\d+\b|\b(?!GPIO\b)[A-Z]{4,}\b")  # I2C2_SDA, WKUP4, TRACECLK
 
 
 def _mid(w):
@@ -68,8 +68,8 @@ def differences(pin, row):
     if TYPES.get(row["type"]) != pin["type"]:
         out.append(f"type {row['type'] or '-'}, ours {pin['type']}")
     ours = re.search(r"I/O structure (\w+)", pin["function"])
-    if row["structure"].strip("-") and (not ours or ours[1] != row["structure"]):
-        out.append(f"I/O structure {row['structure']}")
+    if (ours[1] if ours else "") != row["structure"].strip("-"):
+        out.append(f"I/O structure {row['structure'] or '-'}, ours {ours[1] if ours else '-'}")
     out += [f"{f} not in this row" for f in FUNCTION.findall(pin["function"]) if f not in row["text"]]
     return out
 

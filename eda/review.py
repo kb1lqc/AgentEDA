@@ -1010,15 +1010,14 @@ def sheet_side(folder, pdf, pn, side, table, total):
     for p, at, _ in rows:
         row = read.get(p["number"])
         text.append((at - strip[along], [(4, f"{p['number']}  {p['name']}", S.DIM_RGB), (72, p["type"], S.DIM_RGB),
-                                         (112, f"{row['type']} {row['structure'].strip('-')}" if row else "not read", black), (150, p["function"], S.DIM_RGB)]))
-    width = 156 + max(len(p["function"]) for p, _, _ in rows) * 2.75
-    ours = S.column_image(text, width, strip[along + 2] - strip[along], dpi)
+                                         (112, f"{row['type']} {row['structure'].strip('-')}" if row else "not read", black)]))
+    ours = S.column_image(text, 170, strip[along + 2] - strip[along], dpi)
     first, last = rows[0][0]["number"], rows[-1][0]["number"]
     names = [f"{p['number']}: {p['name']} / {seen}" for p, _, seen in rows if seen != p["name"]]
     table_bad = [f"pin {p['number']} {p['name']}: {'; '.join(bad[p['number']])}" for p, _, _ in rows if p["number"] in bad]
     label = [f"{folder.name}:pins   {review_rows(folder)['pins']['state']}   pins {first} to {last} of {total}   (red: ours; black: the datasheet)",
              f"names against the pinout drawing, p.{pdf_info(pdf)['printed'].get(pn, pn)}: {', '.join(names) or 'all ' + str(len(rows)) + ' match'}",
-             f"names, types, I/O structures and functions against the pin table: {len(rows) - len(table_bad)} of {len(rows)} match"]
+             f"by script, name, type, I/O structure and function names against the pin table: {len(rows) - len(table_bad)} of {len(rows)} match"]
     label += ["   differs: " + t for t in table_bad]
     how = f"pins {first}-{last} | pinout drawing: {len(names)} differ | pin table: {len(table_bad)} differ"
     return label, S.beside(img, ours), how + "".join(f" | {t}" for t in names + table_bad)

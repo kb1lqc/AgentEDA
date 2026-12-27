@@ -99,8 +99,9 @@ def test_pin_table_rows_are_read_between_their_ruling_lines():
     pins = [pin("2", "PA0", "bidirectional", "I/O structure FT_h. ADC1_INP16, WKUP2"), pin("3", "PC2_C", "bidirectional", "I/O structure TT_h. ADC3_INP0"),
             pin("4", "VSS", "power_in", "Ground"), pin("5", "VDD", "power_in", "Supply")]
     _, bad = P.check(pins, "LQFP144 (20 x 20 mm)", lambda p: 1, lambda n: words, lambda n: rules)
-    assert bad == {"2": ["WKUP2 not in this row"], "3": ["type ANA, ours bidirectional", "I/O structure TT_a"], "5": ["row not read on the cited page"]}
+    assert bad == {"2": ["WKUP2 not in this row"], "3": ["type ANA, ours bidirectional", "I/O structure TT_a, ours TT_h"], "5": ["row not read on the cited page"]}
     assert P.page_rows(words, rules, "TFBGA100") == {}
+    assert P.differences(pin("4", "VSS", "power_in", "I/O structure S. TRACECLK"), rows["4"]) == ["I/O structure -, ours S", "TRACECLK not in this row"]
 
 
 def test_rotate_and_beside():
