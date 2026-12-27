@@ -15739,6 +15739,7 @@ cite       = "DS p.125, 6.3.15 I/O current injection characteristics, Table 50. 
 note       = "NA printed: no positive-injection susceptibility value for this group."
 
 [param.io_vil_cmos_max]
+reviewed = "kb1lqc 2026-12-27 6c6cc9baad82"
 name       = "I/O input low level voltage, except BOOT0 (CMOS requirement)"
 symbol     = "VIL"
 kind       = "electrical"
@@ -15772,6 +15773,7 @@ cite       = "DS p.126, 6.3.16 I/O port characteristics, Table 51. I/O static ch
 note       = "Max is a fraction of VDD plus offset: stored as text. Footnote 2: guaranteed by design. Calc: vil_boot0_max. Table 51 footnotes on DS p.127."
 
 [param.io_vih_cmos_min]
+reviewed = "kb1lqc 2026-12-27 ca4775154248"
 name       = "I/O input high level voltage, except BOOT0 and Pxy_C"
 symbol     = "VIH"
 kind       = "electrical"
@@ -15861,6 +15863,7 @@ cite       = "DS p.126, 6.3.16 I/O port characteristics, Table 51. I/O static ch
 note       = "Footnotes 5, 6, 9: VIN < Max(VDDXXX) + 3.6 V; Max(VDDXXX) is the highest I/O supply. Pad leakage note (DS p.127 footnote 4): the pad leakage of the I/O itself; total product pad leakage is 10 uA + (number of I/Os where VIN is applied) x Ilkg(max). Table 51 footnotes on DS p.127."
 
 [param.io_ilkg_ft_u_in_range]
+reviewed = "kb1lqc 2026-12-27 999dc52963b2"
 name       = "FT_u I/O input leakage current, 0 < VIN <= Max(VDDXXX)"
 symbol     = "Ilkg"
 kind       = "electrical"
