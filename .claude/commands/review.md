@@ -21,7 +21,10 @@ Prepare a review session for: $ARGUMENTS
    a few dozen rank-2 rows, offer a table review (step 6) for them instead of row by row.
 1a. Block requirements, five at a time: run `.venv/bin/python -m eda.review reqs <Block>:<REQ-ID> ...` (a bare `<Block>` gives all not reviewed) and
    give the engineer that table in the chat, the statement and the limit's source shortened to plain words, the numbers as printed. Send no
-   picture. Read the `req_<id>()` functions yourself and add a line only for a finding: a FAIL, an ASSUMPTION or ESTIMATE the margin rests on, a limit that is not
+   picture. A margin alone does not show whether it is real: under the table give, per requirement (those that share their math together), what it is made of,
+   from the inputs and math the same command prints: each contributor in plain words with the part it belongs to, its worst-case value, its source (datasheet page
+   and table, or our design value), then the total beside the limit. Say in one line whether every datasheet row used is reviewed. Compute a term the page does not
+   print by running the block's own functions, never by hand. End with what could make the number less real: assumptions, estimates, what is left out, and a row used for something other than what it states. Read the `req_<id>()` functions yourself and add a line only for a finding: a FAIL, an ASSUMPTION or ESTIMATE the margin rests on, a limit that is not
    reviewed, or an analysis that does not do what the statement says. Then steps 4 and 5.
 2. Take the rows up to six at a time. Run `.venv/bin/python -m eda.review show <Ref> ...` for the stored values and hashes (read its text, not
    the crops), then `.venv/bin/python -m eda.review sheet <Ref> ...` for the same refs: one picture with each

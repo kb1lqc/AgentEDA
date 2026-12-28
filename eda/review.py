@@ -43,6 +43,8 @@
     python -m eda.review reqs <Block> | <Block>:<REQ-ID> ...
         Block requirements as one Markdown table for the chat: id, statement, limit, where the limit comes from (cite and
         review state, or the design value's basis), worst margin and PASS or FAIL. A bare <Block> gives those not reviewed.
+        Then per requirement what the margin is made of (eda.buildup): every datasheet row and design value the analysis reads for it,
+        with cite, review state and basis, and its math from ANALYSIS.md.
     python -m eda.review mark <Ref> [<Ref> ...] [--who <login>]
         The engineer's decision: run only for rows they named OK in chat (the permission prompt is their approval). Writes `reviewed = "<who> <YYYY-MM-DD> <hash12>"` over each row's current content.
         who: --who, else $AGENTEDA_WHO.
@@ -373,7 +375,40 @@ def cmd_reqs(refs):
     print("|" + "---|" * 7)
     for n, (d, rid) in enumerate(todo, 1):
         print("| " + " | ".join(str(c).replace("|", "\\|") for c in [n, *req_cells(d, rid)]) + " |")
+    shown = set()
+    for d, rid in todo:
+        print("\n".join(req_buildup(d, rid, shown)))
     return 0
+
+
+def req_buildup(block_dir, rid, shown):
+    """Lines: what a requirement's margin is made of (eda.buildup): its math, each datasheet row and each design value. `shown` holds the
+    ANALYSIS.md sections already printed."""
+    from . import buildup, report
+    f = block_dir / "analysis.py"
+    if not f.is_file():
+        return []
+    try:
+        rows, design, parts, written = buildup.inputs(report.load_analysis(block_dir), f.read_text(), report.fn_name(rid))
+    except Exception as e:  # an analysis that cannot run
+        return ["", f"## {rid}", f"analysis FAILS to run: {type(e).__name__}: {e}"]
+    topo = read_toml(block_dir / "topology.toml")
+    out = ["", f"## {rid}", "| Input | Value | Where it comes from |", "|---|---|---|"]
+    cells = [(f"{p.name} ({p.ref})", buildup.values(p) + (f"; {p.conditions}" if p.conditions else ""), f"{p.cite} ({p.review})")
+             for p in rows.values()]
+    cells += [(k, topo.get("design", {}).get(k), f"design value: {topo.get('basis', {}).get(k, 'no basis recorded')}") for k in design]
+    cells += [(p, "-", "a part read by a shared function: its rows are in component.toml") for p in parts]
+    cells += [(f"`{w}`", "-", "read while the code runs: look it up in analysis.py") for w in written]
+    out += ["| " + " | ".join(str(c).replace("|", "\\|").replace("\n", " ") for c in row) + " |" for row in cells]
+    section = buildup.math(block_dir, rid)
+    if not section:
+        out.append("math: no section in ANALYSIS.md; read the function in analysis.py")
+    elif section[0] in shown:
+        out.append(f"math: section {section[0]}, above")
+    else:
+        shown.add(section[0])
+        out += [f"math (ANALYSIS.md, {section[0]}):", section[1]]
+    return out
 
 
 def req_text(block_dir, rid):

@@ -138,7 +138,7 @@ The picture is the datasheet itself, so your OK rests on the page, not on Claude
 stored pin list over the datasheet's pin table, a footprint as a drawing of its pads dimensioned like a land drawing
 (pad size, pitch, span, gap, overall; measured from the footprint file) with a table of each dimension beside its
 datasheet row, over the datasheet land pattern. A block's requirements have no page to compare, so they come as a short table in the
-conversation, never as a picture. In a terminal, which cannot draw pictures, Claude gives you the picture's path to open.
+conversation, never as a picture, with what each margin is made of: every contributor, its value and its datasheet page or design value. In a terminal, which cannot draw pictures, Claude gives you the picture's path to open.
 
 Rules that always hold:
 - Claude stamps only rows you named as OK in chat, and the permission prompt is your final approval. If you say

@@ -321,6 +321,8 @@ state, the `[design]` value and its basis, or the number written), the worst mar
 library rows the analysis reads that are not reviewed. `sheet` refuses a requirement,
 because there is no page to compare. `.venv/bin/python -m eda.review reqs <Block>` prints what the engineer reviews instead, a Markdown table of the
 requirements not reviewed yet (or of the `<Block>:<REQ-ID>` refs named): id, statement, limit, where the limit comes from, worst margin, result.
+Under it, per requirement, comes what the margin is made of (`eda.buildup`): every datasheet row and `[design]` value that its function reaches in `analysis.py`, with
+value, cite, review state or basis, and its section of `ANALYSIS.md`. A read whose key is only known while the code runs is listed as written.
 `mark` writes `reviewed = "<who> <date> <hash12>"` into that `[[req]]` row of `requirements.toml` (a text edit:
 comments stay; the file must re-read differing only in the mark), and any edit to the row makes the mark stale.
 ```
