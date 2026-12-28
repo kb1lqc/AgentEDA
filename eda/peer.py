@@ -41,6 +41,7 @@ CHECKS = {
 - Is an assumption of a block's analysis (cable, source, cooling) different on this board?""",
     "design": """- Each requirement is the right one for its hazard, its limit is the right row, and `analysis.py` checks the corner the statement names.
 - Re-derive each equation from the datasheet. Hunt unit and sign errors, a typical value used as a bound, a formula used outside its conditions.
+- Every fitted part that affects a result is counted, in the minimum as in the maximum. One left out "on the safe side" is a finding.
 - What can damage a part or surprise the user that no requirement covers: start-up, each fault, recovery and automatic restart, power removal.
 - Every pin of every main part: is it wired as its datasheet asks, and are the support parts what the datasheet asks for (value after DC bias,
   dielectric, count, place)?

@@ -74,6 +74,7 @@ Questions to ask of every requirement (group them; do not ask one round per requ
 - Does it still serve the block's function, or is it a leftover of one board or an old design choice?
 - Is its limit the right kind: a part's rating row, a named `design:` key, or a number with a stated basis?
 - Is the corner the worst one, and does the analysis check the corner the statement names?
+- Is every fitted part that affects the result counted, in the minimum as in the maximum? Leaving one out "on the safe side" is a finding.
 - Would it still hold, unchanged, on another board in the block's stated envelope?
 
 ## Ending

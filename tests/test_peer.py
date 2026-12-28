@@ -55,6 +55,7 @@ def test_the_command_writes_a_brief_and_refuses_an_open_finding(block, tmp_path,
     assert peer.main(["brief", "B", "design"], tmp_path) == 0
     text = (tmp_path / "out" / "peer" / "B-design.md").read_text()
     assert peer.digest(peer.files(block, "design")) in text and "review everything" in text
+    assert "Every fitted part that affects a result is counted" in text  # the engineer's rule: every design review checks it
     f = tmp_path / "r.json"
     f.write_text(json.dumps(report(block, findings=[{"severity": "must", "where": "x", "problem": "p"}])))
     assert peer.main(["record", "B", str(f)], tmp_path) == 1 and not (block / "peer.toml").exists()

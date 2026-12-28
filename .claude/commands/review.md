@@ -25,7 +25,8 @@ Prepare a review session for: $ARGUMENTS
    from the inputs and math the same command prints: each contributor in plain words with the part it belongs to, its worst-case value, its source (datasheet page
    and table, or our design value), then the total beside the limit. Say in one line whether every datasheet row used is reviewed. Compute a term the page does not
    print by running the block's own functions, never by hand. End with what could make the number less real: assumptions, estimates, what is left out, and a row used for something other than what it states. Read the `req_<id>()` functions yourself and add a line only for a finding: a FAIL, an ASSUMPTION or ESTIMATE the margin rests on, a limit that is not
-   reviewed, or an analysis that does not do what the statement says. Then steps 4 and 5.
+   reviewed, an analysis that does not do what the statement says, or a fitted
+   part that affects the result and is not counted, in the minimum or the maximum (compare with the roles in `topology.toml`; "on the safe side" is no reason to leave one out). Then steps 4 and 5.
 2. Take the rows up to six at a time. Run `.venv/bin/python -m eda.review show <Ref> ...` for the stored values and hashes (read its text, not
    the crops), then `.venv/bin/python -m eda.review sheet <Ref> ...` for the same refs: one picture with each
    row's stored values over its datasheet line, outlined in red (pins: the stored pins over the pin table;
