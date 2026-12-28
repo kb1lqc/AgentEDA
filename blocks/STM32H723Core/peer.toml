@@ -4,20 +4,20 @@
 date = "2026-12-28"
 reviewer = "fresh read-only agent"
 checked = [
-    "VREF-CAP-MIN limit 0.5 uF is the CL minimum (1 uF typ, 1.50 uF max): stm32h723ze.pdf p.181, Table 88",
-    "C_VREF and C_VREF_HF are both across VREF+ to ground, 1 uF // 100 nF: stm32h723ze.pdf p.170, Figure 38; topology.toml node VREF",
-    "X7R factor (1 - 10 %)(1 - 15 %) = 0.765 for both capacitors: 'Part number' table of the GCM188 and GCM21B sheets (-15 to 15 %, +/-10 %, PDF text)",
-    "req_vref_cap_min: lowest 0.8415 uF, margin 341.5 nF, board capacitance 0 as the statement says; run of analysis.py and eda.report",
-    "VREF-CAP-MAX unchanged, margin 8.5 nF, counts the same two capacitors: eda.report",
-    "Excluded DC bias and low ripple loss at 2.5 V, 0.01 Vrms: typical -3.8 % (C_VREF) and -1.0 % (C_VREF_HF), small against the margin: eda.simsurfing show",
-    "Statement, analysis.py, ANALYSIS.md and README.md agree; no schematic note quotes the VREF capacitance minimum; block tests pass",
+    "XTAL-START limit Gmcritmax 1.5 mA/V max at start-up, guaranteed by design: STM32H723 DS p.113, Table 33 (page image)",
+    "ESR 50 ohm max for 20 to 29.999 MHz fundamental, C0 3.0 pF max: ABM8 DS p.1, Table 1 and Standard Specifications (PDF text)",
+    "gm = 4 ESR (2 pi f)^2 (C0 + CL)^2 with CL = (C_X + stray)/2: re-run from the part rows, 1.11 mA/V, margin 387.7 uA/V, as eda.report (AN2867 is not in docs/datasheets, so its text was not opened)",
+    "C_X1 and C_X2 both counted, at +5 % (catalog row GCM1885C2A100JA16), stray maximum on both pins; topology design keys match the MPN (eda.roles PASS)",
+    "C0G temperature change: GCM1885C1H101GA16 DS p.2, Rated Value (PDF text) and p.7, Table A (page image)",
+    "Schematic note 'needs 1.11 mA/V, the MCU guarantees up to 1.5 mA/V' agrees with the new result; block tests pass",
+    "Fix of cx_max(): larger of tc_c0g.max x (70 - 25 degC) and capdrift_m10_c0g.max (+0.25 %, GCM1885C1H101GA16 DS p.7, Table A, page image): 10.526 pF; 0 degC lies between the printed -10 degC point and the 25 degC reference",
 ]
 risks = []
 
 [design.files]
-"requirements.toml" = "7ee9d2a09bafe6cbbbaf8372a17730447808c6e841f77a3a1c6279478b803e17"
-"topology.toml" = "35bc96cfe5c210c95a5c2ed695952d88e0aa88450a238d7b740f1dfbfaf42b95"
-"analysis.py" = "8c12bddcff3dad07ee12b00dccb6a1c93daadad3d7389327fca4a02056141144"
+"requirements.toml" = "af197b1dd8a765fcd534771a3d727cc9d3ecfefbb353bee7365523d67481f44f"
+"topology.toml" = "01e534101161e5104a9cf4d283e744290a279ac3428d834e5da6d3e30352152d"
+"analysis.py" = "5e85fba49ae5a3c27618422104ad7887655fb1676d031ecab65e0ef53cca2bd2"
 "test_STM32H723Core.py" = "7b19dbd8d3e6e66420bd6d9d6fc8907d1ad801fc344cc796287d9cafe37a6831"
 "STM32H723Core.kicad_sch" = "a567f5c0b733c5e505a2c6e18f9e0ecea629164868aa5e63964851ffaad7626c"
 
@@ -25,17 +25,19 @@ risks = []
 date = "2026-12-28"
 reviewer = "fresh read-only agent"
 checked = [
-    "VREF load capacitor 0.5 / 1 / 1.5 uF (min/typ/max): stm32h723ze.pdf p.181, Table 88, CL",
-    "C20 1 uF in parallel with C24 100 nF from VREF+ to ground: stm32h723ze.pdf p.170, Figure 38; topology.toml net VREF has C_VREF.1 and C_VREF_HF.1",
-    "C_min equation and 0.842 uF: analysis.py req_vref_cap_min, margin 341.5 nF; both capacitors' factors are 0.765 to 1.265, so the single k_lo in the equation holds for C24 too",
-    "C_max 1.491 uF, margin 8.5 nF, unchanged: analysis.py req_vref_cap_max",
-    "Rendered README.md and ANALYSIS.md (0.84 to 1.49 uF, margins) against the output of eda.report STM32H723Core",
-    "Loss to DC voltage and aging is still stated as not counted: ANALYSIS.md Reference Capacitor, README.md table and Open Risks",
+    "Gm critmax 1.5 mA/V maximum at start-up: STM32H723ZET6 DS p.113, Table 33 (page image)",
+    "Two load capacitors, one from each oscillator pin to ground, so in series across the crystal: STM32H723ZET6 DS p.114, Figure 15 (page image)",
+    "C0 3.0 pF maximum, ESR 50 ohm maximum at 20 to 29.999 MHz: ABM8 DS p.1, specifications and Table 1 (page image)",
+    "C0G coefficient 0 +/-30 ppm/degC from 25 degC, used at 70 degC: GCM1885C1H101GA16 DS p.2, Rated Value (page image)",
+    "C22 and C23 10 pF +/-5 % 100 V C0G: parts/Murata/GCM188/catalog.csv line 133",
+    "Page equations and numbers (10.51 pF, 12.01 pF, 1.11 mA/V) against analysis.py cx_max, cl_xtal, req_xtal_start: executed, 10.514 pF, 12.007 pF, 1.1114 mA/V",
+    "XTAL-START margin 388.6 uA/V in ANALYSIS.md: eda.report PASS, same value",
+    "13.5 pF stray stated as assumed on the page, in requirements.toml and in topology.toml; README row, Open Risks and schematic note still agree",
 ]
 risks = []
 
 [page.files]
 "README.in.md" = "da60c07c4f31dd1df30b7d9943d0c7ae05ab2d3423e5cc0fb9ecf84dd47670b9"
-"ANALYSIS.in.md" = "b41e6241e66f03fb63af76cb50c19fce2e197d896371c9b0f28b7533546ba2b4"
-"readme_values.py" = "96e42e07345226a4ec944a174ca79f601620697dcc7ca18b7b8bba4940c04c9d"
+"ANALYSIS.in.md" = "3e1359fb35f346446bfefa93db36bbefba273ad886826d9de2273ff4771c21c1"
+"readme_values.py" = "797ee7f8857e789aef8b7975ff661ce1446c0020514b6c7c36414e927556b359"
 "figures/figures.toml" = "585397645097089f3dd28c092b39869c310003b0bdb508754fff7e468120108c"

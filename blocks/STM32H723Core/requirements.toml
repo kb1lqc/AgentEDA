@@ -148,7 +148,7 @@ unit = "s"
 
 [[req]]
 id = "XTAL-START"
-statement = "Oscillator transconductance the crystal needs, 4 ESR (2 pi f)^2 (C0 + CL + cl_extra_f)^2 with maximum ESR and C0, at or below the most the STM32 starts (ASSUMPTION: cl_extra_f)"
+statement = "Oscillator transconductance the crystal needs, 4 ESR (2 pi f)^2 (C0 + CL)^2 with maximum ESR and C0, and CL from C_X1 and C_X2 at their highest (tolerance and temperature) with cx_stray_max_f on each pin, at or below the most the STM32 starts (ASSUMPTION: cx_stray_max_f)"
 limit = "STM32H723ZET6:hse_xtal_gm_critmax.max"
 unit = "mA/V"
 

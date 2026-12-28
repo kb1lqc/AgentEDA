@@ -51,3 +51,9 @@ n = 6
 date = "2026-12-28"
 text = "The lowest VREF capacitance now counts the 100 nF capacitor too, because it is always fitted; no part, value or connection changed"
 hash = "2edaefc0a70b4201a725797a0f1afa0ec89e5f8d4a6227acde155af42b24ad62"
+
+[[rev.change]]
+n = 7
+date = "2026-12-28"
+text = "Crystal start-up is worked out from the two fitted 10 pF capacitors and at most 13.5 pF of pin and wiring capacitance on each crystal pin, instead of the crystal's rated load; no part, value or connection changed"
+hash = "0aeb630f877c273bb6502c60e4a05f1b2ae591f39f8af6e594065e0262515cff"

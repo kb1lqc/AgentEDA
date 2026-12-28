@@ -26,6 +26,8 @@ erj = load("ERJ-3EKF")
 xtal = load("ABM8-25.000MHZ-10-D1G-T")
 SEL_VREF = load("GCM21B").select(D["cvref_f"], D["cvref_rated_v"], D["cvref_dielectric"], D["cvref_tolerance"])
 SEL_VREF_HF = load("GCM188").select(D["cvref_hf_f"], D["cvref_hf_rated_v"], D["cvref_dielectric"], D["cvref_tolerance"])
+SEL_CX = load("GCM188").select(D["cx_f"], D["cx_rated_v"], D["cx_dielectric"], D["cx_tolerance"])
+T_REF_CX = 25.0  # degC, reference of the C0G coefficient (its row's conditions)
 
 V3V3 = Param(min=D["v3v3_nom_v"] * (1 - D["v3v3_tol"]), typ=D["v3v3_nom_v"], max=D["v3v3_nom_v"] * (1 + D["v3v3_tol"]), unit="V")
 TA = Param(min=D["ta_min_c"], max=D["ta_max_c"], unit="degC")
@@ -141,12 +143,24 @@ def req_led_i():
     return wca(lambda v3v3, r_f: lim - v3v3 / (D["r_led_ohm"] * r_f), v3v3=V3V3, r_f=Param(min=r.min, max=r.max), unit="A")
 
 
+def cx_max():
+    """Highest value of one crystal capacitor (C_X1 and C_X2 are the same part): tolerance, and the larger temperature change of the
+    coefficient above 25 degC and the printed limit at -10 degC, because the coefficient is not printed below 25 degC."""
+    tol, tc, cold = SEL_CX.part.param("tolerance"), SEL_CX.part.param("tc"), SEL_CX.part.param("capdrift_m10_c0g")
+    return D["cx_f"] * (1 + tol.max) * (1 + max(tc.max * (TA.max - T_REF_CX), cold.max))
+
+
+def cl_xtal(stray):
+    """Load the crystal sees: C_X1 and C_X2, each with the stray capacitance of its pin, in series. The two sides are equal."""
+    return (cx_max() + stray) / 2
+
+
 def req_xtal_start():
-    """4 ESR (2 pi f)^2 (C0 + CL)^2 with CL the crystal's rated load plus cl_extra_f (AN2867, gm critical)."""
-    lim, f, cl = limit(HERE, "XTAL-START"), xtal.param("f_nom").typ, xtal.param("cl").typ
+    """4 ESR (2 pi f)^2 (C0 + CL)^2 with CL from the fitted capacitors and the stray capacitance per pin (AN2867, gm critical)."""
+    lim, f = limit(HERE, "XTAL-START"), xtal.param("f_nom").typ
     esr, c0 = xtal.param("esr").max, xtal.param("c0").max
-    return wca(lambda extra: lim - 4 * esr * (2 * math.pi * f) ** 2 * (c0 + cl + extra) ** 2,
-               extra=Param(min=0.0, max=D["cl_extra_f"]), unit="A/V")
+    return wca(lambda stray: lim - 4 * esr * (2 * math.pi * f) ** 2 * (c0 + cl_xtal(stray)) ** 2,
+               stray=Param(min=0.0, max=D["cx_stray_max_f"]), unit="A/V")
 
 
 def req_spi_read():

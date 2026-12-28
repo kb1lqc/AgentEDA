@@ -119,12 +119,12 @@ design = {}
 [role.C_X1]
 part = "GCM188"
 mpn = "GCM1885C2A100JA16D"
-design = {}  # cx_f: XTAL-START uses the crystal rated load; the block test compares the MPN
+design = {value = "cx_f", tolerance = "cx_tolerance", dielectric = "cx_dielectric", voltage = "cx_rated_v"}
 
 [role.C_X2]
 part = "GCM188"
 mpn = "GCM1885C2A100JA16D"
-design = {}  # cx_f: XTAL-START uses the crystal rated load; the block test compares the MPN
+design = {value = "cx_f", tolerance = "cx_tolerance", dielectric = "cx_dielectric", voltage = "cx_rated_v"}
 
 [role.R_SCLK]
 part = "ERJ-3EKF"
@@ -271,7 +271,10 @@ cvref_hf_f = 1e-07
 cvref_hf_rated_v = 50.0
 cvref_board_max_f = 1e-07
 cx_f = 1e-11
-cl_extra_f = 2e-12
+cx_tolerance = "+/-5%"
+cx_rated_v = 100.0
+cx_dielectric = "C0G"
+cx_stray_max_f = 1.35e-11
 spi_hz = 7000000.0
 n_spi = 16
 r_spi_ohm = 33.0
@@ -306,7 +309,10 @@ cvref_hf_f = "STM32H723 DS p.170, Figure 38: 1 uF in parallel with 100 nF where 
 cvref_hf_rated_v = "library part GCM188R71H104KA57D"
 cvref_board_max_f = "DESIGN CHOICE 2026-12-25 (was 0.2 uF): the most capacitance a board may add at the VREF port, lowered to make room for C_VREF_HF under the 1.5 uF limit. Parameter"
 cx_f = "DESIGN CHOICE 2026-12-24: with about 10 pF of pin and board capacitance per pin (AN5419 Rev 3 p.25, rough estimate) each pin has 20 pF, 10 pF in series: the crystal's rated load (OI-layout-cx: retrim after layout)"
-cl_extra_f = "ASSUMPTION: load capacitance above the crystal's rated CL if the stray is higher than estimated, for XTAL-START"
+cx_tolerance = "library part GCM1885C2A100JA16D"
+cx_rated_v = "library part GCM1885C2A100JA16D"
+cx_dielectric = "library part GCM1885C2A100JA16D"
+cx_stray_max_f = "ASSUMPTION (engineer 2026-12-28): the most pin and board capacitance on each crystal pin, against about 10 pF estimated in cx_f; check it against the layout (OI-layout-cx). Parameter"
 spi_hz = "engineer 2026-12-24 (/grill-block): 7 MHz, so one bus serves 16 chips at 5 kHz; 10 MHz only after the edges are measured (OI-spi-edge). Parameter"
 n_spi = "engineer 2026-12-24 (/grill-block): one SPI bus, 16 chips. Parameter"
 r_spi_ohm = "DESIGN CHOICE 2026-12-24: source series termination, as R_MISO of HighSideSwitchMonitor"

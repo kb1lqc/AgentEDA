@@ -130,10 +130,14 @@ The chips need {{limit.SPI-EDGE*1e9:g}} ns. Chip and wiring capacitance are assu
 The oscillator starts reliably when the crystal needs less gain than the chip guarantees **(E)**:
 
 ```math
-g_m = 4\,ESR\,(2\pi f)^2 (C_0 + C_L + C_{extra})^2 = 4 \cdot {{esr:g}} \cdot (2\pi \cdot {{f_xtal*1e-6:g}}\,MHz)^2 \cdot ({{c0_pf:g}} + {{cl_pf:g}} + {{design.cl_extra_f*1e12:g}})^2\,pF^2 = \mathbf{ {{most.XTAL-START*1e3:.2f}}\ mA/V}
+C_L = \frac{C_{22} + C_{stray}}{2} = \frac{ {{cx_hi_pf:.2f}} + {{design.cx_stray_max_f*1e12:g}} }{2} = {{cl_hi_pf:.2f}}\ pF
+```
+```math
+g_m = 4\,ESR\,(2\pi f)^2 (C_0 + C_L)^2 = 4 \cdot {{esr:g}} \cdot (2\pi \cdot {{f_xtal*1e-6:g}}\,MHz)^2 \cdot ({{c0_pf:g}} + {{cl_hi_pf:.2f}})^2\,pF^2 = \mathbf{ {{most.XTAL-START*1e3:.2f}}\ mA/V}
 ```
 
-The chip starts crystals that need up to {{limit.XTAL-START*1e3:g}} mA/V. The extra {{design.cl_extra_f*1e12:g}} pF covers wiring above the estimate.
+The chip starts crystals that need up to {{limit.XTAL-START*1e3:g}} mA/V. C22 and C23 are equal and at their highest value, and
+in series with each other. The {{design.cx_stray_max_f*1e12:g}} pF of pin and wiring capacitance on each side is assumed, so check it against the layout.
 
 ## LED Current
 

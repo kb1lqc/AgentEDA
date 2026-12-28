@@ -131,10 +131,14 @@ The chips need 40 ns. Chip and wiring capacitance are assumed, so measure the ed
 The oscillator starts reliably when the crystal needs less gain than the chip guarantees **(E)**:
 
 ```math
-g_m = 4\,ESR\,(2\pi f)^2 (C_0 + C_L + C_{extra})^2 = 4 \cdot 50 \cdot (2\pi \cdot 25\,MHz)^2 \cdot (3 + 10 + 2)^2\,pF^2 = \mathbf{ 1.11\ mA/V}
+C_L = \frac{C_{22} + C_{stray}}{2} = \frac{ 10.53 + 13.5 }{2} = 12.01\ pF
+```
+```math
+g_m = 4\,ESR\,(2\pi f)^2 (C_0 + C_L)^2 = 4 \cdot 50 \cdot (2\pi \cdot 25\,MHz)^2 \cdot (3 + 12.01)^2\,pF^2 = \mathbf{ 1.11\ mA/V}
 ```
 
-The chip starts crystals that need up to 1.5 mA/V. The extra 2 pF covers wiring above the estimate.
+The chip starts crystals that need up to 1.5 mA/V. C22 and C23 are equal and at their highest value, and
+in series with each other. The 13.5 pF of pin and wiring capacitance on each side is assumed, so check it against the layout.
 
 ## LED Current
 
@@ -166,5 +170,5 @@ own model, inside the function. Statements are in [requirements.toml](requiremen
 | `BOOT-LOW` | 0 V | 0.708 V | corners of 2 | [Boot Level](#boot-level) |
 | `SPI-READ` | 200 us | 51.47 us | direct | [SPI Time](#spi-time) |
 | `SPI-EDGE` | 40 ns | 4.511 ns | corners of 1 **(E)** | [SPI Edges](#spi-edges) |
-| `XTAL-START` | 1.5 mA/V | 389.7 uA/V | corners of 1 | [Crystal Start-Up](#crystal-start-up) |
+| `XTAL-START` | 1.5 mA/V | 387.7 uA/V | corners of 1 | [Crystal Start-Up](#crystal-start-up) |
 | `LED-I` | 2 mA | 22.79 uA | corners of 2 | [LED Current](#led-current) |
