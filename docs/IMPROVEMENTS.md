@@ -56,3 +56,6 @@ is deleted when it is done or declined. Numbers come from the script or page nam
     and its row sheet picks a wrong line for `esr`. `eda.review` could find the drawing by its title, and the row by the cite's own table title.
 23. **LM65635Buck3V3 leaves C_INHF out of the input ripple.** The engineer's rule of 2026-12-28 is that fitted parts are counted (docs/BLOCK_ANALYSIS.md). `analysis.py` counts only C_IN
     in the lowest input capacitance. Decide it when that block's requirements are reviewed; the change needs both independent reviews again.
+24. **`eda.review list` misses rows an analysis uses through `calc.py` or a catalog.** On 2026-12-28 it shows 0 rows due for STM32H723Core, but BOOT-LOW uses the formula of
+    `STM32H723ZET6:io_vil_boot0_max` (DS p.126, unreviewed) through `vil_boot0_max()` in `calc.py`, and the Murata catalog rows of C20, C22, C23 and C24 (value, tolerance) are
+    unreviewed too. A formula in `calc.py` could name its row so that the list shows it. How catalog rows get reviewed is the engineer's decision.
