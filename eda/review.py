@@ -1254,7 +1254,7 @@ def callouts(page, area=None):
     for ln in page["lines"]:
         text = " ".join(w[4] for w in ln["words"]).replace("( ", "(").replace(" )", ")")
         text = re.sub(r"(\d) (?=\.\d)", r"\1", text)               # "0 .000", split by the PDF text
-        m = _CALLOUT.fullmatch(text)
+        m = _CALLOUT.fullmatch(re.sub(r"(\d),(\d)", r"\1.\2", text))  # a decimal comma (Coilcraft: "4,04") reads as a point
         ws = [w[:4] for w in ln["words"]]
         box = (min(w[0] for w in ws), min(w[1] for w in ws), max(w[2] for w in ws), max(w[3] for w in ws)) if ws else None
         if m and box and (not area or (area[0] <= (box[0] + box[2]) / 2 <= area[2] and area[1] <= (box[1] + box[3]) / 2 <= area[3])):
@@ -1310,10 +1310,21 @@ def callout_table(folder, data, pdf, pn):
         return sign * box[i] <= min(sign * b[i] for t, b, _ in calls if t == text) + 2
 
     up = lambda b: b[3] - b[1] > b[2] - b[0]                   # noqa: E731  text written upwards
+    # a drawing in two units prints the inch value over the mm one: that inch line is the same dimension, compared in mm
+    val = lambda m: float(m[3] or m[5])                         # noqa: E731
+    inch = {}
+    for t, b, m in calls:
+        h = b[3] - b[1]
+        under = [t2 for t2, b2, m2 in calls if b2 is not b and 0 < b2[1] - b[1] <= 2.5 * h and b2[0] < b[2] and b[0] < b2[2]
+                 and val(m2) > val(m) and abs(val(m) * 25.4 - val(m2)) <= 0.03]
+        if under:
+            inch[id(b)] = under[0]
 
     def compare(text, box, m):
+        if id(box) in inch:
+            return f"inch: the mm callout {inch[id(box)]} under it", "-", "-"
         radius = m[2] or m[4]
-        value = float(m[3] or m[5])
+        value = val(m)
         if radius:
             hit = [(p[0], r) for p, rs in zip(pads, radii) for r in rs if abs(r - value) <= tol + 1e-9]
             if hit:

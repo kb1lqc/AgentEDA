@@ -380,3 +380,16 @@ def test_mark_target_of_a_variant_with_a_quoted_name():
     from eda.part import _mark_target
     _, header, _ = _mark_target(ROOT / "parts" / "TexasInstruments" / "LM656x5-Q1", "variant.LM65635-Q1.rec_iout")
     assert header == '[variant."LM65635-Q1".param.rec_iout]'
+
+
+def test_callouts_in_two_units_with_a_decimal_comma():
+    """Coilcraft prints inches over mm with a decimal comma ("0.159" over "4,04"): the mm line is compared, the inch line
+    says it is the same dimension."""
+    folder = ROOT / "parts" / "Coilcraft" / "XAL6060"
+    data = review.read_toml(folder / "component.toml")
+    pdf, pn, _ = review.row_page(folder, data["param"]["land_w"])
+    if pdf is None:
+        pytest.skip("datasheet not on this machine (eda.fetch)")
+    table = review.callout_table(folder, data, pdf, pn)
+    assert "4,04 | pitch | 4.04 | OK" in table and "1,43 | pad width | 1.43 | OK" in table and "5,50 | pad length | 5.5 | OK" in table
+    assert "0.159 | inch: the mm callout 4,04 under it | - | -" in table
