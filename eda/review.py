@@ -906,12 +906,15 @@ def _num_tokens(v):
 
 def find_row_lines(lines, row):
     """The visual lines (T.y_lines of a page) that hold a row: [(index, line)] of the best score (ties kept), []
-    when none scores enough. A line scores 3 for the row's symbol (2 for the row's name instead) and 2 for each
-    stored number it prints; it needs 3, or 2 with two words of the cite's last part or the row's name."""
+    when none scores enough. A line scores 3 for the row's symbol (2 for the row's name instead), 3 for a part number the
+    cite names (a table with one line per part: "XAL6060-682ME_") and 2 for each stored number it prints; it needs 3, or 2
+    with two words of the cite's last part or the row's name."""
     sym = re.sub(r"\s+", "", T.norm_minus(row.get("symbol", ""))).lower()
     nums = set().union(*(_num_tokens(row.get(k)) for k in ("min", "typ", "max")))
     name = re.sub(r"\s+", " ", row.get("name", "").lower())
     hint = {x for x in re.split(r"[\s,()]+", (row.get("cite", "").split(",")[-1] + " " + name).lower()) if len(x) > 2}
+    parts = {w.strip("_").lower() for w in re.split(r"[\s,()]+", row.get("cite", ""))
+             if len(w) >= 6 and "-" in w and re.search(r"[A-Za-z]", w) and re.search(r"\d", w)}
     scored = []
     for i, ln in enumerate(lines):
         toks = [T.norm_minus(w[4].replace("\u2010", "-").replace("\u2011", "-")).strip(",;:") for w in ln["words"]]
@@ -921,6 +924,8 @@ def find_row_lines(lines, row):
             s += 3
         elif name and len(name) >= 8 and name.split(",")[0] in " ".join(toks).lower():
             s += 2
+        if parts and any(t.strip("_").lower() in parts for t in toks):
+            s += 3
         s += 2 * len({t for t in toks if t in nums or t.lstrip("+-") in nums})
         common = len({x.lower() for x in toks} & hint)
         if s >= 3 or (s >= 2 and common >= 2):  # words of the cite's last part and the row's name break ties

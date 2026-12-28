@@ -393,3 +393,12 @@ def test_callouts_in_two_units_with_a_decimal_comma():
     table = review.callout_table(folder, data, pdf, pn)
     assert "4,04 | pitch | 4.04 | OK" in table and "1,43 | pad width | 1.43 | OK" in table and "5,50 | pad length | 5.5 | OK" in table
     assert "0.159 | inch: the mm callout 4,04 under it | - | -" in table
+
+
+def test_row_line_prefers_the_part_number_the_cite_names():
+    """A table with one line per part: the line of the cited part number wins over the header that prints the symbol."""
+    words = lambda t: {"words": [(0, 0, 1, 1, w) for w in t.split()]}  # noqa: E731
+    lines = [words("Part number Inductance DCR SRF Isat Irms"), words("XAL6060-472ME_ 4.7 12.0 13.2 22 11.0 9.0 10.4"),
+             words("XAL6060-682ME_ 6.8 18.90 20.80 18 9.2 7.0 9.0")]
+    row = {"symbol": "Isat", "typ": 9.2, "name": "Isat", "cite": "DS p.1, specification table, XAL6060-682ME_, Isat"}
+    assert [i for i, _ in review.find_row_lines(lines, row)] == [2]
