@@ -183,6 +183,7 @@ cite     = "DS p.5, Table 5-1. Pin Functions, DAP; pad 21 in the RZT0020A drawin
 # ---- rows written by eda.intake (origin = script): unreviewed
 
 [param.abs_vin]
+reviewed = "kb1lqc 2026-12-28 daf34a5ccec5"
 name       = "VIN to PGND"
 symbol     = "Input voltage"
 kind       = "abs_max"
@@ -196,6 +197,7 @@ origin     = "script"
 check_pins = ["VIN1", "VIN2"]
 
 [param.abs_en]
+reviewed = "kb1lqc 2026-12-28 43fbab964db8"
 name       = "EN/UVLO TO PGND"
 symbol     = "Input voltage"
 kind       = "abs_max"
@@ -302,6 +304,7 @@ origin     = "script"
 check_pins = ["VCC"]
 
 [param.abs_tj]
+reviewed = "kb1lqc 2026-12-28 97f03732ea2b"
 name       = "Operating junction temperature TJ"
 symbol     = "Temperature"
 kind       = "abs_max"
@@ -340,6 +343,7 @@ origin     = "script"
 unchecked  = "owner: assembly"
 
 [param.rec_tj]
+reviewed = "kb1lqc 2026-12-28 cefcf7a45f47"
 name       = "Temperature"
 kind       = "rec_op"
 scope      = "na"
@@ -1155,6 +1159,7 @@ cite       = "DS p.6, 6.3 Recommended Operating Conditions, Input voltage, VIN (
 check_pins = ["VIN1", "VIN2"]
 
 [param.rec_vin_100ms]
+reviewed = "kb1lqc 2026-12-28 ca470d1bedea"
 name       = "Input voltage, VIN transient"
 kind       = "rec_op"
 scope      = "na"
@@ -1178,6 +1183,7 @@ cite       = "DS p.6, 6.3 Recommended Operating Conditions, Input voltage, EN(DC
 check_pins = ["EN/UVLO"]
 
 [param.rec_en_100ms]
+reviewed = "kb1lqc 2026-12-28 1065095de11c"
 name       = "EN voltage, transient"
 kind       = "rec_op"
 scope      = "na"
