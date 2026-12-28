@@ -60,30 +60,35 @@
 
 [[req]]
 id = "TJ-MAX"
+reviewed = "kb1lqc 2026-12-28 e5ffa98bd14e"
 statement = "Junction temperature from the board at ta_max_c (datasheet junction-to-board resistance), V3V3 max, 300 MHz at VOS1, all peripherals on: run, USB, SPI and RMII port switching, full VREF port load and LED heat in the chip (GPIO load power not included)"
 limit = "STM32H723ZET6:abs_tj_range6.max"
 unit = "degC"
 
 [[req]]
 id = "IDD-SUM"
+reviewed = "kb1lqc 2026-12-28 fa83ebf97435"
 statement = "Total current into the supply pins at the TJ-MAX conditions: run, USB, SPI and RMII port switching, full VREF port load and the LED"
 limit = "STM32H723ZET6:abs_i_sum_vdd.max"
 unit = "mA"
 
 [[req]]
 id = "IDD-PIN"
+reviewed = "kb1lqc 2026-12-28 2dd07aabad84"
 statement = "Current into each VDD pin: run, SPI and RMII port switching and the LED (ASSUMPTION: the VDD pins share it equally; USB has its own supply pin)"
 limit = "STM32H723ZET6:abs_i_vdd_pin.max"
 unit = "mA"
 
 [[req]]
 id = "I-BLOCK"
+reviewed = "kb1lqc 2026-12-28 6fcad5c7d79f"
 statement = "V3V3 current of the block at the TJ-MAX conditions, LED on, no other load on the ports: VDD run current (includes VDDA: DS p.88, Figure 11), the USB block's maximum (iout_usb), SPI and RMII port switching, and the full VREF port load"
 limit = "design:i_block_max_a"
 unit = "A"
 
 [[req]]
 id = "CLK-MAX"
+reviewed = "kb1lqc 2026-12-28 3545e7811b70"
 statement = "CPU clock f_cpu_hz at or below the VOS1 limit"
 limit = "STM32H723ZET6:fcpu_vos1.max"
 unit = "MHz"
