@@ -45,3 +45,9 @@ n = 5
 date = "2026-12-27"
 text = "The two buttons have four pins, numbered as their datasheet numbers the terminals, so each pad gets its own trace on the board; no part, value or function changed"
 hash = "f395eef622a949a1d543500772f70fc04fbafd018b41884809b63c3e922def04"
+
+[[rev.change]]
+n = 6
+date = "2026-12-28"
+text = "The lowest VREF capacitance now counts the 100 nF capacitor too, because it is always fitted; no part, value or connection changed"
+hash = "2edaefc0a70b4201a725797a0f1afa0ec89e5f8d4a6227acde155af42b24ad62"

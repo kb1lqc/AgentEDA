@@ -3,7 +3,7 @@
 
 An STM32H723ZET6 microcontroller that runs from one 3.3 V rail, with SPI, USB, Ethernet, debug, a voltage reference and 90 free I/O pins and two analog inputs.
 
-**Draft, version 1.5.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 15 of 15 [requirements](requirements.toml) are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
+**Draft, version 1.6.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 15 of 15 [requirements](requirements.toml) are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
 
 ```mermaid
 flowchart LR
@@ -105,7 +105,7 @@ part of its load, so capacitance added on the board counts against its limit.
 | Set by | Function | Worst case |
 |---|---|---|
 | C18, C19 | Core supply inside the chip. **Connect nothing else to it** | |
-| C20, C24 | Keep the 2.5 V reference stable (drawn under Ports) | 0.77 to 1.49 µF with the board's share, allowed 0.5 to 1.5 µF. Loss to DC voltage is not counted |
+| C20, C24 | Keep the 2.5 V reference stable (drawn under Ports) | 0.84 to 1.49 µF with the board's share, allowed 0.5 to 1.5 µF. Loss to DC voltage is not counted |
 | C1 to C17 | Supply capacitors, one at each supply pin and a bulk capacitor | |
 
 **The board is the heatsink.** The chip has no thermal pad, so its heat leaves through the pins into the ground and 3.3 V planes. Its junction sits above the board by the
@@ -197,6 +197,7 @@ t_{edge} = 2.2\,(R_{pin} + R_1)\,C_{bus} = 2.2 \cdot 84\,Ω \cdot 145\,pF = 26.9
 
 | Version | Date | Change |
 |---|---|---|
+| 1.6 | 2026-12-28 | The lowest VREF capacitance now counts the 100 nF capacitor too, because it is always fitted; no part, value or connection changed |
 | 1.5 | 2026-12-27 | The two buttons have four pins, numbered as their datasheet numbers the terminals, so each pad gets its own trace on the board; no part, value or function changed |
 | 1.4 | 2026-12-26 | Coverage list only: the separate AC peak entry for the 0603 capacitors is gone, because their rated voltage already limits the peak; no part, value or connection changed |
 | 1.3 | 2026-12-26 | Symbols on the sheet redrawn from the library's own drawings, made from the datasheets; no part, value or connection changed |

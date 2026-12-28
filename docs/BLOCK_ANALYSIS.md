@@ -9,7 +9,7 @@ Every block is analyzed this way and written up in this format. `blocks/HighSide
    before any analysis is written.
 2. **Inputs have a minimum and a maximum.** Part data comes from cited datasheet rows, through `eda.part`. Everything else is a `[design]` value in
    `topology.toml` with its `[basis]`. Include tolerance, temperature, supply range, soldering shift and pin leakage. A typical value is never
-   a bound.
+   a bound. Count every fitted part that affects the result, in the minimum as in the maximum: do not leave one out because that is on the safe side.
 3. **One function per requirement.** `req_<id>()` in `analysis.py` returns the margin to the limit. Zero or more passes.
 4. **Every corner.** Pass the inputs to `eda.wca`, which tries every combination of minimum and maximum. If the result can peak between them, add
    interior points with `samples=N`. Never add errors as root-sum-square.

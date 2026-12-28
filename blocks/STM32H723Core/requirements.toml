@@ -119,7 +119,7 @@ unit = "uF"
 
 [[req]]
 id = "VREF-CAP-MIN"
-statement = "Lowest VREF capacitance (C_VREF tolerance and temperature, nothing added by the board; DC bias and low ripple loss not included, OI-cap-bias) at or above the internal reference's load minimum"
+statement = "Lowest VREF capacitance (C_VREF and C_VREF_HF tolerance and temperature, nothing added by the board; DC bias and low ripple loss not included, OI-cap-bias) at or above the internal reference's load minimum"
 limit = "STM32H723ZET6:vrefbuf_cl.min"
 unit = "uF"
 

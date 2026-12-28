@@ -17,7 +17,7 @@ The math behind the numbers in the [README](README.md). [analysis.py](analysis.p
 | Heat with the junction at or below 105 °C | 0.96 W | [Board Cooling](#board-cooling) |
 | Board to air at 40, 50 and 60 °C air, rounded down | 31, 20, 10 °C/W | [Board Cooling](#board-cooling) |
 | Capacitance a board may add at `VREF` | 0.1 µF | [Reference Capacitor](#reference-capacitor) |
-| `VREF` capacitance | 0.77 to 1.49 µF | [Reference Capacitor](#reference-capacitor) |
+| `VREF` capacitance | 0.84 to 1.49 µF | [Reference Capacitor](#reference-capacitor) |
 | Boot pin below its limit | 0.71 V | [Boot Level](#boot-level) |
 | `SCLK` high time | 44.5 ns | [SPI Edges](#spi-edges) |
 | Crystal start-up | 1.11 mA/V | [Crystal Start-Up](#crystal-start-up) |
@@ -79,13 +79,13 @@ the 250 mA of that datasheet row, which makes the heat 0.958 W:
 The internal reference is stable only with 0.5 to 1.5 µF on `VREF`. Tolerance and temperature multiply:
 
 ```math
-C_{min} = C_{20}\,(1 - tol)(1 - tc) = 1 \cdot 0.765 = \mathbf{ 0.765\ µF}
+C_{min} = (C_{20} + C_{24})(1 - tol)(1 - tc) = (1 + 0.1) \cdot 0.765 = \mathbf{ 0.842\ µF}
 ```
 ```math
 C_{max} = (C_{20} + C_{24})(1 + tol)(1 + tc) + C_{board} = (1 + 0.1) \cdot 1.265 + 0.1 = \mathbf{ 1.491\ µF}
 ```
 
-C24 is left out of the minimum, which is on the safe side. Capacitance lost to DC voltage and aging is not included.
+The minimum has nothing added by the board. Capacitance lost to DC voltage and aging is not included.
 
 ## Boot Level
 
@@ -162,7 +162,7 @@ own model, inside the function. Statements are in [requirements.toml](requiremen
 | `USB-SUPPLY` | 3 V | 201 mV | corners of 1 | [analysis.py](analysis.py) |
 | `VREF-SUPPLY` | 2.8 V | 401 mV | corners of 1 | [analysis.py](analysis.py) |
 | `VREF-CAP-MAX` | 1.5 uF | 8.5 nF | corners of 1 | [Reference Capacitor](#reference-capacitor) |
-| `VREF-CAP-MIN` | 500 nF | 265 nF | corners of 1 | [Reference Capacitor](#reference-capacitor) |
+| `VREF-CAP-MIN` | 500 nF | 341.5 nF | corners of 2 | [Reference Capacitor](#reference-capacitor) |
 | `BOOT-LOW` | 0 V | 0.708 V | corners of 2 | [Boot Level](#boot-level) |
 | `SPI-READ` | 200 us | 51.47 us | direct | [SPI Time](#spi-time) |
 | `SPI-EDGE` | 40 ns | 4.511 ns | corners of 1 **(E)** | [SPI Edges](#spi-edges) |

@@ -78,13 +78,13 @@ the {{i_run105_ma:g}} mA of that datasheet row, which makes the heat {{p105:.3f}
 The internal reference is stable only with {{limit.VREF-CAP-MIN*1e6:g}} to {{limit.VREF-CAP-MAX*1e6:g}} µF on `VREF`. Tolerance and temperature multiply:
 
 ```math
-C_{min} = C_{20}\,(1 - tol)(1 - tc) = {{design.cvref_f*1e6:g}} \cdot {{k_lo:.3f}} = \mathbf{ {{least.VREF-CAP-MIN*1e6:.3f}}\ µF}
+C_{min} = (C_{20} + C_{24})(1 - tol)(1 - tc) = ({{design.cvref_f*1e6:g}} + {{design.cvref_hf_f*1e6:g}}) \cdot {{k_lo:.3f}} = \mathbf{ {{least.VREF-CAP-MIN*1e6:.3f}}\ µF}
 ```
 ```math
 C_{max} = (C_{20} + C_{24})(1 + tol)(1 + tc) + C_{board} = ({{design.cvref_f*1e6:g}} + {{design.cvref_hf_f*1e6:g}}) \cdot {{k_hi:.3f}} + {{design.cvref_board_max_f*1e6:g}} = \mathbf{ {{most.VREF-CAP-MAX*1e6:.3f}}\ µF}
 ```
 
-C24 is left out of the minimum, which is on the safe side. Capacitance lost to DC voltage and aging is not included.
+The minimum has nothing added by the board. Capacitance lost to DC voltage and aging is not included.
 
 ## Boot Level
 

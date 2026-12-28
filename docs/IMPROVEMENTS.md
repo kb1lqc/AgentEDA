@@ -54,3 +54,5 @@ is deleted when it is done or declined. Numbers come from the script or page nam
     1-1 (1)). `eda.stress` compares only the larger zero-to-peak value, so a capacitor that swings both ways may pass at up to twice the allowed swing. No capacitor in today's blocks does.
 22. **Review sheets for a datasheet whose drawing is a picture.** ABM8's land pattern has no text in the PDF, so the sheet shows the whole page with no close-up,
     and its row sheet picks a wrong line for `esr`. `eda.review` could find the drawing by its title, and the row by the cite's own table title.
+23. **LM65635Buck3V3 leaves C_INHF out of the input ripple.** The engineer's rule of 2026-12-28 is that fitted parts are counted (docs/BLOCK_ANALYSIS.md). `analysis.py` counts only C_IN
+    in the lowest input capacitance. Decide it when that block's requirements are reviewed; the change needs both independent reviews again.

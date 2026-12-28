@@ -125,9 +125,8 @@ def req_vref_cap_max():
 
 
 def req_vref_cap_min():
-    """C_VREF_HF is left out, which is on the safe side."""
-    lim, (lo, hi) = limit(HERE, "VREF-CAP-MIN"), cap_factors(SEL_VREF)
-    return wca(lambda factor: D["cvref_f"] * factor - lim, factor=Param(min=lo, max=hi), unit="F")
+    lim, (lo, hi), (lo_hf, hi_hf) = limit(HERE, "VREF-CAP-MIN"), cap_factors(SEL_VREF), cap_factors(SEL_VREF_HF)
+    return wca(lambda k, k_hf: D["cvref_f"] * k + D["cvref_hf_f"] * k_hf - lim, k=Param(min=lo, max=hi), k_hf=Param(min=lo_hf, max=hi_hf), unit="F")
 
 
 def req_boot_low():
