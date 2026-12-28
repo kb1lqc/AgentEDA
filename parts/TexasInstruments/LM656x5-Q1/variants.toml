@@ -72,6 +72,7 @@ temp_grade  = "-40 to 125 degC"
 description = "65 V automotive synchronous buck converter, 3.5 A, WQFN-FCRLF-20"
 
 [variant."LM65635-Q1".param.rec_iout]
+reviewed = "kb1lqc 2026-12-28 259686ec5d20"
 name       = "Output current"
 symbol     = "IOUT"
 kind       = "rec_op"

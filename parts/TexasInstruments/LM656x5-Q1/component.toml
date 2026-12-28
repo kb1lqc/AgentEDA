@@ -390,6 +390,7 @@ cite       = "DS p.7, 6.4 Thermal Information, Junction-to-case (top) thermal re
 origin     = "script"
 
 [param.rth_jb]
+reviewed = "kb1lqc 2026-12-28 8fc125babac8"
 name       = "Junction-to-board thermal resistance"
 symbol     = "RthetaJB"
 kind       = "thermal"
@@ -585,6 +586,7 @@ cite       = "DS p.7, 6.5 Electrical Characteristics, Enable voltage hysteresis,
 origin     = "script"
 
 [param.ien_lkg_full]
+reviewed = "kb1lqc 2026-12-28 20731da25273"
 name       = "Enable input leakage current"
 symbol     = "IEN_LKG"
 kind       = "electrical"
@@ -803,6 +805,7 @@ cite       = "DS p.9, 6.5 Electrical Characteristics, PG undervoltage falling th
 origin     = "script"
 
 [param.tpg_deglitch_f_full]
+reviewed = "kb1lqc 2026-12-28 ebb07ed97b23"
 name       = "Deglitch filter delay on PG falling edge"
 symbol     = "tPG-DEGLITCH-F"
 kind       = "electrical"
@@ -1230,6 +1233,7 @@ note       = "RT is limited to 5.5 V here although its absolute maximum is 72 V.
 check_pins = ["MODE/SYNC", "RT"]
 
 [param.rec_rpu_pg]
+reviewed = "kb1lqc 2026-12-28 fbfd84301c03"
 name       = "PG pull-up resistance"
 symbol     = "RPU(PG)"
 kind       = "rec_op"
@@ -1240,6 +1244,7 @@ conditions = "over operating junction temperature range -40 to 150 degC"
 cite       = "DS p.6, 6.3 Recommended Operating Conditions, Pullup resistance, RPU(PG)"
 
 [param.rec_vpu_pg]
+reviewed = "kb1lqc 2026-12-28 3fa427cdf412"
 name       = "PG pull-up voltage"
 symbol     = "VPU(PGOOD)"
 kind       = "rec_op"
@@ -1252,6 +1257,7 @@ cite       = "DS p.6, 6.3 Recommended Operating Conditions, Pullup reference vol
 unchecked  = "the pull-up rail, not a pin; the PG pin is checked by rec_bias_pg; owner: module"
 
 [param.rec_vout]
+reviewed = "kb1lqc 2026-12-28 46931004d341"
 name       = "Output voltage"
 symbol     = "VOUT"
 kind       = "rec_op"
