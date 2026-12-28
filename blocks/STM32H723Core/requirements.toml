@@ -95,30 +95,35 @@ unit = "MHz"
 
 [[req]]
 id = "START-UP"
+reviewed = "kb1lqc 2026-12-28 3ffd7d6ff3a0"
 statement = "V3V3 min at or above the highest rising brown-out level 3 threshold: the MCU always leaves reset"
 limit = "STM32H723ZET6:vbor3_rise.max"
 unit = "V"
 
 [[req]]
 id = "USB-SUPPLY"
+reviewed = "kb1lqc 2026-12-28 d2ae2056185c"
 statement = "V3V3 min at or above the VDD33USB minimum with USB in use"
 limit = "STM32H723ZET6:vdd33usb_op_usb.min"
 unit = "V"
 
 [[req]]
 id = "VREF-SUPPLY"
+reviewed = "kb1lqc 2026-12-28 033f7203c33d"
 statement = "V3V3 min at or above the VDDA minimum of the internal reference in normal mode at 2.5 V, with VREF as an output"
 limit = "STM32H723ZET6:vrefbuf_vdda_normal_v000.min"
 unit = "V"
 
 [[req]]
 id = "VREF-CAP-MAX"
+reviewed = "kb1lqc 2026-12-28 b0b90c81ef90"
 statement = "Highest VREF capacitance (C_VREF and C_VREF_HF tolerance and temperature, plus cvref_board_max_f) at or below the internal reference's load limit"
 limit = "STM32H723ZET6:vrefbuf_cl.max"
 unit = "uF"
 
 [[req]]
 id = "VREF-CAP-MIN"
+reviewed = "kb1lqc 2026-12-28 ce3ed1c4d902"
 statement = "Lowest VREF capacitance (C_VREF and C_VREF_HF tolerance and temperature, nothing added by the board; DC bias and low ripple loss not included, OI-cap-bias) at or above the internal reference's load minimum"
 limit = "STM32H723ZET6:vrefbuf_cl.min"
 unit = "uF"
