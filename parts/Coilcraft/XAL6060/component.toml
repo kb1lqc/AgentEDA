@@ -246,3 +246,9 @@ cite       = "DS p.4, Recommended Land Pattern, 4,04"
 
 [model]
 draw = "molded_inductor"
+
+[pins]
+reviewed = "kb1lqc 2026-12-28 c22cb8025ea0"
+
+[footprint]
+reviewed = "kb1lqc 2026-12-28 85d7ff40963b"
