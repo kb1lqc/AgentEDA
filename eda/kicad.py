@@ -286,8 +286,17 @@ def _circle_radius(a, b, c):
     return ab * bc * ca / (2 * cross) if cross > 1e-12 else None
 
 
-def _outline_radii(poly):
-    """[radius] of every arc drawn in a polygon: a run of at least 3 edges of one length that turn the same way by one small
+def _on_circle(a, b, c, radius, toward):
+    """The point of the circle through a, b, c (of that radius) in the direction of the point toward from its centre."""
+    d = 2 * ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]))
+    u, v = ((q[0] - a[0]) ** 2 + (q[1] - a[1]) ** 2 for q in (b, c))
+    o = (a[0] + ((c[1] - a[1]) * u - (b[1] - a[1]) * v) / d, a[1] + ((b[0] - a[0]) * v - (c[0] - a[0]) * u) / d)
+    s = radius / math.dist(o, toward)
+    return o[0] + (toward[0] - o[0]) * s, o[1] + (toward[1] - o[1]) * s
+
+
+def _outline_arcs(poly):
+    """[(radius, (x, y) of the arc's midpoint)] of every arc drawn in a polygon: a run of at least 3 edges of one length that turn the same way by one small
     angle (1 to 30 degrees), fitted with the circle through its first, middle and last point."""
     n = len(poly)
     edge = lambda i: (poly[(i + 1) % n][0] - poly[i % n][0], poly[(i + 1) % n][1] - poly[i % n][1])  # noqa: E731
@@ -311,15 +320,31 @@ def _outline_radii(poly):
             pts = [poly[i % n] for i in r + [r[-1] + 1]]
             radius = _circle_radius(pts[0], pts[len(pts) // 2], pts[-1])
             if radius:
-                out.append(radius)
+                m = len(pts) // 2                                  # the middle vertex, or the middle of the middle edge
+                mid = pts[m] if len(pts) % 2 else ((pts[m - 1][0] + pts[m][0]) / 2, (pts[m - 1][1] + pts[m][1]) / 2)
+                out.append((radius, _on_circle(pts[0], pts[m], pts[-1], radius, mid)))
+    return out
+
+
+def pad_arcs(path):
+    """[[(radius to 0.001 mm, (x, y) of the arc's midpoint in board mm)]] for the pads of pads(path), in the same order, one
+    entry per arc: the arcs of a custom pad's outline, else the four corners of a pad with a corner radius (pad_radii). A sharp
+    corner gives nothing."""
+    out = []
+    for (_, x, y, w, h), o, own in zip(pads(path), pad_outlines(path), pad_radii(path)):
+        if o:
+            arcs = _outline_arcs(o)
+        else:
+            d = own * math.sqrt(0.5)
+            arcs = [(own, (x + sx * (w / 2 - own + d), y + sy * (h / 2 - own + d))) for sx in (-1, 1) for sy in (-1, 1)]
+        out.append([(round(r, 3), p) for r, p in arcs if round(r, 3) > 0])
     return out
 
 
 def arc_radii(path):
     """[sorted distinct corner and arc radii in mm, to 0.001] for the pads of pads(path), in the same order: the arcs of a
     custom pad's outline, else the pad's own corner radius (pad_radii). A sharp corner gives nothing."""
-    return [sorted({round(r, 3) for r in (_outline_radii(o) if o else [own]) if r > 0})
-            for o, own in zip(pad_outlines(path), pad_radii(path))]
+    return [sorted({r for r, _ in arcs}) for arcs in pad_arcs(path)]
 
 
 def _corners(sig, tol=DEFAULT_TOL_MM):

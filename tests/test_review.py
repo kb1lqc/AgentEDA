@@ -5,7 +5,7 @@ import sys
 
 import pytest
 
-from eda import newpart, review
+from eda import kicad, newpart, review, sheet
 from eda.part import ROOT, review_rows
 
 sys.path.insert(0, str(ROOT / "tests" / "fixtures"))
@@ -357,6 +357,17 @@ def test_footprint_sheet_puts_our_value_beside_each_callout():
     assert by["3X (R0.223)"] == [("corner radius, pad 21", "0.223", "OK")]
     assert ("pad centre x in the end rows", "0.5", "OK") in by["2X (0.5)"] and ("pad centre y in the side columns", "0.5", "OK") in by["2X (0.5)"]
     assert by["(0.79)"] == [("-", "-", "not compared")]
+
+
+def test_footprint_drawing_points_a_leader_at_each_radius():
+    fp = ROOT / "parts" / "TexasInstruments" / "LM656x5-Q1" / "LM656x5-Q1.kicad_mod"
+    pads, arcs, got = kicad.pads(fp), kicad.pad_arcs(fp), []
+    sheet.footprint_image(pads, outlines=kicad.pad_outlines(fp), radii=kicad.pad_radii(fp), arcs=arcs, leaders=got)
+    assert sorted(t for t, _, _ in got) == ["3X R0.223", "R0.05 TYP", "R0.1"]
+    for text, num, tip in got:
+        radius = float(text.split("R")[1].split()[0])
+        own = next(a for p, a in zip(pads, arcs) if p[0] == num)
+        assert (radius, tip) in own, (text, num)
 
 
 def test_table_text_of_a_variant_with_a_quoted_name():

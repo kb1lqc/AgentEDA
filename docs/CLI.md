@@ -387,7 +387,12 @@ footprint's pads (numbered, corners rounded as the file gives them, with a 1 mm 
 maker's own land drawing prints, and its letters (`a = 0.65`), so the two compare one to one. They come from the `[land]` map. A part without a
 map (most connectors) gets a general set: the size of pad 1 with the count of pads that size ("10X 0.3"), its pitch with the count of equal
 steps ("8X 0.5"), the centre-to-centre span across the rows (two pads: centre-to-centre and the gap), and the overall
-extent. Every number on the drawing is measured from the footprint file, never read from the datasheet. Above it a
+extent. Every number on the drawing is measured from the footprint file, never read from the datasheet. Corner radii are
+given as a land drawing prints them: one red leader for each distinct radius measured on the pads (to 0.001 mm), its arrow on
+the midpoint of one arc that has it. The label is `3X R0.223` when one pad alone has the radius, on 3 arcs (arcs are counted,
+not pads); else `R0.05 TYP` when more than half of the pads have it; else `R0.1`. Square corners (under 0.01 mm) get none. The
+leader's place is chosen by script to keep clear of the copper, the dimensions and the other labels, as far as the drawing
+has room. A custom pad's number is drawn in its copper (an L-shaped pad's box centre is its inner corner). Above the drawing a
 table sets each of these quantities beside the `[land]` row it is checked against (`quantity | datasheet row | datasheet
 | footprint | check`), then the land check. Under the drawing, with a `[land]` map, comes a close-up of the maker's drawing with the same numbers
 outlined in red, where the page prints them on the drawing, then the whole land-pattern page (a drawing with letters has its numbers in a table there).

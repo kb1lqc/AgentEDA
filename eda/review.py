@@ -1380,7 +1380,8 @@ def sheet_footprint(folder):
     arcs = sorted({r for rs in kicad.arc_radii(fp) for r in rs}) if fp.is_file() else []
     if radii:
         label[1] += "   corner radius (mm): " + (", ".join(f"{r:g}" for r in arcs[:6]) or "0")
-    imgs = [S.footprint_image(pads, radii=radii, dims=dims, outlines=kicad.pad_outlines(fp) if fp.is_file() else None)]
+    imgs = [S.footprint_image(pads, radii=radii, dims=dims, outlines=kicad.pad_outlines(fp) if fp.is_file() else None,
+                              arcs=kicad.pad_arcs(fp) if fp.is_file() else None)]
     how = f"drawing of {len(pads)} pads, " + ("with the dimensions of the datasheet's drawing" if dims else "dimensioned")
     if len(dims) < len(printed):
         label.append(f"{len(printed) - len(dims)} of the datasheet's dimensions could not be drawn on the pads: compare them in the table")

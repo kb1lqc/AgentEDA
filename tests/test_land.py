@@ -581,6 +581,34 @@ class TestArcRadii(unittest.TestCase):
             fp = Path(d) / "t.kicad_mod"
             fp.write_text(text)
             self.assertEqual(land.arc_radii(fp), [[0.05, 0.2], [0.05], []])
+            arcs = land.pad_arcs(fp)
+            self.assertEqual([len(a) for a in arcs], [2, 4, 0])
+            mid = {r: p for r, p in arcs[0]}  # each arc spans 0 to 90 degrees of its circle: its midpoint is at 45
+            for r, cx, cy, a in ((0.2, 0.3, -0.1, -45), (0.05, 0.45, 0.25, 45)):
+                self.assertLess(math.dist(mid[r], (cx + r * math.cos(math.radians(a)), cy + r * math.sin(math.radians(a)))), 0.002)
+            inset = 0.05 * (1 - math.sqrt(0.5))  # the roundrect's top left corner, at 45 degrees
+            self.assertLess(math.dist(arcs[1][0][1], (2 - 0.125 + inset, -0.3 + inset)), 1e-9)
+
+    def test_one_label_for_each_radius(self):
+        from eda import sheet as S
+        p = (0.0, 0.0)
+        arcs = [[(0.05, p)] * 4, [(0.05, p)] * 4, [(0.1, p)], [(0.1, p)], [(0.223, p)] * 3 + [(0.005, p)]]
+        self.assertEqual([t for t, _ in S.radius_labels([None] * 5, arcs)], ["R0.05", "R0.1", "3X R0.223"])
+        self.assertEqual([t for t, _ in S.radius_labels([None] * 3, arcs[:3])], ["R0.05 TYP", "R0.1"])
+
+    def test_leaders_end_on_their_arcs_and_square_corners_get_none(self):
+        from eda import sheet as S
+        with tempfile.TemporaryDirectory() as d:
+            fp = Path(d) / "t.kicad_mod"
+            rounded = fcrlf().replace('(layers "F.Cu" "F.Mask" "F.Paste"))', '(layers "F.Cu") (roundrect_rratio 0.2))')
+            rounded = rounded.replace("smd rect", "smd roundrect")
+            for text, want in ((fcrlf(), []), (rounded, ["4X R0.19", "R0.05 TYP"])):
+                fp.write_text(text)
+                pads, arcs, got = land.pads(fp), land.pad_arcs(fp), []
+                S.footprint_image(pads, outlines=land.pad_outlines(fp), arcs=arcs, leaders=got)
+                self.assertEqual([t for t, _, _ in got], want)
+                for _, num, tip in got:
+                    self.assertIn(tip, [p for q, own in zip(pads, arcs) if q[0] == num for _, p in own])
 
 
 class TestCornerPads(unittest.TestCase):

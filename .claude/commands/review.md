@@ -30,10 +30,15 @@ Prepare a review session for: $ARGUMENTS
 2. Take the rows up to six at a time. Run `.venv/bin/python -m eda.review show <Ref> ...` for the stored values and hashes (read its text, not
    the crops), then `.venv/bin/python -m eda.review sheet <Ref> ...` for the same refs: one picture with each
    row's stored values over its datasheet line, outlined in red (pins: the stored pins over the pin table;
-   footprint: our pads with the same dimensions and letters as the maker's land drawing, a close-up of that drawing, a table of
-   each dimension beside its datasheet row, the land check, the land-pattern page). The script chooses the dimensions and the crop: do not
-   draw or crop by hand. When a footprint sheet shows a dimension the maker does not print, or misses one it prints, the `[land]` map or
-   `eda.kicad.land_dims` is what to correct, with a test. For a many-pin part the script writes one picture per side of
+   footprint: our pads, custom pads in their own outline, with the same dimensions and letters as the maker's land drawing and a leader
+   to one arc of each corner radius ("R0.05 TYP", "3X R0.223"), a close-up of that drawing, a table of each dimension beside its
+   datasheet row, the land check, the land-pattern page, and last the callout table: every callout printed on the maker's drawing, in
+   the drawing's order, beside the quantity of ours it is, our measured value and OK, DIFF or not compared). The script chooses the
+   dimensions and the crop: do not draw or crop by hand. When a footprint sheet shows a dimension the maker does not print, or misses one it
+   prints, the `[land]` map or `eda.kicad.land_dims` is what to correct, with a test. For a footprint, the table under the picture follows
+   the callout table, in the drawing's order (callout as printed, ours, match), radii included; then list every `not compared` callout
+   and every radius of ours that no callout prints, and say that these are not checked. A pad whose legs count in the maker's pad width
+   ("24X (0.25)" for 16 pads and 8 corner legs) is said so. For a many-pin part the script writes one picture per side of
    the package and compares every pin with the pin table itself: show one side at a time, and mark after the last. Read the datasheet lines in that picture yourself first.
    The engineer sees every image you open. Open the review sheet and nothing else: no datasheet page, crop or test picture before it. When a line on
    the sheet cannot be read, use the PDF's text (`pdftotext -layout`); when only the page image can settle it, say so in words before you open it.
