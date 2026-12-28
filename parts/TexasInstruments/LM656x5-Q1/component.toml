@@ -1749,3 +1749,6 @@ draw = "qfn"
 
 [pins]
 reviewed = "kb1lqc 2026-12-28 369611c34634"
+
+[footprint]
+reviewed = "kb1lqc 2026-12-28 50a3a0ca0c43"
