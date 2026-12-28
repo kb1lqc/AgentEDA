@@ -1,6 +1,7 @@
 """Land-pattern check (eda.kicad.land_check / measure), ported from AgentEDA-Parts tests/test_label.py and
 tests/test_land.py."""
 
+import math
 import shutil
 import tempfile
 import tomllib
@@ -564,7 +565,30 @@ FCRLF_MAP = {"pad_w": "w", "pad_l": "l", "corner_w": "cw", "corner_l": "cl", "co
              "ep_x": "epx"}
 
 
+class TestArcRadii(unittest.TestCase):
+    def test_arcs_of_a_custom_outline_and_roundrect_corners(self):
+        # a 1 x 0.6 rectangle with one corner of radius 0.2 and one of 0.05, chords to 4 decimals as footprint files store them
+        def arc(cx, cy, r, a0):
+            return [(round(cx + r * math.cos(math.radians(a0 + 10 * i)), 4), round(cy + r * math.sin(math.radians(a0 + 10 * i)), 4))
+                    for i in range(10)]
+        pts = [(-0.5, -0.3)] + arc(0.3, -0.1, 0.2, -90) + arc(0.45, 0.25, 0.05, 0) + [(-0.5, 0.3)]
+        xy = " ".join(f"(xy {x} {y})" for x, y in pts)
+        text = ('(footprint "T"\n(pad "1" smd custom (at 0 0) (size 0.2 0.2) (layers "F.Cu") '
+                f'(primitives (gr_poly (pts {xy}) (width 0) (fill yes))))\n'
+                '(pad "2" smd roundrect (at 2 0) (size 0.25 0.6) (layers "F.Cu") (roundrect_rratio 0.2))\n'
+                '(pad "3" smd rect (at 3 0) (size 0.25 0.6) (layers "F.Cu"))\n)\n')
+        with tempfile.TemporaryDirectory() as d:
+            fp = Path(d) / "t.kicad_mod"
+            fp.write_text(text)
+            self.assertEqual(land.arc_radii(fp), [[0.05, 0.2], [0.05], []])
+
+
 class TestCornerPads(unittest.TestCase):
+    def test_a_part_without_corner_pads_has_no_leg_line(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = part_dir(Path(tmp), soic8(), {"pad_w": "w"}, row("w", typ=0.6))
+            self.assertNotIn("corner_leg", [r[0] for r in land.land_table(d, data(d))])
+
     """Four-sided packages with L-shaped corner pads, side rows at different distances and uneven steps (TI's RZT0020A)."""
 
     def setUp(self):

@@ -37,7 +37,8 @@
         <cite>`, then the picture paths. `<Value>:pins` shows the stored pins over the cited pin table page(s);
         `<Value>:footprint` a drawing of the footprint's pads (numbered, rounded corners, 1 mm scale bar) dimensioned
         in mm from the file with the dimensions and letters of the maker's own land drawing, a table of each beside its [land]
-        row, the land check and, with a [land] map, a close-up of the maker's drawing (its numbers outlined) and the cited page.
+        row, the land check and, with a [land] map, a close-up of the maker's drawing (its numbers outlined), the cited page
+        and a table of every dimension that drawing prints, as printed, beside our value (OK, DIFF or not compared).
         A picture is made only of something to compare with a page: a Ref with no page image is listed as NO PICTURE and
         left out, and a block requirement is refused (`reqs` prints its table).
     python -m eda.review reqs <Block> | <Block>:<REQ-ID> ...
@@ -700,6 +701,8 @@ def table_text(folder, key):
         _, v, k = key.split(".", 2)
         file, header = folder / "variants.toml", f"[variant.{v}.param.{k}]"
     lines = file.read_text(encoding="utf-8").split("\n")
+    if header not in lines and key.startswith("variant."):
+        header = f'[variant."{v}".param.{k}]'               # a variant name with a dash is quoted in TOML
     i = lines.index(header)
     end = next((j for j in range(i + 1, len(lines)) if lines[j].startswith("[")), len(lines))
     return "\n".join(lines[i:end]).rstrip()
@@ -1222,9 +1225,7 @@ def land_closeup(data, pdf, pn, width=1000):
     """The maker's land drawing enlarged, each of the [land] rows' numbers outlined in red; None when it is not found on the page
     (a drawing with letters has its numbers in a table: the whole page shows both)."""
     from . import kicad, sheet as S
-    rows = [data["param"].get(k, {}) for q, ks in kicad.land_map(data).items() if q not in kicad.UNITLESS
-            for k in (ks if q in kicad.SETS else ks[:1])]  # a set quantity prints one number per row
-    found = land_area(pdf_info(pdf)["pages"][pn - 1], [float(r["typ"]) for r in rows if "typ" in r])
+    found = land_area(pdf_info(pdf)["pages"][pn - 1], _land_values(data))
     if not found:
         return None
     (x0, y0, x1, y1), words = found
@@ -1233,6 +1234,128 @@ def land_closeup(data, pdf, pn, width=1000):
     for w in words if img else ():
         S.outline(img, [(v - o) * dpi / 72 + d for v, o, d in zip(w, (x0, y0, x0, y0), (-6, -6, 6, 6))])
     return img
+
+
+_CALLOUT = re.compile(r"(?:(\d+)X )?(?:\((R)?(\d*\.?\d+)\)|(R)?((?(1)\d*\.?\d+|(?(4)\d*\.?\d+|\d*\.\d+))))((?: (?:TYP|PKG|MIN|MAX))*)")
+_WHAT = {"pad_w": "pad width", "pad_w_wide": "wide pad width", "pad_l": "pad length", "pitch": "pitch", "pad_gap": "gap between pads",
+         "row_span": "row centre to row centre", "row_gap": "gap between rows", "row_outer": "outer edges of the rows", "outer_len": "outer length",
+         "ep_w": "exposed pad width", "ep_l": "exposed pad length", "ep_x": "exposed pad centre x", "ep_y": "exposed pad centre y",
+         "corner_w": "corner pad width", "corner_l": "corner pad length", "corner_leg": "corner pad leg width",
+         "corner_x": "corner pad centre x", "corner_y": "corner pad centre y", "col_x": "side column centre x",
+         "row_y": "end row centre y", "along_x": "pad centre x in the end rows", "along_y": "pad centre y in the side columns"}
+
+
+def callouts(page, area=None):
+    """[(printed text, word box, match)] of the dimensions a drawing prints: the lines of the page's text that are nothing but
+    one dimension, "[<count>X ](<number>)" or a number with a count, R or decimal point, then TYP, PKG, MIN or MAX. A bare
+    whole number (a pin number) is none. area (x0, y0, x1, y1) keeps those centred inside it. A diameter sign that is not
+    in the PDF's text cannot be shown."""
+    out = []
+    for ln in page["lines"]:
+        text = " ".join(w[4] for w in ln["words"]).replace("( ", "(").replace(" )", ")")
+        text = re.sub(r"(\d) (?=\.\d)", r"\1", text)               # "0 .000", split by the PDF text
+        m = _CALLOUT.fullmatch(text)
+        ws = [w[:4] for w in ln["words"]]
+        box = (min(w[0] for w in ws), min(w[1] for w in ws), max(w[2] for w in ws), max(w[3] for w in ws)) if ws else None
+        if m and box and (not area or (area[0] <= (box[0] + box[2]) / 2 <= area[2] and area[1] <= (box[1] + box[3]) / 2 <= area[3])):
+            out.append((text, box, m))
+    return out
+
+
+def _ranges(numbers):
+    """"1-6, 9, 21" for pad numbers."""
+    out = []
+    for n in sorted(set(numbers), key=lambda n: (not n.isdigit(), int(n) if n.isdigit() else 0, n)):
+        if out and n.isdigit() and out[-1][1].isdigit() and int(n) == int(out[-1][1]) + 1:
+            out[-1][1] = n
+        else:
+            out.append([n, n])
+    return ", ".join(a if a == b else f"{a}-{b}" for a, b in out)
+
+
+def callout_table(folder, data, pdf, pn):
+    """The label lines that put our value beside every dimension the maker's land drawing prints, or [] when its text holds
+    none. A callout is compared with a [land] row whose cite is on this page and ends with the callout's text (", top",
+    ", left", ... after it picks the outermost of equal texts that way), and an R callout with the pads' measured radii;
+    every other one is "not compared". Order, to follow on the drawing: the text written upwards (along the top edge), left
+    to right; then the level text left of the middle, top to bottom; then that right of the middle, top to bottom."""
+    from . import kicad
+    page = pdf_info(pdf)["pages"][pn - 1]
+    found = land_area(page, _land_values(data))
+    calls = callouts(page, found and found[0])
+    fp = folder / data["part"].get("kicad_footprint", "-")
+    if not calls or not fp.is_file():
+        return []
+    tol = float(data["land"].get("tol", kicad.DEFAULT_TOL_MM))
+    dims, mapping = kicad.measure(fp, tol)[0], kicad.land_map(data)
+    if "corner_leg" in dims:
+        mapping.setdefault("corner_leg", mapping.get("pad_w", []))
+    pads, radii = kicad.pads(fp), kicad.arc_radii(fp)
+
+    rows = []                                                   # (row key, quantity, text its cite must end with, side)
+    for q, keys in mapping.items():
+        for k in keys:
+            row = data["param"].get(k) or {}
+            if q not in kicad.UNITLESS and "cite" in row and row_page(folder, row)[:2] == (pdf, pn):
+                m = re.fullmatch(r"(.*?)(?:, (top|bottom|left|right))?", row["cite"])
+                rows.append((k, q, m[1], m[2]))
+    outer = {"top": (1, 1), "bottom": (3, -1), "left": (0, 1), "right": (2, -1)}
+
+    def cited(text, box, cite, side):
+        if not re.search(r"(?:^|, )" + re.escape(text) + "$", cite):
+            return False
+        if not side:
+            return True
+        i, sign = outer[side]
+        return sign * box[i] <= min(sign * b[i] for t, b, _ in calls if t == text) + 2
+
+    up = lambda b: b[3] - b[1] > b[2] - b[0]                   # noqa: E731  text written upwards
+
+    def compare(text, box, m):
+        radius = m[2] or m[4]
+        value = float(m[3] or m[5])
+        if radius:
+            hit = [(p[0], r) for p, rs in zip(pads, radii) for r in rs if abs(r - value) <= tol + 1e-9]
+            if hit:
+                names = _ranges(n for n, _ in hit)
+                return f"corner radius, {'pads' if len({n for n, _ in hit}) > 1 else 'pad'} {names}", ", ".join(f"{r:g}" for r in sorted({r for _, r in hit})), "OK"
+            return "corner radius", ", ".join(f"{r:g}" for r in sorted({r for rs in radii for r in rs})) or "none", "DIFF"
+        what, ours, good = [], [], True
+        for k, q, cite, side in rows:
+            # a zero "PKG" line is printed once for each axis, with one text: its direction says which one a set row means
+            if not cited(text, box, cite, side) or (value == 0 and "PKG" in m[6] and q in ("along_x", "along_y") and up(box) != (q == "along_x")):
+                continue
+            row, got = data["param"][k], dims.get(q)
+            if q in kicad.SETS and isinstance(got, tuple):
+                near = [g for g in got if "typ" in row and abs(g - float(row["typ"])) <= tol + 1e-9]
+                ok, shown = bool(near), ", ".join(f"{g:g}" for g in near or got)
+            else:
+                ok = isinstance(got, (int, float)) and kicad._passes(row, got, tol)[0]
+                shown = f"{got:g}" if isinstance(got, (int, float)) else "not measured"
+            if _WHAT.get(q, q) not in what:
+                what.append(_WHAT.get(q, q))
+                ours.append(shown)
+            good = good and ok
+        return ("; ".join(what), "; ".join(ours), "OK" if good else "DIFF") if what else ("-", "-", "not compared")
+
+    middle = (min(b[0] for _, b, _ in calls) + max(b[2] for _, b, _ in calls)) / 2
+    groups = [("written upwards, left to right", sorted((c for c in calls if up(c[1])), key=lambda c: (c[1][0], c[1][1]))),
+              ("left half, top to bottom", sorted((c for c in calls if not up(c[1]) and c[1][0] + c[1][2] < 2 * middle), key=lambda c: (c[1][1], c[1][0]))),
+              ("right half, top to bottom", sorted((c for c in calls if not up(c[1]) and c[1][0] + c[1][2] >= 2 * middle), key=lambda c: (c[1][1], c[1][0])))]
+    out = [f"callouts of the drawing on p.{pn} (counts such as 24X are not checked):", "maker's callout | ours | our value (mm) | check"]
+    for name, group in groups:
+        if group:
+            out.append(f"-- {name}")
+            out += [" | ".join((text,) + compare(text, box, m)) for text, box, m in group]
+    return out
+
+
+def _land_values(data):
+    """The numbers of the [land] rows, as land_area looks for them on the drawing (a set quantity prints one per row)."""
+    from . import kicad
+    rows = [data["param"].get(k, {}) for q, ks in kicad.land_map(data).items() if q not in kicad.UNITLESS
+            for k in (ks if q in kicad.SETS else ks[:1])]
+    return [float(r["typ"]) for r in rows if "typ" in r]
 
 
 def sheet_footprint(folder):
@@ -1254,8 +1377,9 @@ def sheet_footprint(folder):
         label += [f"{q} | {', '.join(ks) or '-'} | {want} | {'-' if got is None else got if isinstance(got, str) else f'{got:g}'} | {v}"
                   for q, ks, want, got, v in table]
     radii = kicad.pad_radii(fp) if fp.is_file() else None
+    arcs = sorted({r for rs in kicad.arc_radii(fp) for r in rs}) if fp.is_file() else []
     if radii:
-        label[1] += "   corner radius (mm): " + ", ".join(f"{r:.3g}" for r in sorted(set(radii))[:6])
+        label[1] += "   corner radius (mm): " + (", ".join(f"{r:g}" for r in arcs[:6]) or "0")
     imgs = [S.footprint_image(pads, radii=radii, dims=dims, outlines=kicad.pad_outlines(fp) if fp.is_file() else None)]
     how = f"drawing of {len(pads)} pads, " + ("with the dimensions of the datasheet's drawing" if dims else "dimensioned")
     if len(dims) < len(printed):
@@ -1270,6 +1394,7 @@ def sheet_footprint(folder):
             imgs += [close, img]
             how += f"; {'close-up of the land drawing and ' if close else ''}land rows' page p.{pn} ({where})"
             label.append(f"land rows cite: {first.get('cite', '')}")
+            label += callout_table(folder, data, pdf, pn)
     else:
         label.append("no [land] map: compare the pads with the datasheet's land pattern by eye")
     return label, S.stack(imgs, gap=3), how

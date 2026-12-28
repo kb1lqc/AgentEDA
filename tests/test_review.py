@@ -332,3 +332,34 @@ def test_row_page_counts_on_past_numbered_pages():
         pytest.skip("datasheet not on this machine (eda.fetch)")
     assert review.row_page(folder, {"cite": "DS p.61, RZT0020A Example Board Layout"})[:2] == (ROOT / "docs" / "datasheets" / "lm65635-q1.pdf", 61)
     assert review.row_page(folder, {"cite": "DS p.4, Table 5-1"})[1] == 4
+
+
+def test_callouts_are_the_lines_that_are_one_dimension():
+    def line(*words, y=10, up=False):
+        return {"words": [(10 + 20 * i, y, 28 + 20 * i, y + 8, w) for i, w in enumerate(words)]}
+    page = {"lines": [line("24X", "(0.25)"), line("(R0.05)", "TYP"), line("2X", "(", "1", ")"), line("0", ".000", "PKG"),
+                      line("4X", "0.625"), line("20"), line("WQFN", "-", "0.7", "mm"), line("4228518/C", "06/2022"), line("(2.1)", y=500)]}
+    assert [c[0] for c in review.callouts(page)] == ["24X (0.25)", "(R0.05) TYP", "2X (1)", "0.000 PKG", "4X 0.625", "(2.1)"]
+    assert [c[0] for c in review.callouts(page, (0, 0, 100, 100))][-1] == "4X 0.625"
+
+
+def test_footprint_sheet_puts_our_value_beside_each_callout():
+    folder = ROOT / "parts" / "TexasInstruments" / "LM656x5-Q1"
+    if not (ROOT / "docs" / "datasheets" / "lm65635-q1.pdf").is_file():
+        pytest.skip("datasheet not on this machine (eda.fetch)")
+    label = review.sheet_footprint(folder)[0]
+    table = [ln.split(" | ") for ln in label[label.index("maker's callout | ours | our value (mm) | check") + 1:] if " | " in ln]
+    by = {}
+    for callout, what, value, check in table:
+        by.setdefault(callout, []).append((what, value, check))
+    assert by["24X (0.25)"] == [("pad width; corner pad leg width", "0.25; 0.25", "OK")]
+    assert by["(R0.05) TYP"][0][1:] == ("0.05", "OK")
+    assert by["3X (R0.223)"] == [("corner radius, pad 21", "0.223", "OK")]
+    assert ("pad centre x in the end rows", "0.5", "OK") in by["2X (0.5)"] and ("pad centre y in the side columns", "0.5", "OK") in by["2X (0.5)"]
+    assert by["(0.79)"] == [("-", "-", "not compared")]
+
+
+def test_table_text_of_a_variant_with_a_quoted_name():
+    """variants.toml quotes a variant name with a dash: [variant."LM65635-Q1".param.rec_iout]."""
+    text = review.table_text(ROOT / "parts" / "TexasInstruments" / "LM656x5-Q1", "variant.LM65635-Q1.rec_iout")
+    assert "max        = 3.5" in text

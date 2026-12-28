@@ -391,6 +391,14 @@ extent. Every number on the drawing is measured from the footprint file, never r
 table sets each of these quantities beside the `[land]` row it is checked against (`quantity | datasheet row | datasheet
 | footprint | check`), then the land check. Under the drawing, with a `[land]` map, comes a close-up of the maker's drawing with the same numbers
 outlined in red, where the page prints them on the drawing, then the whole land-pattern page (a drawing with letters has its numbers in a table there).
+The label also ends with a table of the drawing's callouts, to read the maker's drawing one by one (`maker's callout |
+ours | our value (mm) | check`): every line of the page's text that is one dimension, as printed ("24X (0.25)",
+"(R0.05) TYP", "3X (R0.223)", "0.000 PKG"), first those written upwards from left to right, then the level ones left of
+the middle and right of it, each top to bottom. A callout is compared with a `[land]` row whose cite is on that page and
+ends with the same text (`, top`, `, left`, `, right` or `, bottom` after it picks the outermost of equal callouts), and
+an `R` callout with the arc radii measured on the pads (OK within the land tolerance, the pads named). Every other one is
+`not compared`: nothing is guessed. Counts ("24X") are not checked, and a diameter sign missing from the PDF text is
+not shown.
 `--name <name>` names the picture (default: the first ref's part). An unknown ref fails with `FAIL: <ref>: no such
 row` and exit 2 (as `show` does).
 

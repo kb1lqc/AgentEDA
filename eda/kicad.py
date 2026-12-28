@@ -19,6 +19,7 @@
 import copy
 import re
 import shutil
+import math
 import statistics
 import sys
 from pathlib import Path
@@ -276,6 +277,49 @@ def pad_radii(path):
         else:
             out.append(0.0)
     return out
+
+
+def _circle_radius(a, b, c):
+    """Radius of the circle through three points, None when they are on a line."""
+    ab, bc, ca = math.dist(a, b), math.dist(b, c), math.dist(c, a)
+    cross = abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]))
+    return ab * bc * ca / (2 * cross) if cross > 1e-12 else None
+
+
+def _outline_radii(poly):
+    """[radius] of every arc drawn in a polygon: a run of at least 3 edges of one length that turn the same way by one small
+    angle (1 to 30 degrees), fitted with the circle through its first, middle and last point."""
+    n = len(poly)
+    edge = lambda i: (poly[(i + 1) % n][0] - poly[i % n][0], poly[(i + 1) % n][1] - poly[i % n][1])  # noqa: E731
+    first = max(range(n), key=lambda i: math.hypot(*edge(i)))           # the longest edge: no arc wraps past it
+    runs, run, last = [], [first], 0.0
+    for i in range(first + 1, first + n):
+        a, b = edge(i - 1), edge(i)
+        la, lb = math.hypot(*a), math.hypot(*b)
+        turn = math.degrees(math.atan2(a[0] * b[1] - a[1] * b[0], a[0] * b[0] + a[1] * b[1]))
+        joins = abs(la - lb) <= 0.15 * max(la, lb) and 1 < abs(turn) < 30 \
+            and (len(run) == 1 or (turn * last > 0 and abs(turn - last) <= 0.3 * abs(last)))
+        if joins:
+            run.append(i)
+        else:
+            runs.append(run)
+            run = [i]
+        last = turn
+    out = []
+    for r in runs + [run]:
+        if len(r) >= 3:
+            pts = [poly[i % n] for i in r + [r[-1] + 1]]
+            radius = _circle_radius(pts[0], pts[len(pts) // 2], pts[-1])
+            if radius:
+                out.append(radius)
+    return out
+
+
+def arc_radii(path):
+    """[sorted distinct corner and arc radii in mm, to 0.001] for the pads of pads(path), in the same order: the arcs of a
+    custom pad's outline, else the pad's own corner radius (pad_radii). A sharp corner gives nothing."""
+    return [sorted({round(r, 3) for r in (_outline_radii(o) if o else [own]) if r > 0})
+            for o, own in zip(pad_outlines(path), pad_radii(path))]
 
 
 def _corners(sig, tol=DEFAULT_TOL_MM):
@@ -547,7 +591,7 @@ def land_table(folder, data):
     out = []
     for q in QUANTITIES:
         got = dims.get(q)
-        keys = mapping.get(q, []) or (mapping.get("pad_w", []) if q == "corner_leg" else [])  # TI counts the legs in its pad width
+        keys = mapping.get(q, []) or (mapping.get("pad_w", []) if q == "corner_leg" and got is not None else [])  # TI counts the legs in its pad width
         if q in SETS and isinstance(got, tuple):
             ok, want = _set_passes([params.get(k) or {} for k in keys], got, tol) if keys else (True, "-")
             out.append((q, keys, want, ", ".join(f"{v:g}" for v in got), ("OK" if ok else "DIFF") if keys else "-"))
