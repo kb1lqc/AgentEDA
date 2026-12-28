@@ -130,30 +130,35 @@ unit = "uF"
 
 [[req]]
 id = "BOOT-LOW"
+reviewed = "kb1lqc 2026-12-28 e9d1cf2fea92"
 statement = "BOOT0 low threshold (0.19 VDD + 0.1 V, V3V3 min) less the pin voltage with the button released (highest R_BOOT, highest BOOT0 leakage); the threshold is a printed formula, io_vil_boot0_max (DS p.126), so the limit is zero margin"
 limit = 0.0
 unit = "V"
 
 [[req]]
 id = "SPI-READ"
+reviewed = "kb1lqc 2026-12-28 c1a5c2209ec9"
 statement = "Bus time to read all n_spi chips once at spi_hz (spi_bits per chip in total, plus t_spi_gap_s for each of its spi_frames; firmware overhead not included)"
 limit = "design:t_read_max_s"
 unit = "s"
 
 [[req]]
 id = "SPI-EDGE"
+reviewed = "kb1lqc 2026-12-28 6a275520e6e0"
 statement = "SCLK high time left at spi_hz, 50 % duty, after one 10 to 90 % edge through the pin's resistance plus R_SCLK into n_spi chips and the wiring (ESTIMATE: driver resistance; ASSUMPTION: chip and wiring capacitance)"
 limit = "design:t_sclk_high_min_s"
 unit = "s"
 
 [[req]]
 id = "XTAL-START"
+reviewed = "kb1lqc 2026-12-28 c6367c18f376"
 statement = "Oscillator transconductance the crystal needs, 4 ESR (2 pi f)^2 (C0 + CL)^2 with maximum ESR and C0, and CL from C_X1 and C_X2 at their highest (tolerance and temperature) with cx_stray_max_f on each pin, at or below the most the STM32 starts (ASSUMPTION: cx_stray_max_f)"
 limit = "STM32H723ZET6:hse_xtal_gm_critmax.max"
 unit = "mA/V"
 
 [[req]]
 id = "LED-I"
+reviewed = "kb1lqc 2026-12-28 369882e92c5e"
 statement = "Highest LED current: V3V3 max, lowest R_LED, no drop in the pin, and the LED taken as a short because its datasheet prints no minimum forward voltage"
 limit = "design:i_led_max_a"
 unit = "A"
