@@ -433,7 +433,10 @@ def _mark_target(folder, key):
     """(file, header line, path of keys in the parsed TOML) of the table a mark for `key` goes into."""
     if key.startswith("variant."):
         _, v, k = key.split(".", 2)
-        return folder / "variants.toml", f"[variant.{v}.param.{k}]", ("variant", v, "param", k)
+        file = folder / "variants.toml"
+        quoted = f'[variant."{v}".param.{k}]'               # TOML quotes a variant name with a dash or a dot
+        plain = file.is_file() and quoted not in file.read_text(encoding="utf-8").split("\n")
+        return file, f"[variant.{v}.param.{k}]" if plain else quoted, ("variant", v, "param", k)
     if key in ("pins", "footprint"):
         return folder / "component.toml", f"[{key}]", (key,)
     return folder / "component.toml", f"[param.{key}]", ("param", key)

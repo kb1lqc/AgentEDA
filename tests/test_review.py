@@ -363,3 +363,9 @@ def test_table_text_of_a_variant_with_a_quoted_name():
     """variants.toml quotes a variant name with a dash: [variant."LM65635-Q1".param.rec_iout]."""
     text = review.table_text(ROOT / "parts" / "TexasInstruments" / "LM656x5-Q1", "variant.LM65635-Q1.rec_iout")
     assert "max        = 3.5" in text
+
+
+def test_mark_target_of_a_variant_with_a_quoted_name():
+    from eda.part import _mark_target
+    _, header, _ = _mark_target(ROOT / "parts" / "TexasInstruments" / "LM656x5-Q1", "variant.LM65635-Q1.rec_iout")
+    assert header == '[variant."LM65635-Q1".param.rec_iout]'
