@@ -795,6 +795,7 @@ cite       = "DS p.9, 6.5 Electrical Characteristics, PG undervoltage rising thr
 origin     = "script"
 
 [param.vpg_uvp_f_full]
+reviewed = "kb1lqc 2026-12-28 7f3b681b99aa"
 name       = "PG undervoltage falling threshold"
 symbol     = "VPG-UVP-F"
 kind       = "electrical"
@@ -977,6 +978,7 @@ cite       = "DS p.9, 6.5 Electrical Characteristics, CLKIN to SW delay time, tC
 origin     = "script"
 
 [param.dfss1_lf_25c]
+reviewed = "kb1lqc 2026-12-28 9dd6479ecbbd"
 name       = "Low-frequency triangular spread spectrum modulation range - standard"
 symbol     = "dfSS1-LF"
 kind       = "electrical"
@@ -1025,6 +1027,7 @@ cite       = "DS p.9, 6.5 Electrical Characteristics, Triangular modulation freq
 origin     = "script"
 
 [param.dfss_hf_25c]
+reviewed = "kb1lqc 2026-12-28 bfce15846222"
 name       = "High-frequency pseudo-random spread spectrum modulation range"
 symbol     = "dfSS-HF"
 kind       = "electrical"
