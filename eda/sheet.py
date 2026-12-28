@@ -206,12 +206,13 @@ def footprint_dims(pads):
     return out
 
 
-def footprint_image(pads, width_px=1000, dpi=150, radii=None, dims=None):
+def footprint_image(pads, width_px=1000, dpi=150, radii=None, dims=None, outlines=None):
     """A plan view of footprint pads [(number, x, y, w, h)] in mm (KiCad: y down), each pad filled, numbered and drawn
     with its corner radius (radii: mm per pad, same order; square corners when None), dimensioned in mm with dims
     (kicad.land_dims: the dimensions the maker's own drawing prints, with its letters), or without them with footprint_dims
     (pad size, pitch, centre-to-centre span above and left of the copper, the overall extent below and right). Grey extension
-    lines run to the features measured; there is a 1 mm scale bar. None when there are no pads."""
+    lines run to the features measured; there is a 1 mm scale bar. outlines (kicad.pad_outlines, same order) draws a custom pad
+    as its own polygon in place of its bounding box. None when there are no pads."""
     if not pads:
         return None
     radii = radii or [0.0] * len(pads)
@@ -247,8 +248,11 @@ def footprint_image(pads, width_px=1000, dpi=150, radii=None, dims=None):
     ox, oy = m_left - min(xs) * k, hgt - m_top + min(ys) * k  # PDF y up: flip KiCad's y
     X, Y = (lambda v: ox + v * k), (lambda v: oy - v * k)
     ops = []
-    for (num, x, y, w, hh), r in zip(pads, radii):
-        ops.append(f"0.55 0.75 0.95 rg 0.1 0.2 0.5 RG 0.8 w {_rrect(X(x - w / 2), Y(y + hh / 2), w * k, hh * k, r * k)} B")
+    outlines = outlines or [None] * len(pads)
+    for (num, x, y, w, hh), r, poly in zip(pads, radii, outlines):
+        shape = (" ".join(f"{X(u):.2f} {Y(v):.2f} {'m' if i == 0 else 'l'}" for i, (u, v) in enumerate(poly)) + " h") if poly \
+            else _rrect(X(x - w / 2), Y(y + hh / 2), w * k, hh * k, r * k)
+        ops.append(f"0.55 0.75 0.95 rg 0.1 0.2 0.5 RG 0.8 w {shape} B")
         size = max(6, min(12, min(w, hh) * k * 0.5))
         ops.append(f"0 0 0 rg BT /F2 {size:.1f} Tf {X(x) - size * 0.3 * len(str(num)):.2f} "
                    f"{Y(y) - size * 0.35:.2f} Td ({_pdf_escape(str(num))}) Tj ET")

@@ -880,6 +880,9 @@ def row_page(folder, row):
         pn = hits[0] if len(hits) == 1 else None
         if not pi["printed"]:  # a sheet that prints no page numbers: its page n is PDF page n
             pn = int(m[2])
+        offsets = {p - n for p, n in pi["printed"].items()}
+        if not hits and len(offsets) == 1 and int(m[2]) + min(offsets) not in pi["printed"]:
+            pn = int(m[2]) + offsets.pop()  # a page that prints no number (TI's package pages) counts on from the numbered ones
     if not pn or not 1 <= pn <= len(pi["pages"]):
         return None, None, f"cited p.{m[2]} not found once in {pdf.name}"
     return pdf, pn, pi["printed"].get(pn)
@@ -1219,7 +1222,8 @@ def land_closeup(data, pdf, pn, width=1000):
     """The maker's land drawing enlarged, each of the [land] rows' numbers outlined in red; None when it is not found on the page
     (a drawing with letters has its numbers in a table: the whole page shows both)."""
     from . import kicad, sheet as S
-    rows = [data["param"].get(ks[0], {}) for q, ks in kicad.land_map(data).items() if q not in kicad.UNITLESS]
+    rows = [data["param"].get(k, {}) for q, ks in kicad.land_map(data).items() if q not in kicad.UNITLESS
+            for k in (ks if q in kicad.SETS else ks[:1])]  # a set quantity prints one number per row
     found = land_area(pdf_info(pdf)["pages"][pn - 1], [float(r["typ"]) for r in rows if "typ" in r])
     if not found:
         return None
@@ -1247,12 +1251,12 @@ def sheet_footprint(folder):
     table = [r for r in kicad.land_table(folder, data) if r[1] or not printed]  # what the maker's drawing prints, and no more
     if table:
         label.append("quantity | datasheet row | datasheet | footprint | check")
-        label += [f"{q} | {', '.join(ks) or '-'} | {want} | {'-' if got is None else f'{got:g}'} | {v}"
+        label += [f"{q} | {', '.join(ks) or '-'} | {want} | {'-' if got is None else got if isinstance(got, str) else f'{got:g}'} | {v}"
                   for q, ks, want, got, v in table]
     radii = kicad.pad_radii(fp) if fp.is_file() else None
     if radii:
         label[1] += "   corner radius (mm): " + ", ".join(f"{r:.3g}" for r in sorted(set(radii))[:6])
-    imgs = [S.footprint_image(pads, radii=radii, dims=dims)]
+    imgs = [S.footprint_image(pads, radii=radii, dims=dims, outlines=kicad.pad_outlines(fp) if fp.is_file() else None)]
     how = f"drawing of {len(pads)} pads, " + ("with the dimensions of the datasheet's drawing" if dims else "dimensioned")
     if len(dims) < len(printed):
         label.append(f"{len(printed) - len(dims)} of the datasheet's dimensions could not be drawn on the pads: compare them in the table")

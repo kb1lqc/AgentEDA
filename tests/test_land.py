@@ -491,7 +491,8 @@ class TestReviewDrawing(unittest.TestCase):
         self.assertEqual((measured(4), measured(3)), (1.8, None))
 
     def test_the_drawing_shows_what_the_datasheet_prints(self):
-        """Every mapped quantity of every part is drawn once, with the value eda.kicad measures and the datasheet's letter."""
+        """Every mapped quantity of every part is drawn once (a set quantity once per distance but 0), with the value eda.kicad
+        measures and the datasheet's letter."""
         from eda.part import read_toml
         seen = 0
         for f in sorted(ROOT.glob("parts/*/*/component.toml")):
@@ -502,9 +503,10 @@ class TestReviewDrawing(unittest.TestCase):
                 continue
             got, measured = land.land_dims(land.pads(fp), wanted), land.measure(fp)[0]
             text = [t for *_, t, _ in got]
-            self.assertEqual(len(got), len(wanted), (f.parent.name, wanted, text))
+            want = [float(v) for q in wanted for v in (measured[q] if q in land.SETS else (measured[q],)) if q not in land.SETS or v]
+            self.assertEqual(len(got), len(want), (f.parent.name, wanted, text))
             values = sorted(float(t.split()[-1]) for t in text)
-            for a, b in zip(values, sorted(float(measured[q]) for q in wanted)):
+            for a, b in zip(values, sorted(want)):
                 self.assertAlmostEqual(a, b, places=3, msg=f.parent.name)
             self.assertTrue(all(any(t.startswith(f"{s} = ") for t in text) for s in wanted.values() if s), f.parent.name)
             seen += 1
@@ -535,3 +537,95 @@ class TestReviewDrawing(unittest.TestCase):
         self.assertEqual(table["pad_w"], (["lp_w"], "0.6 +/- 0.01", 0.6, "OK"))
         self.assertEqual(table["pitch"], (["lp_pitch"], "1.3 +/- 0.01", 1.27, "DIFF"))
         self.assertEqual(table["pad_gap"], ([], "-", 0.67, "-"))  # measured, no row mapped: nothing to compare
+
+
+def fcrlf(corner_x=1.05, end_x=(-0.55, -0.05, 0.5)):
+    """TI's WQFN-FCRLF land shape: side columns at x = +/-1.2 (pads long in x), end rows at y = +/-1.7 at uneven steps, four
+    L-shaped corner pads (legs 0.25 wide on x = +/-corner_x and y = +/-1.5) and an exposed pad off centre."""
+    ps = [pad(n, s * 1.2, y, 0.6, 0.25) for s, ns in ((-1, range(2, 7)), (1, range(16, 11, -1))) for n, y in zip(ns, (-1, -0.5, 0, 0.5, 1))]
+    ps += [pad(n, x, s * 1.7, 0.25, 0.6) for s, ns in ((1, (8, 9, 10)), (-1, (20, 19, 18))) for n, x in zip(ns, end_x)]
+    for n, sx, sy in ((1, -1, -1), (7, -1, 1), (11, 1, 1), (17, 1, -1)):
+        # the L: one leg along y in the end row's line, one along x in the side column's line, joined at the anchor
+        pts = [(0.125, 0.125), (-0.45, 0.125), (-0.45, -0.125), (-0.125, -0.125), (-0.125, -0.5), (0.125, -0.5)]
+        xy = " ".join(f"(xy {round(-sx * u, 4)} {round(-sy * v, 4)})" for u, v in pts)
+        ps.append(f'(pad "{n}" smd custom (at {sx * corner_x} {sy * 1.5}) (size 0.2 0.2) (layers "F.Cu") '
+                  f'(primitives (gr_poly (pts {xy}) (width 0) (fill yes))))')
+    ps.append(pad(21, -0.075, 0, 0.95, 2.1))
+    return "(footprint \"T\"\n" + "\n".join(ps) + "\n)\n"
+
+
+FCRLF_ROWS = (row("w", typ=0.25) + row("l", typ=0.6) + row("cw", typ=0.575) + row("cl", typ=0.625) + row("cx", typ=1.05)
+              + row("cy", typ=1.5) + row("col", typ=1.2) + row("rowy", typ=1.7) + row("ex1", typ=0.05) + row("ex2", typ=0.5)
+              + row("ex3", typ=0.55) + row("sy0", typ=0) + row("sy1", typ=0.5) + row("sy2", typ=1) + row("epw", typ=0.95)
+              + row("epl", typ=2.1) + row("epx", typ=0.075))
+FCRLF_MAP = {"pad_w": "w", "pad_l": "l", "corner_w": "cw", "corner_l": "cl", "corner_x": "cx", "corner_y": "cy", "col_x": "col",
+             "row_y": "rowy", "along_x": ["ex1", "ex2", "ex3"], "along_y": ["sy0", "sy1", "sy2"], "ep_w": "epw", "ep_l": "epl",
+             "ep_x": "epx"}
+
+
+class TestCornerPads(unittest.TestCase):
+    """Four-sided packages with L-shaped corner pads, side rows at different distances and uneven steps (TI's RZT0020A)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def state(self, fp, land_map=FCRLF_MAP, rows=FCRLF_ROWS):
+        d = part_dir(self.root, fp, land_map, rows)
+        return land_check(d, data(d))
+
+    def test_measures_corner_legs_rows_and_positions(self):
+        f = self.root / "f.kicad_mod"
+        f.write_text(fcrlf())
+        dims, problems = land.measure(f)
+        self.assertEqual(problems, [])
+        self.assertEqual((dims["corner_w"], dims["corner_l"], dims["corner_x"], dims["corner_y"]), (0.575, 0.625, 1.05, 1.5))
+        self.assertEqual((dims["col_x"], dims["row_y"], dims["along_x"], dims["along_y"]), (1.2, 1.7, (0.05, 0.5, 0.55), (0.0, 0.5, 1.0)))
+        self.assertEqual((dims["ep_x"], dims["positions"]), (0.075, 20))
+        self.assertNotIn("pitch", dims)
+
+    def test_verified(self):
+        self.assertEqual(self.state(fcrlf()), (land.VERIFIED, []))
+
+    def test_corner_off_its_line_is_diff(self):
+        st, why = self.state(fcrlf(corner_x=1.1))
+        self.assertEqual(st, land.DIFF)
+        self.assertEqual(why, ["corner_x (cx): datasheet 1.05 +/- 0.01, footprint 1.1"])
+
+    def test_pad_off_its_place_is_diff(self):
+        st, why = self.state(fcrlf(end_x=(-0.55, -0.05, 0.45)))
+        self.assertEqual(st, land.DIFF)
+        self.assertEqual(why, ["along_x (ex1, ex2, ex3): datasheet 0.05, 0.5, 0.55, footprint 0.05, 0.45, 0.55"])
+
+    def test_positions_must_be_mapped(self):
+        m = {k: v for k, v in FCRLF_MAP.items() if k != "along_x"}
+        self.assertEqual(self.state(fcrlf(), land_map=m), (land.UNCHECKED, ["[land] map incomplete: along_x"]))
+
+    def test_uneven_steps_without_corner_pads_stay_unsupported(self):
+        ps = [pad(i + 1, x, 2.7, 0.6, 1.55) for i, x in enumerate((-1.9, -0.6, 0.6, 1.9))]
+        ps += [pad(8 - i, x, -2.7, 0.6, 1.55) for i, x in enumerate((-1.9, -0.6, 0.6, 1.9))]
+        f = self.root / "f.kicad_mod"
+        f.write_text("(footprint \"T\"\n" + "\n".join(ps) + "\n)\n")
+        self.assertEqual(land.measure(f)[1], ["signal pad pitch not uniform: [1.2, 1.3]"])
+
+    def test_dimensions_drawn_on_the_pads(self):
+        f = self.root / "f.kicad_mod"
+        f.write_text(fcrlf())
+        got = {d[3] for d in land.land_dims(land.pads(f), {q: "" for q in FCRLF_MAP})}
+        self.assertTrue({"1.05", "1.5", "1.2", "1.7", "0.05", "0.55", "0.075", "4X 0.575", "4X 0.625"} <= got, got)
+
+    def test_outlines_of_custom_pads(self):
+        f = self.root / "f.kicad_mod"
+        f.write_text(fcrlf())
+        outs = land.pad_outlines(f)
+        one = outs[[p[0] for p in land.pads(f)].index("1")]
+        self.assertEqual(len(one), 6)
+        self.assertIn((-1.5, -1.375), [(round(x, 4), round(y, 4)) for x, y in one])
+        self.assertIsNone(outs[0])
+
+    def test_real_footprint_lm656x5_q1(self):
+        folder = ROOT / "parts/TexasInstruments/LM656x5-Q1"
+        self.assertEqual(land_check(folder, data(folder)), (land.VERIFIED, []))

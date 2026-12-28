@@ -323,3 +323,12 @@ def test_a_requirement_gets_a_table_and_never_a_picture(blk, capsys):
     capsys.readouterr()
     assert review.cmd_reqs(["B1"]) == 0  # a bare block: only what is not reviewed
     assert "R-ONE" not in capsys.readouterr().out
+
+
+def test_row_page_counts_on_past_numbered_pages():
+    """TI prints no page number on its package pages; the cite's p.61 is the page after the numbered ones, at the same offset."""
+    folder = ROOT / "parts" / "TexasInstruments" / "LM656x5-Q1"
+    if review.D.check_file(str(ROOT / "docs" / "datasheets" / "lm65635-q1.pdf")):
+        pytest.skip("datasheet not on this machine (eda.fetch)")
+    assert review.row_page(folder, {"cite": "DS p.61, RZT0020A Example Board Layout"})[:2] == (ROOT / "docs" / "datasheets" / "lm65635-q1.pdf", 61)
+    assert review.row_page(folder, {"cite": "DS p.4, Table 5-1"})[1] == 4

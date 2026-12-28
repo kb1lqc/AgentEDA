@@ -1529,6 +1529,102 @@ unit       = "mm"
 conditions = ""
 cite       = "DS p.61, RZT0020A Example Board Layout (4228518/C), (dia. 0.2) TYP VIA"
 
+[param.land_corner_cx]
+name       = "Corner pad centre across the package from the package centre"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.05
+unit       = "mm"
+conditions = ""
+cite       = "DS p.61, RZT0020A Example Board Layout (4228518/C), 2X (1.05)"
+
+[param.land_corner_cy]
+name       = "Corner pad centre along the package from the package centre"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.5
+unit       = "mm"
+conditions = ""
+cite       = "DS p.61, RZT0020A Example Board Layout (4228518/C), 2X (1.5)"
+
+[param.land_end_x1]
+name       = "End pad centre from the package centre line, pins 9 and 19"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.05
+unit       = "mm"
+conditions = ""
+cite       = "DS p.61, RZT0020A Example Board Layout (4228518/C), 2X (0.05)"
+
+[param.land_end_x2]
+name       = "End pad centre from the package centre line, pins 10 and 18"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.5
+unit       = "mm"
+conditions = ""
+cite       = "DS p.61, RZT0020A Example Board Layout (4228518/C), 2X (0.5), top"
+
+[param.land_end_x3]
+name       = "End pad centre from the package centre line, pins 8 and 20"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.55
+unit       = "mm"
+conditions = ""
+cite       = "DS p.61, RZT0020A Example Board Layout (4228518/C), 2X (0.55)"
+
+[param.land_side_y0]
+name       = "Side pad centre from the package centre line, pins 4 and 14"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0
+unit       = "mm"
+conditions = ""
+cite       = "DS p.61, RZT0020A Example Board Layout (4228518/C), 0.000 PKG"
+
+[param.land_side_y1]
+name       = "Side pad centre from the package centre line, pins 3, 5, 13 and 15"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.5
+unit       = "mm"
+conditions = ""
+cite       = "DS p.61, RZT0020A Example Board Layout (4228518/C), 2X (0.5), left"
+
+[param.land_side_y2]
+name       = "Side pad centre from the package centre line, pins 2, 6, 12 and 16"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1
+unit       = "mm"
+conditions = ""
+cite       = "DS p.61, RZT0020A Example Board Layout (4228518/C), 2X (1)"
+
+[param.land_ep_x]
+name       = "Exposed pad centre from the package centre line"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.075
+unit       = "mm"
+conditions = ""
+cite       = "DS p.60, RZT0020A Package Outline (4228518/C), (0.075) DAP"
+
+[land]
+pad_w    = "land_pad_w"
+pad_l    = "land_pad_l"
+corner_w = "land_corner_x"
+corner_l = "land_corner_y"
+corner_x = "land_corner_cx"
+corner_y = "land_corner_cy"
+col_x    = "land_col_x"
+row_y    = "land_row_y"
+along_x  = ["land_end_x1", "land_end_x2", "land_end_x3"]
+along_y  = ["land_side_y0", "land_side_y1", "land_side_y2"]
+ep_w     = "land_ep_w"
+ep_l     = "land_ep_l"
+ep_x     = "land_ep_x"
+
 [param.lead_w]
 name       = "Terminal width"
 kind       = "mechanical"

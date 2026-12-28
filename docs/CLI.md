@@ -707,8 +707,13 @@ it, `pad_count` does not; `VERIFIED` then carries a `note:` naming the pads eith
 a drain tab measures `row1_pos` (origin to the pad-1 row centre line) and `ep_far` (origin to the tab edge away from
 pin 1): the drawing dimensions both from its crosshair, the footprint's origin; when the other row's pads lie inside the
 tab, those two stand in for a row dimension, and that row's pad size counts as tab copper, not a second signal size. `eda.check` validates the
-table; `eda.lc promote <part> InReview` refuses a `DIFF`. Here: 33 parts `VERIFIED`, 1 `UNCHECKED` (ISC035N10NM5LF2:
-fused leads, a shape it does not measure).
+table; `eda.lc promote <part> InReview` refuses a `DIFF`. A four-sided package with four corner pads of their own size (TI's
+WQFN-FCRLF, RZT0020A) measures `corner_w`, `corner_l` and the lines of the corner pad's two legs from the origin (`corner_x`,
+`corner_y`: the legs are as wide as the signal pads); side rows at different distances measure `col_x` and `row_y`; and
+`along_x`, `along_y` are the sets of pad-centre distances from the origin along the rows ("2X (0.55)"), mapped to a list of
+rows that together must give the same set: they stand in for `pitch`, and are needed where the steps are uneven. `ep_x` and
+`ep_y` are the exposed pad's centre from the origin. The footprint picture draws a custom pad as its own outline. Here: 52
+parts with a `[land]` map, all `VERIFIED`.
 
 ## 12. Lifecycle
 
