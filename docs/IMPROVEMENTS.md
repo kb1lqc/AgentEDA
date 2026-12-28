@@ -62,3 +62,7 @@ is deleted when it is done or declined. Numbers come from the script or page nam
 25. **Footprint sheets that read like the maker's drawing.** Done 2026-12-28: `<Value>:footprint` lists each callout of the maker's land drawing, as printed, beside
     the value measured from the footprint (OK, DIFF or not compared), and measures the arc radii of custom pad outlines (`eda.kicad.arc_radii`). It was raised
     because the engineer found LM656x5-Q1's footprint sheet hard to review.
+
+26. **Callout reader on letter-only land drawings.** Murata's "2. Land Dimensions" drawing prints only the letters a, b, c and puts the numbers in a table
+    by chip code. For GCM32E (2026-12-28) the callout table listed one stray "1.2" (the code-21 `a` cell) as `not compared` and none of a, b, c. When a
+    drawing's callouts are letters, the callout table should take each letter's row from the quantity table (the `[land]` map) instead of numbers near the figure.
