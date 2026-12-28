@@ -59,3 +59,6 @@ is deleted when it is done or declined. Numbers come from the script or page nam
 24. **`eda.review list` misses rows an analysis uses through `calc.py` or a catalog.** On 2026-12-28 it shows 0 rows due for STM32H723Core, but BOOT-LOW uses the formula of
     `STM32H723ZET6:io_vil_boot0_max` (DS p.126, unreviewed) through `vil_boot0_max()` in `calc.py`, and the Murata catalog rows of C20, C22, C23 and C24 (value, tolerance) are
     unreviewed too. A formula in `calc.py` could name its row so that the list shows it. How catalog rows get reviewed is the engineer's decision.
+25. **Footprint sheets that read like the maker's drawing.** On 2026-12-28 the engineer found LM656x5-Q1's footprint sheet hard to review: our dimensions stand in
+    other places than TI's on p.61, and no corner radius is dimensioned. The sheet could list each callout the maker prints, in the drawing's order and with its
+    count ("24X (0.25)", "(R0.05) TYP", "3X (R0.223)"), beside the value measured from the footprint, and measure arc radii on custom pad outlines.
