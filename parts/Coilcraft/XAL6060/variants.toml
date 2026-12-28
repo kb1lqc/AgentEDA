@@ -154,6 +154,7 @@ temp_grade  = "-40 to 125 degC"
 description = "Shielded power inductor, 6.8 uH +/-20 %, AEC-Q200, 6.4 x 6.6 x 6.1 mm"
 
 [variant."XAL6060-682ME".param.l]
+reviewed = "kb1lqc 2026-12-28 2485ff26c91f"
 name       = "Inductance"
 symbol     = "L"
 kind       = "electrical"
@@ -186,6 +187,7 @@ conditions = "25 degC"
 cite       = "DS p.1, specification table, XAL6060-682ME_, SRF typ"
 
 [variant."XAL6060-682ME".param.isat]
+reviewed = "kb1lqc 2026-12-28 c54d47338ff4"
 name       = "Saturation current, 30 % inductance drop"
 symbol     = "Isat"
 kind       = "electrical"
@@ -197,6 +199,7 @@ cite       = "DS p.1, specification table, XAL6060-682ME_, Isat"
 note       = "Typical, not a limit."
 
 [variant."XAL6060-682ME".param.irms_20c]
+reviewed = "kb1lqc 2026-12-28 815ea14e67b5"
 name       = "RMS current, 20 degC rise"
 symbol     = "Irms"
 kind       = "electrical"
