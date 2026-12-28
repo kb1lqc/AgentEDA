@@ -1247,7 +1247,7 @@ def sheet_footprint(folder):
              "pad sizes (mm): " + ", ".join(f"{w:g} x {h:g}" for w, h in sizes[:6]),
              f"land check: {state}" + (f" ({'; '.join(findings)[:160]})" if findings else "")]
     printed = kicad.printed(data, fp) if fp.is_file() else {}
-    dims = kicad.land_dims(pads, printed) if pads and printed else []
+    dims = kicad.land_dims(pads, printed, kicad.pad_outlines(fp)) if pads and printed else []
     table = [r for r in kicad.land_table(folder, data) if r[1] or not printed]  # what the maker's drawing prints, and no more
     if table:
         label.append("quantity | datasheet row | datasheet | footprint | check")

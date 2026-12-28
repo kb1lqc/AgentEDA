@@ -160,15 +160,15 @@ def symbol_version(path):
 # span, plus the Kelvin case (4 pads: two large force pads and two small sense pads, point symmetric, each sense pad
 # flush with the force pad outer edge of its end); anything else is reported as not supported by v1 and leaves the state UNCHECKED.
 # A four-sided package may also have four corner pads of their own size (TI's WQFN-FCRLF: corner_w, corner_l, and their centres
-# corner_x, corner_y: TI's corner pad is an L whose two legs are as wide as the signal pads and lie on the lines of the end
-# row and of the side column; TI dimensions those lines, so they are measured as the inner edge of the pad plus half the
-# signal pad width), side rows at different distances from the origin (col_x, row_y in place of row_span), and
+# corner_x, corner_y: TI's corner pad is an L whose two legs lie on the lines of the end row and of the side column; TI
+# dimensions those lines, measured on the pad's outline, and counts the legs with the signal pads in its pad width, "24X
+# (0.25)": corner_leg, checked against the pad_w rows unless mapped itself), side rows at different distances from the origin (col_x, row_y in place of row_span), and
 # pads placed at uneven steps: along_x and along_y are the distances from the origin of the pad centres along the rows (a set,
 # as TI prints them, "2X 0.55"), and stand in for pitch. ep_x and ep_y are the exposed pad's centre from the origin.
 
 QUANTITIES = ("pad_count", "positions", "row1_pos", "ep_far", "pitch", "pad_gap", "pad_w", "pad_w_wide", "pad_l", "outer_len", "row_span", "row_gap", "row_outer",
               "ep_w", "ep_l", "force_len", "force_gap", "sense_len", "sense_wid", "fs_gap", "end_span",
-              "corner_w", "corner_l", "corner_x", "corner_y", "col_x", "row_y", "along_x", "along_y", "ep_x", "ep_y")
+              "corner_w", "corner_l", "corner_x", "corner_y", "corner_leg", "col_x", "row_y", "along_x", "along_y", "ep_x", "ep_y")
 SETS = ("along_x", "along_y")  # measured as a set of distances; its [land] rows together must give the same set
 KELVIN_QUANTITIES = ("pad_count", "force_len", "force_gap", "sense_len", "sense_wid", "fs_gap", "end_span")
 # DESIGN CHOICE: 0.01 mm, the resolution a datasheet land drawing prints and vendor files round to.
@@ -296,6 +296,31 @@ def _corners(sig, tol=DEFAULT_TOL_MM):
     return c, [p for p in sig if p not in c]
 
 
+def _legs(poly, box):
+    """((x centre, width) of the leg that runs along y, (y centre, height) of the leg that runs along x) of an L-shaped corner
+    pad, cut a quarter of the way in from each leg's outer end; None when a cut does not cross the copper once."""
+    _, x, y, w, h = box
+    sx, sy = (1 if x > 0 else -1), (1 if y > 0 else -1)
+    edges = list(zip(poly, poly[1:] + poly[:1]))
+
+    def cut(i, at):  # the copper's span across the line coordinate[i] = at
+        j = 1 - i
+        hits = [a[j] + (b[j] - a[j]) * (at - a[i]) / (b[i] - a[i]) for a, b in edges if (a[i] - at) * (b[i] - at) < 0]
+        return ((min(hits) + max(hits)) / 2, max(hits) - min(hits)) if len(hits) == 2 else None
+    along_y, along_x = cut(1, y + sy * h / 2 - sy * h / 4), cut(0, x + sx * w / 2 - sx * w / 4)
+    return (along_y, along_x) if along_y and along_x else None
+
+
+def _corner_lines(c, outline, w):
+    """[(x of the leg along y, y of the leg along x, leg widths or None)] of the corner pads: measured on the outline of an
+    L-shaped pad, else the pad's own centre (a rectangle)."""
+    out = []
+    for p in c:
+        legs = _legs(outline[id(p)], p) if outline.get(id(p)) else None
+        out.append((legs[0][0], legs[1][0], (legs[0][1], legs[1][1])) if legs else (p[1], p[2], None))
+    return out
+
+
 def _rows(sig):
     """[(direction, coordinate, pads)]: a pad longer in y than in x sits in a horizontal row (grouped by y), one longer in
     x in a vertical row (grouped by x). Square pads cannot be placed (v1)."""
@@ -375,6 +400,7 @@ def measure(path, tol=DEFAULT_TOL_MM):
     ps = pads(path)
     if not ps:
         return {}, ["no numbered pads"]
+    outline = {id(p): o for p, o in zip(ps, pad_outlines(path)) if o}
     kelvin = _kelvin(ps, tol)
     if kelvin:
         return kelvin
@@ -393,8 +419,14 @@ def measure(path, tol=DEFAULT_TOL_MM):
     if corners:
         c, sig = corners
         dims["corner_w"], dims["corner_l"] = c[0][3], c[0][4]
-        w = min(min(p[3], p[4]) for p in sig)
-        dims["corner_x"], dims["corner_y"] = (round(abs(c[0][i]) - c[0][i + 2] / 2 + w / 2, 4) for i in (1, 2))
+        lines = _corner_lines(c, outline, None)
+        xs, ys = {round(abs(a), 4) for a, _, _ in lines}, {round(abs(b), 4) for _, b, _ in lines}
+        legs = {round(v, 4) for *_, lg in lines if lg for v in lg}
+        if len(xs) > 1 or len(ys) > 1 or len(legs) > 1 or any(lg is None for *_, lg in lines) and legs:
+            return dims, [f"corner pads not alike: leg lines x {sorted(xs)}, y {sorted(ys)}, leg widths {sorted(legs)}"]
+        dims["corner_x"], dims["corner_y"] = xs.pop(), ys.pop()
+        if legs:
+            dims["corner_leg"] = legs.pop()
     rows = _rows(sig)
     if rows is None:
         return dims, ["square signal pads; v1 cannot tell the row direction"]
@@ -515,7 +547,7 @@ def land_table(folder, data):
     out = []
     for q in QUANTITIES:
         got = dims.get(q)
-        keys = mapping.get(q, [])
+        keys = mapping.get(q, []) or (mapping.get("pad_w", []) if q == "corner_leg" else [])  # TI counts the legs in its pad width
         if q in SETS and isinstance(got, tuple):
             ok, want = _set_passes([params.get(k) or {} for k in keys], got, tol) if keys else (True, "-")
             out.append((q, keys, want, ", ".join(f"{v:g}" for v in got), ("OK" if ok else "DIFF") if keys else "-"))
@@ -553,10 +585,10 @@ def printed(data, path):
     return out
 
 
-def land_dims(pads, wanted):
+def land_dims(pads, wanted, outlines=None):
     """[(kind, (x0, y0), (x1, y1), label, side)] of the wanted quantities {quantity: letter} on these pads: the same distances the
     maker's drawing shows, measured from the footprint. kind 'h' runs along x, 'v' along y; side is "near" (above, left) or "far". A
-    quantity that cannot be placed on the pads is left out."""
+    quantity that cannot be placed on the pads is left out. outlines (pad_outlines, same order) gives the legs of L-shaped corner pads."""
     sig = [p for p in pads if p[3] * p[4] < EP_AREA_RATIO * statistics.median(w * h for *_, w, h in pads)]
     ep = next((p for p in pads if p not in sig), None)
     top, left = min(p[2] - p[4] / 2 for p in pads), min(p[1] - p[3] / 2 for p in pads)
@@ -604,9 +636,9 @@ def land_dims(pads, wanted):
     if corners:
         c, sig = corners
         k = min(c, key=lambda m: (m[2], m[1]))               # the top left corner pad
+        lx, ly, legs = _corner_lines([k], {id(p): o for p, o in zip(pads, outlines or []) if o}, None)[0]
         for q, kind, a, b in (("corner_w", "h", edge(k, "h", -1), edge(k, "h", 1)), ("corner_l", "v", edge(k, "v", -1), edge(k, "v", 1)),
-                              ("corner_x", "h", 0, edge(k, "h", 1) - min(min(m[3], m[4]) for m in sig) / 2),
-                              ("corner_y", "v", 0, edge(k, "v", 1) - min(min(m[3], m[4]) for m in sig) / 2)):
+                              ("corner_x", "h", 0, lx), ("corner_y", "v", 0, ly)):
             if q in wanted:
                 add(q, kind, a, b, k, k, 4 if q in ("corner_w", "corner_l") else 0)
     rows = _rows(sig)
@@ -639,7 +671,8 @@ def land_dims(pads, wanted):
     steps = [(b[i] - a[i], a, b) for a, b in zip(line, line[1:])]
     _, a, b = min(steps, key=lambda s: round(s[0], 4)) if steps else (0, None, None)
     if "pad_w" in wanted:
-        add("pad_w", al, edge(p, al, -1), edge(p, al, 1), p, p, len(sig))
+        legs_too = corners and legs and all(abs(v - p[i + 2]) < _EPS for v in legs)   # TI counts the corner legs with the pads
+        add("pad_w", al, edge(p, al, -1), edge(p, al, 1), p, p, len(sig) + (2 * len(corners[0]) if legs_too else 0))
     if "pad_w_wide" in wanted:
         wide = max(sig, key=lambda m: min(m[3], m[4]))
         add("pad_w_wide", al, edge(wide, al, -1), edge(wide, al, 1), wide, wide)
@@ -729,6 +762,11 @@ def land_check(folder, data):
             ok, want = _passes(params[k], got, 0 if q in UNITLESS else tol)
             if not ok:
                 diffs.append(f"{q} ({k}): datasheet {want}, footprint {got:g}")
+    if "corner_leg" in dims and "corner_leg" not in mapping and "pad_w" in mapping:   # TI counts the legs in its pad width
+        for k in mapping["pad_w"]:
+            ok, want = _passes(params[k], dims["corner_leg"], tol)
+            if not ok:
+                diffs.append(f"corner_leg ({k}): datasheet {want}, footprint {dims['corner_leg']:g}")
     if diffs:
         return DIFF, diffs
     return VERIFIED, [f"note: position without a pad, {e}" for e in dims.get("empty", [])]

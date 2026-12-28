@@ -501,7 +501,7 @@ class TestReviewDrawing(unittest.TestCase):
             wanted = land.printed(d, fp) if fp.is_file() else {}
             if not wanted:
                 continue
-            got, measured = land.land_dims(land.pads(fp), wanted), land.measure(fp)[0]
+            got, measured = land.land_dims(land.pads(fp), wanted, land.pad_outlines(fp)), land.measure(fp)[0]
             text = [t for *_, t, _ in got]
             want = [float(v) for q in wanted for v in (measured[q] if q in land.SETS else (measured[q],)) if q not in land.SETS or v]
             self.assertEqual(len(got), len(want), (f.parent.name, wanted, text))
@@ -539,14 +539,15 @@ class TestReviewDrawing(unittest.TestCase):
         self.assertEqual(table["pad_gap"], ([], "-", 0.67, "-"))  # measured, no row mapped: nothing to compare
 
 
-def fcrlf(corner_x=1.05, end_x=(-0.55, -0.05, 0.5)):
+def fcrlf(corner_x=1.05, end_x=(-0.55, -0.05, 0.5), leg=0.25):
     """TI's WQFN-FCRLF land shape: side columns at x = +/-1.2 (pads long in x), end rows at y = +/-1.7 at uneven steps, four
     L-shaped corner pads (legs 0.25 wide on x = +/-corner_x and y = +/-1.5) and an exposed pad off centre."""
     ps = [pad(n, s * 1.2, y, 0.6, 0.25) for s, ns in ((-1, range(2, 7)), (1, range(16, 11, -1))) for n, y in zip(ns, (-1, -0.5, 0, 0.5, 1))]
     ps += [pad(n, x, s * 1.7, 0.25, 0.6) for s, ns in ((1, (8, 9, 10)), (-1, (20, 19, 18))) for n, x in zip(ns, end_x)]
     for n, sx, sy in ((1, -1, -1), (7, -1, 1), (11, 1, 1), (17, 1, -1)):
         # the L: one leg along y in the end row's line, one along x in the side column's line, joined at the anchor
-        pts = [(0.125, 0.125), (-0.45, 0.125), (-0.45, -0.125), (-0.125, -0.125), (-0.125, -0.5), (0.125, -0.5)]
+        h = leg / 2
+        pts = [(h, h), (-0.45, h), (-0.45, -h), (-h, -h), (-h, -0.5), (h, -0.5)]
         xy = " ".join(f"(xy {round(-sx * u, 4)} {round(-sy * v, 4)})" for u, v in pts)
         ps.append(f'(pad "{n}" smd custom (at {sx * corner_x} {sy * 1.5}) (size 0.2 0.2) (layers "F.Cu") '
                   f'(primitives (gr_poly (pts {xy}) (width 0) (fill yes))))')
@@ -584,7 +585,7 @@ class TestCornerPads(unittest.TestCase):
         self.assertEqual(problems, [])
         self.assertEqual((dims["corner_w"], dims["corner_l"], dims["corner_x"], dims["corner_y"]), (0.575, 0.625, 1.05, 1.5))
         self.assertEqual((dims["col_x"], dims["row_y"], dims["along_x"], dims["along_y"]), (1.2, 1.7, (0.05, 0.5, 0.55), (0.0, 0.5, 1.0)))
-        self.assertEqual((dims["ep_x"], dims["positions"]), (0.075, 20))
+        self.assertEqual((dims["ep_x"], dims["positions"], dims["corner_leg"]), (0.075, 20, 0.25))
         self.assertNotIn("pitch", dims)
 
     def test_verified(self):
@@ -600,6 +601,12 @@ class TestCornerPads(unittest.TestCase):
         self.assertEqual(st, land.DIFF)
         self.assertEqual(why, ["along_x (ex1, ex2, ex3): datasheet 0.05, 0.5, 0.55, footprint 0.05, 0.45, 0.55"])
 
+    def test_corner_legs_are_checked_against_the_pad_width(self):
+        """TI's "24X (0.25)" counts the eight corner legs with the sixteen pads: a leg of another width is a DIFF."""
+        st, why = self.state(fcrlf(leg=0.3))
+        self.assertEqual(st, land.DIFF)
+        self.assertIn("corner_leg (w): datasheet 0.25 +/- 0.01, footprint 0.3", why)
+
     def test_positions_must_be_mapped(self):
         m = {k: v for k, v in FCRLF_MAP.items() if k != "along_x"}
         self.assertEqual(self.state(fcrlf(), land_map=m), (land.UNCHECKED, ["[land] map incomplete: along_x"]))
@@ -614,8 +621,8 @@ class TestCornerPads(unittest.TestCase):
     def test_dimensions_drawn_on_the_pads(self):
         f = self.root / "f.kicad_mod"
         f.write_text(fcrlf())
-        got = {d[3] for d in land.land_dims(land.pads(f), {q: "" for q in FCRLF_MAP})}
-        self.assertTrue({"1.05", "1.5", "1.2", "1.7", "0.05", "0.55", "0.075", "4X 0.575", "4X 0.625"} <= got, got)
+        got = {d[3] for d in land.land_dims(land.pads(f), {q: "" for q in FCRLF_MAP}, land.pad_outlines(f))}
+        self.assertTrue({"1.05", "1.5", "1.2", "1.7", "0.05", "0.55", "0.075", "4X 0.575", "4X 0.625", "24X 0.25"} <= got, got)
 
     def test_outlines_of_custom_pads(self):
         f = self.root / "f.kicad_mod"
