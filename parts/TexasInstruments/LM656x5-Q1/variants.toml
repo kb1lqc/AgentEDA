@@ -84,6 +84,7 @@ conditions = "over operating junction temperature range -40 to 150 degC"
 cite       = "DS p.6, 6.3 Recommended Operating Conditions, Output current, LM65635/LM65635-Q1"
 
 [variant."LM65635-Q1".param.ihs_lim_full]
+reviewed = "kb1lqc 2026-12-28 20720b6190ec"
 name       = "High side peak current limit"
 symbol     = "IHS-LIM"
 kind       = "electrical"

@@ -549,6 +549,7 @@ cite       = "DS p.7, 6.5 Electrical Characteristics, Total VIN quiescent curren
 origin     = "script"
 
 [param.ven_th_r_full]
+reviewed = "kb1lqc 2026-12-28 59c87bc139c5"
 name       = "Enable voltage rising threshold"
 symbol     = "VEN_TH_R"
 kind       = "electrical"
@@ -562,6 +563,7 @@ cite       = "DS p.7, 6.5 Electrical Characteristics, Enable voltage rising thre
 origin     = "script"
 
 [param.ven_th_f_full]
+reviewed = "kb1lqc 2026-12-28 a0f9ddab8e44"
 name       = "Enable input low threshold"
 symbol     = "VEN_TH_F"
 kind       = "electrical"
@@ -703,6 +705,7 @@ cite       = "DS p.8, 6.5 Electrical Characteristics, Thevenin equivalent resist
 origin     = "script"
 
 [param.vout_3_3v_full]
+reviewed = "kb1lqc 2026-12-28 d4c91083a864"
 name       = "3.3V fixed output voltage"
 symbol     = "VOUT(3.3V)"
 kind       = "electrical"
@@ -892,6 +895,7 @@ cite       = "DS p.9, 6.5 Electrical Characteristics, Switching frequency, FPWM 
 origin     = "script"
 
 [param.fsw3_fpwm_full]
+reviewed = "kb1lqc 2026-12-28 ada491c679ab"
 name       = "Switching frequency, FPWM operation"
 symbol     = "fSW3(FPWM)"
 kind       = "electrical"
@@ -1054,6 +1058,7 @@ cite       = "DS p.9, 6.5 Electrical Characteristics, Low-side FET ON resistance
 origin     = "script"
 
 [param.ton_min_fpwm_full]
+reviewed = "kb1lqc 2026-12-28 934711143895"
 name       = "Minimum on time"
 symbol     = "tON-MIN(FPWM)"
 kind       = "electrical"
