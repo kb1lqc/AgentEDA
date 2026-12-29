@@ -389,3 +389,6 @@ draw = "stacked_frame"
 
 [pins]
 reviewed = "kb1lqc 2026-12-29 a17a37fd68cf"
+
+[footprint]
+reviewed = "kb1lqc 2026-12-29 841c651d3737"
