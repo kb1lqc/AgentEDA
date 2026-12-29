@@ -40,30 +40,35 @@
 
 [[req]]
 id = "VOUT-STEADY"
+reviewed = "kb1lqc 2026-12-29 2772032a0255"
 statement = "Largest deviation of V3V3 from vout_nom_v in steady state, as a fraction: regulator accuracy over temperature plus half the output ripple, vin_lo_v to vin_hi_v, 0 to iout_max_a (ESTIMATE: typical DC bias curve of C_OUT, tolerance and temperature on top)"
 limit = "design:vout_tol"
 unit = "1"
 
 [[req]]
 id = "VOUT-STEP-CORE"
+reviewed = "kb1lqc 2026-12-29 82e09082ac87"
 statement = "Largest deviation of V3V3 from vout_nom_v, as a fraction, with a load step of istep_core_a up or down on top of VOUT-STEADY (ESTIMATE: loop crossover fc_frac of the switching frequency, OI-loop)"
 limit = "design:vout_tol"
 unit = "1"
 
 [[req]]
 id = "VOUT-STEP-MAX"
+reviewed = "kb1lqc 2026-12-29 e26398cef8af"
 statement = "Largest deviation of V3V3 from vout_nom_v, as a fraction, with a load step of istep_max_a up or down, to or from iout_max_a, on top of VOUT-STEADY (ESTIMATE: as VOUT-STEP-CORE)"
 limit = "design:vout_tol_step"
 unit = "1"
 
 [[req]]
 id = "PG-STEP"
+reviewed = "kb1lqc 2026-12-29 d1db60b28b26"
 statement = "Time V3V3 spends below the highest PGOOD falling threshold after a load step of istep_max_a, within the shortest PGOOD deglitch time: a load step never resets the MCU (ESTIMATE: as VOUT-STEP-CORE)"
 limit = "LM65635-Q1:tpg_deglitch_f_full.min"
 unit = "us"
 
 [[req]]
 id = "UVLO-RISE"
+reviewed = "kb1lqc 2026-12-29 fb081520b274"
 statement = "VIN at which the block starts, worst corner (EN threshold, divider resistors aged, EN pin leakage), below vin_lo_v with 0.2 V margin: turn-on guaranteed"
 limit = 10.6
 unit = "V"
