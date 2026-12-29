@@ -182,6 +182,10 @@ def test_sheet_finds_the_row_line_and_writes_one_picture(tmp_path, monkeypatch, 
     assert out[1].startswith("2 | X:ghost | row line not found;")
     assert out[2].startswith("3 | X:pins | pin table: p.4")
     assert out[3] == "sheet: out/review/sheet-x-1.png"
+    assert out[5] == "| # | Ref | ours | datasheet | match | xcheck | found |"
+    assert out[7].startswith("| 1 | X:vos | - / 10 / 35 uV | VOS Input offset voltage")
+    assert out[8].startswith("| 2 | X:ghost | ") and "| UNSURE: row not located |" in out[8] and out[8].endswith("| not found |")
+    assert out[10] == "#3 X:pins: 1 pins, the script's pin-table check read none of them: UNSURE, compare every pin by eye"
     w, h, px = read_png(tmp_path / "out" / "review" / "sheet-x-1.png")
     assert w >= 1200 and h > 300 and bytes(S.RED) in px  # the found line is outlined
 

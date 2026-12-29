@@ -43,6 +43,13 @@ def rows(d, root):
         [f"[coverage] {k} names no limiting row" for k in unknown]
 
 
+def counted_step(d, root):
+    """Every fitted R and C that affects a result is counted (eda.counted); an exception only by the engineer's word in [counted]."""
+    from . import counted
+    findings = counted.check(d, root)[1]
+    return [f"{f}: count it, or ask the engineer (docs/BLOCK_ANALYSIS.md)" for f in findings]
+
+
 def schematic(d, root):
     sheet = d / f"{d.name}.kicad_sch"
     if not sheet.is_file():
@@ -96,7 +103,7 @@ def review(scope):
     return step
 
 
-STEPS = (("requirements", requirements), ("topology", topology), ("analysis", analysis), ("coverage", rows), ("schematic", schematic),
+STEPS = (("requirements", requirements), ("topology", topology), ("analysis", analysis), ("coverage", rows), ("counted", counted_step), ("schematic", schematic),
          ("figures", pictures), ("drafts", drafts), ("design review", review("design")), ("changelog", changelog), ("pages", pages), ("page review", review("page")))
 
 

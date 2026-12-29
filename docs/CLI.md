@@ -167,6 +167,14 @@ Its UNSURE rows are mostly convention rows the table does not print (tolerances,
 ratings and unit spellings the reader does not equate (kSample/s against kHz). Other vendors keep the line reader
 alone (`GRID_VENDORS`).
 
+A row whose symbol is nowhere on the cited page, and whose cite ends with the printed value in parentheses (`...,
+Temp. coeff. or Cap. Change (-15 to 15 %)`), is located by that value: AGREE or DISAGREE when exactly one line prints it,
+UNSURE otherwise. Its reason starts `quote:`. It needs no MIN/TYP/MAX header and no tested vendor.
+
+```
+tc_x7r: AGREE quote: the quoted value is on one line of the page; numbers and unit equal
+```
+
 **f. Gates.** `.venv/bin/python -m eda.check INA821IDGK` and `.venv/bin/python -m eda.gates`; Claude then reports the
 verdict line and at most five findings. The part is `unreviewed` until the engineer reviews it (section 4).
 
@@ -298,6 +306,29 @@ for its `NEEDS UPLOAD` lines ask the engineer for the PDF (dragged in locally, u
 no usable path cannot be used. An uploaded PDF lives only in that session: when the vendor refuses cloud downloads,
 record a URL that serves the same file (a distributor's copy whose sha256 matches) so later sessions can fetch it.
 
+**The next batch.** `.venv/bin/python -m eda.review next` reads `docs/review_queue.toml` (`who`, then `[[item]]` with `part = "<Value>"` or
+`block = "<Block>"`, optional `raise = [...]`; written only on the engineer's word) and prints the first item with anything due: a part's
+pins, then footprint, then rows an analysis uses, up to six; a block's parts one at a time, then its requirements, five at a time:
+```
+next: item 1 of 5, part GCM32E (who: kb1lqc)
+batch: GCM32E:pins
+show: .venv/bin/python -m eda.review sheet GCM32E:pins
+left in the queue: 179 rows, 105 requirements
+```
+The item's `raise` lines are printed with every batch of that item; `first: .venv/bin/python -m eda.fetch <Value> ...` when a PDF is missing.
+With nothing left: `nothing due in the queue`.
+
+**Preflight.** `.venv/bin/python -m eda.review preflight [<Value>|<Block> ...]` (no argument: the queue) runs before a session: it fetches
+each part's PDFs as `eda.fetch` does, builds the sheets of its due rows (`out/review/sheet-preflight-<Value>-<n>.png`) and sorts each row
+into READY, LOOK (with the reason) or TOOL (a script could not do it: the error); rows whose PDF is missing wait. For a block it then
+checks each requirement not reviewed (FAIL margin, ESTIMATE or ASSUMPTION, limit not reviewed) and `eda.counted`:
+```
+## GCM32E (part): 2 READY, 1 LOOK, 0 TOOL; 2 PDFs present
+  LOOK GCM32E:pins: 2 pins, the script's pin-table check read none of them: UNSURE, compare every pin by eye
+PREFLIGHT: 2 READY, 1 LOOK, 0 TOOL, 0 NEEDS UPLOAD
+```
+The full result, READY rows included, is in `out/review/preflight.md`. Exit 1 on any TOOL, NEEDS UPLOAD or FAIL.
+
 `.venv/bin/python -m eda.review list` prints the rows due for release, `<rank> | <Value>:<key> | <state> | <score> |
 <cite>`: rank 0 is pins and footprints, 1 rows a block analysis reads (largest sensitivity first). Rows no analysis
 reads are not needed to release a part (`eda.lc` asks only for the pins, the footprint and the rows an analysis uses,
@@ -322,7 +353,9 @@ library rows the analysis reads that are not reviewed. `sheet` refuses a require
 because there is no page to compare. `.venv/bin/python -m eda.review reqs <Block>` prints what the engineer reviews instead, a Markdown table of the
 requirements not reviewed yet (or of the `<Block>:<REQ-ID>` refs named): id, statement, limit, where the limit comes from, worst margin, result.
 Under it, per requirement, comes what the margin is made of (`eda.buildup`): every datasheet row and `[design]` value that its function reaches in `analysis.py`, with
-value, cite, review state or basis, and its section of `ANALYSIS.md`. A read whose key is only known while the code runs is listed as written.
+its min / typ / max, the row's own conditions (the table-wide header sentences are cut), cite, review state or basis; a `total:` line (worst margin against the
+limit, PASS or FAIL); a line that says whether every datasheet row used, the limit's included, is reviewed (or names those that are not); and its section of
+`ANALYSIS.md`. A read whose key is only known while the code runs is listed as written, and is not counted in the review line.
 `mark` writes `reviewed = "<who> <date> <hash12>"` into that `[[req]]` row of `requirements.toml` (a text edit:
 comments stay; the file must re-read differing only in the mark), and any edit to the row makes the mark stale.
 ```
@@ -374,6 +407,35 @@ of context above and below, the row's line outlined in red:
 5 | INA229AIDGS:footprint | drawing of 10 pads; land rows' page p.45 (whole page) | INA229AIDGS.kicad_mod
 sheet: out/review/sheet-tps48000qdgxq1-1.png
 ```
+After the `sheet:` lines the command prints what the engineer reads under the picture, so the picture need not be opened to write it:
+```
+| # | Ref | ours | datasheet | match | xcheck | found |
+|---|---|---|---|---|---|---|
+| 1 | GCM32E:tc_x7r | -15 / - / 15 % | -15 to 15 % -55 to 125℃ 25℃ DC 16V 22μF +/-20% -55 to 125℃ Reflow | OK | AGREE | line |
+
+#1 GCM32E:pins: 2 pins, the script's pin-table check read none of them: UNSURE, compare every pin by eye
+```
+`found` is `exact cell`, `line`, `whole page` or `not found`. `match` compares the stored `min / typ / max` with the numbers of that cell or line only: `OK` when
+each is printed there with its sign, `DIFF (<keys>)` when one is not, `UNSURE: <why>` when nothing exact was found (whole page, not found, several lines match) or the
+line does not say which number is which (two rows on one line, numbers out of min/typ/max order, stated against a pin, no number). `xcheck` is `table_xcheck`'s
+verdict on the PDF the row's cite names: `AGREE`, `DISAGREE`, `UNSURE`, `not independent` (a script wrote the row from the same text layer) or `not checked`
+(family-variant rows). A row needs a look when `match` is not `OK` or `xcheck` is `DISAGREE`. On a `line`, `OK` does not say the numbers are in the right column.
+
+`<Value>:pins` gets one line: the pins that match `eda.extract.pin_grid`, those it could not read, and the mismatches. It reads ST-style pin tables; for a
+table it cannot read, the pins are compared by eye.
+
+`<Value>:footprint` gets the callout table (`maker's callout | ours | our value (mm) | check`, in the drawing's order), the quantity table
+(`quantity | datasheet row | datasheet | ours | check`), the land check, and a last line with every `not compared` callout and every corner radius of ours that
+no callout prints:
+```
+#1 XAL6060:footprint:
+| maker's callout | ours | our value (mm) | check |
+|---|---|---|---|
+| 0.159 | inch: the mm callout 4,04 under it | - | - |
+| 4,04 | pitch | 4.04 | OK |
+...
+callouts not compared: none; corner radii of ours that no callout prints (mm): none
+```
 In a fully ruled table the row is found by its cells (`eda.extract.grid.locate`): the value cells are outlined thick, the cells that label them
 thin, and the note says `DIFFERS` when a cell prints another number than the row. A limit printed as a share of a rail (`0.3VDD`) is matched to the row's `text`, and one `+/-` cell to its min and max. In any other table the row's line is the one that prints its symbol (or its name) and the most of its stored numbers, with words of the
 cite's last part breaking ties. `(and 1 more)` means two lines match equally (both are outlined, and the label says
@@ -401,7 +463,10 @@ ours | our value (mm) | check`): every line of the page's text that is one dimen
 "(R0.05) TYP", "3X (R0.223)", "0.000 PKG"), first those written upwards from left to right, then the level ones left of
 the middle and right of it, each top to bottom. A callout is compared with a `[land]` row whose cite is on that page and
 ends with the same text (`, top`, `, left`, `, right` or `, bottom` after it picks the outermost of equal callouts), and
-an `R` callout with the arc radii measured on the pads (OK within the land tolerance, the pads named). Every other one is
+an `R` callout with the arc radii measured on the pads (OK within the land tolerance, the pads named).
+A drawing that prints only letters (Murata "a, b, c" with the numbers in a table by chip code, Panasonic and Vishay land tables) is read by its letters:
+when every `[land]` row on the page is named by one letter that is its `symbol`, ends its cite (`, a` or `, column a`) and stands on the page, the callout
+table has one line per letter (`a = 2 to 2.4 | gap between pads | 2.2 | OK`, the ranges of its rows) and no numbers from the table are read as callouts. Every other one is
 `not compared`: nothing is guessed. Counts ("24X") are not checked, and a diameter sign missing from the PDF text is
 not shown.
 `--name <name>` names the picture (default: the first ref's part). An unknown ref fails with `FAIL: <ref>: no such
@@ -574,6 +639,11 @@ An `EXAMPLES` entry is `(function, kwargs, expected, tolerance, cite)`:
 ```python
 ("rated_voltage", {"r": 1.0e6, "p70": 0.1, "v_limit": 75.0}, 75.0, 1e-9, "DS PDF p.3, Ratings <+/-1 %>, ...")
 ```
+
+A function that holds a row's number in its own code (a printed formula, or a table value written as a constant or a
+default) names the row in `ROWS`: `ROWS = {"vil_boot0_max": ["io_vil_boot0_max"]}`. Calling that function then records
+the row as read, like `Part.param`, so `eda.review list` shows it as used by an analysis. Rows passed in as arguments
+(`INPUTS`) need no entry. `eda.check` fails a `ROWS` name that is not a function or a row of the part.
 
 ## 8. Families and capacitor series (tested)
 
@@ -882,15 +952,45 @@ and reread the prose around it.
 ### Building a block (eda.block)
 
 `eda.block <Block>` runs the steps of a block in order, does each that a script can do, and stops at the first that needs a person or an agent: requirements, topology,
-analysis, coverage, schematic, figures, drafts, design review, changelog, pages, page review. Run it again after each step; it exits 0 only with `DONE`. For a block just changed:
+analysis, coverage, counted (eda.counted, below), schematic, figures, drafts, design review, changelog, pages, page review. Run it again after each step; it exits 0 only with `DONE`. For a block just changed:
 ```
 .venv/bin/python -m eda.block LM65635Buck3V3
 ok | requirements
 ...
 design review | give out/peer/LM65635Buck3V3-design.md to a fresh agent, fix what it finds, then eda.peer record
-NEXT: LM65635Buck3V3: design review, 7 of 11 steps done
+NEXT: LM65635Buck3V3: design review, 8 of 12 steps done
 ```
 An unmet requirement stops it, unless the engineer has it on the `# KNOWN FAILS:` line of `requirements.toml` (ids up to the first full stop or bracket).
+
+### Every fitted part counted (eda.counted)
+
+A fitted part that affects a result is counted in the minimum as in the maximum. `eda.counted` reads the source of each
+`blocks/<Block>/analysis.py` (nothing is run) and lists, for every resistor and capacitor role, the requirements that
+read it. NOT READ alone is no finding. `PARALLEL NOT COUNTED` (two parts on the same two nets, one left out) and `LOAD
+NOT COUNTED` (a crystal's capacitor) are, and give exit code 1. An exception is the engineer's word in the block's
+`topology.toml`: `[counted] exclude = {"<role>:<req id>" = "reason"}`, or `"<role>"` for every requirement.
+
+    .venv/bin/python -m eda.counted LM65635Buck3V3
+
+```
+LM65635Buck3V3:
+  C_OUT1, C_OUT2, C_OUT3, C_OUT4, C_OUT5: COUNTED (VOUT-STEADY, VOUT-STEP-CORE, VOUT-STEP-MAX, PG-STEP, COUT-EFF, PG-VPU)
+  C_IN1, C_IN2: COUNTED (CIN-RIPPLE, CIN-RMS, CIN-EFF, VIN-PK)
+  C_INHF1, C_INHF2: COUNTED (VIN-PK)
+  R_ENT, R_ENB: COUNTED (UVLO-RISE, UVLO-FALL)
+  C_BOOT, C_VCC: NOT READ
+  R_PG: COUNTED (PG-PULLUP)
+  PARALLEL NOT COUNTED C_INHF1 beside C_IN1 in CIN-RIPPLE
+  PARALLEL NOT COUNTED C_INHF1 beside C_IN1 in CIN-RMS
+  PARALLEL NOT COUNTED C_INHF1 beside C_IN1 in CIN-EFF
+  PARALLEL NOT COUNTED C_INHF2 beside C_IN1 in CIN-RIPPLE
+  PARALLEL NOT COUNTED C_INHF2 beside C_IN1 in CIN-RMS
+  PARALLEL NOT COUNTED C_INHF2 beside C_IN1 in CIN-EFF
+FAIL: 1 blocks, 6 findings
+```
+
+Without a name it does every block. It does not see a wrong count (`n_cin`), a design value the code reads and then
+does not use, or a part that is in no role.
 
 ### Independent reviews (eda.peer)
 

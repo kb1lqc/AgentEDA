@@ -56,13 +56,12 @@ is deleted when it is done or declined. Numbers come from the script or page nam
     and its row sheet picks a wrong line for `esr`. `eda.review` could find the drawing by its title, and the row by the cite's own table title.
 23. **LM65635Buck3V3 leaves C_INHF out of the input ripple.** The engineer's rule of 2026-12-28 is that fitted parts are counted (docs/BLOCK_ANALYSIS.md). `analysis.py` counts only C_IN
     in the lowest input capacitance. Decide it when that block's requirements are reviewed; the change needs both independent reviews again.
-24. **`eda.review list` misses rows an analysis uses through `calc.py` or a catalog.** On 2026-12-28 it shows 0 rows due for STM32H723Core, but BOOT-LOW uses the formula of
-    `STM32H723ZET6:io_vil_boot0_max` (DS p.126, unreviewed) through `vil_boot0_max()` in `calc.py`, and the Murata catalog rows of C20, C22, C23 and C24 (value, tolerance) are
-    unreviewed too. A formula in `calc.py` could name its row so that the list shows it. How catalog rows get reviewed is the engineer's decision.
-25. **Footprint sheets that read like the maker's drawing.** Done 2026-12-28: `<Value>:footprint` lists each callout of the maker's land drawing, as printed, beside
-    the value measured from the footprint (OK, DIFF or not compared), and measures the arc radii of custom pad outlines (`eda.kicad.arc_radii`). It was raised
-    because the engineer found LM656x5-Q1's footprint sheet hard to review.
 
-26. **Callout reader on letter-only land drawings.** Murata's "2. Land Dimensions" drawing prints only the letters a, b, c and puts the numbers in a table
-    by chip code. For GCM32E (2026-12-28) the callout table listed one stray "1.2" (the code-21 `a` cell) as `not compared` and none of a, b, c. When a
-    drawing's callouts are letters, the callout table should take each letter's row from the quantity table (the `[land]` map) instead of numbers near the figure.
+24. **Follow-ups of the review tooling of 2026-12-29.** `eda.counted` is a step of `eda.block` but not a gate: it fails LM65635Buck3V3 on C_INHF (23) until the
+    engineer decides. The pin check of review sheets reads ST pin tables only (TI and Murata pins are LOOK). `eda.counted` does not see a wrong count (`n_cin`).
+    `mpn()` in the resistor calc.py files writes resistance ranges without naming a row.
+25. **Verifier findings on the review tooling (2026-12-29), not fixed.** (a) `eda.review mark` stamps the row as it is at mark time, not the hash the engineer
+    was shown (a table mark checks `--hash`); a row fixed between `sheet` and the OK would be marked unseen. (b) `table_xcheck`'s quote path says AGREE when the
+    quoted value is printed once on the page, without tying that line to the row's table. (c) `match` OK on a `line` compares numbers only: a condition number on
+    the same line can supply one, so a line-OK row still deserves its picture. (d) `eda.counted` reports NOT READ resistors (R_TMR, R_DAMP) as no finding, counts
+    two roles of one MPN as read when one is, and a role-wide exclusion hides later gaps.

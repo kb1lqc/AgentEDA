@@ -350,7 +350,7 @@ hazards with no requirement, and values that tie the block to one board. Neither
 After your approval Claude builds the rest without being asked: analysis, schematic, figures, the README as an application note, and two reviews by agents that did
 not write the block, one of the design and one of the page. It reports the block as done only when their findings are fixed or listed for you:
 ```
-DONE: SoftStartSwitch, 11 of 11 steps; the engineer's review marks come next
+DONE: SoftStartSwitch, 12 of 12 steps; the engineer's review marks come next
 ```
 
 ### A board from blocks

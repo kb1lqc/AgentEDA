@@ -28,4 +28,7 @@ EXAMPLES = [
     ("i_switch", {"vdd": 3.3, "f_sw": 1.0e6, "c_l": 50e-12}, 1.65e-4, 1e-9, "DS p.103, formula at 1 MHz, 50 pF"),
 ]
 
+# Rows whose numbers a function holds in its code: calling it records them as read (eda.part).
+ROWS = {"vil_boot0_max": ["io_vil_boot0_max"]}
+
 INPUTS = {"tj_max": {"theta": "theta_jb_lqfp144.max"}}

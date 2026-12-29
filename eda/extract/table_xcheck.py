@@ -22,6 +22,12 @@ Exit code: 1 on FAIL, 2 on any DISAGREE (and no FAIL), else 0. Summary line coun
 For GRID_VENDORS (STMicroelectronics) a row the line reader leaves UNSURE goes to eda.extract.grid, which reads ruled
 grid tables cell by cell (merged label cells, Typ / Max TJ column groups, no MIN/TYP/MAX line); its reasons start
 "grid:", an AGREE names the cell it read, and its own UNSURE reason is added to the line reader's.
+
+A row whose symbol is nowhere on the cited page (a sheet that prints no symbol) and whose cite ends with the printed
+value in parentheses, "... Temp. coeff. or Cap. Change (-15 to 15 %)", is located by that value: AGREE or DISAGREE when
+exactly one line of the page prints it, UNSURE otherwise. The quote is read as "<min> to <max> <unit>" (both committed,
+no typ) or "<number> <unit>" (one committed number); any other wording is left to the rules above. Its reasons start
+"quote:". It needs no MIN/TYP/MAX header and no tested vendor, and takes "%" and the other odd units as printed.
 """
 import os
 import re
@@ -145,6 +151,55 @@ def cite_page(cite):
     return int(m.group(1)) if m else None
 
 
+CITE_QUOTE = re.compile(r"^DS p\.(\d+)(?: \(([^()]*\.pdf)\))?,.*\(([^()]*)\)\s*$")
+_QNUM = r"([-+]?(?:\d+\.?\d*|\.\d+))"
+QUOTE_RANGE = re.compile(r"^%s to %s (\S+)$" % (_QNUM, _QNUM))
+QUOTE_ONE = re.compile(r"^%s (\S+)$" % _QNUM)
+
+
+def quote_tokens(text):
+    """A printed text as tokens: minus signs and units in ASCII, "%" a token of its own."""
+    return norm_minus(norm_unit_text(text)).replace("%", " % ").split()
+
+
+def norm_unit_text(t):
+    for a, b in UNIT_MAP + [("\u2103", "degC")]:
+        t = t.replace(a, b)
+    return t
+
+
+def quote_verdict(row, pdf, pages, printed_to_pdf):
+    """(status, reason) of a row located by the value its cite quotes, or None when the row is not one for this."""
+    m = CITE_QUOTE.match(row.get("cite", ""))
+    if not m or row.get("origin") or not any(k in row for k in ("min", "typ", "max")) or row.get("scope") == "partial" \
+            or any(k in row for k in ODD_ROW_KEYS) or (m[2] and m[2] != os.path.basename(pdf)):
+        return None
+    quote = " ".join(quote_tokens(m[3]))
+    span, one = QUOTE_RANGE.match(quote), QUOTE_ONE.match(quote)
+    hits = printed_to_pdf.get(int(m[1]), [])
+    if not (span or one) or len(hits) != 1:
+        return None
+    lines = [quote_tokens(" ".join(w[4] for w in ln["words"])) for ln in y_lines(pages[hits[0] - 1])]
+    sym = quote_tokens(row.get("symbol", ""))
+    if sym and any(sym[0] in ln for ln in lines):
+        return None  # the page does print the symbol: the table readers decide
+    want = quote.split()
+    n = sum(ln[i:i + len(want)] == want for ln in lines for i in range(len(ln) - len(want) + 1))
+    if n != 1:
+        return "UNSURE", "quote: the value the cite quotes is printed %d times on the page, not once" % n
+    unit = want[-1]
+    if unit != "".join(quote_tokens(row.get("unit", ""))):
+        return "UNSURE", "quote: the quoted unit differs from the committed unit"
+    committed = {k: float(row[k]) for k in ("min", "typ", "max") if k in row}
+    if span:
+        equal = committed == {"min": float(span[1]), "max": float(span[2])}
+    else:
+        equal = list(committed.values()) == [float(one[1])]
+    if not equal:
+        return "DISAGREE", "quote: the committed numbers differ from the value the page prints (CHECK ONLY)"
+    return "AGREE", "quote: the quoted value is on one line of the page; numbers and unit equal"
+
+
 def check_rows(pdf, toml_path):
     """-> (rows [(key, status, reason)], fatal or None)"""
     err = D.check_file(pdf)
@@ -178,12 +233,20 @@ def check_rows(pdf, toml_path):
         inv.setdefault(pr, []).append(pdfp)
     rot = D.page_rotations(pdf, len(pages))
     heads = {i: find_headers(p) for i, p in enumerate(pages, 1)}
-    if not any(heads.values()):
-        return [], "no MIN/TYP/MAX table header found in the PDF (no clean text-layer table to check)"
+    quoted = {k: v for k, v in ((k, quote_verdict(r, pdf, pages, inv)) for k, r in params.items()) if v}
+    no_header = "no MIN/TYP/MAX table header found in the PDF (no clean text-layer table to check)"
+    if not any(heads.values()) and not quoted:
+        return [], no_header
     ylines, rules = {}, {}
     rows = []
     for key in sorted(params):
         row = params[key]
+        if key in quoted:
+            rows.append((key,) + quoted[key])
+            continue
+        if not any(heads.values()):
+            rows.append((key, "UNSURE", no_header))
+            continue
         if not any(k in row for k in ("min", "typ", "max")):
             rows.append((key, "UNSURE", "row has no min/typ/max number"))
             continue

@@ -129,6 +129,9 @@ def vin_uvlo_from_divider(r1, r2, r3, vuvlo):
 
 
 # INPUTS: {function name: {datasheet argument: component.toml param key}}. Every key must exist in component.toml.
+# Rows whose numbers a function holds in its code: calling it records them as read (eda.part).
+ROWS = {"ctmr_for_tsc": ["i_tmr_pullup_text", "v_tmr_sc"], "ctmr_latch": ["v_tmr_sc"]}
+
 INPUTS = {
     "t_drv_en": {"vbst_uvlor": "v_bst_uvlor", "i_bst": "i_bst"},
     "i_inrush": {},

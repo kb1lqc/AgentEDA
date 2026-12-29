@@ -402,3 +402,168 @@ def test_row_line_prefers_the_part_number_the_cite_names():
              words("XAL6060-682ME_ 6.8 18.90 20.80 18 9.2 7.0 9.0")]
     row = {"symbol": "Isat", "typ": 9.2, "name": "Isat", "cite": "DS p.1, specification table, XAL6060-682ME_, Isat"}
     assert [i for i, _ in review.find_row_lines(lines, row)] == [2]
+
+
+def test_score_cache_key_ignores_review_marks(tmp_path):
+    """A review mark changes no number, so it must not change the score cache key (docs/IMPROVEMENTS.md 27)."""
+    from eda import review
+    a = tmp_path / "a.toml"
+    b = tmp_path / "b.toml"
+    a.write_text('[param.x]\nmax = 1\n')
+    b.write_text('[param.x]\nmax = 1\nreviewed = "kb1lqc 2026-12-29 abcdef123456"\n')
+    assert review._unmarked(a) == review._unmarked(b)
+    b.write_text('[param.x]\nmax = 2\nreviewed = "kb1lqc 2026-12-29 abcdef123456"\n')
+    assert review._unmarked(a) != review._unmarked(b)
+
+
+def test_printed_numbers_and_the_match_column():
+    assert review._printed_numbers("VGS 5.32 7 8.48 V") == [5.32, 7.0, 8.48]
+    assert review._printed_numbers("\u00b115 %") == [-15.0, 15.0]
+    assert set(review._printed_numbers("-55 to 125, 1,000 h, 4,04")) >= {-55.0, 125.0, 1000.0, 4.04}
+    assert review._printed_numbers("0.8-0.9") == [0.8, 0.9]  # a range, not a minus sign
+    assert -0.3 in review._printed_numbers("EN to PGND \u20130.3 72 V")
+    line = lambda text, **kw: {"found": "line", "text": text, "differs": [], "more": False, **kw}  # noqa: E731
+    row = {"min": -0.3, "max": 72, "symbol": "VEN"}
+    assert review.row_match(row, line("VEN input \u20130.3 72 V")) == "OK"
+    assert review.row_match(row, line("VEN VIN = 12 V, VEN = 5 V \u20130.3 72 V")) == "OK"  # a condition is no second row
+    assert review.row_match(row, line("EN \u20130.3 65 V")) == "DIFF (max)"
+    assert review.row_match(row, line("VEN 72 \u20130.3 V")) == "UNSURE: numbers not in min/typ/max order"
+    assert review.row_match(row, line("VEN \u20130.3 72 V VEN \u20130.3 6 V")) == "UNSURE: two rows on one line"
+    assert review.row_match(row, line("x", more=True)) == "UNSURE: several lines match"
+    assert review.row_match(row, line("", found="whole page")) == "UNSURE: row not located"
+    cell = {"found": "exact cell", "text": "65", "differs": ["max"], "more": False}
+    assert review.row_match(row, cell) == "DIFF (max)"
+    assert review.short_verdict("UNSURE", "not independent: written by a script") == "not independent"
+    assert review.short_verdict("UNSURE", "not checked") == "not checked"
+    assert review.short_verdict("AGREE", "grid: x") == "AGREE"
+
+
+def test_pins_summary_counts_matches_mismatches_and_unread():
+    unread = ["row not read on the cited page"]
+    assert review.pins_summary(3, ({}, {})) == "3 pins, 3 match the pin table, mismatches: none"
+    got = review.pins_summary(3, ({}, {"2": ["type S, ours input"], "3": unread}))
+    assert got == "3 pins, 1 match the pin table, 1 not read by the script (UNSURE: 3), mismatches: pin 2: type S, ours input"
+    assert "read none of them: UNSURE" in review.pins_summary(2, ({}, {"1": unread, "2": unread}))
+    assert "not run" in review.pins_summary(2, None)
+
+
+def test_footprint_summary_lists_what_no_callout_checks():
+    calls = ["callouts ...", "maker's callout | ours | our value (mm) | check", "-- left half", "(R0.05) TYP | corner radius, pads 1-2 | 0.05 | OK",
+             "(0.79) | - | - | not compared"]
+    out = review.footprint_summary(calls, [("pad_w", ["w"], "1 to 2", 1.5, "OK")], [0.05, 0.1], True, "VERIFIED", [])
+    assert "| (R0.05) TYP | corner radius, pads 1-2 | 0.05 | OK |" in out and "| pad_w | w | 1 to 2 | 1.5 | OK |" in out
+    assert out[-1] == "callouts not compared: (0.79); corner radii of ours that no callout prints (mm): 0.1"
+    assert "no callout read" in review.footprint_summary([], [], [], True, "VERIFIED", [])[0]
+
+
+def _drawing(monkeypatch, tmp_path, rows):
+    """A page that prints only the letters (and one stray "1.2" of its table), and a two-pad footprint."""
+    words = lambda y, *ts: {"words": [(20 * i, y, 20 * i + 8, y + 8, t) for i, t in enumerate(ts)]}  # noqa: E731
+    page = {"w": 600, "h": 800, "lines": [words(100, "a", "b"), words(200, "1.2")]}
+    monkeypatch.setattr(review, "pdf_info", lambda pdf: {"pages": [page]})
+    monkeypatch.setattr(review, "row_page", lambda folder, row: ("x.pdf", 1, None))
+    monkeypatch.setattr(kicad, "measure", lambda fp, tol: ({"pad_gap": 2.2, "pad_w": 1.5}, {}))
+    monkeypatch.setattr(kicad, "pads", lambda fp: [])
+    monkeypatch.setattr(kicad, "arc_radii", lambda fp: [])
+    (tmp_path / "f.kicad_mod").write_text("")
+    return {"part": {"kicad_footprint": "f.kicad_mod"}, "land": {"pad_gap": "land_a", "pad_w": "land_b"}, "param": rows}
+
+
+def test_a_letter_only_drawing_takes_its_callouts_from_the_land_rows(tmp_path, monkeypatch):
+    row = lambda sym, lo, hi: {"symbol": sym, "min": lo, "max": hi, "cite": f"DS p.1, 2. Land Dimensions, 3.2x2.5, {sym}"}  # noqa: E731
+    data = _drawing(monkeypatch, tmp_path, {"land_a": row("a", 2.0, 2.4), "land_b": row("b", 1.0, 1.2)})
+    out = review.callout_table(tmp_path, data, "x.pdf", 1)
+    assert out[2:] == ["a = 2 to 2.4 | gap between pads | 2.2 | OK", "b = 1 to 1.2 | pad width | 1.5 | DIFF"]
+    data["param"]["land_b"]["symbol"] = ""  # not a letter drawing: the numbers on the page are read as before
+    assert review.callout_table(tmp_path, data, "x.pdf", 1)[-1] == "1.2 | - | - | not compared"
+
+
+# ---------------------------------------------------------------- next and preflight
+
+def queue(tmp_path, monkeypatch, text):
+    (tmp_path / "docs").mkdir(exist_ok=True)
+    (tmp_path / "docs" / "review_queue.toml").write_text(text)
+    monkeypatch.setattr(review, "ROOT", tmp_path)
+    monkeypatch.setattr(review, "used_scores", lambda blocks=None: {})
+
+
+def fake_rows(monkeypatch, tmp_path, refs):
+    """ranked() over made-up refs; a part's folder is its name."""
+    monkeypatch.setattr(review, "find", lambda name: (tmp_path / name, None))
+    monkeypatch.setattr(review, "ranked", lambda folders, scores, everything=False: [
+        (0 if r.split(":")[1] in ("pins", "footprint") else 1, r, "unreviewed", "", None)
+        for f in folders for r in refs if r.split(":")[0] == f.name])
+    monkeypatch.setattr(review.F, "needs", lambda folder: [])
+
+
+def test_next_gives_pins_then_footprint_then_six_rows(tmp_path, monkeypatch, capsys):
+    queue(tmp_path, monkeypatch, 'who = "me"\n[[item]]\npart = "A"\n[[item]]\npart = "B"\n')
+    refs = ["B:footprint", "B:pins"] + [f"B:r{i}" for i in range(8)]
+    fake_rows(monkeypatch, tmp_path, refs)
+    assert review.cmd_next([]) == 0
+    out = capsys.readouterr().out
+    assert "item 2 of 2, part B (who: me)" in out and "batch: B:pins\n" in out
+    assert "left in the queue: 10 rows, 0 requirements" in out
+    assert review.batches_of(review.due_rows([tmp_path / "B"], {}))[1:] == [
+        ["B:footprint"], [f"B:r{i}" for i in range(6)], ["B:r6", "B:r7"]]
+
+
+def test_next_takes_a_blocks_parts_before_its_requirements(tmp_path, monkeypatch, capsys):
+    queue(tmp_path, monkeypatch, '[[item]]\nblock = "Blk"\nraise = ["ask this"]\n')
+    (tmp_path / "blocks" / "Blk").mkdir(parents=True)
+    (tmp_path / "blocks" / "Blk" / "topology.toml").write_text("")
+    fake_rows(monkeypatch, tmp_path, ["P:r1"])
+    monkeypatch.setattr(review, "parts_used_by", lambda block=None, board=None: [tmp_path / "P"])
+    reqs = [(f"Blk:R{i}", "unreviewed", "s") for i in range(7)]
+    monkeypatch.setattr(review, "req_list_rows", lambda block=None, everything=False: reqs)
+    assert review.cmd_next([]) == 0
+    out = capsys.readouterr().out
+    assert "show: .venv/bin/python -m eda.review sheet P:r1" in out and "- ask this" in out
+    fake_rows(monkeypatch, tmp_path, [])
+    assert review.cmd_next([]) == 0
+    out = capsys.readouterr().out
+    assert "show: .venv/bin/python -m eda.review reqs Blk:R0 Blk:R1 Blk:R2 Blk:R3 Blk:R4\n" in out
+
+
+def test_next_without_a_queue_fails(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(review, "ROOT", tmp_path)
+    assert review.cmd_next([]) == 2 and "FAIL: no docs/review_queue.toml" in capsys.readouterr().out
+
+
+def test_classify_sheet_summaries():
+    ok = ("row", "1", "1", "OK", "AGREE", "line")
+    assert review.classify("line found: 'x'", ok, []) == ("READY", "")
+    bad = ("row", "1", "-", "UNSURE: row not located", "DISAGREE", "not found")
+    assert review.classify("", bad, []) == ("LOOK", "match UNSURE: row not located; xcheck DISAGREE; not found")
+    assert review.classify("", ("pins", "8 pins, 8 match the pin table, mismatches: none"), [])[0] == "READY"
+    assert review.classify("", ("pins", "2 pins, the script's pin-table check read none of them: UNSURE"), [])[0] == "LOOK"
+    clean = ["| 1.0 | pad width | 1 | OK |", "", "land check: VERIFIED",
+             "callouts not compared: none; corner radii of ours that no callout prints (mm): none"]
+    assert review.classify("", ("footprint", clean), []) == ("READY", "")
+    open_ = ["| 1.2 | - | - | not compared |", "land check: VERIFIED",
+             "callouts not compared: 1.2; corner radii of ours that no callout prints (mm): 0.05"]
+    assert review.classify("", ("footprint", open_), []) == (
+        "LOOK", "callouts not compared: 1.2; radii no callout prints (mm): 0.05")
+
+
+def test_preflight_reports_tool_errors_and_missing_pdfs_and_goes_on(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(review, "ROOT", tmp_path)
+    monkeypatch.setattr(review, "used_scores", lambda blocks=None: {})
+    fake_rows(monkeypatch, tmp_path, ["P:r1", "P:r2", "P:r3"])
+    monkeypatch.setattr(review.F, "needs", lambda folder: [("docs/datasheets/a.pdf", "u", "")])
+    monkeypatch.setattr(review.F, "fetch_one", lambda *a: ("NEEDS UPLOAD", "refused"))
+    monkeypatch.setattr(review, "resolve", lambda ref: (tmp_path / "P", ref.split(":")[1]))
+    monkeypatch.setattr(review, "missing_pdf", lambda folder, key: "a.pdf" if key == "r3" else None)
+
+    def item(folder, key):
+        if key == "r1":
+            raise ValueError("boom")
+        return ["label"], (1, 1, bytearray(3)), "line found: 'x'", ("row", "1", "1", "OK", "AGREE", "line"), ""
+    monkeypatch.setattr(review, "sheet_item", item)
+    monkeypatch.setattr(review, "sheet_blocks", lambda n, label, img: [img])
+    monkeypatch.setattr(review, "write_sheet", lambda *a: None)
+    assert review.cmd_preflight(["P"]) == 1
+    out = capsys.readouterr().out
+    assert "TOOL P:r1: ValueError: boom" in out and "NEEDS UPLOAD P:a.pdf: refused" in out
+    assert out.splitlines()[-1] == "PREFLIGHT: 1 READY, 0 LOOK, 1 TOOL, 1 NEEDS UPLOAD"
+    assert "READY P:r2" in (tmp_path / "out" / "review" / "preflight.md").read_text()

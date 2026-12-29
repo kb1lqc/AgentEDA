@@ -1,0 +1,32 @@
+# The engineer's review order, read by `eda.review next` (docs/CLI.md). Written only on the engineer's word.
+# Each [[item]] is a part (pins, footprint, then rows an analysis uses) or a block (the due rows of its parts, one part at a time,
+# then its requirements, five at a time).
+# What is done is not written here: `eda.review list` knows it. `raise` lines are put to the engineer when the item comes up.
+
+who = "kb1lqc"
+
+[[item]]
+part = "GCM32E"
+
+[[item]]
+part = "CKG57NX7R2A106M500JJ"
+
+[[item]]
+block = "LM65635Buck3V3"
+raise = [
+  "C_INHF (0.1 uF input capacitors) is not counted in CIN-RIPPLE, CIN-RMS, CIN-EFF (eda.counted; docs/IMPROVEMENTS.md 23). Rule: every fitted part counted, in the minimum and the maximum.",
+  "TON-MIN: the regulator's minimum on-time is specified at 36 V and 2.2 MHz; the block runs at 400 kHz.",
+  "The spread-spectrum term averages two typical values.",
+  "XAL6060 Irms and Isat are reference or typical values only (L-SAT, L-TEMP).",
+  "When to review the BOOT0 threshold formula STM32H723ZET6:io_vil_boot0_max (DS p.126), used by STM32H723Core BOOT-LOW (docs/IMPROVEMENTS.md 24).",
+]
+
+[[item]]
+block = "DP83826EthernetPort"
+
+[[item]]
+block = "HighSideSwitchMonitor"
+raise = [
+  "Includes the INA229 timing rows that STM32H723Core's SPI-READ and SPI-EDGE rest on.",
+  "Offer table reviews for ISC035N10NM5LF2's 65 rows (not needed for release).",
+]
