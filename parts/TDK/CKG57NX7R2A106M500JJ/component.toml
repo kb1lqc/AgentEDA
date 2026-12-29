@@ -132,6 +132,7 @@ conditions = ""
 cite       = "DS p.1, AEC-Q200, Yes"
 
 [param.c_dc_10v]
+reviewed = "kb1lqc 2026-12-29 b7bf9394814e"
 name       = "Capacitance change at 10 V DC (curve)"
 symbol     = "dC/C"
 kind       = "electrical"
@@ -144,6 +145,7 @@ curve      = true
 note       = "Read by eda.extract.curves from the drawn line. Typical, not a bound."
 
 [param.c_dc_16v]
+reviewed = "kb1lqc 2026-12-29 0011b43d1f34"
 name       = "Capacitance change at 16 V DC (curve)"
 symbol     = "dC/C"
 kind       = "electrical"
@@ -156,6 +158,7 @@ curve      = true
 note       = "Read by eda.extract.curves from the drawn line. Typical, not a bound."
 
 [param.c_dc_25v]
+reviewed = "kb1lqc 2026-12-29 4a017958b855"
 name       = "Capacitance change at 25 V DC (curve)"
 symbol     = "dC/C"
 kind       = "electrical"
@@ -168,6 +171,7 @@ curve      = true
 note       = "Read by eda.extract.curves from the drawn line. Typical, not a bound."
 
 [param.c_dc_30v]
+reviewed = "kb1lqc 2026-12-29 8c4fbd6bdb5b"
 name       = "Capacitance change at 30 V DC (curve)"
 symbol     = "dC/C"
 kind       = "electrical"
@@ -180,6 +184,7 @@ curve      = true
 note       = "Read by eda.extract.curves from the drawn line. Typical, not a bound."
 
 [param.c_dc_40v]
+reviewed = "kb1lqc 2026-12-29 bc47c230c6d6"
 name       = "Capacitance change at 40 V DC (curve)"
 symbol     = "dC/C"
 kind       = "electrical"
@@ -192,6 +197,7 @@ curve      = true
 note       = "Read by eda.extract.curves from the drawn line. Typical, not a bound."
 
 [param.c_dc_50v]
+reviewed = "kb1lqc 2026-12-29 accb40e8332e"
 name       = "Capacitance change at 50 V DC (curve)"
 symbol     = "dC/C"
 kind       = "electrical"
@@ -204,6 +210,7 @@ curve      = true
 note       = "Read by eda.extract.curves from the drawn line. Typical, not a bound."
 
 [param.c_dc_65v]
+reviewed = "kb1lqc 2026-12-29 bf59e2e98469"
 name       = "Capacitance change at 65 V DC (curve)"
 symbol     = "dC/C"
 kind       = "electrical"
@@ -216,6 +223,7 @@ curve      = true
 note       = "Read by eda.extract.curves from the drawn line. Typical, not a bound."
 
 [param.t_rise_1a]
+reviewed = "kb1lqc 2026-12-29 872fa2d609ab"
 name       = "Self-heating at 1 A rms and 1 MHz (curve)"
 symbol     = "dT"
 kind       = "thermal"
@@ -228,6 +236,7 @@ curve      = true
 note       = "The highest of the three lines (100 kHz red, 500 kHz blue, 1 MHz green), so it reads high at a lower frequency. Typical, not a bound."
 
 [param.t_rise_1a5]
+reviewed = "kb1lqc 2026-12-29 5591568ea32b"
 name       = "Self-heating at 1.5 A rms and 1 MHz (curve)"
 symbol     = "dT"
 kind       = "thermal"
@@ -240,6 +249,7 @@ curve      = true
 note       = "The highest of the three lines (100 kHz red, 500 kHz blue, 1 MHz green), so it reads high at a lower frequency. Typical, not a bound."
 
 [param.t_rise_2a]
+reviewed = "kb1lqc 2026-12-29 7b273ee3371a"
 name       = "Self-heating at 2 A rms and 1 MHz (curve)"
 symbol     = "dT"
 kind       = "thermal"
