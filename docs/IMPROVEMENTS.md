@@ -68,3 +68,6 @@ is deleted when it is done or declined. Numbers come from the script or page nam
 27. **Graph rows on review sheets.** A row read off a graph (`curve = true`, e.g. CKG57NX7R2A106M500JJ:c_dc_*) gets `row not located` and the whole page once per row
     (six rows: a 7218 px sheet). The sheet could re-read the curve with `eda.extract.curves` at the row's x, print match against that read, mark the point on the
     graph, and show a page that several rows cite only once.
+28. **False `match` OK from graph axis numbers.** On TDK's characterization sheet the PDF text puts the left-column values on the same lines as the graph tick
+    labels, so CKG57NX7R2A106M500JJ:tolerance (+/-20 %) matched "-20 ... 20" of the Temperature Characteristics axis, and rated_v found "Rated Voltage 0.01 -70".
+    A found line whose words are mostly a run of evenly spaced numbers (an axis) should not count; there `match` should say UNSURE.
