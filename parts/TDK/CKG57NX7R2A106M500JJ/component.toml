@@ -386,3 +386,6 @@ draw = "stacked_frame"
 [sources]
 "0900766b815e1023.pdf" = { url = "https://nonprod.docs.rs-online.com/98f0/0900766b815e1023.pdf", sha256 = "e7d3bbd2a1c74ec023a17aba666ca849eb1463e9145b5d363b0b92bcaa6c504c" }
 "mlcc_automotive_megacap_en.pdf" = { url = "https://product.tdk.com/system/files/dam/doc/product/capacitor/ceramic/mlcc/catalog/mlcc_automotive_megacap_en.pdf", sha256 = "0d908790222b7e64d9f878c7dabf0ab9db1d36e41d9cbdf5254537285ab44919" }
+
+[pins]
+reviewed = "kb1lqc 2026-12-29 a17a37fd68cf"
