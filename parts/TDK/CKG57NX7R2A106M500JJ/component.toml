@@ -2,7 +2,7 @@
 # Sheets: the characterization sheet of this part (datasheet_file, supplied by the engineer), TDK's automotive MEGACAP catalog of December 2026
 #   (supplied by the engineer) and TDK specification C-MEGA-d of August 2017 for the CKG series, commercial grade (an RS Components copy), the only one
 #   found that prints the land pattern and the self-heating rule. TDK asks for the delivery specification of the automotive part: not on hand (open item).
-# Symbol: the capacitor symbol of this library (GCM32E). Footprint drawn by script to the midpoints of TDK's land table. 3D model drawn by `eda.step draw` from the rows below, in the form of TDK's structure drawing (0900766b815e1023.pdf, DS p.9).
+# Symbol: the capacitor symbol of this library (GCM32E). Footprint drawn by script to the midpoints of TDK's land table. 3D model drawn by `eda.step draw` from the rows below, in the form of TDK's structure drawing (0900766b815e1023.pdf, DS PDF p.9).
 # The curves are TYPICAL and are never a bound: tolerance and temperature go on top. Values were read by eda.extract.curves from the drawn lines.
 
 [part]
@@ -259,7 +259,7 @@ scope      = "na"
 max        = 20
 unit       = "degC"
 conditions = "AC or pulse load; the surface stays below the maximum operating temperature too"
-cite       = "DS p.11 (0900766b815e1023.pdf), 11. Caution, 2-1 2), below 20 degC"
+cite       = "DS PDF p.11 (0900766b815e1023.pdf), 11. Caution, 2-1 2), below 20 degC"
 unchecked  = "depends on the ripple current, not a DC net voltage; owner: module"
 note       = "Printed page 10, from the commercial grade specification C-MEGA-d of the same CKG series."
 
@@ -271,7 +271,7 @@ scope      = "na"
 max        = 250
 unit       = "degC"
 conditions = "at the metal cap surface; reflow soldering only"
-cite       = "DS p.10 (0900766b815e1023.pdf), 10. Soldering condition, 250 degC or less"
+cite       = "DS PDF p.10 (0900766b815e1023.pdf), 10. Soldering condition, 250 degC or less"
 unchecked  = "assembly, not a net voltage: above it the solder joint of the metal frame may melt; owner: assembly"
 note       = "Also p.16, 5-2 3). From the commercial grade specification C-MEGA-d of the same CKG series."
 
@@ -283,7 +283,7 @@ scope      = "na"
 text       = "The capacitors have aging in the capacitance: no rate printed"
 unit       = ""
 conditions = ""
-cite       = "DS p.20 (0900766b815e1023.pdf), 11. Caution, 10 Capacitance aging"
+cite       = "DS PDF p.20 (0900766b815e1023.pdf), 11. Caution, 10 Capacitance aging"
 note       = "From the commercial grade specification C-MEGA-d of the same CKG series. Open item: ask TDK for the rate."
 
 [param.land_a]
@@ -295,7 +295,7 @@ min        = 3.9
 max        = 4.3
 unit       = "mm"
 conditions = "Reflow soldering, CKG57N"
-cite       = "DS p.12 (0900766b815e1023.pdf), 3 Designing P.C. board, 3) recommended land dimensions, CKG57N, A"
+cite       = "DS PDF p.12 (0900766b815e1023.pdf), 3 Designing P.C. board, 3) recommended land dimensions, CKG57N, A"
 note       = "Printed page 11, from the commercial grade specification C-MEGA-d; the case size CKG57N is the same."
 
 [param.land_b]
@@ -307,7 +307,7 @@ min        = 1.5
 max        = 2.0
 unit       = "mm"
 conditions = "Reflow soldering, CKG57N"
-cite       = "DS p.12 (0900766b815e1023.pdf), 3 Designing P.C. board, 3) recommended land dimensions, CKG57N, B"
+cite       = "DS PDF p.12 (0900766b815e1023.pdf), 3 Designing P.C. board, 3) recommended land dimensions, CKG57N, B"
 note       = "Printed page 11, from the commercial grade specification C-MEGA-d; the case size CKG57N is the same."
 
 [param.land_c]
@@ -319,7 +319,7 @@ min        = 4.5
 max        = 5.0
 unit       = "mm"
 conditions = "Reflow soldering, CKG57N"
-cite       = "DS p.12 (0900766b815e1023.pdf), 3 Designing P.C. board, 3) recommended land dimensions, CKG57N, C"
+cite       = "DS PDF p.12 (0900766b815e1023.pdf), 3 Designing P.C. board, 3) recommended land dimensions, CKG57N, C"
 note       = "Printed page 11, from the commercial grade specification C-MEGA-d; the case size CKG57N is the same."
 
 [param.length]

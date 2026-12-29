@@ -62,3 +62,6 @@ is deleted when it is done or declined. Numbers come from the script or page nam
     `mpn()` in the resistor calc.py files writes resistance ranges without naming a row.
 25. **`eda.counted` gaps (verifier, 2026-12-29).** NOT READ resistors (R_TMR, R_DAMP) are no finding; two roles of one MPN count as read when one is;
     a role-wide exclusion hides later gaps.
+26. **Preflight should catch a cite whose page is the wrong kind.** CKG57NX7R2A106M500JJ's six cites to the RS copy of TDK's specification gave PDF pages as `DS p.<n>`
+    (printed pages), so the land sheet showed printed p.12 instead of p.11 (fixed 2026-12-29 by writing `DS PDF p.<n>`). A check that the cite's own words are on the resolved
+    page, and on PDF page n when they are not, would turn this into a TOOL line before a session.
