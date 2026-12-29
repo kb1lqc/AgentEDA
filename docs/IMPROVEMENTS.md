@@ -65,3 +65,6 @@ is deleted when it is done or declined. Numbers come from the script or page nam
 26. **Preflight should catch a cite whose page is the wrong kind.** CKG57NX7R2A106M500JJ's six cites to the RS copy of TDK's specification gave PDF pages as `DS p.<n>`
     (printed pages), so the land sheet showed printed p.12 instead of p.11 (fixed 2026-12-29 by writing `DS PDF p.<n>`). A check that the cite's own words are on the resolved
     page, and on PDF page n when they are not, would turn this into a TOOL line before a session.
+27. **Graph rows on review sheets.** A row read off a graph (`curve = true`, e.g. CKG57NX7R2A106M500JJ:c_dc_*) gets `row not located` and the whole page once per row
+    (six rows: a 7218 px sheet). The sheet could re-read the curve with `eda.extract.curves` at the row's x, print match against that read, mark the point on the
+    graph, and show a page that several rows cite only once.
