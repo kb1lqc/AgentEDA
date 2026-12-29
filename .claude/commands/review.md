@@ -71,7 +71,10 @@ The engineer's standing rules for a session:
 4. Ask which rows are OK. "OK", "verified", "correct" or "approved" count only when they name rows or say "all of
    those" about the list you just showed; a bare "correct" stamps nothing, so ask which rows. Restate the exact rows,
    then for exactly those rows, and no others, run one plain command (no
-   `cd`, `&&`, `;` or pipe): `.venv/bin/python -m eda.review mark <Ref> <Ref> ... --who <login>`. Ask once for their
+   `cd`, `&&`, `;` or pipe): `.venv/bin/python -m eda.review mark <Ref>@<hash12> <Ref>@<hash12> ... --who <login>`. Each `<hash12>` is the one the engineer was shown with
+   that row: the `hash` column of the `sheet` or `reqs` table (pins and footprint: the `<Ref>@<hash12>` head of their lines). Never take it from a
+   later command, from `next`'s batch line for a row not shown since, or from the files. A `FAIL: <Ref> changed since it was shown` marks nothing:
+   show the row again and ask again. Ask once for their
    login (or use the `who` of the queue, the login they gave); never guess it. The permission prompt that appears is their approval: do not work around it. If they
    decline, nothing is stamped.
 5. Run `eda.review list` again and report the remaining count, and anything the engineer did not name. Before committing marks alone, run

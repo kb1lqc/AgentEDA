@@ -155,7 +155,8 @@ class TestQuotedValue(unittest.TestCase):
         table = [(40, 100, 9, "Temp. coeff. or Cap. Change"), (250, 100, 9, "Temp. Range"),
                  (40, 115, 9, "-15 to 15 %"), (250, 115, 9, "-55 to 125 degC"), (400, 115, 9, "25 degC"),
                  (40, 160, 9, "Rated voltage"), (250, 160, 9, "16 V"), (40, 175, 9, "Surge voltage"), (250, 175, 9, "16 V"),
-                 (40, 200, 9, "TCR 50 ppm")]
+                 (40, 200, 9, "TCR 50 ppm"),
+                 (40, 230, 9, "Table 2 Storage"), (40, 245, 9, "-40 to 85 degC")]
         cls.pdf.write_bytes(fx.build_pdf([filler + table[:0] + [(300, 760, 9, "1")], filler + table + [(300, 760, 9, "2")],
                                           filler + [(300, 760, 9, "3")], filler + [(300, 760, 9, "4")]]))
 
@@ -174,8 +175,18 @@ class TestQuotedValue(unittest.TestCase):
         self.assertEqual(self.status(symbol="", min=-15, max=15), "AGREE")
 
     def test_disagree_when_a_number_differs_from_the_page(self):
-        for kw in ({"min": -15, "max": 22}, {"min": 15, "max": 15}, {"max": 15}, {"min": -15, "typ": 0, "max": 15}):
+        for kw in ({"min": -15, "max": 22}, {"min": 15, "max": 15}, {"max": 15}):
             self.assertEqual(self.status(**kw), "DISAGREE", kw)
+
+    def test_a_number_the_quote_does_not_name_is_not_compared(self):
+        self.assertEqual(self.status(min=-15, typ=0, max=15), "UNSURE")
+
+    def test_unsure_when_the_value_is_outside_the_cited_table(self):
+        # "55 to 125 degC" printed once, under another table's title and far from the cited column header
+        cite = "DS p.2 (ds.pdf), Rated Value, Temp. coeff. or Cap. Change (-40 to 85 degC)"
+        self.assertEqual(self.status(unit="degC", cite=cite, min=-40, max=85), "UNSURE")
+        inside = "DS p.2 (ds.pdf), Rated Value, Temp. Range (-55 to 125 degC)"
+        self.assertEqual(self.status(unit="degC", cite=inside, min=-55, max=125), "AGREE")
 
     def test_never_agree_when_the_page_does_not_print_the_quote_once(self):
         for quote in ("-22 to 22 %", "15 to 15 %", "16 V"):

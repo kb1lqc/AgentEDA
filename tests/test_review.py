@@ -34,8 +34,30 @@ def test_ranked_pins_footprint_then_used_then_rest(ina):
     assert all(r[2] != "reviewed" for r in rows)
 
 
+def at(folder, key):
+    """"<key>@<hash12>" as a command that shows the row prints it."""
+    return f"{key}@{review_rows(folder)[key]['hash'][:12]}"
+
+
+def req_at(folder, rid):
+    return f"{rid}@{review.req_rows(folder)[rid]['hash'][:12]}"
+
+
+def test_mark_needs_the_hash_that_was_shown(ina, capsys):
+    f = ina / "component.toml"
+    before = f.read_text()
+    now = review_rows(ina)["vs_abs"]["hash"][:12]
+    fp = f"INA229AIDGS:{at(ina, 'footprint')}"
+    assert review.cmd_mark([fp, "INA229AIDGS:vs_abs", "--who", "tester"]) == 1
+    assert "FAIL: INA229AIDGS:vs_abs has no @<hash12>" in capsys.readouterr().out
+    assert review.cmd_mark([fp, "INA229AIDGS:vs_abs@000000000000", "--who", "tester"]) == 1
+    out = capsys.readouterr().out
+    assert f"FAIL: INA229AIDGS:vs_abs changed since it was shown (shown 000000000000, now {now}): show it again" in out
+    assert f.read_text() == before  # one bad ref: nothing is written for any
+
+
 def test_mark_writes_current_hash(ina, capsys):
-    assert review.cmd_mark(["INA229AIDGS:footprint", "--who", "tester"]) == 0
+    assert review.cmd_mark([f"INA229AIDGS:{at(ina, 'footprint')}", "--who", "tester"]) == 0
     assert review_rows(ina)["footprint"]["state"] == "reviewed"
     assert review.cmd_mark(["INA229AIDGS:footprint"]) == 2  # no who
     with pytest.raises(KeyError):
@@ -239,7 +261,8 @@ def test_table_mark_without_the_datasheet_writes_nothing(tbl, capsys):
 
 
 def test_mark_several_rows_writes_each_file_once(ina, capsys):
-    assert review.cmd_mark(["INA229AIDGS:footprint", "INA229AIDGS:vs_abs", "--who", "tester"]) == 0
+    refs = [f"INA229AIDGS:{at(ina, k)}" for k in ("footprint", "vs_abs")]
+    assert review.cmd_mark([*refs, "--who", "tester"]) == 0
     rows = review_rows(ina)
     assert rows["footprint"]["state"] == rows["vs_abs"]["state"] == "reviewed"
     assert capsys.readouterr().out.strip().endswith("PASS: 2 marks written")
@@ -296,7 +319,7 @@ def test_show_requirement_resolves_its_limit(blk, capsys):
 def test_mark_requirement_writes_only_its_mark(blk, capsys):
     from eda.part import mark_state, read_toml, row_hash
     before = (blk / "requirements.toml").read_text()
-    assert review.cmd_mark(["B1:R-ONE", "B1:R-TWO", "--who", "eng"]) == 0
+    assert review.cmd_mark([f"B1:{req_at(blk, 'R-ONE')}", f"B1:{req_at(blk, 'R-TWO')}", "--who", "eng"]) == 0
     assert "PASS: 2 marks written" in capsys.readouterr().out
     text = (blk / "requirements.toml").read_text()
     assert text.startswith("# A block's requirements: a comment that must survive a mark.")
@@ -314,12 +337,13 @@ def test_a_requirement_gets_a_table_and_never_a_picture(blk, capsys):
     assert not list(blk.parent.parent.rglob("*.png"))
     assert review.cmd_reqs(["B1"]) == 0
     out = capsys.readouterr().out.splitlines()
-    assert out[2] == "| 1 | R-ONE | First | 1.0 V | a number in requirements.toml | - | no analysis |"
-    assert out[3] == "| 2 | R-TWO | Second | 5.0 V | design value: rail max, DESIGN CHOICE | - | no analysis |"
+    h1, h2 = (review.req_rows(blk)[r]["hash"][:12] for r in ("R-ONE", "R-TWO"))
+    assert out[2] == f"| 1 | R-ONE | First | 1.0 V | a number in requirements.toml | - | no analysis | {h1} |"
+    assert out[3] == f"| 2 | R-TWO | Second | 5.0 V | design value: rail max, DESIGN CHOICE | - | no analysis | {h2} |"
     assert review.cmd_reqs(["B1:R-TWO"]) == 0
     assert "| 1 | R-TWO |" in capsys.readouterr().out
     assert review.cmd_reqs(["B1:R-NONE"]) == review.cmd_reqs(["B2"]) == 2
-    assert review.cmd_mark(["B1:R-ONE", "--who", "eng"]) == 0
+    assert review.cmd_mark([f"B1:{req_at(blk, 'R-ONE')}", "--who", "eng"]) == 0
     capsys.readouterr()
     assert review.cmd_reqs(["B1"]) == 0  # a bare block: only what is not reviewed
     assert "R-ONE" not in capsys.readouterr().out

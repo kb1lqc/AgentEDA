@@ -111,7 +111,7 @@ Which of these are OK?
 
 > the pin table and the footprint are OK, including pin 4 as an input
 
-Stamping 2 rows as reviewed by <your login>: INA821IDGK:pins, INA821IDGK:footprint.
+Stamping 2 rows as reviewed by <your login>, as shown: INA821IDGK:pins@<hash>, INA821IDGK:footprint@<hash>.
 [permission prompt: run the stamp command?]   <- your approval here is the stamp
 MARKED INA821IDGK:pins ...   PASS: 2 marks written
 ```

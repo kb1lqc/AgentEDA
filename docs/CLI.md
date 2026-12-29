@@ -351,12 +351,12 @@ state, the `[design]` value and its basis, or the number written), the worst mar
 (`eda.report`), each input with its min / typ / max, its span of the margin, library row and review state, and the
 library rows the analysis reads that are not reviewed. `sheet` refuses a requirement,
 because there is no page to compare. `.venv/bin/python -m eda.review reqs <Block>` prints what the engineer reviews instead, a Markdown table of the
-requirements not reviewed yet (or of the `<Block>:<REQ-ID>` refs named): id, statement, limit, where the limit comes from, worst margin, result.
+requirements not reviewed yet (or of the `<Block>:<REQ-ID>` refs named): id, statement, limit, where the limit comes from, worst margin, result, hash (for `mark`).
 Under it, per requirement, comes what the margin is made of (`eda.buildup`): every datasheet row and `[design]` value that its function reaches in `analysis.py`, with
 its min / typ / max, the row's own conditions (the table-wide header sentences are cut), cite, review state or basis; a `total:` line (worst margin against the
 limit, PASS or FAIL); a line that says whether every datasheet row used, the limit's included, is reviewed (or names those that are not); and its section of
 `ANALYSIS.md`. A read whose key is only known while the code runs is listed as written, and is not counted in the review line.
-`mark` writes `reviewed = "<who> <date> <hash12>"` into that `[[req]]` row of `requirements.toml` (a text edit:
+`mark <Block>:<REQ-ID>@<hash12>` (the `hash` column of `reqs`) writes `reviewed = "<who> <date> <hash12>"` into that `[[req]]` row of `requirements.toml` (a text edit:
 comments stay; the file must re-read differing only in the mark), and any edit to the row makes the mark stale.
 ```
 .venv/bin/python -m eda.review show HighSideSwitchMonitor:DIFF-SHORT
@@ -409,15 +409,15 @@ sheet: out/review/sheet-tps48000qdgxq1-1.png
 ```
 After the `sheet:` lines the command prints what the engineer reads under the picture, so the picture need not be opened to write it:
 ```
-| # | Ref | ours | datasheet | match | xcheck | found |
-|---|---|---|---|---|---|---|
-| 1 | GCM32E:tc_x7r | -15 / - / 15 % | -15 to 15 % -55 to 125℃ 25℃ DC 16V 22μF +/-20% -55 to 125℃ Reflow | OK | AGREE | line |
+| # | Ref | ours | datasheet | match | xcheck | found | hash |
+|---|---|---|---|---|---|---|---|
+| 1 | GCM32E:tc_x7r | -15 / - / 15 % | -15 to 15 % -55 to 125℃ 25℃ DC 16V 22μF +/-20% -55 to 125℃ Reflow | OK | AGREE | line | ff0abd6efc85 |
 
-#1 GCM32E:pins: 2 pins, the script's pin-table check read none of them: UNSURE, compare every pin by eye
+#1 GCM32E:pins@b78130ca19ed: 2 pins, the script's pin-table check read none of them: UNSURE, compare every pin by eye
 ```
 `found` is `exact cell`, `line`, `whole page` or `not found`. `match` compares the stored `min / typ / max` with the numbers of that cell or line only: `OK` when
 each is printed there with its sign, `DIFF (<keys>)` when one is not, `UNSURE: <why>` when nothing exact was found (whole page, not found, several lines match) or the
-line does not say which number is which (two rows on one line, numbers out of min/typ/max order, stated against a pin, no number). `xcheck` is `table_xcheck`'s
+line does not say which number is which (two rows on one line, numbers out of min/typ/max order, stated against a pin, no number), or `UNSURE: number also a condition` when a stored number is printed only as a test condition (after `=` or `at`, or a number of the row's own `conditions`). `xcheck` is `table_xcheck`'s
 verdict on the PDF the row's cite names: `AGREE`, `DISAGREE`, `UNSURE`, `not independent` (a script wrote the row from the same text layer) or `not checked`
 (family-variant rows). A row needs a look when `match` is not `OK` or `xcheck` is `DISAGREE`. On a `line`, `OK` does not say the numbers are in the right column.
 
@@ -428,7 +428,7 @@ table it cannot read, the pins are compared by eye.
 (`quantity | datasheet row | datasheet | ours | check`), the land check, and a last line with every `not compared` callout and every corner radius of ours that
 no callout prints:
 ```
-#1 XAL6060:footprint:
+#1 XAL6060:footprint@<hash12>:
 | maker's callout | ours | our value (mm) | check |
 |---|---|---|---|
 | 0.159 | inch: the mm callout 4,04 under it | - | - |
@@ -480,9 +480,10 @@ rows in text (Ref, stored values, verdict, anything you saw differ) and ask whic
 the engineer's approval at the permission prompt is the stamp (the guard in section 9 forces that prompt). Pass
 `--who` with the engineer's login (ask once per session), never a guess:
 ```
-.venv/bin/python -m eda.review mark INA821IDGK:pins INA821IDGK:footprint INA821IDGK:vs_abs --who <login>
+.venv/bin/python -m eda.review mark INA821IDGK:pins@<hash12> INA821IDGK:footprint@<hash12> INA821IDGK:vs_abs@<hash12> --who <login>
 ```
-It writes `reviewed = "your-login <today> <hash12>"` into each table and prints `MARKED <Ref> = "..."` per row, then
+Each `<hash12>` is the row's hash as the engineer was shown it (`sheet`'s `hash` column or `<Ref>@<hash12>` head, `show`'s `hash`, `reqs`' column). A Ref with no hash, or whose row changed since, fails with `FAIL: <Ref> changed since it was shown (shown <h>, now <h>): show it
+again` (or `has no @<hash12>`), and nothing is marked for any Ref. It writes `reviewed = "your-login <today> <hash12>"` into each table and prints `MARKED <Ref> = "..."` per row, then
 `PASS: <n> marks written`. Every Ref is checked first, so one typo marks nothing. `--who` can be replaced by the
 environment variable `AGENTEDA_WHO`.
 

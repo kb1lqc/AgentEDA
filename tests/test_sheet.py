@@ -175,17 +175,20 @@ def synthetic(tmp_path, monkeypatch):
 
 
 def test_sheet_finds_the_row_line_and_writes_one_picture(tmp_path, monkeypatch, capsys):
-    synthetic(tmp_path, monkeypatch)
+    d = synthetic(tmp_path, monkeypatch)
+    hashes = {k: review.review_rows(d)[k]["hash"][:12] for k in ("vos", "ghost", "pins")}
     assert review.cmd_sheet(["X:vos", "X:ghost", "X:pins"]) == 0
     out = capsys.readouterr().out.splitlines()
     assert out[0].startswith("1 | X:vos | line found: 'VOS Input offset voltage - 10 35")
     assert out[1].startswith("2 | X:ghost | row line not found;")
     assert out[2].startswith("3 | X:pins | pin table: p.4")
     assert out[3] == "sheet: out/review/sheet-x-1.png"
-    assert out[5] == "| # | Ref | ours | datasheet | match | xcheck | found |"
+    assert out[5] == "| # | Ref | ours | datasheet | match | xcheck | found | hash |"
     assert out[7].startswith("| 1 | X:vos | - / 10 / 35 uV | VOS Input offset voltage")
-    assert out[8].startswith("| 2 | X:ghost | ") and "| UNSURE: row not located |" in out[8] and out[8].endswith("| not found |")
-    assert out[10] == "#3 X:pins: 1 pins, the script's pin-table check read none of them: UNSURE, compare every pin by eye"
+    assert out[7].endswith(f"| line | {hashes['vos']} |")
+    assert out[8].startswith("| 2 | X:ghost | ") and "| UNSURE: row not located |" in out[8]
+    assert out[8].endswith(f"| not found | {hashes['ghost']} |")
+    assert out[10] == f"#3 X:pins@{hashes['pins']}: 1 pins, the script's pin-table check read none of them: UNSURE, compare every pin by eye"
     w, h, px = read_png(tmp_path / "out" / "review" / "sheet-x-1.png")
     assert w >= 1200 and h > 300 and bytes(S.RED) in px  # the found line is outlined
 
@@ -211,3 +214,16 @@ def test_rows_go_six_to_a_picture(tmp_path, monkeypatch, capsys):
     assert review.cmd_sheet(["X:vos"] * 7 + ["--name", "Big Batch"]) == 0
     out = capsys.readouterr().out
     assert "sheet: out/review/sheet-big-batch-1.png" in out and "sheet: out/review/sheet-big-batch-2.png" in out
+
+
+def test_a_stored_number_printed_only_as_a_test_condition_is_unsure():
+    def line(text):
+        return {"found": "line", "text": text, "differs": [], "more": False}
+    row = {"typ": 25, "max": 40, "conditions": "TA = 25 degC"}
+    text = "IQ Quiescent current VIN = 12 V, TA = 25 degC 30 40 uA"
+    assert review.row_match(row, line(text)) == "UNSURE: number also a condition"  # typ 25 was "OK" from the condition
+    assert review.row_match({"typ": 12}, line("IQ at VIN = 12 V 30 uA")) == "UNSURE: number also a condition"
+    assert review.row_match({"typ": 25}, line("IQ 25 degC 30 uA") | {}) == "OK"  # no condition stated: as before
+    assert review.row_match({"typ": 25, "conditions": "25 degC"}, line("IQ 25 degC 30 uA")) == "UNSURE: number also a condition"
+    assert review.row_match({"typ": 30, "max": 40, "conditions": "TA = 25 degC"}, line(text)) == "OK"
+    assert review.row_match({"typ": 25, "conditions": "TA = 25 degC"}, line("IQ TA = 25 degC 25 uA")) == "OK"  # in the value column too

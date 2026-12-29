@@ -55,8 +55,10 @@
         review state, or the design value's basis), worst margin and PASS or FAIL. A bare <Block> gives those not reviewed.
         Then per requirement what the margin is made of (eda.buildup): every datasheet row and design value the analysis reads for it,
         with cite, review state and basis, and its math from ANALYSIS.md.
-    python -m eda.review mark <Ref> [<Ref> ...] [--who <login>]
-        The engineer's decision: run only for rows they named OK in chat (the permission prompt is their approval). Writes `reviewed = "<who> <YYYY-MM-DD> <hash12>"` over each row's current content.
+    python -m eda.review mark <Ref>@<hash12> [<Ref>@<hash12> ...] [--who <login>]
+        The engineer's decision: run only for rows they named OK in chat (the permission prompt is their approval). <hash12> is the row's hash
+        as `sheet`, `show`, `reqs` or `next` printed it. FAIL, writing nothing for any Ref, when one has no hash or the row's hash is now
+        another (it changed since it was shown). Writes `reviewed = "<who> <YYYY-MM-DD> <hash12>"` into each row.
         who: --who, else $AGENTEDA_WHO.
     python -m eda.review mark <Value> --table <title> --hash <hash12> [--who <login>]
         The engineer's decision on a whole table they named OK in chat, after `show --table`: marks each row of it,
@@ -391,10 +393,11 @@ def cmd_reqs(refs):
     if not todo:
         print("every requirement is reviewed")
         return 0
-    print("| # | Requirement | What it checks | Limit | Limit from | Worst margin | Result |")
-    print("|" + "---|" * 7)
+    print("| # | Requirement | What it checks | Limit | Limit from | Worst margin | Result | hash |")
+    print("|" + "---|" * 8)
     for n, (d, rid) in enumerate(todo, 1):
-        print("| " + " | ".join(str(c).replace("|", "\\|") for c in [n, *req_cells(d, rid)]) + " |")
+        cells = [n, *req_cells(d, rid), req_rows(d)[rid]["hash"][:12]]
+        print("| " + " | ".join(str(c).replace("|", "\\|") for c in cells) + " |")
     shown = set()
     for d, rid in todo:
         print("\n".join(req_buildup(d, rid, shown)))
@@ -1078,17 +1081,46 @@ def row_crop(pdf, pn, row):
     return S.stack(parts, gap=3), how, {"found": "line", "text": text, "differs": [], "more": len(hits) > 1}
 
 
-def _printed_numbers(text):
-    """The numbers a datasheet line or cell prints, in printed order: "1,000" is 1000, "4,04" is 4.04, a hyphen after a digit is a
-    range and no sign, and a plus-minus number counts with both signs (the minus first)."""
+# a number that states a test condition: after "=", "<", ">" or "at" ("VIN = 12 V", "at 25 degC", "TA = -40 to 125 degC")
+_COND = re.compile(r"(?:[=<>\u2264\u2265]|(?<![A-Za-z])at(?![A-Za-z]))\s*(?:\u00b1\s*|[-+])?\d*\.?\d+"
+                   r"(?:\s*[A-Za-z\u00b0\u00b5\u03bc\u2126\u03a9\u2103]{0,4}\s*(?:to|\.\.)\s*[-+]?\d*\.?\d+)?", re.I)
+
+
+def _number_tokens(text):
+    """[(values, is in a test condition)] of the numbers a datasheet line or cell prints, in printed order: "1,000" is 1000, "4,04" is
+    4.04, a hyphen after a digit is a range and no sign, and a plus-minus number counts with both signs (the minus first)."""
     t = T.norm_minus(text).replace("\u2010", "-").replace("\u2011", "-").replace("+/-", "\u00b1")
     t = re.sub(r"(\d),(\d{3})(?!\d)", r"\1\2", t)
     t = re.sub(r"(\d),(\d)", r"\1.\2", t)
+    spans = [m.span() for m in _COND.finditer(t)]
     out = []
     for m in re.finditer(r"(?<![A-Za-z_\d.])(\u00b1\s*|[-+])?(\d*\.?\d+)", t):
         sign, v = (m[1] or "").strip(), float(m[2])
-        out += [-v, v] if sign == "\u00b1" else [-v if sign == "-" else v]
+        values = [-v, v] if sign == "\u00b1" else [-v if sign == "-" else v]
+        out.append((values, any(a <= m.start(2) < b for a, b in spans)))
     return out
+
+
+def _printed_numbers(text):
+    """The numbers a datasheet line or cell prints, in printed order (_number_tokens)."""
+    return [v for values, _ in _number_tokens(text) for v in values]
+
+
+def _value_numbers(text, conditions):
+    """The printed numbers of a line without those that are test conditions: the ones in a condition pattern, and for each number of the
+    row's own conditions text the leftmost occurrence on the line not already taken."""
+    tokens = _number_tokens(text)
+    keep = [not cond for _, cond in tokens]
+    taken = [values for values, cond in tokens if cond]
+    for values, _ in _number_tokens(conditions):
+        had = next((x for x in taken if set(x) & set(values)), None)
+        if had is not None:
+            taken.remove(had)
+            continue
+        i = next((i for i, (x, _) in enumerate(tokens) if keep[i] and set(x) & set(values)), None)
+        if i is not None:
+            keep[i] = False
+    return [v for (values, _), k in zip(tokens, keep) if k for v in values]
 
 
 def _two_rows(symbol, text):
@@ -1102,7 +1134,8 @@ def _two_rows(symbol, text):
 
 def row_match(row, hit):
     """"OK", "DIFF (<keys>)" or "UNSURE: <why>" of a stored row's numbers against the numbers of what row_crop found, whatever the
-    cross-check says. UNSURE only when nothing exact was found or the line does not say which number is which."""
+    cross-check says. UNSURE only when nothing exact was found, the line does not say which number is which, or it prints a stored
+    number only as a test condition."""
     if hit["found"] not in ("exact cell", "line"):
         return "UNSURE: row not located"
     if hit["more"]:
@@ -1120,6 +1153,9 @@ def row_match(row, hit):
     differs = [k for k, v in nums.items() if not any(same(v, p) for p in seen)]
     if differs:
         return f"DIFF ({', '.join(differs)})"
+    seen = _value_numbers(hit["text"], str(row.get("conditions", "")))
+    if any(not any(same(v, p) for p in seen) for v in nums.values()):
+        return "UNSURE: number also a condition"
     if _two_rows(row.get("symbol"), hit["text"]):
         return "UNSURE: two rows on one line"
     rest = iter(seen)
@@ -1602,19 +1638,19 @@ def footprint_summary(calls, table, arcs, mapped, state, findings):
     return out
 
 
-def print_summary(items):
-    """The table to paste under the picture: items = [(number, ref, summary)]."""
+def print_summary(items, hashes):
+    """The table to paste under the picture: items = [(number, ref, summary)]; hashes {ref: hash12 of what was shown}, for `mark`."""
     rows = [(n, ref, s) for n, ref, s in items if s[0] == "row"]
     if rows:
-        print("\n" + _md(["#", "Ref", "ours", "datasheet", "match", "xcheck", "found"]))
-        print("|---|---|---|---|---|---|---|")
+        print("\n" + _md(["#", "Ref", "ours", "datasheet", "match", "xcheck", "found", "hash"]))
+        print("|---|---|---|---|---|---|---|---|")
         for n, ref, (_, ours, sheet, match, xcheck, found) in rows:
-            print(_md([n, ref, ours, sheet if len(sheet) <= 110 else sheet[:107] + "...", match, xcheck, found]))
+            print(_md([n, ref, ours, sheet if len(sheet) <= 110 else sheet[:107] + "...", match, xcheck, found, hashes[ref]]))
     for n, ref, s in items:
         if s[0] == "pins":
-            print(f"\n#{n} {ref}: {s[1]}")
+            print(f"\n#{n} {ref}@{hashes[ref]}: {s[1]}")
         elif s[0] == "footprint":
-            print("\n".join(["", f"#{n} {ref}:", *s[1]]))
+            print("\n".join(["", f"#{n} {ref}@{hashes[ref]}:", *s[1]]))
 
 
 def sheet_item(folder, key):
@@ -1670,7 +1706,7 @@ def cmd_sheet(args):
         print("usage: python -m eda.review sheet <Ref> [<Ref> ...] [--name <name>]")
         return 2
     name = slug(name or items[0][1].name)
-    out_paths, n, summaries = [], 0, []
+    out_paths, n, summaries, hashes = [], 0, [], {}
     batches = []                                               # up to PER_SHEET rows to a picture; one side of a package has its own
     for it in items:
         side = it[2][0] == "side"
@@ -1681,6 +1717,8 @@ def cmd_sheet(args):
         blocks = []
         for ref, folder, key in batch:
             n += 1
+            # taken before the row is read for the picture: an edit in between makes `mark` refuse, never pass
+            hashes[ref] = row_hashes(folder, "pins" if key[0] == "side" else key)
             label, img, how, summary, cite = sheet_item(folder, key)
             if img or summary[0] == "row":
                 summaries.append((n, ref, summary))
@@ -1693,7 +1731,7 @@ def cmd_sheet(args):
             out_paths.append(write_sheet(name, number, blocks))
     for out in out_paths:
         print(f"sheet: {out.relative_to(ROOT)}")
-    print_summary(summaries)
+    print_summary(summaries, hashes)
     return 0
 
 
@@ -1959,6 +1997,17 @@ def option(args, flag):
     return args[args.index(flag) + 1] if flag in args and args.index(flag) + 1 < len(args) else None
 
 
+def split_hash(arg):
+    """("<Ref>", "<hash12>" or None) of a mark argument "<Ref>@<hash12>"."""
+    ref, at, shown = arg.partition("@")
+    return ref, shown if at and shown else None
+
+
+def row_hashes(folder, key):
+    """The hash12 of a row as it is now, as every command that shows rows prints it."""
+    return review_rows(folder)[key]["hash"][:12]
+
+
 def cmd_mark(args):
     who = option(args, "--who") or os.environ.get("AGENTEDA_WHO", "")
     flags = ("--who", "--table", "--hash")
@@ -1969,14 +2018,25 @@ def cmd_mark(args):
     today = datetime.date.today().isoformat()
     if "--table" in args:
         return mark_table(refs, option(args, "--table"), option(args, "--hash"), who, today)
-    reqs = [(ref, req_ref(ref)) for ref in refs]
-    targets = [resolve(ref) for ref, rq in reqs if not rq]  # every Ref must exist before any mark is written
-    reqs = [rq for _, rq in reqs if rq]
-    for folder, key in targets:
-        h = review_rows(folder)[key]["hash"]
-        if not h:
-            print(f"FAIL: {folder.name}:{key} has nothing to hash (missing file)")
-            return 1
+    targets, reqs, bad = [], [], []  # every Ref must exist and be as shown before any mark is written
+    for ref, shown in map(split_hash, refs):
+        rq = req_ref(ref)
+        if rq:
+            reqs.append(rq)
+            now = req_rows(rq[0])[rq[1]]["hash"]
+        else:
+            folder, key = resolve(ref)
+            targets.append((folder, key))
+            now = review_rows(folder)[key]["hash"]
+        if not now:
+            bad.append(f"FAIL: {ref} has nothing to hash (missing file)")
+        elif not shown:
+            bad.append(f"FAIL: {ref} has no @<hash12>: mark <Ref>@<hash12> with the hash that was shown (show it again)")
+        elif shown != now[:12]:
+            bad.append(f"FAIL: {ref} changed since it was shown (shown {shown}, now {now[:12]}): show it again")
+    if bad:
+        print("\n".join(bad + ["nothing marked"]))
+        return 1
     for folder in dict.fromkeys(f for f, _ in targets):
         rows = review_rows(folder)
         set_marks(folder, {k: f"{who} {today} {rows[k]['hash'][:12]}" for f, k in targets if f == folder})

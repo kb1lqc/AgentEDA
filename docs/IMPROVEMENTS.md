@@ -60,8 +60,5 @@ is deleted when it is done or declined. Numbers come from the script or page nam
 24. **Follow-ups of the review tooling of 2026-12-29.** `eda.counted` is a step of `eda.block` but not a gate: it fails LM65635Buck3V3 on C_INHF (23) until the
     engineer decides. The pin check of review sheets reads ST pin tables only (TI and Murata pins are LOOK). `eda.counted` does not see a wrong count (`n_cin`).
     `mpn()` in the resistor calc.py files writes resistance ranges without naming a row.
-25. **Verifier findings on the review tooling (2026-12-29), not fixed.** (a) `eda.review mark` stamps the row as it is at mark time, not the hash the engineer
-    was shown (a table mark checks `--hash`); a row fixed between `sheet` and the OK would be marked unseen. (b) `table_xcheck`'s quote path says AGREE when the
-    quoted value is printed once on the page, without tying that line to the row's table. (c) `match` OK on a `line` compares numbers only: a condition number on
-    the same line can supply one, so a line-OK row still deserves its picture. (d) `eda.counted` reports NOT READ resistors (R_TMR, R_DAMP) as no finding, counts
-    two roles of one MPN as read when one is, and a role-wide exclusion hides later gaps.
+25. **`eda.counted` gaps (verifier, 2026-12-29).** NOT READ resistors (R_TMR, R_DAMP) are no finding; two roles of one MPN count as read when one is;
+    a role-wide exclusion hides later gaps.
