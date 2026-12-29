@@ -47,6 +47,7 @@ pad_l = "land_c"
 pad_w = "land_b"
 
 [param.capacitance]
+reviewed = "kb1lqc 2026-12-29 ec180ca68d8b"
 name       = "Capacitance"
 symbol     = "C"
 kind       = "electrical"
@@ -57,6 +58,7 @@ conditions = "nominal"
 cite       = "DS p.1, Capacitance, 10 uF"
 
 [param.tolerance]
+reviewed = "kb1lqc 2026-12-29 18c1a5732128"
 name       = "Capacitance tolerance"
 symbol     = ""
 kind       = "electrical"
@@ -68,6 +70,7 @@ conditions = "code M"
 cite       = "DS p.1, Capacitance Tolerance, M (+/-20 %)"
 
 [param.rated_v]
+reviewed = "kb1lqc 2026-12-29 6f1e5e4e2bef"
 name       = "Rated voltage"
 symbol     = ""
 kind       = "abs_max"
@@ -79,6 +82,7 @@ cite       = "DS p.1, Rated Voltage, 2A (100 Vdc)"
 unchecked  = "voltage between the two terminals, not a pin to ground limit: eda.stress checks it across the part; owner: this library"
 
 [param.tc]
+reviewed = "kb1lqc 2026-12-29 5d1f0a36b863"
 name       = "Temperature characteristic X7R"
 symbol     = ""
 kind       = "electrical"
@@ -90,6 +94,7 @@ conditions = "-55 to 125 degC, no DC bias"
 cite       = "DS p.1, Temperature Characteristic, X7R (-55 to +125 degC, +/-15 %)"
 
 [param.op_temp]
+reviewed = "kb1lqc 2026-12-29 1109b6aab960"
 name       = "Operating temperature range"
 symbol     = ""
 kind       = "rec_op"
@@ -262,6 +267,7 @@ curve      = true
 note       = "The highest of the three lines (100 kHz red, 500 kHz blue, 1 MHz green), so it reads high at a lower frequency. Typical, not a bound."
 
 [param.t_rise_max]
+reviewed = "kb1lqc 2026-12-29 68bfac02e6bf"
 name       = "Highest self-heating at the surface"
 symbol     = ""
 kind       = "rec_op"
