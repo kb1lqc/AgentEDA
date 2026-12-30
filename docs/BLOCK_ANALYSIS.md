@@ -5,18 +5,19 @@ Every block is analyzed this way and written up in this format. `blocks/HighSide
 
 ## Method
 
-1. **Requirements first, and few.** The best requirement is no requirement. Each row of `requirements.toml` has one limit and names the
-   condition it is judged at. Rows are of two kinds:
-   - a **requirement** says what the block promises its user: output accuracy, start voltage, behaviour in a load step. The engineer
-     reviews each one (`/review`), and a block is released only when all are reviewed.
-   - a **check** (`kind = "check"`) holds a part within its own datasheet rating (a peak voltage, a current limit, a junction temperature)
-     or within a datasheet's design guidance (the capacitance the regulator asks for). It promises the user nothing new. It is analyzed,
-     reported and gated exactly like a requirement, and a FAIL stops the gates the same way, but it takes no review mark: the rows it reads
-     are reviewed in their parts. A check that rests on an ESTIMATE or ASSUMPTION is named under Open Risks in the README, so the engineer
-     still sees it.
+1. **Requirements first, and brutal.** The best requirement is no requirement. A row is a requirement only if, without it, the block's
+   user fails their need: the processor resets, the board does not start on its lowest bus, the load cannot get its current, the reading
+   is too wrong to use. Each has one limit and names the condition it is judged at. Every row of `requirements.toml` is one of three kinds:
+   - a **requirement** (no `kind`): a need the user fails without. The engineer reviews each one (`/review`), and a block is released only
+     when all are reviewed. Expect a handful per block, not dozens.
+   - a **check** (`kind = "check"`): a part held within its own datasheet rating (a peak voltage, a current limit, a junction temperature) or
+     a datasheet's design guidance (the capacitance the regulator asks for). The design must hold it, but it is no promise to the user.
+   - a **specification** (`kind = "spec"`): what the finished design turns out to be (current drawn, deviation in the largest load step),
+     good to know once the design is done, and published for the user. A requirement that another requirement already covers is one.
 
-   Write a requirement only for what a user of the block would ask for; everything else that must hold is a check. The engineer approves
-   both lists, and which row is which, before any analysis is written.
+   Checks and specifications are analyzed, reported and gated exactly like requirements, and a FAIL stops the gates the same way, but they
+   take no review mark: the rows they read are reviewed in their parts. One that rests on an ESTIMATE or ASSUMPTION is named under Open
+   Risks in the README, so the engineer still sees it. The engineer approves which row is which before any analysis is written.
 2. **Inputs have a minimum and a maximum.** Part data comes from cited datasheet rows, through `eda.part`. Everything else is a `[design]` value in
    `topology.toml` with its `[basis]`. Include tolerance, temperature, supply range, soldering shift and pin leakage. A typical value is never
    a bound. Count every fitted part that affects the result, in the minimum as in the maximum: do not leave one out because that is on the safe side.
@@ -53,7 +54,7 @@ Every block is analyzed this way and written up in this format. `blocks/HighSide
    - which corner or case is worst;
    - for a model: its equations, what was swept, and the hand check.
 4. **`## All Requirements`**: `{{requirements}}`, which becomes a table of every requirement with its limit, margin, method and math section. A
-   simple comparison needs no section: its row links to `analysis.py`. Its Kind column says requirement or check; requirements come first.
+   simple comparison needs no section: its row links to `analysis.py`. Its Kind column says requirement, check or spec, in that order.
 
 **Hand checks** are listed in the block's `readme_values.py`:
 

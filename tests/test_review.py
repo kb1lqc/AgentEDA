@@ -601,6 +601,6 @@ def test_a_check_takes_no_mark_and_is_never_due(blk, capsys):
     assert review.cmd_list([]) == 0
     assert "C-ONE" not in capsys.readouterr().out
     assert review.cmd_show(["B1:C-ONE"]) == 2
-    assert "is a check" in capsys.readouterr().out
+    assert "is a check or specification" in capsys.readouterr().out
     assert review.cmd_mark(["B1:C-ONE@000000000000", "--who", "eng"]) != 0
     assert "reviewed =" not in (blk / "requirements.toml").read_text().split("C-ONE")[1]

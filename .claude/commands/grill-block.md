@@ -86,9 +86,10 @@ branch only when an answer closes it, and say so.
 6. **Requirements.** For each: id, statement naming the corner it is checked at, limit (a number, a library row, or
    `design:<key>`), unit, and which rows the analysis will read. Mark every one that needs an ESTIMATE (typical
    curves, an assumed thermal path) or an ASSUMPTION, and every row that is missing (an open item `OI-<name>`).
-   One requirement per limit; no requirement that cannot fail. The best requirement is no requirement: a row that only holds a part
-   within its own datasheet rating or a datasheet's design guidance is a check (`kind = "check"`, docs/BLOCK_ANALYSIS.md, Method 1),
-   not a requirement. Propose the two lists apart: requirements are what a user of the block would ask for, and only they take review marks.
+   One requirement per limit; no requirement that cannot fail. The best requirement is no requirement. Ask of every candidate: without
+   it, does the user fail their need? Only then is it a requirement. A part within its own datasheet rating or a datasheet's design guidance
+   is a check (`kind = "check"`); what the design turns out to be is a specification (`kind = "spec"`), settled after the design, never
+   asked for up front (docs/BLOCK_ANALYSIS.md, Method 1). Propose the three lists apart; only requirements take review marks.
 7. **Supply chain and manufacturing.** For each role, walk the supply and manufacturing checklist below. A risk
    that moves a number becomes a `[design]` value a requirement reads (board leakage from flux residue on a divider,
    thermal-pad voiding on RthJA), so it is checked like any other; the rest is a decision (a second source, a
@@ -158,7 +159,7 @@ assumed. Then show, in this order:
 1. The one-sentence function, the ports, and the out-of-scope list (each with its owner).
 2. The `[design]` table: key, value or range, basis; parameters marked as such.
 3. The proposed `requirements.toml` rows (id, statement, limit, unit), with ESTIMATE / ASSUMPTION flags: requirements first, then the
-   checks (`kind = "check"`).
+   checks (`kind = "check"`) and specifications (`kind = "spec"`).
 4. The `[coverage]` exclusions (each rating row nothing will check, with why and who owns it).
 5. Supply and manufacturing: per role, single or multiple source, alternates to import, lifecycle and availability
    snapshot (dated, with source), assembly and test notes.

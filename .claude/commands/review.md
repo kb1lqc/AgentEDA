@@ -31,7 +31,7 @@ The engineer's standing rules for a session:
    needed for release, and offer a table review (step 6) only if the engineer wants them reviewed anyway.
    A bare `<Value>`: run `eda.review list --unused` and take that part's rows, rank 0 and 1 first. If it has more than
    a few dozen rank-2 rows, offer a table review (step 6) for them instead of row by row.
-1a. Block requirements, five at a time (a check, `kind = "check"`, is never reviewed: `eda.review` does not list or mark one): run `.venv/bin/python -m eda.review reqs <Block>:<REQ-ID> ...` (a bare `<Block>` gives all not reviewed) and
+1a. Block requirements, five at a time (a check or specification, `kind = "check"` or `"spec"`, is never reviewed: `eda.review` does not list or mark one): run `.venv/bin/python -m eda.review reqs <Block>:<REQ-ID> ...` (a bare `<Block>` gives all not reviewed) and
    give the engineer that table in the chat, the statement and the limit's source shortened to plain words, the numbers as printed. Send no
    picture. A margin alone does not show whether it is real: under the table give, per requirement (those that share their math together), what it is made of,
    from the inputs, the `total:` and reviewed-rows lines and math the same command prints: each contributor in plain words with the part it belongs to, its worst-case value, its source (datasheet page

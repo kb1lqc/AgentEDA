@@ -276,7 +276,7 @@ def req_ref(ref):
     if not name or not (d / "requirements.toml").is_file():
         return None
     if rid not in req_rows(d) and any(r.get("id") == rid for r in read_toml(d / "requirements.toml").get("req", [])):
-        raise KeyError(f"{ref} is a check (kind = \"check\"): it takes no review mark; the rows it reads are reviewed in their parts")
+        raise KeyError(f"{ref} is a check or specification (kind): it takes no review mark; the rows it reads are reviewed in their parts")
     if rid not in req_rows(d):
         raise KeyError(f"{ref}: no such requirement (ids: {', '.join(req_rows(d))})")
     return d, rid

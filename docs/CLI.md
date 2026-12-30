@@ -838,9 +838,10 @@ A block is `blocks/<Block>/`:
 - `topology.toml`: `[role.<name>]` (library `part` and orderable `mpn` at that position), `[[connect]]` groups (role
   pins that share one net, `exact` meaning nothing else), and `[design]` (every non-datasheet number with its basis).
   A resistor or capacitor role also has `design = {value = "<key>", ...}`: see "Part numbers and design numbers" below.
-- `requirements.toml`: `[[req]]` rows with `id`, `statement`, `limit` and `unit`, plus the engineer's `reviewed` mark. A row with
-  `kind = "check"` is a check (a part within its own rating, or a datasheet's design guidance): analyzed, reported and gated like a
-  requirement, but never listed, shown or marked by `eda.review`, and not needed for release (docs/BLOCK_ANALYSIS.md, Method 1).
+- `requirements.toml`: `[[req]]` rows with `id`, `statement`, `limit` and `unit`, plus the engineer's `reviewed` mark. A row
+  without `kind` is a requirement (a need the user fails without); `kind = "check"` holds a part within its own rating or a datasheet's design
+  guidance, and `kind = "spec"` is a specification (what the finished design turns out to be). Checks and specifications are analyzed, reported
+  and gated like requirements, but never listed, shown or marked by `eda.review`, and not needed for release (docs/BLOCK_ANALYSIS.md, Method 1).
   `limit` is a number in `unit`, a library row `"<Value>:<key>.<min|typ|max>"`, or `"design:<key>"`.
 - `analysis.py`: one function `req_<id>` per requirement (id lower case, `-` becomes `_`) returning the margin as a
   `Param` from `eda.wca` (`min` is the worst margin; `>= 0` passes). `test_<Block>.py` checks every margin.

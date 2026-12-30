@@ -56,8 +56,8 @@ INTRO = """The math behind the numbers in the [README](README.md). [analysis.py]
 - The method and this format are the same for every block: [BLOCK_ANALYSIS.md](../../docs/BLOCK_ANALYSIS.md).
 """
 TABLE_NOTE = """Method: *corners of N* tries every combination of the lowest and highest values of N inputs. *Direct* works from worst values, or searches its
-own model, inside the function. A *check* holds a part within its own datasheet rating or a datasheet's design guidance; a *requirement* is what
-the block promises its user. Statements are in [requirements.toml](requirements.toml).
+own model, inside the function. A *requirement* is a need the block's user fails without; a *check* holds a part within its own datasheet
+rating or a datasheet's design guidance; a *spec* is what the finished design turns out to be. Statements are in [requirements.toml](requirements.toml).
 """
 
 
@@ -168,12 +168,12 @@ def requirement_table(text, results):
         for i in re.findall(r"`([^`]+)`", " ".join(REQS.findall(body))):
             where.setdefault(i, []).append(f"[{h}](#{anchor(h)})")
     rows = ["| Requirement | Kind | Limit | Worst margin | Method | Math |", "|---|---|---|---|---|---|"]
-    for rid, r in sorted(results.items(), key=lambda kv: report.is_check(kv[1])):
+    for rid, r in sorted(results.items(), key=lambda kv: report.KINDS.index(report.kind(kv[1]))):
         m = r["margin"]
         n = sum(isinstance(p, Param) and p.min != p.max for p in m.inputs.values())
         fn = getattr(sys.modules.get(getattr(m.fn, "__module__", "")), report.fn_name(rid), None)
         est = " **(E)**" if "ESTIMATE" in r["statement"] + (getattr(fn, "__doc__", None) or "") else ""
-        rows.append(f"| `{rid}` | {'check' if report.is_check(r) else 'requirement'} | {report.show(r, r['limit_si']).strip()} | {report.show(r, m.min).strip()}{'' if m.min >= 0 else ' **not met**'} | "
+        rows.append(f"| `{rid}` | {report.kind(r)} | {report.show(r, r['limit_si']).strip()} | {report.show(r, m.min).strip()}{'' if m.min >= 0 else ' **not met**'} | "
                     f"{f'corners of {n}' if n else 'direct'}{est} | {', '.join(where.get(rid, ['[analysis.py](analysis.py)']))} |")
     return "\n".join(rows)
 
