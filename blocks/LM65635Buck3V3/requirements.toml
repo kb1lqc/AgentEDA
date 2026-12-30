@@ -75,30 +75,35 @@ unit = "V"
 
 [[req]]
 id = "UVLO-FALL"
+reviewed = "kb1lqc 2026-12-30 cb1ab420b055"
 statement = "VIN at which the block stops, worst corner (as UVLO-RISE), below vin_lo_v with 0.2 V margin: a steady lowest bus never turns it off"
 limit = 10.6
 unit = "V"
 
 [[req]]
 id = "CIN-RIPPLE"
+reviewed = "kb1lqc 2026-12-30 91ba5207c1bd"
 statement = "Half the peak-to-peak input ripple at iout_max_a, any VIN from vin_lo_v to vin_hi_v, within the 0.2 V that UVLO-RISE and UVLO-FALL keep below vin_lo_v: ripple never reaches the turn-off point (ESTIMATE: typical DC bias curve of C_IN, tolerance and temperature on top, a supply that carries no ripple current, ESR and ESL neglected)"
 limit = 0.2
 unit = "V"
 
 [[req]]
 id = "CIN-RMS"
+reviewed = "kb1lqc 2026-12-30 83d8719ce2df"
 statement = "Self-heating of one input capacitor carrying the whole input ripple current at iout_max_a, within the limit TDK prints for the series (ESTIMATE: typical curve at 1 MHz, above the curves for lower frequencies)"
 limit = "CKG57NX7R2A106M500JJ:t_rise_max.max"
 unit = "degC"
 
 [[req]]
 id = "CIN-EFF"
+reviewed = "kb1lqc 2026-12-30 682cbb41b106"
 statement = "Capacitance of each input capacitor at vin_hi_v, at or above the 4.7 uF per side the regulator asks for after DC bias (LM656x5-Q1 DS p.26, 8.1 note, p.31, 8.2.2.6; ESTIMATE: typical DC bias curve, tolerance and temperature on top; aging not included, OI-cin-aging)"
 limit = 4.7
 unit = "uF"
 
 [[req]]
 id = "COUT-EFF"
+reviewed = "kb1lqc 2026-12-30 40368283bd81"
 statement = "Lowest capacitance of all output capacitors at the output voltage, at or above TI's design value of 94 uF for 3.3 V at 400 kHz, counted after bias and tolerance (LM656x5-Q1 DS p.28, Table 8-1, p.31, 8.2.2.5; ESTIMATE: typical DC bias curve, tolerance and temperature on top)"
 limit = 94.0
 unit = "uF"
