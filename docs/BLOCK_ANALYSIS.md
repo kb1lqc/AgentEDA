@@ -5,12 +5,22 @@ Every block is analyzed this way and written up in this format. `blocks/HighSide
 
 ## Method
 
-1. **Requirements first.** Each row of `requirements.toml` has one limit and names the condition it is judged at. The engineer approves them
-   before any analysis is written.
+1. **Requirements first, and few.** The best requirement is no requirement. Each row of `requirements.toml` has one limit and names the
+   condition it is judged at. Rows are of two kinds:
+   - a **requirement** says what the block promises its user: output accuracy, start voltage, behaviour in a load step. The engineer
+     reviews each one (`/review`), and a block is released only when all are reviewed.
+   - a **check** (`kind = "check"`) holds a part within its own datasheet rating (a peak voltage, a current limit, a junction temperature)
+     or within a datasheet's design guidance (the capacitance the regulator asks for). It promises the user nothing new. It is analyzed,
+     reported and gated exactly like a requirement, and a FAIL stops the gates the same way, but it takes no review mark: the rows it reads
+     are reviewed in their parts. A check that rests on an ESTIMATE or ASSUMPTION is named under Open Risks in the README, so the engineer
+     still sees it.
+
+   Write a requirement only for what a user of the block would ask for; everything else that must hold is a check. The engineer approves
+   both lists, and which row is which, before any analysis is written.
 2. **Inputs have a minimum and a maximum.** Part data comes from cited datasheet rows, through `eda.part`. Everything else is a `[design]` value in
    `topology.toml` with its `[basis]`. Include tolerance, temperature, supply range, soldering shift and pin leakage. A typical value is never
    a bound. Count every fitted part that affects the result, in the minimum as in the maximum: do not leave one out because that is on the safe side.
-3. **One function per requirement.** `req_<id>()` in `analysis.py` returns the margin to the limit. Zero or more passes.
+3. **One function per requirement or check.** `req_<id>()` in `analysis.py` returns the margin to the limit. Zero or more passes.
 4. **Every corner.** Pass the inputs to `eda.wca`, which tries every combination of minimum and maximum. If the result can peak between them, add
    interior points with `samples=N`. Never add errors as root-sum-square.
 5. **Models only where no equation fits**, such as a short circuit through cables. The function then runs its own cases:
@@ -43,7 +53,7 @@ Every block is analyzed this way and written up in this format. `blocks/HighSide
    - which corner or case is worst;
    - for a model: its equations, what was swept, and the hand check.
 4. **`## All Requirements`**: `{{requirements}}`, which becomes a table of every requirement with its limit, margin, method and math section. A
-   simple comparison needs no section: its row links to `analysis.py`.
+   simple comparison needs no section: its row links to `analysis.py`. Its Kind column says requirement or check; requirements come first.
 
 **Hand checks** are listed in the block's `readme_values.py`:
 

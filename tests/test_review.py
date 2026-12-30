@@ -591,3 +591,16 @@ def test_preflight_reports_tool_errors_and_missing_pdfs_and_goes_on(tmp_path, mo
     assert "TOOL P:r1: ValueError: boom" in out and "NEEDS UPLOAD P:a.pdf: refused" in out
     assert out.splitlines()[-1] == "PREFLIGHT: 1 READY, 0 LOOK, 1 TOOL, 1 NEEDS UPLOAD"
     assert "READY P:r2" in (tmp_path / "out" / "review" / "preflight.md").read_text()
+
+
+def test_a_check_takes_no_mark_and_is_never_due(blk, capsys):
+    """A row with kind = "check" (a part within its own rating) is computed and gated, but never listed, shown or marked for review."""
+    (blk / "requirements.toml").write_text((blk / "requirements.toml").read_text()
+                                           + '\n[[req]]\nid = "C-ONE"\nkind = "check"\nstatement = "Rating"\nlimit = 1.0\nunit = "V"\n')
+    assert "C-ONE" not in review.req_rows(blk)
+    assert review.cmd_list([]) == 0
+    assert "C-ONE" not in capsys.readouterr().out
+    assert review.cmd_show(["B1:C-ONE"]) == 2
+    assert "is a check" in capsys.readouterr().out
+    assert review.cmd_mark(["B1:C-ONE@000000000000", "--who", "eng"]) != 0
+    assert "reviewed =" not in (blk / "requirements.toml").read_text().split("C-ONE")[1]

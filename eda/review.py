@@ -254,11 +254,15 @@ def block_dirs():
 
 
 def req_rows(block_dir):
-    """{id: {"state", "mark", "hash", "row"}} for a block's [[req]] rows; the hash is eda.part.row_hash of the row
-    as written (what eda.lc checks before a block is Released)."""
+    """{id: {"state", "mark", "hash", "row"}} for a block's [[req]] rows that take a review mark; the hash is eda.part.row_hash of
+    the row as written (what eda.lc checks before a block is Released). A check (kind = "check", eda.report) takes no mark and is
+    not here."""
     from .part import mark_state, row_hash
+    from .report import is_check
     out = {}
     for r in read_toml(Path(block_dir) / "requirements.toml").get("req", []):
+        if is_check(r):
+            continue
         h = row_hash(r)
         out[r["id"]] = {"state": mark_state(r.get("reviewed"), h), "mark": r.get("reviewed"), "hash": h, "row": r}
     return out
@@ -271,6 +275,8 @@ def req_ref(ref):
     d = ROOT / "blocks" / name
     if not name or not (d / "requirements.toml").is_file():
         return None
+    if rid not in req_rows(d) and any(r.get("id") == rid for r in read_toml(d / "requirements.toml").get("req", [])):
+        raise KeyError(f"{ref} is a check (kind = \"check\"): it takes no review mark; the rows it reads are reviewed in their parts")
     if rid not in req_rows(d):
         raise KeyError(f"{ref}: no such requirement (ids: {', '.join(req_rows(d))})")
     return d, rid
@@ -2020,7 +2026,11 @@ def cmd_mark(args):
         return mark_table(refs, option(args, "--table"), option(args, "--hash"), who, today)
     targets, reqs, bad = [], [], []  # every Ref must exist and be as shown before any mark is written
     for ref, shown in map(split_hash, refs):
-        rq = req_ref(ref)
+        try:
+            rq = req_ref(ref)
+        except KeyError as e:
+            bad.append(f"FAIL: {e.args[0]}")
+            continue
         if rq:
             reqs.append(rq)
             now = req_rows(rq[0])[rq[1]]["hash"]

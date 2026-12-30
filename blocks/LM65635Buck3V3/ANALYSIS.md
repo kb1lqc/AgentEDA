@@ -199,26 +199,26 @@ The input current at 10.8 V is the output power divided by the efficiency and th
 Method: *corners of N* tries every combination of the lowest and highest values of N inputs. *Direct* works from worst values, or searches its
 own model, inside the function. Statements are in [requirements.toml](requirements.toml).
 
-| Requirement | Limit | Worst margin | Method | Math |
-|---|---|---|---|---|
-| `VOUT-STEADY` | 0.03 | 0.01916 | corners of 5 **(E)** | [Output Voltage](#output-voltage) |
-| `VOUT-STEP-CORE` | 0.03 | 0.01133 | corners of 5 **(E)** | [Output Voltage](#output-voltage) |
-| `VOUT-STEP-MAX` | 0.05 | 0.01958 | corners of 5 **(E)** | [Output Voltage](#output-voltage) |
-| `PG-STEP` | 55 us | 53.09 us | corners of 5 **(E)** | [Power Good During a Load Step](#power-good-during-a-load-step) |
-| `UVLO-RISE` | 10.6 V | 0.07275 V | corners of 4 | [Supply Voltage Lockout](#supply-voltage-lockout) |
-| `UVLO-FALL` | 10.6 V | 2.004 V | corners of 4 | [Supply Voltage Lockout](#supply-voltage-lockout) |
-| `CIN-RIPPLE` | 0.2 V | 0.1311 V | corners of 2 **(E)** | [Input Capacitors](#input-capacitors) |
-| `CIN-RMS` | 20 degC | 11 degC | direct **(E)** | [Input Capacitors](#input-capacitors) |
-| `CIN-EFF` | 4.7 uF | 0.374 uF | direct **(E)** | [Input Capacitors](#input-capacitors) |
-| `COUT-EFF` | 94 uF | 14.31 uF | direct **(E)** | [Output Capacitance](#output-capacitance) |
-| `VIN-PK` | 70 V | 10 V | direct | [Input Capacitors](#input-capacitors) |
-| `EN-PK` | 70 V | 10 V | direct | [analysis.py](analysis.py) |
-| `IOUT` | 3.5 A | 500 mA | direct | [analysis.py](analysis.py) |
-| `IL-PEAK` | 4.8 A | 981.1 mA | corners of 4 | [Inductor Current](#inductor-current) |
-| `L-SAT` | 9.2 A | 3.3 A | corners of 1 **(E)** | [Inductor Current](#inductor-current) |
-| `L-VOLT` | 60 V | 0 V | direct | [analysis.py](analysis.py) |
-| `L-TEMP` | 165 degC | 91.24 degC | corners of 4 **(E)** | [Inductor Current](#inductor-current) |
-| `TON-MIN` | 40 ns | 146.6 ns | corners of 3 | [analysis.py](analysis.py) |
-| `TJ-MAX` | 125 degC | 33.83 degC | corners of 1 **(E)** | [Heat](#heat) |
-| `PG-PULLUP` | 4 kohm | 5.958 kohm | corners of 1 | [analysis.py](analysis.py) |
-| `PG-VPU` | 30 V | 26.6 V | corners of 5 | [analysis.py](analysis.py) |
+| Requirement | Kind | Limit | Worst margin | Method | Math |
+|---|---|---|---|---|---|
+| `VOUT-STEADY` | requirement | 0.03 | 0.01916 | corners of 5 **(E)** | [Output Voltage](#output-voltage) |
+| `VOUT-STEP-CORE` | requirement | 0.03 | 0.01133 | corners of 5 **(E)** | [Output Voltage](#output-voltage) |
+| `VOUT-STEP-MAX` | requirement | 0.05 | 0.01958 | corners of 5 **(E)** | [Output Voltage](#output-voltage) |
+| `PG-STEP` | requirement | 55 us | 53.09 us | corners of 5 **(E)** | [Power Good During a Load Step](#power-good-during-a-load-step) |
+| `UVLO-RISE` | requirement | 10.6 V | 0.07275 V | corners of 4 | [Supply Voltage Lockout](#supply-voltage-lockout) |
+| `UVLO-FALL` | requirement | 10.6 V | 2.004 V | corners of 4 | [Supply Voltage Lockout](#supply-voltage-lockout) |
+| `CIN-RIPPLE` | requirement | 0.2 V | 0.1311 V | corners of 2 **(E)** | [Input Capacitors](#input-capacitors) |
+| `CIN-RMS` | requirement | 20 degC | 11 degC | direct **(E)** | [Input Capacitors](#input-capacitors) |
+| `CIN-EFF` | requirement | 4.7 uF | 0.374 uF | direct **(E)** | [Input Capacitors](#input-capacitors) |
+| `COUT-EFF` | requirement | 94 uF | 14.31 uF | direct **(E)** | [Output Capacitance](#output-capacitance) |
+| `VIN-PK` | requirement | 70 V | 10 V | direct | [Input Capacitors](#input-capacitors) |
+| `EN-PK` | requirement | 70 V | 10 V | direct | [analysis.py](analysis.py) |
+| `IOUT` | requirement | 3.5 A | 500 mA | direct | [analysis.py](analysis.py) |
+| `IL-PEAK` | requirement | 4.8 A | 981.1 mA | corners of 4 | [Inductor Current](#inductor-current) |
+| `L-SAT` | requirement | 9.2 A | 3.3 A | corners of 1 **(E)** | [Inductor Current](#inductor-current) |
+| `L-VOLT` | requirement | 60 V | 0 V | direct | [analysis.py](analysis.py) |
+| `L-TEMP` | requirement | 165 degC | 91.24 degC | corners of 4 **(E)** | [Inductor Current](#inductor-current) |
+| `TON-MIN` | requirement | 40 ns | 146.6 ns | corners of 3 | [analysis.py](analysis.py) |
+| `TJ-MAX` | requirement | 125 degC | 33.83 degC | corners of 1 **(E)** | [Heat](#heat) |
+| `PG-PULLUP` | requirement | 4 kohm | 5.958 kohm | corners of 1 | [analysis.py](analysis.py) |
+| `PG-VPU` | requirement | 30 V | 26.6 V | corners of 5 | [analysis.py](analysis.py) |

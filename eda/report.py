@@ -13,6 +13,11 @@ blocks/<Block>/requirements.toml holds [[req]] rows: id, statement, limit, unit 
 `limit` is a number in `unit`, a library row "<Value>:<key>.<min|typ|max>" (then `unit` is the row's SI unit and the
 number lives only in the part), or "design:<key>", a value of the block's topology.toml [design] in SI. blocks/<Block>/analysis.py has one function per requirement, named req_<id> (id lower
 case, "-" -> "_"), that returns the margin as a Param from eda.wca: min is the worst margin, >= 0 passes.
+
+A row with `kind = "check"` is a check, not a requirement: a part held within its own datasheet rating, or a design rule from a
+datasheet's guidance. It promises the block's user nothing new. It is computed, reported and gated exactly like a requirement, and a
+FAIL stops the gates the same way, but it takes no review mark (the rows it reads are reviewed in their parts). A row without `kind`
+is a requirement: what the block promises its user, which the engineer reviews (docs/BLOCK_ANALYSIS.md).
 """
 
 import importlib.util
@@ -34,6 +39,26 @@ def _row_limit(text, root=ROOT):
     key, field = key.rsplit(".", 1)
     p = part.load(value, root).param(key)
     return getattr(p, field), p.unit
+
+
+KINDS = ("requirement", "check")
+
+
+def is_check(r):
+    """True for a [[req]] row with kind = "check" (ValueError for a kind that is neither)."""
+    k = r.get("kind", "requirement")
+    if k not in KINDS:
+        raise ValueError(f"{r.get('id')}: kind {k!r} is not one of {', '.join(KINDS)}")
+    return k == "check"
+
+
+def counts(results):
+    """'4 of 5 requirements and 12 of 12 checks met' for evaluated rows."""
+    out = []
+    for word, rows in (("requirements", [r for r in results if not is_check(r)]), ("checks", [r for r in results if is_check(r)])):
+        if rows or word == "requirements":
+            out.append(f"{sum(r['margin'].min >= 0 for r in rows)} of {len(rows)} {word}")
+    return " and ".join(out) + " met"
 
 
 def requirements(block_dir, root=ROOT):
@@ -110,7 +135,7 @@ def markdown(block, results, wrong=()):
              *(["**These margins are not for the parts of the block:**", "", *(f"- {p}" for p in wrong), ""] if wrong else []),
              "| Requirement | Limit | Worst margin | Result | Reviewed |", "|---|---|---|---|---|"]
     for r in results:
-        rev = part.mark_state(r.get("reviewed"), part.row_hash(r_row(r)))
+        rev = "check: no mark" if is_check(r) else part.mark_state(r.get("reviewed"), part.row_hash(r_row(r)))
         lines.append(f"| {r['id']}: {r['statement']} | {show(r, r['limit_si'])} | "
                      f"{show(r, r['margin'].min)} | {_status(r['margin'])} | {rev} |")
     for r in results:
@@ -175,13 +200,12 @@ def main(argv=None):
             print(f"FAIL: {e.args[0]}")
             return 1
         for r in results:
-            print(f"  {_status(r['margin'])} {r['id']}: margin {show(r, r['margin'].min)}")
+            print(f"  {_status(r['margin'])} {r['id']}{' (check)' if is_check(r) else ''}: margin {show(r, r['margin'].min)}")
         fails = [r["id"] for r in results if r["margin"].min < 0]
         for p in roles.check(ROOT / "blocks" / block, changes={k: tomllib.loads(f"x = {v}")["x"] for k, v in changes.items()})[1]:
             print(f"  NOTE {p}")
         what = ", ".join(f"{k} = {v}" for k, v in changes.items())
-        print(f"{'FAIL' if fails else 'PASS'}: {block} what-if ({what}): {len(results) - len(fails)} of "
-              f"{len(results)} requirements met; nothing written")
+        print(f"{'FAIL' if fails else 'PASS'}: {block} what-if ({what}): {counts(results)}; nothing written")
         return 1 if fails else 0
     results = evaluate(ROOT / "blocks" / block)
     wrong = roles.check(ROOT / "blocks" / block)[1]
@@ -189,11 +213,11 @@ def main(argv=None):
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(markdown(block, results, wrong), encoding="utf-8")
     for r in results:
-        print(f"  {_status(r['margin'])} {r['id']}: margin {show(r, r['margin'].min)}")
+        print(f"  {_status(r['margin'])} {r['id']}{' (check)' if is_check(r) else ''}: margin {show(r, r['margin'].min)}")
     fails = [r["id"] for r in results if r["margin"].min < 0]
     for p in wrong:
         print(f"  FAIL parts: {p}")
-    print(f"{'FAIL' if fails or wrong else 'PASS'}: {block} {len(results) - len(fails)} of {len(results)} requirements met"
+    print(f"{'FAIL' if fails or wrong else 'PASS'}: {block} {counts(results)}"
           + (f", but the margins are not for the parts of the block ({len(wrong)} problems)" if wrong else "") + f"; {out}")
     return 1 if fails or wrong else 0
 

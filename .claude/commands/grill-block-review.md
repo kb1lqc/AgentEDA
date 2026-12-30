@@ -70,7 +70,9 @@ Back every recommendation that rests on a number with that output. A question wh
 depends on another question still open this round belongs to a later round. Each round of answers reshapes the
 tree: recompute the frontier and ask the next round.
 
-Questions to ask of every requirement (group them; do not ask one round per requirement):
+Questions to ask of every requirement (group them; do not ask one round per requirement). First: is it a promise to the block's user, or
+only a part within its own rating or a datasheet's design guidance? The second is a check (`kind = "check"`, docs/BLOCK_ANALYSIS.md, Method 1):
+propose moving it, since only requirements take review marks.
 - Does it still serve the block's function, or is it a leftover of one board or an old design choice?
 - Is its limit the right kind: a part's rating row, a named `design:` key, or a number with a stated basis?
 - Is the corner the worst one, and does the analysis check the corner the statement names?

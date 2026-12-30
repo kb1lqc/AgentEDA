@@ -60,14 +60,20 @@ def name_of(d):
     return read_toml(f).get("name", d.name) if f.is_file() else d.name
 
 
+def _no_kind(t):
+    """requirements.toml without the `kind` of its rows: whether a row is a requirement or a check is the engineer's review decision,
+    like a mark, and changes nothing the reviewer checks."""
+    return {**t, "req": [{k: v for k, v in r.items() if k != "kind"} for r in t.get("req", [])]} if "req" in t else t
+
+
 def files(block_dir, scope):
-    """{name: sha256} of a scope's files. requirements.toml counts without the engineer's marks."""
+    """{name: sha256} of a scope's files. requirements.toml counts without the engineer's marks and without `kind`."""
     out = {}
     for n in (n.format(name_of(block_dir)) for n in (SCOPES | BOARD)[scope]):
         f = block_dir / n
         if f.is_file():
             out[n] = file_hash(f) if n != "requirements.toml" else \
-                hashlib.sha256(json.dumps(_no_marks(read_toml(f)), sort_keys=True).encode()).hexdigest()
+                hashlib.sha256(json.dumps(_no_kind(_no_marks(read_toml(f))), sort_keys=True).encode()).hexdigest()
     return out
 
 

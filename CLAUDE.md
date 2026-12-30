@@ -130,7 +130,9 @@ documented.
 - A block is `blocks/<Block>/`: `topology.toml` (roles, connections, `[design]` values with their basis),
   `requirements.toml` (`[[req]]`: id, statement, limit, unit), `analysis.py` (one function per requirement, named
   `req_<id>`, returning a margin `Param` from `eda.wca`), `test_<Block>.py` and the schematic sheet.
-- Propose `requirements.toml` and wait for the engineer's approval before writing an analysis. `/grill-block` (new block) and
+- Propose `requirements.toml` and wait for the engineer's approval before writing an analysis. The best requirement is no requirement: a
+  requirement is what the block promises its user; a part held within its own rating or a datasheet's design guidance is a check
+  (`kind = "check"`, docs/BLOCK_ANALYSIS.md), analyzed and gated the same, but never reviewed row by row. `/grill-block` (new block) and
   `/grill-block-review` (existing block) are the structured way to reach that approval: interview in rounds, write
   nothing until the engineer agrees. Part equations are
   `calc.py` next to the part (only `import math`; `EXAMPLES` and `INPUTS` per `eda.check`).
