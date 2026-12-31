@@ -124,6 +124,7 @@ unit = "V"
 
 [[req]]
 id = "IOUT"
+reviewed = "kb1lqc 2026-12-31 a6d79eee30de"
 statement = "The block delivers up to iout_max_a to its load: within the regulator's recommended output current (the current limit, regulator and inductor temperature checks IL-PEAK, TJ-MAX and L-TEMP hold at that current)"
 limit = "LM65635-Q1:rec_iout.max"
 unit = "A"
