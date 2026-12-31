@@ -249,32 +249,35 @@ RMII = {RMII_REF_CLK = "PA1", RMII_MDIO = "PA2", RMII_CRS_DV = "PA7", RMII_MDC =
 DEBUG = {SWDIO = "PA13", SWCLK = "PA14", SWO = "PB3"}
 LED = {LED = "PG0"}
 XTAL = {OSC_IN = "PH0", OSC_OUT = "PH1"}
-# Dedicated I2C (engineer 2026-12-30): always brought out as I2C, never given to a channel. Pull-ups are the board's.
-I2C3 = {SCL = "PA8", SDA = "PC9"}
-I2C5 = {SCL = "PC11", SDA = "PC10"}
+# Dedicated I2C (engineer 2026-12-30; I2C1 and I2C2 since 2026-12-31): always brought out as I2C, never given to a channel. Pull-ups are the board's.
+I2C1 = {SCL = "PB8", SDA = "PB7"}
+I2C2 = {SCL = "PB10", SDA = "PB11"}
 # Never a load enable (EN): the ROM bootloader (AN2606 Rev 71, Table 143) or the debug port pulls or drives these.
 bootloader = ["PA2", "PA3", "PA4", "PA5", "PA6", "PA7", "PA8", "PA9", "PA10", "PA11", "PA12", "PA15", "PB6", "PB9", "PB10", "PB11", "PC9", "PC10", "PC11", "PC12", "PD0", "PD1", "PD8", "PD9", "PE11", "PE12", "PE13", "PE14", "PF0", "PF1"]
 debug = ["PA13", "PA14", "PA15", "PB3", "PB4"]
 
 # I/O banks (engineer 2026-12-30): every bus that still fits once the pins above are taken, each a titled group on the sheet. A bank's
 # pins are also plain GPIOs: a board uses the bus or gives the pins back as I/O. CAN and UART (RS-422) transceivers are the board's.
-# Chosen by search over parts/STMicroelectronics/STM32H723ZET6/alternate_functions.toml for the most banks (SPI3 does not fit; UART4, UART5 and USART1 only in place of a chosen bank).
+# Chosen by search over parts/STMicroelectronics/STM32H723ZET6/alternate_functions.toml (engineer 2026-12-31): the most banks, then numbers without
+# gaps (I2C1 and I2C2 dedicated, I2C3 to I2C5 banks; SPI5 is the block's own). SPI6 and LPUART1 are not among them.
 [banks]
 SPI1 = {SCK = "PA5", MISO = "PA6", MOSI = "PB5"}
-SPI2 = {SCK = "PB10", MISO = "PB14", MOSI = "PB15"}
+SPI2 = {SCK = "PD3", MISO = "PB14", MOSI = "PB15"}
+SPI3 = {SCK = "PC10", MISO = "PB4", MOSI = "PB2"}
 SPI4 = {SCK = "PE12", MISO = "PE13", MOSI = "PE14"}
-SPI6 = {SCK = "PC12", MISO = "PB4", MOSI = "PG14"}
-I2C1 = {SCL = "PB8", SDA = "PB7"}
-I2C2 = {SCL = "PF1", SDA = "PB11"}
+I2C3 = {SCL = "PA8", SDA = "PC9"}
 I2C4 = {SCL = "PF14", SDA = "PF15"}
+I2C5 = {SCL = "PF1", SDA = "PF0"}
+USART1 = {TX = "PB6", RX = "PA10"}
 USART2 = {TX = "PD5", RX = "PA3"}
 USART3 = {TX = "PD8", RX = "PD9"}
+UART4 = {TX = "PA0", RX = "PC11"}
+UART5 = {TX = "PC12", RX = "PD2"}
 USART6 = {TX = "PC6", RX = "PC7"}
-USART10 = {TX = "PE3", RX = "PE2"}
 UART7 = {TX = "PA15", RX = "PE7"}
 UART8 = {TX = "PE1", RX = "PE0"}
 UART9 = {TX = "PD15", RX = "PD14"}
-LPUART1 = {TX = "PB6", RX = "PA10"}
+USART10 = {TX = "PE3", RX = "PE2"}
 FDCAN1 = {TX = "PB9", RX = "PD0"}
 FDCAN2 = {TX = "PB13", RX = "PB12"}
 FDCAN3 = {TX = "PD13", RX = "PD12"}

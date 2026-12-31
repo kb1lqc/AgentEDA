@@ -63,7 +63,7 @@
 
 [[req]]
 id = "IO-16CH"
-statement = "GPIOs left for the board with SPI5, USB, RMII, SWD, the LED, the crystal and the dedicated I2C3 and I2C5 taken and every bank given back, at or above n_channels x n_channel_signals (16 HighSideSwitchMonitor channels); the margin is the smaller of that and the pins outside the bootloader and debug lists left for each channel's n_channel_safe_signals (EN and ALERT_N)"
+statement = "GPIOs left for the board with SPI5, USB, RMII, SWD, the LED, the crystal and the dedicated I2C1 and I2C2 taken and every bank given back, at or above n_channels x n_channel_signals (16 HighSideSwitchMonitor channels); the margin is the smaller of that and the pins outside the bootloader and debug lists left for each channel's n_channel_safe_signals (EN and ALERT_N)"
 limit = 80
 unit = ""
 

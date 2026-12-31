@@ -4,39 +4,37 @@
 date = "2026-12-31"
 reviewer = "fresh read-only agent"
 checked = [
-    "eda.report: 4 requirements, 12 checks, 1 spec all pass; block tests and tests/test_st_af.py pass",
-    "eda.extract.st_af STM32H723ZET6 --check: alternate_functions.toml matches DS13313 pin table p.57-71 (one reader); bank, SPI, I2C and RMII pin functions compared with it",
-    "kicad-cli netlist of the sheet + eda.netcheck: 0 problems; U1 GPIO port names match their pins",
-    "IO-16CH count: 86 free of 80 needed, 64 outside bootloader/debug of 32 needed; all 16 pin numbers present among them",
-    "PC13 to PC15 weaker output (DS p.130, Table 53) stated in README; EN load is far below it",
-    "OI-exti rule: present in requirements.toml BOARD RULES and OPEN, README I/O Pins and Open Risks; not computed, as intended",
-    "HighSideSwitchMonitor README firmware step 6 now agrees with this block's rule (FAULT_N interrupt, ALERT_N may be polled; alert latched per DIAG_ALRT 8001h, released only by the read of step 7)",
+    "I2C1 PB8/PB7, I2C2 PB10/PB11: stm32h723ze.pdf Table 8 p.74-75",
+    "SPI2 SCK PD3, SPI3 PC10/PB4/PB2, UART4 PA0/PC11, UART5 PC12/PD2, I2C5 PF1/PF0, I2C3 SDA PC9, USART1 TX PB6: Table 8 p.72, 74, 75, 77, 78, 82",
+    "kicad-cli netlist: U1 net at every GPIO matches [pinmap]/[banks] (SPI5 and LED through their resistors); eda.netcheck 0 problems",
+    "Sheet EN/ALERT_N note against [pinmap] bootloader and debug lists (block tests pass)",
+    "eda.report: all pass, IO-16CH margin 6",
+    "requirements.toml IO-16CH statement names the dedicated I2C1 and I2C2, matching [pinmap]",
 ]
 risks = []
 
 [design.files]
-"requirements.toml" = "02bb5597e5966798f3285b6039d8cec1ddfc31a4fb1a44006a184d43df9d57c6"
-"topology.toml" = "98ca44d219ef7188ae98c7423c7a931422b1e1aa4270ef73d4154693126404ca"
+"requirements.toml" = "76c109539cf4fe69c3c1ba1698cb20a4d27d3205559afcf00d2325a650d028bb"
+"topology.toml" = "cf4ca5e2a7d646000814499ef778d1c7ff49cd9f1dc06de634dd81cbef8bed14"
 "analysis.py" = "9ec86d21d200146812460a7d5a86761b13b4b40546e5e0ad05d49b9f0d773b91"
 "test_STM32H723Core.py" = "15e14383442b8e50e7ee5e6761f14fd2fc05445bc94305379d45405aabc44ebd"
-"STM32H723Core.kicad_sch" = "3c32f55f52f102593590a8a3b7303022d0ba333c9484a16ce921db8ddccc5183"
+"STM32H723Core.kicad_sch" = "908e195e9f212c23ffbe87932532a32c0dec85b183e809c59a4cd246a9cb3e59"
 
 [page]
 date = "2026-12-31"
 reviewer = "fresh read-only agent"
 checked = [
-    "86 free I/O pins (64 + 22) plus PC2_C, PC3_C; both I/O table rows against topology.toml [pinmap] bootloader/debug and used pins: no overlap or omission",
-    "Bank table (18 banks, 40 pins) against topology.toml [banks]; all bank pins among the free pins; alternate functions per check BANKS-AF (eda.report PASS)",
-    "Every pin number 0 to 15 has a pin in the first I/O row",
-    "80 pins needed and IO-16CH: requirements.toml and eda.report (margin 6); 46 non-bank free pins, so almost every bank is given back",
-    "ALERT_N and FAULT_N behaviour: blocks/HighSideSwitchMonitor/README.md ports table and firmware step 6",
-    "EXTI: STM32H723 DS p.31 text gives only the line count, as Open Risks states",
-    "Ports rows for I2C3 and I2C5 against topology.toml [pinmap]",
+    "Bank table (20 banks, 44 pins) against topology.toml [banks]: no mismatch, no pin shared or in a dedicated group; 20-bank count in summary and ports rows",
+    "Both I/O pin rows (62 and 24) against sheet labels and topology.toml bootloader/debug: no overlap or omission; 86 free plus PC2_C, PC3_C",
+    "I2C1/I2C2 sheet nets to U1 PB8/PB7/PB10/PB11 (kicad-cli netlist, eda.netcheck 0 problems); 22 port-panel group titles match figures.toml",
+    "eda.report STM32H723Core: all PASS, IO-16CH margin 6, BANKS-AF PASS (alternate functions from alternate_functions.toml; no new datasheet page render)",
+    "Changelog 1.11 against lifecycle.toml and the pin changes",
+    "IO-16CH statement (requirements.toml) now names I2C1 and I2C2 as dedicated, matching topology.toml [pinmap]; eda.report all PASS",
 ]
 risks = []
 
 [page.files]
-"README.in.md" = "8d13b58174c300cfaf8b3eb5feef1c304cd6cb8afd0bc1f6688aaa3a44361006"
+"README.in.md" = "d29a7a2028556c7ccadddc317ecf4b62cefc3258bedeff6508180d61fe9d53cd"
 "ANALYSIS.in.md" = "3e1359fb35f346446bfefa93db36bbefba273ad886826d9de2273ff4771c21c1"
 "readme_values.py" = "797ee7f8857e789aef8b7975ff661ce1446c0020514b6c7c36414e927556b359"
-"figures/figures.toml" = "3857ca44ad9ed7712a208fc1f782344e8c16655a6ab027f143f78a7fc992167d"
+"figures/figures.toml" = "56a459d682c5deeb9b7d191d235a7af610f61664c5187ed1f190be90e74b64f2"

@@ -75,3 +75,9 @@ n = 10
 date = "2026-12-30"
 text = "A HighSideSwitchMonitor ALERT_N is also kept off the bootloader and debug pins (it is the switch's on/off input); IO-16CH reserves safe pins for both EN and ALERT_N of each channel; boards add SPI series resistors on a bank used as SPI; each FAULT_N goes on a pin number of its own as an interrupt (one interrupt line per pin number), ALERT_N is polled"
 hash = "6fce15582479824a82be0fb8e9b806c054bb73347898bd530099b2851c779d6d"
+
+[[rev.change]]
+n = 11
+date = "2026-12-31"
+text = "Banks numbered without gaps: I2C1 and I2C2 are now the dedicated buses, and 20 banks (SPI1 to SPI4, I2C3 to I2C5, all ten USART/UART, FDCAN1 to FDCAN3) replace the 18, freeing PA8, PC9, PC10 and PC11 as plain I/O; the sheet's port panel follows"
+hash = "a9dc04de2e7ff91aa59ba2dae4acc5a82659815a3527d52b5b2e05fa3e71ffdc"
