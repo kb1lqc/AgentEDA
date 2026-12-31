@@ -71,3 +71,6 @@ is deleted when it is done or declined. Numbers come from the script or page nam
 29. **Formula cells come out garbled on review sheets.** The PDF text layer splits a subscript off its letter, so STM32H723ZET6:io_vil_boot0_max (printed
     "0.19VDD+0.1") showed in the sheet's datasheet column as "0.19V +0.1 DD (2)". A text row (a printed formula) could be matched and shown after joining a
     one- or two-letter subscript run back onto the letter before it, with the footnote mark kept apart.
+30. **Rename ASE-50.000MHZ-LR-T pin 1 from EN to STBY (engineer, 2026-12-31).** The sheet names it "Tri-State (STBY)" (DS p.5 pin table;
+    p.2 "Tri-state function (Stand-by)"). Decided, but held until no more changes to DP83826EthernetPort are needed, because the rename
+    redraws the block sheet and makes its peer reviews out of date. The pin table stays unmarked until then; show it again after the rename.
