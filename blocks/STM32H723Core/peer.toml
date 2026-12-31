@@ -10,13 +10,15 @@ checked = [
     "Sheet EN/ALERT_N note against [pinmap] bootloader and debug lists (block tests pass)",
     "eda.report: all pass, IO-16CH margin 6",
     "requirements.toml IO-16CH statement names the dedicated I2C1 and I2C2, matching [pinmap]",
+    "IF-SPI/IF-I2C/IF-UART/IF-CAN statements against analysis.py interfaces()/_if() and docs/BLOCK_ANALYSIS.md Method 1",
+    "counts from [pinmap] and [banks]: SPI 5, I2C 5, UART 10 (USART, UART prefixes; no LPUART group), CAN 3; eda.report margins 4, 4, 9, 2; block tests pass",
 ]
 risks = []
 
 [design.files]
-"requirements.toml" = "76c109539cf4fe69c3c1ba1698cb20a4d27d3205559afcf00d2325a650d028bb"
+"requirements.toml" = "4c459d7fcea5a474e44e76861fc2dcd8e9efa0b356c7751a1ee590aba93d25bd"
 "topology.toml" = "cf4ca5e2a7d646000814499ef778d1c7ff49cd9f1dc06de634dd81cbef8bed14"
-"analysis.py" = "9ec86d21d200146812460a7d5a86761b13b4b40546e5e0ad05d49b9f0d773b91"
+"analysis.py" = "692971ea429f3ea5b5ccc220fd1b1b7a5e5e503b9796c2c48f756c34aa7ea8f8"
 "test_STM32H723Core.py" = "15e14383442b8e50e7ee5e6761f14fd2fc05445bc94305379d45405aabc44ebd"
 "STM32H723Core.kicad_sch" = "908e195e9f212c23ffbe87932532a32c0dec85b183e809c59a4cd246a9cb3e59"
 
@@ -30,11 +32,12 @@ checked = [
     "eda.report STM32H723Core: all PASS, IO-16CH margin 6, BANKS-AF PASS (alternate functions from alternate_functions.toml; no new datasheet page render)",
     "Changelog 1.11 against lifecycle.toml and the pin changes",
     "IO-16CH statement (requirements.toml) now names I2C1 and I2C2 as dedicated, matching topology.toml [pinmap]; eda.report all PASS",
+    "IF-SPI/I2C/UART/CAN sentence and rows against analysis.interfaces(), topology.toml (5 SPI, 5 I2C, 10 UART, 3 CAN) and eda.report margins 4, 4, 9, 2; 8 of 8 requirements; changelog 1.12 against lifecycle.toml",
 ]
 risks = []
 
 [page.files]
-"README.in.md" = "d29a7a2028556c7ccadddc317ecf4b62cefc3258bedeff6508180d61fe9d53cd"
+"README.in.md" = "e52b0cfdc1a4a87e0815e0a29a75eba96d1ccd860a623213eec0b293582c465a"
 "ANALYSIS.in.md" = "3e1359fb35f346446bfefa93db36bbefba273ad886826d9de2273ff4771c21c1"
 "readme_values.py" = "797ee7f8857e789aef8b7975ff661ce1446c0020514b6c7c36414e927556b359"
 "figures/figures.toml" = "56a459d682c5deeb9b7d191d235a7af610f61664c5187ed1f190be90e74b64f2"

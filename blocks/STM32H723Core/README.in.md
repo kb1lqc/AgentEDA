@@ -43,7 +43,7 @@ flowchart LR
 
 {{figure banks | The port panel: the dedicated I2C buses, the banks and the free I/O pins}}
 
-Each bank is a bus that fits on pins no other port uses. **A board uses the bus, or takes its pins as plain I/O pins: never both.**
+The block provides at least one SPI, I2C, UART and CAN interface (requirements `IF-SPI`, `IF-I2C`, `IF-UART`, `IF-CAN`). Each bank is a bus that fits on pins no other port uses. **A board uses the bus, or takes its pins as plain I/O pins: never both.**
 Transceivers (CAN, RS-422 UART), I2C pull-ups and SPI series resistors (at the source: `SCK` and `MOSI` here, `MISO` at the peripheral) are the board's. The 16-channel HighSideSwitchMonitor card needs 80 of the I/O pins, so it gives
 back almost every bank (requirement `IO-16CH`); a board with fewer channels keeps the buses it needs. Each kind is numbered without a gap: I2C1 and I2C2 are the
 dedicated buses and SPI5 is the block's own. SPI6 and LPUART1 are not among the banks.

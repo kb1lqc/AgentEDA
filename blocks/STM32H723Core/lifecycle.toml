@@ -81,3 +81,9 @@ n = 11
 date = "2026-12-31"
 text = "Banks numbered without gaps: I2C1 and I2C2 are now the dedicated buses, and 20 banks (SPI1 to SPI4, I2C3 to I2C5, all ten USART/UART, FDCAN1 to FDCAN3) replace the 18, freeing PA8, PC9, PC10 and PC11 as plain I/O; the sheet's port panel follows"
 hash = "a9dc04de2e7ff91aa59ba2dae4acc5a82659815a3527d52b5b2e05fa3e71ffdc"
+
+[[rev.change]]
+n = 12
+date = "2026-12-31"
+text = "New requirements IF-SPI, IF-I2C, IF-UART and IF-CAN: the block provides at least one interface of each kind (dedicated or a bank)"
+hash = "14d955d8ab19aa185386b40842038dffebab6dfc98c469cc9fc3f12daf427ef4"

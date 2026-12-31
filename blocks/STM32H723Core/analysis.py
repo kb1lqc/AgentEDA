@@ -221,3 +221,34 @@ def req_io_16ch():
 
 def req_banks_af():
     return wca(lambda: limit(HERE, "BANKS-AF") - len(bank_problems()), unit="")
+
+
+def interfaces(kind):
+    """Buses of one kind (SPI, I2C, UART or CAN) that [pinmap] and [banks] bring out; BANKS-AF checks their pins' functions."""
+    pre = {"SPI": ("SPI",), "I2C": ("I2C",), "UART": ("USART", "UART", "LPUART"), "CAN": ("FDCAN",)}[kind]
+    return sorted(k for k in _groups() if k.startswith(pre))
+
+
+def _if(kind):
+    n = len(interfaces(kind))
+    return wca(lambda: n - limit(HERE, f"IF-{kind}"), unit="")
+
+
+def req_if_spi():
+    """Count, not a corner: the SPI buses of the pin map and the banks."""
+    return _if("SPI")
+
+
+def req_if_i2c():
+    """Count, not a corner: the I2C buses of the pin map and the banks."""
+    return _if("I2C")
+
+
+def req_if_uart():
+    """Count, not a corner: the UART buses of the banks."""
+    return _if("UART")
+
+
+def req_if_can():
+    """Count, not a corner: the CAN buses of the banks."""
+    return _if("CAN")

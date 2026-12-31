@@ -62,6 +62,30 @@
 #   OI-layout-cx (retrim the crystal capacitors after layout); OI-en-pins; OI-exti (cite RM0468 SYSCFG_EXTICR for one interrupt line per pin number: the datasheet, DS p.31, gives only the line count); OI-board-temp.
 
 [[req]]
+id = "IF-SPI"
+statement = "The block provides at least one SPI-capable interface: a bus of that kind in [pinmap] or [banks] of topology.toml, its pins carrying the bus functions (BANKS-AF). A bank counts even when a board uses its pins as I/O"
+limit = 1
+unit = ""
+
+[[req]]
+id = "IF-I2C"
+statement = "The block provides at least one I2C-capable interface: a bus of that kind in [pinmap] or [banks] of topology.toml, its pins carrying the bus functions (BANKS-AF). A bank counts even when a board uses its pins as I/O"
+limit = 1
+unit = ""
+
+[[req]]
+id = "IF-UART"
+statement = "The block provides at least one UART-capable interface: a bus of that kind in [pinmap] or [banks] of topology.toml, its pins carrying the bus functions (BANKS-AF). A bank counts even when a board uses its pins as I/O"
+limit = 1
+unit = ""
+
+[[req]]
+id = "IF-CAN"
+statement = "The block provides at least one CAN-capable interface: a bus of that kind in [pinmap] or [banks] of topology.toml, its pins carrying the bus functions (BANKS-AF). A bank counts even when a board uses its pins as I/O"
+limit = 1
+unit = ""
+
+[[req]]
 id = "IO-16CH"
 statement = "GPIOs left for the board with SPI5, USB, RMII, SWD, the LED, the crystal and the dedicated I2C1 and I2C2 taken and every bank given back, at or above n_channels x n_channel_signals (16 HighSideSwitchMonitor channels); the margin is the smaller of that and the pins outside the bootloader and debug lists left for each channel's n_channel_safe_signals (EN and ALERT_N)"
 limit = 80

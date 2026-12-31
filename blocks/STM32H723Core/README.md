@@ -3,7 +3,7 @@
 
 An STM32H723ZET6 microcontroller that runs from one 3.3 V rail, with SPI, USB, Ethernet, two I2C buses, debug, a voltage reference and 86 free I/O pins and two analog inputs. 20 more buses (SPI, I2C, UART and CAN) are brought out as banks: a board uses a bank's bus or takes its pins as plain I/O.
 
-**Draft, version 1.11.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 4 of 4 [requirements](requirements.toml), 12 of 12 checks and 1 of 1 specifications are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
+**Draft, version 1.12.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 8 of 8 [requirements](requirements.toml), 12 of 12 checks and 1 of 1 specifications are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
 
 ```mermaid
 flowchart LR
@@ -48,7 +48,7 @@ flowchart LR
 
 *Figure 3: The port panel: the dedicated I2C buses, the banks and the free I/O pins*
 
-Each bank is a bus that fits on pins no other port uses. **A board uses the bus, or takes its pins as plain I/O pins: never both.**
+The block provides at least one SPI, I2C, UART and CAN interface (requirements `IF-SPI`, `IF-I2C`, `IF-UART`, `IF-CAN`). Each bank is a bus that fits on pins no other port uses. **A board uses the bus, or takes its pins as plain I/O pins: never both.**
 Transceivers (CAN, RS-422 UART), I2C pull-ups and SPI series resistors (at the source: `SCK` and `MOSI` here, `MISO` at the peripheral) are the board's. The 16-channel HighSideSwitchMonitor card needs 80 of the I/O pins, so it gives
 back almost every bank (requirement `IO-16CH`); a board with fewer channels keeps the buses it needs. Each kind is numbered without a gap: I2C1 and I2C2 are the
 dedicated buses and SPI5 is the block's own. SPI6 and LPUART1 are not among the banks.
@@ -235,6 +235,7 @@ t_{edge} = 2.2\,(R_{pin} + R_1)\,C_{bus} = 2.2 \cdot 84\,Ω \cdot 145\,pF = 26.9
 
 | Version | Date | Change |
 |---|---|---|
+| 1.12 | 2026-12-31 | New requirements IF-SPI, IF-I2C, IF-UART and IF-CAN: the block provides at least one interface of each kind (dedicated or a bank) |
 | 1.11 | 2026-12-31 | Banks numbered without gaps: I2C1 and I2C2 are now the dedicated buses, and 20 banks (SPI1 to SPI4, I2C3 to I2C5, all ten USART/UART, FDCAN1 to FDCAN3) replace the 18, freeing PA8, PC9, PC10 and PC11 as plain I/O; the sheet's port panel follows |
 | 1.10 | 2026-12-30 | A HighSideSwitchMonitor ALERT_N is also kept off the bootloader and debug pins (it is the switch's on/off input); IO-16CH reserves safe pins for both EN and ALERT_N of each channel; boards add SPI series resistors on a bank used as SPI; each FAULT_N goes on a pin number of its own as an interrupt (one interrupt line per pin number), ALERT_N is polled |
 | 1.9 | 2026-12-30 | PC14, PC15 and the crystal pins now counted from the datasheet's pin table: IO-16CH counts 86 free I/O pins; IO-16CH's limit is tested against the channel count |

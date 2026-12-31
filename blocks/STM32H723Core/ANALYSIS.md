@@ -157,6 +157,10 @@ own model, inside the function. Statements are in [requirements.toml](requiremen
 
 | Requirement | Kind | Limit | Worst margin | Method | Math |
 |---|---|---|---|---|---|
+| `IF-SPI` | requirement | 1 | 4 | direct | [analysis.py](analysis.py) |
+| `IF-I2C` | requirement | 1 | 4 | direct | [analysis.py](analysis.py) |
+| `IF-UART` | requirement | 1 | 9 | direct | [analysis.py](analysis.py) |
+| `IF-CAN` | requirement | 1 | 2 | direct | [analysis.py](analysis.py) |
 | `IO-16CH` | requirement | 80 | 6 | direct | [analysis.py](analysis.py) |
 | `START-UP` | requirement | 2.78 V | 421 mV | corners of 1 | [analysis.py](analysis.py) |
 | `BOOT-LOW` | requirement | 0 V | 0.708 V | corners of 2 | [Boot Level](#boot-level) |
