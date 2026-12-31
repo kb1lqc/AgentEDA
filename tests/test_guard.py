@@ -55,3 +55,10 @@ def test_table_mark_asks():
     for cmd in ('.venv/bin/python -m eda.review tables STM32H723ZET6',
                 '.venv/bin/python -m eda.review show STM32H723ZET6 --table "Table 29"'):
         assert not bash(cmd), cmd
+
+
+def test_an_answer_to_a_breaking_point_asks():
+    assert bash('.venv/bin/python -m eda.breakpoints judge B fc_frac below holds --edge 0.05 --why "x" --who a')
+    assert bash('.venv/bin/python -m eda.breakpoints measured B fc_frac below 0.09 --how "x" --who a')
+    assert guard.needs_ask("Write", {"file_path": "/r/blocks/B/judgement.toml", "content": "[[judged]]"})
+    assert not bash(".venv/bin/python -m eda.breakpoints LM65635Buck3V3") and not bash(".venv/bin/python -m eda.breakpoints --check")

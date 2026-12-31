@@ -1,0 +1,16 @@
+# What DP83826EthernetPort promises at its ports (gives) and counts on there (needs), for eda.contract. No number stands here: each value names a
+# [design] key of topology.toml.
+
+[[needs]]
+port = "V3V3"
+what = "voltage"
+unit = "V"
+nominal = "design:v3v3_nom_v"
+tol = "design:v3v3_tol"
+
+[[needs]]
+port = "V3V3"
+what = "current"
+unit = "A"
+high = "design:i_block_max_a"
+

@@ -3,7 +3,7 @@
 
 A buck converter that makes 3.3 V at up to 3 A from the switched channels' bus or from a separate 12 V or 24 V rail.
 
-**Draft, version 1.7.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 4 of 4 [requirements](requirements.toml), 14 of 14 checks and 3 of 3 specifications are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
+**Draft, version 1.7.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 4 of 4 [requirements](requirements.toml), 14 of 14 checks and 3 of 3 specifications are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. [BREAKPOINTS.md](BREAKPOINTS.md) shows how far each assumption can be off before something fails. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
 
 | Specification | Value |
 |---|---|

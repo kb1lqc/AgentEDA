@@ -4,7 +4,7 @@
 One channel of a power distribution board: a high-side switch with overload and short-circuit protection, and a current, voltage and
 power measurement over SPI. Both use the same shunt, R10.
 
-**Draft, version 1.13.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 13 of 13 [requirements](requirements.toml), 41 of 41 checks and 4 of 4 specifications are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
+**Draft, version 1.13.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 13 of 13 [requirements](requirements.toml), 41 of 41 checks and 4 of 4 specifications are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. [BREAKPOINTS.md](BREAKPOINTS.md) shows how far each assumption can be off before something fails. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
 
 | Specification | Value |
 |---|---|

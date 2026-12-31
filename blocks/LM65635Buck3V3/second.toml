@@ -1,0 +1,214 @@
+# Second analysis of LM65635Buck3V3, made without seeing the first (python -m eda.second). Not an engineer's review mark.
+date = "2026-12-31"
+reviewer = "second analyst (Claude Opus 5.6, clean room)"
+
+[[result]]
+id = "VOUT-STEADY"
+ours = 0.0191604
+second = 0.0191056
+unit = "1"
+state = "AGREE"
+equation = "acc + dI/(8 fsw C)/2/Vout"
+corner = "VIN 37.8 V, L and fsw min, C_OUT min"
+note = "Accuracy is the +/-1 % row vout_3_3v_full (DS p.8); its table header is VIN 13.5 V and it does not state line and load. Table 8-7 (p.48, not production tested) prints +/-1.5 % over 5 to 65 V and full load, FPWM: with it the margin is 0.005 lower. C_OUT 104.5 uF: 0.01 Vrms bias curve, because the real ripple is a few mV; the 0.5 Vrms curve gives about 35 % more. ESR and ESL ripple are not included."
+
+[[result]]
+id = "VOUT-STEP-CORE"
+ours = 0.0113275
+second = 0.0114165
+unit = "1"
+state = "AGREE"
+equation = "steady + dI/(2 pi fc C)/Vout"
+corner = "0.6 A step, fsw min, C_OUT min"
+note = "Accuracy is the +/-1 % row vout_3_3v_full (DS p.8); its table header is VIN 13.5 V and it does not state line and load. Table 8-7 (p.48, not production tested) prints +/-1.5 % over 5 to 65 V and full load, FPWM: with it the margin is 0.005 lower. C_OUT 104.5 uF: 0.01 Vrms bias curve, because the real ripple is a few mV; the 0.5 Vrms curve gives about 35 % more. Load-step model is dI/(2 pi fc C), fc = 0.1 x 360 kHz. TI Fig 8-66 (LM6x645, 4.5 A) shows the unload peak larger than the load dip, so fc_frac is an assumption for unload; a step just after turn-off adds up to one clock period of delay not counted."
+
+[[result]]
+id = "VOUT-STEP-MAX"
+ours = 0.0195782
+second = 0.0198828
+unit = "1"
+state = "AGREE"
+equation = "steady + dI/(2 pi fc C)/Vout"
+corner = "1.5 A step, fsw min, C_OUT min"
+note = "Accuracy is the +/-1 % row vout_3_3v_full (DS p.8); its table header is VIN 13.5 V and it does not state line and load. Table 8-7 (p.48, not production tested) prints +/-1.5 % over 5 to 65 V and full load, FPWM: with it the margin is 0.005 lower. C_OUT 104.5 uF: 0.01 Vrms bias curve, because the real ripple is a few mV; the 0.5 Vrms curve gives about 35 % more. Load-step model is dI/(2 pi fc C), fc = 0.1 x 360 kHz. TI Fig 8-66 (LM6x645, 4.5 A) shows the unload peak larger than the load dip, so fc_frac is an assumption for unload; a step just after turn-off adds up to one clock period of delay not counted."
+
+[[result]]
+id = "PG-STEP"
+ours = 5.30858e-05
+second = 5.03087e-05
+unit = "s"
+state = "LOWER"
+equation = "time below 97 % x 3.3 V; if dip > headroom: 1/(2 pi fc) + ln(dip/headroom)/(2 pi fc/10)"
+corner = "V3V3 lowest, PG threshold highest, C_OUT min"
+note = "Dip 63.4 mV against headroom 63.0 mV: at the edge of crossing. With +/-1.5 % accuracy it is below for 18 us (integrator zero assumed at fc/10), margin 37 us. The recovery time is not in the datasheet."
+
+[[result]]
+id = "UVLO-RISE"
+ours = 0.0727485
+second = 0.0727485
+unit = "V"
+state = "AGREE"
+equation = "VEN_R(1 + RT/RB) + Ilkg RT"
+corner = "threshold max, RT high, RB low, leakage 1 uA into the pin"
+note = "Resistor window +/-0.425 %: tolerance, TCR over 50 K, soldering heat, endurance. Leaving soldering out adds about 0.02 V."
+
+[[result]]
+id = "UVLO-FALL"
+ours = 2.00364
+second = 2.00364
+unit = "V"
+state = "AGREE"
+equation = "VEN_F(1 + RT/RB) + Ilkg RT"
+corner = "threshold max, RT high, RB low, leakage 1 uA into the pin"
+note = "Same model as UVLO-RISE."
+
+[[result]]
+id = "CIN-RIPPLE"
+ours = 0.131798
+second = 0.129978
+unit = "V"
+state = "AGREE"
+equation = "Iout D(1-D)/(fsw Cin)/2"
+corner = "VIN 10.8 V, fsw min, C min"
+note = "Duty includes loss at eff_min, although eff_min is stated for 37.8 V: pessimistic at 10.8 V. No source, cable or load-step dip counted."
+
+[[result]]
+id = "CIN-RMS"
+ours = 11.0796
+second = 11.4666
+unit = "degC"
+state = "AGREE"
+equation = "I = sqrt(D(Io^2 + dI^2/12) - (D Io)^2), rise from the TDK curve"
+corner = "VIN 10.8 V, one capacitor carries all"
+note = "1.45 A rms. The 1 MHz curve is used at 400 kHz; the CKG sheet with the curve is not on this machine, so not checked on the page. The curve is typical."
+
+[[result]]
+id = "CIN-EFF"
+ours = 4.29245e-07
+second = 4.30318e-07
+unit = "F"
+state = "AGREE"
+equation = "C(37.8 V)(1-20 %)(1-15 %) + C_INHF"
+corner = "VIN 37.8 V, tolerance and temperature low"
+note = "5.13 uF. Aging is not included and 8 % loss uses up the margin. At 60 V it is far below 4.7 uF (transient)."
+
+[[result]]
+id = "COUT-EFF"
+ours = 1.43068e-05
+second = 1.05389e-05
+unit = "F"
+state = "LOWER"
+equation = "5 C(3.33 V, 0.01 Vrms) x (42.3 uF/curve at 0.5 Vrms, 0 V) x 0.85"
+corner = "tolerance -10 %, X7R -15 %, highest V3V3"
+note = "C_OUT 104.5 uF: 0.01 Vrms bias curve, because the real ripple is a few mV; the 0.5 Vrms curve gives about 35 % more. -10 % applies to the 47 uF nominal at Murata's measuring level, where the curve reads 48.7 uF; multiplying the curve by 0.9 directly gives 108.3 uF. Aging not counted: Murata's operating-life limit of -12.5 % would bring it below 94 uF."
+
+[[result]]
+id = "VIN-PK"
+ours = 10.0
+second = 10.0
+unit = "V"
+state = "AGREE"
+equation = "min(70, 100, 100) - VINpk"
+corner = "VIN 60 V, below 100 ms"
+note = "TI note 1 allows the transient rating for under 1 % of operating life, and VIN above 65 V only as a transient. 60 V is within the 65 V DC row too (margin 5 V)."
+
+[[result]]
+id = "EN-PK"
+ours = 10.0
+second = 10.0
+unit = "V"
+state = "AGREE"
+equation = "70 - VINpk"
+corner = "bottom resistor open"
+note = "Also inside the 65 V DC row."
+
+[[result]]
+id = "IOUT"
+ours = 0.5
+second = 0.5
+unit = "A"
+state = "AGREE"
+equation = "3.5 - Iout"
+corner = "full load"
+note = "Rating row only."
+
+[[result]]
+id = "IL-PEAK"
+ours = 0.98109
+second = 0.911407
+unit = "A"
+state = "AGREE"
+equation = "Iout + (VIN-Vo)Vo/(2 VIN L fsw)"
+corner = "VIN 37.8 V, L -20 % with saturation roll-off, fsw 360 kHz"
+note = "Roll-off linear to 30 % at 9.2 A, pessimistic against the typical curve. With another 5 % for the spread spectrum that MODE = VCC turns on: 0.863 A. The 4.8 A limit is stated near 0 % duty and falls above 35 % (DS p.20); duty at 10.8 V is about 36 % at eff_min."
+
+[[result]]
+id = "L-SAT"
+ours = 3.3
+second = 3.3
+unit = "A"
+state = "AGREE"
+equation = "Isat - IHS_LIM max"
+corner = "limit 5.9 A"
+note = "Isat is typical at 25 degC. Current rise during the current-limit blanking and minimum on-time at 60 V (roughly 0.5 A) is not counted. The core saturates softly."
+
+[[result]]
+id = "L-VOLT"
+ours = 0.0
+second = 0.0
+unit = "V"
+state = "AGREE"
+equation = "60 - VINpk"
+corner = "output shorted, switch on"
+note = "Zero margin. Ringing on SW is not counted; Coilcraft note 7 says the real capability is often higher."
+
+[[result]]
+id = "L-TEMP"
+ours = 91.2353
+second = 90.3901
+unit = "degC"
+state = "AGREE"
+equation = "Ta + 20 (Irms/7)^2 x DCR max/typ x hot copper"
+corner = "70 degC, 3 A"
+note = "Core loss not included; typical rise on Coilcraft's test board. Heat from the regulator beside it is not included."
+
+[[result]]
+id = "TON-MIN"
+ours = 1.4663e-07
+second = 1.56251e-07
+unit = "s"
+state = "HIGHER"
+equation = "Vo min/(VIN fsw max)"
+corner = "VIN 37.8 V, 440 kHz"
+note = "Losses lengthen the on-time, so this is pessimistic. The spread spectrum could add about 5 % to fsw."
+resolved = "Both hold with room. The second one lengthens the on-time by the converter's losses; ours leaves the losses out, which gives a shorter on-time and the smaller margin, the strict side"
+
+[[result]]
+id = "TJ-MAX"
+ours = 33.8256
+second = 33.8256
+unit = "degC"
+state = "AGREE"
+equation = "Ta + Vo Io (1/eff - 1) RthJB"
+corner = "70 degC board, 3 A, 37.8 V"
+note = "The board under the part is taken at 70 degC with 1.75 W flowing in; if 70 degC is the air, the EVM value of 24 degC/W gives about 112 degC. RthJB is typical. Inductor loss is counted in the regulator."
+
+[[result]]
+id = "PG-PULLUP"
+ours = 5957.51
+second = 5957.5
+unit = "ohm"
+state = "AGREE"
+equation = "R(1 - window) - 4 kohm"
+corner = "resistor low"
+note = "TI recommends 100 kohm; 10 kohm sinks 0.33 mA, well inside the 1 mA test current."
+
+[[result]]
+id = "PG-VPU"
+ours = 26.5996
+second = 26.6006
+unit = "V"
+state = "AGREE"
+equation = "30 - Vo(1 + step deviation)"
+corner = "unload of 1.5 A"
+note = "The same unload peak is about 103.0 % of 3.3 V, at the lowest PGOOD overvoltage threshold (103 %, DS p.9), which no requirement covers."

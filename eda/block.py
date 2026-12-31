@@ -2,10 +2,10 @@
 
     python -m eda.block <Block>     one line per step; stops at the first that is not done. DONE only when all are
 
-Steps: requirements, topology (eda.roles), analysis (eda.report), coverage (eda.coverage), schematic (eda.netcheck on its netlist, when
+Steps: requirements, topology (eda.roles), analysis (eda.report), coverage (eda.coverage), every fitted part counted (eda.counted), breaking points (eda.breakpoints), the second analysis (eda.second), schematic (eda.netcheck on its netlist, when
 kicad-cli is here), figures, the README and ANALYSIS drafts, the independent design review (eda.peer), the changelog (eda.lc change), the pages with what is left to write
-in them, and the independent page review. An unmet requirement stops the run unless the engineer has it on the `# KNOWN FAILS:` line of requirements.toml. Figures, drafts, pages and review briefs are written by the run itself; nothing else is. Run it again after each step: a
-block is not finished, and not reported as finished, before it prints DONE. The engineer's review marks are a separate step after that.
+in them, and the independent page review. An unmet requirement stops the run unless the engineer has it on the `# KNOWN FAILS:` line of requirements.toml. Breaking points, figures, drafts, pages and briefs are written by the run itself; nothing else is. Run it again after each step: a
+block is not finished, and not reported as finished, before it prints DONE. The engineer's review marks, and their answers to the breaking points, are a separate step after that.
 """
 
 import re
@@ -15,7 +15,7 @@ import tempfile
 from pathlib import Path
 from shutil import which
 
-from . import coverage, figures, lc, netcheck, peer, readme, report, roles
+from . import breakpoints, coverage, figures, lc, netcheck, peer, readme, report, roles, second
 from .part import ROOT
 
 
@@ -48,6 +48,22 @@ def counted_step(d, root):
     from . import counted
     findings = counted.check(d, root)[1]
     return [f"{f}: count it, or ask the engineer (docs/BLOCK_ANALYSIS.md)" for f in findings]
+
+
+def breaking(d, root):
+    """The edges of every assumption, and what the ports promise and need. The open questions are the engineer's, after DONE."""
+    if not (d / "contract.toml").is_file():
+        return ["write contract.toml: what each port gives and needs, by [design] key (eda.contract)"]
+    breakpoints.update(d, root)
+    return breakpoints.problems(d, root)
+
+
+def second_analysis(d, root):
+    bad = second.problems(d.name, root)
+    if bad and not (d / "second.toml").is_file():
+        second.brief(d.name, root)
+        bad.append(f"give out/second/{d.name}/TASK.md to a fresh agent and nothing else, then eda.second compare")
+    return bad
 
 
 def schematic(d, root):
@@ -103,7 +119,8 @@ def review(scope):
     return step
 
 
-STEPS = (("requirements", requirements), ("topology", topology), ("analysis", analysis), ("coverage", rows), ("counted", counted_step), ("schematic", schematic),
+STEPS = (("requirements", requirements), ("topology", topology), ("analysis", analysis), ("coverage", rows), ("counted", counted_step), ("breaking points", breaking), ("second analysis", second_analysis),
+         ("schematic", schematic),
          ("figures", pictures), ("drafts", drafts), ("design review", review("design")), ("changelog", changelog), ("pages", pages), ("page review", review("page")))
 
 
@@ -123,7 +140,7 @@ def main(argv=None, root=ROOT):
     d = Path(root) / "blocks" / args[0]
     n, name, left = run(d, root)
     print("\n".join([*(f"ok | {s}" for s, _ in STEPS[:n]), *(f"{name} | {t}" for t in left)]))
-    print(f"NEXT: {d.name}: {name}, {n} of {len(STEPS)} steps done" if name else f"DONE: {d.name}, {n} of {n} steps; the engineer's review marks come next")
+    print(f"NEXT: {d.name}: {name}, {n} of {len(STEPS)} steps done" if name else f"DONE: {d.name}, {n} of {n} steps; the engineer's review marks and {sum(st in breakpoints.OPEN for *_, st in breakpoints.states(d))} breaking points (/challenge) come next")
     return int(bool(name))
 
 

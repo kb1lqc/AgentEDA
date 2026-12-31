@@ -42,6 +42,8 @@ CHECKS = {
     "design": """- Each requirement is the right one for its hazard, its limit is the right row, and `analysis.py` checks the corner the statement names.
 - Re-derive each equation from the datasheet. Hunt unit and sign errors, a typical value used as a bound, a formula used outside its conditions.
 - Every fitted part that affects a result is counted, in the minimum as in the maximum. One left out "on the safe side" is a finding.
+- A number nobody guarantees (guessed, estimated, read off a typical curve) says ASSUMPTION or ESTIMATE in its basis: without the word `eda.breakpoints` cannot see it, and
+  the engineer is never asked. One hidden in `analysis.py`, or called a design choice, is a finding. `contract.toml` names every port another block relies on.
 - What can damage a part or surprise the user that no requirement covers: start-up, each fault, recovery and automatic restart, power removal.
 - Every pin of every main part: is it wired as its datasheet asks, and are the support parts what the datasheet asks for (value after DC bias,
   dielectric, count, place)?

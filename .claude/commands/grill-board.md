@@ -27,7 +27,8 @@ changes the drawing, name a real hazard once, and do not turn it into a rule. Bu
 1. **Name and home.** The board's name and its folder: its own private GitHub repository unless they say otherwise. Their yes to its name covers setting it up and
    pushing to its default branch.
 2. **Blocks.** Which blocks, how many of each, and which are repeated. Counting starts at 0. A block that does not exist is `/grill-block` first.
-3. **Power.** Where each supply input comes from, what stays on when another is off, what shares ground. Check that each block's input range covers it.
+3. **Power.** Where each supply input comes from, what stays on when another is off, what shares ground. Check that each block's input range covers it, and run `.venv/bin/python -m eda.contract <folder>` once `board.toml` exists:
+   it adds up every copy's current and compares what each block gives with what the next was analyzed for. Put each EDGE and NOT STATED line to the engineer.
 4. **Connectors.** For every net that leaves the board: the part (in the library, or `/import-part`), the pins, contacts per current.
 5. **What each block leaves to the board** (its README and sheet notes: input capacitors, pull-ups, strap pins): who adds it, and when.
 6. **Chassis and mounting.** Holes (board dimensions in mils), board thickness the connectors need, connector shells, how chassis meets ground.

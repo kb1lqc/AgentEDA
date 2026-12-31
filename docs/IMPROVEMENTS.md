@@ -71,3 +71,9 @@ is deleted when it is done or declined. Numbers come from the script or page nam
 29. **Formula cells come out garbled on review sheets.** The PDF text layer splits a subscript off its letter, so STM32H723ZET6:io_vil_boot0_max (printed
     "0.19VDD+0.1") showed in the sheet's datasheet column as "0.19V +0.1 DD (2)". A text row (a printed formula) could be matched and shown after joining a
     one- or two-letter subscript run back onto the letter before it, with the footnote mark kept apart.
+30. **`t_ref_c` of HighSideSwitchMonitor stands for two things (`eda.breakpoints`, 2026-12-31).** Its basis says shunt TCR reference (an assumption), but `vbus_err()` also uses it as
+    the 25 degC reference of the INA229's gain and offset drift, which the datasheet states. So a question about the shunt appears under VBUS-ERR-BOL, which the shunt does not affect. Give the INA229 its own reference.
+    VBUS-ERR-BOL itself passes by only 2.8e-6 of a 0.0025 limit.
+31. **Capacitor tolerance on a typical curve (`eda.second`, 2026-12-31).** The analyses take the Murata curve times 0.9 for a -10 % part. The curve of GCM32ER70J476KE19 reads 48.7 uF at the measuring level and no bias, not
+    47 uF, so a -10 % part (42.3 uF) sits at 0.87 of the curve. LM65635Buck3V3 COUT-EFF still passes (margin 10.5 uF instead of 14.3 uF). It applies to every block that uses `capacitance_at`.
+32. **Breaking points of HighSideSwitchMonitor take 13 minutes** on 4 cores. Its turn-on simulation is repeated for every step; a requirement that does not read the moved row could keep its cached result.

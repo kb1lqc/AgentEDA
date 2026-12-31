@@ -31,7 +31,11 @@ Every block is analyzed this way and written up in this format. `blocks/HighSide
 6. **Label estimates.** A result that uses a typical curve, an assumed value or a simplified model has `ESTIMATE` in its requirement statement or
    in the function's docstring. The pages show it as **(E)**.
 7. **Close the gaps.** `eda.coverage` must show no open rating row, and `eda.report` every requirement met, or named on the `# KNOWN FAILS:` line of `requirements.toml` and in the README.
-8. **A failed requirement stays failed** until the design changes or the engineer changes the requirement.
+8. **Find where it breaks.** A margin holds only if the assumptions do. `eda.breakpoints` moves each number that nobody guarantees until a requirement fails, and the engineer judges
+   whether the real value can get there (`/challenge`). So every such number says ASSUMPTION or ESTIMATE in its `[basis]`; typical-only datasheet rows are found by script. Never hide one in `analysis.py`.
+9. **Say what the ports promise.** `contract.toml` names what the block gives and needs at each port another block uses; `eda.contract` compares them.
+10. **Analyze it twice.** A fresh agent derives every margin again from the requirements and datasheets without seeing the first analysis (`eda.second`). Where the two differ, one is wrong: find out which.
+11. **A failed requirement stays failed** until the design changes or the engineer changes the requirement.
 
 ## Documents
 
@@ -39,6 +43,9 @@ Every block is analyzed this way and written up in this format. `blocks/HighSide
 |---|---|---|
 | `README.md` | The application note: how the block works, and what its user needs, with results only | generated from `README.in.md` |
 | `ANALYSIS.md` | The math behind each result | generated from `ANALYSIS.in.md` |
+| `BREAKPOINTS.md` | How far off each assumption may be, what fails beyond it, and the engineer's answers (`judgement.toml`) | `eda.breakpoints` |
+| `contract.toml` | What the ports give and need, by `[design]` key | hand |
+| `second.toml` | The second analysis against the first | `eda.second` |
 | `out/report/<Block>.md` | Every margin and the inputs that move it | `eda.report` |
 
 `eda.readme new <Block>` writes both templates in the right format. `eda.readme <Block>` fills in every number. Never type a result.

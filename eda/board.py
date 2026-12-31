@@ -30,7 +30,7 @@ import uuid
 from collections import Counter
 from pathlib import Path
 
-from . import board_repo, kicad, lc
+from . import board_repo, contract, kicad, lc
 from .part import ROOT, read_toml
 
 G = 2.54
@@ -442,6 +442,7 @@ def check(folder, root=ROOT, restore=True):
             problems.append(f"top sheet: no sheet named {sheet}")
         elif have != want:
             problems.append(f"top sheet, {sheet}: add pins {sorted(want - have)}, remove {sorted(have - want)}")
+    problems += [f"contract, {net}: {text}" for state, net, _, text in contract.check(contract.board_nets(b.dir, b.root), b.root) if state == "FAIL"]
     if restore:
         from . import board_docs
         notes += board_docs.stale(b)

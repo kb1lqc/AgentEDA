@@ -58,6 +58,12 @@ engineer.
   Each outcome is a requirement, an accepted risk, or someone else's (a fuse upstream, the board's input block).
   This catches what a ratings list does not: the circuit's own failure paths.
 
+- **Ask for the edge, not the value.** Where nobody can know a number yet (stray capacitance, a loop's speed, a cable, a thermal path), do not ask what it is: people
+  answer with a plausible number, and it then looks like a fact. Have the subagent work out the value at which the design would fail, and ask whether the real one can get there:
+  "can the clock wiring exceed 9 pF?" The value goes into `[design]` with ASSUMPTION or ESTIMATE in its `[basis]`, so that `eda.breakpoints` keeps asking when the design changes.
+- **What the neighbours count on.** For each port another block uses, say what this one gives or needs there (`contract.toml`), and run `eda.contract` once the block exists: what
+  this block allows itself has to be what the next one was analyzed for.
+
 ## The tree to cover
 
 These are the branches of the tree. The numbering shows what usually hangs off what (the envelope before reuse,

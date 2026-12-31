@@ -30,7 +30,7 @@ Do not explain a block again: link to its page with `{{agenteda}}`. Read every b
 - **Shared current.** The sum of all copies through each connector, at the design current and just below every trip, against the rating with its conditions.
 - **Return and shield paths.** Where grounds meet, and which second path would put load current through a thin wire or the chassis connection.
 - **Connectors.** Pin table, orientation, which are alike and can be swapped, live plugging at the input and at each output, reversed polarity, the board thickness they need.
-- **What a block assumed** that this board changes: cable, source, cooling, wiring load.
+- **What a block assumed** that this board changes: cable, source, cooling, wiring load. Take each block's near edges from its `BREAKPOINTS.md`: does this board stay inside them? Every line of `eda.contract <folder>` that is not OK belongs on the page.
 - **Processor pins**, why these, and how firmware is loaded on this board.
 - **What the engineer decided against** (fuse, reverse protection) and what then happens in that fault.
 - **Firmware steps that only the board needs,** such as limiting the total current.

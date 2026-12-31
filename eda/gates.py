@@ -1,7 +1,7 @@
 """Run every gate at once and print one line each: what must pass before a commit.
 
     python -m eda.gates
-        One pytest process per test file, eda.check, eda.lc status, eda.step, then eda.kicad build, as many at a time as the
+        One pytest process per test file, eda.check, eda.lc status, eda.step, eda.breakpoints --check, eda.contract, then eda.kicad build, as many at a time as the
         machine has processors (at most 4). Prints `<gate> | PASS|FAIL | <its closing line> | <seconds>`; a FAIL is
         followed by that gate's output. Exit code 1 when any gate fails. Nothing is skipped: the test files are found
         the way pytest finds them (testpaths in pyproject.toml), and a file that collects no test fails.
@@ -17,7 +17,8 @@ from concurrent.futures import ThreadPoolExecutor
 from .part import ROOT
 
 SLOW_FIRST = ("test_HighSideSwitchMonitor.py", "test_examples.py", "test_review.py", "test_kicad.py")
-CHECKS = [("eda.check", ["-m", "eda.check"]), ("eda.lc status", ["-m", "eda.lc", "status"]), ("eda.step", ["-m", "eda.step"])]
+CHECKS = [("eda.check", ["-m", "eda.check"]), ("eda.lc status", ["-m", "eda.lc", "status"]), ("eda.step", ["-m", "eda.step"]),
+          ("eda.breakpoints", ["-m", "eda.breakpoints", "--check"]), ("eda.contract", ["-m", "eda.contract"])]
 WORKERS = min(4, os.cpu_count() or 1)
 
 

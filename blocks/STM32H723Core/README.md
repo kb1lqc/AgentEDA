@@ -3,7 +3,7 @@
 
 An STM32H723ZET6 microcontroller that runs from one 3.3 V rail, with SPI, USB, Ethernet, two I2C buses, debug, a voltage reference and 86 free I/O pins and two analog inputs. 20 more buses (SPI, I2C, UART and CAN) are brought out as banks: a board uses a bank's bus or takes its pins as plain I/O.
 
-**Draft, version 1.12.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 8 of 8 [requirements](requirements.toml), 12 of 12 checks and 1 of 1 specifications are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
+**Draft, version 1.12.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 8 of 8 [requirements](requirements.toml), 12 of 12 checks and 1 of 1 specifications are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. [BREAKPOINTS.md](BREAKPOINTS.md) shows how far each assumption can be off before something fails. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
 
 ```mermaid
 flowchart LR

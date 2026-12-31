@@ -29,6 +29,8 @@ NOT_HASHED = ("verified", "reviewed")
 # [part] production_status as a datasheet prints it -> its meaning. No field means "not stated", never "active".
 PRODUCTION_STATUS = {"NRFND": "not recommended for new designs"}
 USED = {}  # "<Value>:<key>" -> review state, for every row an analysis read in this process
+TYPICAL = {}  # "<Value>:<key>" -> Param, for every row read that prints a typical value and no limit (eda.breakpoints)
+SCALE = {}  # "<Value>:<key>" -> factor eda.breakpoints puts on such a row to see what fails; empty in every other run
 
 
 def row_hash(table):
@@ -97,8 +99,18 @@ def _record(ref, state):
         USED[ref] = state
 
 
+def _typical(p):
+    """A row that prints only a typical value: remembered in TYPICAL as printed, and returned with its SCALE factor on it."""
+    if p.typ is None or p.min is not None or p.max is not None or p.text is not None:
+        return p
+    TYPICAL.setdefault(p.ref, p)
+    k = SCALE.get(p.ref)
+    return p if k is None else dataclasses.replace(p, typ=p.typ * k, typ_spread=None if p.typ_spread is None else p.typ_spread * k)
+
+
 def reset_used():
     USED.clear()
+    TYPICAL.clear()
 
 
 @dataclass
@@ -126,7 +138,7 @@ class Part:
             raise KeyError(f"{self.value}: no parameter '{key}'{why}")
         p = self.params[key]
         _record(p.ref, p.review)
-        return p
+        return _typical(p)
 
     def review_state(self, key):
         """Review state of a param key, 'pins' or 'footprint'."""
@@ -274,7 +286,7 @@ class Selection:
         from . import simsurfing
         p = simsurfing.capacitance_at(self.part.path, self.value, volts, ac)
         _record(p.ref, p.review)
-        return p
+        return _typical(p)
 
     def temperature_ratio(self, temp_c, volts=0.0):
         """TYPICAL capacitance at `temp_c` degC over that at 25 degC, at `volts` DC, lowest AC level, as a Param with typ only:
@@ -283,7 +295,7 @@ class Selection:
         from . import simsurfing
         p = simsurfing.temperature_ratio(self.part.path, self.value, temp_c, volts)
         _record(p.ref, p.review)
-        return p
+        return _typical(p)
 
     def temperature_rise(self, amps, hz):
         """TYPICAL self-heating (degC) at `amps` rms and `hz`, one of the frequencies the part has a curve at, as a Param with
@@ -291,7 +303,7 @@ class Selection:
         from . import simsurfing
         p = simsurfing.temperature_rise(self.part.path, self.value, amps, hz)
         _record(p.ref, p.review)
-        return p
+        return _typical(p)
 
 
 def _rail(key, rails, pin, bounds=True):

@@ -4,7 +4,7 @@
 One isolated 10/100 Mbit/s Ethernet port: a DP83826E transceiver (PHY), its 50 MHz oscillator, and an RJ45 jack with a built-in transformer. It
 connects to the RMII pins of an [STM32H723Core](../STM32H723Core/README.md) block and clocks both chips.
 
-**Draft, version 1.5.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 2 of 2 [requirements](requirements.toml), 25 of 25 checks and 1 of 1 specifications are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
+**Draft, version 1.5.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 2 of 2 [requirements](requirements.toml), 25 of 25 checks and 1 of 1 specifications are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. [BREAKPOINTS.md](BREAKPOINTS.md) shows how far each assumption can be off before something fails. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
 
 > **The jack J1 is accepted for now, not for release** (engineer, 2026-12-25). See [Open Risks](#open-risks).
 

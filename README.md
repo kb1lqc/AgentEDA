@@ -8,6 +8,9 @@ blocks. You use it entirely through Claude Code: you say what you want, Claude i
 (and writes new scripts, with tests, when a step repeats), builds the KiCad library you design with, runs the analyses and draws
 the board. You spend your time on judgement: reviewing the few numbers that move a margin, releasing, and designing.
 
+**It asks the opposite question.** Most analysis asks you for a value and gives you a margin, which is right only if your value was. AgentEDA finds the value at which
+the design *fails*, and asks you whether the real world can get there. See [Where it breaks](#where-it-breaks).
+
 - One directory per manufacturer part number: a `component.toml` with every number cited to a datasheet page and its
   conditions, plus the KiCad symbol, footprint and STEP model.
 - A KiCad 10 library built from those parts (symbols, footprints, 3D models) that you load in KiCad and design with.
@@ -83,11 +86,36 @@ the built library in KiCad 10 and checks each block's schematic netlist. A board
 | Block pages | a README, analysis page or figure that no longer matches the design, a block without one |
 | Independent reviews | a block that changed after its design or its page was reviewed |
 | 3D models | a model that is tilted, off the board or the wrong height |
+| Breaking points | an assumption whose edge was worked out for an older design, or a measured value past its edge |
+| Contracts | a block that gives more, or less, than the next one was analyzed for |
 | Library build | a part whose symbol, footprint and pins do not match |
 
 Two things these cannot tell you. Datasheet PDFs are not in the repository, so GitHub cannot compare stored values with
 the datasheet: that happens at import and in your review. And a requirement a block does not meet is a finding in
 `/block-report`, not a failed check.
+
+## Where it breaks
+
+Every design rests on numbers that nobody guarantees: a stray capacitance, how fast a control loop reacts, a datasheet value printed only as typical. They are usually chosen once,
+written into a calculation, and never looked at again. AgentEDA finds them by script and turns each one round:
+
+| The usual way | Here |
+|---|---|
+| "I took 0.1 of the switching frequency for the loop. It passes." | "Can the loop be slower than 0.05 of the switching frequency? Then a 1.5 A load step leaves ±5 %." |
+| You must know the value | You must know only whether the edge is out of reach |
+| Every assumption looks equally important | The ones that fail nothing, even at five times their value, are never brought to you |
+| Your reasoning is lost, or repeated at every change | Your answer is kept, and reopened only when the design moves closer to the edge than you judged |
+
+- **`/challenge <Block>`** puts the open questions to you, nearest edge first. You answer *it holds*, with your reason, or *nobody knows*: then it becomes a test on the first board, with its
+  pass limit already worked out. Enter the measured value, and every later design change is compared with it.
+- **All at once.** One number says how far off *all* assumptions may be together before something fails.
+- **Between blocks.** Each block says what it gives and needs at its ports. The check compares what one block allows itself with what the next was analyzed for, and with the point at which that one breaks, and adds up the
+  current of every copy on a board. Blocks that each pass alone can still fail together.
+- **Analyzed twice.** An agent that has never seen the first analysis derives every margin again from the datasheets. A script compares the two, and only the differences need attention.
+
+Each block's `BREAKPOINTS.md` shows all of it. A block cannot be released with a question open, a difference unsettled, or a measurement past its edge.
+
+What it cannot do: it moves the numbers it can find. An assumption hidden in the shape of an equation, or a hazard nobody named, is left to the second analysis, the reviews and you.
 
 ## Words used here
 
@@ -100,6 +128,7 @@ the datasheet: that happens at import and in your review. And a requirement a bl
 | board | a schematic drawn from blocks: a top sheet that is yours, and locked copies of the block sheets |
 | repeat | one block drawn several times, such as channels `CH0` to `CH3`, like Repeat in Altium |
 | role | one part's job in a block, such as `SHUNT` |
+| edge, breaking point | the value at which an assumption makes a requirement fail |
 | margin | how far a requirement is from its limit in the worst case; below zero it fails |
 | mark | your approval of a row, tied to its exact content |
 
@@ -126,6 +155,7 @@ with a changelog of what changed and why. A board keeps its copies of the blocks
 | `/build-library` | Builds the KiCad library, loads it in KiCad's own tools to check it, and (if you say yes) installs it into your KiCad | **local** (your KiCad) |
 | `/lifecycle [<request>]` | Lifecycle status, where a part is used, what changed in a block, revising, releasing (promotion only on your word) | either |
 | `/block-report <Block>` | Worst-case margin of every requirement of a block, the inputs that move them, and what is unreviewed | either |
+| `/challenge <Block>` | Asks you, for each number nobody guarantees, whether the real one can get past the value at which the block fails; records your answers | either |
 | `/grill-block <Block> [what it does]` | Interviews you about a new block, in rounds of numbered questions each with a recommended answer: its boundary and what it will not do, the operating envelope, which numbers are parameters so other boards can reuse it, each part's failure modes (e.g. MOSFET SOA in a soft start), and supply and manufacturing risks (single-source parts, lifecycle, lead time, assembly and test); ends with proposed requirements, written only on your approval | either |
 | `/grill-block-review <Block>` | Interviews you about an existing block: requirements that no longer make sense, unbounded inputs, missing failure modes, scope creep, board-specific values and supply or manufacturing risks; ends with an agreed list of changes, made only on your approval | either |
 | `/grill-board <Board> [what it does]` | Interviews you about a new board (blocks, repeats, power, connectors, processor pins), then draws its hierarchical KiCad schematic, writes its application note and sets up its GitHub repository. See [Boards](#boards) | either |
@@ -168,7 +198,8 @@ the file from disk. Excel files are not supported yet; export a catalog as CSV.
 | Decide which rows are OK, in chat | Shows the evidence; stamps only the rows you name, after your approval at the permission prompt |
 | Decide when a part or block moves to InReview or Released | Runs the promotion only for the item and state you name, after your approval; lists what blocks it |
 | Say yes to installing the library into your KiCad | Backs up your KiCad config, adds the library and the path variable, tells you to restart KiCad |
-| Approve requirements for a block | Proposes them first, then builds the whole block: analysis, schematic, application note, and two reviews by agents that did not write it |
+| Approve requirements for a block | Proposes them first, then builds the whole block: analysis, breaking points, a second analysis, schematic, application note, and two reviews by agents that did not write it |
+| Judge whether the real world can get past an edge | Finds the edges, looks for evidence, records your answer and your reason, and asks again only when the design moves closer |
 | Decide what is on a board, own its top sheet, and say when to take over a newer block | Draws it, checks it, writes its application note, and tells you when AgentEDA has changes for it |
 
 Claude never stamps or releases on its own, never guesses a number (a missing number is an open item), and never
@@ -207,7 +238,7 @@ All four are drafts: none is released yet.
 - **Updates from AgentEDA.** A weekly check in the board's repository opens one issue when a block or part on the board has changed here: the block's changelog, changed ports, values, datasheet numbers
   and footprints. It never changes the board. Say "update the board" to take the changes over.
 - **What the board was drawn from.** It records the AgentEDA commit and the version of each block. Merge branches here with a merge commit, not a squash, so that commit stays in the history.
-- **Checks.** `/check-board` compares the netlist with the library and the blocks, and stress-checks every part. A board as a whole has no worst-case analysis yet; its blocks do.
+- **Checks.** `/check-board` compares the netlist with the library and the blocks, and stress-checks every part. It also compares what the blocks give each other with what each was analyzed for. A board as a whole has no worst-case analysis yet; its blocks do.
 - **Layout** starts only when you say so. Board dimensions are in mils, copper area in square inches.
 
 ## Everything it can do
@@ -310,7 +341,7 @@ promotes a lifecycle state, so the permission prompt is always your approval.
 ```
 parts/<Mfr>/<Value>/     component.toml, <Value>.kicad_sym, .kicad_mod, .step, lifecycle.toml (calc.py, catalog.csv, simsurfing.csv, variants.toml)
 parts/series_used.toml   series part numbers used in designs (created when first needed)
-blocks/<Block>/          topology.toml, requirements.toml, analysis.py, tests, the schematic sheet, lifecycle.toml (version and changelog), peer.toml (independent reviews); README.md explains the design and ANALYSIS.md shows its math, both generated
+blocks/<Block>/          topology.toml, requirements.toml, analysis.py, tests, the schematic sheet, lifecycle.toml (version and changelog), peer.toml (independent reviews), contract.toml (what its ports give and need), breakpoints.json, judgement.toml (your answers), second.toml (the second analysis); README.md explains the design and ANALYSIS.md shows its math, both generated
 boards/<Board>/          a board kept here: board.toml, parts.lock, the sheet and its netlist (a board from `/grill-board` has its own repository)
 eda/                     the scripts Claude runs (parts, import, review, KiCad library, lifecycle, analysis, blocks, boards, netlist check)
 tests/                   pytest, including the documented examples and a check that every command is documented

@@ -1,0 +1,817 @@
+{
+ "inputs": "78a203d7920e6c97",
+ "rows": {
+  "ERA-3AEB:p85": "d3cd52831f2c",
+  "ERA-3AEB:perf_endurance_85c": "87080a6889c0",
+  "ERA-3AEB:perf_soldering_heat": "d08ac9ffdf24",
+  "ERA-3AEB:tcr_25": "6d4b5bece937",
+  "ERA-3AEB:tol": "15f47ea76ec5",
+  "ERA-3AEB:v_limit": "4599d30d907e",
+  "ERJ-3EKF:perf_endurance_70c": "0f45508b7d46",
+  "ERJ-3EKF:perf_soldering_heat": "863d1c72c3fb",
+  "ERJ-3EKF:tcr_10r_1m": "413825e4350c",
+  "ERJ-3EKF:tol": "3716f871e2b9",
+  "GCM188:capdrift_m10_c0g": "e3a776f0b272",
+  "GCM188:tc_c0g": "36ebfc89b222",
+  "GCM188[GCM1885C2A682JE02]:capacitance": "17b16929ca94",
+  "GCM188[GCM1885C2A682JE02]:rated_v": "17b16929ca94",
+  "GCM188[GCM1885C2A682JE02]:tolerance": "17b16929ca94",
+  "GCM21B:tc_x7r": "9e9d7d310351",
+  "GCM21B[GCM21BR71H474KA55]:c_dc_bias": "6a5a45f89914",
+  "GCM21B[GCM21BR71H474KA55]:capacitance": "6a5a45f89914",
+  "GCM21B[GCM21BR71H474KA55]:rated_v": "6a5a45f89914",
+  "GCM21B[GCM21BR71H474KA55]:tolerance": "6a5a45f89914",
+  "INA229AIDGS:fosc_tol_full": "601b113f0d52",
+  "INA229AIDGS:gb_drift_25c": "f7f25adc3f03",
+  "INA229AIDGS:gberr_25c": "038dbcf1a3d3",
+  "INA229AIDGS:gs_drift_25c": "b4f1228dd27e",
+  "INA229AIDGS:gserr_25c": "e84ece88d6ab",
+  "INA229AIDGS:ib_25c": "3a3886e7fc35",
+  "INA229AIDGS:iin_abs": "6150f2460b3a",
+  "INA229AIDGS:io_leak_25c": "0b7b5d930203",
+  "INA229AIDGS:iout_abs": "b54c21e258ed",
+  "INA229AIDGS:iq_full": "378da01b0851",
+  "INA229AIDGS:lsb_vbus_25c": "bccf29a0d5a1",
+  "INA229AIDGS:lsb_vshunt_adcr0_25c": "419f9d746c28",
+  "INA229AIDGS:rtheta_ja": "f0a121e767c6",
+  "INA229AIDGS:tct_0h_25c": "804ed7a6ac1b",
+  "INA229AIDGS:tct_1h_25c": "619b7e807bd7",
+  "INA229AIDGS:tct_2h_25c": "c1e9aca63dd2",
+  "INA229AIDGS:tct_3h_25c": "37b81d27cbeb",
+  "INA229AIDGS:tct_4h_25c": "2066909e2ac2",
+  "INA229AIDGS:tj_abs": "3604d31a8da2",
+  "INA229AIDGS:vdiff_adcr0_full": "3a11b86e4cbd",
+  "INA229AIDGS:vin_diff_abs": "ac75f95823bb",
+  "INA229AIDGS:vio_abs": "84c9291425d5",
+  "INA229AIDGS:voh_25c": "5844e2f79693",
+  "INA229AIDGS:vol_25c": "f586f470e3a3",
+  "INA229AIDGS:vos_bus_25c": "2510060883e2",
+  "INA229AIDGS:vos_bus_drift_full": "ef167463f477",
+  "INA229AIDGS:vos_drift_full": "79cb8be3ee73",
+  "INA229AIDGS:vos_vcm48_25c": "9096bc1d2f53",
+  "INA229AIDGS:zvbus_25c": "31e73955b71a",
+  "ISC035N10NM5LF2:eas": "e141fc363624",
+  "ISC035N10NM5LF2:gfs": "b62019829855",
+  "ISC035N10NM5LF2:id_pcb": "f825846df817",
+  "ISC035N10NM5LF2:id_pulse": "db5d49393cdb",
+  "ISC035N10NM5LF2:id_tc100": "4682ec0f29df",
+  "ISC035N10NM5LF2:id_tc25": "29f6b05f632d",
+  "ISC035N10NM5LF2:norm_rds_100c": "1d3ef166fd4c",
+  "ISC035N10NM5LF2:norm_rds_125c": "06855af95c9f",
+  "ISC035N10NM5LF2:norm_rds_150c": "934b12d59917",
+  "ISC035N10NM5LF2:norm_rds_175c": "661786aab57e",
+  "ISC035N10NM5LF2:norm_rds_25c": "c8e0279eb05f",
+  "ISC035N10NM5LF2:norm_rds_75c": "99fefc0e50bf",
+  "ISC035N10NM5LF2:ptot_pcb": "394a77aaa61e",
+  "ISC035N10NM5LF2:ptot_tc25": "98ffcdcd463d",
+  "ISC035N10NM5LF2:qg": "c0d5a4382707",
+  "ISC035N10NM5LF2:rds_on_10v": "9ab949810614",
+  "ISC035N10NM5LF2:rds_tj175_vgs10v_id50a": "e333c700d5be",
+  "ISC035N10NM5LF2:rds_tj175_vgs8p24v_id50a": "41f09bd73075",
+  "ISC035N10NM5LF2:rds_tj25_vgs10v_id50a": "f1c6d9dfcc0e",
+  "ISC035N10NM5LF2:rds_tj25_vgs8p24v_id50a": "737faf8844ff",
+  "ISC035N10NM5LF2:rth_ja": "9fe7ff8a6e11",
+  "ISC035N10NM5LF2:rth_jc_bottom": "4f7e4ab66e43",
+  "ISC035N10NM5LF2:soa_tc125_100ms_12v": "499fb0567240",
+  "ISC035N10NM5LF2:soa_tc125_100ms_20v": "fa51b1028506",
+  "ISC035N10NM5LF2:soa_tc125_100ms_40v": "9863f9cd734e",
+  "ISC035N10NM5LF2:soa_tc125_100ms_50v": "80d3b6372b3a",
+  "ISC035N10NM5LF2:soa_tc125_100ms_80v": "f3ba7d9ab5ec",
+  "ISC035N10NM5LF2:soa_tc125_100us_12v": "1e74a0192f48",
+  "ISC035N10NM5LF2:soa_tc125_100us_40v": "d7116752dcd9",
+  "ISC035N10NM5LF2:soa_tc125_100us_50v": "cebf64198bce",
+  "ISC035N10NM5LF2:soa_tc125_100us_80v": "6bb63d0cd745",
+  "ISC035N10NM5LF2:soa_tc125_10ms_12v": "d176967b44e7",
+  "ISC035N10NM5LF2:soa_tc125_10ms_20v": "150ec967a50b",
+  "ISC035N10NM5LF2:soa_tc125_10ms_40v": "93b3a38117cd",
+  "ISC035N10NM5LF2:soa_tc125_10ms_50v": "80125b841ada",
+  "ISC035N10NM5LF2:soa_tc125_10ms_80v": "fdc86339ff72",
+  "ISC035N10NM5LF2:soa_tc125_10us_20v": "5263d70a9c44",
+  "ISC035N10NM5LF2:soa_tc125_10us_40v": "8f62a0056b0d",
+  "ISC035N10NM5LF2:soa_tc125_10us_80v": "54a6bc1e7b11",
+  "ISC035N10NM5LF2:soa_tc125_1ms_12v": "1f32096317d4",
+  "ISC035N10NM5LF2:soa_tc125_1ms_40v": "15a5e45b6666",
+  "ISC035N10NM5LF2:soa_tc125_1ms_50v": "d85ddb2a5966",
+  "ISC035N10NM5LF2:soa_tc125_1ms_80v": "714a079d89c3",
+  "ISC035N10NM5LF2:soa_tc125_1us_12v": "d26dfa23021b",
+  "ISC035N10NM5LF2:soa_tc125_1us_20v": "bc8818576c0c",
+  "ISC035N10NM5LF2:soa_tc125_1us_40v": "ff93cea7ad45",
+  "ISC035N10NM5LF2:soa_tc125_1us_50v": "2559c13a4f54",
+  "ISC035N10NM5LF2:soa_tc125_1us_80v": "a2dd58ad4c44",
+  "ISC035N10NM5LF2:soa_tc125_dc_12v": "deb0b8eb94d7",
+  "ISC035N10NM5LF2:soa_tc125_dc_20v": "3de18bfa42b2",
+  "ISC035N10NM5LF2:soa_tc125_dc_40v": "b2519bf847f7",
+  "ISC035N10NM5LF2:soa_tc125_dc_50v": "8a3dd04bdebd",
+  "ISC035N10NM5LF2:soa_tc125_dc_80v": "e0b4b36cd055",
+  "ISC035N10NM5LF2:soa_tc25_100us_20v": "a8b0bdee73eb",
+  "ISC035N10NM5LF2:soa_tc25_100us_40v": "aa84f91b01a5",
+  "ISC035N10NM5LF2:soa_tc25_100us_50v": "552e7ce3667e",
+  "ISC035N10NM5LF2:soa_tc25_100us_80v": "5854d298210b",
+  "ISC035N10NM5LF2:soa_tc25_10ms_20v": "1b7ab2794be0",
+  "ISC035N10NM5LF2:soa_tc25_10ms_40v": "2c36124a39eb",
+  "ISC035N10NM5LF2:soa_tc25_10ms_50v": "5c9aaabc35b7",
+  "ISC035N10NM5LF2:soa_tc25_10ms_80v": "db53e774f202",
+  "ISC035N10NM5LF2:soa_tc25_10us_50v": "d0595d8f4c74",
+  "ISC035N10NM5LF2:soa_tc25_10us_80v": "a3d2bfa119e3",
+  "ISC035N10NM5LF2:soa_tc25_1ms_20v": "c914ac98c9b4",
+  "ISC035N10NM5LF2:soa_tc25_1ms_40v": "b4750742d251",
+  "ISC035N10NM5LF2:soa_tc25_1ms_50v": "7b451a1165f5",
+  "ISC035N10NM5LF2:soa_tc25_1ms_80v": "964422124d15",
+  "ISC035N10NM5LF2:soa_tc25_1us_12v": "6f703cb5ec8d",
+  "ISC035N10NM5LF2:soa_tc25_1us_20v": "6bf7c0ac7ad1",
+  "ISC035N10NM5LF2:soa_tc25_1us_40v": "a78ba4fc54e5",
+  "ISC035N10NM5LF2:soa_tc25_1us_50v": "9541ebf2c97a",
+  "ISC035N10NM5LF2:soa_tc25_1us_80v": "7796d081c61c",
+  "ISC035N10NM5LF2:tj_tstg": "17a79117b813",
+  "ISC035N10NM5LF2:vbr_dss": "8f506cb52d39",
+  "ISC035N10NM5LF2:vds_rating": "84c4412cdc68",
+  "ISC035N10NM5LF2:vgs": "434b08d6ff83",
+  "ISC035N10NM5LF2:vgs_th": "1c4e203311e0",
+  "ISC035N10NM5LF2:vgs_th_typ_0c": "21506fd1c788",
+  "ISC035N10NM5LF2:vgs_th_typ_175c": "cefe3dd0ff5d",
+  "ISC035N10NM5LF2:vgs_th_typ_25c": "650f436d843f",
+  "ISC035N10NM5LF2:zthjc_single_100ms": "544b06d2029e",
+  "ISC035N10NM5LF2:zthjc_single_100us": "8738938f61ad",
+  "ISC035N10NM5LF2:zthjc_single_10ms": "97527aae0972",
+  "ISC035N10NM5LF2:zthjc_single_10us": "ca5e77081c2a",
+  "ISC035N10NM5LF2:zthjc_single_1ms": "90bf663d7ecc",
+  "SMBJ43A:ifsm": "7496bd56269a",
+  "SMBJ43A:ipp": "9feec88b71e0",
+  "SMBJ43A:ir": "3d8f302a84c3",
+  "SMBJ43A:pd": "191e79702caa",
+  "SMBJ43A:pppm": "b9321cc7ee2c",
+  "SMBJ43A:pulse_derate_150c": "670013b16aaf",
+  "SMBJ43A:rth_ja": "6292cd671e21",
+  "SMBJ43A:tc_vbr": "c592444e1e4a",
+  "SMBJ43A:tj_oper": "427c19b23ad9",
+  "SMBJ43A:tstg": "944b96c26096",
+  "SMBJ43A:vbr": "d8e497ff375b",
+  "SMBJ43A:vf_50a": "2bdccde0e72b",
+  "SMBJ43A:vf_typ_100a": "431b54f0d4cd",
+  "SMBJ43A:vf_typ_10a": "bf96a14c6991",
+  "SMBJ43A:vf_typ_50a": "c8eaea5a21f4",
+  "SMBJ43A:vr": "b14f8cc101f6",
+  "TPS48000QDGXQ1:abs_cs_pair": "76fed86856e9",
+  "TPS48000QDGXQ1:abs_flt_gnd": "5cff4d47ec7f",
+  "TPS48000QDGXQ1:abs_gate_bst_src": "7339e4d70180",
+  "TPS48000QDGXQ1:abs_gate_out_gnd": "91cfedcc6d6c",
+  "TPS48000QDGXQ1:abs_i_flt_sink": "ab471d90c8f8",
+  "TPS48000QDGXQ1:abs_input_vs_pos": "7bfe235147f0",
+  "TPS48000QDGXQ1:abs_iscp_tmr_scp_test": "9309a75ec1dc",
+  "TPS48000QDGXQ1:abs_src_gnd": "eeba2e3b7fc5",
+  "TPS48000QDGXQ1:abs_vs_cs_gnd": "62304ab34a72",
+  "TPS48000QDGXQ1:i_en": "a50363bf2090",
+  "TPS48000QDGXQ1:i_gnd_full": "627f870de04b",
+  "TPS48000QDGXQ1:i_inp": "582a31f9e071",
+  "TPS48000QDGXQ1:i_iscp": "7dd334ea85ff",
+  "TPS48000QDGXQ1:i_ov": "0747ac6d237d",
+  "TPS48000QDGXQ1:r_flt_pd": "6c9e4ca04f3a",
+  "TPS48000QDGXQ1:rec_cap_bst_src": "e2e8bf46ec62",
+  "TPS48000QDGXQ1:rec_cap_vs_src": "2a1dfcbc34f1",
+  "TPS48000QDGXQ1:rec_en_inp_cs_sel": "619b7d0bfb96",
+  "TPS48000QDGXQ1:rec_flt": "3222ef2df1ee",
+  "TPS48000QDGXQ1:rec_tj": "fa3fbc3a18dc",
+  "TPS48000QDGXQ1:rec_vs": "242231101543",
+  "TPS48000QDGXQ1:rth_ja": "d4eafdfc0427",
+  "TPS48000QDGXQ1:t_pd_inp_l": "1b46c629bf14",
+  "TPS48000QDGXQ1:t_sc_hard": "f8fae86bf06b",
+  "TPS48000QDGXQ1:ta_grade_1": "71021de435d6",
+  "TPS48000QDGXQ1:tj_abs": "5f1e224160ee",
+  "TPS48000QDGXQ1:v_bst_src_off": "b56e0d4b7226",
+  "TPS48000QDGXQ1:v_bst_src_on": "d1ed517603f6",
+  "TPS48000QDGXQ1:v_g_good": "edbb81c39357",
+  "TPS48000QDGXQ1:v_inp_h": "f2f65d89f88b",
+  "TPS48000QDGXQ1:v_inp_l": "6a3aa016dc9c",
+  "TPS48000QDGXQ1:v_ovf": "10346b08d3a8",
+  "TPS48000QDGXQ1:v_ovr": "3c4227776062",
+  "TPS48000QDGXQ1:v_scp_r10k5": "35ed432af823",
+  "TPS48000QDGXQ1:v_scp_r140k5": "ded6d0f88a9d",
+  "TPS48000QDGXQ1:v_scp_r28k": "3dfe210abca1",
+  "TPS48000QDGXQ1:v_tmr_sc": "69b2885498c9",
+  "TPS48000QDGXQ1:v_uvlof": "2ca1bde2aedd",
+  "TPS48000QDGXQ1:v_uvlor": "45c02544b1b4",
+  "WSK2512:derate_knee": "e041c1b7b3ac",
+  "WSK2512:derate_zero": "be6d59ddd0ff",
+  "WSK2512:max_working_voltage": "3ade32fc21ee",
+  "WSK2512:p70": "f3a893005d97",
+  "WSK2512:perf_load_life": "220371d6106a",
+  "WSK2512:perf_offset_ohm": "0cf8e11635c1",
+  "WSK2512:perf_solder_heat": "d366c310854c",
+  "WSK2512:tcr_5m_200m": "d57109174d83",
+  "WSK2512:tol_f": "71e09b30303e"
+ },
+ "assumptions": [
+  {
+   "id": "vbus_lo_v",
+   "kind": "interface",
+   "what": "engineer 2026-12-22 (accepted): 12 V nominal -10 %",
+   "unit": "V",
+   "value": 10.8,
+   "rows": 1,
+   "below": {
+    "factor": 0.9931,
+    "edge": 10.72,
+    "fails": [
+     "VBUS-ERR-BOL"
+    ],
+    "why": []
+   },
+   "above": {
+    "factor": 3.649,
+    "edge": 39.41,
+    "fails": [
+     "TURNON-SOA"
+    ],
+    "why": []
+   },
+   "matters": true
+  },
+  {
+   "id": "vbus_hi_v",
+   "kind": "interface",
+   "what": "engineer 2026-12-22 (accepted): 36 V nominal +5 %",
+   "unit": "V",
+   "value": 37.8,
+   "rows": 1,
+   "below": {
+    "factor": 0.7826,
+    "edge": 29.58,
+    "fails": [
+     "SC-TRIP-MIN"
+    ],
+    "why": []
+   },
+   "above": {
+    "factor": 1.012,
+    "edge": 38.26,
+    "fails": [
+     "BUS-OV-RUN"
+    ],
+    "why": []
+   },
+   "matters": true
+  },
+  {
+   "id": "v3v3_nom_v",
+   "kind": "interface",
+   "what": "operating condition: pull-up rail 3.3 V +/-3 %",
+   "unit": "V",
+   "value": 3.3,
+   "rows": 1,
+   "below": {
+    "factor": 0.6255,
+    "edge": 2.064,
+    "fails": [
+     "EN-LEVEL"
+    ],
+    "why": []
+   },
+   "above": {
+    "factor": 1.513,
+    "edge": 4.993,
+    "fails": [
+     "VIO-HIGH"
+    ],
+    "why": []
+   },
+   "matters": true
+  },
+  {
+   "id": "v3v3_tol",
+   "kind": "interface",
+   "what": "operating condition: pull-up rail 3.3 V +/-3 %",
+   "unit": "",
+   "value": 0.03,
+   "rows": 1,
+   "below": null,
+   "above": {
+    "factor": 1.513,
+    "edge": 0.04539,
+    "fails": [
+     "VIO-HIGH"
+    ],
+    "why": []
+   },
+   "matters": true
+  },
+  {
+   "id": "t_ref_c",
+   "kind": "design",
+   "what": "ASSUMPTION: shunt TCR reference; the DS states none",
+   "unit": "degC",
+   "value": 25.0,
+   "rows": 1,
+   "below": {
+    "factor": 0.9965,
+    "edge": 24.91,
+    "fails": [
+     "VBUS-ERR-BOL"
+    ],
+    "why": []
+   },
+   "above": {
+    "factor": 1.805,
+    "edge": 45.11,
+    "fails": [
+     "VBUS-ERR-BOL"
+    ],
+    "why": []
+   },
+   "matters": true
+  },
+  {
+   "id": "l_lead_uh",
+   "kind": "design",
+   "what": "engineer 2026-12-22: 5 ft supply lead, 15 ft load lead; ESTIMATE 0.13 to 0.6 uH/ft for a wire pair (0.4 ln(D/r) uH/m), 12 uH at the top; low end carried over",
+   "unit": "",
+   "value": [
+    0.25,
+    0.5,
+    1.0,
+    2.0,
+    5.0,
+    12.0
+   ],
+   "rows": 1,
+   "below": null,
+   "above": null,
+   "matters": true
+  },
+  {
+   "id": "t_alert_extra_s",
+   "kind": "design",
+   "what": "ASSUMPTION: conversion end to ALERT low, no datasheet number (OI-alert-time); the analysis also applies the INA229 DS 8.2 guidance of 1.5 conversions from the fault and takes the later",
+   "unit": "s",
+   "value": 2.5e-05,
+   "rows": 1,
+   "below": null,
+   "above": {
+    "factor": 2.392,
+    "edge": 5.98e-05,
+    "fails": [
+     "SHORT-ON-TJ"
+    ],
+    "why": []
+   },
+   "matters": true
+  },
+  {
+   "id": "spi_hz",
+   "kind": "interface",
+   "what": "engineer 2026-12-21: 10 MHz SPI clock",
+   "unit": "Hz",
+   "value": 10000000.0,
+   "rows": 1,
+   "below": null,
+   "above": null,
+   "matters": false
+  },
+  {
+   "id": "i_host_leak_a",
+   "kind": "design",
+   "what": "ASSUMPTION: leakage of each host pin, on EN and on ALERT_N: STM32H723ZET6:io_ilkg_ft_u_in_range (DS p.126, Table 51), the highest in-range row of its I/O pins. Parameter for another host",
+   "unit": "A",
+   "value": 3.5e-07,
+   "rows": 1,
+   "below": null,
+   "above": null,
+   "matters": true
+  },
+  {
+   "id": "l_load_lo_uh",
+   "kind": "design",
+   "what": "ESTIMATE: 12 ft load lead at 0.13 uH/ft (close wire pair), the shortest the block is analyzed for (was 15 ft; R_VB 3.01 kohm covers it); layout of the harness not known",
+   "unit": "",
+   "value": 1.56,
+   "rows": 1,
+   "below": {
+    "factor": 0.5942,
+    "edge": 0.9269,
+    "fails": [
+     "SC-TRIP-MIN"
+    ],
+    "why": []
+   },
+   "above": null,
+   "matters": true
+  },
+  {
+   "id": "l_load_hi_uh",
+   "kind": "design",
+   "what": "ESTIMATE: 15 ft load lead at 0.6 uH/ft (spread wires), the high end",
+   "unit": "",
+   "value": 9.0,
+   "rows": 1,
+   "below": null,
+   "above": {
+    "factor": 1.306,
+    "edge": 11.76,
+    "fails": [
+     "SC-TRIP-MIN"
+    ],
+    "why": []
+   },
+   "matters": true
+  },
+  {
+   "id": "l_supply_hi_uh",
+   "kind": "design",
+   "what": "ESTIMATE: 5 ft supply lead at 0.6 uH/ft (spread wires), the high end",
+   "unit": "",
+   "value": 3.0,
+   "rows": 1,
+   "below": null,
+   "above": null,
+   "matters": true
+  },
+  {
+   "id": "l_supply_lo_uh",
+   "kind": "design",
+   "what": "ESTIMATE: 5 ft supply lead at 0.13 uH/ft (close wire pair), the low end",
+   "unit": "",
+   "value": 0.65,
+   "rows": 1,
+   "below": null,
+   "above": null,
+   "matters": true
+  },
+  {
+   "id": "c_psu_f",
+   "kind": "design",
+   "what": "ESTIMATE: output capacitor of a 40 V, 40 A bench supply, the largest of the EA PS 9040-40 models (manuals 06200440: 4760 and 6120 uF; 06230204: 5440 uF); its current limit cannot act on it",
+   "unit": "F",
+   "value": 0.00612,
+   "rows": 1,
+   "below": null,
+   "above": null,
+   "matters": true
+  },
+  {
+   "id": "r_load_lead_ohm",
+   "kind": "design",
+   "what": "ESTIMATE: 24 ft of wire out and back (12 ft lead) at about 1 mohm/ft (heavy wire, low end); wire gauge not known",
+   "unit": "ohm",
+   "value": 0.024,
+   "rows": 1,
+   "below": {
+    "factor": 0.2861,
+    "edge": 0.006866,
+    "fails": [
+     "SC-TRIP-MIN"
+    ],
+    "why": []
+   },
+   "above": null,
+   "matters": true
+  },
+  {
+   "id": "shunt_pulse_j_per_ohm",
+   "kind": "design",
+   "what": "ESTIMATE: Vishay Power Metal Strip pulse calculator, WSK2512 (www.vishay.com/en/resistors/power-metal-strip-calculator/, read 2026-12-24): single-pulse energy at 25 degC per ohm. A design tool, not a datasheet limit",
+   "unit": "ohm",
+   "value": 31.64,
+   "rows": 1,
+   "below": null,
+   "above": null,
+   "matters": false
+  },
+  {
+   "id": "shunt_pulse_rise_c",
+   "kind": "design",
+   "what": "ESTIMATE: same calculator: the energy falls on a straight line to zero 325 degC above 25 degC",
+   "unit": "degC",
+   "value": 325.0,
+   "rows": 1,
+   "below": null,
+   "above": null,
+   "matters": false
+  },
+  {
+   "id": "GCM21B[GCM21BR71H474KA55]:c_dc_bias",
+   "kind": "typical",
+   "what": "Capacitance under DC bias, TYPICAL (Murata SimSurfing export 2026-12-25, GCM21BR71H474KA55, c_dcbias_capacitance, 25 degC, 0.01 Vrms)",
+   "unit": "F",
+   "value": 1.911e-07,
+   "rows": 1,
+   "below": {
+    "factor": 0.6857,
+    "edge": 1.31e-07,
+    "fails": [
+     "CBYP-MIN"
+    ],
+    "why": []
+   },
+   "above": null,
+   "matters": true
+  },
+  {
+   "id": "INA229AIDGS:rtheta_ja",
+   "kind": "typical",
+   "what": "Junction-to-ambient thermal resistance (DS p.4, 6.4 Thermal Information, RthetaJA, DGS (VSSOP) 10 PINS)",
+   "unit": "degC/W",
+   "value": 177.6,
+   "rows": 1,
+   "below": null,
+   "above": null,
+   "matters": true
+  },
+  {
+   "id": "INA229AIDGS:tct_0h_25c",
+   "kind": "typical",
+   "what": "ADC conversion time, field = 0h (DS p.5, 6.5 Electrical Characteristics, DC ACCURACY, ADC conversion-time TCT, field = 0h)",
+   "unit": "s",
+   "value": 5e-05,
+   "rows": 1,
+   "below": {
+    "factor": 0.2341,
+    "edge": 1.171e-05,
+    "fails": [
+     "SHORT-ON-TJ"
+    ],
+    "why": [
+     "the analysis gives no result there"
+    ]
+   },
+   "above": {
+    "factor": 1.622,
+    "edge": 8.112e-05,
+    "fails": [
+     "SHORT-ON-TJ"
+    ],
+    "why": []
+   },
+   "matters": true
+  },
+  {
+   "id": "INA229AIDGS:tct_1h_25c",
+   "kind": "typical",
+   "what": "ADC conversion time, field = 1h (DS p.5, 6.5 Electrical Characteristics, DC ACCURACY, ADC conversion-time TCT, field = 1h)",
+   "unit": "s",
+   "value": 8.4e-05,
+   "rows": 1,
+   "below": null,
+   "above": null,
+   "matters": false
+  },
+  {
+   "id": "INA229AIDGS:tct_2h_25c",
+   "kind": "typical",
+   "what": "ADC conversion time, field = 2h (DS p.5, 6.5 Electrical Characteristics, DC ACCURACY, ADC conversion-time TCT, field = 2h)",
+   "unit": "s",
+   "value": 0.00015,
+   "rows": 1,
+   "below": null,
+   "above": null,
+   "matters": true
+  },
+  {
+   "id": "INA229AIDGS:tct_3h_25c",
+   "kind": "typical",
+   "what": "ADC conversion time, field = 3h (DS p.5, 6.5 Electrical Characteristics, DC ACCURACY, ADC conversion-time TCT, field = 3h)",
+   "unit": "s",
+   "value": 0.00028,
+   "rows": 1,
+   "below": null,
+   "above": null,
+   "matters": true
+  },
+  {
+   "id": "INA229AIDGS:tct_4h_25c",
+   "kind": "typical",
+   "what": "ADC conversion time, field = 4h (DS p.5, 6.5 Electrical Characteristics, DC ACCURACY, ADC conversion-time TCT, field = 4h)",
+   "unit": "s",
+   "value": 0.00054,
+   "rows": 1,
+   "below": {
+    "factor": 0.2341,
+    "edge": 0.0001264,
+    "fails": [
+     "ALERT-RUN"
+    ],
+    "why": []
+   },
+   "above": null,
+   "matters": true
+  },
+  {
+   "id": "ISC035N10NM5LF2:norm_rds_*",
+   "kind": "typical",
+   "what": "Normalized drain-source on-state resistance at Tj = 100 degC (curve) (DS p.9, Diagram 10 figure Normalized drain-source on resistance, RDS(on)=f(Tj), ID = 50 A, VGS = 10 V, read at Tj = 100 degC)",
+   "unit": "",
+   "value": null,
+   "rows": 6,
+   "below": null,
+   "above": {
+    "factor": 1.401,
+    "edge": null,
+    "fails": [
+     "FAULT-FAR-TJ"
+    ],
+    "why": []
+   },
+   "matters": true
+  },
+  {
+   "id": "ISC035N10NM5LF2:rds_tj175_*",
+   "kind": "typical",
+   "what": "Drain-source on resistance, Tj = 175 degC, VGS = 10 V, ID = 50 A (curve) (DS p.9, Diagram 9 Typ. drain-source on resistance (figure), curve)",
+   "unit": "",
+   "value": null,
+   "rows": 2,
+   "below": null,
+   "above": null,
+   "matters": true
+  },
+  {
+   "id": "ISC035N10NM5LF2:rds_tj25_*",
+   "kind": "typical",
+   "what": "Drain-source on resistance, Tj = 25 degC, VGS = 10 V, ID = 50 A (curve) (DS p.8, Diagram 7 Typ. drain-source on resistance (figure), curve)",
+   "unit": "",
+   "value": null,
+   "rows": 2,
+   "below": null,
+   "above": null,
+   "matters": false
+  },
+  {
+   "id": "ISC035N10NM5LF2:soa_tc125_*",
+   "kind": "typical",
+   "what": "Drain current limit, SOA, TC = 125 degC, tp = 100 ms, VDS = 12 V (curve) (DS p.7, Diagram 4 Safe operating area (figure), curve)",
+   "unit": "",
+   "value": null,
+   "rows": 31,
+   "below": {
+    "factor": 0.9827,
+    "edge": null,
+    "fails": [
+     "TURNON-VMAX"
+    ],
+    "why": []
+   },
+   "above": null,
+   "matters": true
+  },
+  {
+   "id": "ISC035N10NM5LF2:soa_tc25_*",
+   "kind": "typical",
+   "what": "Drain current limit, SOA, TC = 25 degC, tp = 100 us, VDS = 20 V (curve) (DS p.7, Diagram 3 Safe operating area (figure), curve)",
+   "unit": "",
+   "value": null,
+   "rows": 19,
+   "below": {
+    "factor": 0.6683,
+    "edge": null,
+    "fails": [
+     "TURNON-SOA-25"
+    ],
+    "why": []
+   },
+   "above": null,
+   "matters": true
+  },
+  {
+   "id": "ISC035N10NM5LF2:vgs_th_*",
+   "kind": "typical",
+   "what": "Gate threshold voltage at Tj = 0 degC, typical (curve) (DS p.9, Diagram 11 Typ. gate threshold voltage (figure), curve ID = 115 uA)",
+   "unit": "",
+   "value": null,
+   "rows": 3,
+   "below": null,
+   "above": {
+    "factor": 1.765,
+    "edge": null,
+    "fails": [
+     "START-BLANK"
+    ],
+    "why": []
+   },
+   "matters": true
+  },
+  {
+   "id": "ISC035N10NM5LF2:zthjc_single_*",
+   "kind": "typical",
+   "what": "Max. transient thermal impedance, junction to case, single pulse, tp = 100 ms (curve) (DS p.8, Diagram 5 Max. transient thermal impedance (figure), curve)",
+   "unit": "",
+   "value": null,
+   "rows": 5,
+   "below": {
+    "factor": 0.2861,
+    "edge": null,
+    "fails": [
+     "TURNON-VMAX"
+    ],
+    "why": []
+   },
+   "above": {
+    "factor": 1.524,
+    "edge": null,
+    "fails": [
+     "SHORT-ON-TJ"
+    ],
+    "why": []
+   },
+   "matters": true
+  },
+  {
+   "id": "SMBJ43A:pulse_derate_150c",
+   "kind": "typical",
+   "what": "Peak pulse power or current derating at TJ(initial) 150 degC (DS p.4, Figure 3 Peak Pulse Power Derating Curve)",
+   "unit": "1",
+   "value": 0.6,
+   "rows": 1,
+   "below": null,
+   "above": null,
+   "matters": true
+  },
+  {
+   "id": "SMBJ43A:rth_ja",
+   "kind": "typical",
+   "what": "Typical thermal resistance, junction to ambient (DS p.1, Maximum Ratings and Thermal Characteristics, Typical Thermal Resistance Junction to Ambient)",
+   "unit": "degC/W",
+   "value": 100.0,
+   "rows": 1,
+   "below": null,
+   "above": null,
+   "matters": true
+  },
+  {
+   "id": "SMBJ43A:vf_typ_*",
+   "kind": "typical",
+   "what": "Forward voltage, typical, single die, 100 A (DS p.4, Figure 7 Peak Forward Voltage Drop vs Peak Forward Current (Typical Values), Single die)",
+   "unit": "",
+   "value": null,
+   "rows": 3,
+   "below": null,
+   "above": {
+    "factor": 1.964,
+    "edge": null,
+    "fails": [
+     "VBUS-NEG-I"
+    ],
+    "why": []
+   },
+   "matters": true
+  },
+  {
+   "id": "TPS48000QDGXQ1:rth_ja",
+   "kind": "typical",
+   "what": "Junction-to-ambient thermal resistance, RthJA (DS p.6, 5.4 Thermal Information, RthJA, DGX 19 PINS)",
+   "unit": "degC/W",
+   "value": 92.3,
+   "rows": 1,
+   "below": null,
+   "above": null,
+   "matters": true
+  },
+  {
+   "id": "WSK2512:derate_knee",
+   "kind": "typical",
+   "what": "Derating knee: 100 % rated power up to (DS p.3, Figure: DERATING graph (unnumbered; rated power vs ambient, 100 % line ends at 70 degC); coincides with DS p.1 P70 degC)",
+   "unit": "degC",
+   "value": 70.0,
+   "rows": 1,
+   "below": {
+    "factor": 0.7406,
+    "edge": 51.84,
+    "fails": [
+     "PWR-ERR-BOL"
+    ],
+    "why": []
+   },
+   "above": null,
+   "matters": true
+  },
+  {
+   "id": "WSK2512:derate_zero",
+   "kind": "typical",
+   "what": "Derating: 0 % rated power at (DS p.3, Figure: DERATING graph (unnumbered; rated power vs ambient, line reaches 0 % at 170 degC))",
+   "unit": "degC",
+   "value": 170.0,
+   "rows": 1,
+   "below": {
+    "factor": 0.4121,
+    "edge": 70.06,
+    "fails": [
+     "SHUNT-ELEM-T"
+    ],
+    "why": []
+   },
+   "above": {
+    "factor": 1.106,
+    "edge": 188.1,
+    "fails": [
+     "PWR-ERR-BOL"
+    ],
+    "why": []
+   },
+   "matters": true
+  }
+ ],
+ "together": {
+  "factor": 1.005,
+  "fails": [
+   "VBUS-ERR-BOL"
+  ],
+  "count": 16
+ }
+}

@@ -1,0 +1,33 @@
+# What LM65635Buck3V3 promises at its ports (gives) and counts on there (needs), for eda.contract. No number stands here: each value names a
+# [design] key of topology.toml. A promise with `up_to` holds while the connected blocks draw or step no more than that in total.
+
+[[gives]]
+port = "V3V3"
+what = "voltage"
+unit = "V"
+nominal = "design:vout_nom_v"
+tol = "design:vout_tol"
+up_to = "design:istep_core_a"
+when = "load steps"
+
+[[gives]]
+port = "V3V3"
+what = "voltage"
+unit = "V"
+nominal = "design:vout_nom_v"
+tol = "design:vout_tol_step"
+up_to = "design:istep_max_a"
+when = "load steps"
+
+[[gives]]
+port = "V3V3"
+what = "current"
+unit = "A"
+high = "design:iout_max_a"
+
+[[needs]]
+port = "VIN"
+what = "voltage"
+unit = "V"
+low = "design:vin_lo_v"
+high = "design:vin_hi_v"

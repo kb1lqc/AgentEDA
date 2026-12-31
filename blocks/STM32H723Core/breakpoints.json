@@ -1,0 +1,245 @@
+{
+ "inputs": "375c1b5aba3a09c4",
+ "rows": {
+  "ABM8-25.000MHZ-10-D1G-T:c0": "75d48c548d6b",
+  "ABM8-25.000MHZ-10-D1G-T:esr": "8f6b7a7024bf",
+  "ABM8-25.000MHZ-10-D1G-T:f_nom": "88c45b3ab740",
+  "ERJ-3EKF:perf_endurance_70c": "0f45508b7d46",
+  "ERJ-3EKF:perf_soldering_heat": "863d1c72c3fb",
+  "ERJ-3EKF:tcr_10r_1m": "413825e4350c",
+  "ERJ-3EKF:tol": "3716f871e2b9",
+  "GCM188:capdrift_m10_c0g": "e3a776f0b272",
+  "GCM188:tc_c0g": "36ebfc89b222",
+  "GCM188:tc_x7r": "9e9d7d310351",
+  "GCM188[GCM1885C2A100JA16]:capacitance": "839acbcb6221",
+  "GCM188[GCM1885C2A100JA16]:rated_v": "839acbcb6221",
+  "GCM188[GCM1885C2A100JA16]:tolerance": "839acbcb6221",
+  "GCM188[GCM188R71H104KA57]:capacitance": "d1110da64946",
+  "GCM188[GCM188R71H104KA57]:rated_v": "d1110da64946",
+  "GCM188[GCM188R71H104KA57]:tolerance": "d1110da64946",
+  "GCM21B:tc_x7r": "9e9d7d310351",
+  "GCM21B[GCM21BR71E105KA56]:capacitance": "c55fc2a8b3ff",
+  "GCM21B[GCM21BR71E105KA56]:rated_v": "c55fc2a8b3ff",
+  "GCM21B[GCM21BR71E105KA56]:tolerance": "c55fc2a8b3ff",
+  "STM32H723ZET6:abs_i_io": "20715a9e6cf6",
+  "STM32H723ZET6:abs_i_sum_vdd": "e3e36cd089d4",
+  "STM32H723ZET6:abs_i_vdd_pin": "11e2a22303bb",
+  "STM32H723ZET6:abs_tj_range6": "657badc73fa0",
+  "STM32H723ZET6:fcpu_vos1": "b6d6f0f7f6d4",
+  "STM32H723ZET6:hse_xtal_gm_critmax": "e90d2d6a7263",
+  "STM32H723ZET6:idd_run_flash_cacheon_pen_vos1_300mhz_max_tj125": "404f3b281eb3",
+  "STM32H723ZET6:io_cio": "71c372147ae0",
+  "STM32H723ZET6:io_ilkg_vpp_vdd": "4aadd290dafa",
+  "STM32H723ZET6:io_vil_boot0_max": "851b9a3b34c5",
+  "STM32H723ZET6:io_voh_cmos_8ma": "5b4acd704d31",
+  "STM32H723ZET6:iout_usb": "84048bd70a39",
+  "STM32H723ZET6:theta_jb_lqfp144": "2870aab3fdbd",
+  "STM32H723ZET6:vbor3_rise": "8662d9e3d1fa",
+  "STM32H723ZET6:vdd33usb_op_usb": "68272bb49ee2",
+  "STM32H723ZET6:vdda_op_vrefbuf": "1610e0dece16",
+  "STM32H723ZET6:vrefbuf_cl": "635fd3ed78c4",
+  "STM32H723ZET6:vrefbuf_iload": "060460f46914",
+  "STM32H723ZET6:vrefbuf_out_normal_v000": "a6464dd5e3b9",
+  "STM32H723ZET6:vrefbuf_vdda_normal_v000": "a4dbd0e3bd96"
+ },
+ "assumptions": [
+  {
+   "id": "v3v3_nom_v",
+   "kind": "interface",
+   "what": "engineer 2026-12-24 (/grill-block): 3.3 V +/-3 % from the supply block, the same rail as HighSideSwitchMonitor",
+   "unit": "V",
+   "value": 3.3,
+   "rows": 1,
+   "below": {
+    "factor": 0.9375,
+    "edge": 3.094,
+    "fails": [
+     "USB-SUPPLY"
+    ],
+    "why": []
+   },
+   "above": {
+    "factor": 1.011,
+    "edge": 3.335,
+    "fails": [
+     "LED-I"
+    ],
+    "why": []
+   },
+   "matters": true
+  },
+  {
+   "id": "v3v3_tol",
+   "kind": "interface",
+   "what": "engineer 2026-12-24 (/grill-block): includes ripple and load steps",
+   "unit": "",
+   "value": 0.03,
+   "rows": 1,
+   "below": null,
+   "above": {
+    "factor": 1.396,
+    "edge": 0.04187,
+    "fails": [
+     "LED-I"
+    ],
+    "why": []
+   },
+   "matters": true
+  },
+  {
+   "id": "i_block_max_a",
+   "kind": "interface",
+   "what": "DESIGN CHOICE 2026-12-24, raised from 0.35 to fit USB and port switching: the block's share of the 600 mA supply; loads on the GPIO ports are the board's",
+   "unit": "A",
+   "value": 0.4,
+   "rows": 1,
+   "below": {
+    "factor": 0.9165,
+    "edge": 0.3666,
+    "fails": [
+     "I-BLOCK"
+    ],
+    "why": []
+   },
+   "above": null,
+   "matters": true
+  },
+  {
+   "id": "cx_stray_max_f",
+   "kind": "design",
+   "what": "ASSUMPTION (engineer 2026-12-28): the most pin and board capacitance on each crystal pin, against about 10 pF estimated in cx_f; check it against the layout (OI-layout-cx). Parameter",
+   "unit": "F",
+   "value": 1.35e-11,
+   "rows": 1,
+   "below": null,
+   "above": {
+    "factor": 1.355,
+    "edge": 1.829e-11,
+    "fails": [
+     "XTAL-START"
+    ],
+    "why": []
+   },
+   "matters": true
+  },
+  {
+   "id": "spi_hz",
+   "kind": "interface",
+   "what": "engineer 2026-12-24 (/grill-block): 7 MHz, so one bus serves 16 chips at 5 kHz; 10 MHz only after the edges are measured (OI-spi-edge). Parameter",
+   "unit": "Hz",
+   "value": 7000000.0,
+   "rows": 1,
+   "below": {
+    "factor": 0.7406,
+    "edge": 5184000.0,
+    "fails": [
+     "SPI-READ"
+    ],
+    "why": []
+   },
+   "above": {
+    "factor": 1.067,
+    "edge": 7466000.0,
+    "fails": [
+     "SPI-EDGE"
+    ],
+    "why": []
+   },
+   "matters": true
+  },
+  {
+   "id": "r_drv_max_ohm",
+   "kind": "design",
+   "what": "ESTIMATE: STM32 output resistance from its VOL limit, 0.4 V at 8 mA (STM32H723ZET6:io_vol_cmos_8ma, DS p.129); not a printed resistance",
+   "unit": "ohm",
+   "value": 50.0,
+   "rows": 1,
+   "below": null,
+   "above": {
+    "factor": 1.283,
+    "edge": 64.13,
+    "fails": [
+     "SPI-EDGE"
+    ],
+    "why": []
+   },
+   "matters": true
+  },
+  {
+   "id": "c_spi_pin_f",
+   "kind": "design",
+   "what": "ASSUMPTION: input capacitance of one SPI chip; the INA229 datasheet gives none (OI-spi-edge). Parameter",
+   "unit": "F",
+   "value": 5e-12,
+   "rows": 1,
+   "below": null,
+   "above": {
+    "factor": 1.302,
+    "edge": 6.508e-12,
+    "fails": [
+     "SPI-EDGE"
+    ],
+    "why": []
+   },
+   "matters": true
+  },
+  {
+   "id": "c_spi_trace_f",
+   "kind": "design",
+   "what": "ASSUMPTION: bus wiring capacitance (OI-spi-edge). Parameter",
+   "unit": "F",
+   "value": 6e-11,
+   "rows": 1,
+   "below": null,
+   "above": {
+    "factor": 1.401,
+    "edge": 8.404e-11,
+    "fails": [
+     "SPI-EDGE"
+    ],
+    "why": []
+   },
+   "matters": true
+  },
+  {
+   "id": "c_rmii_f",
+   "kind": "design",
+   "what": "ASSUMPTION: load on each RMII output, wiring and PHY pin, for the port switching current. Parameter",
+   "unit": "F",
+   "value": 2.5e-11,
+   "rows": 1,
+   "below": null,
+   "above": null,
+   "matters": true
+  },
+  {
+   "id": "f_mdc_hz",
+   "kind": "design",
+   "what": "ASSUMPTION: Ethernet management clock at the 2.5 MHz of IEEE 802.3. Parameter",
+   "unit": "Hz",
+   "value": 2500000.0,
+   "rows": 1,
+   "below": null,
+   "above": null,
+   "matters": true
+  },
+  {
+   "id": "STM32H723ZET6:io_cio",
+   "kind": "typical",
+   "what": "I/O pin capacitance (DS p.126, 6.3.16 I/O port characteristics, Table 51. I/O static characteristics, CIO, I/O pin capacitance)",
+   "unit": "F",
+   "value": 5e-12,
+   "rows": 1,
+   "below": null,
+   "above": null,
+   "matters": true
+  }
+ ],
+ "together": {
+  "factor": 1.104,
+  "fails": [
+   "SPI-EDGE"
+  ],
+  "count": 4
+ }
+}

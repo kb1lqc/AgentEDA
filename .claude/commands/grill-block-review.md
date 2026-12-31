@@ -35,6 +35,8 @@ From these, build the findings list the rounds work through:
   "not known"); requirements that read a typical row as a limit; ESTIMATE and ASSUMPTION tags.
 - **Health**: FAIL requirements, margins at or near zero, open items (`OI-*`) and how long they have been open,
   requirements that cannot fail (limit and value from the same row, or margin far beyond anything that moves it).
+- **Breaking points**: the open questions of `eda.breakpoints <Block>`, the `All at once` factor in `BREAKPOINTS.md`, and each `[design]` number nobody guarantees
+  whose basis does not say ASSUMPTION or ESTIMATE. `eda.contract`: every line that is not OK. `eda.second status <Block>`: each open difference.
 - **Coverage**: every OPEN line of `eda.coverage` (a rating nothing checks), and every `read` line that is a rating
   the analysis only uses as an input (confirm it is compared against). Then the part failure walk (each role open,
   shorted, at each tolerance end) and the failure-mode checklist in `/grill-block` (`.claude/commands/grill-block.md`)

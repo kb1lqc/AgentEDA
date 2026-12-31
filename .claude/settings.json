@@ -4,7 +4,9 @@
       "Bash(python -m eda.review mark*)",
       "Bash(python3 -m eda.review mark*)",
       "Bash(*eda.review mark*)",
-      "Bash(*eda.lc promote*)"
+      "Bash(*eda.lc promote*)",
+      "Bash(*eda.breakpoints judge*)",
+      "Bash(*eda.breakpoints measured*)"
     ]
   },
   "hooks": {

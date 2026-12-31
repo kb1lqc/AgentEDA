@@ -65,10 +65,12 @@ def counts(results):
     return (", ".join(out[:-1]) + " and " + out[-1] if len(out) > 1 else out[0]) + " met"
 
 
-def requirements(block_dir, root=ROOT):
-    """[[req]] rows of a block, each with `limit_si` (float) and `unit_si` added."""
+def requirements(block_dir, root=ROOT, only=None):
+    """[[req]] rows of a block (`only` one id, when given), each with `limit_si` (float) and `unit_si` added."""
     out = []
     for r in read_toml(Path(block_dir) / "requirements.toml").get("req", []):
+        if only is not None and r["id"] != only:
+            continue
         if isinstance(r["limit"], str) and r["limit"].startswith("design:"):
             lim, unit = read_toml(Path(block_dir) / "topology.toml")["design"][r["limit"][7:]], r["unit"]
         elif isinstance(r["limit"], str):
@@ -81,7 +83,7 @@ def requirements(block_dir, root=ROOT):
 
 def limit(block_dir, rid, root=ROOT):
     """The SI limit of one requirement: what analysis.py compares against."""
-    return next(r["limit_si"] for r in requirements(block_dir, root) if r["id"] == rid)
+    return next(r["limit_si"] for r in requirements(block_dir, root, only=rid))
 
 
 def fn_name(rid):

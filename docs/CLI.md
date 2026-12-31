@@ -693,7 +693,7 @@ part under DC bias (section 19).
 ## 9. Stamp guard
 
 `.claude/hooks/guard_review.py` makes any command or edit that records an engineer's decision ask first: `eda.review
-mark` (row or `--table`) or `eda.lc promote` in any spelling (venv path, `cd ... &&`, an environment prefix), a `sed` or `tee` that writes
+mark` (row or `--table`), `eda.lc promote`, `eda.breakpoints judge` or `eda.breakpoints measured` in any spelling (venv path, `cd ... &&`, an environment prefix), a `sed` or `tee` that writes
 `reviewed = ` into a `component.toml` or `variants.toml` or `state = ` into a `lifecycle.toml`, and an Edit or Write
 that adds a `reviewed` key to the first two or a `state` key to the third. Reading commands (`eda.review list`, `tables`, `show`,
 `pdfs`, `eda.lc status`, `where-used`, `board`) and `eda.lc revise` never ask. It is wired in `.claude/settings.json` as a `PreToolUse` hook on Bash, Edit, Write and MultiEdit, together with
@@ -969,13 +969,13 @@ and reread the prose around it.
 ### Building a block (eda.block)
 
 `eda.block <Block>` runs the steps of a block in order, does each that a script can do, and stops at the first that needs a person or an agent: requirements, topology,
-analysis, coverage, counted (eda.counted, below), schematic, figures, drafts, design review, changelog, pages, page review. Run it again after each step; it exits 0 only with `DONE`. For a block just changed:
+analysis, coverage, counted (eda.counted, below), breaking points (eda.breakpoints), second analysis (eda.second), schematic, figures, drafts, design review, changelog, pages, page review. Run it again after each step; it exits 0 only with `DONE`. For a block just changed:
 ```
 .venv/bin/python -m eda.block LM65635Buck3V3
 ok | requirements
 ...
 design review | give out/peer/LM65635Buck3V3-design.md to a fresh agent, fix what it finds, then eda.peer record
-NEXT: LM65635Buck3V3: design review, 8 of 12 steps done
+NEXT: LM65635Buck3V3: design review, 10 of 14 steps done
 ```
 An unmet requirement stops it, unless the engineer has it on the `# KNOWN FAILS:` line of `requirements.toml` (ids up to the first full stop or bracket).
 
@@ -1008,6 +1008,52 @@ FAIL: 1 blocks, 6 findings
 
 Without a name it does every block. It does not see a wrong count (`n_cin`), a design value the code reads and then
 does not use, or a part that is in no role.
+
+### Breaking points (eda.breakpoints)
+
+For every number a block rests on that nobody guarantees, the value at which a requirement fails. Such numbers are found by script: a `[design]` value whose `[basis]` says ASSUMPTION or
+ESTIMATE, and every datasheet row the analysis reads that prints a typical value and no limit (the rows of one graph move together).
+```
+.venv/bin/python -m eda.breakpoints LM65635Buck3V3
+question | fc_frac | below | edge 0.05018 | fc_frac: can it really be lower than 0.05018? Then VOUT-STEP-MAX fails. The analysis takes 0.1: ASSUMPTION: ...
+...
+LM65635Buck3V3: worked out; 11 assumptions, 7 edges, 5 open for the engineer; wrote BREAKPOINTS.md
+```
+Each is moved alone, from a fifth to five times its value. An edge nearer than a factor of two is a question; one that is further is listed; no edge at all means no attention. `breakpoints.json` keeps the result with a hash of what
+it rests on: the analysis, design values, limits and the numbers of the rows read, but not notes or marks. It is worked out again only when one of those changed: seconds for most blocks, several minutes for HighSideSwitchMonitor.
+```
+.venv/bin/python -m eda.breakpoints judge LM65635Buck3V3 fc_frac below measure --edge 0.05018 --why "the datasheet guarantees no loop speed" --who <login>
+.venv/bin/python -m eda.breakpoints measured LM65635Buck3V3 fc_frac below 0.08 --how "load step, three boards, 0 and 70 degC" --who <login>
+.venv/bin/python -m eda.breakpoints --check
+```
+`judge` and `measured` write the engineer's answer into `judgement.toml` and ask for approval, like a review mark. `--edge` has to be the edge that was shown. States: `question`, `holds`, `to measure`, `measured`, `reopened` (the design
+came closer than was judged), `BROKEN` (measured past the edge; fails the gate), `far` (not asked). `question`, `reopened`, `to measure` and `BROKEN` stop a release. For a graph or a list the edge is a factor on all its values.
+
+### What blocks count on from each other (eda.contract)
+
+`blocks/<Block>/contract.toml` says what a port `[[gives]]` and `[[needs]]`: `what`, `unit`, and `low`/`high` or `nominal` with `tol`, each naming a `[design]` key. `up_to` ties a promise to the total load it holds for.
+```
+.venv/bin/python -m eda.contract                  # the library's blocks, joined by port name
+.venv/bin/python -m eda.contract <board folder>   # a board's blocks, joined by its nets, repeated blocks counted
+NOT STATED | V3V3 | current | HighSideSwitchMonitor does not say how much it draws
+OK | V3V3 | voltage | LM65635Buck3V3 gives 3.201 V to 3.399 V up to a 600 mA step; STM32H723Core was analyzed for 3.201 V to 3.399 V
+...
+PASS: 11 lines, 0 fail, 0 at the edge, 4 not stated
+```
+EDGE: outside what the block was analyzed for, inside its breaking point. SOURCE: what a supply from outside has to stay within. A FAIL is a problem of `eda.board check` too.
+
+### A second analysis (eda.second)
+
+```
+.venv/bin/python -m eda.second brief LM65635Buck3V3                 # out/second/LM65635Buck3V3/: requirements, design values, part rows, TASK.md; no result, no equation
+.venv/bin/python -m eda.second compare LM65635Buck3V3 out/second/LM65635Buck3V3/report.json
+LOWER | COUT-EFF | ours 1.431e-05 | second 1.05389e-05 F | ...
+LM65635Buck3V3: 18 of 21 agree, 3 to settle
+.venv/bin/python -m eda.second resolve LM65635Buck3V3 TON-MIN --text "<which was wrong, and why>"
+.venv/bin/python -m eda.second status
+```
+Give `TASK.md` to one fresh agent and nothing else. AGREE needs both margins within 5 % of the limit and 25 % of our margin. The pilot on this block took one agent about 176,000 tokens. `second.toml` holds the result; when one of our
+margins moves, that requirement alone is out of date, unless it now agrees.
 
 ### Independent reviews (eda.peer)
 
@@ -1440,7 +1486,7 @@ Changing a footprint's model line makes a reviewed footprint `stale`: ask the en
 
 ## 18. All gates at once
 
-`.venv/bin/python -m eda.gates` runs every test file, `eda.check`, `eda.lc status`, `eda.step` (3D models) and `eda.kicad build`, up to four at a time, one
+`.venv/bin/python -m eda.gates` runs every test file, `eda.check`, `eda.lc status`, `eda.step` (3D models), `eda.breakpoints --check`, `eda.contract` and `eda.kicad build`, up to four at a time, one
 line each, and prints the output of any that fails. It runs the same tests as `pytest`; use it before every commit.
 Its closing line is `PASS: <n> gates, 0 failed, <n> s`.
 

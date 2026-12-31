@@ -1,0 +1,384 @@
+{
+ "inputs": "1c989f3f737a8ad8",
+ "rows": {
+  "CKG57NX7R2A106M500JJ:c_dc_10v": "a6ace9fefa9f",
+  "CKG57NX7R2A106M500JJ:c_dc_16v": "1ad636894263",
+  "CKG57NX7R2A106M500JJ:c_dc_25v": "d563ea21d288",
+  "CKG57NX7R2A106M500JJ:c_dc_30v": "fd406387170b",
+  "CKG57NX7R2A106M500JJ:c_dc_40v": "7c0112eb7c23",
+  "CKG57NX7R2A106M500JJ:c_dc_50v": "7298b8a2cde8",
+  "CKG57NX7R2A106M500JJ:c_dc_65v": "0357dcb41cea",
+  "CKG57NX7R2A106M500JJ:capacitance": "2857038a9fe7",
+  "CKG57NX7R2A106M500JJ:op_temp": "b37fd75407f8",
+  "CKG57NX7R2A106M500JJ:rated_v": "f7a9627e209e",
+  "CKG57NX7R2A106M500JJ:t_rise_1a": "e7117d094434",
+  "CKG57NX7R2A106M500JJ:t_rise_1a5": "460ec0da5889",
+  "CKG57NX7R2A106M500JJ:t_rise_2a": "9d0cabcc10e2",
+  "CKG57NX7R2A106M500JJ:t_rise_max": "062d28d6b574",
+  "CKG57NX7R2A106M500JJ:tc": "0c203326f90c",
+  "CKG57NX7R2A106M500JJ:tolerance": "131b4991aa64",
+  "ERA-3AEB:perf_endurance_85c": "87080a6889c0",
+  "ERA-3AEB:perf_soldering_heat": "d08ac9ffdf24",
+  "ERA-3AEB:tcr_25": "6d4b5bece937",
+  "ERA-3AEB:tol": "15f47ea76ec5",
+  "GCM21B:tc_x7r": "9e9d7d310351",
+  "GCM21B[GCM21BR72A104KA37]:c_dc_bias": "ada86b16f635",
+  "GCM21B[GCM21BR72A104KA37]:capacitance": "ada86b16f635",
+  "GCM21B[GCM21BR72A104KA37]:rated_v": "ada86b16f635",
+  "GCM32E:tc_x7r": "85ae47511b98",
+  "GCM32E[GCM32ER70J476KE19]:c_dc_bias": "aadfd6d02eb5",
+  "GCM32E[GCM32ER70J476KE19]:capacitance": "aadfd6d02eb5",
+  "GCM32E[GCM32ER70J476KE19]:rated_v": "aadfd6d02eb5",
+  "LM656x5-Q1:abs_en": "7605052afd43",
+  "LM656x5-Q1:abs_tj": "9fa6d88e244b",
+  "LM656x5-Q1:abs_vin": "c050ed06fa16",
+  "LM656x5-Q1:dfss1_lf_25c": "0089f7f4564e",
+  "LM656x5-Q1:dfss_hf_25c": "a097fa954583",
+  "LM656x5-Q1:fsw3_fpwm_full": "1fd01ee8bd67",
+  "LM656x5-Q1:ien_lkg_full": "c1c38f5a8e47",
+  "LM656x5-Q1:rec_en_100ms": "b2b375927e3c",
+  "LM656x5-Q1:rec_rpu_pg": "48276a77302f",
+  "LM656x5-Q1:rec_tj": "e633e850cbaa",
+  "LM656x5-Q1:rec_vin_100ms": "d60618366d2c",
+  "LM656x5-Q1:rec_vout": "7e2eedf74fd5",
+  "LM656x5-Q1:rec_vpu_pg": "8cb1bbffc1d4",
+  "LM656x5-Q1:rth_jb": "b5117096259a",
+  "LM656x5-Q1:ton_min_fpwm_full": "0de22ba3a68e",
+  "LM656x5-Q1:tpg_deglitch_f_full": "e2922c3f4c60",
+  "LM656x5-Q1:variant.LM65635-Q1.ihs_lim_full": "0cd2f8bbbcbc",
+  "LM656x5-Q1:variant.LM65635-Q1.rec_iout": "8aac240dead0",
+  "LM656x5-Q1:ven_th_f_full": "203fdd58fecb",
+  "LM656x5-Q1:ven_th_r_full": "aefeee3485ce",
+  "LM656x5-Q1:vout_3_3v_full": "3f12004c4fe3",
+  "LM656x5-Q1:vpg_uvp_f_full": "74db28bc4c8b",
+  "XAL6060:l_tol": "a28e5d041565",
+  "XAL6060:t_part": "084038093e1c",
+  "XAL6060:v_op": "13ea55c7b6db",
+  "XAL6060:variant.XAL6060-682ME.irms_20c": "8cc300cca219",
+  "XAL6060:variant.XAL6060-682ME.isat": "4ed8453b8bcd",
+  "XAL6060:variant.XAL6060-682ME.l": "d2db85ac3a64"
+ },
+ "assumptions": [
+  {
+   "id": "vin_lo_v",
+   "kind": "interface",
+   "what": "engineer 2026-12-25 (/grill-block): lowest bus of HighSideSwitchMonitor, 12 V -10 %. Parameter",
+   "unit": "V",
+   "value": 10.8,
+   "rows": 1,
+   "below": null,
+   "above": null,
+   "matters": true
+  },
+  {
+   "id": "vin_hi_v",
+   "kind": "interface",
+   "what": "engineer 2026-12-25 (/grill-block): highest bus of HighSideSwitchMonitor, 36 V +5 %. Parameter",
+   "unit": "V",
+   "value": 37.8,
+   "rows": 1,
+   "below": null,
+   "above": {
+    "factor": 1.138,
+    "edge": 43.0,
+    "fails": [
+     "CIN-EFF"
+    ],
+    "why": []
+   },
+   "matters": true
+  },
+  {
+   "id": "vout_nom_v",
+   "kind": "interface",
+   "what": "fixed 3.3 V output of the regulator",
+   "unit": "V",
+   "value": 3.3,
+   "rows": 1,
+   "below": {
+    "factor": 0.9896,
+    "edge": 3.266,
+    "fails": [
+     "VOUT-STEP-CORE"
+    ],
+    "why": []
+   },
+   "above": {
+    "factor": 1.011,
+    "edge": 3.335,
+    "fails": [
+     "VOUT-STEP-CORE"
+    ],
+    "why": []
+   },
+   "matters": true
+  },
+  {
+   "id": "vout_tol",
+   "kind": "interface",
+   "what": "engineer 2026-12-25 (/grill-block): +/-3 %, the V3V3 range of HighSideSwitchMonitor and STM32H723Core, ripple and their load steps included",
+   "unit": "",
+   "value": 0.03,
+   "rows": 1,
+   "below": {
+    "factor": 0.6232,
+    "edge": 0.0187,
+    "fails": [
+     "VOUT-STEP-CORE"
+    ],
+    "why": []
+   },
+   "above": null,
+   "matters": true
+  },
+  {
+   "id": "vout_tol_step",
+   "kind": "interface",
+   "what": "engineer 2026-12-25 (/grill-block): +/-5 % during a step of istep_max_a",
+   "unit": "",
+   "value": 0.05,
+   "rows": 1,
+   "below": {
+    "factor": 0.6097,
+    "edge": 0.03048,
+    "fails": [
+     "VOUT-STEP-MAX"
+    ],
+    "why": []
+   },
+   "above": null,
+   "matters": true
+  },
+  {
+   "id": "iout_max_a",
+   "kind": "interface",
+   "what": "engineer 2026-12-25 (/grill-block): up to about 3 A. Parameter",
+   "unit": "A",
+   "value": 3.0,
+   "rows": 1,
+   "below": null,
+   "above": {
+    "factor": 1.166,
+    "edge": 3.497,
+    "fails": [
+     "IOUT"
+    ],
+    "why": []
+   },
+   "matters": true
+  },
+  {
+   "id": "istep_core_a",
+   "kind": "interface",
+   "what": "STM32H723Core requirements header: its supply budget, taken as one full step",
+   "unit": "A",
+   "value": 0.6,
+   "rows": 1,
+   "below": null,
+   "above": {
+    "factor": 2.444,
+    "edge": 1.466,
+    "fails": [
+     "VOUT-STEP-CORE"
+    ],
+    "why": []
+   },
+   "matters": true
+  },
+  {
+   "id": "istep_max_a",
+   "kind": "interface",
+   "what": "engineer 2026-12-25 (/grill-block): largest sudden load change. Parameter",
+   "unit": "A",
+   "value": 1.5,
+   "rows": 1,
+   "below": null,
+   "above": {
+    "factor": 1.893,
+    "edge": 2.839,
+    "fails": [
+     "VOUT-STEP-MAX"
+    ],
+    "why": []
+   },
+   "matters": true
+  },
+  {
+   "id": "fc_frac",
+   "kind": "design",
+   "what": "ASSUMPTION: loop crossover as a fraction of the switching frequency (OI-loop)",
+   "unit": "",
+   "value": 0.1,
+   "rows": 1,
+   "below": {
+    "factor": 0.5018,
+    "edge": 0.05018,
+    "fails": [
+     "VOUT-STEP-MAX"
+    ],
+    "why": []
+   },
+   "above": null,
+   "matters": true
+  },
+  {
+   "id": "eff_min",
+   "kind": "design",
+   "what": "ASSUMPTION: lowest efficiency at iout_max_a and vin_hi_v; the typical 36 V curve reads about 0.89 at 3 A (LM656x5-Q1 DS p.35, Fig 8-12, Auto mode, 25 degC; at 3 A Auto mode also runs at the fixed frequency)",
+   "unit": "",
+   "value": 0.85,
+   "rows": 1,
+   "below": {
+    "factor": 0.807,
+    "edge": 0.686,
+    "fails": [
+     "TJ-MAX"
+    ],
+    "why": []
+   },
+   "above": null,
+   "matters": true
+  },
+  {
+   "id": "CKG57NX7R2A106M500JJ:c_dc_*",
+   "kind": "typical",
+   "what": "Capacitance change at 10 V DC (curve) (DS p.1, DC Bias Characteristic graph, red line, read at 10 V)",
+   "unit": "",
+   "value": null,
+   "rows": 7,
+   "below": null,
+   "above": {
+    "factor": 1.248,
+    "edge": null,
+    "fails": [
+     "CIN-EFF"
+    ],
+    "why": []
+   },
+   "matters": true
+  },
+  {
+   "id": "CKG57NX7R2A106M500JJ:t_rise_*",
+   "kind": "typical",
+   "what": "Self-heating at 1 A rms and 1 MHz (curve) (DS p.1, Ripple Temperature Rise Characteristics graph, green line (1 MHz), read at 1 A)",
+   "unit": "",
+   "value": null,
+   "rows": 3,
+   "below": null,
+   "above": {
+    "factor": 2.227,
+    "edge": null,
+    "fails": [
+     "CIN-RMS"
+    ],
+    "why": []
+   },
+   "matters": true
+  },
+  {
+   "id": "GCM21B[GCM21BR72A104KA37]:c_dc_bias",
+   "kind": "typical",
+   "what": "Capacitance under DC bias, TYPICAL (Murata SimSurfing export 2026-12-25, GCM21BR72A104KA37, c_dcbias_capacitance, 25 degC, 0.01 Vrms)",
+   "unit": "F",
+   "value": 9.657e-08,
+   "rows": 1,
+   "below": null,
+   "above": null,
+   "matters": true
+  },
+  {
+   "id": "GCM32E[GCM32ER70J476KE19]:c_dc_bias",
+   "kind": "typical",
+   "what": "Capacitance under DC bias, TYPICAL (Murata SimSurfing export 2026-12-25, GCM32ER70J476KE19, c_dcbias_capacitance, 25 degC, 0.01 Vrms)",
+   "unit": "F",
+   "value": 2.832e-05,
+   "rows": 1,
+   "below": {
+    "factor": 0.8683,
+    "edge": 2.459e-05,
+    "fails": [
+     "COUT-EFF"
+    ],
+    "why": []
+   },
+   "above": null,
+   "matters": true
+  },
+  {
+   "id": "LM656x5-Q1:dfss1_lf_25c",
+   "kind": "typical",
+   "what": "Low-frequency triangular spread spectrum modulation range - standard (DS p.9, 6.5 Electrical Characteristics, Low-frequency triangular spread spectrum modulation range - standard, dfSS1-LF, Mode pin short to ground)",
+   "unit": "1",
+   "value": 0.085,
+   "rows": 1,
+   "below": null,
+   "above": null,
+   "matters": true
+  },
+  {
+   "id": "LM656x5-Q1:dfss_hf_25c",
+   "kind": "typical",
+   "what": "High-frequency pseudo-random spread spectrum modulation range (DS p.9, 6.5 Electrical Characteristics, High-frequency pseudo-random spread spectrum modulation range, dfSS-HF, RMODE= 149.9kohm, 1%)",
+   "unit": "1",
+   "value": 0.02,
+   "rows": 1,
+   "below": null,
+   "above": null,
+   "matters": true
+  },
+  {
+   "id": "LM656x5-Q1:rth_jb",
+   "kind": "typical",
+   "what": "Junction-to-board thermal resistance (DS p.7, 6.4 Thermal Information, Junction-to-board thermal resistance, RthetaJB)",
+   "unit": "degC/W",
+   "value": 12.0,
+   "rows": 1,
+   "below": null,
+   "above": {
+    "factor": 2.588,
+    "edge": 31.06,
+    "fails": [
+     "TJ-MAX"
+    ],
+    "why": []
+   },
+   "matters": true
+  },
+  {
+   "id": "XAL6060:variant.XAL6060-682ME.irms_20c",
+   "kind": "typical",
+   "what": "RMS current, 20 degC rise (DS p.1, specification table, XAL6060-682ME_, Irms, 20 degC rise)",
+   "unit": "A",
+   "value": 7.0,
+   "rows": 1,
+   "below": null,
+   "above": null,
+   "matters": true
+  },
+  {
+   "id": "XAL6060:variant.XAL6060-682ME.isat",
+   "kind": "typical",
+   "what": "Saturation current, 30 % inductance drop (DS p.1, specification table, XAL6060-682ME_, Isat)",
+   "unit": "A",
+   "value": 9.2,
+   "rows": 1,
+   "below": {
+    "factor": 0.6418,
+    "edge": 5.905,
+    "fails": [
+     "L-SAT"
+    ],
+    "why": []
+   },
+   "above": null,
+   "matters": true
+  }
+ ],
+ "together": {
+  "factor": 1.151,
+  "fails": [
+   "COUT-EFF"
+  ],
+  "count": 7
+ }
+}

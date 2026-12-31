@@ -22,7 +22,7 @@ documented.
 ## Scripts first
 - A deterministic script does every step it can: `eda.newpart`, `eda.vendor`, `eda.fetch`, `eda.pkgdoc`, `eda.extract.*`,
   `eda.intake`, `eda.libdraw`, `eda.sheet_symbols`, `eda.step`, `eda.check`, `eda.review`, `eda.kicad`, `eda.lc`, `eda.report`, `eda.coverage`,
-  `eda.netcheck`, `eda.resistor`, `eda.figures`, `eda.readme`, `eda.simsurfing`, `eda.catalog`, `eda.peer`, `eda.block`, `eda.counted`, `eda.board`, `eda.gates`.
+  `eda.netcheck`, `eda.resistor`, `eda.figures`, `eda.readme`, `eda.simsurfing`, `eda.catalog`, `eda.peer`, `eda.block`, `eda.counted`, `eda.board`, `eda.breakpoints`, `eda.contract`, `eda.second`, `eda.gates`.
 - A repeatable step with no script gets one: write it in `eda/` with a test in `tests/`, stdlib only, then use it.
   Model judgement is for reading datasheet page images and deciding what a row means.
 - Before importing data for many parts, or writing a script that fetches, reduces or checks part data, load `library-data`.
@@ -148,6 +148,13 @@ documented.
   for the engineer, and a `[coverage]` exclusion in `topology.toml` is written only on their word.
 - Each resistor or capacitor role in `topology.toml` names the `[design]` keys that repeat its MPN (`design = {value =
   "rshunt_ohm", ...}`); `eda.roles` compares them. When they disagree, ask the engineer which is right.
+- **Judge the edge, not the value.** `eda.breakpoints <Block>` finds how far each number that nobody guarantees may be off before a requirement fails. In every question and report about an assumption
+  give the edge and what fails there; never ask the engineer for a value nobody can know, and never offer the assumed one as if it were known. A `[design]` number you or anyone guessed says ASSUMPTION or ESTIMATE in its `[basis]`.
+- An answer to a breaking point is the engineer's decision, like a mark: `/challenge` shows the question, and you run `eda.breakpoints judge` or `measured` only for the answer they gave, as one plain command, with `--who` their
+  login and their reason. Never write `judgement.toml` any other way. An open question stops a release, not other work.
+- `contract.toml` names what a block gives and needs at its ports, by `[design]` key and never a number; `eda.contract` compares blocks, or a board's. NOT STATED is a question for the engineer.
+- Every block is analyzed a second time by a fresh agent that has not seen the first analysis (`eda.second brief`; one agent per block, never several at once without asking). The standing order for reviews covers that agent.
+  Settle a difference by finding which of the two is wrong, from the page: never by moving one to the other, and never `resolve` one that needs the engineer's judgement.
 - `eda.report <Block>` writes the margin report; `eda.netcheck` checks a KiCad netlist against the library and the
   block topologies (netlists come from `kicad-cli sch export netlist --format kicadsexpr`).
 - A board is drawn from blocks by `/grill-board` and `eda.board` (docs/CLI.md section 20) in its own folder, normally its own repository. Its top sheet is the
@@ -207,7 +214,7 @@ documented.
   after review.
 
 ## After every change
-- Run `.venv/bin/python -m eda.gates`: every test, `eda.check`, `eda.lc status`, `eda.step` and `eda.kicad build`, side by side. All
+- Run `.venv/bin/python -m eda.gates`: every test, `eda.check`, `eda.lc status`, `eda.step`, `eda.breakpoints --check`, `eda.contract` and `eda.kicad build`, side by side. All
   must pass before a commit.
 - One exception: a commit whose only change is review marks written by `eda.review mark` needs just `eda.check` and `eda.lc status`. Do not run
   the gates after each reviewed part; the pull request runs them all.

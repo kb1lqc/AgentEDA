@@ -350,8 +350,26 @@ hazards with no requirement, and values that tie the block to one board. Neither
 After your approval Claude builds the rest without being asked: analysis, schematic, figures, the README as an application note, and two reviews by agents that did
 not write the block, one of the design and one of the page. It reports the block as done only when their findings are fixed or listed for you:
 ```
-DONE: SoftStartSwitch, 12 of 12 steps; the engineer's review marks come next
+DONE: SoftStartSwitch, 14 of 14 steps; the engineer's review marks and 3 breaking points (/challenge) come next
 ```
+
+### Where a block breaks
+
+Before you see any assumed value, Claude asks whether the real one can pass the edge. "Holds" needs your reason; "measure" makes it a test on the first board.
+```
+> /challenge LM65635Buck3V3
+
+11 assumptions: 4 fail nothing whatever they are, 5 need your judgement. If all were off together in their bad direction, the block passes up to 1.15 times.
+
+❓ Q1 - Loop speed: can the control loop really be slower than 0.0502 of the switching frequency? Then a 1.5 A load step leaves +/-5 % (VOUT-STEP-MAX).
+➡ Measure: the datasheet guarantees no loop speed. A load step on the first board shows it.
+
+> measure, the datasheet doesn't say
+
+[permission prompt: eda.breakpoints judge LM65635Buck3V3 fc_frac below measure ...]
+Recorded. It is on the first-board list: at least 0.0502, or VOUT-STEP-MAX fails.
+```
+A later change that moves the edge past what you judged reopens the question, with your old reason beside it. A change that does not leaves your answer alone.
 
 ### A board from blocks
 

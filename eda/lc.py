@@ -327,6 +327,9 @@ def guard(it, to, root=ROOT):
             for r in read_toml(it.folder / "requirements.toml").get("req", []):
                 if not is_check(r) and mark_state(r.get("reviewed"), row_hash(r)) != "reviewed":
                     out.append(f"requirement {r.get('id')} not reviewed")
+            from . import breakpoints, second
+            out += breakpoints.release_problems(it.folder, root)
+            out += [f"second analysis: {p}" for p in second.problems(it.name, root)]
             out += [f"part {u.name} is {u.state()}, not Released" for u in map(Item, uses(it, root))
                     if u.state() != "Released"]
     return out

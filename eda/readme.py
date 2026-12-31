@@ -110,9 +110,10 @@ def status(block_dir, results):
     """The line under a README's first sentence."""
     it = lc.Item(block_dir)
     rev = it.latest()
+    breaking = "[BREAKPOINTS.md](BREAKPOINTS.md) shows how far each assumption can be off before something fails. " if (Path(block_dir) / "BREAKPOINTS.md").is_file() else ""
     return (f"**{it.state()}{f', version {lc.version(it)}' if rev else ''}.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a "
             f"model or an assumption. {report.counts(list(results.values())).replace(' met', '').replace('requirements', '[requirements](requirements.toml)')} are met by [analysis](analysis.py), and "
-            "[ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).")
+            f"[ANALYSIS.md](ANALYSIS.md) shows the math. {breaking}The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).")
 
 
 def changelog(block_dir):
