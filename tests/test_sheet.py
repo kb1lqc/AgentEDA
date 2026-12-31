@@ -227,3 +227,24 @@ def test_a_stored_number_printed_only_as_a_test_condition_is_unsure():
     assert review.row_match({"typ": 25, "conditions": "25 degC"}, line("IQ 25 degC 30 uA")) == "UNSURE: number also a condition"
     assert review.row_match({"typ": 30, "max": 40, "conditions": "TA = 25 degC"}, line(text)) == "OK"
     assert review.row_match({"typ": 25, "conditions": "TA = 25 degC"}, line("IQ TA = 25 degC 25 uA")) == "OK"  # in the value column too
+
+
+def test_a_one_package_pin_table_is_read_by_its_name_and_no_columns():
+    from eda.extract import pin_grid as P
+    w = lambda x, y, t: (x, y, x + 20, y + 8, t)  # noqa: E731
+    xs, ys = (0, 60, 100, 180, 400), (0, 30, 60, 90, 120, 150)
+    rules = ([(y, 0, 400) for y in ys], [(x, 0, 150) for x in xs])
+    words = [w(8, 10, "NAME"), w(70, 10, "NO"), w(110, 10, "TYPE"), w(140, 10, "(1)"), w(200, 10, "DESCRIPTION"),
+             w(8, 40, "MDIO"), w(70, 40, "11"), w(110, 34, "Reset:"), w(135, 34, "I,"), w(150, 34, "PU"), w(110, 46, "Active:"), w(135, 46, "I/O,"),
+             w(150, 46, "PU"), w(200, 40, "There"), w(225, 40, "is"), w(240, 40, "no"), w(260, 40, "minimum"),
+             w(8, 64, "RX_DV/"), w(8, 76, "CRS_DV"), w(70, 70, "18"), w(110, 64, "Active:"), w(135, 64, "O"), w(110, 76, "Strap10"),
+             w(8, 100, "IN\u2013"), w(70, 100, "4"), w(110, 100, "A"),
+             w(8, 130, "FLT"), w(70, 130, "5"), w(110, 130, "O")]
+    rows = P.page_rows(words, rules, None)
+    assert {k: (r["name"], r["type"], r["structure"]) for k, r in rows.items()} == {
+        "11": ("MDIO", "I/O", None), "18": ("RX_DV/CRS_DV", "O", None), "4": ("IN\u2013", "A", None), "5": ("FLT", "O", None)}
+    pin = lambda n, name, kind: {"number": n, "name": name, "type": kind, "function": "NEEDS CLAUDE TYPE"}  # noqa: E731
+    pins = [pin("11", "MDIO", "bidirectional"), pin("18", "RX_DV/CRS_DV", "bidirectional"), pin("4", "IN-", "passive"),
+            pin("5", "~{FLT}", "open_collector"), pin("6", "VDD", "power_in")]
+    _, bad = P.check(pins, "VQFN-32 (RHB), 5 x 5 mm", lambda p: 1, lambda n: words, lambda n: rules)
+    assert bad == {"18": ["type O, ours bidirectional"], "6": ["row not read on the cited page"]}

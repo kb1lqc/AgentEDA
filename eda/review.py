@@ -1321,7 +1321,7 @@ def sheet_side(folder, pdf, pn, side, table, total):
     for p, at, _ in rows:
         row = read.get(p["number"])
         text.append((at - strip[along], [(4, f"{p['number']}  {p['name']}", S.DIM_RGB), (72, p["type"], S.DIM_RGB),
-                                         (112, f"{row['type']} {row['structure'].strip('-')}" if row else "not read", black)]))
+                                         (112, f"{row['type']} {(row['structure'] or '').strip('-')}" if row else "not read", black)]))
     ours = S.column_image(text, 170, strip[along + 2] - strip[along], dpi)
     first, last = rows[0][0]["number"], rows[-1][0]["number"]
     names = [f"{p['number']}: {p['name']} / {seen}" for p, _, seen in rows if seen != p["name"]]

@@ -432,8 +432,10 @@ line does not say which number is which (two rows on one line, numbers out of mi
 verdict on the PDF the row's cite names: `AGREE`, `DISAGREE`, `UNSURE`, `not independent` (a script wrote the row from the same text layer) or `not checked`
 (family-variant rows). A row needs a look when `match` is not `OK` or `xcheck` is `DISAGREE`. On a `line`, `OK` does not say the numbers are in the right column.
 
-`<Value>:pins` gets one line: the pins that match `eda.extract.pin_grid`, those it could not read, and the mismatches. It reads ST-style pin tables; for a
-table it cannot read, the pins are compared by eye.
+`<Value>:pins` gets one line: the pins that match `eda.extract.pin_grid`, those it could not read, and the mismatches. It reads ST-style pin tables (a number
+column per package) and the one-package `NAME | NO | TYPE` table of Texas Instruments and most other makers. There it compares the name (an en dash
+reads as a hyphen, `~{EF}` as `EF`) and the type: `O` allows output, open collector or tri-state, and a word that fixes no KiCad type (`A`, `ANALOG`,
+`DIGITAL`) is not compared. For a table it cannot read, the pins are compared by eye.
 
 `<Value>:footprint` gets the callout table (`maker's callout | ours | our value (mm) | check`, in the drawing's order), the quantity table
 (`quantity | datasheet row | datasheet | ours | check`), the land check, and a last line with every `not compared` callout and every corner radius of ours that

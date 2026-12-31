@@ -2583,3 +2583,6 @@ cite       = "DS PDF p.111, Package Outline RHB0032M, side view, (0.2) TYP"
 draw = "qfn"
 ep_w = "ep_size"
 ep_l = "ep_size"
+
+[pins]
+reviewed = "kb1lqc 2026-12-31 9e52c3259559"
