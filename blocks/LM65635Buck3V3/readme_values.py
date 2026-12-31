@@ -43,7 +43,7 @@ def values(A, results):
         "s_rip_mv": A.v_ripple(di, s["f"], s["c"]) * 1e3, "s_dip_mv": A.dv_loop(D["istep_max_a"], s["f"], s["c"]) * 1e3,
         "rel_l_uh": rel["l"] * 1e6, "rel_di": rel_di, "rel_vout": rel["vout"], "rel_mv": A.dv_release(D["istep_max_a"], rel_di, rel["l"], rel["vout"], rel["c"]) * 1e3,
         "s_dev_mv": A.deviation(D["istep_max_a"], **s) * 1e3,
-        "spread_pct": A.SPREAD * 100, "fm_lo_khz": reg.param("fm1_lf_full").min * 1e-3, "fm_hi_khz": reg.param("fm1_lf_full").max * 1e-3,
+        "spread_pct": A.SPREAD * 100, "sweep_pct": reg.param("dfss1_lf_25c").typ * 100, "hop_pct": reg.param("dfss_hf_25c").typ * 100, "fm_lo_khz": reg.param("fm1_lf_full").min * 1e-3, "fm_hi_khz": reg.param("fm1_lf_full").max * 1e-3,
         "duty_lo_pct": D["vout_nom_v"] / D["vin_hi_v"] * 100, "duty_hi_pct": D["vout_nom_v"] / D["vin_lo_v"] * 100,
         "pg_ov_lo": reg.param("vpg_ovp_r_full").min * D["vout_nom_v"], "sw_neg": reg.param("abs_sw_10ns").min,
         "i_step_lo": D["iout_max_a"] - D["istep_max_a"], "v_pg": v_pg, "g_vout": g["vout"], "g_rip_mv": vr / 2 * 1e3, "room_mv": room * 1e3, "tau_us": tau * 1e6,

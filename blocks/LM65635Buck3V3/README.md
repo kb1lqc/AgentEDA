@@ -77,6 +77,12 @@ C11 lifts the driver of the upper switch above the input voltage, and C12 holds 
 **Fixed frequency.** With `MODE/SYNC` high, U1 does not skip pulses at light load. The current in L1 may briefly run backwards instead. This wastes some power at
 light load and keeps the ripple frequency where a filter can remove it. Spread spectrum moves the frequency around a little to lower radio noise.
 
+**Spread spectrum.** U1 moves its switching frequency around to spread radio noise over a wider band. It cannot be turned off with a pin: every
+`MODE/SYNC` setting has it, and only an external clock on that pin stops it (LM656x5-Q1 DS p.15, Table 7-2). This block has no clock to give it, so it uses one of the
+two narrower (±5 %) settings, `MODE/SYNC` high: a slow triangular sweep spanning 8.5 % and a fast random hop spanning 2 % (DS p.9, both typical).
+TI prints the sweep for `MODE/SYNC` at ground and the hop only for the 149.9 kΩ setting; both are taken to hold with it high **(E)**.
+Half of each, ±5.25 %, is added to both ends of the frequency tolerance in every result that depends on frequency **(E)**.
+
 | Set by | Function | Worst case |
 |---|---|---|
 | U1 `FB` to ground | Fixed 3.3 V output, no divider | See [Open Risks](#open-risks) |

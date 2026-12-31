@@ -54,11 +54,8 @@ is deleted when it is done or declined. Numbers come from the script or page nam
     1-1 (1)). `eda.stress` compares only the larger zero-to-peak value, so a capacitor that swings both ways may pass at up to twice the allowed swing. No capacitor in today's blocks does.
 22. **Review sheets for a datasheet whose drawing is a picture.** ABM8's land pattern has no text in the PDF, so the sheet shows the whole page with no close-up,
     and its row sheet picks a wrong line for `esr`. `eda.review` could find the drawing by its title, and the row by the cite's own table title.
-23. **LM65635Buck3V3 leaves C_INHF out of the input ripple.** The engineer's rule of 2026-12-28 is that fitted parts are counted (docs/BLOCK_ANALYSIS.md). `analysis.py` counts only C_IN
-    in the lowest input capacitance. Decide it when that block's requirements are reviewed; the change needs both independent reviews again.
-
-24. **Follow-ups of the review tooling of 2026-12-29.** `eda.counted` is a step of `eda.block` but not a gate: it fails LM65635Buck3V3 on C_INHF (23) until the
-    engineer decides. The pin check of review sheets reads ST pin tables only (TI and Murata pins are LOOK). `eda.counted` does not see a wrong count (`n_cin`).
+24. **Follow-ups of the review tooling of 2026-12-29.** `eda.counted` is a step of `eda.block` but not a gate.
+    The pin check of review sheets reads ST pin tables only (TI and Murata pins are LOOK). `eda.counted` does not see a wrong count (`n_cin`).
     `mpn()` in the resistor calc.py files writes resistance ranges without naming a row.
 25. **`eda.counted` gaps (verifier, 2026-12-29).** NOT READ resistors (R_TMR, R_DAMP) are no finding; two roles of one MPN count as read when one is;
     a role-wide exclusion hides later gaps.

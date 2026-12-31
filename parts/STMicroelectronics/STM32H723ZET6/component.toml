@@ -15762,6 +15762,7 @@ cite       = "DS p.126, 6.3.16 I/O port characteristics, Table 51. I/O static ch
 note       = "Max is a fraction of VDD plus offset: stored as text. Footnote 2: guaranteed by design. Calc: vil_max. Table 51 footnotes on DS p.127."
 
 [param.io_vil_boot0_max]
+reviewed = "kb1lqc 2026-12-31 89448bbf52a1"
 name       = "BOOT0 I/O input low level voltage"
 symbol     = "VIL"
 kind       = "electrical"

@@ -25,16 +25,16 @@ risks = []
 date = "2026-12-31"
 reviewer = "fresh read-only agent"
 checked = [
-    "C_side equation (7.46 x 0.680 + 0.055 = 5.13 uF): analysis.py cinhf_one, req_cin_eff; CIN-EFF margin 0.4292 uF from eda.report",
-    "C_IN equation (13.76 uF) and half ripple 0.068 V: analysis.py cin, v_ripple_in, req_cin_ripple; CIN-RIPPLE margin 0.1318 V from eda.report",
-    "I_RMS equation (1.5 x 0.9947 = 1.492 A, 8.9 degC): analysis.py cin_share, cin_share_max, cin_rise; readme_values.py ci_share, ci_rms_one; CIN-RMS margin 11.08 degC",
-    "README input capacitor table row, Open Risks values and Claims table against the regenerated ANALYSIS.md",
-    "status line and All Requirements kinds (4 requirements, 14 checks, 3 specifications; UVLO-FALL spec): requirements.toml and eda.report",
+    "Spread spectrum on every MODE/SYNC setting, off only with an external clock; GND and VCC are the ±5 % settings: lm65635-q1.pdf p.15 Table 7-2 (page image), p.17 7.3.5",
+    "Sweep 8.5 % and hop 2 %, both typical only, and their test conditions: lm65635-q1.pdf p.9 Dual Random Spread Spectrum rows (page image)",
+    "±5.25 % added to both ends: analysis.py SPREAD and FSW (lines 35 to 37); readme_values.py sweep_pct, hop_pct, spread_pct against the reviewed rows dfss1_lf_25c, dfss_hf_25c",
+    "'every result that depends on frequency': every frequency input in analysis.py is FSW",
+    "New sentence on the printed test conditions (sweep: Mode pin short to ground; hop: RMODE = 149.9 kΩ) and the (E) carry-over to MODE/SYNC high: lm65635-q1.pdf p.9; README.md regenerated text matches README.in.md",
 ]
 risks = []
 
 [page.files]
-"README.in.md" = "ae3c06c5fbd987085dad7add608cc7ce75b193696ee53b7695fdf0286f058aa9"
+"README.in.md" = "c743073518b3a6d1ae1966dcbcb4ea695bffb35b4cc6c8df91ad4560f1cf1750"
 "ANALYSIS.in.md" = "dc589403cac9f3f122096086b208f53c55028a4da2ea05fcc4d4d79765ee05ad"
-"readme_values.py" = "70e6361633ca4b6334b4ffd449c6c71be47d9d8e98c02210131345b9e6164df6"
+"readme_values.py" = "e4c3028dfc11d6c49cca4b202d36b25b08c688ed790249f29e3d025fdc61e2e2"
 "figures/figures.toml" = "7726d30a83e97ceaa2d9d7f3963943256750bb85ae438c60ed9d2f4918395453"
