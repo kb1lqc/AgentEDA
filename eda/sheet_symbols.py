@@ -5,8 +5,8 @@
 
 A KiCad sheet holds its own copy of every symbol, so a part's new drawing does not reach it by itself. Only the drawing is replaced: body, pins,
 and whether pin names and numbers show. The fields, the wires and the placed parts stay as they are, byte for byte. A symbol whose pins would end
-somewhere else, or have another number, type or unit, is refused, because its wires would come loose. A pin that only takes a new name keeps its wires,
-so it is drawn and the rename is named. A board's locked/ sheets follow their blocks (eda.board
+somewhere else, or have another number or unit, is refused, because its wires would come loose. A pin that only takes a new name or type keeps its wires,
+so it is drawn and the change is named. A board's locked/ sheets follow their blocks (eda.board
 draw): use this on the blocks and on the board's own top sheet. Exit 1 when a drawing differs (without --write) or is refused.
 """
 
@@ -73,7 +73,7 @@ def span(text, start):
 
 
 def update(path, lib, write=False):
-    """[(symbol, "same" | "differs" | "drawn" | "refused: why" | "not in the library")] of one sheet; a rename adds "(pin 1 renamed EN -> STBY)"."""
+    """[(symbol, "same" | "differs" | "drawn" | "refused: why" | "not in the library")] of one sheet; a rename or new type adds "(pin 1 renamed EN -> STBY)", "(pin 28 type bidirectional -> output)"."""
     text, found = path.read_text(encoding="utf-8"), []
     tree = kicad.parse(text)
     for old in next((c for c in tree if isinstance(c, list) and c[0] == "lib_symbols"), [""])[1:]:
@@ -87,12 +87,13 @@ def update(path, lib, write=False):
             continue
         was, now = pins(old), pins(new)
         def fixed(p):
-            return {k: (x, y, kind, unit) for k, (x, y, _, kind, unit) in p.items()}
+            return {k: (x, y, unit) for k, (x, y, _, _, unit) in p.items()}
         if fixed(was) != fixed(now):
             moved = sorted(k for k in was.keys() | now.keys() if fixed(was).get(k) != fixed(now).get(k))
-            found.append((old[1], f"refused: pin {', '.join(moved)} differs from the sheet's in place, unit or type"))
+            found.append((old[1], f"refused: pin {', '.join(moved)} differs from the sheet's in place or unit"))
             continue
-        renamed = "; ".join(f"pin {k} renamed {was[k][2]} -> {now[k][2]}" for k in sorted(was) if was[k][2] != now[k][2])
+        renamed = "; ".join([f"pin {k} renamed {was[k][2]} -> {now[k][2]}" for k in sorted(was) if was[k][2] != now[k][2]]
+                            + [f"pin {k} type {was[k][3]} -> {now[k][3]}" for k in sorted(was) if was[k][3] != now[k][3]])
         found.append((old[1], ("drawn" if write else "differs") + (f" ({renamed})" if renamed else "")))
         if write:
             keep = [c for c in old if not (isinstance(c, list) and c[0] in DRAWING)]

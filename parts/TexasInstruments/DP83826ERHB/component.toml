@@ -225,7 +225,7 @@ cite     = "DS p.6, Table 5-1. Pin Functions (ENHANCED Mode), TX_D3 (pin 27)"
 [[pin]]
 number   = "28"
 name     = "COL/LED2/TX_ER/GPIO"
-type     = "bidirectional"
+type     = "output"
 function = "MII: collision detect; RMII: LED2 by default; TX_ER or GPIO by register. Strap4 at reset, internal pull-down"
 cite     = "DS p.6, Table 5-1. Pin Functions (ENHANCED Mode), COL/LED2/TX_ER/GPIO (pin 28)"
 

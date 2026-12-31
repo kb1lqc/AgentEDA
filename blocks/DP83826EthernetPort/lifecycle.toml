@@ -47,3 +47,9 @@ n = 5
 date = "2026-12-31"
 text = "Oscillator pin 1 renamed EN to STBY, the datasheet's name for it (Tri-State (STBY)); wiring unchanged."
 hash = "b75bbcd01d44ded285cfb1d73ff2b06990a04e21b6cdee79135b7d9c27fadc93"
+
+[[rev.change]]
+n = 6
+date = "2026-12-31"
+text = "PHY pin 28 (COL/LED2/TX_ER/GPIO) is now an output in its symbol, as the datasheet's pin table prints it (Active: O); the pin stays open here."
+hash = "77a61a960be4afc7e2ad82de695d5208d6ee7bf1ff61a40974ca5cacb4166c37"

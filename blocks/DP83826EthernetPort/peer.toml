@@ -4,14 +4,14 @@
 date = "2026-12-31"
 reviewer = "fresh read-only agent"
 checked = [
-    "Y1 pin 1 name STBY (component.toml [[pin]] 1, library .kicad_sym, sheet lib_symbols copy, text and pin name): ASEseries.pdf p.5 pin table, pin 1 'Tri-State (STBY)' (rendered page)",
-    "Pin 1 open = oscillation, low (VIL < 0.3 x Vdd) = no oscillation / Hi-Z, high VIH >= 0.7 x Vdd = oscillation; matches the pin function text in component.toml: ASEseries.pdf p.2, Tri-state function (Stand-by) row (rendered page)",
-    "Y.1 is in topology.toml open list (line 259) and the sheet has a no_connect at (43.18, 158.75), which is Y1 at (50.8, 158.75) plus pin 1 at (-7.62, 0): wiring left open as the datasheet allows for oscillation: ASEseries.pdf p.2",
-    "Sheet note 'One oscillator clocks the PHY and the MCU. Pin 1 open = running.' agrees with ASEseries.pdf p.2; the note 'pin 1 open = ENHANCED mode' concerns U1, not Y1",
-    "No remaining 'EN' name for Y1 in topology.toml, requirements.toml, analysis.py, README.in.md/README.md, ANALYSIS.in.md/ANALYSIS.md or the part folder (grep); README and ANALYSIS do not mention the oscillator pin 1 function, so nothing contradicts the rename",
-    "Rename changes only the pin name: pin number, position, type (input) and unit unchanged in the git diff of the sheet and library symbol; eda.sheet_symbols DP83826EthernetPort prints 'PASS: 15 same'",
-    "tests/test_sheet_symbols.py and blocks/DP83826EthernetPort/test_DP83826EthernetPort.py: 39 passed",
-    "Change record n = 5 in lifecycle.toml describes the rename and says wiring unchanged, consistent with the diff",
+    "U1 pin 28 COL/LED2/TX_ER/GPIO type changed bidirectional -> output in component.toml, DP83826ERHB.kicad_sym and the block sheet's embedded lib symbol, consistently (git diff HEAD): dp83826e.pdf p.6, Table 5-1, pin 28 'Reset: I, PD / Active: O / Strap4'",
+    "Pin 28 still open on the sheet: U1 at (95.25, 73.66) mirrored, lib pin at (25.4, -25.4) -> sheet point (69.85, 99.06), which carries a no_connect and no wire; U.28 is in topology.toml open list (line 259)",
+    "Leaving pin 28 open is right in ENHANCED mode: Strap4 is PHY_ADD2, default 0 (internal pull-down): dp83826e.pdf p.50, Table 8-10 PHY Address Bootstrap; COL/LED2 strapping is independent of the enhanced bootstrap flowchart: dp83826e.pdf p.49, 8.4.1.1; Strap4's leader/follower role (Table 8-12) is BASIC mode only: dp83826e.pdf p.51, 8.4.1.2",
+    "Block's stated address 0 (README lines 29, 95, 180; requirements.toml line 13) needs PHY_ADD2 = 0, consistent with pin 28 open: dp83826e.pdf p.50, Table 8-10",
+    "STRAP-LOW check (analysis.py req_strap_low) bounds an open pulled-down strap pin with PHY pull-down max and PHY plus MCU leakage; for pin 28 (no MCU pin) this is a superset, so it covers it",
+    "No README, ANALYSIS or note text contradicts pin 28 open or its output type; component.toml header comment (line 9) states pin 28 is address bit 2 in ENHANCED mode, matching p.50/p.51",
+    "kicad-cli sch erc on the block sheet: no entry for pin 28 or point (69.85, 99.06); remaining entries are standalone-sheet library-table and hierarchical-label artefacts unrelated to the change",
+    "lifecycle.toml change n=6 records the pin type change in user terms",
 ]
 risks = []
 
@@ -20,7 +20,7 @@ risks = []
 "topology.toml" = "4a7fb609c4b0613e3b37d6f35730b965b9de07e736fa2352131145ed17d07fc3"
 "analysis.py" = "92b272660fa3a8b81bfcf35b3dad056d6132283dd329a194786997e205827256"
 "test_DP83826EthernetPort.py" = "a4c8ae337d188516d5df292f0cfbfb8a6ed424891a48c6e5cf8b8b3489d934a6"
-"DP83826EthernetPort.kicad_sch" = "44ee3c03d0021a5f7d46253ef853c5b0978b455779ccdbd921fea38471670331"
+"DP83826EthernetPort.kicad_sch" = "1a5982e0ec7adf758424c7a792b39965c3f594b0ea72baf9a1d53ac48518fe80"
 
 [page]
 date = "2026-12-26"
