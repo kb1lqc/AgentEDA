@@ -1,17 +1,17 @@
 # Independent reviews of DP83826EthernetPort (python -m eda.peer record). Not an engineer's review mark.
 
 [design]
-date = "2026-12-30"
+date = "2026-12-31"
 reviewer = "fresh read-only agent"
 checked = [
-    "SPEED: data_rate 10/100 Mbit/s against dp83826e.pdf p.1 title and features (rendered); margin 0 in eda.report",
-    "PORTS: one jack role in topology.toml, limit 1; margin 0 in eda.report",
-    "reclassified rows keep their limits, statements and functions (git diff HEAD)",
-    "earlier fix: report summary assert requires all met in all three kinds; pytest blocks/DP83826EthernetPort 35 passed",
-    "earlier fix: RMII and MDIO write rows carry ESTIMATE docstrings and show (E) in ANALYSIS.md; docs/BLOCK_ANALYSIS.md rule 6",
-    "eda.report at 0 to 70 and at -40 to 85 degC: 2 requirements, 25 checks, 1 specification met; eda.coverage 0 OPEN",
-    "pin functions and open pins: dp83826e.pdf p.5 and p.6; RMII straps: p.49; centre-tap capacitors and magnetics: p.95; power-up and reset timing: p.15",
-    "schematic text against the analysis values and firmware rules",
+    "Y1 pin 1 name STBY (component.toml [[pin]] 1, library .kicad_sym, sheet lib_symbols copy, text and pin name): ASEseries.pdf p.5 pin table, pin 1 'Tri-State (STBY)' (rendered page)",
+    "Pin 1 open = oscillation, low (VIL < 0.3 x Vdd) = no oscillation / Hi-Z, high VIH >= 0.7 x Vdd = oscillation; matches the pin function text in component.toml: ASEseries.pdf p.2, Tri-state function (Stand-by) row (rendered page)",
+    "Y.1 is in topology.toml open list (line 259) and the sheet has a no_connect at (43.18, 158.75), which is Y1 at (50.8, 158.75) plus pin 1 at (-7.62, 0): wiring left open as the datasheet allows for oscillation: ASEseries.pdf p.2",
+    "Sheet note 'One oscillator clocks the PHY and the MCU. Pin 1 open = running.' agrees with ASEseries.pdf p.2; the note 'pin 1 open = ENHANCED mode' concerns U1, not Y1",
+    "No remaining 'EN' name for Y1 in topology.toml, requirements.toml, analysis.py, README.in.md/README.md, ANALYSIS.in.md/ANALYSIS.md or the part folder (grep); README and ANALYSIS do not mention the oscillator pin 1 function, so nothing contradicts the rename",
+    "Rename changes only the pin name: pin number, position, type (input) and unit unchanged in the git diff of the sheet and library symbol; eda.sheet_symbols DP83826EthernetPort prints 'PASS: 15 same'",
+    "tests/test_sheet_symbols.py and blocks/DP83826EthernetPort/test_DP83826EthernetPort.py: 39 passed",
+    "Change record n = 5 in lifecycle.toml describes the rename and says wiring unchanged, consistent with the diff",
 ]
 risks = []
 
@@ -20,7 +20,7 @@ risks = []
 "topology.toml" = "4a7fb609c4b0613e3b37d6f35730b965b9de07e736fa2352131145ed17d07fc3"
 "analysis.py" = "92b272660fa3a8b81bfcf35b3dad056d6132283dd329a194786997e205827256"
 "test_DP83826EthernetPort.py" = "a4c8ae337d188516d5df292f0cfbfb8a6ed424891a48c6e5cf8b8b3489d934a6"
-"DP83826EthernetPort.kicad_sch" = "f3df7a068e1b4b25834d916bbbd932ef94b70f412bcc327fcd3dcc248d434525"
+"DP83826EthernetPort.kicad_sch" = "44ee3c03d0021a5f7d46253ef853c5b0978b455779ccdbd921fea38471670331"
 
 [page]
 date = "2026-12-26"

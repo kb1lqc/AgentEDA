@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="431.8000mm" height="279.4000mm" viewBox="0.0000 0.0000 431.8000 279.4000">
-<title>DP83826EthernetPort</title><desc>python -m eda.figures, sheet sha256 f3df7a068e1b4b25834d916bbbd932ef94b70f412bcc327fcd3dcc248d434525</desc><rect x="0.0000" y="0.0000" width="431.8000" height="279.4000" fill="#FFFFFF" /><g style="fill:none;  stroke:#840000; stroke-width:0.1524; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
+<title>DP83826EthernetPort</title><desc>python -m eda.figures, sheet sha256 44ee3c03d0021a5f7d46253ef853c5b0978b455779ccdbd921fea38471670331</desc><rect x="0.0000" y="0.0000" width="431.8000" height="279.4000" fill="#FFFFFF" /><g style="fill:none;  stroke:#840000; stroke-width:0.1524; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
 <path d="M311.8000 235.4000 L419.8000 235.4000 L419.8000 267.4000 L311.8000 267.4000 L311.8000 235.4000 " />
 <path d="M10.0000 10.0000 L421.8000 10.0000 L421.8000 269.4000 L10.0000 269.4000 L10.0000 10.0000 " />
 <path d="M12.0000 12.0000 L419.8000 12.0000 L419.8000 267.4000 L12.0000 267.4000 L12.0000 12.0000 " />
@@ -7956,15 +7956,50 @@
 <rect x="45.720000" y="153.670000" width="10.160000" height="10.160000" rx="0.000000" />
 </g>
 <g style="fill:none;  stroke:#840000; stroke-width:0.1524; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
-<text x="46.7360" y="159.3850" textLength="2.6827" font-size="1.6933" lengthAdjust="spacingAndGlyphs" text-anchor="start" opacity="0" stroke-opacity="0">EN</text>
-<g class="stroked-text"><desc>EN</desc>
-<path d="M47.1385 158.6643 L47.5619 158.6643 " />
-<path d="M47.7433 159.3295 L47.1385 159.3295 " />
-<path d="M47.1385 159.3295 L47.1385 158.0595 " />
-<path d="M47.1385 158.0595 L47.7433 158.0595 " />
-<path d="M48.2875 159.3295 L48.2875 158.0595 " />
-<path d="M48.2875 158.0595 L49.0132 159.3295 " />
-<path d="M49.0132 159.3295 L49.0132 158.0595 " />
+<text x="46.7360" y="159.3850" textLength="4.7389" font-size="1.6933" lengthAdjust="spacingAndGlyphs" text-anchor="start" opacity="0" stroke-opacity="0">STBY</text>
+<g class="stroked-text"><desc>STBY</desc>
+<path d="M47.0781 159.2691 L47.2595 159.3295 " />
+<path d="M47.2595 159.3295 L47.5619 159.3295 " />
+<path d="M47.5619 159.3295 L47.6828 159.2691 " />
+<path d="M47.6828 159.2691 L47.7433 159.2086 " />
+<path d="M47.7433 159.2086 L47.8038 159.0876 " />
+<path d="M47.8038 159.0876 L47.8038 158.9667 " />
+<path d="M47.8038 158.9667 L47.7433 158.8457 " />
+<path d="M47.7433 158.8457 L47.6828 158.7852 " />
+<path d="M47.6828 158.7852 L47.5619 158.7248 " />
+<path d="M47.5619 158.7248 L47.3200 158.6643 " />
+<path d="M47.3200 158.6643 L47.1990 158.6038 " />
+<path d="M47.1990 158.6038 L47.1385 158.5433 " />
+<path d="M47.1385 158.5433 L47.0781 158.4224 " />
+<path d="M47.0781 158.4224 L47.0781 158.3014 " />
+<path d="M47.0781 158.3014 L47.1385 158.1805 " />
+<path d="M47.1385 158.1805 L47.1990 158.1200 " />
+<path d="M47.1990 158.1200 L47.3200 158.0595 " />
+<path d="M47.3200 158.0595 L47.6223 158.0595 " />
+<path d="M47.6223 158.0595 L47.8038 158.1200 " />
+<path d="M48.1666 158.0595 L48.8923 158.0595 " />
+<path d="M48.5295 159.3295 L48.5295 158.0595 " />
+<path d="M49.7390 158.6643 L49.9204 158.7248 " />
+<path d="M49.9204 158.7248 L49.9809 158.7852 " />
+<path d="M49.9809 158.7852 L50.0413 158.9062 " />
+<path d="M50.0413 158.9062 L50.0413 159.0876 " />
+<path d="M50.0413 159.0876 L49.9809 159.2086 " />
+<path d="M49.9809 159.2086 L49.9204 159.2691 " />
+<path d="M49.9204 159.2691 L49.7994 159.3295 " />
+<path d="M49.7994 159.3295 L49.3156 159.3295 " />
+<path d="M49.3156 159.3295 L49.3156 158.0595 " />
+<path d="M49.3156 158.0595 L49.7390 158.0595 " />
+<path d="M49.7390 158.0595 L49.8599 158.1200 " />
+<path d="M49.8599 158.1200 L49.9204 158.1805 " />
+<path d="M49.9204 158.1805 L49.9809 158.3014 " />
+<path d="M49.9809 158.3014 L49.9809 158.4224 " />
+<path d="M49.9809 158.4224 L49.9204 158.5433 " />
+<path d="M49.9204 158.5433 L49.8599 158.6038 " />
+<path d="M49.8599 158.6038 L49.7390 158.6643 " />
+<path d="M49.7390 158.6643 L49.3156 158.6643 " />
+<path d="M50.8275 158.7248 L50.8275 159.3295 " />
+<path d="M50.4042 158.0595 L50.8275 158.7248 " />
+<path d="M50.8275 158.7248 L51.2509 158.0595 " />
 </g><text x="50.8000" y="155.1200" textLength="2.9239" font-size="1.3333" lengthAdjust="spacingAndGlyphs" text-anchor="middle" opacity="0" stroke-opacity="0">Vdd</text>
 <g class="stroked-text"><desc>Vdd</desc>
 <path d="M49.5619 154.0746 L49.8952 155.0746 " />

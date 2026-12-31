@@ -37,3 +37,18 @@ def test_a_symbol_whose_pins_or_units_moved_is_refused(tmp_path):
     flat = kicad.parse(kicad.dump(symbol).replace("STM32H723ZET6_2_1", "STM32H723ZET6_1_1"))
     states = dict(sheet_symbols.update(SHEET, {**lib, "STM32H723ZET6": (part, flat)}))
     assert states["AgentEDA_ICs:STM32H723ZET6"].startswith("refused")
+
+
+def test_a_pin_that_only_takes_a_new_name_is_drawn_and_named(tmp_path):
+    lib = sheet_symbols.library()
+    part, symbol = lib["STM32H723ZET6"]
+    old = next(p[2] for p in sheet_symbols.pins(symbol).values() if p[2] != "~")
+    text = kicad.dump(symbol)
+    renamed = kicad.parse(text.replace(f'(name "{old}"', '(name "RENAMED"', 1))
+    file = tmp_path / "a.kicad_sch"
+    file.write_text(SHEET.read_text(encoding="utf-8"), encoding="utf-8")
+    states = dict(sheet_symbols.update(file, {**lib, "STM32H723ZET6": (part, renamed)}, write=True))
+    assert states["AgentEDA_ICs:STM32H723ZET6"].startswith("drawn (pin ")
+    assert "renamed" in states["AgentEDA_ICs:STM32H723ZET6"]
+    assert outside(file.read_text(encoding="utf-8")) == outside(SHEET.read_text(encoding="utf-8"))
+    assert '(name "RENAMED"' in file.read_text(encoding="utf-8")
