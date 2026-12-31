@@ -54,8 +54,13 @@ is deleted when it is done or declined. Numbers come from the script or page nam
     1-1 (1)). `eda.stress` compares only the larger zero-to-peak value, so a capacitor that swings both ways may pass at up to twice the allowed swing. No capacitor in today's blocks does.
 22. **Review sheets for a datasheet whose drawing is a picture.** ABM8's land pattern has no text in the PDF, so the sheet shows the whole page with no close-up,
     and its row sheet picks a wrong line for `esr`. `eda.review` could find the drawing by its title, and the row by the cite's own table title.
-23. **Known-fault test.** Nothing measures how many real design errors the block method catches. Proposal: take past errors from public KiCad projects, with the maintainers' own fix
-    commit as the answer key, and put each one into a copy of a block or model the faulty circuit as one. Run the analysis, `eda.coverage`, `eda.netcheck`, `eda.stress` and the two
-    independent reviews on it blind: whoever runs them never sees the key. Fix the case list and the scoring rule before the first run, include unchanged circuits as controls, and commit every
-    case with its result: caught (and by which check), missed, out of scope, false alarm. The idea comes from Kelvin (`hridaya423/kelvin`, `docs/progress/030-check.md`, read 2026-12-31), which tested
-    its datasheet check on 50 such cases but did not publish the full scoring. To decide: how many cases, and the agent cost, since each blind review is a fresh agent.
+23. **Known-fault test.** Nothing measures how many real design errors the block method catches. Proposal: the engineer lists design errors seen in professional work, and each is rebuilt as a
+    generic circuit in a copy of a block or a small model block. Errors from public KiCad projects are not used: they would mostly measure hobby mistakes.
+    - **Confidential:** a case holds only the kind of error, a generic circuit and what it led to. No employer, customer, product, document or original schematic, and the engineer
+      approves the text of each case before it is committed.
+    - **Fair:** list the errors by what they cost, before asking whether AgentEDA would catch them. EMC, layout, supplier and communication errors stay in the list and count as out of scope, so the
+      result also shows how much of the real problem the method does not reach. Fix the list and the scoring rule before the first run, and include unchanged circuits as controls.
+    - **Blind:** run the analysis, `eda.coverage`, `eda.netcheck`, `eda.stress` and the two independent reviews. The agents that run them never see the answer key or this list.
+    - **Result:** commit every case as caught (and by which check), missed, out of scope or false alarm. Give counts, not a percentage, while there are few cases.
+    - To decide: which errors (three to start, then about 10), and the agent cost, since each blind review is a fresh agent.
+    The idea of a blind test on past errors comes from Kelvin (`hridaya423/kelvin`, `docs/progress/030-check.md`, read 2026-12-31).
