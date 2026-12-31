@@ -316,3 +316,6 @@ draw = "ceramic_can"
 
 [footprint]
 reviewed = "kb1lqc 2026-12-31 5795f1a60acc"
+
+[pins]
+reviewed = "kb1lqc 2026-12-31 e945c6fba105"
