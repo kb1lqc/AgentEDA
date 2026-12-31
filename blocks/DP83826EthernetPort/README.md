@@ -4,7 +4,7 @@
 One isolated 10/100 Mbit/s Ethernet port: a DP83826E transceiver (PHY), its 50 MHz oscillator, and an RJ45 jack with a built-in transformer. It
 connects to the RMII pins of an [STM32H723Core](../STM32H723Core/README.md) block and clocks both chips.
 
-**Draft, version 1.2.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 26 of 26 [requirements](requirements.toml) are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
+**Draft, version 1.4.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 2 of 2 [requirements](requirements.toml), 25 of 25 checks and 1 of 1 specifications are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
 
 > **The jack J1 is accepted for now, not for release** (engineer, 2026-12-25). See [Open Risks](#open-risks).
 
@@ -224,6 +224,8 @@ flowchart TD
 
 | Version | Date | Change |
 |---|---|---|
+| 1.4 | 2026-12-30 | Timing rows that rest on the assumed RMII skew or MDC duty cycle are now labelled estimates (E) |
+| 1.3 | 2026-12-30 | Requirements are now the two needs a user fails without, one isolated port at 100 Mbit/s; timing, clock, strap, level and rating limits are checks and the current drawn a specification, analyzed and gated as before |
 | 1.2 | 2026-12-26 | Coverage list only: the separate AC peak entry for the 0603 capacitors is gone, because their rated voltage already limits the peak; no part, value or connection changed |
 | 1.1 | 2026-12-26 | Symbols on the sheet redrawn from the library's own drawings, made from the datasheets; no part, value or connection changed. The note on the jack no longer says that it has no 3D model |
 | 1.0 | 2026-12-25 | First version. |

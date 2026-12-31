@@ -1,43 +1,42 @@
 # Independent reviews of STM32H723Core (python -m eda.peer record). Not an engineer's review mark.
 
 [design]
-date = "2026-12-28"
+date = "2026-12-31"
 reviewer = "fresh read-only agent"
 checked = [
-    "XTAL-START limit Gmcritmax 1.5 mA/V max at start-up, guaranteed by design: STM32H723 DS p.113, Table 33 (page image)",
-    "ESR 50 ohm max for 20 to 29.999 MHz fundamental, C0 3.0 pF max: ABM8 DS p.1, Table 1 and Standard Specifications (PDF text)",
-    "gm = 4 ESR (2 pi f)^2 (C0 + CL)^2 with CL = (C_X + stray)/2: re-run from the part rows, 1.11 mA/V, margin 387.7 uA/V, as eda.report (AN2867 is not in docs/datasheets, so its text was not opened)",
-    "C_X1 and C_X2 both counted, at +5 % (catalog row GCM1885C2A100JA16), stray maximum on both pins; topology design keys match the MPN (eda.roles PASS)",
-    "C0G temperature change: GCM1885C1H101GA16 DS p.2, Rated Value (PDF text) and p.7, Table A (page image)",
-    "Schematic note 'needs 1.11 mA/V, the MCU guarantees up to 1.5 mA/V' agrees with the new result; block tests pass",
-    "Fix of cx_max(): larger of tc_c0g.max x (70 - 25 degC) and capdrift_m10_c0g.max (+0.25 %, GCM1885C1H101GA16 DS p.7, Table A, page image): 10.526 pF; 0 degC lies between the printed -10 degC point and the 25 degC reference",
+    "eda.report: 4 requirements, 12 checks, 1 spec all pass; block tests and tests/test_st_af.py pass",
+    "eda.extract.st_af STM32H723ZET6 --check: alternate_functions.toml matches DS13313 pin table p.57-71 (one reader); bank, SPI, I2C and RMII pin functions compared with it",
+    "kicad-cli netlist of the sheet + eda.netcheck: 0 problems; U1 GPIO port names match their pins",
+    "IO-16CH count: 86 free of 80 needed, 64 outside bootloader/debug of 32 needed; all 16 pin numbers present among them",
+    "PC13 to PC15 weaker output (DS p.130, Table 53) stated in README; EN load is far below it",
+    "OI-exti rule: present in requirements.toml BOARD RULES and OPEN, README I/O Pins and Open Risks; not computed, as intended",
+    "HighSideSwitchMonitor README firmware step 6 now agrees with this block's rule (FAULT_N interrupt, ALERT_N may be polled; alert latched per DIAG_ALRT 8001h, released only by the read of step 7)",
 ]
 risks = []
 
 [design.files]
-"requirements.toml" = "af197b1dd8a765fcd534771a3d727cc9d3ecfefbb353bee7365523d67481f44f"
-"topology.toml" = "01e534101161e5104a9cf4d283e744290a279ac3428d834e5da6d3e30352152d"
-"analysis.py" = "5e85fba49ae5a3c27618422104ad7887655fb1676d031ecab65e0ef53cca2bd2"
-"test_STM32H723Core.py" = "7b19dbd8d3e6e66420bd6d9d6fc8907d1ad801fc344cc796287d9cafe37a6831"
-"STM32H723Core.kicad_sch" = "a567f5c0b733c5e505a2c6e18f9e0ecea629164868aa5e63964851ffaad7626c"
+"requirements.toml" = "02bb5597e5966798f3285b6039d8cec1ddfc31a4fb1a44006a184d43df9d57c6"
+"topology.toml" = "98ca44d219ef7188ae98c7423c7a931422b1e1aa4270ef73d4154693126404ca"
+"analysis.py" = "9ec86d21d200146812460a7d5a86761b13b4b40546e5e0ad05d49b9f0d773b91"
+"test_STM32H723Core.py" = "15e14383442b8e50e7ee5e6761f14fd2fc05445bc94305379d45405aabc44ebd"
+"STM32H723Core.kicad_sch" = "3c32f55f52f102593590a8a3b7303022d0ba333c9484a16ce921db8ddccc5183"
 
 [page]
-date = "2026-12-28"
+date = "2026-12-31"
 reviewer = "fresh read-only agent"
 checked = [
-    "Gm critmax 1.5 mA/V maximum at start-up: STM32H723ZET6 DS p.113, Table 33 (page image)",
-    "Two load capacitors, one from each oscillator pin to ground, so in series across the crystal: STM32H723ZET6 DS p.114, Figure 15 (page image)",
-    "C0 3.0 pF maximum, ESR 50 ohm maximum at 20 to 29.999 MHz: ABM8 DS p.1, specifications and Table 1 (page image)",
-    "C0G coefficient 0 +/-30 ppm/degC from 25 degC, used at 70 degC: GCM1885C1H101GA16 DS p.2, Rated Value (page image)",
-    "C22 and C23 10 pF +/-5 % 100 V C0G: parts/Murata/GCM188/catalog.csv line 133",
-    "Page equations and numbers (10.51 pF, 12.01 pF, 1.11 mA/V) against analysis.py cx_max, cl_xtal, req_xtal_start: executed, 10.514 pF, 12.007 pF, 1.1114 mA/V",
-    "XTAL-START margin 388.6 uA/V in ANALYSIS.md: eda.report PASS, same value",
-    "13.5 pF stray stated as assumed on the page, in requirements.toml and in topology.toml; README row, Open Risks and schematic note still agree",
+    "86 free I/O pins (64 + 22) plus PC2_C, PC3_C; both I/O table rows against topology.toml [pinmap] bootloader/debug and used pins: no overlap or omission",
+    "Bank table (18 banks, 40 pins) against topology.toml [banks]; all bank pins among the free pins; alternate functions per check BANKS-AF (eda.report PASS)",
+    "Every pin number 0 to 15 has a pin in the first I/O row",
+    "80 pins needed and IO-16CH: requirements.toml and eda.report (margin 6); 46 non-bank free pins, so almost every bank is given back",
+    "ALERT_N and FAULT_N behaviour: blocks/HighSideSwitchMonitor/README.md ports table and firmware step 6",
+    "EXTI: STM32H723 DS p.31 text gives only the line count, as Open Risks states",
+    "Ports rows for I2C3 and I2C5 against topology.toml [pinmap]",
 ]
 risks = []
 
 [page.files]
-"README.in.md" = "da60c07c4f31dd1df30b7d9943d0c7ae05ab2d3423e5cc0fb9ecf84dd47670b9"
+"README.in.md" = "8d13b58174c300cfaf8b3eb5feef1c304cd6cb8afd0bc1f6688aaa3a44361006"
 "ANALYSIS.in.md" = "3e1359fb35f346446bfefa93db36bbefba273ad886826d9de2273ff4771c21c1"
 "readme_values.py" = "797ee7f8857e789aef8b7975ff661ce1446c0020514b6c7c36414e927556b359"
-"figures/figures.toml" = "585397645097089f3dd28c092b39869c310003b0bdb508754fff7e468120108c"
+"figures/figures.toml" = "3857ca44ad9ed7712a208fc1f782344e8c16655a6ab027f143f78a7fc992167d"

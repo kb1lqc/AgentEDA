@@ -44,3 +44,15 @@ n = 5
 date = "2026-12-26"
 text = "Input voltage check reads the capacitors' rated voltage as the peak limit, without a separate AC row; no part, value, connection or margin changed"
 hash = "b9d2027371a0ae57c5a357d66c9b73d9fa41d9a13406edb0b7c931289f853844"
+
+[[rev.change]]
+n = 6
+date = "2026-12-30"
+text = "Requirements cut to the five needs a user fails without (output within +/-3 % through MCU load steps, no reset on a load step, start and stay on at the lowest bus, 3 A); part ratings are now checks and the steady and 1.5 A step deviations specifications, analyzed and gated as before"
+hash = "13175a84eabb3a26ed21597bd8ce0e1209090f5f9c4e95f8ec879f7b2d03ebc7"
+
+[[rev.change]]
+n = 7
+date = "2026-12-31"
+text = "UVLO-FALL is now a specification: UVLO-RISE covers it, since the falling threshold is always below the rising one. The two 0.1 uF input capacitors (C_INHF) are now counted in the input ripple, input capacitor heating and effective input capacitance checks"
+hash = "b70f65569e87d67a366a00dea752a83292b94aad8669c170da04a8c914da819f"

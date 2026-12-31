@@ -249,9 +249,35 @@ RMII = {RMII_REF_CLK = "PA1", RMII_MDIO = "PA2", RMII_CRS_DV = "PA7", RMII_MDC =
 DEBUG = {SWDIO = "PA13", SWCLK = "PA14", SWO = "PB3"}
 LED = {LED = "PG0"}
 XTAL = {OSC_IN = "PH0", OSC_OUT = "PH1"}
+# Dedicated I2C (engineer 2026-12-30): always brought out as I2C, never given to a channel. Pull-ups are the board's.
+I2C3 = {SCL = "PA8", SDA = "PC9"}
+I2C5 = {SCL = "PC11", SDA = "PC10"}
 # Never a load enable (EN): the ROM bootloader (AN2606 Rev 71, Table 143) or the debug port pulls or drives these.
 bootloader = ["PA2", "PA3", "PA4", "PA5", "PA6", "PA7", "PA8", "PA9", "PA10", "PA11", "PA12", "PA15", "PB6", "PB9", "PB10", "PB11", "PC9", "PC10", "PC11", "PC12", "PD0", "PD1", "PD8", "PD9", "PE11", "PE12", "PE13", "PE14", "PF0", "PF1"]
 debug = ["PA13", "PA14", "PA15", "PB3", "PB4"]
+
+# I/O banks (engineer 2026-12-30): every bus that still fits once the pins above are taken, each a titled group on the sheet. A bank's
+# pins are also plain GPIOs: a board uses the bus or gives the pins back as I/O. CAN and UART (RS-422) transceivers are the board's.
+# Chosen by search over parts/STMicroelectronics/STM32H723ZET6/alternate_functions.toml for the most banks (SPI3 does not fit; UART4, UART5 and USART1 only in place of a chosen bank).
+[banks]
+SPI1 = {SCK = "PA5", MISO = "PA6", MOSI = "PB5"}
+SPI2 = {SCK = "PB10", MISO = "PB14", MOSI = "PB15"}
+SPI4 = {SCK = "PE12", MISO = "PE13", MOSI = "PE14"}
+SPI6 = {SCK = "PC12", MISO = "PB4", MOSI = "PG14"}
+I2C1 = {SCL = "PB8", SDA = "PB7"}
+I2C2 = {SCL = "PF1", SDA = "PB11"}
+I2C4 = {SCL = "PF14", SDA = "PF15"}
+USART2 = {TX = "PD5", RX = "PA3"}
+USART3 = {TX = "PD8", RX = "PD9"}
+USART6 = {TX = "PC6", RX = "PC7"}
+USART10 = {TX = "PE3", RX = "PE2"}
+UART7 = {TX = "PA15", RX = "PE7"}
+UART8 = {TX = "PE1", RX = "PE0"}
+UART9 = {TX = "PD15", RX = "PD14"}
+LPUART1 = {TX = "PB6", RX = "PA10"}
+FDCAN1 = {TX = "PB9", RX = "PD0"}
+FDCAN2 = {TX = "PB13", RX = "PB12"}
+FDCAN3 = {TX = "PD13", RX = "PD12"}
 
 [design]
 v3v3_nom_v = 3.3
@@ -290,8 +316,14 @@ spi_frames = 2
 t_spi_gap_s = 7e-08
 t_sclk_high_min_s = 4e-08
 t_read_max_s = 0.0002
+n_channels = 16
+n_channel_signals = 5
+n_channel_safe_signals = 2
 
 [basis]
+n_channels = "engineer 2026-12-30: the HighSideSwitchMonitor card has 16 channels, every signal on its own GPIO"
+n_channel_safe_signals = "HighSideSwitchMonitor README: EN, and ALERT_N, which is also the switch's on/off input; a bootloader pull-up on either can turn a load on"
+n_channel_signals = "header FIRST USE: five signals of each HighSideSwitchMonitor channel go direct to the MCU, one of them its load enable"
 v3v3_nom_v = "engineer 2026-12-24 (/grill-block): 3.3 V +/-3 % from the supply block, the same rail as HighSideSwitchMonitor"
 v3v3_tol = "engineer 2026-12-24 (/grill-block): includes ripple and load steps"
 ta_min_c = "engineer 2026-12-24 (/grill-block): local board temperature at the part. Parameter"

@@ -178,6 +178,17 @@ tc_x7r: AGREE quote: the quoted value is on one line of the page; numbers and un
 **f. Gates.** `.venv/bin/python -m eda.check INA821IDGK` and `.venv/bin/python -m eda.gates`; Claude then reports the
 verdict line and at most five findings. The part is `unreviewed` until the engineer reviews it (section 4).
 
+Alternate functions of every GPIO of an ST microcontroller, from the datasheet's pin description table (one reader, the PDF text:
+pin assignments only, never a number; a page whose rows and function lists do not pair up is refused). A block that assigns pins reads
+the file, so `STM32H723Core` checks each bank pin against it (`BANKS-AF`):
+```
+.venv/bin/python -m eda.extract.st_af STM32H723ZET6
+```
+```
+PASS: 108 GPIOs, pages 57 to 71; wrote parts/STMicroelectronics/STM32H723ZET6/alternate_functions.toml
+```
+`--check` reads the datasheet again and compares it with the stored file, writing nothing.
+
 Pin skeleton alone, from any symbol (vendor names unchecked, so a pin cannot be OK without `--datasheet-index`):
 ```
 .venv/bin/python -m eda.extract.pins_from_sym parts/Panasonic/ERJ-3EKF/ERJ-3EKF.kicad_sym

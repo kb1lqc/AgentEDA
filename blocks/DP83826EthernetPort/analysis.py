@@ -102,22 +102,25 @@ def _skew(margin):
 
 
 def req_rmii_tx_setup():
+    """ESTIMATE: the RMII skew between clock and data (t_skew_s) is assumed."""
     t = max(mcu.param(k).max for k in ("td_txen_full", "td_txd_full"))
     return _skew(lambda skew: T_CLK - t - skew - limit(HERE, "RMII-TX-SETUP"))
 
 
 def req_rmii_tx_hold():
+    """ESTIMATE: the RMII skew between clock and data (t_skew_s) is assumed."""
     t = min(mcu.param(k).min for k in ("td_txen_full", "td_txd_full"))
     return _skew(lambda skew: t - skew - limit(HERE, "RMII-TX-HOLD"))
 
 
 def req_rmii_rx_setup():
-    """RXD against the limit; CRS_DV needs less, so RXD decides."""
+    """ESTIMATE: the RMII skew (t_skew_s) is assumed. RXD against the limit; CRS_DV needs less, so RXD decides."""
     lim = max(limit(HERE, "RMII-RX-SETUP"), mcu.param("tsu_crs_full").min)
     return _skew(lambda skew: T_CLK - phy.param("t_rmii_follower_delay").max - skew - lim)
 
 
 def req_rmii_rx_hold():
+    """ESTIMATE: the RMII skew between clock and data (t_skew_s) is assumed."""
     lim = max(limit(HERE, "RMII-RX-HOLD"), mcu.param("tih_crs_full").min)
     return _skew(lambda skew: phy.param("t_rmii_follower_delay").min - skew - lim)
 
@@ -127,11 +130,13 @@ def _mdc_half():
 
 
 def req_mdio_write_setup():
+    """ESTIMATE: the MDC duty cycle (mdc_duty_min) is assumed."""
     lim, t = limit(HERE, "MDIO-WRITE-SETUP"), mcu.param("td_mdio_full_x2").max
     return wca(lambda low: low - t - lim, low=_mdc_half(), unit="s")
 
 
 def req_mdio_write_hold():
+    """ESTIMATE: the MDC duty cycle (mdc_duty_min) is assumed."""
     lim, t = limit(HERE, "MDIO-WRITE-HOLD"), mcu.param("td_mdio_full_x2").min
     return wca(lambda high: high + t - lim, high=_mdc_half(), unit="s")
 
@@ -234,3 +239,15 @@ def req_rbias_tol():
 def req_chassis_esd():
     """ESTIMATE: every coulomb of the discharge lands on the capacitor, which follows its typical curve."""
     return wca(lambda v: limit(HERE, "CHASSIS-ESD") - v, v=v_chassis(), unit="V")
+
+
+def req_ports():
+    """Count, not a corner: the jacks of topology.toml, each an isolated port with its own magnetics (ARJM11)."""
+    """Ethernet jacks the block brings out: roles whose part is the jack of role J."""
+    jack = read_toml(HERE / "topology.toml")["role"]["J"]["part"]
+    n = sum(r["part"] == jack for r in read_toml(HERE / "topology.toml")["role"].values())
+    return wca(lambda: n - limit(HERE, "PORTS"), unit="")
+
+
+def req_speed():
+    return wca(lambda: phy.param("data_rate").max - limit(HERE, "SPEED"), unit="bit/s")

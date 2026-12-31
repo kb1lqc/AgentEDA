@@ -151,29 +151,31 @@ own model, inside the function. Statements are in [requirements.toml](requiremen
 
 | Requirement | Kind | Limit | Worst margin | Method | Math |
 |---|---|---|---|---|---|
-| `RMII-TX-SETUP` | requirement | 4 ns | 4.499 ns | corners of 1 | [RMII Timing](#rmii-timing) |
-| `RMII-TX-HOLD` | requirement | 2 ns | 4 ns | corners of 1 | [RMII Timing](#rmii-timing) |
-| `RMII-RX-SETUP` | requirement | 2 ns | 2.999 ns | corners of 1 | [RMII Timing](#rmii-timing) |
-| `RMII-RX-HOLD` | requirement | 2 ns | 1 ns | corners of 1 | [RMII Timing](#rmii-timing) |
-| `MDIO-WRITE-SETUP` | requirement | 10 ns | 146 ns | corners of 1 | [Register Bus](#register-bus) |
-| `MDIO-WRITE-HOLD` | requirement | 10 ns | 150.5 ns | corners of 1 | [Register Bus](#register-bus) |
-| `MDIO-READ-SETUP` | requirement | 12.5 ns | 374.5 ns | corners of 1 | [Register Bus](#register-bus) |
-| `MDIO-READ-HOLD` | requirement | 0 s | 0 s | corners of 1 | [Register Bus](#register-bus) |
-| `CLK-PPM` | requirement | 5e-05 | 2.2e-05 | direct | [Clock](#clock) |
-| `CLK-DUTY` | requirement | 0.6 | 0.05 | corners of 1 | [Clock](#clock) |
-| `CLK-EDGE` | requirement | 5 ns | 1 ns | direct | [Clock](#clock) |
-| `CLK-JITTER` | requirement | 50 ps | 45 ps | direct | [Clock](#clock) |
-| `CLK-LOAD` | requirement | 15 pF | 1 pF | direct **(E)** | [Clock](#clock) |
-| `STRAP-HIGH` | requirement | 1.3 V | 1.028 V | corners of 4 | [Mode Levels at Reset](#mode-levels-at-reset) |
-| `STRAP-LOW` | requirement | 600 mV | 283.1 mV | corners of 2 | [Mode Levels at Reset](#mode-levels-at-reset) |
-| `LOGIC-RX-HIGH` | requirement | 2.4 V | 20.7 mV | corners of 1 | [analysis.py](analysis.py) |
-| `LOGIC-RX-LOW` | requirement | 400 mV | 560.3 mV | corners of 1 | [analysis.py](analysis.py) |
-| `LOGIC-TX-HIGH` | requirement | 1.7 V | 1.101 V | corners of 1 | [analysis.py](analysis.py) |
-| `LOGIC-TX-LOW` | requirement | 800 mV | 400 mV | direct | [analysis.py](analysis.py) |
-| `SUPPLY-OSC-MIN` | requirement | 3.135 V | 66 mV | corners of 1 | [analysis.py](analysis.py) |
-| `SUPPLY-OSC-MAX` | requirement | 3.465 V | 66 mV | corners of 1 | [analysis.py](analysis.py) |
-| `TJ-MAX` | requirement | 105 degC | 27.06 degC | corners of 3 **(E)** | [Supply Current and Heat](#supply-current-and-heat) |
-| `I-BLOCK` | requirement | 100 mA | 1.165 mA | corners of 2 | [Supply Current and Heat](#supply-current-and-heat) |
-| `LED-I` | requirement | 4 mA | 441 uA | corners of 2 | [LEDs](#leds) |
-| `RBIAS-TOL` | requirement | 0.01 | 0.005749 | corners of 1 | [Bias Resistor](#bias-resistor) |
-| `CHASSIS-ESD` | requirement | 630 V | 433 V | direct **(E)** | [Chassis Discharge](#chassis-discharge) |
+| `PORTS` | requirement | 1 | 0 | direct | [analysis.py](analysis.py) |
+| `SPEED` | requirement | 100 Mbit/s | 0 Mbit/s | direct | [analysis.py](analysis.py) |
+| `RMII-TX-SETUP` | check | 4 ns | 4.499 ns | corners of 1 **(E)** | [RMII Timing](#rmii-timing) |
+| `RMII-TX-HOLD` | check | 2 ns | 4 ns | corners of 1 **(E)** | [RMII Timing](#rmii-timing) |
+| `RMII-RX-SETUP` | check | 2 ns | 2.999 ns | corners of 1 **(E)** | [RMII Timing](#rmii-timing) |
+| `RMII-RX-HOLD` | check | 2 ns | 1 ns | corners of 1 **(E)** | [RMII Timing](#rmii-timing) |
+| `MDIO-WRITE-SETUP` | check | 10 ns | 146 ns | corners of 1 **(E)** | [Register Bus](#register-bus) |
+| `MDIO-WRITE-HOLD` | check | 10 ns | 150.5 ns | corners of 1 **(E)** | [Register Bus](#register-bus) |
+| `MDIO-READ-SETUP` | check | 12.5 ns | 374.5 ns | corners of 1 | [Register Bus](#register-bus) |
+| `MDIO-READ-HOLD` | check | 0 s | 0 s | corners of 1 | [Register Bus](#register-bus) |
+| `CLK-PPM` | check | 5e-05 | 2.2e-05 | direct | [Clock](#clock) |
+| `CLK-DUTY` | check | 0.6 | 0.05 | corners of 1 | [Clock](#clock) |
+| `CLK-EDGE` | check | 5 ns | 1 ns | direct | [Clock](#clock) |
+| `CLK-JITTER` | check | 50 ps | 45 ps | direct | [Clock](#clock) |
+| `CLK-LOAD` | check | 15 pF | 1 pF | direct **(E)** | [Clock](#clock) |
+| `STRAP-HIGH` | check | 1.3 V | 1.028 V | corners of 4 | [Mode Levels at Reset](#mode-levels-at-reset) |
+| `STRAP-LOW` | check | 600 mV | 283.1 mV | corners of 2 | [Mode Levels at Reset](#mode-levels-at-reset) |
+| `LOGIC-RX-HIGH` | check | 2.4 V | 20.7 mV | corners of 1 | [analysis.py](analysis.py) |
+| `LOGIC-RX-LOW` | check | 400 mV | 560.3 mV | corners of 1 | [analysis.py](analysis.py) |
+| `LOGIC-TX-HIGH` | check | 1.7 V | 1.101 V | corners of 1 | [analysis.py](analysis.py) |
+| `LOGIC-TX-LOW` | check | 800 mV | 400 mV | direct | [analysis.py](analysis.py) |
+| `SUPPLY-OSC-MIN` | check | 3.135 V | 66 mV | corners of 1 | [analysis.py](analysis.py) |
+| `SUPPLY-OSC-MAX` | check | 3.465 V | 66 mV | corners of 1 | [analysis.py](analysis.py) |
+| `TJ-MAX` | check | 105 degC | 27.06 degC | corners of 3 **(E)** | [Supply Current and Heat](#supply-current-and-heat) |
+| `LED-I` | check | 4 mA | 441 uA | corners of 2 | [LEDs](#leds) |
+| `RBIAS-TOL` | check | 0.01 | 0.005749 | corners of 1 | [Bias Resistor](#bias-resistor) |
+| `CHASSIS-ESD` | check | 630 V | 433 V | direct **(E)** | [Chassis Discharge](#chassis-discharge) |
+| `I-BLOCK` | spec | 100 mA | 1.165 mA | corners of 2 | [Supply Current and Heat](#supply-current-and-heat) |

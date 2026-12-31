@@ -128,10 +128,10 @@ the divider puts 4.93 V on `EN` at 37.8 V in, and 7.83 V at 60 V, with nominal r
 **Requirements:** `CIN-EFF`, `CIN-RIPPLE`, `CIN-RMS`, `VIN-PK`
 
 The regulator asks for 4.7 µF on each side after the loss to DC voltage. TDK's typical curve leaves 7.46 µF of 10 µF at 37.8 V, with tolerance and
-temperature on top **(E)**:
+temperature on top **(E)**. The 0.1 µF capacitor beside it adds 55 nF, from Murata's typical curve with tolerance and temperature on top **(E)**:
 
 ```math
-C_{side} = C(37.8\,V)\,(1 - tol)(1 - |tc|) = 7.46 \cdot 0.680 = \mathbf{ 5.07\ µF}
+C_{side} = C(37.8\,V)\,(1 - tol)(1 - |tc|) + C_{HF} = 7.46 \cdot 0.680 + 0.055 = \mathbf{ 5.13\ µF}
 ```
 
 Aging is not included, because TDK prints no rate.
@@ -140,19 +140,20 @@ The input ripple must not carry the lowest supply voltage down to the turn-off p
 the [lockout](#supply-voltage-lockout) keeps clear. At the lowest input voltage the capacitance is:
 
 ```math
-C_{IN} = n\,C(V_{IN})\,(1 - tol)(1 - |tc|) = 2 \cdot 10.007 \cdot 0.680 = 13.61\ µF
+C_{IN} = n\,C(V_{IN})\,(1 - tol)(1 - |tc|) + n_{HF}\,C_{HF} = 2 \cdot 10.007 \cdot 0.680 + 2 \cdot 0.074 = 13.76\ µF
 ```
 ```math
-\frac{\Delta V_{IN}}{2} = \frac{I_{OUT} D (1 - D)}{2 f C_{IN}} = \frac{ 3 \cdot 0.3086\,(1 - 0.3086)}{2 \cdot 341.1\,kHz \cdot 13.61\,µF} = \mathbf{ 0.069\ V}
+\frac{\Delta V_{IN}}{2} = \frac{I_{OUT} D (1 - D)}{2 f C_{IN}} = \frac{ 3 \cdot 0.3086\,(1 - 0.3086)}{2 \cdot 341.1\,kHz \cdot 13.76\,µF} = \mathbf{ 0.068\ V}
 ```
 
 D is the output voltage over the input voltage. The analysis sweeps the input voltage, because D and the capacitance both fall as it rises. The lowest input voltage is worst. The capacitors are taken to supply all the ripple current, and their
 series resistance and inductance are neglected.
 
-The regulator's datasheet puts the ripple current at half the load current. As if one capacitor carried all of it:
+The regulator's datasheet puts the ripple current at half the load current. As if one side carried all of it, shared between its 10 µF
+and 0.1 µF capacitors in proportion to capacitance, the largest 10 µF beside the smallest 0.1 µF:
 
 ```math
-I_{RMS} = \frac{I_{OUT}}{2} = 1.5\ A \qquad T_{rise} = \mathbf{ 9.0\ °C},\ limit\ 20\ °C
+I_{RMS} = \frac{I_{OUT}}{2} \cdot \frac{C_{IN,max}}{C_{IN,max} + C_{HF,min}} = 1.5 \cdot 0.9947 = 1.492\ A \qquad T_{rise} = \mathbf{ 8.9\ °C},\ limit\ 20\ °C
 ```
 
 The rise is read from TDK's typical curve at 1 MHz **(E)**, which is above its curves for 100 and 500 kHz. The limit comes from TDK's 2017 commercial-grade specification
@@ -201,24 +202,24 @@ own model, inside the function. Statements are in [requirements.toml](requiremen
 
 | Requirement | Kind | Limit | Worst margin | Method | Math |
 |---|---|---|---|---|---|
-| `VOUT-STEADY` | requirement | 0.03 | 0.01916 | corners of 5 **(E)** | [Output Voltage](#output-voltage) |
 | `VOUT-STEP-CORE` | requirement | 0.03 | 0.01133 | corners of 5 **(E)** | [Output Voltage](#output-voltage) |
-| `VOUT-STEP-MAX` | requirement | 0.05 | 0.01958 | corners of 5 **(E)** | [Output Voltage](#output-voltage) |
 | `PG-STEP` | requirement | 55 us | 53.09 us | corners of 5 **(E)** | [Power Good During a Load Step](#power-good-during-a-load-step) |
 | `UVLO-RISE` | requirement | 10.6 V | 0.07275 V | corners of 4 | [Supply Voltage Lockout](#supply-voltage-lockout) |
-| `UVLO-FALL` | requirement | 10.6 V | 2.004 V | corners of 4 | [Supply Voltage Lockout](#supply-voltage-lockout) |
-| `CIN-RIPPLE` | requirement | 0.2 V | 0.1311 V | corners of 2 **(E)** | [Input Capacitors](#input-capacitors) |
-| `CIN-RMS` | requirement | 20 degC | 11 degC | direct **(E)** | [Input Capacitors](#input-capacitors) |
-| `CIN-EFF` | requirement | 4.7 uF | 0.374 uF | direct **(E)** | [Input Capacitors](#input-capacitors) |
-| `COUT-EFF` | requirement | 94 uF | 14.31 uF | direct **(E)** | [Output Capacitance](#output-capacitance) |
-| `VIN-PK` | requirement | 70 V | 10 V | direct | [Input Capacitors](#input-capacitors) |
-| `EN-PK` | requirement | 70 V | 10 V | direct | [analysis.py](analysis.py) |
 | `IOUT` | requirement | 3.5 A | 500 mA | direct | [analysis.py](analysis.py) |
-| `IL-PEAK` | requirement | 4.8 A | 981.1 mA | corners of 4 | [Inductor Current](#inductor-current) |
-| `L-SAT` | requirement | 9.2 A | 3.3 A | corners of 1 **(E)** | [Inductor Current](#inductor-current) |
-| `L-VOLT` | requirement | 60 V | 0 V | direct | [analysis.py](analysis.py) |
-| `L-TEMP` | requirement | 165 degC | 91.24 degC | corners of 4 **(E)** | [Inductor Current](#inductor-current) |
-| `TON-MIN` | requirement | 40 ns | 146.6 ns | corners of 3 | [analysis.py](analysis.py) |
-| `TJ-MAX` | requirement | 125 degC | 33.83 degC | corners of 1 **(E)** | [Heat](#heat) |
-| `PG-PULLUP` | requirement | 4 kohm | 5.958 kohm | corners of 1 | [analysis.py](analysis.py) |
-| `PG-VPU` | requirement | 30 V | 26.6 V | corners of 5 | [analysis.py](analysis.py) |
+| `CIN-RIPPLE` | check | 0.2 V | 0.1318 V | corners of 2 **(E)** | [Input Capacitors](#input-capacitors) |
+| `CIN-RMS` | check | 20 degC | 11.08 degC | direct **(E)** | [Input Capacitors](#input-capacitors) |
+| `CIN-EFF` | check | 4.7 uF | 0.4292 uF | direct **(E)** | [Input Capacitors](#input-capacitors) |
+| `COUT-EFF` | check | 94 uF | 14.31 uF | direct **(E)** | [Output Capacitance](#output-capacitance) |
+| `VIN-PK` | check | 70 V | 10 V | direct | [Input Capacitors](#input-capacitors) |
+| `EN-PK` | check | 70 V | 10 V | direct | [analysis.py](analysis.py) |
+| `IL-PEAK` | check | 4.8 A | 981.1 mA | corners of 4 | [Inductor Current](#inductor-current) |
+| `L-SAT` | check | 9.2 A | 3.3 A | corners of 1 **(E)** | [Inductor Current](#inductor-current) |
+| `L-VOLT` | check | 60 V | 0 V | direct | [analysis.py](analysis.py) |
+| `L-TEMP` | check | 165 degC | 91.24 degC | corners of 4 **(E)** | [Inductor Current](#inductor-current) |
+| `TON-MIN` | check | 40 ns | 146.6 ns | corners of 3 | [analysis.py](analysis.py) |
+| `TJ-MAX` | check | 125 degC | 33.83 degC | corners of 1 **(E)** | [Heat](#heat) |
+| `PG-PULLUP` | check | 4 kohm | 5.958 kohm | corners of 1 | [analysis.py](analysis.py) |
+| `PG-VPU` | check | 30 V | 26.6 V | corners of 5 | [analysis.py](analysis.py) |
+| `VOUT-STEADY` | spec | 0.03 | 0.01916 | corners of 5 **(E)** | [Output Voltage](#output-voltage) |
+| `VOUT-STEP-MAX` | spec | 0.05 | 0.01958 | corners of 5 **(E)** | [Output Voltage](#output-voltage) |
+| `UVLO-FALL` | spec | 10.6 V | 2.004 V | corners of 4 | [Supply Voltage Lockout](#supply-voltage-lockout) |

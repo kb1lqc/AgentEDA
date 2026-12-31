@@ -53,7 +53,7 @@ def test_each_chassis_resistor_stays_below_its_limiting_voltage():
 def test_second_case_minus_40_to_85_meets_every_requirement(capsys):
     """README: the same block with the board at -40 to 85 degC."""
     assert report.main([A.HERE.name, "--design", "ta_min_c=-40.0", "ta_max_c=85.0"]) == 0
-    assert f"{len(RESULTS)} of {len(RESULTS)} requirements met" in capsys.readouterr().out
+    assert re.search(r"(\d+) of \1 requirements, (\d+) of \2 checks and (\d+) of \3 specifications met", capsys.readouterr().out)
 
 
 def test_the_sheet_flags_the_jack_and_its_notes_match_the_analysis():

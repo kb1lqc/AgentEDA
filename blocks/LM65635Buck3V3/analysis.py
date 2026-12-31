@@ -71,9 +71,24 @@ def cin_one(vin):
     return typ * (1 + CAP_IN.param("tolerance").min) * (1 + CAP_IN.param("tc").min), typ
 
 
+def cinhf_one(vin):
+    """ESTIMATE: (lowest, highest) capacitance of one C_INHF at `vin`: Murata's typical DC bias curve x tolerance x temperature."""
+    c = SEL_INHF.capacitance_at(vin).typ
+    lo, hi = c_factors(SEL_INHF)
+    return c * lo, c * hi
+
+
 def cin(vin):
-    """ESTIMATE: lowest capacitance of all C_IN at `vin`. C_INHF not counted."""
-    return D["n_cin"] * cin_one(vin)[0]
+    """ESTIMATE: lowest capacitance of all C_IN and C_INHF at `vin`."""
+    return D["n_cin"] * cin_one(vin)[0] + D["n_cinhf"] * cinhf_one(vin)[0]
+
+
+def cin_share(vin):
+    """Most of a side's ripple current one C_IN carries: its C_INHF beside it takes a share in proportion to capacitance (both
+    ceramic, capacitive at the switching frequency); the largest C_IN beside the smallest C_INHF."""
+    typ = CAP_IN.calc.c_typ(v=vin, **CAP_IN.inputs("c_typ"))
+    hi = typ * (1 + CAP_IN.param("tolerance").max) * (1 + CAP_IN.param("tc").max)
+    return hi / (hi + cinhf_one(vin)[0])
 
 
 def v_ripple_in(vin, vout, f, c):
@@ -88,8 +103,15 @@ def i_cin():
 
 
 def cin_rise():
-    """ESTIMATE: temperature rise of one C_IN carrying all of i_cin(): TDK's typical curve at 1 MHz, above those at 100 and 500 kHz."""
-    return CAP_IN.calc.t_rise(i=i_cin(), **CAP_IN.inputs("t_rise"))
+    """ESTIMATE: temperature rise of one C_IN carrying all of i_cin() less its C_INHF's share, at the VIN that gives that share the
+    least: TDK's typical curve at 1 MHz, above those at 100 and 500 kHz."""
+    return CAP_IN.calc.t_rise(i=i_cin() * cin_share_max(), **CAP_IN.inputs("t_rise"))
+
+
+def cin_share_max():
+    """The largest cin_share over the VIN range."""
+    grid = [D["vin_lo_v"] + (D["vin_hi_v"] - D["vin_lo_v"]) * n / 27 for n in range(28)]
+    return max(cin_share(v) for v in grid)
 
 
 def dv_loop(step, f, c):
@@ -210,7 +232,7 @@ def req_cin_rms():
 def req_cin_eff():
     """The bias curve falls with voltage above 10 V, so vin_hi_v is worst."""
     lim = limit(HERE, "CIN-EFF")
-    return wca(lambda: cin_one(D["vin_hi_v"])[0] - lim, unit="F")
+    return wca(lambda: cin_one(D["vin_hi_v"])[0] + cinhf_one(D["vin_hi_v"])[0] - lim, unit="F")
 
 
 def req_cout_eff():

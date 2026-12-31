@@ -217,7 +217,7 @@ at the 10 Hz setting below, where noise is lowest.
 5. Read CURRENT and VBUS on a timer at that rate. Multiply CURRENT by the calibration gain and VBUS by {{k_vb:.5f}}. Power is
    the product. Reading {{design.n_ch_bus}} channels takes at least {{spi_us:.0f}} µs of SPI time.
    Leave {{t_cs_gap_ns:.0f}} ns between one `CS_N` going high and the next going low, so two channels never drive `MISO` together.
-6. **When `FAULT_N` or `ALERT_N` goes low, take `EN` low at once**, from an interrupt. Then read DIAG_ALRT. After a bus voltage jump this is what keeps Q1 off.
+6. **When `FAULT_N` or `ALERT_N` goes low, take `EN` low at once**: `FAULT_N` from an interrupt; `ALERT_N` may be polled, since U2's latched alert holds Q1 off until DIAG_ALRT is read (step 7). Then read DIAG_ALRT. After a bus voltage jump this is what keeps Q1 off.
    **Retry automatically only after an overload:** DIAG_ALRT shows SHNTOL (bit 6), neither BUSOL (bit 4) nor BUSUL (bit 3), and `FAULT_N` did not go low. In every other case leave the channel off until the
    operator or the system decides, because `FAULT_N` looks the same after a short and after a bus voltage fault. A retry waits until Q1 has cooled, is limited to a few tries, and starts from step 1.
 7. **Never read DIAG_ALRT while `EN` is high**, not even to poll for new data. The read releases a latched alert and Q1

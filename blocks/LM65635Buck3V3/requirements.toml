@@ -21,7 +21,7 @@
 #   strapping keeps the regulator's +/-5 % spread spectrum on, swept above that band (DS p.15, Table 7-2; LM65635-Q1:fm1_lf_full); automatic retry on overload; an output
 #   capacitor without soft terminations: keep it away from board edges, connectors and screw holes.
 # INPUT CAPACITORS: C_IN1 and C_IN2, one on each side of U, are stacked TDK CKG57NX7R2A106M500JJ, 10 uF 100 V X7R (engineer 2026-12-25; were 4.7 uF X7S, below
-#   the datasheet's effective minimum). Up to 5.5 mm tall. Their metal frame takes up board flex. CIN-RIPPLE, CIN-RMS, CIN-EFF and COUT-EFF are proposed, for the engineer's review.
+#   the datasheet's effective minimum). Up to 5.5 mm tall. Their metal frame takes up board flex.
 # SUPPLY AND MANUFACTURING: C_IN1 and C_IN2: reflow only, at most 250 degC at the part, or the solder of their metal frame may melt (CKG57NX7R2A106M500JJ:reflow);
 #   LM65635SRZTRQ1 single source, Active (DS packaging addendum); leadless with a thermal pad: hot-air rework, X-ray for
 #   voids. XAL6060-682ME single source, no second source checked. Everything else is a commodity part.
@@ -40,7 +40,7 @@
 
 [[req]]
 id = "VOUT-STEADY"
-reviewed = "kb1lqc 2026-12-29 2772032a0255"
+kind = "spec"
 statement = "Largest deviation of V3V3 from vout_nom_v in steady state, as a fraction: regulator accuracy over temperature plus half the output ripple, vin_lo_v to vin_hi_v, 0 to iout_max_a (ESTIMATE: typical DC bias curve of C_OUT, tolerance and temperature on top)"
 limit = "design:vout_tol"
 unit = "1"
@@ -54,7 +54,7 @@ unit = "1"
 
 [[req]]
 id = "VOUT-STEP-MAX"
-reviewed = "kb1lqc 2026-12-29 e26398cef8af"
+kind = "spec"
 statement = "Largest deviation of V3V3 from vout_nom_v, as a fraction, with a load step of istep_max_a up or down, to or from iout_max_a, on top of VOUT-STEADY (ESTIMATE: as VOUT-STEP-CORE)"
 limit = "design:vout_tol_step"
 unit = "1"
@@ -75,101 +75,111 @@ unit = "V"
 
 [[req]]
 id = "UVLO-FALL"
-reviewed = "kb1lqc 2026-12-30 cb1ab420b055"
+kind = "spec"
 statement = "VIN at which the block stops, worst corner (as UVLO-RISE), below vin_lo_v with 0.2 V margin: a steady lowest bus never turns it off"
 limit = 10.6
 unit = "V"
 
 [[req]]
 id = "CIN-RIPPLE"
-reviewed = "kb1lqc 2026-12-30 91ba5207c1bd"
-statement = "Half the peak-to-peak input ripple at iout_max_a, any VIN from vin_lo_v to vin_hi_v, within the 0.2 V that UVLO-RISE and UVLO-FALL keep below vin_lo_v: ripple never reaches the turn-off point (ESTIMATE: typical DC bias curve of C_IN, tolerance and temperature on top, a supply that carries no ripple current, ESR and ESL neglected)"
+kind = "check"
+statement = "Half the peak-to-peak input ripple at iout_max_a, any VIN from vin_lo_v to vin_hi_v, within the 0.2 V that UVLO-RISE and UVLO-FALL keep below vin_lo_v: ripple never reaches the turn-off point (ESTIMATE: typical DC bias curves of C_IN and C_INHF, tolerance and temperature on top, a supply that carries no ripple current, ESR and ESL neglected)"
 limit = 0.2
 unit = "V"
 
 [[req]]
 id = "CIN-RMS"
-reviewed = "kb1lqc 2026-12-30 83d8719ce2df"
-statement = "Self-heating of one input capacitor carrying the whole input ripple current at iout_max_a, within the limit TDK prints for the series (ESTIMATE: typical curve at 1 MHz, above the curves for lower frequencies)"
+kind = "check"
+statement = "Self-heating of one input capacitor carrying the whole input ripple current at iout_max_a less the share of the C_INHF beside it, within the limit TDK prints for the series (ESTIMATE: typical curve at 1 MHz, above the curves for lower frequencies)"
 limit = "CKG57NX7R2A106M500JJ:t_rise_max.max"
 unit = "degC"
 
 [[req]]
 id = "CIN-EFF"
-reviewed = "kb1lqc 2026-12-30 682cbb41b106"
-statement = "Capacitance of each input capacitor at vin_hi_v, at or above the 4.7 uF per side the regulator asks for after DC bias (LM656x5-Q1 DS p.26, 8.1 note, p.31, 8.2.2.6; ESTIMATE: typical DC bias curve, tolerance and temperature on top; aging not included, OI-cin-aging)"
+kind = "check"
+statement = "Capacitance on each side of U (its C_IN and C_INHF) at vin_hi_v, at or above the 4.7 uF per side the regulator asks for after DC bias (LM656x5-Q1 DS p.26, 8.1 note, p.31, 8.2.2.6; ESTIMATE: typical DC bias curve, tolerance and temperature on top; aging not included, OI-cin-aging)"
 limit = 4.7
 unit = "uF"
 
 [[req]]
 id = "COUT-EFF"
-reviewed = "kb1lqc 2026-12-30 40368283bd81"
+kind = "check"
 statement = "Lowest capacitance of all output capacitors at the output voltage, at or above TI's design value of 94 uF for 3.3 V at 400 kHz, counted after bias and tolerance (LM656x5-Q1 DS p.28, Table 8-1, p.31, 8.2.2.5; ESTIMATE: typical DC bias curve, tolerance and temperature on top)"
 limit = 94.0
 unit = "uF"
 
 [[req]]
 id = "VIN-PK"
+kind = "check"
 statement = "Highest transient VIN (vin_pk_v, under 100 ms, the board's limit) within the regulator's transient rating and the rated voltage of the input capacitors"
 limit = "LM65635-Q1:rec_vin_100ms.max"
 unit = "V"
 
 [[req]]
 id = "EN-PK"
+kind = "check"
 statement = "EN pin voltage at vin_pk_v with the divider's bottom resistor open (the pin then follows VIN), within its transient rating"
 limit = "LM65635-Q1:rec_en_100ms.max"
 unit = "V"
 
 [[req]]
 id = "IOUT"
-statement = "Highest load current within the regulator's recommended output current"
+statement = "The block delivers up to iout_max_a to its load: within the regulator's recommended output current (the current limit, regulator and inductor temperature checks IL-PEAK, TJ-MAX and L-TEMP hold at that current)"
 limit = "LM65635-Q1:rec_iout.max"
 unit = "A"
 
 [[req]]
 id = "IL-PEAK"
+kind = "check"
 statement = "Peak inductor current at iout_max_a and vin_hi_v, lowest inductance and switching frequency, below the lowest high-side current limit"
 limit = "LM65635-Q1:ihs_lim_full.min"
 unit = "A"
 
 [[req]]
 id = "L-SAT"
+kind = "check"
 statement = "Highest high-side current limit (overload or shorted output) below the inductor's saturation current (30 % drop, typical, 25 degC: the datasheet gives no minimum; ESTIMATE)"
 limit = "XAL6060-682ME:isat.typ"
 unit = "A"
 
 [[req]]
 id = "L-VOLT"
+kind = "check"
 statement = "Voltage across the inductor at vin_pk_v with the output shorted, within its operating voltage"
 limit = "XAL6060-682ME:v_op.max"
 unit = "V"
 
 [[req]]
 id = "L-TEMP"
+kind = "check"
 statement = "Inductor temperature at ta_max_c and iout_max_a, rise from the datasheet RMS current rows, within its maximum part temperature (ESTIMATE: typical rows, core loss not included)"
 limit = "XAL6060-682ME:t_part.max"
 unit = "degC"
 
 [[req]]
 id = "TON-MIN"
+kind = "check"
 statement = "Shortest on-time the converter needs (lowest output voltage, vin_hi_v, highest frequency of the 400 kHz setting, fsw3_fpwm_full.max), at or above the regulator's longest minimum on-time: no skipped pulses"
 limit = "LM65635-Q1:ton_min_fpwm_full.max"
 unit = "ns"
 
 [[req]]
 id = "TJ-MAX"
+kind = "check"
 statement = "Regulator junction temperature at iout_max_a and vin_hi_v from the board at ta_max_c (junction-to-board resistance), all converter loss in the regulator (ESTIMATE: efficiency eff_min, typical thermal resistance)"
 limit = "design:tj_max_c"
 unit = "degC"
 
 [[req]]
 id = "PG-PULLUP"
+kind = "check"
 statement = "PGOOD pull-up resistance, worst corner, at or above the lowest recommended value"
 limit = "LM65635-Q1:rec_rpu_pg.min"
 unit = "kohm"
 
 [[req]]
 id = "PG-VPU"
+kind = "check"
 statement = "Highest V3V3 during a load step (the PGOOD pull-up rail) within the recommended pull-up voltage"
 limit = "LM65635-Q1:rec_vpu_pg.max"
 unit = "V"

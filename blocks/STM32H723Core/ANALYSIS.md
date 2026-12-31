@@ -157,18 +157,20 @@ own model, inside the function. Statements are in [requirements.toml](requiremen
 
 | Requirement | Kind | Limit | Worst margin | Method | Math |
 |---|---|---|---|---|---|
-| `TJ-MAX` | requirement | 125 degC | 24.99 degC | corners of 2 | [Junction Temperature](#junction-temperature) |
-| `IDD-SUM` | requirement | 620 mA | 253.5 mA | corners of 1 | [Supply Current](#supply-current) |
-| `IDD-PIN` | requirement | 100 mA | 68.86 mA | corners of 1 | [Supply Current](#supply-current) |
-| `I-BLOCK` | requirement | 400 mA | 33.46 mA | corners of 1 | [Supply Current](#supply-current) |
-| `CLK-MAX` | requirement | 400 MHz | 100 MHz | direct | [analysis.py](analysis.py) |
+| `IO-16CH` | requirement | 80 | 6 | direct | [analysis.py](analysis.py) |
 | `START-UP` | requirement | 2.78 V | 421 mV | corners of 1 | [analysis.py](analysis.py) |
-| `USB-SUPPLY` | requirement | 3 V | 201 mV | corners of 1 | [analysis.py](analysis.py) |
-| `VREF-SUPPLY` | requirement | 2.8 V | 401 mV | corners of 1 | [analysis.py](analysis.py) |
-| `VREF-CAP-MAX` | requirement | 1.5 uF | 8.5 nF | corners of 1 | [Reference Capacitor](#reference-capacitor) |
-| `VREF-CAP-MIN` | requirement | 500 nF | 341.5 nF | corners of 2 | [Reference Capacitor](#reference-capacitor) |
 | `BOOT-LOW` | requirement | 0 V | 0.708 V | corners of 2 | [Boot Level](#boot-level) |
 | `SPI-READ` | requirement | 200 us | 51.47 us | direct | [SPI Time](#spi-time) |
-| `SPI-EDGE` | requirement | 40 ns | 4.511 ns | corners of 1 **(E)** | [SPI Edges](#spi-edges) |
-| `XTAL-START` | requirement | 1.5 mA/V | 387.7 uA/V | corners of 1 | [Crystal Start-Up](#crystal-start-up) |
-| `LED-I` | requirement | 2 mA | 22.79 uA | corners of 2 | [LED Current](#led-current) |
+| `BANKS-AF` | check | 0 | 0 | direct | [analysis.py](analysis.py) |
+| `TJ-MAX` | check | 125 degC | 24.99 degC | corners of 2 | [Junction Temperature](#junction-temperature) |
+| `IDD-SUM` | check | 620 mA | 253.5 mA | corners of 1 | [Supply Current](#supply-current) |
+| `IDD-PIN` | check | 100 mA | 68.86 mA | corners of 1 | [Supply Current](#supply-current) |
+| `CLK-MAX` | check | 400 MHz | 100 MHz | direct | [analysis.py](analysis.py) |
+| `USB-SUPPLY` | check | 3 V | 201 mV | corners of 1 | [analysis.py](analysis.py) |
+| `VREF-SUPPLY` | check | 2.8 V | 401 mV | corners of 1 | [analysis.py](analysis.py) |
+| `VREF-CAP-MAX` | check | 1.5 uF | 8.5 nF | corners of 1 | [Reference Capacitor](#reference-capacitor) |
+| `VREF-CAP-MIN` | check | 500 nF | 341.5 nF | corners of 2 | [Reference Capacitor](#reference-capacitor) |
+| `SPI-EDGE` | check | 40 ns | 4.511 ns | corners of 1 **(E)** | [SPI Edges](#spi-edges) |
+| `XTAL-START` | check | 1.5 mA/V | 387.7 uA/V | corners of 1 | [Crystal Start-Up](#crystal-start-up) |
+| `LED-I` | check | 2 mA | 22.79 uA | corners of 2 | [LED Current](#led-current) |
+| `I-BLOCK` | spec | 400 mA | 33.46 mA | corners of 1 | [Supply Current](#supply-current) |

@@ -57,3 +57,21 @@ n = 7
 date = "2026-12-28"
 text = "Crystal start-up is worked out from the two fitted 10 pF capacitors and at most 13.5 pF of pin and wiring capacitance on each crystal pin, instead of the crystal's rated load; no part, value or connection changed"
 hash = "0aeb630f877c273bb6502c60e4a05f1b2ae591f39f8af6e594065e0262515cff"
+
+[[rev.change]]
+n = 8
+date = "2026-12-30"
+text = "Two dedicated I2C buses (I2C3, I2C5) and 18 more buses brought out as banks (SPI, I2C, UART, CAN), each also plain I/O, grouped on the sheet; new requirement IO-16CH keeps 80 I/O pins for the 16-channel switch card. Requirements cut to the needs a user fails without; ratings are checks, the current drawn a specification"
+hash = "0e6b9109bec9f7f9132c32fca814e8942229921f93737da159cda9ecb5714654"
+
+[[rev.change]]
+n = 9
+date = "2026-12-30"
+text = "PC14, PC15 and the crystal pins now counted from the datasheet's pin table: IO-16CH counts 86 free I/O pins; IO-16CH's limit is tested against the channel count"
+hash = "8f50e995f166a523d4e5c6aa31aafc1896254c3e45a10489a2ac6c0bef100061"
+
+[[rev.change]]
+n = 10
+date = "2026-12-30"
+text = "A HighSideSwitchMonitor ALERT_N is also kept off the bootloader and debug pins (it is the switch's on/off input); IO-16CH reserves safe pins for both EN and ALERT_N of each channel; boards add SPI series resistors on a bank used as SPI; each FAULT_N goes on a pin number of its own as an interrupt (one interrupt line per pin number), ALERT_N is polled"
+hash = "6fce15582479824a82be0fb8e9b806c054bb73347898bd530099b2851c779d6d"

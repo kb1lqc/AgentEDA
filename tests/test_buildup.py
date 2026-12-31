@@ -61,4 +61,7 @@ def test_every_requirement_of_every_block_has_inputs():
             continue
         mod, src = report.load_analysis(d), (d / "analysis.py").read_text()
         for rid in review.req_rows(d):
+            fn = getattr(mod, report.fn_name(rid))
+            if (fn.__doc__ or "").startswith("Count, not a corner"):  # counted from topology.toml: no row or design value
+                continue
             assert any(buildup.inputs(mod, src, report.fn_name(rid))), f"{d.name}:{rid}"

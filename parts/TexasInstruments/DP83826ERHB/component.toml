@@ -2531,6 +2531,16 @@ unit       = "mm"
 conditions = ""
 cite       = "DS PDF p.112, Example Board Layout RHB0032M, Land Pattern Example, (4.8), both directions"
 
+[param.data_rate]
+name       = "Ethernet data rate"
+kind       = "electrical"
+scope      = "na"
+min        = 10
+max        = 100
+unit       = "Mbit/s"
+conditions = "10BASE-Te and 100BASE-TX"
+cite       = "DS p.1, title, 10/100 Mbps"
+
 [param.land_ep]
 name       = "Exposed pad copper land side"
 kind       = "mechanical"

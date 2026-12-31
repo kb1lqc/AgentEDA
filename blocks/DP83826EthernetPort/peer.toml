@@ -1,22 +1,25 @@
 # Independent reviews of DP83826EthernetPort (python -m eda.peer record). Not an engineer's review mark.
 
 [design]
-date = "2026-12-26"
+date = "2026-12-30"
 reviewer = "fresh read-only agent"
 checked = [
-    "GCM188 note of rated_v_ds (zero-to-peak with AC on DC, peak-to-peak for AC or pulses, each within rated DC voltage; page number): GCM188R71H104KA57-01A p.12 (page image), Rating 3. Applied Voltage, 1-1 (1)",
-    "GCM31C note of rated_v_ds (zero-to-peak with AC on DC, peak-to-peak for AC or pulses, each within rated DC voltage; page number): GCM31CR71E475KA55-01A p.13 (page image), Rating 3. Applied Voltage, 1-1 (1)",
-    "removed exclusion covered GCM188 capacitors only (rails, bias, centre taps); GCM188:rated_v_ds still listed under stress; CHASSIS-ESD still limits C_CH to its own 630 V rating (GCM31B, untouched): topology.toml, requirements.toml, eda.report",
-    "eda.report and eda.coverage at HEAD (copy) against working tree: every requirement margin identical, 0 OPEN; only the ac_peak lines left the coverage list",
-    "change text in lifecycle.toml and README changelog line against git diff HEAD: true",
+    "SPEED: data_rate 10/100 Mbit/s against dp83826e.pdf p.1 title and features (rendered); margin 0 in eda.report",
+    "PORTS: one jack role in topology.toml, limit 1; margin 0 in eda.report",
+    "reclassified rows keep their limits, statements and functions (git diff HEAD)",
+    "earlier fix: report summary assert requires all met in all three kinds; pytest blocks/DP83826EthernetPort 35 passed",
+    "earlier fix: RMII and MDIO write rows carry ESTIMATE docstrings and show (E) in ANALYSIS.md; docs/BLOCK_ANALYSIS.md rule 6",
+    "eda.report at 0 to 70 and at -40 to 85 degC: 2 requirements, 25 checks, 1 specification met; eda.coverage 0 OPEN",
+    "pin functions and open pins: dp83826e.pdf p.5 and p.6; RMII straps: p.49; centre-tap capacitors and magnetics: p.95; power-up and reset timing: p.15",
+    "schematic text against the analysis values and firmware rules",
 ]
 risks = []
 
 [design.files]
-"requirements.toml" = "b1907d6102e679e41582f2de660735ed4c3d4275cd2572c182091f2216a794aa"
+"requirements.toml" = "d7fbee15d147b86025ec052afead74bfcaef659f7b6a567b9ba2f0f1a5c53bed"
 "topology.toml" = "4a7fb609c4b0613e3b37d6f35730b965b9de07e736fa2352131145ed17d07fc3"
-"analysis.py" = "9018cd07753516659607f5fa5a36e90fb0809d4d36d97a8e3ddfa7bf2de518a7"
-"test_DP83826EthernetPort.py" = "7ba1e979155f3c6828504e8e7908eddd39360c7bf38dba1e033dd20d28b3e13e"
+"analysis.py" = "92b272660fa3a8b81bfcf35b3dad056d6132283dd329a194786997e205827256"
+"test_DP83826EthernetPort.py" = "a4c8ae337d188516d5df292f0cfbfb8a6ed424891a48c6e5cf8b8b3489d934a6"
 "DP83826EthernetPort.kicad_sch" = "f3df7a068e1b4b25834d916bbbd932ef94b70f412bcc327fcd3dcc248d434525"
 
 [page]

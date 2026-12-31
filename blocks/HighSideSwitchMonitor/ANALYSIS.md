@@ -427,61 +427,61 @@ own model, inside the function. Statements are in [requirements.toml](requiremen
 
 | Requirement | Kind | Limit | Worst margin | Method | Math |
 |---|---|---|---|---|---|
-| `VSENSE-HEADROOM` | requirement | 163.8 mV | 113.9 mV | corners of 1 | [Shunt Resistance](#shunt-resistance) |
-| `INA-TJ` | requirement | 150 degC | 78.99 degC | corners of 7 **(E)** | [analysis.py](analysis.py) |
-| `DIFF-SHORT` | requirement | 40 V | 2.2 V | direct | [analysis.py](analysis.py) |
-| `VIO-HIGH` | requirement | 300 mV | 102 mV | corners of 2 | [analysis.py](analysis.py) |
-| `MISO-ROUT` | requirement | -400 mV | 365.5 mV | corners of 1 | [analysis.py](analysis.py) |
-| `IOUT` | requirement | 10 mA | 9.659 mA | corners of 3 | [analysis.py](analysis.py) |
 | `UVLO-RISE` | requirement | 10.6 V | 0.5489 V | corners of 6 | [Voltage Window](#voltage-window) |
 | `OV-RISE` | requirement | 37.8 V | 1.234 V | corners of 6 | [Voltage Window](#voltage-window) |
-| `OV-RELEASE` | requirement | 36 V | 22.23 mV | corners of 6 | [Voltage Window](#voltage-window) |
-| `EN-PIN-VBUS-HI` | requirement | 65 V | 60.04 V | corners of 5 | [analysis.py](analysis.py) |
-| `OV-PIN-VBUS-HI` | requirement | 70 V | 68.87 V | corners of 5 | [analysis.py](analysis.py) |
 | `SC-TRIP-MIN` | requirement | 0 A | 3.83 A | direct **(E)** | [Cable Short](#cable-short) |
 | `ALERT-RUN` | requirement | 0 A | 2.183 A | direct **(E)** | [Cable Short](#cable-short) |
-| `SOFT-SHUNT-P` | requirement | 1 W | 303.8 mW | direct **(E)** | [Shunt Resistance](#shunt-resistance) |
-| `SOFT-FET-TJ` | requirement | 175 degC | 61.11 degC | direct **(E)** | [Q1 Temperature](#q1-temperature) |
-| `FET-TJ` | requirement | 175 degC | 94.11 degC | direct **(E)** | [Q1 Temperature](#q1-temperature) |
-| `SHUNT-P` | requirement | 1 W | 798.9 mW | direct **(E)** | [Shunt Resistance](#shunt-resistance) |
-| `SHUNT-ELEM-T` | requirement | 170 degC | 79.89 degC | direct **(E)** | [Shunt Resistance](#shunt-resistance) |
-| `TPS-TJ` | requirement | 150 degC | 79.8 degC | corners of 4 **(E)** | [analysis.py](analysis.py) |
-| `TURNON-TJ` | requirement | 175 degC | 45.96 degC | direct **(E)** | [Soft Start](#soft-start) |
-| `TURNON-SOA` | requirement | 1 | 0.06014 | direct **(E)** | [Soft Start](#soft-start) |
 | `TURNON-VMAX` | requirement | 39 V | 500 mV | direct **(E)** | [Soft Start](#soft-start) |
-| `FAULT-TJ` | requirement | 175 degC | 56.47 degC | direct **(E)** | [Q1 Temperature](#q1-temperature) |
-| `FAULT-I-LIMIT` | requirement | 40 A | 133 A | direct **(E)** | [Q1 Temperature](#q1-temperature) |
-| `FAULT-ID-PULSE` | requirement | 656 A | 602.1 A | direct | [Q1 Temperature](#q1-temperature) |
-| `FAULT-CS` | requirement | 100 V | 99.22 V | direct **(E)** | [Cable Short](#cable-short) |
-| `AVALANCHE-E` | requirement | 398 mJ | 370 mJ | corners of 3 **(E)** | [analysis.py](analysis.py) |
-| `CBST-MIN` | requirement | 470 nF | 200 nF | direct | [analysis.py](analysis.py) |
-| `GATE-GOOD` | requirement | 0 V | 0.86 V | corners of 2 | [analysis.py](analysis.py) |
-| `C1-VOLTAGE` | requirement | 100 V | 48.34 V | corners of 1 | [analysis.py](analysis.py) |
-| `RATINGS` | requirement | 0 | 0.244 | direct | [analysis.py](analysis.py) |
 | `TRIP-MAX` | requirement | 20 A | 8.845 A | direct | [Slow Trip](#slow-trip) |
-| `OV-RISE-MAX` | requirement | 45 V | 1.329 V | corners of 6 | [Voltage Window](#voltage-window) |
-| `DIV-I-MAX` | requirement | 200 uA | 4.686 uA | corners of 1 | [analysis.py](analysis.py) |
-| `DIV-I-MIN` | requirement | 20 uA | 35.33 uA | corners of 1 | [analysis.py](analysis.py) |
-| `START-BLANK` | requirement | 5.32 V | 110.1 mV | direct **(E)** | [Soft Start](#soft-start) |
 | `CUR-ERR-BOL` | requirement | 0.005 | 0.0001544 | direct | [Current Error](#current-error) |
 | `VBUS-ERR-BOL` | requirement | 0.0025 | 2.811e-06 | direct | [Voltage and Power Error](#voltage-and-power-error) |
-| `PWR-ERR-BOL` | requirement | 0.0075 | 0.0001452 | direct | [Voltage and Power Error](#voltage-and-power-error) |
-| `SHORT-ON-TJ` | requirement | 175 degC | 36.13 degC | direct **(E)** | [Q1 Temperature](#q1-temperature) |
 | `ALERT-START` | requirement | 0 A | 0.3013 A | direct **(E)** | [Soft Start](#soft-start) |
 | `EN-LEVEL` | requirement | 2 V | 1.199 V | corners of 2 | [Enable Input](#enable-input) |
 | `EN-OFF` | requirement | 800 mV | 615.7 mV | corners of 5 **(E)** | [Enable Input](#enable-input) |
-| `CBYP-MIN` | requirement | 100 nF | 46.2 nF | direct **(E)** | [Bypass Capacitors](#bypass-capacitors) |
-| `FAULT-FAR-TJ` | requirement | 175 degC | 24.56 degC | direct **(E)** | [Q1 Temperature](#q1-temperature) |
-| `FAULT-FAR-I` | requirement | 656 A | 516.3 A | direct **(E)** | [Cable Short](#cable-short) |
-| `TVS-STANDOFF` | requirement | 43 V | 5.2 V | direct | [analysis.py](analysis.py) |
-| `TVS-OV` | requirement | 0 V | 2.934 V | corners of 6 | [analysis.py](analysis.py) |
-| `TVS-FWD-I2T` | requirement | 0 | 0.9621 | direct **(E)** | [Output Clamp](#output-clamp) |
-| `VBUS-NEG-I` | requirement | 5 mA | 2.456 mA | corners of 1 **(E)** | [Output Clamp](#output-clamp) |
-| `BUS-IN-PEAK` | requirement | 50 V | 8.64 V | direct **(E)** | [BUS_IN Peak](#bus_in-peak) |
-| `TVS-FWD-E` | requirement | 0 | 0.9436 | direct **(E)** | [Output Clamp](#output-clamp) |
-| `TVS-IDLE` | requirement | 0 | 0.5333 | direct **(E)** | [analysis.py](analysis.py) |
-| `TURNON-SOA-25` | requirement | 1 | 0.3341 | direct **(E)** | [Soft Start](#soft-start) |
-| `BUS-UV-LATCH` | requirement | 0 V | 0.6446 V | corners of 6 | [Bus Voltage Alert](#bus-voltage-alert) |
 | `BUS-UV-RUN` | requirement | 10.8 V | 682.5 mV | direct **(E)** | [Bus Voltage Alert](#bus-voltage-alert) |
-| `BUS-OV-LATCH` | requirement | 0 V | 0.5367 V | corners of 6 | [Bus Voltage Alert](#bus-voltage-alert) |
 | `BUS-OV-RUN` | requirement | 37.8 V | 502.5 mV | direct | [Bus Voltage Alert](#bus-voltage-alert) |
+| `VSENSE-HEADROOM` | check | 163.8 mV | 113.9 mV | corners of 1 | [Shunt Resistance](#shunt-resistance) |
+| `INA-TJ` | check | 150 degC | 78.99 degC | corners of 7 **(E)** | [analysis.py](analysis.py) |
+| `DIFF-SHORT` | check | 40 V | 2.2 V | direct | [analysis.py](analysis.py) |
+| `VIO-HIGH` | check | 300 mV | 102 mV | corners of 2 | [analysis.py](analysis.py) |
+| `MISO-ROUT` | check | -400 mV | 365.5 mV | corners of 1 | [analysis.py](analysis.py) |
+| `IOUT` | check | 10 mA | 9.659 mA | corners of 3 | [analysis.py](analysis.py) |
+| `EN-PIN-VBUS-HI` | check | 65 V | 60.04 V | corners of 5 | [analysis.py](analysis.py) |
+| `OV-PIN-VBUS-HI` | check | 70 V | 68.87 V | corners of 5 | [analysis.py](analysis.py) |
+| `SOFT-SHUNT-P` | check | 1 W | 303.8 mW | direct **(E)** | [Shunt Resistance](#shunt-resistance) |
+| `SOFT-FET-TJ` | check | 175 degC | 61.11 degC | direct **(E)** | [Q1 Temperature](#q1-temperature) |
+| `FET-TJ` | check | 175 degC | 94.11 degC | direct **(E)** | [Q1 Temperature](#q1-temperature) |
+| `SHUNT-P` | check | 1 W | 798.9 mW | direct **(E)** | [Shunt Resistance](#shunt-resistance) |
+| `SHUNT-ELEM-T` | check | 170 degC | 79.89 degC | direct **(E)** | [Shunt Resistance](#shunt-resistance) |
+| `TPS-TJ` | check | 150 degC | 79.8 degC | corners of 4 **(E)** | [analysis.py](analysis.py) |
+| `TURNON-TJ` | check | 175 degC | 45.96 degC | direct **(E)** | [Soft Start](#soft-start) |
+| `TURNON-SOA` | check | 1 | 0.06014 | direct **(E)** | [Soft Start](#soft-start) |
+| `FAULT-TJ` | check | 175 degC | 56.47 degC | direct **(E)** | [Q1 Temperature](#q1-temperature) |
+| `FAULT-I-LIMIT` | check | 40 A | 133 A | direct **(E)** | [Q1 Temperature](#q1-temperature) |
+| `FAULT-ID-PULSE` | check | 656 A | 602.1 A | direct | [Q1 Temperature](#q1-temperature) |
+| `FAULT-CS` | check | 100 V | 99.22 V | direct **(E)** | [Cable Short](#cable-short) |
+| `AVALANCHE-E` | check | 398 mJ | 370 mJ | corners of 3 **(E)** | [analysis.py](analysis.py) |
+| `CBST-MIN` | check | 470 nF | 200 nF | direct | [analysis.py](analysis.py) |
+| `GATE-GOOD` | check | 0 V | 0.86 V | corners of 2 | [analysis.py](analysis.py) |
+| `C1-VOLTAGE` | check | 100 V | 48.34 V | corners of 1 | [analysis.py](analysis.py) |
+| `RATINGS` | check | 0 | 0.244 | direct | [analysis.py](analysis.py) |
+| `OV-RISE-MAX` | check | 45 V | 1.329 V | corners of 6 | [Voltage Window](#voltage-window) |
+| `DIV-I-MAX` | check | 200 uA | 4.686 uA | corners of 1 | [analysis.py](analysis.py) |
+| `DIV-I-MIN` | check | 20 uA | 35.33 uA | corners of 1 | [analysis.py](analysis.py) |
+| `START-BLANK` | check | 5.32 V | 110.1 mV | direct **(E)** | [Soft Start](#soft-start) |
+| `SHORT-ON-TJ` | check | 175 degC | 36.13 degC | direct **(E)** | [Q1 Temperature](#q1-temperature) |
+| `CBYP-MIN` | check | 100 nF | 46.2 nF | direct **(E)** | [Bypass Capacitors](#bypass-capacitors) |
+| `FAULT-FAR-TJ` | check | 175 degC | 24.56 degC | direct **(E)** | [Q1 Temperature](#q1-temperature) |
+| `FAULT-FAR-I` | check | 656 A | 516.3 A | direct **(E)** | [Cable Short](#cable-short) |
+| `TVS-STANDOFF` | check | 43 V | 5.2 V | direct | [analysis.py](analysis.py) |
+| `TVS-OV` | check | 0 V | 2.934 V | corners of 6 | [analysis.py](analysis.py) |
+| `TVS-FWD-I2T` | check | 0 | 0.9621 | direct **(E)** | [Output Clamp](#output-clamp) |
+| `VBUS-NEG-I` | check | 5 mA | 2.456 mA | corners of 1 **(E)** | [Output Clamp](#output-clamp) |
+| `BUS-IN-PEAK` | check | 50 V | 8.64 V | direct **(E)** | [BUS_IN Peak](#bus_in-peak) |
+| `TVS-FWD-E` | check | 0 | 0.9436 | direct **(E)** | [Output Clamp](#output-clamp) |
+| `TVS-IDLE` | check | 0 | 0.5333 | direct **(E)** | [analysis.py](analysis.py) |
+| `TURNON-SOA-25` | check | 1 | 0.3341 | direct **(E)** | [Soft Start](#soft-start) |
+| `OV-RELEASE` | spec | 36 V | 22.23 mV | corners of 6 | [Voltage Window](#voltage-window) |
+| `PWR-ERR-BOL` | spec | 0.0075 | 0.0001452 | direct | [Voltage and Power Error](#voltage-and-power-error) |
+| `BUS-UV-LATCH` | spec | 0 V | 0.6446 V | corners of 6 | [Bus Voltage Alert](#bus-voltage-alert) |
+| `BUS-OV-LATCH` | spec | 0 V | 0.5367 V | corners of 6 | [Bus Voltage Alert](#bus-voltage-alert) |

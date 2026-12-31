@@ -16,8 +16,8 @@ Every block is analyzed this way and written up in this format. `blocks/HighSide
      good to know once the design is done, and published for the user. A requirement that another requirement already covers is one.
 
    Checks and specifications are analyzed, reported and gated exactly like requirements, and a FAIL stops the gates the same way, but they
-   take no review mark: the rows they read are reviewed in their parts. One that rests on an ESTIMATE or ASSUMPTION is named under Open
-   Risks in the README, so the engineer still sees it. The engineer approves which row is which before any analysis is written.
+   take no review mark: the rows they read are reviewed in their parts. The All Requirements table of `ANALYSIS.md` lists every row with its
+   kind and marks each that rests on an ESTIMATE or ASSUMPTION **(E)**, so the engineer still sees it. The engineer approves which row is which before any analysis is written.
 2. **Inputs have a minimum and a maximum.** Part data comes from cited datasheet rows, through `eda.part`. Everything else is a `[design]` value in
    `topology.toml` with its `[basis]`. Include tolerance, temperature, supply range, soldering shift and pin leakage. A typical value is never
    a bound. Count every fitted part that affects the result, in the minimum as in the maximum: do not leave one out because that is on the safe side.

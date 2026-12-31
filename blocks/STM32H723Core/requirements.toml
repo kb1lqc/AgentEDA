@@ -15,8 +15,11 @@
 #   guaranteed ADC accuracy (the datasheet gives typical figures only); layout (not started).
 #
 # BOARD RULES
-#   No load enable (EN) on a pin listed in topology.toml [pinmap] bootloader or debug: the ROM bootloader's pull-ups can switch a load
-#     on during a firmware update. A script is to check each board's pin map (OI-en-pins).
+#   No load enable (EN) and no HighSideSwitchMonitor ALERT_N (also the switch's on/off input) on a pin listed in topology.toml [pinmap]
+#     bootloader or debug: the ROM bootloader's pull-ups can switch a load on during a firmware update. A script is to check each board's pin map (OI-en-pins).
+#   Pin interrupts: a GPIO interrupt line serves one pin number (PA3, PB3 and PC3 share a line; OI-exti), so put each HighSideSwitchMonitor
+#     FAULT_N on a pin number of its own, as an interrupt, and poll ALERT_N (while low it holds the switch input low by itself). Every pin
+#     number 0 to 15 has free pins outside the bootloader and debug lists.
 #   VREF as an output (2.5 V, internal reference): at most 4 mA in total and cvref_board_max_f of added capacitance. VREF as an input: at
 #     most V3V3, and firmware keeps the internal reference off.
 #   USB_VBUS_SENSE never sees more than 4.0 V, the PA9 limit with the board unpowered. USB never powers the card.
@@ -56,39 +59,52 @@
 #   at reset starts the bootloader with the loads off.
 # OPEN: OI-spi-edge (chip and wiring capacitance assumed: measure SCLK on the first board before raising spi_hz); OI-cap-bias (no DC bias data in the library yet; a separate PR adds it);
 #   OI-xtal-drive (drive level against the crystal's 100 uW: measure);
-#   OI-layout-cx (retrim the crystal capacitors after layout); OI-en-pins; OI-board-temp.
+#   OI-layout-cx (retrim the crystal capacitors after layout); OI-en-pins; OI-exti (cite RM0468 SYSCFG_EXTICR for one interrupt line per pin number: the datasheet, DS p.31, gives only the line count); OI-board-temp.
+
+[[req]]
+id = "IO-16CH"
+statement = "GPIOs left for the board with SPI5, USB, RMII, SWD, the LED, the crystal and the dedicated I2C3 and I2C5 taken and every bank given back, at or above n_channels x n_channel_signals (16 HighSideSwitchMonitor channels); the margin is the smaller of that and the pins outside the bootloader and debug lists left for each channel's n_channel_safe_signals (EN and ALERT_N)"
+limit = 80
+unit = ""
+
+[[req]]
+id = "BANKS-AF"
+kind = "check"
+statement = "Every pin of the [banks] and of the SPI and I2C buses of [pinmap] in topology.toml carries the bus function it is named for (alternate_functions.toml, read from DS Table 7), and no pin is in two groups"
+limit = 0
+unit = ""
 
 [[req]]
 id = "TJ-MAX"
-reviewed = "kb1lqc 2026-12-28 e5ffa98bd14e"
+kind = "check"
 statement = "Junction temperature from the board at ta_max_c (datasheet junction-to-board resistance), V3V3 max, 300 MHz at VOS1, all peripherals on: run, USB, SPI and RMII port switching, full VREF port load and LED heat in the chip (GPIO load power not included)"
 limit = "STM32H723ZET6:abs_tj_range6.max"
 unit = "degC"
 
 [[req]]
 id = "IDD-SUM"
-reviewed = "kb1lqc 2026-12-28 fa83ebf97435"
+kind = "check"
 statement = "Total current into the supply pins at the TJ-MAX conditions: run, USB, SPI and RMII port switching, full VREF port load and the LED"
 limit = "STM32H723ZET6:abs_i_sum_vdd.max"
 unit = "mA"
 
 [[req]]
 id = "IDD-PIN"
-reviewed = "kb1lqc 2026-12-28 2dd07aabad84"
+kind = "check"
 statement = "Current into each VDD pin: run, SPI and RMII port switching and the LED (ASSUMPTION: the VDD pins share it equally; USB has its own supply pin)"
 limit = "STM32H723ZET6:abs_i_vdd_pin.max"
 unit = "mA"
 
 [[req]]
 id = "I-BLOCK"
-reviewed = "kb1lqc 2026-12-28 6fcad5c7d79f"
+kind = "spec"
 statement = "V3V3 current of the block at the TJ-MAX conditions, LED on, no other load on the ports: VDD run current (includes VDDA: DS p.88, Figure 11), the USB block's maximum (iout_usb), SPI and RMII port switching, and the full VREF port load"
 limit = "design:i_block_max_a"
 unit = "A"
 
 [[req]]
 id = "CLK-MAX"
-reviewed = "kb1lqc 2026-12-28 3545e7811b70"
+kind = "check"
 statement = "CPU clock f_cpu_hz at or below the VOS1 limit"
 limit = "STM32H723ZET6:fcpu_vos1.max"
 unit = "MHz"
@@ -102,28 +118,28 @@ unit = "V"
 
 [[req]]
 id = "USB-SUPPLY"
-reviewed = "kb1lqc 2026-12-28 d2ae2056185c"
+kind = "check"
 statement = "V3V3 min at or above the VDD33USB minimum with USB in use"
 limit = "STM32H723ZET6:vdd33usb_op_usb.min"
 unit = "V"
 
 [[req]]
 id = "VREF-SUPPLY"
-reviewed = "kb1lqc 2026-12-28 033f7203c33d"
+kind = "check"
 statement = "V3V3 min at or above the VDDA minimum of the internal reference in normal mode at 2.5 V, with VREF as an output"
 limit = "STM32H723ZET6:vrefbuf_vdda_normal_v000.min"
 unit = "V"
 
 [[req]]
 id = "VREF-CAP-MAX"
-reviewed = "kb1lqc 2026-12-28 b0b90c81ef90"
+kind = "check"
 statement = "Highest VREF capacitance (C_VREF and C_VREF_HF tolerance and temperature, plus cvref_board_max_f) at or below the internal reference's load limit"
 limit = "STM32H723ZET6:vrefbuf_cl.max"
 unit = "uF"
 
 [[req]]
 id = "VREF-CAP-MIN"
-reviewed = "kb1lqc 2026-12-28 ce3ed1c4d902"
+kind = "check"
 statement = "Lowest VREF capacitance (C_VREF and C_VREF_HF tolerance and temperature, nothing added by the board; DC bias and low ripple loss not included, OI-cap-bias) at or above the internal reference's load minimum"
 limit = "STM32H723ZET6:vrefbuf_cl.min"
 unit = "uF"
@@ -144,21 +160,21 @@ unit = "s"
 
 [[req]]
 id = "SPI-EDGE"
-reviewed = "kb1lqc 2026-12-28 6a275520e6e0"
+kind = "check"
 statement = "SCLK high time left at spi_hz, 50 % duty, after one 10 to 90 % edge through the pin's resistance plus R_SCLK into n_spi chips and the wiring (ESTIMATE: driver resistance; ASSUMPTION: chip and wiring capacitance)"
 limit = "design:t_sclk_high_min_s"
 unit = "s"
 
 [[req]]
 id = "XTAL-START"
-reviewed = "kb1lqc 2026-12-28 c6367c18f376"
+kind = "check"
 statement = "Oscillator transconductance the crystal needs, 4 ESR (2 pi f)^2 (C0 + CL)^2 with maximum ESR and C0, and CL from C_X1 and C_X2 at their highest (tolerance and temperature) with cx_stray_max_f on each pin, at or below the most the STM32 starts (ASSUMPTION: cx_stray_max_f)"
 limit = "STM32H723ZET6:hse_xtal_gm_critmax.max"
 unit = "mA/V"
 
 [[req]]
 id = "LED-I"
-reviewed = "kb1lqc 2026-12-28 369882e92c5e"
+kind = "check"
 statement = "Highest LED current: V3V3 max, lowest R_LED, no drop in the pin, and the LED taken as a short because its datasheet prints no minimum forward voltage"
 limit = "design:i_led_max_a"
 unit = "A"

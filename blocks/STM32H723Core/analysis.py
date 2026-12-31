@@ -176,3 +176,48 @@ def req_spi_edge():
     half = 0.5 / D["spi_hz"]
     return wca(lambda r_f: half - math.log(9.0) * (D["r_drv_max_ohm"] + D["r_spi_ohm"] * r_f) * C_BUS - lim,
                r_f=Param(min=r.min, max=r.max), unit="s")
+
+
+AF = read_toml(Path(mcu.path) / "alternate_functions.toml")
+TOPO = read_toml(HERE / "topology.toml")
+
+
+def _groups():
+    """{group: {signal: pin}} of [pinmap] and [banks]; a pin is named without its suffix (PH0-OSC_IN -> PH0)."""
+    g = {k: v for k, v in TOPO["pinmap"].items() if isinstance(v, dict)} | TOPO["banks"]
+    return {k: {s: p.split("-")[0] for s, p in v.items()} for k, v in g.items()}
+
+
+def gpio_left():
+    """(GPIOs in no [pinmap] group, those of them outside the bootloader and debug lists); banks count as free."""
+    taken = {p for k, v in _groups().items() if k not in TOPO["banks"] for p in v.values()}
+    free = set(AF) - taken
+    return len(free), len(free - set(TOPO["pinmap"]["bootloader"]) - set(TOPO["pinmap"]["debug"]))
+
+
+ALIAS = {"SCLK": "SCK"}  # the block's port name for the SPI clock, ST's function name
+
+
+def bank_problems():
+    """Each [pinmap] bus pin or [banks] pin that does not carry its function, and each pin in two groups."""
+    out, seen = [], {}
+    for k, v in _groups().items():
+        for s, p in v.items():
+            if p in seen:
+                out.append(f"{p} in {seen[p]} and {k}")
+            seen[p] = k
+            fn = f"{k}_{ALIAS.get(s, s)}"
+            if (k in TOPO["banks"] or k.startswith(("SPI", "I2C"))) and fn not in AF.get(p, []):
+                out.append(f"{p} has no {fn}")
+    return out
+
+
+def req_io_16ch():
+    """Count, not a corner: the pin table of the datasheet and the pin map decide it."""
+    n, safe = gpio_left()
+    need = limit(HERE, "IO-16CH")
+    return wca(lambda: min(n - need, safe - D["n_channels"] * D["n_channel_safe_signals"]), unit="")
+
+
+def req_banks_af():
+    return wca(lambda: limit(HERE, "BANKS-AF") - len(bank_problems()), unit="")

@@ -29,3 +29,15 @@ n = 2
 date = "2026-12-26"
 text = "Coverage list only: the separate AC peak entry for the 0603 capacitors is gone, because their rated voltage already limits the peak; no part, value or connection changed"
 hash = "ff4f160f0fe62705bab8df024922420d614b6d75cfd4cb330519d4f978483d5f"
+
+[[rev.change]]
+n = 3
+date = "2026-12-30"
+text = "Requirements are now the two needs a user fails without, one isolated port at 100 Mbit/s; timing, clock, strap, level and rating limits are checks and the current drawn a specification, analyzed and gated as before"
+hash = "7ce05df0af0691579672fb39fee1fd87ac40c5d5a55a8cd66538fc5f6cb7b366"
+
+[[rev.change]]
+n = 4
+date = "2026-12-30"
+text = "Timing rows that rest on the assumed RMII skew or MDC duty cycle are now labelled estimates (E)"
+hash = "70682c3f997bbbd5bb70eb3e7df57b65c82d1701d6190dcd7840f34ac751674e"

@@ -1,43 +1,40 @@
 # Independent reviews of LM65635Buck3V3 (python -m eda.peer record). Not an engineer's review mark.
 
 [design]
-date = "2026-12-26"
+date = "2026-12-31"
 reviewer = "fresh read-only agent"
 checked = [
-    "GCM188 note of rated_v_ds (zero-to-peak with AC on DC, peak-to-peak for AC or pulses, each within rated DC voltage; page number): GCM188R71H104KA57-01A p.12 (page image), Rating 3. Applied Voltage, 1-1 (1)",
-    "GCM21B note of rated_v_ds (zero-to-peak with AC on DC, peak-to-peak for AC or pulses, each within rated DC voltage; page number): GCM21BR72A104KA37-01A p.12 (page image), Rating 3. Applied Voltage, 1-1 (1)",
-    "GCM32E note of rated_v_ds (zero-to-peak with AC on DC, peak-to-peak for AC or pulses, each within rated DC voltage; page number): GCM32ER71C226ME19-01A p.13 (page image), Rating 3. Applied Voltage, 1-1 (1)",
-    "req_vin_pk: vin_pk_v 60 V (highest VIN, transients included) against the lowest of rec_vin_100ms 70 V, abs_vin 72 V, CKG57 rated_v 100 V, GCM21B catalog 100 V; margin 10 V before and after: component.toml rows, analysis.py, eda.report (TI and TDK pages not opened again)",
-    "eda.report and eda.coverage at HEAD (copy) against working tree: every requirement margin identical, 0 OPEN; only the ac_peak lines left the coverage list",
-    "change text in lifecycle.toml and README changelog line against git diff HEAD: true",
+    "classification of all 21 rows against docs/BLOCK_ANALYSIS.md Method 1 and each statement against its req_ function",
+    "cinhf_one, cin, cin_share, cin_rise, req_cin_eff re-read; capacitances at 10.8, 20, 37.8 V run from analysis.py (GCM21B bias data from simsurfing.csv)",
+    "n_cinhf against roles C_INHF1, C_INHF2 (topology.toml, test)",
+    "eda.report: all 21 rows met; eda.counted: 0 findings; eda.coverage: 0 OPEN; block tests pass",
+    "schematic INPUT note against the new results; ANALYSIS.md Input Capacitors against analysis.py",
+    "datasheet pages not reopened: no datasheet row changed",
+    "ANALYSIS.md Input Capacitors regenerated: C_side 5.13 uF, C_IN 13.76 uF, I_RMS 1.492 A, T_rise 8.9 degC agree with analysis.py; cin_share_max refactor leaves eda.report results unchanged",
 ]
 risks = []
 
 [design.files]
-"requirements.toml" = "28c47575ac939de6584783d8fd9dbae81dc46ec9c45a2a3986a1f513af18ca8a"
-"topology.toml" = "dad3c0aeb0f7ff99899ff0378def66d88558432ca448e5dfac604bab8be69df3"
-"analysis.py" = "336f8fd25e726ece66e282fe7d6598234a58fce08ebef63b552f5c746213ce59"
-"test_LM65635Buck3V3.py" = "62a4b9c37bde9b76245435ce307267fef3846301c8accb349bc42fe889c0b67c"
+"requirements.toml" = "290e6e6191e6f52ce45471494dc8034fe3c425053ba7503c04019d50b7960720"
+"topology.toml" = "0f83213ee716428b37ed866fecd25b85176ac245ed69a77258fe89d0637a2539"
+"analysis.py" = "43e152aa35bd50ef3d60f58528bcd5b978dddccb049c6e0f86eecd37ba0ed591"
+"test_LM65635Buck3V3.py" = "e03b483ea4adb50a5db8761c62f7a238f5e33187a8eea8c5a9684c7a58e3bb2b"
 "LM65635Buck3V3.kicad_sch" = "ecb515abe33609de43e74d040faeedae86643a96b026ff47935fe4fdd3242727"
 
 [page]
-date = "2026-12-25"
+date = "2026-12-31"
 reviewer = "fresh read-only agent"
 checked = [
-    "input capacitor text, table row, claims table, C_side, C_IN, ripple and rise equations against analysis.py, readme_values.py and the rendered pages",
-    "2 x 4.7 uF effective and X7R: lm65635-q1.pdf p.26, p.31",
-    "output capacitance 141.6 typical, 108.3 uF lowest, 94 uF: lm65635-q1.pdf p.28, p.31",
-    "collapsing VIN bullet and diode direction: lm65635-q1.pdf p.49",
-    "part heights, land pattern origin, self-heating limit: ckg57nx7r2a106m500jj.pdf p.1, 0900766b815e1023.pdf p.11-12",
-    "exported sheet notes (INPUT, OUTPUT, CONVERTER) against the README; eda.readme --check and eda.figures --check PASS",
-    "C1/C2 stacked-part sentence: ckg57nx7r2a106m500jj.pdf p.1",
-    "reflow board bullet and aging Open Risk, ANALYSIS aging and 20 degC source sentences: 0900766b815e1023.pdf p.10, p.16, p.20, p.11",
-    "regenerated pages and figures after the INPUT note change: eda.readme and eda.figures --check PASS",
+    "C_side equation (7.46 x 0.680 + 0.055 = 5.13 uF): analysis.py cinhf_one, req_cin_eff; CIN-EFF margin 0.4292 uF from eda.report",
+    "C_IN equation (13.76 uF) and half ripple 0.068 V: analysis.py cin, v_ripple_in, req_cin_ripple; CIN-RIPPLE margin 0.1318 V from eda.report",
+    "I_RMS equation (1.5 x 0.9947 = 1.492 A, 8.9 degC): analysis.py cin_share, cin_share_max, cin_rise; readme_values.py ci_share, ci_rms_one; CIN-RMS margin 11.08 degC",
+    "README input capacitor table row, Open Risks values and Claims table against the regenerated ANALYSIS.md",
+    "status line and All Requirements kinds (4 requirements, 14 checks, 3 specifications; UVLO-FALL spec): requirements.toml and eda.report",
 ]
 risks = []
 
 [page.files]
 "README.in.md" = "ae3c06c5fbd987085dad7add608cc7ce75b193696ee53b7695fdf0286f058aa9"
-"ANALYSIS.in.md" = "399ce99fb40d92ef2b29d36c146fbd3022256686435aa69724a9794049387b70"
-"readme_values.py" = "e272a67925b677a39b0c30ae71847e0428c67dc5047f6fc54de2da11fb04f865"
+"ANALYSIS.in.md" = "dc589403cac9f3f122096086b208f53c55028a4da2ea05fcc4d4d79765ee05ad"
+"readme_values.py" = "70e6361633ca4b6334b4ffd449c6c71be47d9d8e98c02210131345b9e6164df6"
 "figures/figures.toml" = "7726d30a83e97ceaa2d9d7f3963943256750bb85ae438c60ed9d2f4918395453"
