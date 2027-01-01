@@ -592,6 +592,7 @@ note       = "Text row: the limit is the larger of a percentage and an absolute 
 # X7R dielectric rows (dielectric X7R, Murata public code X7R (EIA)). Source: the 1.6 mm 1206 X7R sheet (see header).
 
 [param.tc_x7r]
+reviewed = "kb1lqc 2027-01-01 f9c83305a64a"
 dielectric = "X7R"
 name       = "Temperature characteristic, R7 (X7R)"
 symbol     = "TC"
