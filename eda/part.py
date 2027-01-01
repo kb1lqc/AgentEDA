@@ -288,6 +288,15 @@ class Selection:
         _record(p.ref, p.review)
         return _typical(p)
 
+    def nominal_at(self, volts, ac=None):
+        """capacitance_at, scaled to a part of exactly the nominal value: the one to put the tolerance on. Murata's typical curve need not start
+        at the nominal value, and the tolerance is stated around the nominal, at the maker's measuring level and no bias (the curve's highest AC level)."""
+        from . import simsurfing
+        p, curves = self.capacitance_at(volts, ac), simsurfing.dc_curves(self.part.path, self.value)
+        start = simsurfing.capacitance_at(self.part.path, self.value, 0, max(curves)).typ
+        return dataclasses.replace(p, typ=p.typ * self.capacitance.typ / start,
+                                   conditions=f"{p.conditions}, scaled to a part of nominal value (the curve starts at {start:.4g} F)")
+
     def temperature_ratio(self, temp_c, volts=0.0):
         """TYPICAL capacitance at `temp_c` degC over that at 25 degC, at `volts` DC, lowest AC level, as a Param with typ only:
         a factor for capacitance_at the same voltage. volts: 0, or a voltage the part has a curve at. ValueError outside

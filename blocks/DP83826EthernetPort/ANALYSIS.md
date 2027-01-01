@@ -23,7 +23,7 @@ The math behind the numbers in the [README](README.md). [analysis.py](analysis.p
 | Bias resistor error | 0.43 % | [Bias Resistor](#bias-resistor) |
 | Clock frequency error | 28 ppm | [Clock](#clock) |
 | LED current | 3.6 mA | [LEDs](#leds) |
-| Chassis voltage after a discharge | 197 V | [Chassis Discharge](#chassis-discharge) |
+| Chassis voltage after a discharge | 194 V | [Chassis Discharge](#chassis-discharge) |
 | A 1 % bias resistor would drift past 1 % | 4.5 % | [Bias Resistor](#bias-resistor) |
 
 ## RMII Timing
@@ -136,13 +136,13 @@ TI asks for 1 %. Over tolerance, temperature, soldering and the endurance test l
 **Requirements:** `CHASSIS-ESD`
 
 A tester charged to 8 kV on 150 pF discharges into C2, with no bond to the enclosure **(E)**. C2 loses capacitance as its voltage rises, so
-the charge is summed along Murata's typical curve, less tolerance and temperature, until it equals what the tester gave up:
+the charge is summed along Murata's typical curve for a part of nominal value, less tolerance and temperature, until it equals what the tester gave up:
 
 ```math
-\int_0^{V} C(v)\,dv = C_{ESD}\,(V_{ESD} - V) \quad\Rightarrow\quad V = \mathbf{ 197\ V}
+\int_0^{V} C(v)\,dv = C_{ESD}\,(V_{ESD} - V) \quad\Rightarrow\quad V = \mathbf{ 194\ V}
 ```
 
-Hand check: with the average capacitance over that range, 5.95 nF, plain charge sharing gives 197 V.
+Hand check: with the average capacitance over that range, 6.03 nF, plain charge sharing gives 194 V.
 
 ## All Requirements
 
@@ -177,5 +177,5 @@ own model, inside the function. Statements are in [requirements.toml](requiremen
 | `TJ-MAX` | check | 105 degC | 27.06 degC | corners of 3 **(E)** | [Supply Current and Heat](#supply-current-and-heat) |
 | `LED-I` | check | 4 mA | 441 uA | corners of 2 | [LEDs](#leds) |
 | `RBIAS-TOL` | check | 0.01 | 0.005749 | corners of 1 | [Bias Resistor](#bias-resistor) |
-| `CHASSIS-ESD` | check | 630 V | 433 V | direct **(E)** | [Chassis Discharge](#chassis-discharge) |
+| `CHASSIS-ESD` | check | 630 V | 435.5 V | direct **(E)** | [Chassis Discharge](#chassis-discharge) |
 | `I-BLOCK` | spec | 100 mA | 1.165 mA | corners of 2 | [Supply Current and Heat](#supply-current-and-heat) |

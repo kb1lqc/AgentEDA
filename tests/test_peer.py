@@ -51,6 +51,13 @@ def test_a_report_with_something_left_is_refused(block, change, says):
     assert not bad if says is None else says in bad[0]
 
 
+def test_a_risk_may_be_quoted_from_the_rendered_page(block):
+    (block / "README.in.md").write_text("# B\n## Open Risks\n- Accuracy is {{acc:g}} % over the whole input range.\n")
+    (block / "README.md").write_text("# B\n## Open Risks\n- Accuracy is 1.5 % over the\n  whole input range.\n")
+    f = {"severity": "should", "where": "x", "problem": "p", "risk": "1.5 % over the whole input range"}
+    assert peer.refusals(block, report(block, findings=[f])) == []
+
+
 def test_the_command_writes_a_brief_and_refuses_an_open_finding(block, tmp_path, capsys):
     assert peer.main(["brief", "B", "design"], tmp_path) == 0
     text = (tmp_path / "out" / "peer" / "B-design.md").read_text()

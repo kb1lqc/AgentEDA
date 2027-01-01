@@ -135,7 +135,7 @@ TI asks for 1 %. Over tolerance, temperature, soldering and the endurance test l
 **Requirements:** `CHASSIS-ESD`
 
 A tester charged to {{design.v_esd_v*1e-3:g}} kV on {{design.c_esd_f*1e12:g}} pF discharges into C2, with no bond to the enclosure **(E)**. C2 loses capacitance as its voltage rises, so
-the charge is summed along Murata's typical curve, less tolerance and temperature, until it equals what the tester gave up:
+the charge is summed along Murata's typical curve for a part of nominal value, less tolerance and temperature, until it equals what the tester gave up:
 
 ```math
 \int_0^{V} C(v)\,dv = C_{ESD}\,(V_{ESD} - V) \quad\Rightarrow\quad V = \mathbf{ {{v_ch:.0f}}\ V}

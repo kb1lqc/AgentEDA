@@ -185,8 +185,8 @@ def refusals(block_dir, rep):
         bad.append(f"the {scope} files changed after this review: brief a reviewer again")
     if not rep.get("reviewer") or not rep.get("checked"):
         bad.append("the report does not say who reviewed, or what was compared with what")
-    readme = block_dir / "README.in.md"
-    risks = " ".join(readme.read_text(encoding="utf-8").partition("## Open Risks")[2].split()) if readme.is_file() else ""
+    pages = [f for f in (block_dir / "README.in.md", block_dir / "README.md") if f.is_file()]  # a reviewer quotes the rendered page, numbers filled in
+    risks = "\n".join(" ".join(f.read_text(encoding="utf-8").partition("## Open Risks")[2].split()) for f in pages)
     bad += [f"open finding: {f.get('severity')} | {f.get('where')} | {f.get('problem')}" for f in rep.get("findings", [])
             if len(f.get("risk", "")) < 15 or f["risk"] not in risks]
     return bad

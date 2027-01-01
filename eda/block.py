@@ -28,11 +28,16 @@ def topology(d, root):
     return roles.check(d, root)[1] if (d / "topology.toml").is_file() else ["write topology.toml: roles, [[connect]], [design], [basis]"]
 
 
+def known_fails(d):
+    """The ids on the `# KNOWN FAILS:` line of requirements.toml, up to the first full stop or bracket."""
+    m = re.search(r"^# KNOWN FAILS:([^.(]*)", (Path(d) / "requirements.toml").read_text(encoding="utf-8"), re.M)
+    return set(re.findall(r"[A-Z0-9-]+", m[1])) if m else set()
+
+
 def analysis(d, root):
     if not (d / "analysis.py").is_file():
         return ["write analysis.py, one req_<id> per requirement (docs/BLOCK_ANALYSIS.md)"]
-    m = re.search(r"^# KNOWN FAILS:([^.(]*)", (d / "requirements.toml").read_text(encoding="utf-8"), re.M)
-    known = set(re.findall(r"[A-Z0-9-]+", m[1])) if m else set()
+    known = known_fails(d)
     bad = [f"{r['id']} is not met: change the design, or ask the engineer" for r in report.evaluate(d, root) if r["margin"].min < 0 and r["id"] not in known]
     return bad + ([] if (d / f"test_{d.name}.py").is_file() else [f"write test_{d.name}.py"])
 

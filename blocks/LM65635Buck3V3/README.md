@@ -3,16 +3,16 @@
 
 A buck converter that makes 3.3 V at up to 3 A from the switched channels' bus or from a separate 12 V or 24 V rail.
 
-**Draft, version 1.7.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 4 of 4 [requirements](requirements.toml), 14 of 14 checks and 3 of 3 specifications are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. [BREAKPOINTS.md](BREAKPOINTS.md) shows how far each assumption can be off before something fails. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
+**Draft, version 1.8.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 4 of 4 [requirements](requirements.toml), 14 of 14 checks and 3 of 3 specifications are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. [BREAKPOINTS.md](BREAKPOINTS.md) shows how far each assumption can be off before something fails. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
 
 | Specification | Value |
 |---|---|
 | Input voltage | 10.8 to 37.8 V, at or below 60 V for under 100 ms |
 | Input current at 10.8 V and full load **(E)** | 1.09 A |
 | Output current | 0 to 3 A |
-| Output voltage, constant load **(E)** | 3.3 V ±1.1 %, ripple included |
-| Output voltage, 0.6 A load step **(E)** | 3.3 V ±1.9 %, limit ±3 % |
-| Output voltage, 1.5 A load step **(E)** | 3.3 V ±3.0 %, limit ±5 % |
+| Output voltage, constant load **(E)** | 3.3 V ±1.6 %, ripple included |
+| Output voltage, 0.6 A load step **(E)** | 3.3 V ±2.4 %, limit ±3 % |
+| Output voltage, 1.5 A load step **(E)** | 3.3 V ±3.6 %, limit ±5 % |
 | Switching frequency | 400 kHz ±10 %, plus about ±5 % spread spectrum, always on |
 | Board temperature at the regulator and inductor | 0 to 70 °C |
 
@@ -64,7 +64,7 @@ The lower switch then carries the current until the next cycle. The duty cycle D
 D = \frac{V_{OUT}}{V_{IN}} = \frac{ 3.3 }{ 37.8 }\ to\ \frac{ 3.3 }{ 10.8 } = 9\ to\ 31\ \%
 ```
 ```math
-\Delta I = \frac{V_{OUT}\,(1 - D)}{L\,f} = 1.64\ A\ at\ most, \qquad I_{peak} = 3 + \frac{ 1.64 }{2} = 3.82\ A
+\Delta I = \frac{V_{OUT}\,(1 - D)}{L\,f} = 1.65\ A\ at\ most, \qquad I_{peak} = 3 + \frac{ 1.65 }{2} = 3.82\ A
 ```
 
 The current in L1 is a triangle on top of the load current, highest at the highest input voltage. The
@@ -90,13 +90,13 @@ Half of each, ±5.25 %, is added to both ends of the frequency tolerance in ever
 | R1, R2 | Supply voltage lockout | Starts at 8.75 to 10.53 V rising, stops at 6.85 to 8.60 V falling |
 | C1, C2 | Input ripple | 0.14 V peak to peak at full load **(E)**. Each keeps 5.1 µF at 37.8 V **(E)**, U1 needs 4.7 µF |
 | L1 | Inductor current | 3.82 A peak at full load. U1 limits it at 4.8 to 5.9 A |
-| C5 to C9 | Load-step response | 108 µF left at 3.3 V **(E)**, TI design value 94 µF |
+| C5 to C9 | Load-step response | 104 µF left at 3.3 V **(E)**, TI design value 94 µF |
 
 - **Give ADC inputs a low-pass filter that removes everything above 5 kHz.** The spread spectrum sweeps the switching frequency at 7.2 to 16.8 kHz, which can leave ripple at
   that rate on `V3V3`. Without a filter it can alias into a 5 kHz band.
 - **Drive `EN` only with an open-drain transistor.** R1 and R2 hold the pin at 4.9 V nominal with 37.8 V in, and 7.8 V at the
   60 V peak. That is above what a 3.3 V logic pin is made for.
-- **A load increase should not trip `PGOOD` (E).** The 1.5 A step passes below its threshold for 1.9 µs, and `PGOOD` ignores
+- **A load increase should not trip `PGOOD` (E).** The 1.5 A step passes below its threshold for 8.1 µs, and `PGOOD` ignores
   the first 55 µs.
 
 | Fault | What happens |
@@ -115,11 +115,11 @@ Half of each, ±5.25 %, is added to both ends of the frequency tolerance in ever
 - **No live connection to a supply above about 30 V** unless the board has bulk capacitance. The cable and the ceramic input capacitors ring to
   about twice the supply voltage **(E)**.
 - **A heatsink in copper.** Keep the board at U1 at or below 70 °C, and the junction reaches 91 °C **(E)**, limit
-  125 °C. That uses the datasheet's 12 °C/W from junction to board, measured on a test board. Up to 31 °C/W would still pass. The converter gives off up to 1.76 W **(E)** at full load:
+  125 °C. That uses the datasheet's 12 °C/W from junction to board, measured on a test board. Up to 31 °C/W would still pass. The converter gives off up to 1.77 W **(E)** at full load:
 
 | Air around the board | Board to air |
 |---|---|
-| 40 °C | 17 °C/W or less |
+| 40 °C | 16 °C/W or less |
 | 50 °C | 11 °C/W or less |
 | 60 °C | 5 °C/W or less |
 
@@ -133,10 +133,12 @@ These figures cover the converter alone.
 
 - **A shorted or collapsing `VIN` may damage U1.** If `VIN` falls below `V3V3`, the output capacitors discharge back through U1 with no current limit (page 49). TI suggests a Schottky diode from
   `V3V3` to `VIN` where this is likely. This is accepted, and the block has none.
+- **Output accuracy is taken as ±1.5 %.** TI prints it over input voltage and load, but only for its own typical circuit with nominal parts, and not production tested (page 48). Past ±2.1 % the output leaves ±3 % when the
+  processor's load steps. The guaranteed ±1 % is headed 13.5 V in and gives no load range (page 8).
 - **`PGOOD` may drop for a moment when load is removed (E).** The overshoot can pass the lowest upper limit of `PGOOD`, 3.40 V. Only the dip after a
   load increase has been checked against the time `PGOOD` ignores.
 - **Load-step results assume the control loop's speed (E).** The datasheet does not state it. The ±5 % limit needs a
-  crossover above 17 kHz, and 34 kHz is assumed at worst. Measure the step itself on the first board: TI
+  crossover above 20 kHz, and 34 kHz is assumed at worst. Measure the step itself on the first board: TI
   says a loop plot (Bode plot) is not reliable with the fixed output used here.
 - **An open `FB` connection has an unknown result.** The datasheet does not say what the output does.
 - **Self-heating of C3 and C4 by pulse current is not checked.** Their datasheet gives no limit for a 100 V part. This is accepted.
@@ -159,6 +161,7 @@ These figures cover the converter alone.
 
 | Version | Date | Change |
 |---|---|---|
+| 1.8 | 2026-12-31 | Output accuracy is taken as ±1.5 % over input voltage and load, not ±1 %. Capacitor tolerance is taken around the nominal value. Every requirement is still met. No part or connection changed |
 | 1.7 | 2026-12-31 | UVLO-FALL is now a specification: UVLO-RISE covers it, since the falling threshold is always below the rising one. The two 0.1 uF input capacitors (C_INHF) are now counted in the input ripple, input capacitor heating and effective input capacitance checks |
 | 1.6 | 2026-12-30 | Requirements cut to the five needs a user fails without (output within +/-3 % through MCU load steps, no reset on a load step, start and stay on at the lowest bus, 3 A); part ratings are now checks and the steady and 1.5 A step deviations specifications, analyzed and gated as before |
 | 1.5 | 2026-12-26 | Input voltage check reads the capacitors' rated voltage as the peak limit, without a separate AC row; no part, value, connection or margin changed |

@@ -2974,7 +2974,7 @@
 		)
 		(uuid "c61fc3c1-265e-5803-85e3-61c0f7a58a98")
 	)
-	(text "BUS_IN: the board must add input capacitance (not in this block):\n2x 100 uF, 63 V hybrid where the supply enters, <= 30 mohm as a pair\nOne pair serves the whole bus, 1 to 16 channels\nHolds BUS_IN to 41.4 V when a load cable short is cut off (C5: 50 V)\nWithout it that peak destroys parts"
+	(text "BUS_IN: the board must add input capacitance (not in this block):\n300 uF of 63 V hybrid where the supply enters, <= 30 mohm as a bank\nOne bank serves the whole bus, 1 to 16 channels\nHolds BUS_IN to 48.3 V when a fault is cut off and all channels turn off (C5: 50 V)\nSupply cable at most 5 ft (3 uH), supply limit at most 40 A\nWithout it that peak destroys parts"
 		(exclude_from_sim no)
 		(at 19.05 43.18 0)
 		(effects

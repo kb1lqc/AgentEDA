@@ -33,7 +33,7 @@ Part numbers such as C5 are in the README's [regulator figure](README.md#regulat
 
 **Requirements:** `COUT-EFF`
 
-A ceramic capacitor loses capacitance with DC voltage. Murata's typical curve gives {{c_one_uf:.2f}} µF for one capacitor at the highest output voltage
+A ceramic capacitor loses capacitance with DC voltage. Murata's typical curve at low ripple, 0.01 Vrms, gives {{c_raw_uf:.2f}} µF for one capacitor at the highest output voltage. That typical part reads {{c_start_uf:.1f}} µF without DC voltage at the 0.5 Vrms Murata measures at, so a part of exactly {{design.cout_f*1e6:g}} µF keeps {{design.cout_f*1e6:g}} / {{c_start_uf:.1f}} of it, {{c_one_uf:.2f}} µF
 **(E)**. Tolerance and temperature come on top:
 
 ```math

@@ -12,21 +12,21 @@ The math behind the numbers in the [README](README.md). [analysis.py](analysis.p
 
 | README claim | Value | Math |
 |---|---|---|
-| Output voltage, constant load | ±1.1 % | [Output Voltage](#output-voltage) |
-| Output voltage, 0.6 A and 1.5 A steps | ±1.9 %, ±3.0 % | [Output Voltage](#output-voltage) |
-| Output capacitance left, and TI's design value | 108 µF, 94 µF | [Output Capacitance](#output-capacitance) |
-| Lowest loop crossover that meets ±5 %, and the assumed one | 17 kHz, 34 kHz | [Output Voltage](#output-voltage) |
-| Time below the `PGOOD` threshold | 1.9 µs | [Power Good During a Load Step](#power-good-during-a-load-step) |
+| Output voltage, constant load | ±1.6 % | [Output Voltage](#output-voltage) |
+| Output voltage, 0.6 A and 1.5 A steps | ±2.4 %, ±3.6 % | [Output Voltage](#output-voltage) |
+| Output capacitance left, and TI's design value | 104 µF, 94 µF | [Output Capacitance](#output-capacitance) |
+| Lowest loop crossover that meets ±5 %, and the assumed one | 20 kHz, 34 kHz | [Output Voltage](#output-voltage) |
+| Time below the `PGOOD` threshold | 8.1 µs | [Power Good During a Load Step](#power-good-during-a-load-step) |
 | Start and stop voltage | 8.75 to 10.53 V, 6.85 to 8.60 V | [Supply Voltage Lockout](#supply-voltage-lockout) |
 | `EN` voltage | 4.9 V, 7.8 V | [Supply Voltage Lockout](#supply-voltage-lockout) |
 | Input ripple | 0.14 V | [Input Capacitors](#input-capacitors) |
 | Input capacitance left at 37.8 V, each | 5.1 µF | [Input Capacitors](#input-capacitors) |
-| Inductor current triangle | 1.64 A | [Inductor Current](#inductor-current) |
+| Inductor current triangle | 1.65 A | [Inductor Current](#inductor-current) |
 | Peak inductor current | 3.82 A | [Inductor Current](#inductor-current) |
 | Input current | 1.09 A | [Heat](#heat) |
-| Heat, and junction temperature | 1.76 W, 91 °C | [Heat](#heat) |
+| Heat, and junction temperature | 1.77 W, 91 °C | [Heat](#heat) |
 | Highest junction-to-board resistance that passes | 31 °C/W | [Heat](#heat) |
-| Board to air at 40, 50 and 60 °C air, rounded down | 17, 11, 5 °C/W | [Heat](#heat) |
+| Board to air at 40, 50 and 60 °C air, rounded down | 16, 11, 5 °C/W | [Heat](#heat) |
 
 Part numbers such as C5 are in the README's [regulator figure](README.md#regulator).
 
@@ -34,11 +34,11 @@ Part numbers such as C5 are in the README's [regulator figure](README.md#regulat
 
 **Requirements:** `COUT-EFF`
 
-A ceramic capacitor loses capacitance with DC voltage. Murata's typical curve gives 28.32 µF for one capacitor at the highest output voltage
+A ceramic capacitor loses capacitance with DC voltage. Murata's typical curve at low ripple, 0.01 Vrms, gives 28.26 µF for one capacitor at the highest output voltage. That typical part reads 48.7 µF without DC voltage at the 0.5 Vrms Murata measures at, so a part of exactly 47 µF keeps 47 / 48.7 of it, 27.27 µF
 **(E)**. Tolerance and temperature come on top:
 
 ```math
-C_{min} = n\,C(V_{OUT})\,(1 - tol)(1 - |tc|) = 5 \cdot 28.32 \cdot 0.765 = 141.6 \cdot 0.765 = \mathbf{ 108.3\ µF}
+C_{min} = n\,C(V_{OUT})\,(1 - tol)(1 - |tc|) = 5 \cdot 27.27 \cdot 0.765 = 136.4 \cdot 0.765 = \mathbf{ 104.3\ µF}
 ```
 
 TI's design value for this output is 94 µF, counted after the same losses.
@@ -51,8 +51,8 @@ How far `V3V3` moves from 3.3 V: the regulator's own accuracy, half the ripple, 
 the 1.5 A step. Ripple current and voltage:
 
 ```math
-\Delta I = \frac{V_{OUT}(1 - V_{OUT}/V_{IN})}{L f} = \frac{ 3.333\,(1 - 3.333/37.8)}{ 5.44\,µH \cdot 341.1\,kHz} = 1.638\ A
-\qquad \Delta V = \frac{\Delta I}{8 f C} = 5.54\ mV
+\Delta I = \frac{V_{OUT}(1 - V_{OUT}/V_{IN})}{L f} = \frac{ 3.349\,(1 - 3.349/37.8)}{ 5.44\,µH \cdot 341.1\,kHz} = 1.645\ A
+\qquad \Delta V = \frac{\Delta I}{8 f C} = 5.78\ mV
 ```
 
 The frequency corners include the spread spectrum, ±5.25 % on top of the tolerance **(E)**.
@@ -61,24 +61,24 @@ After a step in either direction, the capacitors carry the difference until the 
 0.1 of the switching frequency:
 
 ```math
-V_{step} = \frac{I_{step}}{2\pi f_c C} = \frac{ 1.5 }{2\pi \cdot 0.1 \cdot 341.1\,kHz \cdot 108.3\,µF} = 64.6\ mV
+V_{step} = \frac{I_{step}}{2\pi f_c C} = \frac{ 1.5 }{2\pi \cdot 0.1 \cdot 341.1\,kHz \cdot 104.3\,µF} = 67.1\ mV
 ```
 
 When the load drops, the inductor's extra current flows into the output capacitors whatever the loop does. The analysis uses this overshoot when it is
 the larger one. Here it is not, even at its own worst corner, highest inductance and lowest output voltage:
 
 ```math
-V_{up} = \frac{L\,(I_{step} + \Delta I/2)^2}{2\,V_{OUT}\,C} = \frac{ 8.16\,µH \cdot (1.5 + 1.072/2)^2}{2 \cdot 3.267 \cdot 108.3\,µF} = 47.8\ mV
+V_{up} = \frac{L\,(I_{step} + \Delta I/2)^2}{2\,V_{OUT}\,C} = \frac{ 8.16\,µH \cdot (1.5 + 1.067/2)^2}{2 \cdot 3.250 \cdot 104.3\,µF} = 49.8\ mV
 ```
 
 ```math
-V_{dev} = (V_{OUT} - 3.3) + \Delta V/2 + V_{step} = (3.333 - 3.3) + 5.54/2\,mV + 64.6\,mV = \mathbf{ 100.4\ mV} = 3.04\ \%
+V_{dev} = (V_{OUT} - 3.3) + \Delta V/2 + V_{step} = (3.349 - 3.3) + 5.78/2\,mV + 67.1\,mV = \mathbf{ 119.5\ mV} = 3.62\ \%
 ```
 
 Lowest output capacitance and frequency are worst. Solved for the crossover, the ±5 % limit needs:
 
 ```math
-f_c \ge \frac{I_{step}}{2\pi C\,(V_{lim} - (V_{OUT} - 3.3) - \Delta V/2)} = \mathbf{ 17.1\ kHz} \qquad assumed: 34.1\ kHz
+f_c \ge \frac{I_{step}}{2\pi C\,(V_{lim} - (V_{OUT} - 3.3) - \Delta V/2)} = \mathbf{ 20.3\ kHz} \qquad assumed: 34.1\ kHz
 ```
 
 Ripple from the capacitors' series resistance is not included.
@@ -91,7 +91,7 @@ Ripple from the capacitors' series resistance is not included.
 falling threshold is 3.201 V. The room before a dip reaches it is:
 
 ```math
-V_{room} = V_{OUT} - \Delta V/2 - V_{PG} = 3.2670 - 2.72\,mV - 3.201 = 63.3\ mV
+V_{room} = V_{OUT} - \Delta V/2 - V_{PG} = 3.2505 - 2.81\,mV - 3.201 = 46.7\ mV
 ```
 
 The dip is modeled **(E)** as a pulse that peaks at V<sub>step</sub> after one loop time constant, τ = 1/(2πf<sub>c</sub>) = 4.67 µs:
@@ -100,11 +100,11 @@ The dip is modeled **(E)** as a pulse that peaks at V<sub>step</sub> after one l
 v(t) = V_{step}\,\frac{t}{\tau}\,e^{1 - t/\tau}
 ```
 
-The analysis solves for the two crossings of V<sub>room</sub> at every corner and finds **1.91 µs** at worst, limit 55 µs. Lowest
+The analysis solves for the two crossings of V<sub>room</sub> at every corner and finds **8.11 µs** at worst, limit 55 µs. Lowest
 frequency, output voltage and capacitance are worst. Hand check, treating the logarithm of the pulse as a parabola around its peak:
 
 ```math
-t = 2\tau\sqrt{2\ln(V_{step}/V_{room})} = 1.91\ µs
+t = 2\tau\sqrt{2\ln(V_{step}/V_{room})} = 7.95\ µs
 ```
 
 ## Supply Voltage Lockout
@@ -128,10 +128,10 @@ the divider puts 4.93 V on `EN` at 37.8 V in, and 7.83 V at 60 V, with nominal r
 **Requirements:** `CIN-EFF`, `CIN-RIPPLE`, `CIN-RMS`, `VIN-PK`
 
 The regulator asks for 4.7 µF on each side after the loss to DC voltage. TDK's typical curve leaves 7.46 µF of 10 µF at 37.8 V, with tolerance and
-temperature on top **(E)**. The 0.1 µF capacitor beside it adds 55 nF, from Murata's typical curve with tolerance and temperature on top **(E)**:
+temperature on top **(E)**. The 0.1 µF capacitor beside it adds 54 nF, from Murata's typical curve with tolerance and temperature on top **(E)**:
 
 ```math
-C_{side} = C(37.8\,V)\,(1 - tol)(1 - |tc|) + C_{HF} = 7.46 \cdot 0.680 + 0.055 = \mathbf{ 5.13\ µF}
+C_{side} = C(37.8\,V)\,(1 - tol)(1 - |tc|) + C_{HF} = 7.46 \cdot 0.680 + 0.054 = \mathbf{ 5.13\ µF}
 ```
 
 Aging is not included, because TDK prints no rate.
@@ -140,10 +140,10 @@ The input ripple must not carry the lowest supply voltage down to the turn-off p
 the [lockout](#supply-voltage-lockout) keeps clear. At the lowest input voltage the capacitance is:
 
 ```math
-C_{IN} = n\,C(V_{IN})\,(1 - tol)(1 - |tc|) + n_{HF}\,C_{HF} = 2 \cdot 10.007 \cdot 0.680 + 2 \cdot 0.074 = 13.76\ µF
+C_{IN} = n\,C(V_{IN})\,(1 - tol)(1 - |tc|) + n_{HF}\,C_{HF} = 2 \cdot 10.007 \cdot 0.680 + 2 \cdot 0.073 = 13.76\ µF
 ```
 ```math
-\frac{\Delta V_{IN}}{2} = \frac{I_{OUT} D (1 - D)}{2 f C_{IN}} = \frac{ 3 \cdot 0.3086\,(1 - 0.3086)}{2 \cdot 341.1\,kHz \cdot 13.76\,µF} = \mathbf{ 0.068\ V}
+\frac{\Delta V_{IN}}{2} = \frac{I_{OUT} D (1 - D)}{2 f C_{IN}} = \frac{ 3 \cdot 0.3101\,(1 - 0.3101)}{2 \cdot 341.1\,kHz \cdot 13.76\,µF} = \mathbf{ 0.068\ V}
 ```
 
 D is the output voltage over the input voltage. The analysis sweeps the input voltage, because D and the capacitance both fall as it rises. The lowest input voltage is worst. The capacitors are taken to supply all the ripple current, and their
@@ -153,7 +153,7 @@ The regulator's datasheet puts the ripple current at half the load current. As i
 and 0.1 µF capacitors in proportion to capacitance, the largest 10 µF beside the smallest 0.1 µF:
 
 ```math
-I_{RMS} = \frac{I_{OUT}}{2} \cdot \frac{C_{IN,max}}{C_{IN,max} + C_{HF,min}} = 1.5 \cdot 0.9947 = 1.492\ A \qquad T_{rise} = \mathbf{ 8.9\ °C},\ limit\ 20\ °C
+I_{RMS} = \frac{I_{OUT}}{2} \cdot \frac{C_{IN,max}}{C_{IN,max} + C_{HF,min}} = 1.5 \cdot 0.9948 = 1.492\ A \qquad T_{rise} = \mathbf{ 8.9\ °C},\ limit\ 20\ °C
 ```
 
 The rise is read from TDK's typical curve at 1 MHz **(E)**, which is above its curves for 100 and 500 kHz. The limit comes from TDK's 2017 commercial-grade specification
@@ -166,7 +166,7 @@ of the same series. The one for the automotive part is not on hand.
 The peak must stay below the lowest current limit, or full load is not available:
 
 ```math
-I_{pk} = I_{OUT} + \Delta I/2 = 3 + 1.638/2 = \mathbf{ 3.819\ A}
+I_{pk} = I_{OUT} + \Delta I/2 = 3 + 1.645/2 = \mathbf{ 3.823\ A}
 ```
 
 Highest input voltage, and lowest inductance and frequency, are worst. In an overload the current reaches the limit's maximum, 5.9 A, still below the
@@ -180,19 +180,19 @@ squared **(E)**. Its core loss is not included.
 All converter loss is counted as heat in U1, from an assumed lowest efficiency of 85 % **(E)**:
 
 ```math
-P = V_{OUT} I_{OUT}\left(\frac{1}{\eta} - 1\right) = 3.333 \cdot 3\left(\frac{1}{ 0.85 } - 1\right) = 1.765\ W
+P = V_{OUT} I_{OUT}\left(\frac{1}{\eta} - 1\right) = 3.349 \cdot 3\left(\frac{1}{ 0.85 } - 1\right) = 1.773\ W
 ```
 ```math
-T_J = T_{board} + \theta_{JB} P = 70 + 12 \cdot 1.765 = \mathbf{ 91.2\ °C}
+T_J = T_{board} + \theta_{JB} P = 70 + 12 \cdot 1.773 = \mathbf{ 91.3\ °C}
 ```
 
 The datasheet warns that its thermal resistances come from a test board. The limit holds for a junction-to-board resistance up to
-(125 - 70)/1.765 = 31.2 °C/W.
+(125 - 70)/1.773 = 31.0 °C/W.
 
 The input current at 10.8 V is the output power divided by the efficiency and the input voltage, 1.09 A. The board must shed the heat:
 
 ```math
-\theta = \frac{T_{board} - T_{air}}{P} = \frac{ 70 - 50}{ 1.765 } = \mathbf{ 11.3\ °C/W}\ at\ 50\ °C\ air
+\theta = \frac{T_{board} - T_{air}}{P} = \frac{ 70 - 50}{ 1.773 } = \mathbf{ 11.3\ °C/W}\ at\ 50\ °C\ air
 ```
 
 ## All Requirements
@@ -202,24 +202,24 @@ own model, inside the function. Statements are in [requirements.toml](requiremen
 
 | Requirement | Kind | Limit | Worst margin | Method | Math |
 |---|---|---|---|---|---|
-| `VOUT-STEP-CORE` | requirement | 0.03 | 0.01133 | corners of 5 **(E)** | [Output Voltage](#output-voltage) |
-| `PG-STEP` | requirement | 55 us | 53.09 us | corners of 5 **(E)** | [Power Good During a Load Step](#power-good-during-a-load-step) |
+| `VOUT-STEP-CORE` | requirement | 0.03 | 0.005992 | corners of 5 **(E)** | [Output Voltage](#output-voltage) |
+| `PG-STEP` | requirement | 55 us | 46.89 us | corners of 5 **(E)** | [Power Good During a Load Step](#power-good-during-a-load-step) |
 | `UVLO-RISE` | requirement | 10.6 V | 0.07275 V | corners of 4 | [Supply Voltage Lockout](#supply-voltage-lockout) |
 | `IOUT` | requirement | 3.5 A | 500 mA | direct | [analysis.py](analysis.py) |
-| `CIN-RIPPLE` | check | 0.2 V | 0.1318 V | corners of 2 **(E)** | [Input Capacitors](#input-capacitors) |
+| `CIN-RIPPLE` | check | 0.2 V | 0.1316 V | corners of 2 **(E)** | [Input Capacitors](#input-capacitors) |
 | `CIN-RMS` | check | 20 degC | 11.08 degC | direct **(E)** | [Input Capacitors](#input-capacitors) |
-| `CIN-EFF` | check | 4.7 uF | 0.4292 uF | direct **(E)** | [Input Capacitors](#input-capacitors) |
-| `COUT-EFF` | check | 94 uF | 14.31 uF | direct **(E)** | [Output Capacitance](#output-capacitance) |
+| `CIN-EFF` | check | 4.7 uF | 0.4284 uF | direct **(E)** | [Input Capacitors](#input-capacitors) |
+| `COUT-EFF` | check | 94 uF | 10.32 uF | direct **(E)** | [Output Capacitance](#output-capacitance) |
 | `VIN-PK` | check | 70 V | 10 V | direct | [Input Capacitors](#input-capacitors) |
 | `EN-PK` | check | 70 V | 10 V | direct | [analysis.py](analysis.py) |
-| `IL-PEAK` | check | 4.8 A | 981.1 mA | corners of 4 | [Inductor Current](#inductor-current) |
+| `IL-PEAK` | check | 4.8 A | 977.4 mA | corners of 4 | [Inductor Current](#inductor-current) |
 | `L-SAT` | check | 9.2 A | 3.3 A | corners of 1 **(E)** | [Inductor Current](#inductor-current) |
 | `L-VOLT` | check | 60 V | 0 V | direct | [analysis.py](analysis.py) |
-| `L-TEMP` | check | 165 degC | 91.24 degC | corners of 4 **(E)** | [Inductor Current](#inductor-current) |
-| `TON-MIN` | check | 40 ns | 146.6 ns | corners of 3 | [analysis.py](analysis.py) |
-| `TJ-MAX` | check | 125 degC | 33.83 degC | corners of 1 **(E)** | [Heat](#heat) |
+| `L-TEMP` | check | 165 degC | 91.23 degC | corners of 4 **(E)** | [Inductor Current](#inductor-current) |
+| `TON-MIN` | check | 40 ns | 145.7 ns | corners of 3 | [analysis.py](analysis.py) |
+| `TJ-MAX` | check | 125 degC | 33.72 degC | corners of 1 **(E)** | [Heat](#heat) |
 | `PG-PULLUP` | check | 4 kohm | 5.958 kohm | corners of 1 | [analysis.py](analysis.py) |
-| `PG-VPU` | check | 30 V | 26.6 V | corners of 5 | [analysis.py](analysis.py) |
-| `VOUT-STEADY` | spec | 0.03 | 0.01916 | corners of 5 **(E)** | [Output Voltage](#output-voltage) |
-| `VOUT-STEP-MAX` | spec | 0.05 | 0.01958 | corners of 5 **(E)** | [Output Voltage](#output-voltage) |
+| `PG-VPU` | check | 30 V | 26.58 V | corners of 5 | [analysis.py](analysis.py) |
+| `VOUT-STEADY` | spec | 0.03 | 0.01412 | corners of 5 **(E)** | [Output Voltage](#output-voltage) |
+| `VOUT-STEP-MAX` | spec | 0.05 | 0.01379 | corners of 5 **(E)** | [Output Voltage](#output-voltage) |
 | `UVLO-FALL` | spec | 10.6 V | 2.004 V | corners of 4 | [Supply Voltage Lockout](#supply-voltage-lockout) |

@@ -47,3 +47,9 @@ n = 5
 date = "2026-12-31"
 text = "Oscillator pin 1 renamed EN to STBY, the datasheet's name for it (Tri-State (STBY)); wiring unchanged."
 hash = "b75bbcd01d44ded285cfb1d73ff2b06990a04e21b6cdee79135b7d9c27fadc93"
+
+[[rev.change]]
+n = 6
+date = "2026-12-31"
+text = "Capacitor tolerance is now taken around the nominal value, not around where Murata's typical curve starts (engineer, 2026-12-31); the chassis reaches 194 V after a discharge in place of 197 V, and no part or limit changed"
+hash = "7103f85c6a1133dd996c517f211e63509243325939af8753d9fa701d9324a7bf"

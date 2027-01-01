@@ -74,6 +74,6 @@ is deleted when it is done or declined. Numbers come from the script or page nam
 30. **`t_ref_c` of HighSideSwitchMonitor stands for two things (`eda.breakpoints`, 2026-12-31).** Its basis says shunt TCR reference (an assumption), but `vbus_err()` also uses it as
     the 25 degC reference of the INA229's gain and offset drift, which the datasheet states. So a question about the shunt appears under VBUS-ERR-BOL, which the shunt does not affect. Give the INA229 its own reference.
     VBUS-ERR-BOL itself passes by only 2.8e-6 of a 0.0025 limit.
-31. **Capacitor tolerance on a typical curve (`eda.second`, 2026-12-31).** The analyses take the Murata curve times 0.9 for a -10 % part. The curve of GCM32ER70J476KE19 reads 48.7 uF at the measuring level and no bias, not
-    47 uF, so a -10 % part (42.3 uF) sits at 0.87 of the curve. LM65635Buck3V3 COUT-EFF still passes (margin 10.5 uF instead of 14.3 uF). It applies to every block that uses `capacitance_at`.
-32. **Breaking points of HighSideSwitchMonitor take 13 minutes** on 4 cores. Its turn-on simulation is repeated for every step; a requirement that does not read the moved row could keep its cached result.
+31. **Breaking points of HighSideSwitchMonitor take 13 minutes** on 4 cores. Its turn-on simulation is repeated for every step; a requirement that does not read the moved row could keep its cached result.
+33. **The brief of a second analysis leaves out what the block fixes in `analysis.py` (2026-12-31).** The INA229 conversion times and averaging of HighSideSwitchMonitor stand only in its `RATES`, so the
+    second analyst had to assume them. Such settings belong in `[design]`; `eda.second brief` could also list the numbers in `analysis.py` that no `[design]` key holds.

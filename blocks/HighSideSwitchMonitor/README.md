@@ -4,7 +4,7 @@
 One channel of a power distribution board: a high-side switch with overload and short-circuit protection, and a current, voltage and
 power measurement over SPI. Both use the same shunt, R10.
 
-**Draft, version 1.13.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 13 of 13 [requirements](requirements.toml), 41 of 41 checks and 4 of 4 specifications are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. [BREAKPOINTS.md](BREAKPOINTS.md) shows how far each assumption can be off before something fails. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
+**Draft, version 1.14.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 10 of 11 [requirements](requirements.toml), 42 of 42 checks and 5 of 6 specifications are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. [BREAKPOINTS.md](BREAKPOINTS.md) shows how far each assumption can be off before something fails. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
 
 | Specification | Value |
 |---|---|
@@ -14,15 +14,15 @@ power measurement over SPI. Both use the same shunt, R10.
 | Load capacitance, use limit | 0 to 200 µF per channel, any ESR |
 | Slow trip, overload | 8.8 to 11.2 A, off within 1.4 ms **(E)** |
 | Fast trip, short circuit **(E)** | 36 to 54 A, off within 4 µs |
-| Current error at 6 A, calibrated, before noise | ±0.48 % |
-| Load voltage error | ±0.25 % |
+| Current error at 6 A, calibrated, before noise | ±0.50 % |
+| Load voltage error **(E)** | ±0.27 % |
 | Local board temperature | 0 to 70 °C |
 
 | Port | Function |
 |---|---|
-| `BUS_IN` | Supply. **The board must provide 200 µF where the supply enters**: two 100 µF, 63 V hybrid capacitors, at most 30 mΩ as a pair. One pair serves the whole bus, up to 16 channels |
+| `BUS_IN` | Supply. **The board must provide 300 µF where the supply enters**: 63 V hybrid capacitors, at most 30 mΩ as a bank. One bank serves the whole bus, up to 16 channels. Supply cable at most 5 ft, supply limit at most 40 A |
 | `BUS_OUT` | Switched output |
-| `V3V3`, `GND` | 3.3 V logic supply and ground |
+| `V3V3`, `GND` | 3.3 V logic supply and ground. Draws at most 5.2 mA **(E)** |
 | `EN` | Turns the channel on when high. Drive it only from 3.3 V logic on the `V3V3` rail. R14 holds it low when nothing drives it |
 | `ALERT_N` | Low when the INA229 has tripped, and also whenever `EN` is low. **Connect it only to an input, with no pull-up:** it is also the on/off input of U1, so driving it high turns Q1 on |
 | `FAULT_N` | Low on a short circuit, undervoltage or overvoltage. **Wire it to an interrupt input of the processor:** firmware must take `EN` low on it (firmware step 6). Does not report an INA229 trip |
@@ -58,7 +58,7 @@ flowchart LR
 3. **Running.** U2 converts the shunt voltage and the load voltage in turn. It compares every shunt result with its alert limit by itself, with no
    help from the processor.
 4. **Fault.** U2 stops an overload by pulling the on/off input of U1 low. U1 stops a short by itself. Both latch: Q1 stays off until firmware clears the
-   fault and starts again. When the bus voltage leaves its window, U1 turns Q1 off but does not latch. The alert of U2 and firmware keep it off when the voltage returns.
+   fault and starts again. **At a low bus a short can end in an undervoltage turn-off instead, which does not latch** ([Open Risks](#open-risks)). When the bus voltage leaves its window, U1 turns Q1 off but does not latch. The alert of U2 and firmware keep it off when the voltage returns.
 5. **Turn-off.** The current in the load cable cannot stop at once. It pulls `BUS_OUT` below ground until D1 conducts and takes it.
 
 ## Switch
@@ -134,7 +134,7 @@ flowchart TD
 | Set by | SOVL register in U2 | R5 |
 | Ignores | Spikes that average below 8.8 A over one conversion | Anything below 36 A |
 | During turn-on | Active, and faster: 50 µs conversions | **Blind** until the gate is up |
-| Needs firmware | **Yes** | No |
+| Needs firmware | **Yes** | Only at a low bus: step 6 |
 | Reported on | `ALERT_N` | `FAULT_N` |
 
 **Between the two levels only U2 protects the channel.** If its registers are wrong, up to 54 A can flow until Q1 or R10
@@ -145,12 +145,12 @@ overheats. During turn-on U2 is the only protection at any current. Always read 
 | Turn-on into a short | Slow, turn-on setting | 139 °C **(E)** |
 | Lasting overload just below the slow trip | None: carried indefinitely | 114 °C **(E)** |
 | Overload between the trips | Slow | 119 °C **(E)** |
-| Short at the end of the load cable | Fast | 150 °C **(E)** |
+| Short at the end of the load cable | Fast. At a low bus undervoltage can come first: firmware step 6 | 150 °C **(E)** |
 | Short applied at the board output while on | Out of scope | Expect Q1 to fail |
 | Bus voltage outside the window | Voltage window, then U2 bus alert | Q1 off. Stays off after a slow drift. After a jump it can turn **back on by itself** unless firmware acts, see [Open Risks](#open-risks) |
 
-- **A cable short on one channel does not trip the others by overcurrent.** Their capacitors recharge with up to 26 A **(E)**
-  on top of the load, below the fast trip, and too briefly for the slow one at 1 kHz telemetry or slower.
+- **A fault on one channel can turn other channels off (E).** Cutting off a cable short or a heavy overload makes `BUS_IN` dip and spring back, which can trip their voltage window or their current trips. They turn off
+  safely and need not ride through it. Bring them back one at a time: the faulty channel trips again.
 - **After a trip**, take `EN` low, read DIAG_ALRT to see and clear the cause, and let Q1 cool before a retry: the temperatures above start from a cool
   board. Only an overload may be retried automatically, and only a few times (firmware step 6).
 - **Reverse current is not blocked.** The body diode of Q1 conducts from `BUS_OUT` to `BUS_IN` even when off.
@@ -177,8 +177,8 @@ the telemetry does not slow the protection.
 
 | Set by | Function | Worst case |
 |---|---|---|
-| R10 | Current reading | ±0.48 % at 6 A, calibrated, before noise |
-| R13 | Protects the U2 voltage input when `BUS_OUT` goes below ground | 2.54 mA into U2, limit 5 mA **(E)** |
+| R10 | Current reading | ±0.50 % at 6 A, calibrated, before noise |
+| R13 | Protects the U2 voltage input when `BUS_OUT` goes below ground | 2.55 mA into U2, limit 5 mA **(E)** |
 | R12 | Damps `MISO` at U2 | One bus, up to 16 channels |
 
 **Each channel needs its own gain calibration**, at 3 A and 25 °C. Soldering can shift R10 by 0.5 % plus 0.5 mΩ, and
@@ -206,23 +206,22 @@ at the 10 Hz setting below, where noise is lowest.
    stays 0. Every rate works with all 16 channels running at once. **1 kHz is the fastest setting with a guaranteed
    offset.**
 
-   | Rate | ADC_CONFIG | Shunt / bus × averages | Current noise, typical p-p | Current **(E)** | Voltage | Power **(E)** |
+   | Rate | ADC_CONFIG | Shunt / bus × averages | Current noise, typical p-p | Current **(E)** | Voltage **(E)** | Power **(E)** |
    |---|---|---|---|---|---|---|
-   | 10 Hz | B504h | 540 / 150 µs × 128 | 0.2 mA | ±0.49 % | ±0.25 % | ±0.74 % |
-   | 100 Hz | B102h | 540 / 50 µs × 16 | 0.8 mA | ±0.49 % | ±0.25 % | ±0.74 % |
-   | **1 kHz** | B700h | 540 / 280 µs × 1 | 3.5 mA | ±0.51 % | ±0.25 % | ±0.76 % |
-   | 5 kHz | B240h | 84 / 84 µs × 1 | 10.6 mA | ±0.57 % | ±0.25 % | ±0.82 % |
+   | 10 Hz | B504h | 540 / 150 µs × 128 | 0.2 mA | ±0.50 % | ±0.27 % | ±0.77 % |
+   | 100 Hz | B102h | 540 / 50 µs × 16 | 0.8 mA | ±0.51 % | ±0.27 % | ±0.77 % |
+   | **1 kHz** | B700h | 540 / 280 µs × 1 | 3.5 mA | ±0.53 % | ±0.27 % | ±0.80 % |
+   | 5 kHz | B240h | 84 / 84 µs × 1 | 10.6 mA | ±0.59 % | ±0.27 % | ±0.86 % |
 
    Errors are worst case at 6 A after calibration, with half the current noise added. The accuracy requirements leave noise out. The datasheet gives no voltage noise.
    Above 1 kHz it gives no offset limit either; these errors assume the slower limit still holds.
-   The 10 A alert is the slow trip: it stays active, and averaging does not delay it. **At 5 kHz a channel above
-   3.7 A can trip when another channel's cable shorts (E)**, because the shorter conversion averages the recharge less.
+   The 10 A alert is the slow trip: it stays active, and averaging does not delay it.
 4. **After the first full telemetry cycle, write BUVL = C66h and BOVL = 2FDBh** and read them back. These are 9.95 V and 38.4 V at `BUS_OUT`. From here a bus voltage
    that drifts out latches the channel off. After a jump, step 6 does. Earlier, the slow-rising `BUS_OUT` would trip them.
 5. Read CURRENT and VBUS on a timer at that rate. Multiply CURRENT by the calibration gain and VBUS by 1.00301. Power is
    the product. Reading 16 channels takes at least 102 µs of SPI time.
    Leave 25 ns between one `CS_N` going high and the next going low, so two channels never drive `MISO` together.
-6. **When `FAULT_N` or `ALERT_N` goes low, take `EN` low at once**: `FAULT_N` from an interrupt; `ALERT_N` may be polled, since U2's latched alert holds Q1 off until DIAG_ALRT is read (step 7). Then read DIAG_ALRT. After a bus voltage jump this is what keeps Q1 off.
+6. **When `FAULT_N` or `ALERT_N` goes low, take `EN` low**: `FAULT_N` from an edge interrupt that remembers which channel it was, within 129 µs **(E)**. After a voltage fault `FAULT_N` goes high again by itself, so a level read later can miss it. `ALERT_N` may be polled, since U2's latched alert holds Q1 off until DIAG_ALRT is read (step 7). Then read DIAG_ALRT. After a bus voltage jump this is what keeps Q1 off.
    **Retry automatically only after an overload:** DIAG_ALRT shows SHNTOL (bit 6), neither BUSOL (bit 4) nor BUSUL (bit 3), and `FAULT_N` did not go low. In every other case leave the channel off until the
    operator or the system decides, because `FAULT_N` looks the same after a short and after a bus voltage fault. A retry waits until Q1 has cooled, is limited to a few tries, and starts from step 1.
 7. **Never read DIAG_ALRT while `EN` is high**, not even to poll for new data. The read releases a latched alert and Q1
@@ -232,25 +231,26 @@ at the 10 Hz setting below, where noise is lowest.
 
 ## Open Risks
 
+- **A shorted channel can turn itself back on, and firmware must stop it (E).** At a low bus the short can pull `BUS_IN` below the undervoltage turn-off, up to 9.28 V, before the fast trip acts. U1 then turns off, and on again once the bus
+  is back: into the short, and with U2 at its slower telemetry setting. Q1 can fail unless `EN` goes low in time (step 6). 129 µs from `FAULT_N` is always early enough. The interrupt is required, not optional.
 - **Do not start into full load above 39 V (E).** With a constant 6 A load and 200 µF, Q1 leaves its safe operating area just above 39.5 V.
   The specified bus ends at 37.8 V, but U1 can still turn on up to 43.67 V. A resistive load passes to 45 V.
 - **After a bus voltage jump the channel can still turn itself back on.** U2 latches only if one bus conversion finds `BUS_OUT` below 9.9 V or above 38.5 V. If U1 cuts off first and the load
   leaves `BUS_OUT` between the two, it does not latch, however long the fault lasts. When the bus returns, U1 turns Q1 on, cannot see a short during the ramp, and U2 is still at its slower telemetry
   setting. This is accepted: there is no hardware latch, so **firmware step 6 is required, not optional**.
-- **The bus alert has 0.7 V of room at the lowest bus.** Whether a cable short on another channel can pull `BUS_OUT` that low for a whole conversion is not analyzed.
+- **The bus alert has 0.7 V of room at the lowest bus.** A dip caused by another channel can trip it, and then U2 latches the channel off.
 - **Load cable length: an assumption, not a hard limit.** The cable-short results assume at least 12 ft of closely spaced heavy
   wire, estimated at 1.56 µH and 24 mΩ. A shorter cable works normally, but a short at its far end is harsher.
-  They still hold at 9 ft. At 6 ft it can trip other channels, and at 3 ft the current into U2 through R13 passes its
+  Everything still holds at 6 ft. At 3 ft the current into U2 through R13 passes its
   5 mA rating **(E)**.
 - **The `BUS_IN` capacitors are not optional.** Without them the supply cable's inductance drives `BUS_IN` past the ratings of U2, Q1 and U1
-  when a short is cut off. With one pair on the bus it peaks at 41.4 V **(E)**, for 1 to 16 channels and one cable short at a time. Their part number is not chosen yet.
-- **A cable short can still trip other channels on overvoltage.** That peak is above the lowest overvoltage threshold, so with the bus near
-  37.8 V they can turn off. Then either the bus alert of U2 latches them off, or U1 turns them back on by itself once the bus falls to its release level. Which one happens is not analyzed.
-  Firmware step 6 covers both.
+  when a short or an overload is cut off. With them it peaks at 48.3 V **(E)**, with one fault at a time and every other channel turning off in the same moment, up to 40 A in total. That assumes a supply cable of at most 5 ft, 3 µH. The 50 V rating is reached at 4.1 µH, about 6.8 ft of loosely spaced wire. Their part number is not chosen yet.
+- **The accuracy limits are missed by a hair (`CUR-ERR-BOL`, `PWR-ERR-BOL`).** The limits are 0.5 % current and 0.75 % power. At −6 A the worst case is 0.5005 % and 0.767 % **(E)**; at +6 A the power error is 0.757 %. U2's nonlinearity has only a typical figure and is not counted for current:
+  it could add 0.04 %.
 - **Do not plug the supply in live.** The cable and the capacitors can ring to nearly twice the supply voltage. Not analyzed.
 - **D1 surge current.** The 140 A peak **(E)** is above its 100 A rating, which is for a much longer 8.3 ms pulse. The energy is
   within its rating.
-- **R10 pulse energy has no guaranteed limit.** The worst overload puts 23 mJ into R10 in 1.4 ms, a cable short 0.24 mJ **(E)**.
+- **R10 pulse energy has no guaranteed limit.** The worst overload puts 23 mJ into R10 in 1.4 ms, a cable short 0.52 mJ **(E)**.
   Vishay's [online calculator](https://www.vishay.com/en/resistors/power-metal-strip-calculator/) allows 102 mJ for a single pulse
   into an already hot R10 **(E)**. Its datasheet gives no figure, and repeated pulses are not covered: let R10 cool between retries.
 - **Aging.** R10's life-test limit allows the current error to reach ±13 %. Recalibrate if long-term accuracy matters.
@@ -264,13 +264,14 @@ at the 10 Hz setting below, where noise is lowest.
 - Turn on into a shorted output, at a low bus voltage first. `ALERT_N` must go low within 129 µs of the current passing 10 A **(E)**. The datasheet's
   planning figure is 76 µs, not a maximum.
 - Short a load cable. U1 must turn Q1 off within 4 µs of the current passing its trip level: that limit is specified with nothing
-  on the TMR pin, and R8 stays fitted there. Check that the other channels stay on.
+  on the TMR pin, and R8 stays fitted there. Other channels may turn off. Repeat at the lowest bus voltage you will use, and check that every channel whose `FAULT_N` went low stays off.
 - Leave a channel on for 10 s. `PGOOD_N` must stay low while U1 tops up C1.
 
 ## Changelog
 
 | Version | Date | Change |
 |---|---|---|
+| 1.14 | 2026-12-31 | A channel no longer has to ride through a fault on another one: it may turn off safely. The board must provide 300 µF on BUS_IN, not 200 µF, with at most 5 ft of supply cable. Firmware must take EN low within a stated time of FAULT_N. The accuracy limits are missed by a hair once every offset is counted (Open Risks). The V3V3 supply current is stated, at most 5.2 mA per channel. No part or connection of the block changed |
 | 1.13 | 2026-12-30 | Requirements cut to the 13 needs a user fails without (readings, trip levels, no false trips, turn-on into its load, the host's enable); FET, TVS, divider and rating limits are now checks and the power error, OV release and bus-limit order specifications, analyzed and gated as before |
 | 1.12 | 2026-12-26 | Coverage list only: the separate AC peak entry for the 0603 capacitors is gone, because their rated voltage already limits the peak; no part, value or connection changed |
 | 1.11 | 2026-12-26 | Symbols on the sheet redrawn from the library's own drawings, made from the datasheets; no part, value or connection changed |

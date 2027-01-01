@@ -1,5 +1,5 @@
 {
- "inputs": "457603b9279c3bc3",
+ "inputs": "08415545f1c382a8",
  "rows": {
   "ASE-50.000MHZ-LR-T:aging": "fd27ec4c391d",
   "ASE-50.000MHZ-LR-T:c_load": "6ab74aac5890",
@@ -224,8 +224,8 @@
    "value": 9.913e-09,
    "rows": 1,
    "below": {
-    "factor": 0.5322,
-    "edge": 5.276e-09,
+    "factor": 0.5283,
+    "edge": 5.237e-09,
     "fails": [
      "CHASSIS-ESD"
     ],

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{block}} safe region</title>
+<meta name="claude:search" content="The worst-case safe region of a circuit block. Drag the design point across a map of two needs, such as input voltage and load step, and read what gives way first. Buttons add or drop parts and redraw the region; bars show how far every need can go. Also: trade-off map, design space, operating envelope.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0f1e,#eef1ff);--soft:light-dark(#50576d,#a9b1cc);--strip:light-dark(#1240e0,#1a3fc4);--safe:light-dark(#1240e0,#3d66ff);--out:light-dark(#e6e9f2,#1b2136);--line:light-dark(#c3c9da,#39415f);--bad:light-dark(#c8320a,#ff8a5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--strip);color:#fff;padding:18px max(4vw,16px)}
+header p{margin:0;font-size:14px}
+h1{font:600 clamp(28px,4.4vw,46px)/1.08 "Space Grotesk",sans-serif;margin:4px 0 6px;min-height:1.08em;max-width:24em}
+#sub{font-size:16px;min-height:3em;max-width:70ch}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px}
+h2{font:600 20px/1.2 "Space Grotesk",sans-serif;margin:0 0 10px}
+#pick{display:flex;flex-wrap:wrap;gap:8px 14px;margin-bottom:10px}
+label{font-size:14px;color:var(--soft);flex:1 1 200px}
+select{display:block;width:100%;height:44px;font:16px Inter,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:0 8px}
+#box{position:relative;touch-action:none;cursor:crosshair}
+#box:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--bad);outline-offset:2px}
+canvas{display:block;width:100%;height:clamp(320px,52vh,520px)}
+.tag{position:absolute;transform:translate(-50%,-50%);font-size:14px;line-height:1.25;max-width:150px;text-align:center;pointer-events:none}
+#safe{color:#fff;font-weight:600}
+.dot{position:absolute;width:18px;height:18px;margin:-9px;border-radius:50%;pointer-events:none}
+#now{border:3px solid #fff;background:transparent;box-shadow:0 0 0 2px var(--ink)}
+#you{background:#fff;border:5px solid #0b0f1e;width:26px;height:26px;margin:-13px;box-shadow:0 0 0 2px #fff}
+#you.bad{border-color:var(--bad)}
+.ax{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);gap:8px;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+button{min-height:44px;padding:6px 14px;font:16px Inter,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:4px;cursor:pointer}
+button[aria-pressed=true]{background:var(--strip);border-color:var(--strip);color:#fff}
+.note{font-size:14px;color:var(--soft);margin:6px 0 24px}
+.need{display:block;width:100%;text-align:start;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 0}
+.need>span{display:flex;justify-content:space-between;gap:12px}.need b{font-weight:600;white-space:nowrap;flex:none}
+.need i{display:block;height:8px;background:var(--out);margin:6px 0 4px;position:relative}.need i u{position:absolute;inset:0 auto 0 0;background:var(--safe)}
+.need small{font-size:14px;color:var(--soft)}
+@media(max-width:760px){h1{min-height:2.16em}main{grid-template-columns:minmax(0,1fr)}canvas{height:340px}.tag{font-size:13px;max-width:110px}}
+</style></head><body>
+<header><p>{{block}}, worst case</p><h1 id="say" aria-live="polite"></h1><p id="sub"></p></header>
+<main><section><div id="pick"><label>Across<select id="ax"></select></label><label>Up<select id="ay"></select></label></div>
+<div id="box" tabindex="0" role="application" aria-label="Map of the two needs. Arrow keys move the design point."><canvas id="c"></canvas><div id="tags"></div><div class="dot" id="now"></div><div class="dot" id="you"></div></div>
+<div class="ax" id="xs"></div><p class="note" id="about"></p><button id="back">Back to the design</button></section>
+<section><h2>Change a part</h2><div class="chips" id="cases"></div><p class="note" id="gives"></p><h2>How far each need goes alone</h2><div id="needs"></div><p class="note">A full bar is a factor of three. Choose a row to put it on the map.</p></section></main>
+<script>{
+const T=/*DATA*/null,$=i=>document.getElementById(i),el=(t,s,c)=>{const e=document.createElement(t);if(s!=null)e.textContent=s;if(c)e.className=c;return e};
+const cv=$('c'),A=T.axes,N=A[0].at.length,R=T.rows,says=r=>R[r].name||R[r].id,low=t=>t[0].toLowerCase()+t.slice(1);
+let cs=0,x=T.start[0],y=T.start[1],p=null,drag=false;
+const fmt=(a,v)=>{const f=n=>String(+n.toPrecision(3));return a.unit==='degC'?f(v)+' °C':a.unit?(Math.abs(v)>=.1||!v?f(v)+' '+a.unit:Math.abs(v)>=1e-4?f(v*1e3)+' m'+a.unit:f(v*1e6)+' µ'+a.unit):v<1?f(v*100)+' %':f(v)};
+const grid=()=>{const a=Math.min(x,y),b=Math.max(x,y),m=T.maps.find(m=>m.case===cs&&m.x===a&&m.y===b);return(i,j)=>m.margins[x<y?j*N+i:i*N+j]};
+const gone=()=>new Set(T.cases[cs].fails.map(i=>R.findIndex(r=>r.id===i)));
+let g=grid(),skip=gone();
+const at=(u,v)=>{const fx=Math.min(Math.max(u,0),1)*(N-1),fy=Math.min(Math.max(v,0),1)*(N-1),i=Math.min(fx|0,N-2),j=Math.min(fy|0,N-2),s=fx-i,t=fy-j,q=[g(i,j),g(i+1,j),g(i,j+1),g(i+1,j+1)],w=[(1-s)*(1-t),s*(1-t),(1-s)*t,s*t],o=[];
+  for(let r=0;r<R.length;r++){if(skip.has(r))continue;let m=0,no=false;for(let k=0;k<4;k++){const z=q[k][r];if(z===null){if(w[k]>.001)no=true}else m+=z*w[k]}if(no||m<0)o.push(r)}return o};
+const u0=(a,v)=>(v-a.at[0])/(a.at[N-1]-a.at[0]),val=(a,u)=>a.at[0]+u*(a.at[N-1]-a.at[0]);
+const edge=(ax,dir)=>{const P=[...p];for(let k=0;k<400;k++){P[ax]+=dir*.0025;if(P[ax]<0||P[ax]>1)return null;const f=at(P[0],P[1]);if(f.length)return{u:P[ax]-dir*.0025,f}}return null};
+const place=(e,u,v)=>{e.style.left=u*100+'%';e.style.top=(1-v)*100+'%'};
+function verdict(){const f=at(p[0],p[1]),a=A[x],b=A[y],X=fmt(a,val(a,p[0])),Y=fmt(b,val(b,p[1]));
+  place($('you'),p[0],p[1]);$('you').className='dot'+(f.length?' bad':'');
+  $('say').textContent=f.length?says(f[0])+'.':'Everything holds here.';
+  let s=`${a.name} ${X}, ${low(b.name)} ${Y}. `;
+  if(f.length>1)s+='Also: '+f.slice(1).map(r=>low(says(r))).join('; ')+'.';
+  if(!f.length){const e=[[0,a],[1,b]].map(([k,q])=>[edge(k,q.side==='below'?-1:1),q]).filter(z=>z[0]);s+=e.length?'Next wall, about: '+e.map(([z,q])=>`${low(q.name)} ${fmt(q,val(q,z.u))} (${low(says(z.f[0]))})`).join('; or ')+'.':'No wall on this map in either direction.'}
+  $('sub').textContent=s}
+function draw(){const W=cv.clientWidth,H=cv.clientHeight,d=Math.min(devicePixelRatio||1,2);if(!W)return;cv.width=W*d;cv.height=H*d;const k=cv.getContext('2d'),css=getComputedStyle(document.documentElement),pick=n=>{const e=el('i');e.style.color=`var(${n})`;document.body.append(e);const c=getComputedStyle(e).color;e.remove();return c};
+  k.scale(d,d);k.fillStyle=pick('--out');k.fillRect(0,0,W,H);k.fillStyle=pick('--safe');
+  const st=3,sum={},ok=[0,0,0];
+  for(let j=0;j<H;j+=st)for(let i=0;i<W;i+=st){const u=(i+st/2)/W,v=1-(j+st/2)/H,f=at(u,v);if(!f.length){k.fillRect(i,j,st+.3,st+.3);ok[0]++;ok[1]+=u;ok[2]+=v}else{const o=sum[f[0]+(f.length>1?'+':'')]??=[0,0,0,f[0],[]];if(f.length===1){o[0]++;o[1]+=u;o[2]+=v;o[4].push(u,v)}}}
+  const all=(W/st)*(H/st),t=$('tags');t.replaceChildren();
+  if(ok[0]>all*.05){const e=el('div','Holds','tag');e.id='safe';place(e,ok[1]/ok[0],ok[2]/ok[0]);t.append(e)}
+  for(const o of Object.values(sum))if(o[0]>all*.03){let b=[9];const cu=o[1]/o[0],cv2=o[2]/o[0];for(let q=0;q<o[4].length;q+=2){const D=(o[4][q]-cu)**2+(o[4][q+1]-cv2)**2;if(D<b[0])b=[D,o[4][q],o[4][q+1]]}let l=b[1],r=l;const v=Math.min(Math.max(b[2],.09),.91);while(l>0&&at(l-.01,v).includes(o[3]))l-=.01;while(r<1&&at(r+.01,v).includes(o[3]))r+=.01;const w=(r-l)*W-12;if(w<56)continue;const e=el('div',says(o[3]),'tag');e.style.width=Math.min(w,150)+'px';place(e,(l+r)/2,v);t.append(e)}
+  place($('now'),u0(A[x],A[x].value),u0(A[y],A[y].value));verdict()}
+function side(){const c=T.cases[cs];$('needs').replaceChildren(...A.map((a,n)=>{const e=c.edges[n],b=el('button',null,'need'),s=el('span'),i=el('i'),f=el('u'),k=e.factor?Math.max(e.factor,1/e.factor):3;
+  s.append(el('span',a.name+(a.kind==='assumption'?' (assumed)':'')),el('b',e.factor?(a.side==='below'?'down to ':'up to ')+fmt(a,a.value*e.factor):'past '+fmt(a,a.value*(a.side==='below'?1/3:3))));
+  f.style.width=Math.min(Math.log(k)/Math.log(3),1)*100+'%';i.append(f);b.append(s,i,el('small',`now ${fmt(a,a.value)}`+(e.factor?', then: '+e.fails.map(q=>{const r=R.findIndex(z=>z.id===q);return r<0?q:low(says(r))}).join(', '):'')));b.onclick=()=>{if(n===y)return;x=n;reset()};return b}));
+  $('gives').textContent=c.fails.length?'Gives up: '+c.fails.map(i=>low(says(R.findIndex(r=>r.id===i)))).join(', ')+'. Everything else is still judged.':cs?'Gives up nothing the analysis judges.':['This is the design as it is.',T.flat.length?'Moves no wall: '+T.flat.join('; ')+'.':'',T.never.length?'Does not meet the requirements: '+T.never.join('; ')+'.':''].join(' ')}
+function reset(keep){if(!keep)p=null;$('ax').value=x;$('ay').value=y;g=grid();skip=gone();p??=[u0(A[x],A[x].value),u0(A[y],A[y].value)];
+  $('xs').replaceChildren(el('span',fmt(A[x],A[x].at[0])),el('span',A[x].name+' →'),el('span',fmt(A[x],A[x].at[N-1])));
+  $('about').textContent=`Up: ${low(A[y].name)}, ${fmt(A[y],A[y].at[0])} to ${fmt(A[y],A[y].at[N-1])}. The ring is the design as it is. Every other need stays as designed, at its worst. Each of the ${N} × ${N} grid points is a full worst-case run, with straight lines between them. The map knows only what the analysis judges: layout, cost and noise are yours.`;
+  for(const b of $('cases').children)b.setAttribute('aria-pressed',b.dataset.c==cs);side();draw()}
+for(const s of['ax','ay'])$(s).append(...A.map((a,i)=>{const o=el('option',a.name);o.value=i;return o}));
+$('ax').onchange=e=>{const n=+e.target.value;if(n===y)y=x;x=n;reset()};$('ay').onchange=e=>{const n=+e.target.value;if(n===x)x=y;y=n;reset()};
+$('cases').append(...T.shown.map(n=>{const b=el('button',T.labels[n]);b.dataset.c=n;b.onclick=()=>{cs=n;reset(true)};return b}));
+const move=e=>{const r=$('box').getBoundingClientRect();p=[Math.min(Math.max((e.clientX-r.left)/r.width,0),1),Math.min(Math.max(1-(e.clientY-r.top)/r.height,0),1)];verdict()};
+$('box').onpointerdown=e=>{drag=true;$('box').setPointerCapture(e.pointerId);move(e)};$('box').onpointermove=e=>drag&&move(e);$('box').onpointerup=$('box').onpointercancel=()=>drag=false;
+$('box').onkeydown=e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(!d)return;e.preventDefault();p=p.map((q,i)=>Math.min(Math.max(q+d[i]*.02,0),1));verdict()};
+$('back').onclick=()=>{cs=0;reset()};
+reset();const ro=new ResizeObserver(draw);ro.observe($('box'));new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',draw);
+}</script></body></html>

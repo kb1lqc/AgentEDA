@@ -869,9 +869,9 @@ Here: `HighSideSwitchMonitor`, a high-side switch and power monitor on one shunt
   PASS VSENSE-HEADROOM: margin 113.9 mV
   PASS INA-TJ: margin 78.99 degC
   ...
-  PASS TURNON-SOA-25: margin 0.3341
+  FAIL CUR-ERR-BOL: margin -4.696e-06
   ...
-PASS: HighSideSwitchMonitor 58 of 58 requirements met; <repo>/out/report/HighSideSwitchMonitor.md
+FAIL: HighSideSwitchMonitor 10 of 11 requirements, 42 of 42 checks and 5 of 6 specifications met; <repo>/out/report/HighSideSwitchMonitor.md
 ```
 `out/report/<Block>.md` has a table of limits, worst margins and results, then per requirement the inputs ranked by
 how far they move the margin, each with its library row and review state (`reviewed` / `unreviewed`). `eda.review list
@@ -945,7 +945,7 @@ Without one of them nothing is written and the gates fail, and they fail on a bl
 .venv/bin/python -m eda.readme HighSideSwitchMonitor
 TYPED | line 14: 12 ft
 ...
-PASS: wrote blocks/HighSideSwitchMonitor/README.md, blocks/HighSideSwitchMonitor/ANALYSIS.md; 0 to write, 61 typed numbers to check
+PASS: wrote blocks/HighSideSwitchMonitor/README.md, blocks/HighSideSwitchMonitor/ANALYSIS.md; 0 to write, 56 typed numbers to check
 ```
 `TODO` and `PORT` lines (a sheet port the text never names) are work left; `TYPED` lines are numbers typed into the prose,
 to be looked at: a constant with a source, or something that should be a tag. The tags:
@@ -1015,14 +1015,14 @@ For every number a block rests on that nobody guarantees, the value at which a r
 ESTIMATE, and every datasheet row the analysis reads that prints a typical value and no limit (the rows of one graph move together).
 ```
 .venv/bin/python -m eda.breakpoints LM65635Buck3V3
-question | fc_frac | below | edge 0.05018 | fc_frac: can it really be lower than 0.05018? Then VOUT-STEP-MAX fails. The analysis takes 0.1: ASSUMPTION: ...
+question | fc_frac | below | edge 0.05964 | fc_frac: can it really be lower than 0.05964? Then VOUT-STEP-MAX fails. The analysis takes 0.1: ASSUMPTION: ...
 ...
 LM65635Buck3V3: worked out; 11 assumptions, 7 edges, 5 open for the engineer; wrote BREAKPOINTS.md
 ```
 Each is moved alone, from a fifth to five times its value. An edge nearer than a factor of two is a question; one that is further is listed; no edge at all means no attention. `breakpoints.json` keeps the result with a hash of what
 it rests on: the analysis, design values, limits and the numbers of the rows read, but not notes or marks. It is worked out again only when one of those changed: seconds for most blocks, several minutes for HighSideSwitchMonitor.
 ```
-.venv/bin/python -m eda.breakpoints judge LM65635Buck3V3 fc_frac below measure --edge 0.05018 --why "the datasheet guarantees no loop speed" --who <login>
+.venv/bin/python -m eda.breakpoints judge LM65635Buck3V3 fc_frac below measure --edge 0.05964 --why "the datasheet guarantees no loop speed" --who <login>
 .venv/bin/python -m eda.breakpoints measured LM65635Buck3V3 fc_frac below 0.08 --how "load step, three boards, 0 and 70 degC" --who <login>
 .venv/bin/python -m eda.breakpoints --check
 ```
@@ -1035,10 +1035,10 @@ came closer than was judged), `BROKEN` (measured past the edge; fails the gate),
 ```
 .venv/bin/python -m eda.contract                  # the library's blocks, joined by port name
 .venv/bin/python -m eda.contract <board folder>   # a board's blocks, joined by its nets, repeated blocks counted
-NOT STATED | V3V3 | current | HighSideSwitchMonitor does not say how much it draws
+OK | V3V3 | current | 510 mA for DP83826EthernetPort, HighSideSwitchMonitor, STM32H723Core, 3 A given
 OK | V3V3 | voltage | LM65635Buck3V3 gives 3.201 V to 3.399 V up to a 600 mA step; STM32H723Core was analyzed for 3.201 V to 3.399 V
 ...
-PASS: 11 lines, 0 fail, 0 at the edge, 4 not stated
+PASS: 7 lines, 0 fail, 0 at the edge, 0 not stated
 ```
 EDGE: outside what the block was analyzed for, inside its breaking point. SOURCE: what a supply from outside has to stay within. A FAIL is a problem of `eda.board check` too.
 
@@ -1047,13 +1047,30 @@ EDGE: outside what the block was analyzed for, inside its breaking point. SOURCE
 ```
 .venv/bin/python -m eda.second brief LM65635Buck3V3                 # out/second/LM65635Buck3V3/: requirements, design values, part rows, TASK.md; no result, no equation
 .venv/bin/python -m eda.second compare LM65635Buck3V3 out/second/LM65635Buck3V3/report.json
-LOWER | COUT-EFF | ours 1.431e-05 | second 1.05389e-05 F | ...
-LM65635Buck3V3: 18 of 21 agree, 3 to settle
+LOWER | PG-STEP | ours 4.689e-05 | second 3.68821e-05 s | ...
+HIGHER | TON-MIN | ours 1.457e-07 | second 1.55258e-07 s | ...
+LM65635Buck3V3: 19 of 21 agree, 2 to settle
 .venv/bin/python -m eda.second resolve LM65635Buck3V3 TON-MIN --text "<which was wrong, and why>"
 .venv/bin/python -m eda.second status
 ```
 Give `TASK.md` to one fresh agent and nothing else. AGREE needs both margins within 5 % of the limit and 25 % of our margin. The pilot on this block took one agent about 176,000 tokens. `second.toml` holds the result; when one of our
 margins moves, that requirement alone is out of date, unless it now agrees.
+
+### What each need costs (eda.trade)
+
+How far each need can go, what gives way first, and which part pays for it: `/trade`. A need is a `[design]` number whose `[basis]` says "Parameter"; a choice is a count of parts (`n_...`) or a key listed under
+`[choices]` in the block's `trade.toml`, which also holds the plain names under `[names]`. Every answer is a run of the block's own analysis.
+```
+.venv/bin/python -m eda.trade LM65635Buck3V3 --quick       # the tables only: seconds
+| Highest input voltage | 37.8 V | up to 43.02 V, then CIN-EFF |
+| Largest load step | 1.5 A | up to 2.518 A, then VOUT-STEP-MAX |
+...
+| Output capacitors: 3 (now 5) | **VOUT-STEP-CORE (requirement), VOUT-STEP-MAX (spec), COUT-EFF (check)** | does not meet the requirements |
+| Output capacitors: 4 (now 5) | COUT-EFF (check) | Largest load step: up to 1.996 A, then VOUT-STEP-MAX (was up to 2.518 A, then VOUT-STEP-MAX); ... |
+.venv/bin/python -m eda.trade LM65635Buck3V3               # and the map, out/trade/LM65635Buck3V3/trade.html: minutes
+```
+`trade.html` is one file that needs no server: two needs across and up, the worst-case safe region, the design as a point to drag, and a button per part count. Each point of its 11 by 11 grid is a full run; between them it draws
+straight lines, so an edge on the map can differ a little from the table's. `not judged` means that no result depends on a count: never read it as "free". Nothing is committed and nothing is decided by it.
 
 ### Independent reviews (eda.peer)
 
@@ -1076,12 +1093,12 @@ number the changed values no longer describe; it does not fail the what-if.
 ```
 .venv/bin/python -m eda.report HighSideSwitchMonitor --design vbus_hi_v=48.0
   ...
-  FAIL TURNON-SOA: margin -0.3443
-  FAIL BUS-IN-PEAK: margin -1.147 V
+  FAIL TURNON-SOA (check): margin -0.3443
+  FAIL BUS-IN-PEAK (check): margin -8.496 V
   ...
-FAIL: HighSideSwitchMonitor what-if (vbus_hi_v = 48.0): 51 of 58 requirements met; nothing written
+FAIL: HighSideSwitchMonitor what-if (vbus_hi_v = 48.0): 8 of 11 requirements, 37 of 42 checks and 5 of 6 specifications met; nothing written
 ```
-At 37.8 V TURNON-SOA has 0.0601 of margin; at 48 V the turn-on breaks the FET's SOA and a cable short takes the bus past a rating.
+At 37.8 V TURNON-SOA has 0.0601 of margin; at 48 V the turn-on breaks the FET's SOA and cutting off a fault takes the bus past a rating.
 So the block as designed does not carry to a 48 V board.
 
 ### Rating coverage (eda.coverage)
@@ -1503,14 +1520,18 @@ GCM188R71A225KE02 | 2.2μF ±10% 10Vdc X7R
 1.2 V DC, 0.5 Vrms, 25 degC | TYPICAL 2.36 uF | +7.3% against nominal
 source | Murata SimSurfing, exported 2026-12-25, In Production; tolerance and temperature not included
 ```
-In Python (existing analyses do not read it; one opts in by calling it):
+In Python (an analysis opts in by calling it):
 ```python
 s = part.load("GCM188").select("2.2μF", "10Vdc", "X7R", "±10%")
 s.capacitance_at(1.2)          # Param(typ=...) with typ only, at the lowest AC level held (0.01 Vrms for most, see its cite)
+s.nominal_at(1.2)              # the same, scaled to a part of exactly 2.2 uF: put the tolerance on this one
 s.temperature_ratio(-40)       # Param(typ=0.7558...): capacitance at -40 degC over that at 25 degC, 0 V DC, lowest AC level
 s.temperature_rise(0.5, 1e6)   # Param(typ=...): self-heating in degC at 0.5 Arms and 1 MHz, a frequency the part has a curve at
 s.capacitance_at(1.2, ac=0.5)  # the curve at the page's preset AC level (0.5 or 1 Vrms, by part)
 ```
+The tolerance is stated around the nominal value at the maker's measuring level, and a typical curve need not start there: GCM32ER70J476KE19 reads 48.7 uF, so a -10 % part
+(42.3 uF) sits at 0.87 of its curve, not 0.9. `nominal_at` takes that out (the engineer's decision, 2026-12-31).
+
 `temperature_ratio` is a factor, not farads, because both curves already hold the low-ripple loss: multiply
 `capacitance_at` at its lowest AC level by it, once. The 0 V DC curve every
 part has makes that product an approximation on a biased part; `temperature_ratio(degC, volts)` reads a curve taken at that voltage,

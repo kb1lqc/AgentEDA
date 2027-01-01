@@ -5,19 +5,19 @@ Nobody guarantees the numbers on this page: they are assumptions, estimates, or 
 
 **7 edges, 5 open.** 4 more assumptions fail nothing anywhere from a fifth to five times their value.
 
-**All at once:** if every assumption below were off in its bad direction by the same factor, the block would pass up to 1.15 times. Beyond that `COUT-EFF` fails first.
+**All at once:** if every assumption below were off in its bad direction by the same factor, the block would pass up to 1.11 times. Beyond that `COUT-EFF` fails first.
 
 ## Edges, Nearest First
 
 | Assumption | Taken as | Passes down to / up to | Fails beyond | Answer |
 |---|---|---|---|---|
-| `GCM32E[GCM32ER70J476KE19]:c_dc_bias`: Capacitance under DC bias, TYPICAL (Murata SimSurfing export 2026-12-25, GCM32ER70J476KE19, c_dcbias_capacitance, 25 degC, 0.01 Vrms) | 28.32 uF | down to 24.59 uF | `COUT-EFF` | **open question** |
-| `eff_min`: ASSUMPTION: lowest efficiency at iout_max_a and vin_hi_v; the typical 36 V curve reads about 0.89 at 3 A (LM656x5-Q1 DS p.35, Fig 8-12, Auto mode, 25 degC; at 3 A Auto mode also runs at the fixed frequency) | 0.85 | down to 0.686 | `TJ-MAX` | **open question** |
+| `GCM32E[GCM32ER70J476KE19]:c_dc_bias`: Capacitance under DC bias, TYPICAL (Murata SimSurfing export 2026-12-25, GCM32ER70J476KE19, c_dcbias_capacitance, 25 degC, 0.01 Vrms) | 28.26 uF | down to 25.5 uF | `COUT-EFF` | **open question** |
+| `eff_min`: ASSUMPTION: lowest efficiency at iout_max_a and vin_hi_v; the typical 36 V curve reads about 0.89 at 3 A (LM656x5-Q1 DS p.35, Fig 8-12, Auto mode, 25 degC; at 3 A Auto mode also runs at the fixed frequency) | 0.85 | down to 0.6872 | `TJ-MAX` | **open question** |
 | `CKG57NX7R2A106M500JJ:c_dc_*`: Capacitance change at 10 V DC (curve) (DS p.1, DC Bias Characteristic graph, red line, read at 10 V) | 7 values of one graph | up to 1.25 times the assumed values | `CIN-EFF` | **open question** |
 | `XAL6060:variant.XAL6060-682ME.isat`: Saturation current, 30 % inductance drop (DS p.1, specification table, XAL6060-682ME_, Isat) | 9.2 A | down to 5.905 A | `L-SAT` | **open question** |
-| `fc_frac`: ASSUMPTION: loop crossover as a fraction of the switching frequency (OI-loop) | 0.1 | down to 0.05018 | `VOUT-STEP-MAX` | **open question** |
+| `fc_frac`: ASSUMPTION: loop crossover as a fraction of the switching frequency (OI-loop) | 0.1 | down to 0.05964 | `VOUT-STEP-MAX` | **open question** |
 | `CKG57NX7R2A106M500JJ:t_rise_*`: Self-heating at 1 A rms and 1 MHz (curve) (DS p.1, Ripple Temperature Rise Characteristics graph, green line (1 MHz), read at 1 A) | 3 values of one graph | up to 2.23 times the assumed values | `CIN-RMS` | not asked: more than a factor of two away |
-| `LM656x5-Q1:rth_jb`: Junction-to-board thermal resistance (DS p.7, 6.4 Thermal Information, Junction-to-board thermal resistance, RthetaJB) | 12 degC/W | up to 31.06 degC/W | `TJ-MAX` | not asked: more than a factor of two away |
+| `LM656x5-Q1:rth_jb`: Junction-to-board thermal resistance (DS p.7, 6.4 Thermal Information, Junction-to-board thermal resistance, RthetaJB) | 12 degC/W | up to 30.83 degC/W | `TJ-MAX` | not asked: more than a factor of two away |
 
 ## No Attention Needed
 

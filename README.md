@@ -108,6 +108,7 @@ written into a calculation, and never looked at again. AgentEDA finds them by sc
 
 - **`/challenge <Block>`** puts the open questions to you, nearest edge first. You answer *it holds*, with your reason, or *nobody knows*: then it becomes a test on the first board, with its
   pass limit already worked out. Enter the measured value, and every later design change is compared with it.
+- **`/trade <Block>`** draws the worst-case safe region of the design. Drag the design until something gives way, or take a part out and watch the region shrink: you see what each need costs, what you get for free, and which part pays for it.
 - **All at once.** One number says how far off *all* assumptions may be together before something fails.
 - **Between blocks.** Each block says what it gives and needs at its ports. The check compares what one block allows itself with what the next was analyzed for, and with the point at which that one breaks, and adds up the
   current of every copy on a board. Blocks that each pass alone can still fail together.
@@ -156,6 +157,7 @@ with a changelog of what changed and why. A board keeps its copies of the blocks
 | `/lifecycle [<request>]` | Lifecycle status, where a part is used, what changed in a block, revising, releasing (promotion only on your word) | either |
 | `/block-report <Block>` | Worst-case margin of every requirement of a block, the inputs that move them, and what is unreviewed | either |
 | `/challenge <Block>` | Asks you, for each number nobody guarantees, whether the real one can get past the value at which the block fails; records your answers | either |
+| `/trade <Block> [what you wonder]` | Shows how far each need can go, what gives way first and which part pays for it, as a map you move in; answers "could it give 5 A?" and "do I need this part?" | either |
 | `/grill-block <Block> [what it does]` | Interviews you about a new block, in rounds of numbered questions each with a recommended answer: its boundary and what it will not do, the operating envelope, which numbers are parameters so other boards can reuse it, each part's failure modes (e.g. MOSFET SOA in a soft start), and supply and manufacturing risks (single-source parts, lifecycle, lead time, assembly and test); ends with proposed requirements, written only on your approval | either |
 | `/grill-block-review <Block>` | Interviews you about an existing block: requirements that no longer make sense, unbounded inputs, missing failure modes, scope creep, board-specific values and supply or manufacturing risks; ends with an agreed list of changes, made only on your approval | either |
 | `/grill-board <Board> [what it does]` | Interviews you about a new board (blocks, repeats, power, connectors, processor pins), then draws its hierarchical KiCad schematic, writes its application note and sets up its GitHub repository. See [Boards](#boards) | either |

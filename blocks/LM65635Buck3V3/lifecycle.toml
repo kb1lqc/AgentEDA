@@ -56,3 +56,9 @@ n = 7
 date = "2026-12-31"
 text = "UVLO-FALL is now a specification: UVLO-RISE covers it, since the falling threshold is always below the rising one. The two 0.1 uF input capacitors (C_INHF) are now counted in the input ripple, input capacitor heating and effective input capacitance checks"
 hash = "b70f65569e87d67a366a00dea752a83292b94aad8669c170da04a8c914da819f"
+
+[[rev.change]]
+n = 8
+date = "2026-12-31"
+text = "Output accuracy is taken as ±1.5 % over input voltage and load, not ±1 %. Capacitor tolerance is taken around the nominal value. Every requirement is still met. No part or connection changed"
+hash = "cf98c9fd0ce20238deb687959961c2cb4df791e08eaf7b147ed4001c3e5d997f"

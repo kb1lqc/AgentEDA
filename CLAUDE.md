@@ -22,7 +22,7 @@ documented.
 ## Scripts first
 - A deterministic script does every step it can: `eda.newpart`, `eda.vendor`, `eda.fetch`, `eda.pkgdoc`, `eda.extract.*`,
   `eda.intake`, `eda.libdraw`, `eda.sheet_symbols`, `eda.step`, `eda.check`, `eda.review`, `eda.kicad`, `eda.lc`, `eda.report`, `eda.coverage`,
-  `eda.netcheck`, `eda.resistor`, `eda.figures`, `eda.readme`, `eda.simsurfing`, `eda.catalog`, `eda.peer`, `eda.block`, `eda.counted`, `eda.board`, `eda.breakpoints`, `eda.contract`, `eda.second`, `eda.gates`.
+  `eda.netcheck`, `eda.resistor`, `eda.figures`, `eda.readme`, `eda.simsurfing`, `eda.catalog`, `eda.peer`, `eda.block`, `eda.counted`, `eda.board`, `eda.breakpoints`, `eda.contract`, `eda.second`, `eda.trade`, `eda.gates`.
 - A repeatable step with no script gets one: write it in `eda/` with a test in `tests/`, stdlib only, then use it.
   Model judgement is for reading datasheet page images and deciding what a row means.
 - Before importing data for many parts, or writing a script that fetches, reduces or checks part data, load `library-data`.
@@ -38,7 +38,7 @@ documented.
   and is unreviewed until the engineer marks it. Never add `origin` by hand, and remove it when you rewrite the row.
 - X7R and X7S capacitance under DC bias comes from `parts/Murata/<Series>/simsurfing.csv` (`eda.simsurfing show`, `Selection.capacitance_at`, `.temperature_ratio`; docs/CLI.md
   section 19). It is Murata's TYPICAL curve: never a min or max, never "guaranteed"; tolerance and temperature go on top, once
-  each. A part marked not listed has no curve: never fill it in from a similar part. `eda.simsurfing fetch` uses Murata's
+  each, on `Selection.nominal_at` (the curve scaled to a part of nominal value). A part marked not listed has no curve: never fill it in from a similar part. `eda.simsurfing fetch` uses Murata's
   site: run it only when the engineer asks, never read the site's scripts or call its internal addresses, and
   never commit `docs/simsurfing/`.
 - What a script could not settle is a question, never a guess. Answer one that will come back as a rule
@@ -152,6 +152,7 @@ documented.
   give the edge and what fails there; never ask the engineer for a value nobody can know, and never offer the assumed one as if it were known. A `[design]` number you or anyone guessed says ASSUMPTION or ESTIMATE in its `[basis]`.
 - An answer to a breaking point is the engineer's decision, like a mark: `/challenge` shows the question, and you run `eda.breakpoints judge` or `measured` only for the answer they gave, as one plain command, with `--who` their
   login and their reason. Never write `judgement.toml` any other way. An open question stops a release, not other work.
+- "Could it do more?" and "do I need this part?" are answered by `eda.trade` (`/trade`), never from memory. Its result decides nothing: the engineer does. "Not judged" is not "free".
 - `contract.toml` names what a block gives and needs at its ports, by `[design]` key and never a number; `eda.contract` compares blocks, or a board's. NOT STATED is a question for the engineer.
 - Every block is analyzed a second time by a fresh agent that has not seen the first analysis (`eda.second brief`; one agent per block, never several at once without asking). The standing order for reviews covers that agent.
   Settle a difference by finding which of the two is wrong, from the page: never by moving one to the other, and never `resolve` one that needs the engineer's judgement.

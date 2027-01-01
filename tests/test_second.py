@@ -48,3 +48,7 @@ def test_compare_record_resolve_and_going_out_of_date(root, monkeypatch):
     assert second.problems(NAME, root) == ["B: our margin has moved since it was compared"]
     assert second.main(["resolve", NAME, "B", "--text", "the second one left out the ripple term"], root) == 0
     assert second.problems(NAME, root) == []
+    again = second.compare(NAME, {"block": NAME, "reviewer": "x", "results": [{"id": "A", "margin": 1.01}, {"id": "B", "margin": -1.0}]}, root)
+    second.write(NAME, {"date": "2026-12-31", "reviewer": "x"}, again, root)
+    second.main(["resolve", NAME, "B", "--text", "the second one left out the ripple term"], root)
+    assert second.compare(NAME, {"block": NAME, "reviewer": "x", "results": [{"id": "A", "margin": 1.01}, {"id": "B", "margin": -1.0}]}, root)[1]["resolved"]

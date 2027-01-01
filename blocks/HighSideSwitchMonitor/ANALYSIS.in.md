@@ -14,12 +14,10 @@ The math behind the numbers in the [README](README.md). [analysis.py](analysis.p
 | Slow trip | {{alert_lo:.1f}} to {{alert_hi:.1f}} A, within {{t_alert_run_ms:.1f}} ms | [Slow Trip](#slow-trip) |
 | Fast trip | {{trip_lo:.0f}} to {{trip_hi:.0f}} A, within {{t_off*1e6:.0f}} µs | [Fast Trip](#fast-trip) |
 | Cable short, peak current | {{i_far:.0f}} A | [Cable Short](#cable-short) |
-| Other channels' recharge current | {{i_other:.0f}} A | [Cable Short](#cable-short) |
-| Load current that survives another channel's short at 5 kHz | {{i_ok_5k:.1f}} A | [Cable Short](#cable-short) |
-| Cables shorter than 12 ft | Holds at 9 ft, not at 6 ft or 3 ft | [Cable Short](#cable-short) |
+| Cables shorter than 12 ft | Holds at 6 ft, not at 3 ft | [Cable Short](#cable-short) |
 | `BUS_IN` peak | {{most.BUS-IN-PEAK:.1f}} V | [BUS_IN Peak](#bus_in-peak) |
 | Q1 peak temperatures | {{most.FAULT-TJ:.0f}} to {{most.SHORT-ON-TJ:.0f}} °C | [Q1 Temperature](#q1-temperature) |
-| Longest `ALERT_N` delay in the first-board test | {{t_alert_max_us:.0f}} µs | [Q1 Temperature](#q1-temperature) |
+| Longest `ALERT_N` delay in the first-board test, and the firmware deadline after `FAULT_N` | {{t_alert_max_us:.0f}} µs | [Q1 Temperature](#q1-temperature) |
 | R10 pulse | {{e_over_mj:.0f}} mJ | [R10 Pulse](#r10-pulse) |
 | D1 and the U2 voltage input | {{i_far:.0f}} A, {{i_pin_ma:.2f}} mA | [Output Clamp](#output-clamp) |
 | Voltage window | Off between {{ov_off_lo:.2f}} and {{ov_off_hi:.2f}} V | [Voltage Window](#voltage-window) |
@@ -61,7 +59,7 @@ At {{design.i_design_a:g}} A that is {{t6:.0f}} °C and {{p6:.2f}} W, against th
 
 ## Slow Trip
 
-**Requirements:** `TRIP-MAX`
+**Requirements:** `TRIP-MAX`, `ALERT-RUN`
 
 U2 compares each shunt conversion with a fixed register limit, so the shunt and gain errors move the real trip current:
 
@@ -84,7 +82,7 @@ The conversion times include the slowest U2 clock. {{design.t_alert_extra_s*1e6:
 
 ## Fast Trip
 
-**Requirements:** none, the trip range feeds the sections below
+**Requirements:** `SC-TRIP-MIN`
 
 R5 sets the threshold voltage across R10. The datasheet gives limits at 28 kΩ and 140.5 kΩ, and a straight line in between bounds
 {{design.riscp_ohm*1e-3:g}} kΩ **(E)**:
@@ -106,11 +104,11 @@ The {{t_off*1e6:.0f}} µs turn-off is a datasheet limit, specified with nothing 
 
 ## Cable Short
 
-**Requirements:** `SC-TRIP-MIN`, `ALERT-RUN`, `FAULT-FAR-I`, `FAULT-CS`
+**Requirements:** `FAULT-FAR-I`, `FAULT-CS`
 
-A short at the end of a 12 ft load cable, bus at {{design.vbus_hi_v:g}} V, channel already carrying {{design.i_design_a:g}} A **(E)**.
+A short at the end of a 12 ft load cable, channel already carrying {{design.i_design_a:g}} A **(E)**.
 
-**Peak current.** The cable inductance limits how fast the current climbs. It keeps climbing for the {{t_off*1e6:.0f}} µs U1 needs after the highest
+**Peak current.** It is highest at the highest bus, {{design.vbus_hi_v:g}} V. The cable inductance limits how fast the current climbs. It keeps climbing for the {{t_off*1e6:.0f}} µs U1 needs after the highest
 fast trip:
 
 ```math
@@ -136,35 +134,31 @@ C_{BUS} \frac{dv_c}{dt} = i_s + n\,i_o - i \qquad v = v_c + ESR\,(i_s + n\,i_o -
 ```
 
 *v* is `BUS_IN`, *s* the supply, and *o* one of *n* other channels with its own cable and load capacitor. While the short lasts, the other
-channels feed it (*i*<sub>o</sub> positive). After the cut-off `BUS_IN` rises above their capacitors and current flows back into them: that is the recharge current.
+channels feed it (*i*<sub>o</sub> positive).
 
-It runs over every combination of 0 to {{cab_others:g}} other loads, 20 to {{design.cload_f*1e6:g}} µF each, supply cable {{design.l_supply_lo_uh:g}} to {{design.l_supply_hi_uh:g}} µH, `BUS_IN` capacitance ±{{design.cbus_tol*100:g}} %, ESR 0
-to {{design.cbus_esr_max_ohm*1e3:g}} mΩ, and strongest and weakest Q1. The worst result at each load cable inductance (loosely spaced wires have more):
+It runs at {{design.vbus_hi_v:g}} V, the worst for the results in the table, and at {{design.vbus_lo_v:g}} V, where the short lasts longer, over every combination of 0 to {{cab_others:g}} other loads, 20 to {{design.cload_f*1e6:g}} µF each, supply cable {{design.l_supply_lo_uh:g}} to {{design.l_supply_hi_uh:g}} µH, `BUS_IN` capacitance ±{{design.cbus_tol*100:g}} %, ESR 0
+to {{design.cbus_esr_max_ohm*1e3:g}} mΩ, and strongest and weakest Q1. The worst result at each load cable inductance (loosely spaced wires have more).
 
-| Cable | Peak current | On-time | Q1 peak | `BUS_IN` peak | Recharge, per channel |
-|---|---|---|---|---|---|
-| {{cab0_l:g}} µH | {{cab0_i:.0f}} A | {{cab0_t:.1f}} µs | {{cab0_tj:.0f}} °C | {{cab0_bus:.1f}} V | {{cab0_re:.1f}} A |
-| {{cab1_l:g}} µH | {{cab1_i:.0f}} A | {{cab1_t:.1f}} µs | {{cab1_tj:.0f}} °C | {{cab1_bus:.1f}} V | {{cab1_re:.1f}} A |
-| {{cab2_l:g}} µH | {{cab2_i:.0f}} A | {{cab2_t:.1f}} µs | {{cab2_tj:.0f}} °C | {{cab2_bus:.1f}} V | {{cab2_re:.1f}} A |
-| {{cab3_l:g}} µH | {{cab3_i:.0f}} A | {{cab3_t:.1f}} µs | {{cab3_tj:.0f}} °C | {{cab3_bus:.1f}} V | {{cab3_re:.1f}} A |
-| {{cab4_l:g}} µH | {{cab4_i:.0f}} A | {{cab4_t:.1f}} µs | {{cab4_tj:.0f}} °C | {{cab4_bus:.1f}} V | {{cab4_re:.1f}} A |
+| Cable | Peak current | On-time at {{design.vbus_hi_v:g}} V | Q1 peak | `BUS_IN` peak |
+|---|---|---|---|---|
+| {{cab0_l:g}} µH | {{cab0_i:.0f}} A | {{cab0_t:.1f}} µs | {{cab0_tj:.0f}} °C | {{cab0_bus:.1f}} V |
+| {{cab1_l:g}} µH | {{cab1_i:.0f}} A | {{cab1_t:.1f}} µs | {{cab1_tj:.0f}} °C | {{cab1_bus:.1f}} V |
+| {{cab2_l:g}} µH | {{cab2_i:.0f}} A | {{cab2_t:.1f}} µs | {{cab2_tj:.0f}} °C | {{cab2_bus:.1f}} V |
+| {{cab3_l:g}} µH | {{cab3_i:.0f}} A | {{cab3_t:.1f}} µs | {{cab3_tj:.0f}} °C | {{cab3_bus:.1f}} V |
+| {{cab4_l:g}} µH | {{cab4_i:.0f}} A | {{cab4_t:.1f}} µs | {{cab4_tj:.0f}} °C | {{cab4_bus:.1f}} V |
 
-Recharge current is highest with one other loaded channel, which then takes all of it. Q1 is hottest at {{l_hot:g}} µH, the longest on-time for which
+Q1 is hottest at {{l_hot:g}} µH, the longest on-time for which
 a weak Q1 is still held at its saturation current.
 
-**Do the other channels stay on?**
+**The other channels** may turn off when this happens. That is accepted: the bus dips and springs back, and their load capacitors recharge through them. They are cut off like any other channel, at far less current than the short itself.
 
-- Fast trip: {{design.i_design_a:g}} A load + {{i_other:.1f}} A recharge = {{i_peak_other:.1f}} A, below the lowest fast trip, {{trip_lo:.1f}} A.
-- Slow trip at 1 kHz or slower: the recharge averages {{avg_1k:.2f}} A over a {{w_1k_us:.0f}} µs conversion. {{design.i_design_a:g}} A plus that is below {{alert_lo:.2f}} A.
-- Slow trip at 5 kHz: it averages {{avg_5k:.2f}} A over {{w_5k_us:.0f}} µs, so the load must stay below {{alert_lo:.2f}} − {{avg_5k:.2f}} = **{{i_ok_5k:.1f}} A**.
+**Shorter cables.** Same model, with cable inductance and resistance scaled by length, closely spaced wires:
 
-**Shorter cables.** Same model, with cable inductance and resistance scaled by length:
-
-| Cable | Peak current | Q1 peak | Recharge, limit {{room_fast:.1f}} A | U2 voltage input, limit {{limit.VBUS-NEG-I*1e3:g}} mA |
-|---|---|---|---|---|
-| 9 ft | {{ft9_i:.0f}} A | {{ft9_tj:.0f}} °C | {{ft9_recharge:.1f}} A | {{ft9_pin:.2f}} mA |
-| 6 ft | {{ft6_i:.0f}} A | {{ft6_tj:.0f}} °C | **{{ft6_recharge:.1f}} A** | {{ft6_pin:.2f}} mA |
-| 3 ft | {{ft3_i:.0f}} A | {{ft3_tj:.0f}} °C | **{{ft3_recharge:.1f}} A** | **{{ft3_pin:.2f}} mA** |
+| Cable | Peak current | Q1 peak | U2 voltage input, limit {{limit.VBUS-NEG-I*1e3:g}} mA |
+|---|---|---|---|
+| 9 ft | {{ft9_i:.0f}} A | {{ft9_tj:.0f}} °C | {{ft9_pin:.2f}} mA |
+| 6 ft | {{ft6_i:.0f}} A | {{ft6_tj:.0f}} °C | {{ft6_pin:.2f}} mA |
+| 3 ft | {{ft3_i:.0f}} A | {{ft3_tj:.0f}} °C | **{{ft3_pin:.2f}} mA** |
 
 Bold is over the limit.
 
@@ -172,15 +166,23 @@ Bold is over the limit.
 
 **Requirements:** `BUS-IN-PEAK`
 
-Two cases, and the higher one counts **(E)**.
+Two cases **(E)**. The higher one counts, with the other channels on top.
 
-**Overload cut off.** The energy in the supply cable goes into the smallest `BUS_IN` capacitance, plus the voltage across its ESR:
+**Overload cut off.** The current in the supply cable cannot stop at once. It rings into the smallest `BUS_IN` capacitance while the supply still pushes at the far end. Without damping, which ESR would add:
 
 ```math
-V_{pk} = \sqrt{V_{BUS}^2 + \frac{L_s I^2}{C_{BUS}}} + I \cdot ESR = \sqrt{ {{design.vbus_hi_v:g}}^2 + \frac{ {{design.l_supply_hi_uh:g}} \cdot {{trip_hi:.1f}}^2}{ {{cbus_lo_uf:.0f}} }} + {{v_esr:.2f}} = {{h_bus:.1f}}\ V
+V_{pk} = V_{BUS} + I \sqrt{\frac{L_s}{C_{BUS}}} = {{design.vbus_hi_v:g}} + {{trip_hi:.1f}} \sqrt{\frac{ {{design.l_supply_hi_uh:g}} }{ {{cbus_lo_uf:.0f}} }} = \mathbf{ {{h_bus:.1f}}\ V}
 ```
 
-**Cable short cut off.** The [model above](#cable-short) gives {{cab4_bus:.1f}} V. This case governs: **{{most.BUS-IN-PEAK:.1f}} V**, against a limit of {{limit.BUS-IN-PEAK:g}} V.
+**Cable short cut off.** The [model above](#cable-short) gives {{bus_short:.1f}} V.
+
+**The other channels turn off too.** Either peak is above their lowest overvoltage trip, {{ov_off_lo:.2f}} V. Their load current then also has nowhere to go but the capacitors. Worst: all of it at the same moment, {{design.i_fault_hi_a:g}} A, the highest supply limit:
+
+```math
+\Delta V = {{design.i_fault_hi_a:g}} \sqrt{\frac{ {{design.l_supply_hi_uh:g}} }{ {{cbus_lo_uf:.0f}} }} = {{h_others:.1f}}\ V
+```
+
+Together **{{most.BUS-IN-PEAK:.1f}} V**, against a limit of {{limit.BUS-IN-PEAK:g}} V. With 200 µF it would be {{bus_200:.1f}} V: too much.
 
 **Without the capacitors** only the channels' own bypass capacitors are left, {{cbyp_lo_nf:.0f}} nF each at {{design.vbus_hi_v:g}} V ([Bypass Capacitors](#bypass-capacitors)). The same model then gives {{bare_bus:.0f}} V, which destroys parts.
 
@@ -233,6 +235,9 @@ U2 ends it once the average over one {{t_conv_us:g}} µs conversion passes the s
 itself does, as its datasheet advises. The worst gate, Q1 and timing combination gives **{{most.SHORT-ON-TJ:.0f}} °C**. Run backwards to exactly {{limit.SHORT-ON-TJ:g}} °C, the
 same model allows U2 at most {{t_alert_max_us:.0f}} µs: the limit for the first-board test.
 
+**Firmware deadline.** A shorted channel that turned off on undervoltage turns on again once the bus is back. The {{t_alert_max_us:.0f}} µs above count from the current passing the slow trip. After a restart even a hot Q1 with the fastest gate does not conduct for the first {{t_gate_us:.0f}} µs, and its current then rises slowly, so the same
+{{t_alert_max_us:.0f}} µs counted from `FAULT_N` is on the safe side.
+
 ## R10 Pulse
 
 **Requirements:** none, Vishay guarantees no pulse limit
@@ -251,7 +256,7 @@ E_{max} = {{pulse25_mj:.0f}}\,mJ \cdot \frac{ {{design.shunt_pulse_rise_c:g}} - 
 
 This is a design tool, for one pulse, not a guaranteed limit.
 
-**Cable short.** The same energy, added up over the model's current: {{e_shunt_mj:.2f}} mJ.
+**Cable short.** The same energy, added up over the model's current, at the lowest bus, where the short lasts longest: {{e_shunt_mj:.2f}} mJ.
 
 ## Output Clamp
 
@@ -354,7 +359,7 @@ The limit is {{limit.EN-OFF:g}} V. All leakages at their maximum and both resist
 
 **Requirements:** `CBYP-MIN`
 
-C3 and C5 lose capacitance at DC voltage. Murata's typical curve gives {{cbyp_typ_nf:.0f}} nF for the {{design.cbyp_f*1e9:g}} nF part at {{design.vbus_hi_v:g}} V **(E)**. Lowest
+C3 and C5 lose capacitance at DC voltage. Murata's typical curve at low ripple, 0.01 Vrms, gives {{cbyp_typ_nf:.0f}} nF at {{design.vbus_hi_v:g}} V for a part that measures exactly {{design.cbyp_f*1e9:g}} nF without DC voltage at 1 Vrms **(E)**. Lowest
 tolerance and temperature factor on top:
 
 ```math
@@ -367,7 +372,7 @@ The limit is {{design.cbyp_min_f*1e9:g}} nF, which the U1 datasheet recommends a
 
 **Requirements:** `CUR-ERR-BOL`
 
-One gain calibration at {{design.cal_i_a:g}} A removes the fixed part of the shunt and gain errors. What is left at {{design.i_design_a:g}} A, before noise:
+One gain calibration at {{design.cal_i_a:g}} A removes the fixed part of the shunt and gain errors. What is left at −{{design.i_design_a:g}} A, before noise. Reverse current is the worst case: the calibration is at a positive current, so an offset adds instead of partly cancelling.
 
 | Source | Calculation | Error |
 |---|---|---|
@@ -375,10 +380,13 @@ One gain calibration at {{design.cal_i_a:g}} A removes the fixed part of the shu
 | R10 warms from {{t_cal_lo:g}} to {{t6:.0f}} °C | {{sh_tcr:g}} ppm/°C × the rise × {{k_r:.3f}} | {{ei_tcr:.3f}} % |
 | U2 gain drift, {{t_cal_lo:g}} to {{design.ta_max_c:g}} °C | datasheet drift × the rise | {{ei_gain:.3f}} % |
 | U2 offset and its drift | offset / (I × R10), less the part calibrated out | {{ei_vos:.3f}} % |
+| U2 offset change with bus voltage and `V3V3` | common-mode and supply rejection, calibrated at one end of the range and used at the other, times the calibration gain | {{ei_cm:.3f}} % |
 | Register step | {{i_lsb_ua:g}} µA at {{design.cal_i_a:g}} A and at {{design.i_design_a:g}} A | {{ei_lsb:.3f}} % |
 | **Sum, a hand check** | | **{{h_err_i:.3f}} %** |
 
 The {{k_r:.3f}} is there because the soldering shift can lower R10 without lowering its temperature change. The analysis searches every combination directly and gets **±{{err_i:.3f}} %**.
+
+**Not counted:** U2's nonlinearity, for which the datasheet has only a typical figure and does not say what it is a fraction of. Taken as a fraction of full scale it would add {{inl_i:.3f}} % **(E)**.
 
 **Aging** adds a resistance shift after calibration, up to R10's life-test limit. The same search then gives ±{{err_i_aged:.0f}} %.
 
@@ -403,15 +411,29 @@ No calibration. Worst case at {{design.vbus_lo_v:g}} V, where fixed errors weigh
 | Offset and its drift | {{ev_vos:.3f}} % |
 | R13 against the U2 input resistance, 800 kΩ to 1.2 MΩ | {{ev_zin:.3f}} % |
 | Register step | {{ev_lsb:.3f}} % |
+| Non-linearity and supply rejection, typical figures **(E)** | {{ev_typ:.3f}} % |
 | **Sum, a hand check** | **{{h_err_v:.3f}} %** |
 
 The analysis gives **±{{err_v:.3f}} %**. R13's nominal effect is removed by the reading factor 1 + {{design.r_vb_ohm*1e-3:g}} kΩ / 1 MΩ = {{k_vb:.5f}}.
 
-**Power** is the product of the two readings:
+**Power** is the product of the two readings, at +{{design.i_design_a:g}} A:
 
 ```math
 e_P = (1 + e_I)(1 + e_V) - 1
 ```
+
+## Logic Supply Current
+
+**Requirements:** `V3V3-I`
+
+The most the block draws from `V3V3`: U2, the pull-ups R3 and R7 with both outputs low, and U2 charging {{design.c_miso_f*1e12:g}} pF on `MISO` at every second clock. That is the load at which U2's timing
+is specified, so a real bus draws less. R11 and R14 are fed by the host through `EN`, not from `V3V3`.
+
+```math
+I = {{iq_ma:g}} + 2 \cdot \frac{ {{v33_hi:.3f}} }{ {{r_pu_lo_k:.3f}}\ k\Omega } + {{design.c_miso_f*1e12:g}}\,pF \cdot {{v33_hi:.3f}} \cdot \frac{ {{design.spi_hz*1e-6:g}}\ MHz }{2} = \mathbf{ {{i_v3v3_ma:.1f}}\ mA}
+```
+
+The leakage of U2's digital pins is a few microamps and is counted in the result. **(E)**: the supply current of U2 is guaranteed without SPI traffic only; the small extra current its datasheet plots with a running clock is not counted. The first charge of C6 at power-up is not.
 
 ## SPI Time
 

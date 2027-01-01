@@ -1,5 +1,5 @@
 # What HighSideSwitchMonitor promises at its ports (gives) and counts on there (needs), for eda.contract. No number stands here: each value
-# names a [design] key of topology.toml. A need without a value is not stated by the block yet: eda.contract says so on every board.
+# names a [design] key of topology.toml.
 
 [[needs]]
 port = "BUS_IN"
@@ -7,6 +7,18 @@ what = "voltage"
 unit = "V"
 low = "design:vbus_lo_v"
 high = "design:vbus_hi_v"
+
+[[needs]]
+port = "BUS_IN"
+what = "capacitance"
+unit = "F"
+low = "design:cbus_f"
+
+[[needs]]
+port = "BUS_IN"
+what = "capacitor ESR"
+unit = "ohm"
+high = "design:cbus_esr_max_ohm"
 
 [[needs]]
 port = "V3V3"
@@ -19,6 +31,7 @@ tol = "design:v3v3_tol"
 port = "V3V3"
 what = "current"
 unit = "A"
+high = "design:i_v3v3_max_a"
 
 [[needs]]
 port = "SCLK"

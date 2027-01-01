@@ -4,39 +4,41 @@
 date = "2026-12-31"
 reviewer = "fresh read-only agent"
 checked = [
-    "Y1 pin 1 name STBY (component.toml [[pin]] 1, library .kicad_sym, sheet lib_symbols copy, text and pin name): ASEseries.pdf p.5 pin table, pin 1 'Tri-State (STBY)' (rendered page)",
-    "Pin 1 open = oscillation, low (VIL < 0.3 x Vdd) = no oscillation / Hi-Z, high VIH >= 0.7 x Vdd = oscillation; matches the pin function text in component.toml: ASEseries.pdf p.2, Tri-state function (Stand-by) row (rendered page)",
-    "Y.1 is in topology.toml open list (line 259) and the sheet has a no_connect at (43.18, 158.75), which is Y1 at (50.8, 158.75) plus pin 1 at (-7.62, 0): wiring left open as the datasheet allows for oscillation: ASEseries.pdf p.2",
-    "Sheet note 'One oscillator clocks the PHY and the MCU. Pin 1 open = running.' agrees with ASEseries.pdf p.2; the note 'pin 1 open = ENHANCED mode' concerns U1, not Y1",
-    "No remaining 'EN' name for Y1 in topology.toml, requirements.toml, analysis.py, README.in.md/README.md, ANALYSIS.in.md/ANALYSIS.md or the part folder (grep); README and ANALYSIS do not mention the oscillator pin 1 function, so nothing contradicts the rename",
-    "Rename changes only the pin name: pin number, position, type (input) and unit unchanged in the git diff of the sheet and library symbol; eda.sheet_symbols DP83826EthernetPort prints 'PASS: 15 same'",
-    "tests/test_sheet_symbols.py and blocks/DP83826EthernetPort/test_DP83826EthernetPort.py: 39 passed",
-    "Change record n = 5 in lifecycle.toml describes the rename and says wiring unchanged, consistent with the diff",
+    "Selection.nominal_at (eda/part.py): scales the curve by nominal over its 0 V value; for GCM31BR72J103KWB1 the only curve held is 1 Vrms, 9.9147 nF at 0 V, so nominal_at(0) = 10 nF and nominal_at(194) = 5.201 nF (run)",
+    "Tolerance is stated at 25 degC, 1.0 +/-0.2 Vrms, no bias named, the level of the curve: GCM31B5C2E123FX01-00B-EN.pdf p.5, No. 17 (rendered; this is the series' C0G sheet, the library holds no X7R sheet for this thickness)",
+    "c_chassis: tolerance -10 % (catalog.csv) and X7R -15 % (component.toml tc_x7r) each applied once, on the nominal curve; both lower C and so raise the voltage, the worst corner",
+    "v_chassis: separate charge-balance integration at 0.1 V steps gives 194.3 V (196.7 V on the unscaled curve); analysis.py gives 194.5 V at its 0.5 V step, margin 435.5 V to 630 V",
+    "v_bleed: 101.6 V on one resistor against the 150 V v_limit row of ERJ-6ENF (run)",
+    "CHASSIS-ESD statement, ESTIMATE label, topology.toml bases of v_esd_v, c_esd_f, c_ch_f and c_ch_rated_v: consistent with analysis.py",
+    "Sheet note 194 V, README.md, ANALYSIS.md and the change 1.6 text against the analysis: agree. BREAKPOINTS.md edge factor 0.5283: separate integration gives 625.6 V, at the 630 V limit within the search step",
+    "eda.report: 2 of 2 requirements, 25 of 25 checks, 1 of 1 specifications met; block tests and tests/test_simsurfing.py pass; sheet diff is the one note",
+    "Not repeated: pins, straps, timing and other parts, unchanged since the last recorded design review",
+    "Figures redrawn after this review found them stale: eda.figures --check passes (13 figures, 0 problems), sheet.svg and jack.svg say 194 V, no figure says 197 V, all three carry the present sheet's sha256",
 ]
 risks = []
 
 [design.files]
 "requirements.toml" = "d7fbee15d147b86025ec052afead74bfcaef659f7b6a567b9ba2f0f1a5c53bed"
 "topology.toml" = "4a7fb609c4b0613e3b37d6f35730b965b9de07e736fa2352131145ed17d07fc3"
-"analysis.py" = "92b272660fa3a8b81bfcf35b3dad056d6132283dd329a194786997e205827256"
+"analysis.py" = "18d394439ccf297185a39097621fd50c9f1b48bdae1e6e38ba3bb53dada3f865"
 "test_DP83826EthernetPort.py" = "a4c8ae337d188516d5df292f0cfbfb8a6ed424891a48c6e5cf8b8b3489d934a6"
-"DP83826EthernetPort.kicad_sch" = "44ee3c03d0021a5f7d46253ef853c5b0978b455779ccdbd921fea38471670331"
+"DP83826EthernetPort.kicad_sch" = "320fbcac2d1fbf3fd013e420b10bcba368e4124ff958b2e5d7cebe7743330c30"
 
 [page]
-date = "2026-12-26"
+date = "2026-12-31"
 reviewer = "fresh read-only agent"
 checked = [
-    "README.in.md change (3D model sentence removed) against component.toml [model] and the .step file",
-    "README.md diff: version 1.1, Open Risks sentence, changelog line against netlist comparison",
-    "figures/*.svg not rendered on their own: no SVG renderer on this machine",
-    "redrawn J1 symbol: TD+/TCT/TD- and RD+/RCT/RD- transformers, 75 ohm from each cable-side centre tap to the common node, capacitor from that node to CHS_GND pin 8 (chokes, spare pairs, LEDs omitted on purpose): ARJM11 p.16, schematic 009",
-    "redrawn sheet: netlist (nets, pin numbers, names, types, values, footprints, fields) identical to HEAD; sheet rendered and reads cleanly",
-    "Figure 2 caption 'with its transformer' against the redrawn J1",
+    "Chassis charge balance and 194 V: the integral is v_chassis() of analysis.py on c_chassis(); eda.report margin 435.5 V to 630 V",
+    "Hand check 150 pF, 6.03 nF average, 194 V: readme_values.py c_avg and h_ch",
+    "'for a part of nominal value': the only curve of GCM31BR72J103KWB1, at 1 Vrms, starts at 9.915 nF and is scaled to 10 nF, so the capacitance rises and the voltage falls (197 to 194 V), as the changelog says",
+    "Tolerance stated at 1.0 Vrms, 1 kHz, the level of that curve: GCM31B5C2E123FX01-00B-EN.pdf p.5, item 17 (page image)",
+    "Redrawn jack figure and sheet note: 194 V, as README and ANALYSIS; no 197 V left outside the changelog; eda.figures --check and eda.readme --check pass",
+    "BREAKPOINTS.md link in the status line: file exists and matches what the sentence says",
 ]
 risks = []
 
 [page.files]
 "README.in.md" = "75d04ade48fca5a7055195b8c056d4e186cf673fb9cfde8e939fbb67996a75d5"
-"ANALYSIS.in.md" = "dbbdd8fbc2b1508f5068a7d21de52434fae11723ba2e62cc7574823a829e1316"
+"ANALYSIS.in.md" = "5c92856cbcf6ef347d5eb322294bde6c17623f939a7409c8b87701a907f952ce"
 "readme_values.py" = "6b97dde422369bd43db37ed36a9a2404256cab56e1c2e40477a191de6a088440"
 "figures/figures.toml" = "e259ae93de43bc65c0eee87c96ae1484b2304065410beb9d2df06a88b99f71c1"

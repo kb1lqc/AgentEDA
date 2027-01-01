@@ -307,14 +307,13 @@ Released item is frozen: if its content changes, `/lifecycle status` fails until
 ```
 > /block-report HighSideSwitchMonitor
 
-PASS: HighSideSwitchMonitor 58 of 58 requirements met.
-- TURNON-VMAX has 500 mV of margin: a start with 6 A of constant load is proven to 39.5 V, 39 V is asked for.
+FAIL: HighSideSwitchMonitor 10 of 11 requirements, 42 of 42 checks and 5 of 6 specifications met.
+- CUR-ERR-BOL misses its 0.5 % limit by 0.0005 % at -6 A; PWR-ERR-BOL follows it. Your decision: wider limits, or state them for forward current only.
+- TURNON-VMAX has 0.5 V of margin: a start into full load is proven to 39.5 V, and you ask for 39 V.
 - ALERT-START has 0.3013 A of margin: a full load plus the inrush current comes close to the slow trip.
-- SHUNT-ELEM-T (79.89 degC of margin) is an ESTIMATE: the datasheet gives no thermal resistance, so it comes from
-  the derating curve.
-- All 58 requirements are unreviewed; the report is at out/report/HighSideSwitchMonitor.md.
+- All 11 requirements are unreviewed; the report is at out/report/HighSideSwitchMonitor.md.
 - <n> input rows the analysis reads are not reviewed; the biggest movers are listed in the report.
-Next: /review for those rows, then /lifecycle when the block is ready.
+Next: decide the accuracy limits; then /challenge, /review for those rows, and /lifecycle when the block is ready.
 ```
 A new block starts in chat: you describe the circuit, Claude proposes the requirements (id, statement, limit, unit) and
 waits for your approval, then writes the analysis and its tests, runs them, and shows the margins. A requirement
@@ -361,15 +360,27 @@ Before you see any assumed value, Claude asks whether the real one can pass the 
 
 11 assumptions: 4 fail nothing whatever they are, 5 need your judgement. If all were off together in their bad direction, the block passes up to 1.15 times.
 
-❓ Q1 - Loop speed: can the control loop really be slower than 0.0502 of the switching frequency? Then a 1.5 A load step leaves +/-5 % (VOUT-STEP-MAX).
+❓ Q1 - Loop speed: can the control loop really be slower than 0.0596 of the switching frequency? Then a 1.5 A load step leaves +/-5 % (VOUT-STEP-MAX).
 ➡ Measure: the datasheet guarantees no loop speed. A load step on the first board shows it.
 
 > measure, the datasheet doesn't say
 
 [permission prompt: eda.breakpoints judge LM65635Buck3V3 fc_frac below measure ...]
-Recorded. It is on the first-board list: at least 0.0502, or VOUT-STEP-MAX fails.
+Recorded. It is on the first-board list: at least 0.0596, or VOUT-STEP-MAX fails.
 ```
 A later change that moves the edge past what you judged reopens the question, with your old reason beside it. A change that does not leaves your answer alone.
+
+### What a need costs
+
+Ask in plain words what you could have, or what you could leave out. The map is a page in which you drag the design until something gives way.
+```
+> /trade LM65635Buck3V3 do I need all five output capacitors?
+
+Four meet every requirement. The fifth holds only a check against TI's table of typical parts, and buys room: the largest load step may be 2.5 A with five and 2.0 A with four; you ask for 1.5 A.
+With three, 3.3 V dips too far when the processor's load steps.
+It rests on an assumption: the control loop may be as slow as 0.060 of the switching frequency with five, 0.075 with four. TI guarantees nothing.
+```
+Taking the part out is your decision; then Claude changes the block and has it reviewed again.
 
 ### A board from blocks
 

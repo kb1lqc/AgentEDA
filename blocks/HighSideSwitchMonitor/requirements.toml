@@ -44,13 +44,19 @@
 #   limit (1000 h at rated voltage; eda.resistor, stage aged), and TCR counts from 20 degC, where the tolerance is measured. The shunt is not
 #   part of this (OI-eol).
 # DECIDED 2026-12-24 BY THE ENGINEER: two trip levels. C_TMR (470 pF) removed, R_ISCP 100 kohm (was 13.3 kohm), i_alert_a 10 A (was 12 A),
-#   two 100 uF 63 V hybrid capacitors at the board input (the 200 uF the earlier analysis counted on was not on the board). Closes
-#   OI-other-channels: SC-TRIP-MIN and ALERT-RUN keep a 6 A channel on through a cable short on another one.
+#   two 100 uF 63 V hybrid capacitors at the board input (the 200 uF the earlier analysis counted on was not on the board). Closed
+#   OI-other-channels (superseded 2026-12-31: channels need not ride through).
 # DECIDED 2026-12-24 BY THE ENGINEER: R_EN_PD, 100 kohm from EN to GND (EN-OFF); C_VS and C_SRC 470 nF 0805, the same part as C_BST (were 100 nF 0603) for the
 #   capacitance lost to DC voltage (CBYP-MIN).
-# OPEN: OI-cbus (pick the two capacitors: tolerance and ESR against cbus_tol and cbus_esr_max_ohm); OI-tsc-rtmr (tSC max is printed with TMR
-#   open, R_TMR stays fitted: bench check); OI-other-ov (the BUS_IN peak of a cable short is above the lowest OV trip, so near vbus_hi_v
-#   it can turn other channels off, by BOVL (latched) or by the TPS48000 (back on by itself below the OV release)).
+# DECIDED 2026-12-31 BY THE ENGINEER: a channel need not ride through a fault on another one; it may turn off safely. The second analysis and two reviews had
+#   found one case after another in which it does not: recharge current past the fast trip at a low bus or with a thin cable (even with 600 uF, chosen for
+#   a few hours that day), undervoltage and overvoltage turn-off. SC-TRIP-MIN and ALERT-RUN lost their recharge terms. cbus_f is now sized by BUS-IN-PEAK
+#   alone: 200 uF fails it. 300 uF, the next step in 100 uF capacitors, is a proposal for the engineer to confirm.
+# KNOWN FAILS: CUR-ERR-BOL, PWR-ERR-BOL. Current error at -6 A is 0.0005 % over its limit and power error 0.007 % over, since the calibration gain is applied to
+#   every offset and the typical INL of the bus voltage is taken against full scale. For the engineer: accept wider limits, or state them for forward current only.
+# DECIDED 2026-12-31 BY THE ENGINEER: 0.25 % bus voltage error is a goal, not a need: VBUS-ERR-BOL is a specification, 0.3 %.
+# OPEN: OI-cbus (pick the capacitors: tolerance and ESR against cbus_tol and cbus_esr_max_ohm); OI-tsc-rtmr (tSC max is printed with TMR
+#   open, R_TMR stays fitted: bench check).
 # DECIDED 2026-12-23 BY THE ENGINEER: R_VB 3.01 kohm (cable short fed by the board's 200 uF, the supply's own output capacitor and
 #   the 200 uF at each of the other 15 loads).
 # DECIDED 2026-12-22 BY THE ENGINEER: R_VB 2.49 kohm (superseded) with VBUS-ERR-BOL 0.25 % and PWR-ERR-BOL 0.75 %; no coverage exclusions for the TVS;
@@ -154,13 +160,14 @@ unit = "V"
 
 [[req]]
 id = "SC-TRIP-MIN"
-statement = "Fast trip minimum (V(SCP) min with the RISCP error, highest shunt R, ESTIMATE) at or above the design current plus the highest recharge current that a cable short on another channel causes: a channel at the design current stays on"
+kind = "check"
+statement = "Fast trip minimum (V(SCP) min with the RISCP error, highest shunt R, ESTIMATE) above the highest slow trip: an overload is left to the INA229"
 limit = 0.0
 unit = "A"
 
 [[req]]
 id = "ALERT-RUN"
-statement = "Lowest INA229 ALERT trip with the channel on, at or above the design current plus the highest recharge current of a cable short on another channel, averaged over one shunt conversion, telemetry up to 1 kHz (ESTIMATE)"
+statement = "Lowest INA229 ALERT trip with the channel on, at or above the design current: a load within the rating never trips the channel"
 limit = 0.0
 unit = "A"
 
@@ -329,14 +336,15 @@ unit = "V"
 
 [[req]]
 id = "CUR-ERR-BOL"
-statement = "Calibrated load current error at +/-6 A, 0 to 70 degC, fraction of reading (one-point gain calibration)"
+statement = "Calibrated load current error at +/-6 A, 0 to 70 degC, fraction of reading (one-point gain calibration); INL, printed as a typical figure only, is not counted"
 limit = 0.005
 unit = ""
 
 [[req]]
 id = "VBUS-ERR-BOL"
-statement = "Load-side bus voltage error, 10.8 to 37.8 V, 0 to 70 degC, fraction of reading, no gain calibration, R_VB loading included after the fixed firmware factor"
-limit = 0.0025
+kind = "spec"
+statement = "Load-side bus voltage error, 10.8 to 37.8 V, 0 to 70 degC, fraction of reading, no gain calibration, R_VB loading included after the fixed firmware factor; INL and supply rejection at their typical figures (ESTIMATE)"
+limit = 0.003
 unit = ""
 
 [[req]]
@@ -423,7 +431,7 @@ unit = "A"
 [[req]]
 id = "BUS-IN-PEAK"
 kind = "check"
-statement = "BUS_IN peak when the highest overload current in the 5 ft supply lead, or the lead currents of a cable short with 0 to 15 other loads fitted, are cut off into the board capacitor (cbus_tol low, any ESR up to cbus_esr_max_ohm), within the VS bypass rated voltage"
+statement = "BUS_IN peak when the highest overload current in the 5 ft supply lead, or the lead currents of a cable short with 0 to 15 other loads fitted, are cut off into the board capacitor (cbus_tol low, any ESR up to cbus_esr_max_ohm), the supply still connected, and every other channel turns off at the same moment with i_fault_hi_a in total, within the VS bypass rated voltage"
 limit = "design:cbyp_rated_v"
 unit = "V"
 
@@ -473,3 +481,10 @@ id = "BUS-OV-RUN"
 statement = "Lowest BUS_OUT at which v_bovl_v trips, above the highest bus: a good bus never trips it"
 limit = "design:vbus_hi_v"
 unit = "V"
+
+[[req]]
+id = "V3V3-I"
+kind = "spec"
+statement = "Highest current drawn from V3V3, worst corner: INA229, both pull-ups held low, and MISO switching into c_miso_f on every second clock. What the host drives through EN, and the first charge of C_VS_MON, are not in it"
+limit = "design:i_v3v3_max_a"
+unit = "A"

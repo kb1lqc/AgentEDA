@@ -4,37 +4,41 @@
 date = "2026-12-31"
 reviewer = "fresh read-only agent"
 checked = [
-    "classification of all 21 rows against docs/BLOCK_ANALYSIS.md Method 1 and each statement against its req_ function",
-    "cinhf_one, cin, cin_share, cin_rise, req_cin_eff re-read; capacitances at 10.8, 20, 37.8 V run from analysis.py (GCM21B bias data from simsurfing.csv)",
-    "n_cinhf against roles C_INHF1, C_INHF2 (topology.toml, test)",
-    "eda.report: all 21 rows met; eda.counted: 0 findings; eda.coverage: 0 OPEN; block tests pass",
-    "schematic INPUT note against the new results; ANALYSIS.md Input Capacitors against analysis.py",
-    "datasheet pages not reopened: no datasheet row changed",
-    "ANALYSIS.md Input Capacitors regenerated: C_side 5.13 uF, C_IN 13.76 uF, I_RMS 1.492 A, T_rise 8.9 degC agree with analysis.py; cin_share_max refactor leaves eda.report results unchanged",
+    "±1.5 % over 5 to 65 V in, 0 A to full load, FPWM, typical application circuit with nominal parts, not production tested: lm65635-q1.pdf p.48, Table 8-7 and the text above it (page image)",
+    "Guaranteed 3.267 to 3.333 V, header VIN = 13.5 V, no load range on the row: lm65635-q1.pdf p.8 (page image)",
+    "Accuracy edge: own rerun of every req_ function over accuracy. VOUT-STEP-CORE passes at ±2.095 % and fails at ±2.098 %, prints as 2.1 %; at 2.1 % to 2.8 % it is the only row that fails",
+    "analysis.py docstring: accuracy named as an assumption, its source, the first row to fail and the README reference: true",
+    "Sheet notes 1.77 W, Tj 91 degC, 3.82 A, 136 and 104 uF against a run of analysis.py: 1.7733 W, 91.28 degC, 3.8226 A, 136.37 and 104.32 uF; same text in regulator.svg and sheet.svg",
+    "Old values (1.76 W, 137, 142, 105, 108 uF) searched in the block folder: only in the replaced review record peer.toml and in second.toml as the second analyst's own C_OUT",
+    "eda.report: every row met; eda.counted 0 findings; block tests pass. No requirement, part, value or connection changed since the earlier review, so wiring and other datasheet pages were not reopened",
+    "second.toml notes corrected since (finding closed): PG-VPU 103.5 % from 30 - 26.5841 V, PG-STEP 18 us below and 37 us margin from its own equation, TJ-MAX 1.77 W from its margin: each agrees with its recorded result; eda.second status: 0 open",
 ]
 risks = []
 
 [design.files]
 "requirements.toml" = "290e6e6191e6f52ce45471494dc8034fe3c425053ba7503c04019d50b7960720"
 "topology.toml" = "0f83213ee716428b37ed866fecd25b85176ac245ed69a77258fe89d0637a2539"
-"analysis.py" = "43e152aa35bd50ef3d60f58528bcd5b978dddccb049c6e0f86eecd37ba0ed591"
+"analysis.py" = "c288923a50d8d653afe79ff61d17a3f4833117ee24a0edaf0b09bf7ca12d5f09"
 "test_LM65635Buck3V3.py" = "e03b483ea4adb50a5db8761c62f7a238f5e33187a8eea8c5a9684c7a58e3bb2b"
-"LM65635Buck3V3.kicad_sch" = "ecb515abe33609de43e74d040faeedae86643a96b026ff47935fe4fdd3242727"
+"LM65635Buck3V3.kicad_sch" = "c6f193a5bbc4a6c1a1c2e9c955e4b837a48cd9260696586abc09085e0fa18fdb"
 
 [page]
 date = "2026-12-31"
 reviewer = "fresh read-only agent"
 checked = [
-    "Spread spectrum on every MODE/SYNC setting, off only with an external clock; GND and VCC are the ±5 % settings: lm65635-q1.pdf p.15 Table 7-2 (page image), p.17 7.3.5",
-    "Sweep 8.5 % and hop 2 %, both typical only, and their test conditions: lm65635-q1.pdf p.9 Dual Random Spread Spectrum rows (page image)",
-    "±5.25 % added to both ends: analysis.py SPREAD and FSW (lines 35 to 37); readme_values.py sweep_pct, hop_pct, spread_pct against the reviewed rows dfss1_lf_25c, dfss_hf_25c",
-    "'every result that depends on frequency': every frequency input in analysis.py is FSW",
-    "New sentence on the printed test conditions (sweep: Mode pin short to ground; hop: RMODE = 149.9 kΩ) and the (E) carry-over to MODE/SYNC high: lm65635-q1.pdf p.9; README.md regenerated text matches README.in.md",
+    "±1.5 % over 5 to 65 V in, 0 A to full load, FPWM, typical application circuit with nominal parts, not production tested: lm65635-q1.pdf p.48, Table 8-7 and the text above it (page image)",
+    "Guaranteed 3.267 to 3.333 V, header VIN = 13.5 V, no load range on the row: lm65635-q1.pdf p.8 (page image)",
+    "Accuracy edge: own rerun of every req_ function over accuracy. VOUT-STEP-CORE passes at ±2.095 % and fails at ±2.098 %, prints as 2.1 %; at 2.1 % to 2.8 % it is the only row that fails",
+    "Open Risks entry on output accuracy, each sentence, against p.48, p.8 and the rerun: true",
+    "readme_values.py acc_edge (accuracy plus the VOUT-STEP-CORE margin) gives 2.099 %, the direct rerun 2.097 %; acc_pct 1.5, acc_row_pct 1",
+    "README and ANALYSIS 1.6, 2.4, 3.6 %, 8.1 us, 104 uF, 1.77 W, 91 degC, 20 and 34 kHz against analysis.py and the notes in both figures: agree",
+    "eda.readme --check and eda.figures --check pass; README.md is what README.in.md renders to",
+    "Not reopened: datasheet pages behind sentences that did not change",
 ]
 risks = []
 
 [page.files]
-"README.in.md" = "c743073518b3a6d1ae1966dcbcb4ea695bffb35b4cc6c8df91ad4560f1cf1750"
-"ANALYSIS.in.md" = "dc589403cac9f3f122096086b208f53c55028a4da2ea05fcc4d4d79765ee05ad"
-"readme_values.py" = "e4c3028dfc11d6c49cca4b202d36b25b08c688ed790249f29e3d025fdc61e2e2"
+"README.in.md" = "4cf9a4544f78ac988cb88fbd8305ba2080edd116a899f2224a19f9ee4a2c494d"
+"ANALYSIS.in.md" = "9dcf9ba849ded59085921c65870ec9217657d4879dd1dbeca2e8e7b9c15b5058"
+"readme_values.py" = "812c13f415bcb2731816758e6c8bb074c0692f9339c92eaab64281e74f27e92b"
 "figures/figures.toml" = "7726d30a83e97ceaa2d9d7f3963943256750bb85ae438c60ed9d2f4918395453"

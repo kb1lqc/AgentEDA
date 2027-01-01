@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="236.6800mm" height="180.8000mm" viewBox="183.9200 11.2000 236.6800 180.8000">
-<title>DP83826EthernetPort: jack</title><desc>python -m eda.figures, sheet sha256 44ee3c03d0021a5f7d46253ef853c5b0978b455779ccdbd921fea38471670331</desc><rect x="183.9200" y="11.2000" width="236.6800" height="180.8000" fill="#FFFFFF" /><g style="fill:none;  stroke:#840000; stroke-width:0.1524; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
+<title>DP83826EthernetPort: jack</title><desc>python -m eda.figures, sheet sha256 320fbcac2d1fbf3fd013e420b10bcba368e4124ff958b2e5d7cebe7743330c30</desc><rect x="183.9200" y="11.2000" width="236.6800" height="180.8000" fill="#FFFFFF" /><g style="fill:none;  stroke:#840000; stroke-width:0.1524; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
 <path d="M10.0000 10.0000 L421.8000 10.0000 L421.8000 269.4000 L10.0000 269.4000 L10.0000 10.0000 " />
 <path d="M12.0000 12.0000 L419.8000 12.0000 L419.8000 267.4000 L12.0000 267.4000 L12.0000 12.0000 " />
 <path d="M210.0000 12.0000 L210.0000 10.0000 " />
@@ -3873,8 +3873,8 @@
 <path d="M394.9485 114.1024 L394.8881 114.0420 " />
 <path d="M394.8881 114.0420 L394.9485 113.9815 " />
 <path d="M394.9485 113.9815 L394.9485 114.1024 " />
-</g><text x="345.4400" y="116.0946" textLength="67.2703" font-size="1.6933" lengthAdjust="spacingAndGlyphs" text-anchor="start" opacity="0" stroke-opacity="0">C2 carries an 8 kV contact discharge: about 197 V on a 630 V part</text>
-<g class="stroked-text"><desc>C2 carries an 8 kV contact discharge: about 197 V on a 630 V part</desc>
+</g><text x="345.4400" y="116.0946" textLength="67.2703" font-size="1.6933" lengthAdjust="spacingAndGlyphs" text-anchor="start" opacity="0" stroke-opacity="0">C2 carries an 8 kV contact discharge: about 194 V on a 630 V part</text>
+<g class="stroked-text"><desc>C2 carries an 8 kV contact discharge: about 194 V on a 630 V part</desc>
 <path d="M346.5682 116.0261 L346.5078 116.0866 " />
 <path d="M346.5078 116.0866 L346.3263 116.1470 " />
 <path d="M346.3263 116.1470 L346.2054 116.1470 " />
@@ -4283,8 +4283,9 @@
 <path d="M392.0458 115.6632 L392.1667 115.6027 " />
 <path d="M392.1667 115.6027 L392.2272 115.5423 " />
 <path d="M392.2272 115.5423 L392.2877 115.4213 " />
-<path d="M392.7110 114.8770 L393.5576 114.8770 " />
-<path d="M393.5576 114.8770 L393.0134 116.1470 " />
+<path d="M393.3762 115.3004 L393.3762 116.1470 " />
+<path d="M393.0738 114.8166 L392.7715 115.7237 " />
+<path d="M392.7715 115.7237 L393.5576 115.7237 " />
 <path d="M394.8276 114.8770 L395.2509 116.1470 " />
 <path d="M395.2509 116.1470 L395.6743 114.8770 " />
 <path d="M397.2467 116.1470 L397.1257 116.0866 " />

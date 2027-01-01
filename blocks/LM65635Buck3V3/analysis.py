@@ -4,7 +4,8 @@ from eda.wca (min = worst margin, >= 0 passes).
 Datasheet numbers are read from the library (load(...).param(...)); every other number is in topology.toml [design] with its
 basis.
 
-ESTIMATES and ASSUMPTIONS: C_OUT is Murata's typical DC bias curve with tolerance and temperature on top; the loop crossover is
+ESTIMATES and ASSUMPTIONS: the +/-1.5 % output accuracy is TI's for its typical circuit with nominal parts, not production tested (the engineer's choice; VOUT-STEP-CORE
+fails first, at the accuracy README.md gives); C_OUT is Murata's typical DC bias curve with tolerance and temperature on top; the loop crossover is
 fc_frac of the switching frequency; the converter loss comes from an assumed efficiency and is all put in the regulator; its
 junction-to-board resistance and the inductor's current ratings are typical rows; the
 spread spectrum range is typical and added to both ends of the frequency tolerance; C_IN is TDK's typical DC bias and
@@ -31,7 +32,8 @@ SEL_INHF = load("GCM21B").select("0.1uF", "100V", "X7R", "+/-10%")
 RF = window(load("ERA-3AEB"), D["ta_min_c"], D["ta_max_c"], "aged").factor
 
 VIN = Param(min=D["vin_lo_v"], max=D["vin_hi_v"], unit="V")
-VOUT = reg.param("vout_3_3v_full")  # FB on GND: fixed 3.3 V
+_ACC = reg.param("sys_vout_3_3v_fpwm")  # FB on GND: fixed 3.3 V. +/-1.5 % over input voltage and load (engineer 2026-12-31), wider than the guaranteed +/-1 % at 13.5 V
+VOUT = Param(min=D["vout_nom_v"] * (1 + _ACC.min), typ=D["vout_nom_v"], max=D["vout_nom_v"] * (1 + _ACC.max), unit="V", ref=_ACC.ref, review=_ACC.review)
 SPREAD = (reg.param("dfss1_lf_25c").typ + reg.param("dfss_hf_25c").typ) / 2  # MODE/SYNC on VCC: always on, +/-5 % (DS p.15, Table 7-2); half of each typical range
 _F = reg.param("fsw3_fpwm_full")  # RT on VCC: 400 kHz
 FSW = Param(min=_F.min * (1 - SPREAD), typ=_F.typ, max=_F.max * (1 + SPREAD), unit="Hz")
@@ -59,8 +61,8 @@ def c_factors(sel):
 
 
 def cout():
-    """ESTIMATE: capacitance of all C_OUT at the output voltage: Murata's typical DC bias curve x tolerance x temperature."""
-    c = D["n_cout"] * SEL_OUT.capacitance_at(VOUT.max).typ
+    """ESTIMATE: capacitance of all C_OUT at the output voltage: Murata's typical DC bias curve for a nominal part x tolerance x temperature."""
+    c = D["n_cout"] * SEL_OUT.nominal_at(VOUT.max).typ
     lo, hi = c_factors(SEL_OUT)
     return Param(min=c * lo, typ=c, max=c * hi, unit="F")
 
@@ -73,7 +75,7 @@ def cin_one(vin):
 
 def cinhf_one(vin):
     """ESTIMATE: (lowest, highest) capacitance of one C_INHF at `vin`: Murata's typical DC bias curve x tolerance x temperature."""
-    c = SEL_INHF.capacitance_at(vin).typ
+    c = SEL_INHF.nominal_at(vin).typ
     lo, hi = c_factors(SEL_INHF)
     return c * lo, c * hi
 

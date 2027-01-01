@@ -6263,7 +6263,7 @@
 		)
 		(uuid "a3005483-8950-5717-8d84-56eec3c1d52b")
 	)
-	(text "Board: bond CHASSIS to the enclosure at the jack.\nC2 carries an 8 kV contact discharge: about 197 V on a 630 V part\n(estimate). R8 and R11 bleed it. C2 case 1206."
+	(text "Board: bond CHASSIS to the enclosure at the jack.\nC2 carries an 8 kV contact discharge: about 194 V on a 630 V part\n(estimate). R8 and R11 bleed it. C2 case 1206."
 		(exclude_from_sim no)
 		(at 345.44 113.03 0)
 		(effects

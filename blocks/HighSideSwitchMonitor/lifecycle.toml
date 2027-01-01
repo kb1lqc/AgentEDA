@@ -85,3 +85,9 @@ n = 13
 date = "2026-12-30"
 text = "Requirements cut to the 13 needs a user fails without (readings, trip levels, no false trips, turn-on into its load, the host's enable); FET, TVS, divider and rating limits are now checks and the power error, OV release and bus-limit order specifications, analyzed and gated as before"
 hash = "74c271e1588b4a20f23cecc56eb930a90351e6fc0f33b4220ac83f3e1a91b998"
+
+[[rev.change]]
+n = 14
+date = "2026-12-31"
+text = "A channel no longer has to ride through a fault on another one: it may turn off safely. The board must provide 300 µF on BUS_IN, not 200 µF, with at most 5 ft of supply cable. Firmware must take EN low within a stated time of FAULT_N. The accuracy limits are missed by a hair once every offset is counted (Open Risks). The V3V3 supply current is stated, at most 5.2 mA per channel. No part or connection of the block changed"
+hash = "8d48cbff9540ee544b93c23e7c6e6e369c9155cc9344682084d72494e2e66aaa"

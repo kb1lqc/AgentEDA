@@ -75,9 +75,9 @@ def v_strap_high(v3v3, r_f, r_pd, i):
 
 
 def c_chassis(v):
-    """Smallest chassis capacitance at v: Murata's typical curve, less tolerance and temperature."""
+    """Smallest chassis capacitance at v: Murata's typical curve for a nominal part, less tolerance and temperature."""
     p = SEL_CH.part
-    return SEL_CH.capacitance_at(v).typ * (1 + p.param("tolerance").min) * (1 + p.param("tc").min)
+    return SEL_CH.nominal_at(v).typ * (1 + p.param("tolerance").min) * (1 + p.param("tc").min)
 
 
 @cache

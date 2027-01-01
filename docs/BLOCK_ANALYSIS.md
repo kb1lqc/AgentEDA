@@ -34,7 +34,7 @@ Every block is analyzed this way and written up in this format. `blocks/HighSide
 8. **Find where it breaks.** A margin holds only if the assumptions do. `eda.breakpoints` moves each number that nobody guarantees until a requirement fails, and the engineer judges
    whether the real value can get there (`/challenge`). So every such number says ASSUMPTION or ESTIMATE in its `[basis]`; typical-only datasheet rows are found by script. Never hide one in `analysis.py`.
 9. **Say what the ports promise.** `contract.toml` names what the block gives and needs at each port another block uses; `eda.contract` compares them.
-10. **Analyze it twice.** A fresh agent derives every margin again from the requirements and datasheets without seeing the first analysis (`eda.second`). Where the two differ, one is wrong: find out which.
+10. **Analyze it twice.** (On HighSideSwitchMonitor this found a requirement that failed, after two reviews and 58 passing margins: a cable short had been judged at the highest bus only, and is worst at the lowest.) When fix after fix still leaves a case that fails, ask whether the requirement is needed: there it was not. A fresh agent derives every margin again from the requirements and datasheets without seeing the first analysis (`eda.second`). Where the two differ, one is wrong: find out which.
 11. **A failed requirement stays failed** until the design changes or the engineer changes the requirement.
 
 ## Documents

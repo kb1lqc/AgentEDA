@@ -1,0 +1,593 @@
+# Second analysis of HighSideSwitchMonitor, made without seeing the first (python -m eda.second). Not an engineer's review mark.
+date = "2027-01-01"
+reviewer = "fresh second analyst who has not seen the first analysis; its code rerun 2026-12-31 for 300 uF and the changed SC-TRIP-MIN, ALERT-RUN and BUS-IN-PEAK statements"
+
+[[result]]
+id = "VSENSE-HEADROOM"
+ours = 0.113937
+second = 0.11393
+unit = "V"
+state = "AGREE"
+equation = "0.9 x 163.84 mV - I x R(tol, solder heat, TCR, self heating)"
+corner = "70 degC, R high, +/-6 A"
+note = "Margin taken to 0.9 x range as the statement says, not to the 0.16384 V in the limit field. WSK2512 DS p.3 limit is +/-(0.5 % + 0.0005 ohm): on 5 mohm the offset alone is +/-10 %, so R spans about 4.42 to 5.58 mohm. Load life (+/-(1 % + 0.0005 ohm)) is not added."
+
+[[result]]
+id = "INA-TJ"
+ours = 78.9946
+second = 77.157
+unit = "degC"
+state = "AGREE"
+equation = "150 - (70 + 177.6 x P), P = V3V3 x (Iq max + SPI adder + MISO C V f) + ALERT sink"
+corner = "70 degC, 3.399 V, 10 MHz SPI"
+note = "RthJA typical (JEDEC board). All MISO switching loss put in the die."
+
+[[result]]
+id = "DIFF-SHORT"
+ours = 2.2
+second = 2.2
+unit = "V"
+state = "AGREE"
+equation = "40 - vbus_hi"
+corner = "bus 37.8 V"
+note = "A bus above 40 V (still below the OV trip) breaks it; so does lead ringing at the moment of opening."
+
+[[result]]
+id = "VIO-HIGH"
+ours = 0.102
+second = 0.102
+unit = "V"
+state = "AGREE"
+equation = "VS min + 0.3 - V3V3 max"
+corner = "VS 3.201 V, logic 3.399 V"
+note = "Treats VS and the logic supply as separate rails; one rail gives 0.3 V."
+
+[[result]]
+id = "MISO-ROUT"
+ours = 0.365513
+second = 0.3655
+unit = "V"
+state = "AGREE"
+equation = "0.4 - 1 mA x R_MISO"
+corner = "R +4.6 %"
+note = "VOH row is 25 degC. If the drop inside the part and in R_MISO must share the 0.4 V nothing is left; compared with the bound alone as stated."
+
+[[result]]
+id = "IOUT"
+ours = 0.00965933
+second = 0.0096586
+unit = "A"
+state = "AGREE"
+equation = "10 mA - 3.399 V / R_ALERT min"
+corner = "R_ALERT -0.44 %"
+note = "Vol taken as 0 V. A pull-up on ALERT_N outside the block would add."
+
+[[result]]
+id = "UVLO-RISE"
+ours = 0.548944
+second = 0.54674
+unit = "V"
+state = "AGREE"
+equation = "10.6 - [V(UVLOR) max + R_TOP (I_ladder + I_EN)]"
+corner = "threshold 1.29 V, R_TOP high, R_MID and R_BOT low, 490 nA and 205 nA leakage"
+note = "Resistors +/-0.44 % each: 0.1 % tolerance, 25 ppm/degC from 20 degC to 75 degC, solder heat 0.1 %, endurance 0.1 %, independent. "
+
+[[result]]
+id = "OV-RISE"
+ours = 1.23417
+second = 1.3455
+unit = "V"
+state = "AGREE"
+equation = "V(OVR) min x (Rt+Rm+Rb)/Rb - 37.8"
+corner = "threshold 1.17 V, R_BOT high, others low, no leakage"
+note = "Resistors +/-0.44 % each: 0.1 % tolerance, 25 ppm/degC from 20 degC to 75 degC, solder heat 0.1 %, endurance 0.1 %, independent. No minimum leakage is printed: 0 taken."
+
+[[result]]
+id = "OV-RELEASE"
+ours = 0.0222343
+second = 0.13433
+unit = "V"
+state = "HIGHER"
+equation = "V(OVF) min x (Rt+Rm+Rb)/Rb - 36"
+corner = "threshold 1.08 V, R_BOT high, others low, no leakage"
+note = "Resistors +/-0.44 % each: 0.1 % tolerance, 25 ppm/degC from 20 degC to 75 degC, solder heat 0.1 %, endurance 0.1 %, independent. "
+resolved = "Both hold. Ours also counts the leakage at the EN and OV pins into the divider, which the second one leaves out by its own note"
+
+[[result]]
+id = "EN-PIN-VBUS-HI"
+ours = 60.0367
+second = 60.03
+unit = "V"
+state = "AGREE"
+equation = "65 - Vbus (Rm+Rb)/(Rt+Rm+Rb)"
+corner = "R_TOP low, leakage 0"
+
+[[result]]
+id = "OV-PIN-VBUS-HI"
+ours = 68.8713
+second = 68.87
+unit = "V"
+state = "AGREE"
+equation = "70 - Vbus Rb/(Rt+Rm+Rb)"
+corner = "R_BOT high"
+
+[[result]]
+id = "SC-TRIP-MIN"
+ours = 24.8211
+second = 24.637
+unit = "A"
+state = "AGREE"
+equation = "V(SCP) min/R_SHUNT max - V(SOVL) high/R_SHUNT min"
+corner = "R high for the fast trip, R low for the slow one"
+note = "One shunt cannot be both, so the real distance is larger. V(SCP) is interpolated between two R_ISCP rows."
+
+[[result]]
+id = "ALERT-RUN"
+ours = 2.845
+second = 2.9221
+unit = "A"
+state = "AGREE"
+equation = "V(SOVL) low / R_SHUNT max - 6 A"
+corner = "R high hot"
+note = "SOVL error: gain 0.05 % + 20 ppm/degC x 45, INL, offset and drift, PSRR, CMRR, one 5 uV LSB, half the noise-free band at 84 us. WSK2512 DS p.3 limit is +/-(0.5 % + 0.0005 ohm): on 5 mohm the offset alone is +/-10 %, so R spans about 4.42 to 5.58 mohm. Load life (+/-(1 % + 0.0005 ohm)) is not added."
+
+[[result]]
+id = "SOFT-SHUNT-P"
+ours = 0.303759
+second = 0.43023
+unit = "W"
+state = "HIGHER"
+equation = "1 W - V(SOVL)^2/R, the same R in trip current and in power"
+corner = "R low (highest trip current)"
+note = "Not the statement corner: with the trip current of a low shunt and the resistance of a high one it is 0.277 W, but one resistor cannot be both. WSK2512 DS p.3 limit is +/-(0.5 % + 0.0005 ohm): on 5 mohm the offset alone is +/-10 %, so R spans about 4.42 to 5.58 mohm. Load life (+/-(1 % + 0.0005 ohm)) is not added."
+resolved = "Both hold. Ours takes the trip current of a low shunt with the resistance of a high one, which one resistor cannot be: the strict side. With that corner the second one gets 0.277 W"
+
+[[result]]
+id = "SOFT-FET-TJ"
+ours = 61.1093
+second = 59.572
+unit = "degC"
+state = "AGREE"
+equation = "175 - (70 + I^2 Rds(Tj) x 50)"
+corner = "I = 11.36 A, VGS 8.24 V, max Rds(on)"
+note = "Rds at 8.24 V from the typical curve scaled by max/typ of the 10 V row (1.167). RthJA 50 needs 6 cm2 of copper, one part heating alone. FET PDF not on this machine, rows used as stored."
+
+[[result]]
+id = "FET-TJ"
+ours = 94.1054
+second = 94.219
+unit = "degC"
+state = "AGREE"
+equation = "175 - (70 + I^2 Rds(Tj) x 50)"
+corner = "6 A, VGS 8.24 V"
+note = "As SOFT-FET-TJ."
+
+[[result]]
+id = "SHUNT-P"
+ours = 0.798886
+second = 0.79884
+unit = "W"
+state = "AGREE"
+equation = "1 W - 36 x R"
+corner = "R high, self heated"
+note = "WSK2512 DS p.3 limit is +/-(0.5 % + 0.0005 ohm): on 5 mohm the offset alone is +/-10 %, so R spans about 4.42 to 5.58 mohm. Load life (+/-(1 % + 0.0005 ohm)) is not added."
+
+[[result]]
+id = "SHUNT-ELEM-T"
+ours = 79.8886
+second = 79.884
+unit = "degC"
+state = "AGREE"
+equation = "170 - (70 + P x 100 degC/W)"
+corner = "R high"
+note = "100 degC/W is the slope of the derating curve (170 - 70 degC at 1 W)."
+
+[[result]]
+id = "TPS-TJ"
+ours = 79.8023
+second = 79.802
+unit = "degC"
+state = "AGREE"
+equation = "150 - (70 + 92.3 x P)"
+corner = "37.8 V, both flags low"
+note = "RthJA typical. Charge pump output power is inside the ground current row; ignored otherwise."
+
+[[result]]
+id = "TURNON-TJ"
+ours = 45.9614
+second = 44.848
+unit = "degC"
+state = "AGREE"
+equation = "175 - peak of Zth convolved with (Vbus - Vout)(I_load + C dV/dt)"
+corner = "37.8 V, constant-current load, slow ramp (about 11 ms)"
+note = "Zth typical curve fitted by a Foster network, case held at 70 degC (single start). gfs only at 50 A: square law. Slow corner: V(BST-SRC) 8.24 V, Vth 3.5 V, R and C high, Miller charge counted; fast corner 13.86 V, Vth 2.8 V, typ gfs. "
+
+[[result]]
+id = "TURNON-SOA"
+ours = 0.0601408
+second = 0.49168
+state = "HIGHER"
+equation = "1 - I_eq/I_SOA(t_ramp, Vbus); I_eq = constant current for the ramp time giving the same Tj peak"
+corner = "37.8 V, constant-current, slow ramp"
+note = "Zth typical curve fitted by a Foster network, case held at 70 degC (single start). gfs only at 50 A: square law. Slow corner: V(BST-SRC) 8.24 V, Vth 3.5 V, R and C high, Miller charge counted; fast corner 13.86 V, Vth 2.8 V, typ gfs. \"Equivalent current\" is my definition; an energy average gives a larger margin, a peak-power half-width pulse a smaller one."
+resolved = "Both hold. The equivalent current that is compared with the SOA curve is a definition; the second one's note says that others give smaller margins. Ours is the stricter"
+
+[[result]]
+id = "TURNON-VMAX"
+ours = 0.5
+second = 17.5
+unit = "V"
+state = "HIGHER"
+equation = "highest bus with Tj <= 175 degC and SOA ratio <= 1, less 39 V"
+corner = "constant-current load, slow ramp; SOA stops it"
+note = "Zth typical curve fitted by a Foster network, case held at 70 degC (single start). gfs only at 50 A: square law. Slow corner: V(BST-SRC) 8.24 V, Vth 3.5 V, R and C high, Miller charge counted; fast corner 13.86 V, Vth 2.8 V, typ gfs. Found 56.5 V without any cap; if the search is capped at a lower bus the margin is smaller. Sensitive to the equivalent-current definition."
+resolved = "As TURNON-SOA: the highest passing bus follows from the same definition, ours the stricter"
+
+[[result]]
+id = "FAULT-TJ"
+ours = 56.4723
+second = 54.839
+unit = "degC"
+state = "AGREE"
+equation = "175 - (Tj soft + I^2 Rds(Tj) Zth(t))"
+corner = "53.7 A for 1.40 ms"
+note = "Conversion times are not in the files: 540 us shunt and 280 us bus ASSUMED. Weak dependence: at 4.12 ms conversions the margin is still 50 degC."
+
+[[result]]
+id = "FAULT-I-LIMIT"
+ours = 133.011
+second = 127.88
+unit = "A"
+state = "LOWER"
+equation = "I with Tj soft + I^2 Rds(175) Zth(t) = 175, less 40 A"
+corner = "1.40 ms from the soft overload state"
+note = "Depends on the conversion times (ASSUMED 540/280 us): with 4.12 ms conversions 82 A."
+resolved = "Both hold with more than 120 A of room; the two thermal models differ by 4 %"
+
+[[result]]
+id = "FAULT-ID-PULSE"
+ours = 602.119
+second = 602.27
+unit = "A"
+state = "AGREE"
+equation = "656 - V(SCP) max / R_SHUNT min"
+corner = "R_SHUNT low"
+note = "Threshold current, without the rise during the 4 us response (FAULT-FAR-I)."
+
+[[result]]
+id = "FAULT-CS"
+ours = 99.2163
+second = 99.205
+unit = "V"
+state = "AGREE"
+equation = "100 - I_peak x R_SHUNT max"
+corner = "I peak 142 A"
+note = "A short nearer than 12 ft gives more current; still far away."
+
+[[result]]
+id = "AVALANCHE-E"
+ours = 0.369996
+second = 0.37015
+unit = "J"
+state = "AGREE"
+equation = "0.398 J - L I^2/2 x V(BR)/(V(BR) - Vbus)"
+corner = "12 uH, highest fast trip, 37.8 V"
+note = "eas is at 50 A, 25 degC start. 53.7 A is above the 50 A end of the IAV curve, and at 150 degC start that curve allows only 25.6 A for 10 us; in the circuit the output TVS and the board capacitor keep the FET out of avalanche."
+
+[[result]]
+id = "CBST-MIN"
+ours = 1.99972e-07
+second = 2.0005e-07
+unit = "F"
+state = "AGREE"
+equation = "C_BST x 0.9 x 0.85 - (Qg max/1 V + 10 C1 max)"
+corner = "C_BST low, C1 high"
+note = "No DC bias loss counted, as stated; at 13.9 V the typical curve takes about 13 % more and leaves it passing."
+
+[[result]]
+id = "GATE-GOOD"
+ours = 0.86
+second = 0.86
+unit = "V"
+state = "AGREE"
+equation = "9.34 - 8.48"
+corner = "rows only"
+note = "At the bottom of the refresh cycle (8.24 V min) the gate can sit under V(G_GOOD) max: whether the comparator stays armed then is not stated in the datasheet."
+
+[[result]]
+id = "C1-VOLTAGE"
+ours = 48.34
+second = 48.34
+unit = "V"
+state = "AGREE"
+equation = "100 - (37.8 + 13.86)"
+corner = "bus 37.8 V"
+note = "At the highest OV trip still about 42 V."
+
+[[result]]
+id = "RATINGS"
+ours = 0.244
+second = 0.244
+state = "AGREE"
+equation = "min over ratings of 1 - stress/rating: C_VS and C_SRC 50 V"
+corner = "bus 37.8 V"
+note = "The old report section 10 is not in the files, so the list is mine: C_VS and C_SRC 50 V 0.24, BST-SRC 19 V 0.27, VGS 20 V 0.31, VS INA 5.5 V 0.38, INA VCM 85 V 0.56, FET VDS 100 V 0.62, PU/PD to GND 112 V 0.54, C1 100 V 0.48, EN 65 V 0.92, R_TOP 75 V 0.56, CS, VS 95 V 0.60, ID 19 A PCB 0.40. Leaves out rows with their own requirement: IN+/IN- with an open shunt (0.055) and TVS stand-off (0.12) are smaller."
+
+[[result]]
+id = "TRIP-MAX"
+ours = 8.845
+second = 8.6367
+unit = "A"
+state = "AGREE"
+equation = "20 - V(SOVL) high / R_SHUNT min"
+corner = "11.36 A, R low"
+note = "SOVL error: gain 0.05 % + 20 ppm/degC x 45, INL, offset and drift, PSRR, CMRR, one 5 uV LSB, half the noise-free band at 84 us. WSK2512 DS p.3 limit is +/-(0.5 % + 0.0005 ohm): on 5 mohm the offset alone is +/-10 %, so R spans about 4.42 to 5.58 mohm. Load life (+/-(1 % + 0.0005 ohm)) is not added."
+
+[[result]]
+id = "OV-RISE-MAX"
+ours = 1.32913
+second = 1.3184
+unit = "V"
+state = "AGREE"
+equation = "45 - V(OVR) max through the ladder with leakage"
+corner = "threshold 1.28 V, R_BOT low, others high, leakage max"
+note = "Resistors +/-0.44 % each: 0.1 % tolerance, 25 ppm/degC from 20 degC to 75 degC, solder heat 0.1 %, endurance 0.1 %, independent. "
+
+[[result]]
+id = "DIV-I-MAX"
+ours = 4.6857e-06
+second = 4.6607e-06
+unit = "A"
+state = "AGREE"
+equation = "200 uA - 37.8 / R total min"
+corner = "all three -0.44 %"
+note = "Ladder current only; pin leakage would add up to 0.5 uA."
+
+[[result]]
+id = "DIV-I-MIN"
+ours = 3.53318e-05
+second = 3.5325e-05
+unit = "A"
+state = "AGREE"
+equation = "10.8 / R total max - 20 uA"
+corner = "all three +0.44 %"
+
+[[result]]
+id = "START-BLANK"
+ours = 0.110117
+second = 0.24789
+unit = "V"
+state = "HIGHER"
+equation = "5.32 - [Vth max(0 degC) + sqrt(I/K)], K = gfs min^2/(4 x 50 A)"
+corner = "0 degC, Vth 3.5 + 0.12 V, fast gate RC, inrush of that same FET"
+note = "With the inrush of a low-threshold hot FET put on a high-threshold cold one: 0.120 V. A square law from one gfs row at 50 A."
+resolved = "Both hold. Ours puts the inrush of a low-threshold FET on a high-threshold one; with that corner the second one gets 0.120 V"
+
+[[result]]
+id = "CUR-ERR-BOL"
+ours = -4.69555e-06
+second = 0.000404
+state = "OPPOSITE"
+equation = "0.5 % - (reference 0.1 % + shunt TCR x element rise + 20 ppm/degC x 50 + offset + LSB + INL)"
+corner = "70 degC and -6 A, calibrated at 20 degC, +3 A"
+note = "Sum of extremes; INL is typical (counted at 3 A and 6 A). Self heating by the derating slope. Noise not included. Shunt load life would add up to 11 %, so this holds at begin of life only."
+resolved = "The second is the optimistic one: it takes 0.05 % less for the shunt's temperature drift (5 degC less self-heating, no allowance for a shunt the soldering has lowered) and does not multiply offsets and quantisation by the calibration gain. Ours misses the limit by 0.0005 %: KNOWN FAILS, for the engineer"
+
+[[result]]
+id = "VBUS-ERR-BOL"
+ours = 0.000343112
+second = 0.00048885
+state = "HIGHER"
+equation = "0.25 % - (gain 0.05 % + 20 ppm/degC x 45 + (Vos + drift)/10.8 V + R_VB/Z spread + INL + LSB/2)"
+corner = "10.8 V, 70 degC, ZVBUS 0.8 Mohm"
+note = "At the limit: without the typical INL and half an LSB the margin is 0.000018. Z limits are 25 degC rows, no drift printed; PSRR and INL are typical."
+resolved = "Both hold. The datasheet does not say what the typical INL is a fraction of. Ours takes full scale, the larger; the second takes the reading"
+
+[[result]]
+id = "PWR-ERR-BOL"
+ours = -7.10145e-05
+second = 0.00038132
+state = "OPPOSITE"
+equation = "0.75 % - [(1 + e_I)(1 + e_V) - 1]"
+corner = "70 degC, 10.8 V, -6 A"
+note = "Uses the two errors above; the same die temperature drives both drifts."
+resolved = "The sum of the differences in CUR-ERR-BOL and VBUS-ERR-BOL. Ours misses the limit by 0.007 %: KNOWN FAILS, for the engineer"
+
+[[result]]
+id = "SHORT-ON-TJ"
+ours = 36.1315
+second = 32.361
+unit = "degC"
+state = "AGREE"
+equation = "175 - peak of Zth convolved with Vbus x K (VGS(t) - Vth(Tj))^2 until the ALERT acts"
+corner = "37.8 V, 70 degC, Vth 2.8 V, V(BST-SRC) 13.86 V, shunt R low (highest trip)"
+note = "CONDITIONAL: the firmware setup the statement refers to is not in the files. Holds for shunt-only 50 us conversions during turn-on; with a 50 us bus conversion in between it fails (-54 degC), and slower conversions fail by more. gfs and Ciss are typical (no max gfs): 1.5 x gfs^2 at 50 us gives +14 degC. Treat as not proven."
+
+[[result]]
+id = "ALERT-START"
+ours = 0.301282
+second = 0.48344
+unit = "A"
+state = "HIGHER"
+equation = "V(SOVL) low / R_SHUNT max - 6 A - C_load x dVout/dt; dV/dt = (V(BST-SRC) max - VGS)/(R1 C1)"
+corner = "37.8 V, 70 degC, Vth 2.8 V falling with Tj, R1 and C1 low, R_SHUNT high"
+note = "At 39 V 0.48 A. Load capacitance taken as at most 200 uF, its own tolerance included. SOVL error: gain 0.05 % + 20 ppm/degC x 45, INL, offset and drift, PSRR, CMRR, one 5 uV LSB, half the noise-free band at 84 us. WSK2512 DS p.3 limit is +/-(0.5 % + 0.0005 ohm): on 5 mohm the offset alone is +/-10 %, so R spans about 4.42 to 5.58 mohm. Load life (+/-(1 % + 0.0005 ohm)) is not added."
+resolved = "Both hold. The two inrush estimates differ by 0.2 A of about 2 A; ours is the higher one"
+
+[[result]]
+id = "EN-LEVEL"
+ours = 1.19889
+second = 1.1853
+unit = "V"
+state = "AGREE"
+equation = "V3V3 min - R_ALERT x leakage - 2.0"
+corner = "3.201 V, 1 uA + 0.35 uA + 0.21 uA"
+note = "Host output taken as V3V3 min (no VOH drop); INA229 leakage row is 25 degC."
+
+[[result]]
+id = "EN-OFF"
+ours = 0.61572
+second = 0.5925
+unit = "V"
+state = "AGREE"
+equation = "0.8 - [(I_ALERT + I_INP)(R_ALERT + R_PD) + I_EN R_PD]"
+corner = "all leakages sourcing, R high"
+note = "INP leakage (210 nA) counted as sourcing although its sign is not printed; without it 0.616 V."
+
+[[result]]
+id = "CBYP-MIN"
+ours = 4.62312e-08
+second = 6.6313e-08
+unit = "F"
+state = "HIGHER"
+equation = "C(37.8 V, typical curve) x 0.9 x typical temperature ratio - 0.1 uF"
+corner = "37.8 V, 70 degC, -10 %"
+note = "Typical Murata curve, not a bound; with the X7R class limit -15 % instead of the curve 4.62e-08 F. Aging not included."
+resolved = "The second one uses the typical temperature curve in place of the X7R limit of -15 %; with the limit it gets 46.2 nF, as we do"
+
+[[result]]
+id = "FAULT-FAR-TJ"
+ours = 24.5558
+second = 53.013
+unit = "degC"
+state = "HIGHER"
+equation = "175 - (Tj soft overload + conduction rise + turn-off V x I x Zth(t_off))"
+corner = "142 A peak in 6.0 us, 1.56 uH, 15 other loads, start 115 degC"
+note = "Turn-off time from Qg max / 2 A (typical sink), full V x I for all of it; Zth below 10 us extrapolated as the square root of time."
+resolved = "Both hold. The second takes the strongest Q1 and the shortest lead; ours also a weak Q1 held at its saturation current by a 6.2 uH lead, which is hotter. Ours is the strict side"
+
+[[result]]
+id = "FAULT-FAR-I"
+ours = 515.627
+second = 513.63
+unit = "A"
+state = "AGREE"
+equation = "656 - peak of the circuit simulation at trip + 4 us"
+corner = "1.56 uH load lead, 0.65 uH supply lead, 360 uF ESR 0, 15 other loads, V(SCP) max, R low"
+note = "Lead resistance 24 mohm and trip delay 4 us max. A short closer than 12 ft is not covered."
+
+[[result]]
+id = "TVS-STANDOFF"
+ours = 5.2
+second = 5.2
+unit = "V"
+state = "AGREE"
+equation = "43 - 37.8"
+corner = "bus 37.8 V"
+note = "SMBJ43A PDF not on this machine, rows used as stored. The highest OV trip (43.5 V) is slightly above the stand-off voltage."
+
+[[result]]
+id = "TVS-OV"
+ours = 2.93413
+second = 2.9234
+unit = "V"
+state = "AGREE"
+equation = "47.8 x (1 - 0.001 x 25) - OV rise max"
+corner = "0 degC, V(OVR) 1.28 V"
+
+[[result]]
+id = "TVS-FWD-I2T"
+ours = 0.961491
+second = 0.99247
+state = "AGREE"
+equation = "1 - integral of i^2 dt / (IFSM^2 x 8.3 ms / 2)"
+corner = "9 uH, 70 A at cut-off"
+note = "The peak (142 A at 1.56 uH) is above the 100 A IFSM peak, for some us; I2t scaling to such short pulses is not a datasheet statement. Forward voltage typical, lead resistance ignored."
+
+[[result]]
+id = "VBUS-NEG-I"
+ours = 0.00244524
+second = 0.0024142
+unit = "A"
+state = "AGREE"
+equation = "5 mA - Vf(I_peak)/R_VB"
+corner = "142 A"
+note = "Vf 7.7 V extrapolated beyond the 100 A end of a typical curve; the only maximum is 3.5 V at 50 A. Pin held at 0 V."
+
+[[result]]
+id = "BUS-IN-PEAK"
+ours = 1.70383
+second = 1.7208
+unit = "V"
+state = "AGREE"
+equation = "50 - [37.8 + (I_trip + 40 A) sqrt(L_supply/C_bus)]"
+corner = "53.7 A in 3 uH and 40 A of other channels cut off at once, 240 uF, ESR 0"
+note = "Overload cut-off decides; the cable short alone gives 40.2 V. No damping."
+
+[[result]]
+id = "TVS-FWD-E"
+ours = 0.943551
+second = 0.94135
+state = "AGREE"
+equation = "1 - L I^2/2 / (600 W pulse energy to half value x derating at 70 degC)"
+corner = "9 uH, 70 A"
+note = "All lead energy put in the TVS; rated energy 10 us rise plus exponential to half at 1 ms."
+
+[[result]]
+id = "TVS-IDLE"
+ours = 0.533308
+second = 0.53331
+state = "AGREE"
+equation = "1 - 70/150 (junction)"
+corner = "70 degC"
+note = "Leakage row is at 25 degC, 43 V; no hot row, but even 1000 times more (38 mW, 3.8 degC) leaves 0.51."
+
+[[result]]
+id = "TURNON-SOA-25"
+ours = 0.334099
+second = 0.60576
+state = "HIGHER"
+equation = "as TURNON-SOA with the TC 25 degC curve"
+corner = "37.8 V, constant-current, slow ramp"
+note = "Zth typical curve fitted by a Foster network, case held at 70 degC (single start). gfs only at 50 A: square law. Slow corner: V(BST-SRC) 8.24 V, Vth 3.5 V, R and C high, Miller charge counted; fast corner 13.86 V, Vth 2.8 V, typ gfs. Times over 10 ms are extrapolated on the log-log curve."
+resolved = "As TURNON-SOA: the same definition of the equivalent current, ours the stricter"
+
+[[result]]
+id = "BUS-UV-LATCH"
+ours = 0.643038
+second = 0.64479
+unit = "V"
+state = "AGREE"
+equation = "BUVL trip low - UVLO falling level high (1.19 V through the ladder)"
+corner = "ZVBUS 1.2 Mohm, gain and offset low, leakage max"
+note = "Register assumed to be set with the fixed firmware factor 1 + R_VB/1 Mohm. Static only: BUS_OUT is below BUS_IN by the shunt and FET drop, which helps; a bus that falls faster than one conversion reaches the UVLO (2 to 7 us) first."
+
+[[result]]
+id = "BUS-UV-RUN"
+ours = 0.680894
+second = 0.6932
+unit = "V"
+state = "AGREE"
+equation = "10.8 - I (R_SHUNT + Rds hot) - BUVL trip high"
+corner = "11.4 A, drop 130 mV"
+note = "Register assumed to be set with the fixed firmware factor 1 + R_VB/1 Mohm. Does not cover the dip after a cable short on another channel (bus to about 7.6 V for tens of us at 10.8 V)."
+
+[[result]]
+id = "BUS-OV-LATCH"
+ours = 0.53058
+second = 0.52648
+unit = "V"
+state = "AGREE"
+equation = "OV rising level low - drop - BOVL trip high"
+corner = "drop at 11.4 A, ZVBUS 0.8 Mohm"
+note = "Register assumed to be set with the fixed firmware factor 1 + R_VB/1 Mohm. The drop from BUS_IN to BUS_OUT is counted: the TPS24000 sees BUS_IN. Without it 0.657 V. Static only: a fast rise reaches the OV first."
+
+[[result]]
+id = "BUS-OV-RUN"
+ours = 0.496413
+second = 0.52087
+unit = "V"
+state = "AGREE"
+equation = "BOVL trip low - 37.8"
+corner = "ZVBUS 1.2 Mohm, gain and offset low, no load"
+note = "Register assumed to be set with the fixed firmware factor 1 + R_VB/1 Mohm. With reverse current BUS_OUT could be above the bus by the same drop (about 0.1 V)."
+
+[[result]]
+id = "V3V3-I"
+ours = 0.0048133
+second = 0.0046518
+unit = "A"
+state = "AGREE"
+equation = "10 mA - (Iq 1.1 mA + SPI adder 0.17 mA + 2 x 3.399 V/(R + 52 ohm) + C V f)"
+corner = "3.399 V, 5 MHz MISO, 200 pF, R low"
+note = "SPI adder is read from INA229 Figure 6-22 (780 less 610 uA, typical), not in the statement list. Voltage limits of C_MISO tolerance not known."

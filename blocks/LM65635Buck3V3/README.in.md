@@ -130,6 +130,8 @@ These figures cover the converter alone.
 
 - **A shorted or collapsing `VIN` may damage U1.** If `VIN` falls below `V3V3`, the output capacitors discharge back through U1 with no current limit (page 49). TI suggests a Schottky diode from
   `V3V3` to `VIN` where this is likely. This is accepted, and the block has none.
+- **Output accuracy is taken as ±{{acc_pct:g}} %.** TI prints it over input voltage and load, but only for its own typical circuit with nominal parts, and not production tested (page 48). Past ±{{acc_edge:.1f}} % the output leaves ±{{v_dev_pct:g}} % when the
+  processor's load steps. The guaranteed ±{{acc_row_pct:g}} % is headed 13.5 V in and gives no load range (page 8).
 - **`PGOOD` may drop for a moment when load is removed (E).** The overshoot can pass the lowest upper limit of `PGOOD`, {{pg_ov_lo:.2f}} V. Only the dip after a
   load increase has been checked against the time `PGOOD` ignores.
 - **Load-step results assume the control loop's speed (E).** The datasheet does not state it. The ±{{v_dev_max_pct:g}} % limit needs a

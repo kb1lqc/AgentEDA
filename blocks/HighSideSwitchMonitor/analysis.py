@@ -470,6 +470,19 @@ def req_vio_high():
     return wca(lambda rail, level: rail + lim - level, unit="V", rail=V3V3, level=V3V3)
 
 
+def i_v3v3():
+    """Highest V3V3 current (A), worst corner: U_MON, both pull-ups held low, its digital pins' leakage, and U_MON charging c_miso_f from V3V3 on
+    every second clock (alternating data, the most edges SPI can have)."""
+    pins = 5  # CS_N, SCLK, MOSI, MISO, ALERT_N of U_MON
+    return wca(lambda v, f1, f2: ina.param("iq_full").max + pins * I_INA_IO.max + v / (D["r_fault_ohm"] * f1) + v / (D["r_pgood_ohm"] * f2)
+               + D["c_miso_f"] * v * D["spi_hz"] / 2, unit="A", v=V3V3, f1=RF_AGED, f2=RF_AGED).max
+
+
+def req_v3v3_i():
+    lim = limit(HERE, "V3V3-I")
+    return wca(lambda: lim - i_v3v3(), unit="A")
+
+
 def req_miso_rout():
     lim = abs(limit(HERE, "MISO-ROUT"))
     i_test = 1e-3  # A, IOL = 1 mA: the voh_25c row condition
@@ -515,15 +528,13 @@ def req_ov_pin_vbus_hi():
 
 
 def req_sc_trip_min():
-    """The lowest fast trip against the design current plus the highest recharge current of a cable short elsewhere."""
-    return wca(lambda: I_TRIP[0] - (I_DES + fault_far_worst()["recharge"]), unit="A")
+    """The lowest fast trip against the highest slow trip: an overload is left to the INA229."""
+    return wca(lambda: I_TRIP[0] - I_ALERT[1], unit="A")
 
 
 def req_alert_run():
-    """The lowest ALERT trip against the design current plus the highest average recharge current over one shunt conversion, for
-    every telemetry setting up to 1 kHz (README.md gives the 5 kHz limit)."""
-    w = min(ina.param(f"tct_{RATES[k][0]}h_25c").typ / FOSC for k in ("r10", "r100", "r1000"))
-    return wca(lambda: I_ALERT[0] - (I_DES + recharge_avg(w)), unit="A")
+    """The lowest ALERT trip against the design current. Another channel's fault may trip it (engineer 2026-12-31: channels need not ride through)."""
+    return wca(lambda: I_ALERT[0] - I_DES, unit="A")
 
 
 def shunt_pulse():
@@ -769,33 +780,53 @@ def meas_i(i_true, tau, alpha, s_abs, t_el, t_amb, gserr, gs_drift, vos25, vos_d
     return i_seen + ina.calc.current_error(i_seen, R0, vos25, vos_drift, gserr, gs_drift, t_amb)
 
 
-def cal_error(i_true, tau, alpha, s_abs, aging, t_cal, t_cal_amb, t_sh, t_amb, gserr, gs_drift, vos25, vos_drift, e_ref, q_cal):
+def cal_error(i_true, tau, alpha, s_abs, aging, t_cal, t_cal_amb, t_sh, t_amb, gserr, gs_drift, vos25, vos_drift, e_ref, q_cal, q_run):
     """Calibrated current error (fraction of reading), one gain written at the calibration point; aging is the shunt
-    shift after calibration (ohm). Ported from INA229HighSideMonitor, plus aging."""
+    shift after calibration (ohm). q_cal, q_run: what adds to the reading (A) at calibration and in use. Ported from INA229HighSideMonitor, plus aging."""
     reading = meas_i(D["cal_i_a"], tau, alpha, s_abs, t_cal, t_cal_amb, gserr, gs_drift, vos25, vos_drift) + q_cal
     gain = D["cal_i_a"] * (1.0 + e_ref) / reading
-    return (gain * meas_i(i_true, tau, alpha, s_abs + aging, t_sh, t_amb, gserr, gs_drift, vos25, vos_drift)
+    return (gain * (meas_i(i_true, tau, alpha, s_abs + aging, t_sh, t_amb, gserr, gs_drift, vos25, vos_drift) + q_run)
             - i_true) / i_true
 
 
 @functools.cache
-def cur_err(aging):
-    """Worst |calibrated current error| at +/-6 A (fraction), 1 LSB of reading quantisation added."""
+def cur_err(aging, at=(I_DES, -I_DES)):
+    """Worst |calibrated current error| at the currents `at` (+/-6 A), as a fraction. Quantisation, common-mode and supply rejection count in both
+    readings, so the calibration gain scales them too. INL is left out: it has a typical figure only (inl_err)."""
     s_max = R0 * BOLP + BOLO
     t_sh = Param(min=TA.min, max=sh_elem(I_DES, TA.max), unit="degC")
     tc = D["cal_ta_c"]
-    e = wca(cal_error, unit="1", i_true=I_DES, tau=TOL_SH, alpha=TCR_SH, s_abs=Param(min=-s_max, max=s_max, unit="ohm"),
+    es = [wca(cal_error, unit="1", i_true=i, tau=TOL_SH, alpha=TCR_SH, s_abs=Param(min=-s_max, max=s_max, unit="ohm"),
             aging=Param(min=-aging, max=aging, unit="ohm"), t_cal=Param(min=tc - D["cal_ta_tol_c"], max=sh_elem(D["cal_i_a"], tc + D["cal_ta_tol_c"]), unit="degC"),
             t_cal_amb=Param(min=tc - D["cal_ta_tol_c"], max=tc + D["cal_ta_tol_c"], unit="degC"), t_sh=t_sh, t_amb=TA, gserr=GSERR, gs_drift=GS_DRIFT, vos25=VOS, vos_drift=VOS_DRIFT,
             e_ref=Param(min=-D["cal_ref_pct"] / 100, max=D["cal_ref_pct"] / 100, unit="1"),
-            q_cal=Param(min=-LSB, max=LSB, unit="A"))
-    return max(abs(e.min), abs(e.max)) + LSB / I_DES
+            q_cal=q, q_run=q) for i in at for q in cm_reading()]  # calibrated at a positive current: an offset partly cancels at +6 A and adds at -6 A
+    return max(max(abs(e.min), abs(e.max)) for e in es)
+
+
+def cm_reading():
+    """What bus voltage (CMRR), V3V3 (PSRR) and quantisation add to a reading (A), as two ranges, one for each sign the CMRR can have. The offset row is
+    at 48 V and 3.3 V: the bus is always below that, so the CMRR part has the same sign at calibration and in use, and any size within the range."""
+    dvs = max(V3V3.max - D["v3v3_nom_v"], D["v3v3_nom_v"] - V3V3.min)
+    k, b = 10 ** (-ina.param("cmrr_full").min / 20) / R0, ina.param("vos_psrr_full").max * dvs / R0 + LSB
+    lo, hi = k * (VBUS.min - 48.0), k * (VBUS.max - 48.0)  # INA229 DS p.5, table header: VCM = 48 V
+    return Param(min=lo - b, max=hi + b, unit="A"), Param(min=-hi - b, max=-lo + b, unit="A")
+
+
+def cm_err(i):
+    """Current error (fraction, at current i) from the offset that moves with the bus voltage (CMRR) and with V3V3 (PSRR), calibrated at any point of both ranges and
+    used at any other. The offset row is at 48 V and 3.3 V; both changes from there count, less what the calibration removes."""
+    cmrr, dvs = 10 ** (-ina.param("cmrr_full").min / 20), max(V3V3.max - D["v3v3_nom_v"], D["v3v3_nom_v"] - V3V3.min)
+    v0, bus = 48.0, (VBUS.min, VBUS.max)  # INA229 DS p.5, table header: VCM = 48 V
+    cm = max(abs((u - v0) / i - (c - v0) / D["cal_i_a"]) for u in bus for c in bus) * cmrr
+    return (cm + ina.param("vos_psrr_full").max * dvs * (1 / I_DES + 1 / D["cal_i_a"])) / R0
 
 
 @functools.cache
 def vbus_err():
     """Worst |bus voltage error| (fraction of reading, no gain calibration) over the bus range: gain, drift, offset, 1 LSB, and
-    R_VB against the VBUS input impedance ZVBUS (25 degC row) after the fixed firmware factor 1 + R_VB / ZVBUS typ."""
+    R_VB against the VBUS input impedance ZVBUS (25 degC row) after the fixed firmware factor 1 + R_VB / ZVBUS typ. ESTIMATE: INL and
+    the supply rejection of the offset have typical figures only (vbus_err_typ)."""
     p, lsb = ina.param, ina.param("lsb_vbus_25c").typ
 
     zv = p("zvbus_25c")
@@ -805,7 +836,19 @@ def vbus_err():
         return (1 + g + d * (t - T_REF) + (o + od * (t - T_REF)) / v) * corr * z / (z + D["r_vb_ohm"] * f) - 1
     e = wca(err, unit="1", v=VBUS, g=p("gberr_25c"), d=p("gb_drift_25c"), o=p("vos_bus_25c"),
             od=p("vos_bus_drift_full"), t=TA, z=Param(min=zv.min, max=zv.max, unit="ohm"), f=RF_AGED)
-    return max(abs(e.min), abs(e.max)) + lsb / VBUS.min
+    return max(abs(e.min), abs(e.max)) + lsb / VBUS.min + vbus_err_typ()
+
+
+def vbus_err_typ():
+    """The part of the bus voltage error (fraction) that has typical figures only: INL, and the offset's supply rejection at the lowest bus. The datasheet
+    does not say what the INL is a fraction of: full scale, the usual meaning, is the larger."""
+    dvs = max(V3V3.max - D["v3v3_nom_v"], D["v3v3_nom_v"] - V3V3.min)
+    return ina.param("inl_25c").typ_spread * ina.param("vcm_abs").max / VBUS.min + ina.param("vos_bus_psrr_25c").typ_spread * dvs / VBUS.min
+
+
+def inl_err():
+    """ESTIMATE, not in any requirement: what the typical INL, taken as a fraction of the full input range, adds to the calibrated current error (fraction)."""
+    return ina.param("inl_25c").typ_spread * ina.param("vdiff_adcr0_full").max * (1 / I_DES + 1 / D["cal_i_a"]) / R0 * (R0 / r_lo(TA_MAX))
 
 
 def bus_alert(v):
@@ -846,7 +889,7 @@ def req_bus_ov_run():
 
 
 def _pwr(aging):
-    return (1 + cur_err(aging)) * (1 + vbus_err()) - 1  # firmware or POWER register product; register LSB negligible
+    return (1 + cur_err(aging, (I_DES,))) * (1 + vbus_err()) - 1  # PWR-ERR-BOL is stated at +6 A; firmware or POWER register product; register LSB negligible
 
 
 def req_cur_err_bol():
@@ -952,7 +995,7 @@ def req_en_off():
 
 def cbyp_biased():
     """ESTIMATE: C_VS and C_SRC (F) at vbus_hi_v: Murata's typical DC bias curve times the lowest tolerance and temperature factor."""
-    return SEL_BYP.capacitance_at(VBUS.max).typ * cap_factors(SEL_BYP)[0]
+    return SEL_BYP.nominal_at(VBUS.max).typ * cap_factors(SEL_BYP)[0]
 
 
 def req_cbyp_min():
@@ -963,21 +1006,20 @@ def req_cbyp_min():
 
 # ---------------------------------------------------------------- short at the end of the load lead, FET on (ESTIMATE)
 
-def fault_far(vbst, vth, gfs, l_uh, l_sup, cbus, esr, n, cl, t_post=1e-4, window=None, dt=2e-8):
-    """MODEL, ESTIMATE: {result: worst value} of one short at the end of a load lead. Three sources at vbus_hi_v discharge
+def fault_far(vbst, vth, gfs, l_uh, l_sup, cbus, esr, n, cl, t_post=1e-4, dt=2e-8, vb=None):
+    """MODEL, ESTIMATE: {result: worst value} of one short at the end of a load lead. Three sources at vb (default vbus_hi_v) discharge
     through the load-lead inductance l_uh (uH) and its lowest resistance, the shunt and the FET, from 6 A: the board capacitor cbus
     with esr, the supply's own output capacitor c_psu_f behind the supply lead l_sup (uH), and the load capacitor cl (no ESR) of n other
     channels, back through each one's lead (l_load_lo_uh), FET and shunt. The FET turns off T_FAULT after the current passes the highest
     fast trip; then the lead currents run on into cbus for t_post (s). FET: Rds8 at 125 degC, or saturated at K (VGS - vth)^2 with
     the bus less the resistive drops across it. Every on-time is under 10 us but for the longest leads, so Tj is the start Tj (tj_nt)
-    plus the peak power x ZthJC of the whole on-time. window (s): also the highest average recharge current over that time."""
+    plus the peak power x ZthJC of the whole on-time. """
     isat, rds = gfs ** 2 / (4 * 50.0) * (vbst - vth) ** 2, rds8(125.0)
     rs, l = D["r_load_lead_ohm"] + r_lo(TA_MAX), l_uh * 1e-6
     l_ch, r_ch, l_s = D["l_load_lo_uh"] * 1e-6, rs + rds, l_sup * 1e-6
-    v = v_c = v_psu = v_ch = VBUS.max
+    v = v_c = v_psu = v_ch = vb or VBUS.max
     i, i_psu, i_ch, t, t_off = I_DES, 0.0, 0.0, 0.0, None
-    ipk = v_pk = p_pk = e_sh = fwd = rev = avg = 0.0
-    q, w = [0.0], int(window / dt) if window else 0
+    ipk = v_pk = p_pk = e_sh = rev = 0.0
     while t_off is None or t < t_off + t_post:
         t += dt
         if t_off is None or t < t_off:
@@ -995,16 +1037,12 @@ def fault_far(vbst, vth, gfs, l_uh, l_sup, cbus, esr, n, cl, t_post=1e-4, window
         if n:
             i_ch += (v_ch - v - i_ch * r_ch) / l_ch * dt
             v_ch -= i_ch * dt / cl
-            fwd, rev = max(fwd, -i_ch), max(rev, i_ch)
-            if w:
-                q.append(q[-1] - i_ch * dt)
-                avg = max(avg, (q[-1] - q[max(0, len(q) - 1 - w)]) / (w * dt))
+            rev = max(rev, i_ch)
         i_b = i_psu + n * i_ch - i
         v_c += i_b * dt / cbus
         v = v_c + i_b * esr
         v_pk = max(v_pk, v)
-    return {"tj": tj_nt(TA_MAX) + p_pk * zth(t_off), "i": ipk, "bus": v_pk, "recharge": fwd, "reverse": rev, "e_shunt": e_sh,
-            "t_on": t_off, "avg": avg}
+    return {"tj": tj_nt(TA_MAX) + p_pk * zth(t_off), "i": ipk, "bus": v_pk, "reverse": rev, "e_shunt": e_sh, "t_on": t_off}
 
 
 L_LOAD = [D["l_load_lo_uh"], 4.0, 6.2, 6.5, D["l_load_hi_uh"]]  # sweep of the load-lead inductance, uH
@@ -1016,13 +1054,13 @@ OTHERS = [(0, None)] + [(n, D["cload_f"] * f) for n in (1, 2, 4, 8, D["n_ch_bus"
 
 @functools.cache
 def fault_far_cases():
-    """{load-lead inductance: {result: worst value}} over the gate-drive and FET, supply-lead, board-capacitor and other-load corners."""
+    """{load-lead inductance: {result: worst value}} at the highest bus, and at the lowest, over the gate-drive and FET, supply-lead, board-capacitor and other-load corners."""
     vth, gfs, out = fet.param("vgs_th"), fet.param("gfs"), {}
     gate = ((VBST_OFF.max, vth.min, gfs.typ), (VBST_ON.min, vth.max, gfs.min))
     for l_uh in L_LOAD:
-        r = [fault_far(*g, l_uh, ls, cb, esr, n, cl) for g in gate for ls in L_SUP for cb in C_BUS
-             for esr in (0.0, D["cbus_esr_max_ohm"]) for n, cl in OTHERS]
-        out[l_uh] = {k: max(x[k] for x in r) for k in r[0]}
+        r = {vb: [fault_far(*g, l_uh, ls, cb, esr, n, cl, vb=vb, dt=2e-8 if vb == VBUS.max else 1e-7) for g in gate for ls in L_SUP for cb in C_BUS
+                  for esr in (0.0, D["cbus_esr_max_ohm"]) for n, cl in OTHERS] for vb in (VBUS.max, VBUS.min)}
+        out[l_uh] = {k: max(x[k] for v in r.values() for x in v) for k in r[VBUS.max][0]} | {"t_on": max(x["t_on"] for x in r[VBUS.max])}
     return out
 
 
@@ -1032,26 +1070,17 @@ def fault_far_worst():
 
 
 @functools.cache
-def recharge_avg(window):
-    """ESTIMATE: highest average recharge current of another channel over one shunt conversion of `window` s, strongest FET and
-    shortest load lead."""
-    g = (VBST_OFF.max, fet.param("vgs_th").min, fet.param("gfs").typ)
-    return max(fault_far(*g, L_LOAD[0], ls, cb, 0.0, n, cl, t_post=6e-4, window=window)["avg"]
-               for ls in L_SUP for cb in C_BUS for n, cl in OTHERS[1:])
-
-
-@functools.cache
 def short_cable(ft):
-    """ESTIMATE: {tj, i, recharge, pin} of a short at the end of a load cable of ft feet (12 ft: l_load_lo_uh and r_load_lead_ohm, both
-    scaled with length), strongest FET, no board-capacitor ESR. pin: current (A) into the INA229 VBUS pin."""
+    """ESTIMATE: {tj, i, pin} of a short at the end of a load cable of ft feet (12 ft: l_load_lo_uh and r_load_lead_ohm, both
+    scaled with length), strongest and weakest FET, no board-capacitor ESR. pin: current (A) into the INA229 VBUS pin."""
     old = {k: D[k] for k in ("l_load_lo_uh", "r_load_lead_ohm")}
     D.update({k: v * ft / 12 for k, v in old.items()})
     try:
-        g = (VBST_OFF.max, fet.param("vgs_th").min, fet.param("gfs").typ)
-        r = [fault_far(*g, D["l_load_lo_uh"], ls, cb, 0.0, n, cl) for ls in L_SUP for cb in C_BUS for n, cl in OTHERS]
+        vth, gfs = fet.param("vgs_th"), fet.param("gfs")
+        r = [fault_far(*g, D["l_load_lo_uh"], ls, cb, 0.0, n, cl) for g in ((VBST_OFF.max, vth.min, gfs.typ), (VBST_ON.min, vth.max, gfs.min)) for ls in L_SUP for cb in C_BUS for n, cl in OTHERS]
     finally:
         D.update(old)
-    out = {k: max(x[k] for x in r) for k in ("tj", "i", "recharge")}
+    out = {k: max(x[k] for x in r) for k in ("tj", "i")}
     return out | {"pin": vf_hi(out["i"]) / (D["r_vb_ohm"] * RF_AGED.min)}
 
 
@@ -1131,11 +1160,34 @@ def req_vbus_neg_i():
     return wca(lambda f: lim - vf_hi(fault_far_worst()["i"]) / (D["r_vb_ohm"] * f), unit="A", f=RF_AGED)
 
 
+def bus_overload_peak(i, esr=0.0):
+    """ESTIMATE: BUS_IN peak (V) when the supply-lead current i is cut off at the highest bus: a source at VBUS, the lead and the board capacitor.
+    ESR 0: the closed form VBUS + I (L / C)^1/2. Otherwise stepped every 10 ns to the first peak."""
+    l, c = D["l_supply_hi_uh"] * 1e-6, C_BUS[0]
+    if not esr:
+        return VBUS.max + i * math.sqrt(l / c)
+    v_c, peak = VBUS.max, 0.0
+    while i > 0:
+        v = v_c + esr * i
+        peak, i, v_c = max(peak, v), i + (VBUS.max - v) / l * 1e-8, v_c + i / c * 1e-8
+    return peak
+
+
+def supply_lead_max():
+    """ESTIMATE: the supply-lead inductance (H) at which BUS_IN peaks at its limit (BUS-IN-PEAK, overload case)."""
+    return C_BUS[0] * ((D["cbyp_rated_v"] - VBUS.max) / (max(I_FAULT, I_TRIP[1]) + I_FAULT)) ** 2
+
+
+def others_off_rise():
+    """ESTIMATE: what the other channels add to a BUS_IN peak (V). The peak is above their lowest OV trip, so they can turn off as well, and their load
+    current, up to the highest supply limit in total, has nowhere to go but the board capacitor. All of it at the same moment, without damping: the worst."""
+    return I_FAULT * math.sqrt(D["l_supply_hi_uh"] * 1e-6 / C_BUS[0])
+
+
 def req_bus_in_peak():
-    """ESTIMATE, not a DS equation: all supply-lead energy at the highest overload current (i_fault_hi_a or the highest fast trip) into the smallest
-    board capacitor, V = (VBUS^2 + L I^2 / C)^1/2, plus the current through its highest ESR; and the peak after the cable-short
-    cut-off (fault_far), whichever is higher."""
+    """ESTIMATE, not a DS equation: the highest overload current (i_fault_hi_a or the highest fast trip) in the supply lead rings into the smallest
+    board capacitor while the supply still holds its far end, V = VBUS + I (L / C)^1/2 without damping (its ESR only lowers it), or the peak after the
+    cable-short cut-off (fault_far), whichever is higher; plus the other channels turning off (others_off_rise). The circuit is linear: the two add."""
     lim = limit(HERE, "BUS-IN-PEAK")
     i = max(I_FAULT, I_TRIP[1])
-    v = math.sqrt(VBUS.max ** 2 + D["l_supply_hi_uh"] * 1e-6 * i ** 2 / C_BUS[0]) + i * D["cbus_esr_max_ohm"]
-    return wca(lambda: lim - max(v, fault_far_worst()["bus"]), unit="V")
+    return wca(lambda: lim - max(bus_overload_peak(i), fault_far_worst()["bus"]) - others_off_rise(), unit="V")

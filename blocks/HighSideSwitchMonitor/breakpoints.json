@@ -1,5 +1,5 @@
 {
- "inputs": "78a203d7920e6c97",
+ "inputs": "92016613501e5edc",
  "rows": {
   "ERA-3AEB:p85": "d3cd52831f2c",
   "ERA-3AEB:perf_endurance_85c": "87080a6889c0",
@@ -21,6 +21,7 @@
   "GCM21B[GCM21BR71H474KA55]:capacitance": "6a5a45f89914",
   "GCM21B[GCM21BR71H474KA55]:rated_v": "6a5a45f89914",
   "GCM21B[GCM21BR71H474KA55]:tolerance": "6a5a45f89914",
+  "INA229AIDGS:cmrr_full": "b7e53f2984e2",
   "INA229AIDGS:fosc_tol_full": "601b113f0d52",
   "INA229AIDGS:gb_drift_25c": "f7f25adc3f03",
   "INA229AIDGS:gberr_25c": "038dbcf1a3d3",
@@ -28,6 +29,7 @@
   "INA229AIDGS:gserr_25c": "e84ece88d6ab",
   "INA229AIDGS:ib_25c": "3a3886e7fc35",
   "INA229AIDGS:iin_abs": "6150f2460b3a",
+  "INA229AIDGS:inl_25c": "9b079dc2f64d",
   "INA229AIDGS:io_leak_25c": "0b7b5d930203",
   "INA229AIDGS:iout_abs": "b54c21e258ed",
   "INA229AIDGS:iq_full": "378da01b0851",
@@ -40,6 +42,7 @@
   "INA229AIDGS:tct_3h_25c": "37b81d27cbeb",
   "INA229AIDGS:tct_4h_25c": "2066909e2ac2",
   "INA229AIDGS:tj_abs": "3604d31a8da2",
+  "INA229AIDGS:vcm_abs": "a16e6b1cd5c0",
   "INA229AIDGS:vdiff_adcr0_full": "3a11b86e4cbd",
   "INA229AIDGS:vin_diff_abs": "ac75f95823bb",
   "INA229AIDGS:vio_abs": "84c9291425d5",
@@ -47,7 +50,9 @@
   "INA229AIDGS:vol_25c": "f586f470e3a3",
   "INA229AIDGS:vos_bus_25c": "2510060883e2",
   "INA229AIDGS:vos_bus_drift_full": "ef167463f477",
+  "INA229AIDGS:vos_bus_psrr_25c": "e92d5137c11e",
   "INA229AIDGS:vos_drift_full": "79cb8be3ee73",
+  "INA229AIDGS:vos_psrr_full": "3507703dc919",
   "INA229AIDGS:vos_vcm48_25c": "9096bc1d2f53",
   "INA229AIDGS:zvbus_25c": "31e73955b71a",
   "ISC035N10NM5LF2:eas": "e141fc363624",
@@ -209,10 +214,10 @@
    "value": 10.8,
    "rows": 1,
    "below": {
-    "factor": 0.9931,
-    "edge": 10.72,
+    "factor": 0.9375,
+    "edge": 10.13,
     "fails": [
-     "VBUS-ERR-BOL"
+     "BUS-UV-RUN"
     ],
     "why": []
    },
@@ -233,14 +238,7 @@
    "unit": "V",
    "value": 37.8,
    "rows": 1,
-   "below": {
-    "factor": 0.7826,
-    "edge": 29.58,
-    "fails": [
-     "SC-TRIP-MIN"
-    ],
-    "why": []
-   },
+   "below": null,
    "above": {
     "factor": 1.012,
     "edge": 38.26,
@@ -302,16 +300,16 @@
    "value": 25.0,
    "rows": 1,
    "below": {
-    "factor": 0.9965,
-    "edge": 24.91,
+    "factor": 0.3728,
+    "edge": 9.321,
     "fails": [
      "VBUS-ERR-BOL"
     ],
     "why": []
    },
    "above": {
-    "factor": 1.805,
-    "edge": 45.11,
+    "factor": 2.426,
+    "edge": 60.66,
     "fails": [
      "VBUS-ERR-BOL"
     ],
@@ -335,6 +333,42 @@
    "rows": 1,
    "below": null,
    "above": null,
+   "matters": true
+  },
+  {
+   "id": "cbus_f",
+   "kind": "interface",
+   "what": "2026-12-31, for the engineer to confirm: 300 uF (three 100 uF, 63 V hybrid capacitors) at the board input, one bank for all channels (the board has no other bus capacitance). BUS-IN-PEAK fails with 200 uF. The engineer dropped the ride-through that 600 uF was for",
+   "unit": "F",
+   "value": 0.0003,
+   "rows": 1,
+   "below": {
+    "factor": 0.7406,
+    "edge": 0.0002222,
+    "fails": [
+     "BUS-IN-PEAK"
+    ],
+    "why": []
+   },
+   "above": null,
+   "matters": true
+  },
+  {
+   "id": "cbus_esr_max_ohm",
+   "kind": "interface",
+   "what": "DESIGN CHOICE 2026-12-24: highest ESR of the bank, 30 mohm; the lowest is taken as 0 (OI-cbus)",
+   "unit": "ohm",
+   "value": 0.03,
+   "rows": 1,
+   "below": null,
+   "above": {
+    "factor": 2.375,
+    "edge": 0.07125,
+    "fails": [
+     "BUS-IN-PEAK"
+    ],
+    "why": []
+   },
    "matters": true
   },
   {
@@ -363,8 +397,33 @@
    "value": 10000000.0,
    "rows": 1,
    "below": null,
+   "above": {
+    "factor": 2.409,
+    "edge": 24090000.0,
+    "fails": [
+     "V3V3-I"
+    ],
+    "why": []
+   },
+   "matters": true
+  },
+  {
+   "id": "i_v3v3_max_a",
+   "kind": "interface",
+   "what": "engineer 2026-12-31: very little, by the datasheets and the resistors. DESIGN CHOICE: a round 10 mA above the worst case V3V3-I works out",
+   "unit": "A",
+   "value": 0.01,
+   "rows": 1,
+   "below": {
+    "factor": 0.5187,
+    "edge": 0.005187,
+    "fails": [
+     "V3V3-I"
+    ],
+    "why": []
+   },
    "above": null,
-   "matters": false
+   "matters": true
   },
   {
    "id": "i_host_leak_a",
@@ -385,10 +444,10 @@
    "value": 1.56,
    "rows": 1,
    "below": {
-    "factor": 0.5942,
-    "edge": 0.9269,
+    "factor": 0.3208,
+    "edge": 0.5004,
     "fails": [
-     "SC-TRIP-MIN"
+     "VBUS-NEG-I"
     ],
     "why": []
    },
@@ -403,14 +462,7 @@
    "value": 9.0,
    "rows": 1,
    "below": null,
-   "above": {
-    "factor": 1.306,
-    "edge": 11.76,
-    "fails": [
-     "SC-TRIP-MIN"
-    ],
-    "why": []
-   },
+   "above": null,
    "matters": true
   },
   {
@@ -421,7 +473,14 @@
    "value": 3.0,
    "rows": 1,
    "below": null,
-   "above": null,
+   "above": {
+    "factor": 1.35,
+    "edge": 4.051,
+    "fails": [
+     "BUS-IN-PEAK"
+    ],
+    "why": []
+   },
    "matters": true
   },
   {
@@ -453,14 +512,7 @@
    "unit": "ohm",
    "value": 0.024,
    "rows": 1,
-   "below": {
-    "factor": 0.2861,
-    "edge": 0.006866,
-    "fails": [
-     "SC-TRIP-MIN"
-    ],
-    "why": []
-   },
+   "below": null,
    "above": null,
    "matters": true
   },
@@ -502,6 +554,24 @@
     "why": []
    },
    "above": null,
+   "matters": true
+  },
+  {
+   "id": "INA229AIDGS:inl_25c",
+   "kind": "typical",
+   "what": "Integral non-linearity (DS p.5, 6.5 Electrical Characteristics, DC ACCURACY, Integral Non-Linearity INL)",
+   "unit": "1",
+   "value": 2e-05,
+   "rows": 1,
+   "below": null,
+   "above": {
+    "factor": 3.162,
+    "edge": 6.325e-05,
+    "fails": [
+     "VBUS-ERR-BOL"
+    ],
+    "why": []
+   },
    "matters": true
   },
   {
@@ -582,14 +652,18 @@
    "unit": "s",
    "value": 0.00054,
    "rows": 1,
-   "below": {
-    "factor": 0.2341,
-    "edge": 0.0001264,
-    "fails": [
-     "ALERT-RUN"
-    ],
-    "why": []
-   },
+   "below": null,
+   "above": null,
+   "matters": true
+  },
+  {
+   "id": "INA229AIDGS:vos_bus_psrr_25c",
+   "kind": "typical",
+   "what": "VBUS offset voltage vs power supply (DS p.5, 6.5 Electrical Characteristics, INPUT, VBUS offset voltage vs power supply PSRR)",
+   "unit": "1",
+   "value": 0.00025,
+   "rows": 1,
+   "below": null,
    "above": null,
    "matters": true
   },
@@ -743,7 +817,7 @@
    "rows": 3,
    "below": null,
    "above": {
-    "factor": 1.964,
+    "factor": 1.956,
     "edge": null,
     "fails": [
      "VBUS-NEG-I"
@@ -771,10 +845,10 @@
    "value": 70.0,
    "rows": 1,
    "below": {
-    "factor": 0.7406,
-    "edge": 51.84,
+    "factor": 0.3809,
+    "edge": 26.66,
     "fails": [
-     "PWR-ERR-BOL"
+     "SOFT-SHUNT-P"
     ],
     "why": []
    },
@@ -796,22 +870,15 @@
     ],
     "why": []
    },
-   "above": {
-    "factor": 1.106,
-    "edge": 188.1,
-    "fails": [
-     "PWR-ERR-BOL"
-    ],
-    "why": []
-   },
+   "above": null,
    "matters": true
   }
  ],
  "together": {
-  "factor": 1.005,
+  "factor": 1.018,
   "fails": [
-   "VBUS-ERR-BOL"
+   "TURNON-VMAX"
   ],
-  "count": 16
+  "count": 15
  }
 }

@@ -15,14 +15,12 @@ The math behind the numbers in the [README](README.md). [analysis.py](analysis.p
 | Slow trip | 8.8 to 11.2 A, within 1.4 ms | [Slow Trip](#slow-trip) |
 | Fast trip | 36 to 54 A, within 4 µs | [Fast Trip](#fast-trip) |
 | Cable short, peak current | 140 A | [Cable Short](#cable-short) |
-| Other channels' recharge current | 26 A | [Cable Short](#cable-short) |
-| Load current that survives another channel's short at 5 kHz | 3.7 A | [Cable Short](#cable-short) |
-| Cables shorter than 12 ft | Holds at 9 ft, not at 6 ft or 3 ft | [Cable Short](#cable-short) |
-| `BUS_IN` peak | 41.4 V | [BUS_IN Peak](#bus_in-peak) |
+| Cables shorter than 12 ft | Holds at 6 ft, not at 3 ft | [Cable Short](#cable-short) |
+| `BUS_IN` peak | 48.3 V | [BUS_IN Peak](#bus_in-peak) |
 | Q1 peak temperatures | 119 to 139 °C | [Q1 Temperature](#q1-temperature) |
-| Longest `ALERT_N` delay in the first-board test | 129 µs | [Q1 Temperature](#q1-temperature) |
+| Longest `ALERT_N` delay in the first-board test, and the firmware deadline after `FAULT_N` | 129 µs | [Q1 Temperature](#q1-temperature) |
 | R10 pulse | 23 mJ | [R10 Pulse](#r10-pulse) |
-| D1 and the U2 voltage input | 140 A, 2.54 mA | [Output Clamp](#output-clamp) |
+| D1 and the U2 voltage input | 140 A, 2.55 mA | [Output Clamp](#output-clamp) |
 | Voltage window | Off between 39.03 and 43.67 V | [Voltage Window](#voltage-window) |
 | Leakage that stops overvoltage recovery | 0.12 µA | [Voltage Window](#voltage-window) |
 | First turn-on delay | 64 ms | [Soft Start](#soft-start) |
@@ -32,10 +30,10 @@ The math behind the numbers in the [README](README.md). [analysis.py](analysis.p
 | Bus voltage alert | Below 9.92 to 9.98 V, above 38.30 to 38.50 V | [Bus Voltage Alert](#bus-voltage-alert) |
 | Undervoltage turn-off | 8.20 to 9.28 V | [Voltage Window](#voltage-window) |
 | U1 input while `EN` floats | 0.184 V | [Enable Input](#enable-input) |
-| Current error | ±0.48 % | [Current Error](#current-error) |
-| Voltage error | ±0.25 % | [Voltage and Power Error](#voltage-and-power-error) |
+| Current error | ±0.50 % | [Current Error](#current-error) |
+| Voltage error | ±0.27 % | [Voltage and Power Error](#voltage-and-power-error) |
 | Current noise, 10 Hz to 5 kHz | 0.2 to 10.6 mA, typical | [Current Error](#current-error) |
-| Power error, 10 Hz to 5 kHz | ±0.74 to 0.82 % | [Voltage and Power Error](#voltage-and-power-error) |
+| Power error, 10 Hz to 5 kHz | ±0.77 to 0.86 % | [Voltage and Power Error](#voltage-and-power-error) |
 | Current error after aging | ±13 % | [Current Error](#current-error) |
 | Reading all channels | 102 µs | [SPI Time](#spi-time) |
 
@@ -62,7 +60,7 @@ At 6 A that is 90 °C and 0.20 W, against the 1 W rating.
 
 ## Slow Trip
 
-**Requirements:** `TRIP-MAX`
+**Requirements:** `TRIP-MAX`, `ALERT-RUN`
 
 U2 compares each shunt conversion with a fixed register limit, so the shunt and gain errors move the real trip current:
 
@@ -85,7 +83,7 @@ The conversion times include the slowest U2 clock. 25 µs for U2 to pull `ALERT_
 
 ## Fast Trip
 
-**Requirements:** none, the trip range feeds the sections below
+**Requirements:** `SC-TRIP-MIN`
 
 R5 sets the threshold voltage across R10. The datasheet gives limits at 28 kΩ and 140.5 kΩ, and a straight line in between bounds
 100 kΩ **(E)**:
@@ -107,11 +105,11 @@ The 4 µs turn-off is a datasheet limit, specified with nothing on the TMR pin.
 
 ## Cable Short
 
-**Requirements:** `SC-TRIP-MIN`, `ALERT-RUN`, `FAULT-FAR-I`, `FAULT-CS`
+**Requirements:** `FAULT-FAR-I`, `FAULT-CS`
 
-A short at the end of a 12 ft load cable, bus at 37.8 V, channel already carrying 6 A **(E)**.
+A short at the end of a 12 ft load cable, channel already carrying 6 A **(E)**.
 
-**Peak current.** The cable inductance limits how fast the current climbs. It keeps climbing for the 4 µs U1 needs after the highest
+**Peak current.** It is highest at the highest bus, 37.8 V. The cable inductance limits how fast the current climbs. It keeps climbing for the 4 µs U1 needs after the highest
 fast trip:
 
 ```math
@@ -137,35 +135,31 @@ C_{BUS} \frac{dv_c}{dt} = i_s + n\,i_o - i \qquad v = v_c + ESR\,(i_s + n\,i_o -
 ```
 
 *v* is `BUS_IN`, *s* the supply, and *o* one of *n* other channels with its own cable and load capacitor. While the short lasts, the other
-channels feed it (*i*<sub>o</sub> positive). After the cut-off `BUS_IN` rises above their capacitors and current flows back into them: that is the recharge current.
+channels feed it (*i*<sub>o</sub> positive).
 
-It runs over every combination of 0 to 15 other loads, 20 to 200 µF each, supply cable 0.65 to 3 µH, `BUS_IN` capacitance ±20 %, ESR 0
-to 30 mΩ, and strongest and weakest Q1. The worst result at each load cable inductance (loosely spaced wires have more):
+It runs at 37.8 V, the worst for the results in the table, and at 10.8 V, where the short lasts longer, over every combination of 0 to 15 other loads, 20 to 200 µF each, supply cable 0.65 to 3 µH, `BUS_IN` capacitance ±20 %, ESR 0
+to 30 mΩ, and strongest and weakest Q1. The worst result at each load cable inductance (loosely spaced wires have more).
 
-| Cable | Peak current | On-time | Q1 peak | `BUS_IN` peak | Recharge, per channel |
-|---|---|---|---|---|---|
-| 1.56 µH | 140 A | 6.1 µs | 146 °C | 40.5 V | 20.4 A |
-| 4 µH | 88 A | 9.4 µs | 146 °C | 40.4 V | 19.8 A |
-| 6.2 µH | 76 A | 12.4 µs | 150 °C | 40.8 V | 22.3 A |
-| 6.5 µH | 75 A | 12.8 µs | 114 °C | 40.8 V | 22.7 A |
-| 9 µH | 70 A | 16.3 µs | 114 °C | 41.4 V | 26.1 A |
+| Cable | Peak current | On-time at 37.8 V | Q1 peak | `BUS_IN` peak |
+|---|---|---|---|---|
+| 1.56 µH | 140 A | 6.1 µs | 146 °C | 39.9 V |
+| 4 µH | 88 A | 9.4 µs | 146 °C | 39.5 V |
+| 6.2 µH | 76 A | 12.4 µs | 150 °C | 39.7 V |
+| 6.5 µH | 75 A | 12.8 µs | 115 °C | 39.8 V |
+| 9 µH | 70 A | 16.2 µs | 115 °C | 40.1 V |
 
-Recharge current is highest with one other loaded channel, which then takes all of it. Q1 is hottest at 6.2 µH, the longest on-time for which
+Q1 is hottest at 6.2 µH, the longest on-time for which
 a weak Q1 is still held at its saturation current.
 
-**Do the other channels stay on?**
+**The other channels** may turn off when this happens. That is accepted: the bus dips and springs back, and their load capacitors recharge through them. They are cut off like any other channel, at far less current than the short itself.
 
-- Fast trip: 6 A load + 26.1 A recharge = 32.1 A, below the lowest fast trip, 36.0 A.
-- Slow trip at 1 kHz or slower: the recharge averages 0.66 A over a 535 µs conversion. 6 A plus that is below 8.85 A.
-- Slow trip at 5 kHz: it averages 5.16 A over 83 µs, so the load must stay below 8.85 − 5.16 = **3.7 A**.
+**Shorter cables.** Same model, with cable inductance and resistance scaled by length, closely spaced wires:
 
-**Shorter cables.** Same model, with cable inductance and resistance scaled by length:
-
-| Cable | Peak current | Q1 peak | Recharge, limit 30.0 A | U2 voltage input, limit 5 mA |
-|---|---|---|---|---|
-| 9 ft | 169 A | 116 °C | 26.1 A | 3.00 mA |
-| 6 ft | 226 A | 118 °C | **39.4 A** | 3.87 mA |
-| 3 ft | 389 A | 127 °C | **80.5 A** | **6.36 mA** |
+| Cable | Peak current | Q1 peak | U2 voltage input, limit 5 mA |
+|---|---|---|---|
+| 9 ft | 170 A | 147 °C | 3.00 mA |
+| 6 ft | 227 A | 147 °C | 3.89 mA |
+| 3 ft | 392 A | 148 °C | **6.42 mA** |
 
 Bold is over the limit.
 
@@ -173,15 +167,23 @@ Bold is over the limit.
 
 **Requirements:** `BUS-IN-PEAK`
 
-Two cases, and the higher one counts **(E)**.
+Two cases **(E)**. The higher one counts, with the other channels on top.
 
-**Overload cut off.** The energy in the supply cable goes into the smallest `BUS_IN` capacitance, plus the voltage across its ESR:
+**Overload cut off.** The current in the supply cable cannot stop at once. It rings into the smallest `BUS_IN` capacitance while the supply still pushes at the far end. Without damping, which ESR would add:
 
 ```math
-V_{pk} = \sqrt{V_{BUS}^2 + \frac{L_s I^2}{C_{BUS}}} + I \cdot ESR = \sqrt{ 37.8^2 + \frac{ 3 \cdot 53.9^2}{ 160 }} + 1.62 = 40.1\ V
+V_{pk} = V_{BUS} + I \sqrt{\frac{L_s}{C_{BUS}}} = 37.8 + 53.9 \sqrt{\frac{ 3 }{ 240 }} = \mathbf{ 43.8\ V}
 ```
 
-**Cable short cut off.** The [model above](#cable-short) gives 41.4 V. This case governs: **41.4 V**, against a limit of 50 V.
+**Cable short cut off.** The [model above](#cable-short) gives 40.1 V.
+
+**The other channels turn off too.** Either peak is above their lowest overvoltage trip, 39.03 V. Their load current then also has nowhere to go but the capacitors. Worst: all of it at the same moment, 40 A, the highest supply limit:
+
+```math
+\Delta V = 40 \sqrt{\frac{ 3 }{ 240 }} = 4.5\ V
+```
+
+Together **48.3 V**, against a limit of 50 V. With 200 µF it would be 50.7 V: too much.
 
 **Without the capacitors** only the channels' own bypass capacitors are left, 146 nF each at 37.8 V ([Bypass Capacitors](#bypass-capacitors)). The same model then gives 142 V, which destroys parts.
 
@@ -234,6 +236,9 @@ U2 ends it once the average over one 50 µs conversion passes the slow trip, and
 itself does, as its datasheet advises. The worst gate, Q1 and timing combination gives **139 °C**. Run backwards to exactly 175 °C, the
 same model allows U2 at most 129 µs: the limit for the first-board test.
 
+**Firmware deadline.** A shorted channel that turned off on undervoltage turns on again once the bus is back. The 129 µs above count from the current passing the slow trip. After a restart even a hot Q1 with the fastest gate does not conduct for the first 117 µs, and its current then rises slowly, so the same
+129 µs counted from `FAULT_N` is on the safe side.
+
 ## R10 Pulse
 
 **Requirements:** none, Vishay guarantees no pulse limit
@@ -252,7 +257,7 @@ E_{max} = 158\,mJ \cdot \frac{ 325 - (140 - 25)}{ 325 } = \mathbf{ 102\ mJ}
 
 This is a design tool, for one pulse, not a guaranteed limit.
 
-**Cable short.** The same energy, added up over the model's current: 0.24 mJ.
+**Cable short.** The same energy, added up over the model's current, at the lowest bus, where the short lasts longest: 0.52 mJ.
 
 ## Output Clamp
 
@@ -263,7 +268,7 @@ When Q1 cuts off a cable short, the cable's current continues through D1 and pul
 - **D1 current** starts at the peak, 140 A, and falls to zero as D1 absorbs the cable's energy.
 - **D1 energy** is ½ L I² = 21.7 mJ at worst, over all cables. That leaves 94 % of its pulse rating at 70 °C.
 - **D1 heating**, compared as I²t with its 100 A, 8.3 ms surge rating, leaves 96 %.
-- **U2 voltage input.** R13 sees the whole D1 forward voltage: 7.6 V / 3.01 kΩ, at its lowest, = **2.54 mA**. Limit 5 mA.
+- **U2 voltage input.** R13 sees the whole D1 forward voltage: 7.7 V / 3.01 kΩ, at its lowest, = **2.55 mA**. Limit 5 mA.
 
 ## Voltage Window
 
@@ -297,7 +302,7 @@ Each resistor varies ±0.43 %: tolerance, TCR from 20 °C, and the datasheet's l
 U2 also compares every `BUS_OUT` reading with two limits. A limit set to V<sub>set</sub> trips within the reading error and half a register step:
 
 ```math
-V_{trip} = V_{set}\,(1 \pm 0.25\,\%) \pm 1.6\,mV
+V_{trip} = V_{set}\,(1 \pm 0.27\,\%) \pm 1.6\,mV
 ```
 
 | Limit | Set to | Trips between | Must lie between |
@@ -355,11 +360,11 @@ The limit is 0.8 V. All leakages at their maximum and both resistors at their hi
 
 **Requirements:** `CBYP-MIN`
 
-C3 and C5 lose capacitance at DC voltage. Murata's typical curve gives 191 nF for the 470 nF part at 37.8 V **(E)**. Lowest
+C3 and C5 lose capacitance at DC voltage. Murata's typical curve at low ripple, 0.01 Vrms, gives 191 nF at 37.8 V for a part that measures exactly 470 nF without DC voltage at 1 Vrms **(E)**. Lowest
 tolerance and temperature factor on top:
 
 ```math
-C = 191.1 \cdot (1 - 0.1)(1 - 0.15) = 146\ nF
+C = 191.2 \cdot (1 - 0.1)(1 - 0.15) = 146\ nF
 ```
 
 The limit is 100 nF, which the U1 datasheet recommends at VS (C5). For SRC (C3) it asks only 22 nF. Aging is not included.
@@ -368,18 +373,21 @@ The limit is 100 nF, which the U1 datasheet recommends at VS (C5). For SRC (C3) 
 
 **Requirements:** `CUR-ERR-BOL`
 
-One gain calibration at 3 A removes the fixed part of the shunt and gain errors. What is left at 6 A, before noise:
+One gain calibration at 3 A removes the fixed part of the shunt and gain errors. What is left at −6 A, before noise. Reverse current is the worst case: the calibration is at a positive current, so an offset adds instead of partly cancelling.
 
 | Source | Calculation | Error |
 |---|---|---|
 | Reference meter used to calibrate | assumed | 0.100 % |
 | R10 warms from 20 to 90 °C | 35 ppm/°C × the rise × 1.119 | 0.275 % |
 | U2 gain drift, 20 to 70 °C | datasheet drift × the rise | 0.100 % |
-| U2 offset and its drift | offset / (I × R10), less the part calibrated out | 0.005 % |
-| Register step | 62.5 µA at 3 A and at 6 A | 0.003 % |
-| **Sum, a hand check** | | **0.483 %** |
+| U2 offset and its drift | offset / (I × R10), less the part calibrated out | 0.013 % |
+| U2 offset change with bus voltage and `V3V3` | common-mode and supply rejection, calibrated at one end of the range and used at the other, times the calibration gain | 0.009 % |
+| Register step | 62.5 µA at 3 A and at 6 A | 0.004 % |
+| **Sum, a hand check** | | **0.500 %** |
 
-The 1.119 is there because the soldering shift can lower R10 without lowering its temperature change. The analysis searches every combination directly and gets **±0.485 %**.
+The 1.119 is there because the soldering shift can lower R10 without lowering its temperature change. The analysis searches every combination directly and gets **±0.500 %**.
+
+**Not counted:** U2's nonlinearity, for which the datasheet has only a typical figure and does not say what it is a fraction of. Taken as a fraction of full scale it would add 0.037 % **(E)**.
 
 **Aging** adds a resistance shift after calibration, up to R10's life-test limit. The same search then gives ±13 %.
 
@@ -404,15 +412,29 @@ No calibration. Worst case at 10.8 V, where fixed errors weigh most:
 | Offset and its drift | 0.031 % |
 | R13 against the U2 input resistance, 800 kΩ to 1.2 MΩ | 0.077 % |
 | Register step | 0.002 % |
-| **Sum, a hand check** | **0.250 %** |
+| Non-linearity and supply rejection, typical figures **(E)** | 0.016 % |
+| **Sum, a hand check** | **0.266 %** |
 
-The analysis gives **±0.250 %**. R13's nominal effect is removed by the reading factor 1 + 3.01 kΩ / 1 MΩ = 1.00301.
+The analysis gives **±0.266 %**. R13's nominal effect is removed by the reading factor 1 + 3.01 kΩ / 1 MΩ = 1.00301.
 
-**Power** is the product of the two readings:
+**Power** is the product of the two readings, at +6 A:
 
 ```math
 e_P = (1 + e_I)(1 + e_V) - 1
 ```
+
+## Logic Supply Current
+
+**Requirements:** `V3V3-I`
+
+The most the block draws from `V3V3`: U2, the pull-ups R3 and R7 with both outputs low, and U2 charging 200 pF on `MISO` at every second clock. That is the load at which U2's timing
+is specified, so a real bus draws less. R11 and R14 are fed by the host through `EN`, not from `V3V3`.
+
+```math
+I = 1.1 + 2 \cdot \frac{ 3.399 }{ 9.958\ k\Omega } + 200\,pF \cdot 3.399 \cdot \frac{ 10\ MHz }{2} = \mathbf{ 5.2\ mA}
+```
+
+The leakage of U2's digital pins is a few microamps and is counted in the result. **(E)**: the supply current of U2 is guaranteed without SPI traffic only; the small extra current its datasheet plots with a running clock is not counted. The first charge of C6 at power-up is not.
 
 ## SPI Time
 
@@ -429,17 +451,15 @@ own model, inside the function. Statements are in [requirements.toml](requiremen
 |---|---|---|---|---|---|
 | `UVLO-RISE` | requirement | 10.6 V | 0.5489 V | corners of 6 | [Voltage Window](#voltage-window) |
 | `OV-RISE` | requirement | 37.8 V | 1.234 V | corners of 6 | [Voltage Window](#voltage-window) |
-| `SC-TRIP-MIN` | requirement | 0 A | 3.83 A | direct **(E)** | [Cable Short](#cable-short) |
-| `ALERT-RUN` | requirement | 0 A | 2.183 A | direct **(E)** | [Cable Short](#cable-short) |
+| `ALERT-RUN` | requirement | 0 A | 2.845 A | direct | [Slow Trip](#slow-trip) |
 | `TURNON-VMAX` | requirement | 39 V | 500 mV | direct **(E)** | [Soft Start](#soft-start) |
 | `TRIP-MAX` | requirement | 20 A | 8.845 A | direct | [Slow Trip](#slow-trip) |
-| `CUR-ERR-BOL` | requirement | 0.005 | 0.0001544 | direct | [Current Error](#current-error) |
-| `VBUS-ERR-BOL` | requirement | 0.0025 | 2.811e-06 | direct | [Voltage and Power Error](#voltage-and-power-error) |
+| `CUR-ERR-BOL` | requirement | 0.005 | -4.696e-06 **not met** | direct | [Current Error](#current-error) |
 | `ALERT-START` | requirement | 0 A | 0.3013 A | direct **(E)** | [Soft Start](#soft-start) |
 | `EN-LEVEL` | requirement | 2 V | 1.199 V | corners of 2 | [Enable Input](#enable-input) |
 | `EN-OFF` | requirement | 800 mV | 615.7 mV | corners of 5 **(E)** | [Enable Input](#enable-input) |
-| `BUS-UV-RUN` | requirement | 10.8 V | 682.5 mV | direct **(E)** | [Bus Voltage Alert](#bus-voltage-alert) |
-| `BUS-OV-RUN` | requirement | 37.8 V | 502.5 mV | direct | [Bus Voltage Alert](#bus-voltage-alert) |
+| `BUS-UV-RUN` | requirement | 10.8 V | 680.9 mV | direct **(E)** | [Bus Voltage Alert](#bus-voltage-alert) |
+| `BUS-OV-RUN` | requirement | 37.8 V | 496.4 mV | direct | [Bus Voltage Alert](#bus-voltage-alert) |
 | `VSENSE-HEADROOM` | check | 163.8 mV | 113.9 mV | corners of 1 | [Shunt Resistance](#shunt-resistance) |
 | `INA-TJ` | check | 150 degC | 78.99 degC | corners of 7 **(E)** | [analysis.py](analysis.py) |
 | `DIFF-SHORT` | check | 40 V | 2.2 V | direct | [analysis.py](analysis.py) |
@@ -448,6 +468,7 @@ own model, inside the function. Statements are in [requirements.toml](requiremen
 | `IOUT` | check | 10 mA | 9.659 mA | corners of 3 | [analysis.py](analysis.py) |
 | `EN-PIN-VBUS-HI` | check | 65 V | 60.04 V | corners of 5 | [analysis.py](analysis.py) |
 | `OV-PIN-VBUS-HI` | check | 70 V | 68.87 V | corners of 5 | [analysis.py](analysis.py) |
+| `SC-TRIP-MIN` | check | 0 A | 24.82 A | direct **(E)** | [Fast Trip](#fast-trip) |
 | `SOFT-SHUNT-P` | check | 1 W | 303.8 mW | direct **(E)** | [Shunt Resistance](#shunt-resistance) |
 | `SOFT-FET-TJ` | check | 175 degC | 61.11 degC | direct **(E)** | [Q1 Temperature](#q1-temperature) |
 | `FET-TJ` | check | 175 degC | 94.11 degC | direct **(E)** | [Q1 Temperature](#q1-temperature) |
@@ -470,18 +491,20 @@ own model, inside the function. Statements are in [requirements.toml](requiremen
 | `DIV-I-MIN` | check | 20 uA | 35.33 uA | corners of 1 | [analysis.py](analysis.py) |
 | `START-BLANK` | check | 5.32 V | 110.1 mV | direct **(E)** | [Soft Start](#soft-start) |
 | `SHORT-ON-TJ` | check | 175 degC | 36.13 degC | direct **(E)** | [Q1 Temperature](#q1-temperature) |
-| `CBYP-MIN` | check | 100 nF | 46.2 nF | direct **(E)** | [Bypass Capacitors](#bypass-capacitors) |
+| `CBYP-MIN` | check | 100 nF | 46.23 nF | direct **(E)** | [Bypass Capacitors](#bypass-capacitors) |
 | `FAULT-FAR-TJ` | check | 175 degC | 24.56 degC | direct **(E)** | [Q1 Temperature](#q1-temperature) |
-| `FAULT-FAR-I` | check | 656 A | 516.3 A | direct **(E)** | [Cable Short](#cable-short) |
+| `FAULT-FAR-I` | check | 656 A | 515.6 A | direct **(E)** | [Cable Short](#cable-short) |
 | `TVS-STANDOFF` | check | 43 V | 5.2 V | direct | [analysis.py](analysis.py) |
 | `TVS-OV` | check | 0 V | 2.934 V | corners of 6 | [analysis.py](analysis.py) |
-| `TVS-FWD-I2T` | check | 0 | 0.9621 | direct **(E)** | [Output Clamp](#output-clamp) |
-| `VBUS-NEG-I` | check | 5 mA | 2.456 mA | corners of 1 **(E)** | [Output Clamp](#output-clamp) |
-| `BUS-IN-PEAK` | check | 50 V | 8.64 V | direct **(E)** | [BUS_IN Peak](#bus_in-peak) |
+| `TVS-FWD-I2T` | check | 0 | 0.9615 | direct **(E)** | [Output Clamp](#output-clamp) |
+| `VBUS-NEG-I` | check | 5 mA | 2.445 mA | corners of 1 **(E)** | [Output Clamp](#output-clamp) |
+| `BUS-IN-PEAK` | check | 50 V | 1.704 V | direct **(E)** | [BUS_IN Peak](#bus_in-peak) |
 | `TVS-FWD-E` | check | 0 | 0.9436 | direct **(E)** | [Output Clamp](#output-clamp) |
 | `TVS-IDLE` | check | 0 | 0.5333 | direct **(E)** | [analysis.py](analysis.py) |
 | `TURNON-SOA-25` | check | 1 | 0.3341 | direct **(E)** | [Soft Start](#soft-start) |
 | `OV-RELEASE` | spec | 36 V | 22.23 mV | corners of 6 | [Voltage Window](#voltage-window) |
-| `PWR-ERR-BOL` | spec | 0.0075 | 0.0001452 | direct | [Voltage and Power Error](#voltage-and-power-error) |
-| `BUS-UV-LATCH` | spec | 0 V | 0.6446 V | corners of 6 | [Bus Voltage Alert](#bus-voltage-alert) |
-| `BUS-OV-LATCH` | spec | 0 V | 0.5367 V | corners of 6 | [Bus Voltage Alert](#bus-voltage-alert) |
+| `VBUS-ERR-BOL` | spec | 0.003 | 0.0003431 | direct **(E)** | [Voltage and Power Error](#voltage-and-power-error) |
+| `PWR-ERR-BOL` | spec | 0.0075 | -7.101e-05 **not met** | direct | [Voltage and Power Error](#voltage-and-power-error) |
+| `BUS-UV-LATCH` | spec | 0 V | 0.643 V | corners of 6 | [Bus Voltage Alert](#bus-voltage-alert) |
+| `BUS-OV-LATCH` | spec | 0 V | 0.5306 V | corners of 6 | [Bus Voltage Alert](#bus-voltage-alert) |
+| `V3V3-I` | spec | 10 mA | 4.813 mA | direct | [Logic Supply Current](#logic-supply-current) |

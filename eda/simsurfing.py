@@ -35,6 +35,7 @@ until none does. Numbers are written to 5 significant digits and the error is me
 
 import csv
 import datetime
+import functools
 import io
 import json
 import math
@@ -475,19 +476,32 @@ def reduce(folder, root=ROOT, keep=False):
 
 def read(folder):
     """The rows of a series' simsurfing.csv as dicts ([] when it has none)."""
+    return [dict(r) for rows in _rows(folder).values() for r in rows]
+
+
+def _rows(folder):
+    """{part number: its rows, in file order}; read from disk again only when the file changed. Callers do not change the rows."""
     f = Path(folder) / FILE
     if not f.exists():
-        return []
-    with open(f, newline="", encoding="utf-8") as h:
-        r = csv.DictReader(h)
+        return {}
+    st = f.stat()
+    return _parse(str(f), st.st_mtime_ns, st.st_size)
+
+
+@functools.lru_cache(maxsize=32)
+def _parse(path, mtime, size):
+    with open(path, newline="", encoding="utf-8") as h:
+        r, out = csv.DictReader(h), {}
         if r.fieldnames != COLUMNS:
             raise ValueError(f"{FILE}: columns must be exactly {COLUMNS}, found {r.fieldnames}")
-        return list(r)
+        for row in r:
+            out.setdefault(row["value"], []).append(row)
+    return out
 
 
 def dc_curves(folder, pn):
     """{AC level Vrms: ([(V, F)], status, date)} of one catalog value. ValueError when there is no curve."""
-    rows = [r for r in read(folder) if r["value"] == pn]
+    rows = _rows(folder).get(pn, [])
     if any(r["characteristic"] == "not_listed" for r in rows):
         raise ValueError(f"{pn}: SimSurfing does not list this part ({rows[0]['source_date']}); no typical curve")
     if any(r["characteristic"] == "no_data" for r in rows):
@@ -526,9 +540,9 @@ def temperature_ratio(folder, pn, temp_c, volts=0.0):
     ValueError outside the curve."""
     dc_curves(folder, pn)  # names the reason when the part has no curves
     held = {}
-    for r in read(folder):
+    for r in _rows(folder).get(pn, []):
         m = re.fullmatch(r"temp(?:_dc([0-9.]+)V)?", r["characteristic"])
-        if m and r["value"] == pn:
+        if m:
             held.setdefault(float(m[1] or 0), []).append(r)
     if volts not in held:
         raise ValueError(f"{pn}: no temperature curve at {volts:g} V DC in {Path(folder).name}/{FILE} "

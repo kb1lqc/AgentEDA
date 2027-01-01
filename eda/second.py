@@ -113,11 +113,14 @@ def compare(block, rep, root=ROOT):
     got, ours = {r["id"]: r for r in rep["results"]}, now(block, root)
     if set(got) != set(ours):
         raise ValueError(f"missing: {', '.join(sorted(set(ours) - set(got))) or 'none'}; unknown: {', '.join(sorted(set(got) - set(ours))) or 'none'}")
-    out = []
+    out, f = [], _file(block, root)
+    had = {r["id"]: r for r in read_toml(f).get("result", [])} if f.is_file() else {}
     for rid, (m, lim, unit) in ours.items():
-        r = got[rid]
+        r, old = got[rid], had.get(rid, {})
         out.append({"id": rid, "ours": float(f"{m:.6g}"), **({} if r["margin"] is None else {"second": float(f"{r['margin']:.6g}")}), "unit": unit,
                     "state": verdict(m, r["margin"], lim), "equation": r.get("equation", ""), "corner": r.get("corner", ""), "note": r.get("note", "")})
+        if out[-1]["state"] != "AGREE" and all(old.get(k) == out[-1].get(k) for k in ("ours", "second")):
+            out[-1]["resolved"] = old.get("resolved", "")  # the same two numbers: the answer stands
     return out
 
 

@@ -4,7 +4,7 @@
 One isolated 10/100 Mbit/s Ethernet port: a DP83826E transceiver (PHY), its 50 MHz oscillator, and an RJ45 jack with a built-in transformer. It
 connects to the RMII pins of an [STM32H723Core](../STM32H723Core/README.md) block and clocks both chips.
 
-**Draft, version 1.5.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 2 of 2 [requirements](requirements.toml), 25 of 25 checks and 1 of 1 specifications are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. [BREAKPOINTS.md](BREAKPOINTS.md) shows how far each assumption can be off before something fails. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
+**Draft, version 1.6.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 2 of 2 [requirements](requirements.toml), 25 of 25 checks and 1 of 1 specifications are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. [BREAKPOINTS.md](BREAKPOINTS.md) shows how far each assumption can be off before something fails. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
 
 > **The jack J1 is accepted for now, not for release** (engineer, 2026-12-25). See [Open Risks](#open-risks).
 
@@ -125,7 +125,7 @@ enclosure. C2 joins `CHASSIS` to `GND` for fast signals only, which holds down r
 If the enclosure bond is missing, C2 takes the whole discharge. The charge of the test generator spreads over both capacitors **(E)**:
 
 ```math
-V_{C2} = V_{ESD}\,\frac{C_{ESD}}{C_{ESD} + C_{2,avg}} = 8\,kV \cdot \frac{ 150\,pF}{ 150\,pF + 5.95\,nF} = 197\ V, \qquad rated\ 630\ V
+V_{C2} = V_{ESD}\,\frac{C_{ESD}}{C_{ESD} + C_{2,avg}} = 8\,kV \cdot \frac{ 150\,pF}{ 150\,pF + 6.03\,nF} = 194\ V, \qquad rated\ 630\ V
 ```
 
 C2 loses capacitance as its voltage rises, so the equation uses its average over the charge-up and not its printed value.
@@ -138,7 +138,7 @@ keeps its pin high.
 | J1 | Isolates the cable pairs. Green LED: link and traffic. Yellow LED: 100 Mbit/s | |
 | R6, R7 | LED current | At most 3.6 mA each, with the LED shorted |
 | D1 | Clamps static discharge on the signal pairs | Clamps above the 4 V rating of the PHY pins |
-| C2 | Couples `CHASSIS` to `GND` for high frequencies | 197 V after an 8 kV contact discharge **(E)**, rated 630 V |
+| C2 | Couples `CHASSIS` to `GND` for high frequencies | 194 V after an 8 kV contact discharge **(E)**, rated 630 V |
 | R8, R11 | Drain charge from `CHASSIS` to `GND`, about 1 MΩ | |
 
 **Leave a gap between the `CHASSIS` and `GND` planes, and never overlap them.** Only C2, R8 and R11 may bridge it.
@@ -224,6 +224,7 @@ flowchart TD
 
 | Version | Date | Change |
 |---|---|---|
+| 1.6 | 2026-12-31 | Capacitor tolerance is now taken around the nominal value, not around where Murata's typical curve starts (engineer, 2026-12-31); the chassis reaches 194 V after a discharge in place of 197 V, and no part or limit changed |
 | 1.5 | 2026-12-31 | Oscillator pin 1 renamed EN to STBY, the datasheet's name for it (Tri-State (STBY)); wiring unchanged. |
 | 1.4 | 2026-12-30 | Timing rows that rest on the assumed RMII skew or MDC duty cycle are now labelled estimates (E) |
 | 1.3 | 2026-12-30 | Requirements are now the two needs a user fails without, one isolated port at 100 Mbit/s; timing, clock, strap, level and rating limits are checks and the current drawn a specification, analyzed and gated as before |

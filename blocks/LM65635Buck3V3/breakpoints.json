@@ -1,5 +1,5 @@
 {
- "inputs": "1c989f3f737a8ad8",
+ "inputs": "25e4bc9ab9e68869",
  "rows": {
   "CKG57NX7R2A106M500JJ:c_dc_10v": "a6ace9fefa9f",
   "CKG57NX7R2A106M500JJ:c_dc_16v": "1ad636894263",
@@ -43,13 +43,13 @@
   "LM656x5-Q1:rec_vout": "7e2eedf74fd5",
   "LM656x5-Q1:rec_vpu_pg": "8cb1bbffc1d4",
   "LM656x5-Q1:rth_jb": "b5117096259a",
+  "LM656x5-Q1:sys_vout_3_3v_fpwm": "13305894ddb7",
   "LM656x5-Q1:ton_min_fpwm_full": "0de22ba3a68e",
   "LM656x5-Q1:tpg_deglitch_f_full": "e2922c3f4c60",
   "LM656x5-Q1:variant.LM65635-Q1.ihs_lim_full": "0cd2f8bbbcbc",
   "LM656x5-Q1:variant.LM65635-Q1.rec_iout": "8aac240dead0",
   "LM656x5-Q1:ven_th_f_full": "203fdd58fecb",
   "LM656x5-Q1:ven_th_r_full": "aefeee3485ce",
-  "LM656x5-Q1:vout_3_3v_full": "3f12004c4fe3",
   "LM656x5-Q1:vpg_uvp_f_full": "74db28bc4c8b",
   "XAL6060:l_tol": "a28e5d041565",
   "XAL6060:t_part": "084038093e1c",
@@ -96,18 +96,18 @@
    "value": 3.3,
    "rows": 1,
    "below": {
-    "factor": 0.9896,
-    "edge": 3.266,
+    "factor": 0.5322,
+    "edge": 1.756,
     "fails": [
-     "VOUT-STEP-CORE"
+     "VOUT-STEP-MAX"
     ],
     "why": []
    },
    "above": {
-    "factor": 1.011,
-    "edge": 3.335,
+    "factor": 1.241,
+    "edge": 4.096,
     "fails": [
-     "VOUT-STEP-CORE"
+     "COUT-EFF"
     ],
     "why": []
    },
@@ -121,8 +121,8 @@
    "value": 0.03,
    "rows": 1,
    "below": {
-    "factor": 0.6232,
-    "edge": 0.0187,
+    "factor": 0.8014,
+    "edge": 0.02404,
     "fails": [
      "VOUT-STEP-CORE"
     ],
@@ -139,8 +139,8 @@
    "value": 0.05,
    "rows": 1,
    "below": {
-    "factor": 0.6097,
-    "edge": 0.03048,
+    "factor": 0.7245,
+    "edge": 0.03622,
     "fails": [
      "VOUT-STEP-MAX"
     ],
@@ -176,8 +176,8 @@
    "rows": 1,
    "below": null,
    "above": {
-    "factor": 2.444,
-    "edge": 1.466,
+    "factor": 1.733,
+    "edge": 1.04,
     "fails": [
      "VOUT-STEP-CORE"
     ],
@@ -194,8 +194,8 @@
    "rows": 1,
    "below": null,
    "above": {
-    "factor": 1.893,
-    "edge": 2.839,
+    "factor": 1.677,
+    "edge": 2.515,
     "fails": [
      "VOUT-STEP-MAX"
     ],
@@ -211,8 +211,8 @@
    "value": 0.1,
    "rows": 1,
    "below": {
-    "factor": 0.5018,
-    "edge": 0.05018,
+    "factor": 0.5964,
+    "edge": 0.05964,
     "fails": [
      "VOUT-STEP-MAX"
     ],
@@ -229,8 +229,8 @@
    "value": 0.85,
    "rows": 1,
    "below": {
-    "factor": 0.807,
-    "edge": 0.686,
+    "factor": 0.8084,
+    "edge": 0.6872,
     "fails": [
      "TJ-MAX"
     ],
@@ -291,11 +291,11 @@
    "kind": "typical",
    "what": "Capacitance under DC bias, TYPICAL (Murata SimSurfing export 2026-12-25, GCM32ER70J476KE19, c_dcbias_capacitance, 25 degC, 0.01 Vrms)",
    "unit": "F",
-   "value": 2.832e-05,
+   "value": 2.826e-05,
    "rows": 1,
    "below": {
-    "factor": 0.8683,
-    "edge": 2.459e-05,
+    "factor": 0.9023,
+    "edge": 2.55e-05,
     "fails": [
      "COUT-EFF"
     ],
@@ -335,8 +335,8 @@
    "rows": 1,
    "below": null,
    "above": {
-    "factor": 2.588,
-    "edge": 31.06,
+    "factor": 2.569,
+    "edge": 30.83,
     "fails": [
      "TJ-MAX"
     ],
@@ -375,7 +375,7 @@
   }
  ],
  "together": {
-  "factor": 1.151,
+  "factor": 1.109,
   "fails": [
    "COUT-EFF"
   ],

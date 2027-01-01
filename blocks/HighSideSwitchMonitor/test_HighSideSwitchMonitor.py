@@ -3,7 +3,7 @@
 import importlib.util
 import pytest
 
-from eda import report
+from eda import block, report
 from eda.part import load
 
 from . import analysis as A
@@ -20,7 +20,8 @@ def test_a_full_load_start_is_proven_over_the_bus_range():
 
 @pytest.mark.parametrize("rid", sorted(RESULTS))
 def test_margin(rid):
-    assert RESULTS[rid]["margin"].min >= 0, f"{rid}: {RESULTS[rid]['statement']}"
+    met = RESULTS[rid]["margin"].min >= 0
+    assert met is (rid not in block.known_fails(HERE)), f"{rid}: {RESULTS[rid]['statement']}"  # a known fail that passes comes off the line
 
 
 def test_every_requirement_has_a_function():
@@ -38,12 +39,11 @@ def test_alert_time_max_is_the_edge():
 
 
 def test_shorter_load_cable():
-    """What README.md says of a load cable shorter than 12 ft: 9 ft holds, 6 ft can trip other channels, 3 ft overdrives U2 VBUS."""
-    room = A.I_TRIP[0] - A.I_DES
+    """What README.md says of a load cable shorter than 12 ft: everything holds at 6 ft; 3 ft overdrives U2 VBUS."""
     lim = A.ina.param("iin_abs").max
     r9, r6, r3 = map(A.short_cable, (9, 6, 3))
-    assert r9["recharge"] < room and r9["pin"] < lim and r9["tj"] < A.TJMAX
-    assert r6["recharge"] > room and r6["pin"] < lim
+    assert r9["pin"] < lim and r9["tj"] < A.TJMAX
+    assert r6["pin"] < lim and r6["tj"] < A.TJMAX
     assert r3["pin"] > lim
 
 
@@ -74,3 +74,22 @@ def test_shunt_pulse_estimate():
     """README.md: the worst overload pulse stays below the single-pulse energy of Vishay's calculator (an estimate, no requirement)."""
     e, limit = A.shunt_pulse()
     assert e < limit
+
+
+def test_bus_capacitor_is_sized_by_the_peak():
+    """ANALYSIS.md: 200 uF fails BUS-IN-PEAK once every other channel turns off with the supply limit's current in total; the design value holds."""
+    peak = lambda c: A.VBUS.max + (max(A.I_FAULT, A.I_TRIP[1]) + A.I_FAULT) * (A.D["l_supply_hi_uh"] * 1e-6 / (c * (1 - A.D["cbus_tol"]))) ** 0.5
+    assert peak(2e-4) > A.D["cbyp_rated_v"] > peak(A.D["cbus_f"])
+
+
+def test_reverse_current_is_the_worst_current_error():
+    """Found by review: calibrated at +3 A, an offset partly cancels at +6 A and adds at -6 A; the supply rejection of the offset counts (V/V, not uV/V)."""
+    assert A.cur_err(0.0) == A.cur_err(0.0, (-A.I_DES,)) > A.cur_err(0.0, (A.I_DES,))
+    assert A.cm_err(6.0) < A.cm_err(-6.0) and A.cm_err(6.0) > A.ina.param("vos_psrr_full").max * 0.099 * 0.5 / A.R0
+
+
+def test_esr_only_lowers_the_overload_peak():
+    """Found by the second analysis: the supply keeps feeding its lead, so the peak is VBUS + I (L / C)^1/2; leaving out the ESR is the worst case."""
+    i = A.I_TRIP[1]
+    peaks = [A.bus_overload_peak(i, esr) for esr in (0.0, 0.0001, 0.01, A.D["cbus_esr_max_ohm"])]
+    assert peaks == sorted(peaks, reverse=True) and peaks[1] == pytest.approx(peaks[0], abs=0.02)

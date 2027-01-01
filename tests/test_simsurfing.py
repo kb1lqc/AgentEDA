@@ -337,3 +337,10 @@ def test_temperature_rise_at_a_held_frequency_only(tmp_path):
         S.temperature_rise(d, PN, 2.1, 1e5)
     with pytest.raises(ValueError, match="no temperature rise curve at 200000 Hz"):
         S.temperature_rise(d, PN, 1, 2e5)
+
+
+def test_nominal_at_takes_out_where_the_typical_curve_starts():
+    sel = part.load("GCM32E").select("47μF", "6.3Vdc", "X7R", "±10%")
+    start = sel.capacitance_at(0, ac=0.5).typ
+    assert start > 47e-6 and sel.nominal_at(0, ac=0.5).typ == pytest.approx(47e-6)
+    assert sel.nominal_at(3.15).typ == pytest.approx(sel.capacitance_at(3.15).typ * 47e-6 / start)

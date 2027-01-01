@@ -8036,7 +8036,7 @@
 		)
 		(uuid "d2a564d1-6522-591b-8b7c-a31267419074")
 	)
-	(text "U1: fixed 3.3 V (FB to GND), 400 kHz with +/-5 % spread spectrum (RT and MODE/SYNC to VCC)\nL1: peak 3.82 A at 3 A out; U1 current limit 4.8 A minimum, short circuit: hiccup retry\nDissipation 1.76 W at 3 A (E); board at U1 at most 70 degC -> Tj 91 degC (E)\nC11: BOOT to SW at the pins; C12: VCC pin 4 to GND at the pin\nBIAS from V3V3; DAP and PGND into the ground plane; NC pins open"
+	(text "U1: fixed 3.3 V (FB to GND), 400 kHz with +/-5 % spread spectrum (RT and MODE/SYNC to VCC)\nL1: peak 3.82 A at 3 A out; U1 current limit 4.8 A minimum, short circuit: hiccup retry\nDissipation 1.77 W at 3 A (E); board at U1 at most 70 degC -> Tj 91 degC (E)\nC11: BOOT to SW at the pins; C12: VCC pin 4 to GND at the pin\nBIAS from V3V3; DAP and PGND into the ground plane; NC pins open"
 		(exclude_from_sim no)
 		(at 167.64 105.41 0)
 		(effects
@@ -8047,7 +8047,7 @@
 		)
 		(uuid "6a38b941-4753-515f-892b-ba10ecea4ca4")
 	)
-	(text "V3V3: 3.3 V +/-3 % at 0 to 3 A, with a 0.6 A load step (E)\n+/-5 % with a 1.5 A load step (E)\nC5 to C9: 142 uF typical at 3.3 V, 108 uF lowest (E); TI design value 94 uF (DS p.28)\nLoop crossover assumed at 0.1 x fSW: measure a load step on the first board"
+	(text "V3V3: 3.3 V +/-3 % at 0 to 3 A, with a 0.6 A load step (E)\n+/-5 % with a 1.5 A load step (E)\nC5 to C9: 136 uF typical at 3.3 V, 104 uF lowest (E); TI design value 94 uF (DS p.28)\nLoop crossover assumed at 0.1 x fSW: measure a load step on the first board"
 		(exclude_from_sim no)
 		(at 309.88 99.06 0)
 		(effects

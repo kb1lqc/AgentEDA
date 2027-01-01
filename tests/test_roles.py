@@ -5,7 +5,7 @@ import shutil
 
 import pytest
 
-from eda import netcheck, report, roles
+from eda import block, netcheck, report, roles
 from eda.part import ROOT
 
 BLOCK = ROOT / "blocks" / "HighSideSwitchMonitor"
@@ -77,12 +77,12 @@ def test_a_swapped_shunt_fails_the_report_and_the_netlist_check(tmp_path, monkey
     monkeypatch.setattr(report, "ROOT", root)
     assert report.main([BLOCK.name]) == 1
     out = capsys.readouterr().out
-    assert "FAIL parts: role SHUNT" in out and re.search(r"FAIL: \S+ (\d+) of \1 requirements, (\d+) of \2 checks and (\d+) of \3 specifications met, but the margins are not for", out)
+    assert "FAIL parts: role SHUNT" in out and re.search(r"FAIL: \S+ \d+ of \d+ requirements, \d+ of \d+ checks and \d+ of \d+ specifications met, but the margins are not for", out)
     assert "not for the parts of the block" in (root / "out/report" / f"{BLOCK.name}.md").read_text()
 
 
 def test_a_what_if_only_notes_it(capsys):
-    assert report.main([BLOCK.name, "--design", "r_alert_ohm=12000.0"]) == 0
+    assert report.main([BLOCK.name, "--design", "r_alert_ohm=12000.0"]) == bool(block.known_fails(BLOCK))  # the note itself fails nothing
     assert "NOTE role R_ALERT" in capsys.readouterr().out
 
 
