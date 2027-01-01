@@ -61,6 +61,7 @@ function = "Supply, 3.3 V; about 0.01 uF to pin 2 (note 1)"
 cite     = "DS p.5, Mechanical Dimensions, Pin table, pin 4"
 
 [param.f_nom]
+reviewed = "kb1lqc 2027-01-01 63058a7af869"
 name       = "Frequency"
 kind       = "electrical"
 scope      = "na"
