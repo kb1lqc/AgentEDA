@@ -46,3 +46,33 @@ DP83826EthernetPort, where nobody knows the answers. Likely miss: a script can f
 1. OK to build?
 2. Accuracy limits of HighSideSwitchMonitor: 0.55 % current and 0.85 % power? Today 0.5 % is missed by 0.0005 % at -6 A and 0.75 % by 0.007 %.
 3. Bus capacitor: 300 uF as three 100 uF, 63 V parts?
+
+## Examination, 2027-01-01
+
+By a fresh AI agent in the position of a senior electrical engineer. It is not a professional's opinion. "Checked" means rerun afterwards by the author of the proposal.
+
+**Verdict: would use it, with changes. Build about a third of the proposal.**
+
+Errors found in what exists (not fixed yet):
+
+- **`/trade` calls a needed capacitor free.** "Large input capacitors: 1 (now 2): nothing." The regulator needs 4.7 uF on each side, but `req_cin_eff` looks at one side and never reads `n_cin`; `n_cinhf` has the same flaw. Checked.
+- **`/trade` says load current goes up to 3.497 A.** Exactly 3.5 A passes with no margin; the search stops just short. Checked.
+- **No load wire rating is stated**, though a channel may carry up to 11.2 A without tripping (current from the README, not rerun; no gauge in the block: checked).
+
+Errors in the questions above:
+
+- **Layout, 89 degC/W is wrong.** It is the overload edge only. A cable short starting from the same hot Q1 fails first, near 70 degC/W; at 89 it is 31 degC over the limit. Checked.
+- **Firmware, 129 us is a safe-side number, not the edge**, and the case arises only at a low bus. A simplified run gave 335 to 410 us. Not checked.
+- **Supply cable, 6.7 ft** holds for loosely spaced wire. The same edge is about 31 ft for a close pair. Checked (arithmetic on the block's 0.6 and 0.13 uH/ft).
+- **Load cable under 6 ft** is the wrong question: a cable can chafe anywhere. Ask where a short can occur.
+- **Thinnest wire, "nothing should break"** is wrong: the wire must survive the current the channel never trips on.
+- **Board at 70 degC next to Q1** cannot be answered. Ask for air temperature, airflow and total watts.
+
+Of the 14 open `/challenge` questions, about four were worth an engineer's time; most ask whether a maker's typical curve could be worse.
+
+Its five changes, in order: fix `/trade` ("not judged" instead of "nothing"); report the first failure over all rows, as an edge; ask only what the person can answer; ask in feet, gauge, air temperature and
+copper area; put measured against predicted at the top of each block page.
+
+Keep: owners for the ten or so numbers outsiders control, both ends, one printable page with every discipline's questions, the skeptical review, which first asks "can the design remove this question?".
+Cut: a page per discipline, an owner gate on every number, ripple as its own feature, the wide contract extension.
+First: send the corrected questions to one real firmware and one real harness engineer. No answer within a day: do not build it.
