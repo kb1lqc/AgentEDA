@@ -88,3 +88,6 @@ is deleted when it is done or declined. Numbers come from the script or page nam
 32. A row taken from the part number's ordering code (ASE-50.000MHZ-LR-T `f_nom`: "50.000MHZ" in the "Frequency in MHz" field)
     gets a sheet crop of the code table's heading, which proves nothing. The sheet should show the ordering-code table with the
     part number decoded field by field beside it, and mark the field the row comes from (`conditions = "ordering code ..."`).
+33. The review sheet's column check (`OK (columns)`) finds its MIN/TYP/MAX header only within 40 lines above the row
+    (`review.header_line`). DP83826ERHB's bootstrap thresholds (DS p.14) sit about 68 lines below their header, so they fell back to a
+    plain `OK` and needed a hand check. Use the nearest header on the same page, or the header that `table_xcheck` already finds.
