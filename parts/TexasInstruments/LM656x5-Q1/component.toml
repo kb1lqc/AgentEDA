@@ -1387,6 +1387,7 @@ cite       = "DS p.48, Table 8-7. Typical System Specifications, Vout = 5V, AUTO
 note       = "Typical application circuit with nominal components, TJ = -40 to 150 degC; the page says it is not production tested. Not a guaranteed limit."
 
 [param.sys_vout_3_3v_fpwm]
+reviewed = "kb1lqc 2027-01-01 7452917fd303"
 name       = "Output voltage error, typical application, 3.3 V, FPWM"
 kind       = "electrical"
 scope      = "full"
