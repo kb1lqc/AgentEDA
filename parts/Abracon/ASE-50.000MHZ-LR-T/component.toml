@@ -70,6 +70,7 @@ conditions = "ordering code 50.000MHZ"
 cite       = "DS p.3, Options and Part Identification, Frequency in MHz"
 
 [param.f_stab]
+reviewed = "kb1lqc 2027-01-01 8d6880ee38c0"
 name       = "Overall frequency stability"
 kind       = "electrical"
 scope      = "full"
@@ -80,6 +81,7 @@ conditions = "ordering code R"
 cite       = "DS p.3, Options and Part Identification, Overall Freq. Stability, R: +/-25ppm"
 
 [param.aging]
+reviewed = "kb1lqc 2027-01-01 cbf00b442fc3"
 name       = "Aging, first year"
 kind       = "electrical"
 scope      = "25C"
@@ -102,6 +104,7 @@ cite       = "DS p.1, Key Electrical Specifications, Supply Voltage (Vdd)"
 check_pins = ["Vdd"]
 
 [param.idd]
+reviewed = "kb1lqc 2027-01-01 ae37432b3e7e"
 name       = "Supply current"
 kind       = "electrical"
 scope      = "na"
@@ -112,6 +115,7 @@ conditions = "40.01 to 60.0 MHz"
 cite       = "DS p.1, Key Electrical Specifications, Supply Current (Idd), 40.01 ~ 60.0 MHz"
 
 [param.duty]
+reviewed = "kb1lqc 2027-01-01 af562cdc1dab"
 name       = "Symmetry (duty cycle)"
 kind       = "electrical"
 scope      = "na"
@@ -133,6 +137,7 @@ conditions = "40.01 to 60.0 MHz"
 cite       = "DS p.1, Key Electrical Specifications, Rise and Fall Time (Tr/Tf), 40.01 ~ 60.0 MHz"
 
 [param.c_load]
+reviewed = "kb1lqc 2027-01-01 ac027736668a"
 name       = "Output load"
 kind       = "electrical"
 scope      = "na"

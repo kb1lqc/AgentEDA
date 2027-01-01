@@ -85,3 +85,6 @@ is deleted when it is done or declined. Numbers come from the script or page nam
     bitmaps: the dimension lines could be traced in the pixels); other through-hole connectors (USB-C stakes, Powerpole, banana)
     have no `[land.holes]` yet; `eda.intake` could write a connector's land rows from the OCR reads where mm and inch agree, as a
     second reader beside the page image; and tesseract is installed by `/setup`, not by the cloud environment's setup script.
+32. A row taken from the part number's ordering code (ASE-50.000MHZ-LR-T `f_nom`: "50.000MHZ" in the "Frequency in MHz" field)
+    gets a sheet crop of the code table's heading, which proves nothing. The sheet should show the ordering-code table with the
+    part number decoded field by field beside it, and mark the field the row comes from (`conditions = "ordering code ..."`).
