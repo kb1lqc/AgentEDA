@@ -1736,16 +1736,20 @@ def sheet_fused(folder, data, fp, pads, printed, label, state, findings):
     from . import kicad, sheet as S
     turn = [(n, y, -x, h, w) for n, x, y, w, h in pads]
     paste = [(y, -x, h, w, r) for x, y, w, h, r in kicad.paste_pads(fp)]
+    under = kicad._fused_frame(turn)[1]["under"]           # copper under the mask: drawn grey, the openings over it
+    turn = [p for p in turn if p not in under]
+    under = [p[1:] for p in under]
     copper = {q: v for q, v in printed.items() if q in kicad.FUSED_COPPER}
     stencil = {q: v for q, v in printed.items() if q in kicad.FUSED_PASTE}
     dims_cu, dims_st = kicad.land_dims(turn, copper), kicad.land_dims(turn, stencil, paste=paste)
     table = [r for r in kicad.land_table(folder, data) if r[1]]
     label.append("quantity | datasheet row | datasheet | footprint | check")
     label += [f"{q} | {', '.join(ks)} | {want} | {'-' if got is None else f'{got:g}'} | {v}" for q, ks, want, got, v in table]
-    label.append("our pads turned a quarter turn to stand as the maker's drawing does: drain up, pin 1 at the bottom left; copper, then stencil")
+    label.append("our pads turned a quarter turn to stand as the maker's drawing does: drain up, pin 1 at the bottom left; copper, then stencil;"
+                 " grey: copper under the mask, blue: the mask openings the dimensions measure")
     if len(dims_cu) + len(dims_st) < len(copper) + len(stencil):
         label.append(f"{len(copper) + len(stencil) - len(dims_cu) - len(dims_st)} of the datasheet's dimensions could not be drawn on the pads: compare them in the table")
-    imgs = [S.footprint_image(turn, dims=dims_cu), S.footprint_image(turn, dims=dims_st, paste=paste)]
+    imgs = [S.footprint_image(turn, dims=dims_cu, under=under), S.footprint_image(turn, dims=dims_st, paste=paste, under=under)]
     first = data["param"][kicad.land_map(data)["tab_along"][0]]
     pdf, pn, _ = row_page(folder, first)
     how = f"drawing of {len(pads)} pads, copper and stencil, with the dimensions of the datasheet's drawing"

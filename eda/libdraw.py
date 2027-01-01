@@ -600,6 +600,17 @@ def pads_fused(land, names):
     return pads
 
 
+def copper_fused(land):
+    """[(number, x, y, w, h)] of the copper under the solder mask of a fused-lead TDSON-8: the drain (5) and the source (1) each one
+    rectangle the size of its mask openings' outline, as the maker's grey copper fills it."""
+    a = land("tab_along")
+    out, inner, near, base, end = _fused_across(land)
+    top = -a / 2 - land("src_over")
+    r = lambda v: round(v, 4)                              # noqa: E731
+    return [("5", r((near + end) / 2), 0.0, r(end - near), a),
+            ("1", r((out + inner) / 2), r(top + land("src_along") / 2), land("src_len"), land("src_along"))]
+
+
 def paste_fused(land, pads):
     """[(x, y, w, h)] (w along x, across the rows) of the stencil apertures of a fused-lead TDSON-8, placed from the crosshair (the origin) as the drawing prints them."""
     at = {}
@@ -708,8 +719,9 @@ def footprint_text(folder, data):
     if lead_r is None and ti:
         lead_r = TI_RADIUS
     out = []
-    if Land(data).has("src_bar", "fap_w"):                 # the maker prints the stencil: every aperture is a pad of its own
-        out = [_pad(num, x, y, w, h, layers='"F.Cu" "F.Mask"', mask=clear) for num, x, y, w, h in pads]
+    if Land(data).has("src_bar", "fap_w"):                 # solder mask defined: copper without mask, the openings on it; the printed stencil
+        out = [_pad(num, x, y, w, h, layers='"F.Cu"') for num, x, y, w, h in copper_fused(Land(data))]
+        out += [_pad(num, x, y, w, h, layers='"F.Cu" "F.Mask"', mask=0.0 if clear is None else clear) for num, x, y, w, h in pads]
         out += [_pad("", x, y, w, h, layers='"F.Paste"') for x, y, w, h in paste_fused(Land(data), pads)]
         eps = set()
     for i, (num, x, y, w, h) in enumerate(pads if not out else []):

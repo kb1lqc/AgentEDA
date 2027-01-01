@@ -171,7 +171,9 @@ QUANTITIES = ("pad_count", "positions", "row1_pos", "ep_far", "pitch", "pad_gap"
               "ep_w", "ep_l", "force_len", "force_gap", "sense_len", "sense_wid", "fs_gap", "end_span",
               "corner_w", "corner_l", "corner_x", "corner_y", "corner_leg", "col_x", "row_y", "along_x", "along_y", "ep_x", "ep_y")
 # Infineon's TDSON-8 with fused leads (PG-TDSON-8-59, Figure 2 "Boardpads & Apertures"): pads 1 to 3 are one source pad (a bar with a tooth
-# per lead), pad 4 the gate, pad 5 the drain copper with a finger per drain lead (5 to 8). "along" runs with the leads' row, "across" from
+# per lead), pad 4 the gate, pad 5 the drain with a finger per drain lead (5 to 8). The drain and the source are solder mask defined: the
+# drawing's outlines, and its numbers, are the mask openings, on copper (grey) that fills each outline whole; the quantities below measure
+# the openings, and the copper must be one pad, without mask, the size of its openings' outline. "along" runs with the leads' row, "across" from
 # the source to the drain. The drawing dimensions the copper edge to edge and the stencil from its crosshair, the footprint's origin.
 #   tab_along, tab_across      drain copper along; across, fingers included        finger_w, finger_gap, finger_len   drain fingers
 #   tab_gap                    drain copper to the source and gate pads, across   src_len, gate_len                  pad lengths across
@@ -607,10 +609,15 @@ def _kelvin(ps, tol=DEFAULT_TOL_MM):
 
 def _fused_frame(ps):
     """(to_frame, groups) of a fused-lead TDSON-8, else None. to_frame maps a pad (x, y, w, h) to (u, v, along size, across size), u along
-    the leads' row from pin 1 toward the gate, v across from the source toward the drain; groups: tab, fingers, bar, teeth, gate."""
+    the leads' row from pin 1 toward the gate, v across from the source toward the drain; groups: tab, fingers, bar, teeth, gate (the
+    solder mask openings) and under: the copper under the mask that the openings of pads 5 to 8, and of pads 1 to 3, stand on."""
     nums = [p[0] for p in ps]
     if set(nums) != set("12345678") or nums.count("1") < 2 or nums.count("5") < 2:
         return None
+    # copper under the mask: a pad that holds another of its number whole (the opening on it is that other pad, and its neighbours)
+    held = lambda a, b: a is not b and a[0] == b[0] and all(abs(a[i] - b[i]) + b[i + 2] / 2 <= a[i + 2] / 2 + _EPS for i in (1, 2))  # noqa: E731
+    under = [a for a in ps if any(held(a, b) for b in ps)]
+    ps = [p for p in ps if p not in under]
     tab = max((p for p in ps if p[0] == "5"), key=lambda p: p[3] * p[4])
     gate = next(p for p in ps if p[0] == "4")
     source = [p for p in ps if p[0] in "123"]
@@ -624,7 +631,7 @@ def _fused_frame(ps):
         x, y, w, h = p[-4:]
         return (su * y, sv * x, h, w) if across_x else (su * x, sv * y, w, h)
     groups = {"tab": tab, "fingers": [p for p in ps if p[0] in "5678" and p is not tab], "bar": bar,
-              "teeth": [p for p in source if p is not bar], "gate": gate}
+              "teeth": [p for p in source if p is not bar], "gate": gate, "under": under}
     return to_frame, groups
 
 
@@ -647,9 +654,16 @@ def _fused(ps, paste, tol=DEFAULT_TOL_MM):
     if not got:
         return None
     frame, g = got
+    under = g.pop("under")
     lo = lambda p, i: frame(p)[i] - frame(p)[i + 2] / 2     # noqa: E731  low edge: i 0 along, 1 across
     hi = lambda p, i: frame(p)[i] + frame(p)[i + 2] / 2     # noqa: E731
     problems = []
+    # DESIGN CHOICE: the maker's copper (grey) is the outline of the mask opening drawn on it, its fingers or teeth included
+    for name, group in (("drain, pads 5 to 8", [g["tab"]] + g["fingers"]), ("source, pads 1 to 3", [g["bar"]] + g["teeth"])):
+        box = [min(lo(p, 0) for p in group), max(hi(p, 0) for p in group), min(lo(p, 1) for p in group), max(hi(p, 1) for p in group)]
+        cu = [c for c in under if c[0] == group[0][0]]
+        if len(cu) != 1 or any(abs(a - b) > tol for a, b in zip(box, (lo(cu[0], 0), hi(cu[0], 0), lo(cu[0], 1), hi(cu[0], 1)))):
+            problems.append(f"{name}: the copper under the mask is not one pad the size of its openings' outline")
 
     def one(values, what):
         vs = sorted({round(v, 4) for v in values})
@@ -909,6 +923,7 @@ def printed(data, path):
 def _fused_dims(pads, wanted, paste, add, edge):
     """land_dims of a fused-lead TDSON-8: the copper quantities on the pads, the stencil ones on paste [(x, y, w, h, r)]."""
     frame, g = _fused_frame(pads)
+    g.pop("under")
     tab, gate, bar = g["tab"], g["gate"], g["bar"]
     A, C = ("v", "h") if abs(tab[1] - gate[1]) >= abs(tab[2] - gate[2]) else ("h", "v")
     i = 1 if C == "h" else 2

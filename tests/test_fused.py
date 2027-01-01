@@ -71,3 +71,18 @@ def test_the_sheet_dimensions_every_row_on_the_turned_pads(tmp_path):
     assert len(copper) == len(kicad.FUSED_COPPER) and len(both) == len(wanted) == 35
     shown = {float(label) for *_, label, _ in both}
     assert {round(r["typ"], 2) for k, r in data["param"].items() if k.startswith("land_") and k != "land_fap_ep_gap"} <= shown
+
+
+def test_drain_and_source_are_solder_mask_defined(tmp_path):
+    """Figure 2's grey copper fills each outline whole; the outlines, and the numbers, are the mask openings."""
+    fp, _ = draw(tmp_path, rows())
+    every = [kicad._pad_sexpr(p) for p in kicad.find_all(kicad.read(fp), "pad")]
+    bare = [(p[0], p[1], p[2], p[3], p[4]) for p in every if p[0] and "F.Mask" not in p[7]]
+    assert bare == [("5", 1.05, 0.0, 4.55, 4.41), ("1", -2.775, -0.715, 1.1, 3.2)]
+    assert all(p[8] == 0.0 for p in every if p[0] and "F.Mask" in p[7])    # the board's mask setting cannot move an opening
+
+
+def test_copper_that_is_not_the_openings_outline_is_a_problem(tmp_path):
+    fp, _ = draw(tmp_path, rows())
+    fp.write_text(fp.read_text().replace("(size 4.55 4.41)", "(size 4.6 4.41)"))
+    assert kicad.measure(fp)[1] == ["drain, pads 5 to 8: the copper under the mask is not one pad the size of its openings' outline"]

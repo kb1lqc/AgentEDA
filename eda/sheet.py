@@ -307,7 +307,8 @@ def _place_leader(label, tips, copper, boxes, lines, faint, page):
     return best
 
 
-def footprint_image(pads, width_px=1000, dpi=150, radii=None, dims=None, outlines=None, arcs=None, leaders=None, paste=None, mask=None, holes=None):
+def footprint_image(pads, width_px=1000, dpi=150, radii=None, dims=None, outlines=None, arcs=None, leaders=None, paste=None, mask=None, holes=None,
+                    under=None):
     """A plan view of footprint pads [(number, x, y, w, h)] in mm (KiCad: y down), each pad filled, numbered and drawn
     with its corner radius (radii: mm per pad, same order; square corners when None), dimensioned in mm with dims
     (kicad.land_dims: the dimensions the maker's own drawing prints, with its letters), or without them with footprint_dims
@@ -318,7 +319,8 @@ def footprint_image(pads, width_px=1000, dpi=150, radii=None, dims=None, outline
     mm) for each one drawn. paste [(x, y, w, h, corner radius)]: apertures of their own (kicad.paste_pads), drawn in red over the copper;
     mask: the solder mask margin in mm, drawn as a green outline that far around every pad. holes [(number or "", x, y, drill)]
     (kicad.holes): each drill drawn white in its copper, and an unnumbered hole (non-plated) as an outlined circle with a centre
-    cross, labelled NPTH, the copper extent taking it in. None when there are no pads."""
+    cross, labelled NPTH, the copper extent taking it in. under [(x, y, w, h)]: copper under the solder mask, drawn grey beneath the pads
+    (which are then the mask openings). None when there are no pads."""
     if not pads:
         return None
     radii = radii or [0.0] * len(pads)
@@ -349,12 +351,12 @@ def footprint_image(pads, width_px=1000, dpi=150, radii=None, dims=None, outline
     widths = lambda lane: [max(_text_w(d[3]) + 14, 30) for d in lane]  # noqa: E731
     lane_w, lane_r = widths(left), widths(right)
     m_left, m_right = 20 + sum(lane_w), 30 + sum(lane_r)
-    m_top, m_bot = 14 + lane_h * len(top), 30 + lane_h * max(1, len(below)) + (10 if paste or mask else 0)
+    m_top, m_bot = 14 + lane_h * len(top), 30 + lane_h * max(1, len(below)) + (10 if paste or mask or under else 0)
     k = min((width_pt - m_left - m_right) / max(span_x, 0.1), 360 / max(span_y, 0.1))  # points per mm
     hgt = span_y * k + m_top + m_bot
     ox, oy = m_left - min(xs) * k, hgt - m_top + min(ys) * k  # PDF y up: flip KiCad's y
     X, Y = (lambda v: ox + v * k), (lambda v: oy - v * k)
-    ops = []
+    ops = [f"0.82 0.82 0.82 rg 0.45 0.45 0.45 RG 0.6 w {_rrect(X(x - w / 2), Y(y + hh / 2), w * k, hh * k, 0)} B" for x, y, w, hh in under or []]
     outlines = outlines or [None] * len(pads)
     for (num, x, y, w, hh), r, poly in zip(pads, radii, outlines):
         shape = (" ".join(f"{X(u):.2f} {Y(v):.2f} {'m' if i == 0 else 'l'}" for i, (u, v) in enumerate(poly)) + " h") if poly \
@@ -381,7 +383,7 @@ def footprint_image(pads, width_px=1000, dpi=150, radii=None, dims=None, outline
         ops.append(f"0.85 0.1 0.1 RG 0.8 w [3 2] 0 d {_rrect(X(x - w / 2), Y(y + hh / 2), w * k, hh * k, r * k)} S [] 0 d")
     copper = (X(min(xs)), Y(max(ys)), X(max(xs)), Y(min(ys)))  # left, bottom, right, top in points
 
-    boxes = [(18, 6, 46 + k, 18), (width_pt - 152, 2, width_pt, 22 if paste or mask else 12)]  # the scale bar and the footnote
+    boxes = [(18, 6, 46 + k, 18), (width_pt - 152, 2, width_pt, 22 if paste or mask or under else 12)]  # the scale bar and the footnote
     lines, faint = [], []  # dimension lines and extension lines, for the radius leaders to keep clear of
 
     def ext(x0, y0, x1, y1):
@@ -430,8 +432,9 @@ def footprint_image(pads, width_px=1000, dpi=150, radii=None, dims=None, outline
     ops += labels
     ops.append(f"0 0 0 RG 0 0 0 rg 1.5 w 20 12 m {20 + k:.2f} 12 l S BT /F1 8 Tf {24 + k:.2f} 9 Td (1 mm) Tj ET")
     ops.append(f"0.4 0.4 0.4 rg BT /F1 7 Tf {width_pt - 150:.2f} 4 Td (dimensions in mm, from the footprint file) Tj ET")
-    if paste or mask:
-        key = ("red dashed: paste" if paste else "") + (", " if paste and mask else "") + (f"green: mask +{mask:g} mm" if mask else "")
+    if paste or mask or under:
+        key = ", ".join(t for t in ("red dashed: paste" if paste else "", f"green: mask +{mask:g} mm" if mask else "",
+                                    "grey: copper under mask" if under else "") if t)
         ops.append(f"0.4 0.4 0.4 rg BT /F1 7 Tf {width_pt - 150:.2f} 13 Td ({_pdf_escape(key)}) Tj ET")
     return _raster(_pdf(width_pt, hgt, "\n".join(ops).encode("latin-1")), dpi)
 
