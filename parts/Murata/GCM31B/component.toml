@@ -630,3 +630,6 @@ dim_e       = "dim_e_c0g"
 
 [pins]
 reviewed = "kb1lqc 2027-01-01 b78130ca19ed"
+
+[footprint]
+reviewed = "kb1lqc 2027-01-01 d36ab5c7f3b1"
