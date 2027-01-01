@@ -1207,12 +1207,20 @@ def sheet_row(folder, key):
             # the PDF the row's cite names (the datasheet or a second sheet): only rows that cite it are looked up here
             _CHECKS[ck] = {k: (s, w) for k, s, w in T.check_rows(str(pdf), str(folder / "component.toml"))[0]}
         verdict, why = _CHECKS[ck].get(key, ("UNSURE", "not checked"))
-    label = [f"{folder.name}:{key}   {review_rows(folder)[key]['state']}   {row.get('name', '')}",
+    label = [f"{folder.name}:{key}   {review_rows(folder)[key]['state']}   {row.get('symbol', '')} {row.get('name', '')}".rstrip(),
              f"stored: {fmt_values(row)}" + (f"   conditions: {row['conditions']}" if row.get("conditions") else ""),
              f"xcheck: {verdict}   {row.get('cite', '')}"]
     if not how.startswith(("line found", "cell found")) or "more)" in how or "DIFFERS" in how:
         label.append(("NO CROP: " if not img else "NOTE: ") + how)
-    return label, img, how, ("row", fmt_values(row), hit["text"] or "-", row_match(row, hit), short_verdict(verdict, why), hit["found"])
+    return label, img, how, ("row", ours_text(row), hit["text"] or "-", row_match(row, hit), short_verdict(verdict, why), hit["found"])
+
+
+def ours_text(row):
+    """Our row as the sheet's table shows it: its symbol and conditions first, so a table that prints one symbol twice (T1 under
+    SMI and under MII timing) says which line the row is, then the stored values."""
+    cond = str(row.get("conditions", "")).strip()
+    head = " ".join(x for x in (str(row.get("symbol", "")).strip(), f"({cond[:40]}{'...' if len(cond) > 40 else ''})" if cond else "") if x)
+    return f"{head}: {fmt_values(row)}" if head else fmt_values(row)
 
 
 def pins_summary(total, table, extra=()):

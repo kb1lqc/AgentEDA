@@ -605,3 +605,10 @@ def test_a_check_takes_no_mark_and_is_never_due(blk, capsys):
     assert "is a check or specification" in capsys.readouterr().out
     assert review.cmd_mark(["B1:C-ONE@000000000000", "--who", "eng"]) != 0
     assert "reviewed =" not in (blk / "requirements.toml").read_text().split("C-ONE")[1]
+
+
+def test_ours_names_the_symbol_and_conditions():
+    # DP83826's timing table prints T1 under MII and again under SMI timing: the row must say which line it is
+    row = {"symbol": "T1", "conditions": "SMI Timing", "min": 0, "max": 13, "unit": "ns"}
+    assert review.ours_text(row) == "T1 (SMI Timing): 0 / - / 13 ns"
+    assert review.ours_text({"typ": 1, "unit": "pF"}) == "- / 1 / - pF"
