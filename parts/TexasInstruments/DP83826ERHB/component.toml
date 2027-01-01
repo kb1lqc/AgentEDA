@@ -1268,6 +1268,7 @@ cite       = "DS p.14, 7.5 Electrical Characteristics, High level output voltage
 origin     = "script"
 
 [param.vol_3v3]
+reviewed = "kb1lqc 2027-01-01 986f662458a1"
 name       = "Low level output voltage"
 symbol     = "VOL_3V3"
 kind       = "electrical"
