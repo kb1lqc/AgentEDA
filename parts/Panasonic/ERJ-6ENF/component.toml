@@ -405,3 +405,6 @@ draw = "chip_resistor"
 
 [pins]
 reviewed = "kb1lqc 2027-01-01 cc2c2093ccd6"
+
+[footprint]
+reviewed = "kb1lqc 2027-01-01 5e332419ab9f"
