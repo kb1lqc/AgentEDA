@@ -741,6 +741,7 @@ cite       = "DS p.5, 6.5 Electrical Characteristics, DC ACCURACY, 1 LSB step si
 note       = "Printed 7.8125 m degC/LSB (DS p.5, p.24 Table 7-11); stored as printed."
 
 [param.tct_0h_25c]
+reviewed = "kb1lqc 2027-01-01 c451be0b5235"
 name       = "ADC conversion time, field = 0h"
 symbol     = "TCT"
 kind       = "electrical"
@@ -752,6 +753,7 @@ cite       = "DS p.5, 6.5 Electrical Characteristics, DC ACCURACY, ADC conversio
 note       = "DS footnote (1) on the TCT row (DS p.6): subject to oscillator accuracy and drift. TYP only."
 
 [param.tct_1h_25c]
+reviewed = "kb1lqc 2027-01-01 dbe9b375ca25"
 name       = "ADC conversion time, field = 1h"
 symbol     = "TCT"
 kind       = "electrical"
@@ -763,6 +765,7 @@ cite       = "DS p.5, 6.5 Electrical Characteristics, DC ACCURACY, ADC conversio
 note       = "DS footnote (1) (p.6): subject to oscillator accuracy and drift. TYP only."
 
 [param.tct_2h_25c]
+reviewed = "kb1lqc 2027-01-01 281bd0ca34d4"
 name       = "ADC conversion time, field = 2h"
 symbol     = "TCT"
 kind       = "electrical"
@@ -774,6 +777,7 @@ cite       = "DS p.5, 6.5 Electrical Characteristics, DC ACCURACY, ADC conversio
 note       = "DS footnote (1) (p.6): subject to oscillator accuracy and drift. TYP only."
 
 [param.tct_3h_25c]
+reviewed = "kb1lqc 2027-01-01 8bb9ee2284b8"
 name       = "ADC conversion time, field = 3h"
 symbol     = "TCT"
 kind       = "electrical"
@@ -876,6 +880,7 @@ cite       = "DS p.5, 6.5 Electrical Characteristics, CLOCK SOURCE, Internal osc
 note       = "MAX printed +/-0.5 % (no TYP)."
 
 [param.fosc_tol_full]
+reviewed = "kb1lqc 2027-01-01 82f5c3fc1b6a"
 name       = "Internal oscillator frequency tolerance, full temperature"
 symbol     = "FOSC_TOL"
 kind       = "electrical"
@@ -1055,6 +1060,7 @@ cite       = "DS p.6, 6.5 Electrical Characteristics, DIGITAL INPUT / OUTPUT, Lo
 note       = "Printed MIN VS - 0.4 V and MAX VS: stored as offsets from pin VS. The row's condition prints IOL = 1 mA (not IOH); stored as printed. DS ambiguity, open item."
 
 [param.io_leak_25c]
+reviewed = "kb1lqc 2027-01-01 c148f5c83fd5"
 name       = "Digital leakage input current"
 symbol     = "IIO_LEAK"
 kind       = "electrical"
@@ -1162,7 +1168,7 @@ row_span  = "land_row_span"
 reviewed = "kb1lqc 2026-11-22 d790b80b8811"
 
 [footprint]
-reviewed = "kb1lqc 2026-12-23 bd136c1743d7"
+reviewed = "kb1lqc 2027-01-01 f4e55e27d8a1"
 
 # ---- rows written by eda.intake (origin = script): unreviewed
 
