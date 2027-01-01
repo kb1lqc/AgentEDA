@@ -550,6 +550,17 @@ def test_next_takes_a_blocks_parts_before_its_requirements(tmp_path, monkeypatch
     assert "show: .venv/bin/python -m eda.review reqs Blk:R0 Blk:R1 Blk:R2 Blk:R3 Blk:R4\n" in out
 
 
+def test_next_shows_how_far_the_queue_is(tmp_path, monkeypatch, capsys):
+    queue(tmp_path, monkeypatch, '[[item]]\npart = "A"\n')
+    fake_rows(monkeypatch, tmp_path, ["A:r1"])
+    monkeypatch.setattr(review, "ranked", lambda folders, scores, everything=False: [
+        (1, f"A:r{i}", "reviewed" if i else "unreviewed", "", None) for i in range(4 if everything else 1)])
+    assert review.cmd_next([]) == 0
+    out = capsys.readouterr().out
+    assert out.startswith("progress: [" + "#" * 22 + "-" * 8 + "] 75% (3 of 4 reviewed)\n")
+    assert review.progress_line(0, 0, width=4) == "progress: [####] 100% (0 of 0 reviewed)"
+
+
 def test_next_without_a_queue_fails(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(review, "ROOT", tmp_path)
     assert review.cmd_next([]) == 2 and "FAIL: no docs/review_queue.toml" in capsys.readouterr().out

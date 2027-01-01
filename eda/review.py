@@ -1982,11 +1982,12 @@ def load_queue():
     return data.get("who", ""), items
 
 
-def due_rows(folders, scores):
+def due_rows(folders, scores, everything=False):
     """Refs due row by row (pins, footprint, rows an analysis uses), one part after another in the order of each part's
-    first row of `ranked`; within a part pins, then footprint, then the rows as ranked."""
+    first row of `ranked`; within a part pins, then footprint, then the rows as ranked. everything=True keeps the
+    reviewed ones too (what the queue holds in all, for its progress)."""
     per = {}
-    for rank, ref, *_ in ranked(folders, scores):
+    for rank, ref, *_ in ranked(folders, scores, everything):
         if rank < 2:
             per.setdefault(ref.split(":")[0], []).append(ref)
     first = {"pins": 0, "footprint": 1}
@@ -2005,25 +2006,38 @@ def batches_of(refs):
 REQS_PER_BATCH = 5
 
 
+def progress_line(done, total, width=30):
+    """`progress: [#####-----] 50% (5 of 10 reviewed)`: how far the queue is, rows and requirements alike."""
+    frac = done / total if total else 1.0
+    fill = round(frac * width)
+    return f"progress: [{'#' * fill}{'-' * (width - fill)}] {frac:.0%} ({done} of {total} reviewed)"
+
+
 def cmd_next(args):
     try:
         who, items = load_queue()
         scores = used_scores()
         work = []                                  # per item: (kind, name, raise, [row refs], [requirement refs])
         seen = set()                               # part folders queued as an item of their own
+        total = set()                              # every row and requirement the queue holds, reviewed or not
         for kind, name, raised in items:
             if kind == "part":
                 folder = find(name)[0]
                 seen.add(folder)
                 work.append((kind, name, raised, due_rows([folder], scores), []))
+                total |= set(due_rows([folder], scores, everything=True))
             else:
-                rows = due_rows([f for f in parts_used_by(name) if f not in seen], scores)
+                folders = [f for f in parts_used_by(name) if f not in seen]
+                rows = due_rows(folders, scores)
                 work.append((kind, name, raised, rows, [ref for ref, _, _ in req_list_rows(name)]))
+                total |= set(due_rows(folders, scores, everything=True))
+                total |= {ref for ref, _, _ in req_list_rows(name, everything=True)}
     except (KeyError, FileNotFoundError) as e:
         print(f"FAIL: {e.args[0]}")
         return 2
     left_rows = len({r for w in work for r in w[3]})
     left_reqs = len({r for w in work for r in w[4]})
+    print(progress_line(len(total) - left_rows - left_reqs, len(total)))
     for n, (kind, name, raised, rows, reqs) in enumerate(work, 1):
         if not rows and not reqs:
             continue

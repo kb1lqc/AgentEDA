@@ -335,8 +335,10 @@ record a URL that serves the same file (a distributor's copy whose sha256 matche
 **The next batch.** `.venv/bin/python -m eda.review next` reads `docs/review_queue.toml` (`who`, then `[[item]]` with `part = "<Value>"` or
 `block = "<Block>"`, optional `raise = [...]`; written only on the engineer's word) and prints the first item with anything due: a part's
 pins, footprint and rows an analysis uses, up to six, in one batch (one look and one answer for the whole part; more rows follow six at a
-time); a block's parts one at a time, then its requirements, five at a time:
+time); a block's parts one at a time, then its requirements, five at a time. Its first line is how far the whole queue is: every row
+and requirement it holds, reviewed or not:
 ```
+progress: [####################----------] 66% (242 of 366 reviewed)
 next: item 1 of 5, part GCM32E (who: kb1lqc)
 batch: GCM32E:pins GCM32E:footprint GCM32E:rated_v
 show: .venv/bin/python -m eda.review sheet GCM32E:pins GCM32E:footprint GCM32E:rated_v

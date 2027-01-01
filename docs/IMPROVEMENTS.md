@@ -91,3 +91,8 @@ is deleted when it is done or declined. Numbers come from the script or page nam
 33. The review sheet's column check (`OK (columns)`) finds its MIN/TYP/MAX header only within 40 lines above the row
     (`review.header_line`). DP83826ERHB's bootstrap thresholds (DS p.14) sit about 68 lines below their header, so they fell back to a
     plain `OK` and needed a hand check. Use the nearest header on the same page, or the header that `table_xcheck` already finds.
+34. The footprint callout table leaves a callout `not compared` when the quantity table already checks it (INA229AIDGS, 2027-01-01:
+    "10X (1.45)", "10X (0.3)", "8X (0.5)", "(4.4)" against pad_l, pad_w, pitch, row_span, all OK). Map such callouts onto the quantity
+    they print. "0.05 MIN" (solder mask web between pads) is checked nowhere: add a mask-web quantity.
+35. A row whose value sits on the line below its symbol (INA229AIDGS `fosc_tol_full`, DS p.5: "±1 %" under the FOSC_TOL line) shows
+    `DIFF`; the sheet's line finder should take the condition line that carries the numbers.
