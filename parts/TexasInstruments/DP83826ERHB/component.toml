@@ -595,6 +595,7 @@ cite       = "DS p.11, 7.4 Thermal Information, Junction-to-case (bottom) therma
 origin     = "script"
 
 [param.rthetajb]
+reviewed = "kb1lqc 2027-01-01 a668281c0ed6"
 name       = "Junction-to-board thermal resistance"
 symbol     = "RthetaJB"
 kind       = "thermal"
@@ -1324,6 +1325,7 @@ cite       = "DS p.14, 7.5 Electrical Characteristics, Input high current, IIH, 
 origin     = "script"
 
 [param.iih_105c]
+reviewed = "kb1lqc 2027-01-01 ff89a2ed4e32"
 name       = "Input high current"
 symbol     = "IIH"
 kind       = "electrical"
@@ -1346,6 +1348,7 @@ cite       = "DS p.14, 7.5 Electrical Characteristics, Input low current, IIL, T
 origin     = "script"
 
 [param.iil_105c]
+reviewed = "kb1lqc 2027-01-01 0c1c1c9e5100"
 name       = "Input low current"
 symbol     = "IIL"
 kind       = "electrical"
@@ -1902,6 +1905,7 @@ cite       = "DS p.16, 7.6 Timing Requirements, 100M RMII Leader Timing, RMII le
 note       = "The Output Clock Timing (50M RMII Leader Clock) section of the same table prints 40 % to 60 % (clk50_duty)."
 
 [param.t_rmii_follower_setup]
+reviewed = "kb1lqc 2027-01-01 198884787746"
 name       = "TX_D[1:0], TX_ER, TX_EN setup to reference clock rising"
 symbol     = "T2"
 kind       = "electrical"
@@ -1912,6 +1916,7 @@ conditions = "100M RMII Follower Timing"
 cite       = "DS p.16, 7.6 Timing Requirements, 100M RMII Follower Timing, TX_D[1:0], TX_ER, TX_EN setup to reference clock rising"
 
 [param.t_rmii_follower_hold]
+reviewed = "kb1lqc 2027-01-01 2bf4bcb91752"
 name       = "TX_D[1:0], TX_ER, TX_EN hold from reference clock rising"
 symbol     = "T3"
 kind       = "electrical"
@@ -1922,6 +1927,7 @@ conditions = "100M RMII Follower Timing"
 cite       = "DS p.16, 7.6 Timing Requirements, 100M RMII Follower Timing, TX_D[1:0], TX_ER, TX_EN hold from reference clock rising"
 
 [param.t_rmii_follower_delay]
+reviewed = "kb1lqc 2027-01-01 8cb90170c0dd"
 name       = "RX_D[1:0], RX_ER, CRS_DV delay from reference clock rising"
 symbol     = "T4"
 kind       = "electrical"
