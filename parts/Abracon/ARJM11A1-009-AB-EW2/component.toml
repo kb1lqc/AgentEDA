@@ -505,3 +505,6 @@ unit       = "mm"
 conditions = ""
 cite       = "DS p.12, Recommended Layout, Pin Layout = 1, 8 Pins, w/ LED, diameter 3.20"
 note       = "Printed layout tolerance +/-0.05 mm."
+
+[pins]
+reviewed = "kb1lqc 2027-01-01 3b3efd45fad2"
