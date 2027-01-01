@@ -1084,7 +1084,44 @@ def row_crop(pdf, pn, row):
     parts.append(img)
     text = " ".join(w[4] for w in hits[0][1]["words"])
     how = f"line found: '{text[:70]}'" + (f" (and {len(hits) - 1} more)" if len(hits) > 1 else "")
-    return S.stack(parts, gap=3), how, {"found": "line", "text": text, "differs": [], "more": len(hits) > 1}
+    cols = column_check(lines[word_head]["words"], hits[0][1]["words"], row) if word_head is not None and len(hits) == 1 else None
+    return S.stack(parts, gap=3), how, {"found": "line", "text": text, "differs": [], "more": len(hits) > 1, "cols": cols}
+
+
+_COLUMN = {"min": ("min", "minimum"), "typ": ("typ", "typical", "nom", "nominal"), "max": ("max", "maximum")}
+
+
+def column_check(header, words, row):
+    """"OK (columns)" or "DIFF (columns: <keys>)" of a row's stored min, typ and max against the numbers on its line, each number put in
+    the MIN, TYP (or NOM) or MAX column whose header word its centre stands nearest, by the words' places on the page; None when the
+    header does not print all three, a number stands outside the columns' reach, or a stored value is not a plain number. A number
+    left of the MIN column by more than half a column step (a condition column) is not read."""
+    at = {}
+    for w in header:
+        t = w[4].lower().strip(":.,()")
+        for k, names in _COLUMN.items():
+            if t in names and k not in at:
+                at[k] = (w[0] + w[2]) / 2
+    if len(at) != 3 or not at["min"] < at["typ"] < at["max"]:
+        return None
+    if any(row.get(k + "_ref") or (row.get(k) is not None and not isinstance(row.get(k), (int, float))) for k in _COLUMN):
+        return None
+    step = min(at["typ"] - at["min"], at["max"] - at["typ"])
+    got = {}
+    for w in words:
+        v = _printed_numbers(w[4])
+        if len(v) != 1 or not re.fullmatch(r"[-+\u2212\u2013]?\d*\.?\d+", T.norm_minus(w[4]).replace(",", "")):
+            continue
+        c = (w[0] + w[2]) / 2
+        if c < at["min"] - step / 2 or c > at["max"] + step / 2:
+            continue                                        # a condition or unit column, not a limit
+        k = min(at, key=lambda k: abs(at[k] - c))
+        if k in got:
+            return None                                     # two numbers under one header: not a plain limit line
+        got[k] = v[0]
+    same = lambda a, b: abs(a - b) <= 1e-9 * max(1.0, abs(a))  # noqa: E731
+    bad = [k for k in _COLUMN if (row.get(k) is None) != (k not in got) or (k in got and not same(float(row[k]), got[k]))]
+    return f"DIFF (columns: {', '.join(bad)})" if bad else "OK (columns)"
 
 
 # a number that states a test condition: after "=", "<", ">" or "at" ("VIN = 12 V", "at 25 degC", "TA = -40 to 125 degC")
@@ -1148,6 +1185,8 @@ def row_match(row, hit):
         return "UNSURE: several lines match"
     if hit["found"] == "exact cell":
         return f"DIFF ({', '.join(hit['differs'])})" if hit["differs"] else "OK"
+    if hit.get("cols"):                                     # each number placed under its column header by position: that decides
+        return hit["cols"]
     if any(row.get(k + "_ref") for k in ("min", "typ", "max")):
         return "UNSURE: stated against a pin"
     nums = {k: float(row[k]) for k in ("min", "typ", "max") if isinstance(row.get(k), (int, float))}

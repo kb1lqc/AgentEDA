@@ -444,7 +444,7 @@ After the `sheet:` lines the command prints what the engineer reads under the pi
 ```
 `found` is `exact cell`, `line`, `whole page` or `not found`. `match` compares the stored `min / typ / max` with the numbers of that cell or line only: `OK` when
 each is printed there with its sign, `DIFF (<keys>)` when one is not, `UNSURE: <why>` when nothing exact was found (whole page, not found, several lines match) or the
-line does not say which number is which (two rows on one line, numbers out of min/typ/max order, stated against a pin, no number), or `UNSURE: number also a condition` when a stored number is printed only as a test condition (after `=` or `at`, or a number of the row's own `conditions`). `xcheck` is `table_xcheck`'s
+line does not say which number is which (two rows on one line, numbers out of min/typ/max order, stated against a pin, no number), or `UNSURE: number also a condition` when a stored number is printed only as a test condition (after `=` or `at`, or a number of the row's own `conditions`). On a found line under a header that prints MIN, TYP (or NOM) and MAX, each number is placed under the header word nearest it on the page, and `match` is `OK (columns)` or `DIFF (columns: <keys>)`: that settles which number is which. `xcheck` is `table_xcheck`'s
 verdict on the PDF the row's cite names: `AGREE`, `DISAGREE`, `UNSURE`, `not independent` (a script wrote the row from the same text layer) or `not checked`
 (family-variant rows). A row needs a look when `match` is not `OK` or `xcheck` is `DISAGREE`. On a `line`, `OK` does not say the numbers are in the right column.
 

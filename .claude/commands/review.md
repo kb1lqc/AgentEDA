@@ -55,7 +55,8 @@ The engineer's standing rules for a session:
    After the `sheet:` line the command prints the table to give the engineer (rows), one line per pin table and, per footprint, the
    callout table, the quantity table and what no callout checks. A row needs the engineer's attention, and your look, when `match` is not
    `OK` or `xcheck` is `DISAGREE`; do not open the PNG for any other row, or for a footprint or pin table with nothing flagged. For a row
-   that needs it, or anything not compared or not read, read the sheet (or `pdftotext -layout`). `match` compares numbers only: an `OK` on
+   that needs it, or anything not compared or not read, read the sheet (or `pdftotext -layout`). `match` compares numbers only: an `OK (columns)`
+   means each number was placed under its MIN, TYP or MAX header by position: settled, read nothing more. A plain `OK` on
    a `line` (not an `exact cell`) does not say they stand in the right column, and `xcheck` other than `AGREE` means no second reader.
    The engineer sees every image you open. Open the review sheet and nothing else: no datasheet page, crop or test picture before it. When a line on
    the sheet cannot be read, use the PDF's text (`pdftotext -layout`); when only the page image can settle it, say so in words before you open it.

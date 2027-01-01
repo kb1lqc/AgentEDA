@@ -612,3 +612,12 @@ def test_ours_names_the_symbol_and_conditions():
     row = {"symbol": "T1", "conditions": "SMI Timing", "min": 0, "max": 13, "unit": "ns"}
     assert review.ours_text(row) == "T1 (SMI Timing): 0 / - / 13 ns"
     assert review.ours_text({"typ": 1, "unit": "pF"}) == "- / 1 / - pF"
+
+
+def test_column_check_places_each_number_under_its_header():
+    # each number goes to the MIN, TYP or MAX header nearest it on the page; a condition column left of MIN is not read
+    head = [(100, 0, 110, 8, "PARAMETER"), (200, 0, 215, 8, "MIN"), (250, 0, 265, 8, "TYP"), (300, 0, 315, 8, "MAX")]
+    line = [(10, 20, 20, 28, "T1"), (120, 20, 135, 28, "25"), (203, 20, 210, 28, "0"), (303, 20, 312, 28, "13"), (330, 20, 340, 28, "ns")]
+    assert review.column_check(head, line, {"min": 0, "max": 13}) == "OK (columns)"
+    assert review.column_check(head, line, {"typ": 0, "max": 13}) == "DIFF (columns: min, typ)"
+    assert review.column_check(head[:3], line, {"min": 0, "max": 13}) is None       # no MAX header: undecided

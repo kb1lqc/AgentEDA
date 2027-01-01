@@ -19,6 +19,15 @@ documented.
   AgentEDA-Blocks repos and `tools/stamp.py`. None of that exists here. Use `python -m eda.<name>` and the commands
   below.
 
+## Token efficiency (the default, never needs asking)
+- Spend the engineer's tokens and time only where a script cannot decide. Prefer a script's verdict over your own reading: when it
+  says OK, move on without opening pictures, PDFs or `pdftotext`.
+- When you find yourself reading by hand to settle something a rule could settle (which column a number is in, which line a row is),
+  write or extend the script for it, with a test, and use it from then on; list the rest in `docs/IMPROVEMENTS.md`.
+- Short replies: the table a script printed, a line per flagged item, the question. No restating what the engineer just saw, no recaps
+  of unflagged rows, no narration of routine steps.
+- One command instead of several: batch the refs a script takes, and read only the lines you need (`grep`, `sed -n`), not whole files.
+
 ## Scripts first
 - A deterministic script does every step it can: `eda.newpart`, `eda.vendor`, `eda.fetch`, `eda.pkgdoc`, `eda.extract.*`,
   `eda.intake`, `eda.libdraw`, `eda.sheet_symbols`, `eda.step`, `eda.check`, `eda.review`, `eda.kicad`, `eda.lc`, `eda.report`, `eda.coverage`,
