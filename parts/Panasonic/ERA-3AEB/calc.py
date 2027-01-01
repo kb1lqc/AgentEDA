@@ -114,6 +114,9 @@ EXAMPLES = [
     ),
 ]
 
+# Rows whose numbers a function holds in its code: calling it records them as read (eda.part).
+ROWS = {"rated_voltage": ["rcwv_rule"]}
+
 INPUTS = {
     # function: {argument: component.toml param key}. Design choices (resistance, ambient, temperature reference) are
     # not mapped. rated_voltage takes the printed limit (max) of each row.

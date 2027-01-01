@@ -54,3 +54,20 @@ is deleted when it is done or declined. Numbers come from the script or page nam
     1-1 (1)). `eda.stress` compares only the larger zero-to-peak value, so a capacitor that swings both ways may pass at up to twice the allowed swing. No capacitor in today's blocks does.
 22. **Review sheets for a datasheet whose drawing is a picture.** ABM8's land pattern has no text in the PDF, so the sheet shows the whole page with no close-up,
     and its row sheet picks a wrong line for `esr`. `eda.review` could find the drawing by its title, and the row by the cite's own table title.
+24. **Follow-ups of the review tooling of 2026-12-29.** `eda.counted` is a step of `eda.block` but not a gate.
+    The pin check of review sheets reads ST pin tables only (TI and Murata pins are LOOK). `eda.counted` does not see a wrong count (`n_cin`).
+    `mpn()` in the resistor calc.py files writes resistance ranges without naming a row.
+25. **`eda.counted` gaps (verifier, 2026-12-29).** NOT READ resistors (R_TMR, R_DAMP) are no finding; two roles of one MPN count as read when one is;
+    a role-wide exclusion hides later gaps.
+26. **Preflight should catch a cite whose page is the wrong kind.** CKG57NX7R2A106M500JJ's six cites to the RS copy of TDK's specification gave PDF pages as `DS p.<n>`
+    (printed pages), so the land sheet showed printed p.12 instead of p.11 (fixed 2026-12-29 by writing `DS PDF p.<n>`). A check that the cite's own words are on the resolved
+    page, and on PDF page n when they are not, would turn this into a TOOL line before a session.
+27. **Graph rows on review sheets.** A row read off a graph (`curve = true`, e.g. CKG57NX7R2A106M500JJ:c_dc_*) gets `row not located` and the whole page once per row
+    (six rows: a 7218 px sheet). The sheet could re-read the curve with `eda.extract.curves` at the row's x, print match against that read, mark the point on the
+    graph, and show a page that several rows cite only once.
+28. **False `match` OK from graph axis numbers.** On TDK's characterization sheet the PDF text puts the left-column values on the same lines as the graph tick
+    labels, so CKG57NX7R2A106M500JJ:tolerance (+/-20 %) matched "-20 ... 20" of the Temperature Characteristics axis, and rated_v found "Rated Voltage 0.01 -70".
+    A found line whose words are mostly a run of evenly spaced numbers (an axis) should not count; there `match` should say UNSURE.
+29. **Formula cells come out garbled on review sheets.** The PDF text layer splits a subscript off its letter, so STM32H723ZET6:io_vil_boot0_max (printed
+    "0.19VDD+0.1") showed in the sheet's datasheet column as "0.19V +0.1 DD (2)". A text row (a printed formula) could be matched and shown after joining a
+    one- or two-letter subscript run back onto the letter before it, with the footnote mark kept apart.

@@ -105,9 +105,11 @@ def test_the_requirement_table_says_how_and_where_each_one_is_judged():
     def req(statement, **inputs):
         return {"statement": statement, "limit": 5.0, "limit_si": 5.0, "unit": "V", "unit_si": "V",
                 "margin": wca(lambda **k: 5 - sum(k.values()), **inputs)}
-    out = R.requirement_table(GOOD, {"A-1": req("x", a=Param(min=1.0, max=2.0), b=1.0), "B": req("ESTIMATE: y", b=9.0)}).splitlines()
-    assert out[2:] == ["| `A-1` | 5 V | 2 V | corners of 1 | [Trip](#trip) |",
-                       "| `B` | 5 V | -4 V **not met** | direct **(E)** | [analysis.py](analysis.py) |"]
+    rows = {"C": {**req("x", b=1.0), "kind": "check"}, "A-1": req("x", a=Param(min=1.0, max=2.0), b=1.0), "B": req("ESTIMATE: y", b=9.0)}
+    out = R.requirement_table(GOOD, rows).splitlines()
+    assert out[2:] == ["| `A-1` | requirement | 5 V | 2 V | corners of 1 | [Trip](#trip) |",
+                       "| `B` | requirement | 5 V | -4 V **not met** | direct **(E)** | [analysis.py](analysis.py) |",
+                       "| `C` | check | 5 V | 4 V | direct | [analysis.py](analysis.py) |"]  # requirements first
 
 
 @pytest.mark.parametrize("block", sorted(p.parent.name for p in (ROOT / "blocks").glob("*/topology.toml")))

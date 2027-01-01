@@ -167,8 +167,27 @@ Its UNSURE rows are mostly convention rows the table does not print (tolerances,
 ratings and unit spellings the reader does not equate (kSample/s against kHz). Other vendors keep the line reader
 alone (`GRID_VENDORS`).
 
+A row whose symbol is nowhere on the cited page, and whose cite ends with the printed value in parentheses (`...,
+Temp. coeff. or Cap. Change (-15 to 15 %)`), is located by that value: AGREE or DISAGREE when exactly one line prints it,
+UNSURE otherwise. Its reason starts `quote:`. It needs no MIN/TYP/MAX header and no tested vendor.
+
+```
+tc_x7r: AGREE quote: the quoted value is on one line of the page; numbers and unit equal
+```
+
 **f. Gates.** `.venv/bin/python -m eda.check INA821IDGK` and `.venv/bin/python -m eda.gates`; Claude then reports the
 verdict line and at most five findings. The part is `unreviewed` until the engineer reviews it (section 4).
+
+Alternate functions of every GPIO of an ST microcontroller, from the datasheet's pin description table (one reader, the PDF text:
+pin assignments only, never a number; a page whose rows and function lists do not pair up is refused). A block that assigns pins reads
+the file, so `STM32H723Core` checks each bank pin against it (`BANKS-AF`):
+```
+.venv/bin/python -m eda.extract.st_af STM32H723ZET6
+```
+```
+PASS: 108 GPIOs, pages 57 to 71; wrote parts/STMicroelectronics/STM32H723ZET6/alternate_functions.toml
+```
+`--check` reads the datasheet again and compares it with the stored file, writing nothing.
 
 Pin skeleton alone, from any symbol (vendor names unchecked, so a pin cannot be OK without `--datasheet-index`):
 ```
@@ -298,6 +317,29 @@ for its `NEEDS UPLOAD` lines ask the engineer for the PDF (dragged in locally, u
 no usable path cannot be used. An uploaded PDF lives only in that session: when the vendor refuses cloud downloads,
 record a URL that serves the same file (a distributor's copy whose sha256 matches) so later sessions can fetch it.
 
+**The next batch.** `.venv/bin/python -m eda.review next` reads `docs/review_queue.toml` (`who`, then `[[item]]` with `part = "<Value>"` or
+`block = "<Block>"`, optional `raise = [...]`; written only on the engineer's word) and prints the first item with anything due: a part's
+pins, then footprint, then rows an analysis uses, up to six; a block's parts one at a time, then its requirements, five at a time:
+```
+next: item 1 of 5, part GCM32E (who: kb1lqc)
+batch: GCM32E:pins
+show: .venv/bin/python -m eda.review sheet GCM32E:pins
+left in the queue: 179 rows, 105 requirements
+```
+The item's `raise` lines are printed with every batch of that item; `first: .venv/bin/python -m eda.fetch <Value> ...` when a PDF is missing.
+With nothing left: `nothing due in the queue`.
+
+**Preflight.** `.venv/bin/python -m eda.review preflight [<Value>|<Block> ...]` (no argument: the queue) runs before a session: it fetches
+each part's PDFs as `eda.fetch` does, builds the sheets of its due rows (`out/review/sheet-preflight-<Value>-<n>.png`) and sorts each row
+into READY, LOOK (with the reason) or TOOL (a script could not do it: the error); rows whose PDF is missing wait. For a block it then
+checks each requirement not reviewed (FAIL margin, ESTIMATE or ASSUMPTION, limit not reviewed) and `eda.counted`:
+```
+## GCM32E (part): 2 READY, 1 LOOK, 0 TOOL; 2 PDFs present
+  LOOK GCM32E:pins: 2 pins, the script's pin-table check read none of them: UNSURE, compare every pin by eye
+PREFLIGHT: 2 READY, 1 LOOK, 0 TOOL, 0 NEEDS UPLOAD
+```
+The full result, READY rows included, is in `out/review/preflight.md`. Exit 1 on any TOOL, NEEDS UPLOAD or FAIL.
+
 `.venv/bin/python -m eda.review list` prints the rows due for release, `<rank> | <Value>:<key> | <state> | <score> |
 <cite>`: rank 0 is pins and footprints, 1 rows a block analysis reads (largest sensitivity first). Rows no analysis
 reads are not needed to release a part (`eda.lc` asks only for the pins, the footprint and the rows an analysis uses,
@@ -314,12 +356,18 @@ section 12), so they are one rank-2 summary line per part, largest first:
 ```
 A block's requirements come first, as `R | <Block>:<REQ-ID> | <state> | - | requirement: <statement>` lines (all blocks,
 or the one `--block` names; none with `--board`), and the closing line then counts them (`<n> block requirements, `):
-releasing a block needs every requirement reviewed (section 12). A requirement Ref works like a row's in `show`,
-`sheet` and `mark`: `show` prints the `[[req]]` row as written, its limit resolved (the library row and its review
+releasing a block needs every requirement reviewed (section 12). A requirement Ref works like a row's in `show`
+and `mark`: `show` prints the `[[req]]` row as written, its limit resolved (the library row and its review
 state, the `[design]` value and its basis, or the number written), the worst margin from the block's analysis
 (`eda.report`), each input with its min / typ / max, its span of the margin, library row and review state, and the
-library rows the analysis reads that are not reviewed. `sheet` puts the same lines in the picture (no datasheet page);
-`mark` writes `reviewed = "<who> <date> <hash12>"` into that `[[req]]` row of `requirements.toml` (a text edit:
+library rows the analysis reads that are not reviewed. `sheet` refuses a requirement,
+because there is no page to compare. `.venv/bin/python -m eda.review reqs <Block>` prints what the engineer reviews instead, a Markdown table of the
+requirements not reviewed yet (or of the `<Block>:<REQ-ID>` refs named): id, statement, limit, where the limit comes from, worst margin, result, hash (for `mark`).
+Under it, per requirement, comes what the margin is made of (`eda.buildup`): every datasheet row and `[design]` value that its function reaches in `analysis.py`, with
+its min / typ / max, the row's own conditions (the table-wide header sentences are cut), cite, review state or basis; a `total:` line (worst margin against the
+limit, PASS or FAIL); a line that says whether every datasheet row used, the limit's included, is reviewed (or names those that are not); and its section of
+`ANALYSIS.md`. A read whose key is only known while the code runs is listed as written, and is not counted in the review line.
+`mark <Block>:<REQ-ID>@<hash12>` (the `hash` column of `reqs`) writes `reviewed = "<who> <date> <hash12>"` into that `[[req]]` row of `requirements.toml` (a text edit:
 comments stay; the file must re-read differing only in the mark), and any edit to the row makes the mark stale.
 ```
 .venv/bin/python -m eda.review show HighSideSwitchMonitor:DIFF-SHORT
@@ -355,7 +403,8 @@ row's symbol, and writes a crop to `out/review/<Value>/<key>.png` for Claude to 
 get the PDF first. Pass `<Value>:pins` and `<Value>:footprint` for the pin table and the `.kicad_mod`; a family
 variant's own row is `<Variant>:<key>`.
 
-**The review sheet: what the engineer looks at.** `show` writes crops for you to read; the engineer should see the
+**The review sheet: what the engineer looks at.** A picture is made only where there is a datasheet page to compare with: a ref without one
+is printed as `NO PICTURE: <why>` and left out. `show` writes crops for you to read; the engineer should see the
 page too, not only your reading of it. `.venv/bin/python -m eda.review sheet TPS48000QDGXQ1:v_g_good
 TPS48000QDGXQ1:v_scp_r10k5 ISC035N10NM5LF2:vbr_dss VNF1248F:pins INA229AIDGS:footprint` writes one picture per six
 refs: per row a label (number, Ref, state, name, the stored `min / typ / max unit` and conditions, the cite and the
@@ -369,18 +418,70 @@ of context above and below, the row's line outlined in red:
 5 | INA229AIDGS:footprint | drawing of 10 pads; land rows' page p.45 (whole page) | INA229AIDGS.kicad_mod
 sheet: out/review/sheet-tps48000qdgxq1-1.png
 ```
-The row's line is the one that prints its symbol (or its name) and the most of its stored numbers, with words of the
+After the `sheet:` lines the command prints what the engineer reads under the picture, so the picture need not be opened to write it:
+```
+| # | Ref | ours | datasheet | match | xcheck | found | hash |
+|---|---|---|---|---|---|---|---|
+| 1 | GCM32E:tc_x7r | -15 / - / 15 % | -15 to 15 % -55 to 125℃ 25℃ DC 16V 22μF +/-20% -55 to 125℃ Reflow | OK | AGREE | line | ff0abd6efc85 |
+
+#1 GCM32E:pins@b78130ca19ed: 2 pins, the script's pin-table check read none of them: UNSURE, compare every pin by eye
+```
+`found` is `exact cell`, `line`, `whole page` or `not found`. `match` compares the stored `min / typ / max` with the numbers of that cell or line only: `OK` when
+each is printed there with its sign, `DIFF (<keys>)` when one is not, `UNSURE: <why>` when nothing exact was found (whole page, not found, several lines match) or the
+line does not say which number is which (two rows on one line, numbers out of min/typ/max order, stated against a pin, no number), or `UNSURE: number also a condition` when a stored number is printed only as a test condition (after `=` or `at`, or a number of the row's own `conditions`). `xcheck` is `table_xcheck`'s
+verdict on the PDF the row's cite names: `AGREE`, `DISAGREE`, `UNSURE`, `not independent` (a script wrote the row from the same text layer) or `not checked`
+(family-variant rows). A row needs a look when `match` is not `OK` or `xcheck` is `DISAGREE`. On a `line`, `OK` does not say the numbers are in the right column.
+
+`<Value>:pins` gets one line: the pins that match `eda.extract.pin_grid`, those it could not read, and the mismatches. It reads ST-style pin tables (a number
+column per package) and the one-package `NAME | NO | TYPE` table of Texas Instruments and most other makers. There it compares the name (an en dash
+reads as a hyphen, `~{EF}` as `EF`) and the type: `O` allows output, open collector or tri-state, and a word that fixes no KiCad type (`A`, `ANALOG`,
+`DIGITAL`) is not compared. For a table it cannot read, the pins are compared by eye.
+
+`<Value>:footprint` gets the callout table (`maker's callout | ours | our value (mm) | check`, in the drawing's order), the quantity table
+(`quantity | datasheet row | datasheet | ours | check`), the land check, and a last line with every `not compared` callout and every corner radius of ours that
+no callout prints:
+```
+#1 XAL6060:footprint@<hash12>:
+| maker's callout | ours | our value (mm) | check |
+|---|---|---|---|
+| 0.159 | inch: the mm callout 4,04 under it | - | - |
+| 4,04 | pitch | 4.04 | OK |
+...
+callouts not compared: none; corner radii of ours that no callout prints (mm): none
+```
+In a fully ruled table the row is found by its cells (`eda.extract.grid.locate`): the value cells are outlined thick, the cells that label them
+thin, and the note says `DIFFERS` when a cell prints another number than the row. A limit printed as a share of a rail (`0.3VDD`) is matched to the row's `text`, and one `+/-` cell to its min and max. In any other table the row's line is the one that prints its symbol (or its name) and the most of its stored numbers, with words of the
 cite's last part breaking ties. `(and 1 more)` means two lines match equally (both are outlined, and the label says
 so: the engineer picks); `row line not found` shows the cited table or the whole page instead, and the label says
-that too. `<Value>:pins` lists the stored pins over the cited pin table page(s); `<Value>:footprint` draws the
+that too. `<Value>:pins` lists the stored pins over the cited pin table page(s). When the table runs over
+more than two pages and the maker prints a pinout drawing with every pin, it writes one picture per side of the package instead:
+each pin of the drawing with ours on the same line (ours red, the datasheet black). `eda.extract.pin_grid` compares each pin with its row of the pin
+table (name, type, I/O structure, every function our text names); what differs is listed on the picture and in the output.
+The picture leaves the function text out: the script checks the names in it, and a sentence of ours in it is checked by you and reported in words. `<Value>:footprint` draws the
 footprint's pads (numbered, corners rounded as the file gives them, with a 1 mm scale bar) with the dimensions that the
 maker's own land drawing prints, and its letters (`a = 0.65`), so the two compare one to one. They come from the `[land]` map. A part without a
 map (most connectors) gets a general set: the size of pad 1 with the count of pads that size ("10X 0.3"), its pitch with the count of equal
 steps ("8X 0.5"), the centre-to-centre span across the rows (two pads: centre-to-centre and the gap), and the overall
-extent. Every number on the drawing is measured from the footprint file, never read from the datasheet. Above it a
+extent. Every number on the drawing is measured from the footprint file, never read from the datasheet. Corner radii are
+given as a land drawing prints them: one red leader for each distinct radius measured on the pads (to 0.001 mm), its arrow on
+the midpoint of one arc that has it. The label is `3X R0.223` when one pad alone has the radius, on 3 arcs (arcs are counted,
+not pads); else `R0.05 TYP` when more than half of the pads have it; else `R0.1`. Square corners (under 0.01 mm) get none. The
+leader's place is chosen by script to keep clear of the copper, the dimensions and the other labels, as far as the drawing
+has room. A custom pad's number is drawn in its copper (an L-shaped pad's box centre is its inner corner). Above the drawing a
 table sets each of these quantities beside the `[land]` row it is checked against (`quantity | datasheet row | datasheet
 | footprint | check`), then the land check. Under the drawing, with a `[land]` map, comes a close-up of the maker's drawing with the same numbers
 outlined in red, where the page prints them on the drawing, then the whole land-pattern page (a drawing with letters has its numbers in a table there).
+The label also ends with a table of the drawing's callouts, to read the maker's drawing one by one (`maker's callout |
+ours | our value (mm) | check`): every line of the page's text that is one dimension, as printed ("24X (0.25)",
+"(R0.05) TYP", "3X (R0.223)", "0.000 PKG"), first those written upwards from left to right, then the level ones left of
+the middle and right of it, each top to bottom. A callout is compared with a `[land]` row whose cite is on that page and
+ends with the same text (`, top`, `, left`, `, right` or `, bottom` after it picks the outermost of equal callouts), and
+an `R` callout with the arc radii measured on the pads (OK within the land tolerance, the pads named).
+A drawing that prints only letters (Murata "a, b, c" with the numbers in a table by chip code, Panasonic and Vishay land tables) is read by its letters:
+when every `[land]` row on the page is named by one letter that is its `symbol`, ends its cite (`, a` or `, column a`) and stands on the page, the callout
+table has one line per letter (`a = 2 to 2.4 | gap between pads | 2.2 | OK`, the ranges of its rows) and no numbers from the table are read as callouts. Every other one is
+`not compared`: nothing is guessed. Counts ("24X") are not checked, and a diameter sign missing from the PDF text is
+not shown.
 `--name <name>` names the picture (default: the first ref's part). An unknown ref fails with `FAIL: <ref>: no such
 row` and exit 2 (as `show` does).
 
@@ -392,9 +493,10 @@ rows in text (Ref, stored values, verdict, anything you saw differ) and ask whic
 the engineer's approval at the permission prompt is the stamp (the guard in section 9 forces that prompt). Pass
 `--who` with the engineer's login (ask once per session), never a guess:
 ```
-.venv/bin/python -m eda.review mark INA821IDGK:pins INA821IDGK:footprint INA821IDGK:vs_abs --who <login>
+.venv/bin/python -m eda.review mark INA821IDGK:pins@<hash12> INA821IDGK:footprint@<hash12> INA821IDGK:vs_abs@<hash12> --who <login>
 ```
-It writes `reviewed = "your-login <today> <hash12>"` into each table and prints `MARKED <Ref> = "..."` per row, then
+Each `<hash12>` is the row's hash as the engineer was shown it (`sheet`'s `hash` column or `<Ref>@<hash12>` head, `show`'s `hash`, `reqs`' column). A Ref with no hash, or whose row changed since, fails with `FAIL: <Ref> changed since it was shown (shown <h>, now <h>): show it
+again` (or `has no @<hash12>`), and nothing is marked for any Ref. It writes `reviewed = "your-login <today> <hash12>"` into each table and prints `MARKED <Ref> = "..."` per row, then
 `PASS: <n> marks written`. Every Ref is checked first, so one typo marks nothing. `--who` can be replaced by the
 environment variable `AGENTEDA_WHO`.
 
@@ -552,6 +654,11 @@ An `EXAMPLES` entry is `(function, kwargs, expected, tolerance, cite)`:
 ("rated_voltage", {"r": 1.0e6, "p70": 0.1, "v_limit": 75.0}, 75.0, 1e-9, "DS PDF p.3, Ratings <+/-1 %>, ...")
 ```
 
+A function that holds a row's number in its own code (a printed formula, or a table value written as a constant or a
+default) names the row in `ROWS`: `ROWS = {"vil_boot0_max": ["io_vil_boot0_max"]}`. Calling that function then records
+the row as read, like `Part.param`, so `eda.review list` shows it as used by an analysis. Rows passed in as arguments
+(`INPUTS`) need no entry. `eda.check` fails a `ROWS` name that is not a function or a row of the part.
+
 ## 8. Families and capacitor series (tested)
 
 A family directory with `variants.toml` holds several orderable values that share rows; load one with `variant=`:
@@ -697,8 +804,13 @@ it, `pad_count` does not; `VERIFIED` then carries a `note:` naming the pads eith
 a drain tab measures `row1_pos` (origin to the pad-1 row centre line) and `ep_far` (origin to the tab edge away from
 pin 1): the drawing dimensions both from its crosshair, the footprint's origin; when the other row's pads lie inside the
 tab, those two stand in for a row dimension, and that row's pad size counts as tab copper, not a second signal size. `eda.check` validates the
-table; `eda.lc promote <part> InReview` refuses a `DIFF`. Here: 33 parts `VERIFIED`, 1 `UNCHECKED` (ISC035N10NM5LF2:
-fused leads, a shape it does not measure).
+table; `eda.lc promote <part> InReview` refuses a `DIFF`. A four-sided package with four corner pads of their own size (TI's
+WQFN-FCRLF, RZT0020A) measures `corner_w`, `corner_l` and the lines of the corner pad's two legs from the origin (`corner_x`,
+`corner_y`: the legs are as wide as the signal pads); side rows at different distances measure `col_x` and `row_y`; and
+`along_x`, `along_y` are the sets of pad-centre distances from the origin along the rows ("2X (0.55)"), mapped to a list of
+rows that together must give the same set: they stand in for `pitch`, and are needed where the steps are uneven. `ep_x` and
+`ep_y` are the exposed pad's centre from the origin. The footprint picture draws a custom pad as its own outline. Here: 52
+parts with a `[land]` map, all `VERIFIED`.
 
 ## 12. Lifecycle
 
@@ -739,7 +851,10 @@ A block is `blocks/<Block>/`:
 - `topology.toml`: `[role.<name>]` (library `part` and orderable `mpn` at that position), `[[connect]]` groups (role
   pins that share one net, `exact` meaning nothing else), and `[design]` (every non-datasheet number with its basis).
   A resistor or capacitor role also has `design = {value = "<key>", ...}`: see "Part numbers and design numbers" below.
-- `requirements.toml`: `[[req]]` rows with `id`, `statement`, `limit` and `unit`, plus the engineer's `reviewed` mark.
+- `requirements.toml`: `[[req]]` rows with `id`, `statement`, `limit` and `unit`, plus the engineer's `reviewed` mark. A row
+  without `kind` is a requirement (a need the user fails without); `kind = "check"` holds a part within its own rating or a datasheet's design
+  guidance, and `kind = "spec"` is a specification (what the finished design turns out to be). Checks and specifications are analyzed, reported
+  and gated like requirements, but never listed, shown or marked by `eda.review`, and not needed for release (docs/BLOCK_ANALYSIS.md, Method 1).
   `limit` is a number in `unit`, a library row `"<Value>:<key>.<min|typ|max>"`, or `"design:<key>"`.
 - `analysis.py`: one function `req_<id>` per requirement (id lower case, `-` becomes `_`) returning the margin as a
   `Param` from `eda.wca` (`min` is the worst margin; `>= 0` passes). `test_<Block>.py` checks every margin.
@@ -854,15 +969,45 @@ and reread the prose around it.
 ### Building a block (eda.block)
 
 `eda.block <Block>` runs the steps of a block in order, does each that a script can do, and stops at the first that needs a person or an agent: requirements, topology,
-analysis, coverage, schematic, figures, drafts, design review, changelog, pages, page review. Run it again after each step; it exits 0 only with `DONE`. For a block just changed:
+analysis, coverage, counted (eda.counted, below), schematic, figures, drafts, design review, changelog, pages, page review. Run it again after each step; it exits 0 only with `DONE`. For a block just changed:
 ```
 .venv/bin/python -m eda.block LM65635Buck3V3
 ok | requirements
 ...
 design review | give out/peer/LM65635Buck3V3-design.md to a fresh agent, fix what it finds, then eda.peer record
-NEXT: LM65635Buck3V3: design review, 7 of 11 steps done
+NEXT: LM65635Buck3V3: design review, 8 of 12 steps done
 ```
 An unmet requirement stops it, unless the engineer has it on the `# KNOWN FAILS:` line of `requirements.toml` (ids up to the first full stop or bracket).
+
+### Every fitted part counted (eda.counted)
+
+A fitted part that affects a result is counted in the minimum as in the maximum. `eda.counted` reads the source of each
+`blocks/<Block>/analysis.py` (nothing is run) and lists, for every resistor and capacitor role, the requirements that
+read it. NOT READ alone is no finding. `PARALLEL NOT COUNTED` (two parts on the same two nets, one left out) and `LOAD
+NOT COUNTED` (a crystal's capacitor) are, and give exit code 1. An exception is the engineer's word in the block's
+`topology.toml`: `[counted] exclude = {"<role>:<req id>" = "reason"}`, or `"<role>"` for every requirement.
+
+    .venv/bin/python -m eda.counted LM65635Buck3V3
+
+```
+LM65635Buck3V3:
+  C_OUT1, C_OUT2, C_OUT3, C_OUT4, C_OUT5: COUNTED (VOUT-STEADY, VOUT-STEP-CORE, VOUT-STEP-MAX, PG-STEP, COUT-EFF, PG-VPU)
+  C_IN1, C_IN2: COUNTED (CIN-RIPPLE, CIN-RMS, CIN-EFF, VIN-PK)
+  C_INHF1, C_INHF2: COUNTED (VIN-PK)
+  R_ENT, R_ENB: COUNTED (UVLO-RISE, UVLO-FALL)
+  C_BOOT, C_VCC: NOT READ
+  R_PG: COUNTED (PG-PULLUP)
+  PARALLEL NOT COUNTED C_INHF1 beside C_IN1 in CIN-RIPPLE
+  PARALLEL NOT COUNTED C_INHF1 beside C_IN1 in CIN-RMS
+  PARALLEL NOT COUNTED C_INHF1 beside C_IN1 in CIN-EFF
+  PARALLEL NOT COUNTED C_INHF2 beside C_IN1 in CIN-RIPPLE
+  PARALLEL NOT COUNTED C_INHF2 beside C_IN1 in CIN-RMS
+  PARALLEL NOT COUNTED C_INHF2 beside C_IN1 in CIN-EFF
+FAIL: 1 blocks, 6 findings
+```
+
+Without a name it does every block. It does not see a wrong count (`n_cin`), a design value the code reads and then
+does not use, or a part that is in no role.
 
 ### Independent reviews (eda.peer)
 
@@ -1240,7 +1385,8 @@ connector; a test measures it on every footprint of the library. A new kind of p
 .venv/bin/python -m eda.sheet_symbols --write <Block or sheet.kicad_sch>...
 ```
 The first names each symbol drawn differently from the library, the second replaces the drawings. Fields, wires and placed parts stay as they are. A symbol whose
-pins have another place, unit, number, name or type is refused. A board's `locked/` sheets follow their blocks (`eda.board draw`); its top sheet is the engineer's: ask first.
+pins have another place, unit or number is refused. A pin that only takes a new name or type keeps its wires: it is drawn, and the line says so
+(`drawn (pin 1 renamed EN -> STBY)`, `drawn (pin 28 type bidirectional -> output)`). A board's `locked/` sheets follow their blocks (`eda.board draw`); its top sheet is the engineer's: ask first.
 Look at the sheet once rendered: a field may now stand in a drawing. A block's symbols that differ from the library fail `tests/test_sheet_symbols.py`.
 
 **3D models.** `.venv/bin/python -m eda.step [<Value> ...]` reads each STEP file (units, assembly positions, body box after the

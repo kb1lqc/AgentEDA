@@ -154,3 +154,12 @@ def test_printed_pages_reads_an_n_of_m_folio_above_the_bottom_band(tmp_path):
         rc, xhtml, _ = ds_index.run(["pdftotext", "-bbox-layout", str(pdf), "-"])
         assert rc == 0
         assert ds_index.printed_pages(ds_index.parse_bbox(xhtml)) == want
+
+
+def test_printed_pages_takes_no_year_for_the_page_of_a_one_page_sheet(tmp_path):
+    """TDK's one-page characteristic sheet prints '2022' in its footer: that is no page number (CKG57NX7R2A106M500JJ)."""
+    pdf = tmp_path / "f.pdf"
+    pdf.write_bytes(fx.build_pdf([[(40, 80, 12, "Heading"), (40, 0.95 * 792, 9, "2022")]]))
+    rc, xhtml, _ = ds_index.run(["pdftotext", "-bbox-layout", str(pdf), "-"])
+    assert rc == 0
+    assert ds_index.printed_pages(ds_index.parse_bbox(xhtml)) == ({}, None)

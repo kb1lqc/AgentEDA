@@ -26,6 +26,8 @@ erj = load("ERJ-3EKF")
 xtal = load("ABM8-25.000MHZ-10-D1G-T")
 SEL_VREF = load("GCM21B").select(D["cvref_f"], D["cvref_rated_v"], D["cvref_dielectric"], D["cvref_tolerance"])
 SEL_VREF_HF = load("GCM188").select(D["cvref_hf_f"], D["cvref_hf_rated_v"], D["cvref_dielectric"], D["cvref_tolerance"])
+SEL_CX = load("GCM188").select(D["cx_f"], D["cx_rated_v"], D["cx_dielectric"], D["cx_tolerance"])
+T_REF_CX = 25.0  # degC, reference of the C0G coefficient (its row's conditions)
 
 V3V3 = Param(min=D["v3v3_nom_v"] * (1 - D["v3v3_tol"]), typ=D["v3v3_nom_v"], max=D["v3v3_nom_v"] * (1 + D["v3v3_tol"]), unit="V")
 TA = Param(min=D["ta_min_c"], max=D["ta_max_c"], unit="degC")
@@ -125,9 +127,8 @@ def req_vref_cap_max():
 
 
 def req_vref_cap_min():
-    """C_VREF_HF is left out, which is on the safe side."""
-    lim, (lo, hi) = limit(HERE, "VREF-CAP-MIN"), cap_factors(SEL_VREF)
-    return wca(lambda factor: D["cvref_f"] * factor - lim, factor=Param(min=lo, max=hi), unit="F")
+    lim, (lo, hi), (lo_hf, hi_hf) = limit(HERE, "VREF-CAP-MIN"), cap_factors(SEL_VREF), cap_factors(SEL_VREF_HF)
+    return wca(lambda k, k_hf: D["cvref_f"] * k + D["cvref_hf_f"] * k_hf - lim, k=Param(min=lo, max=hi), k_hf=Param(min=lo_hf, max=hi_hf), unit="F")
 
 
 def req_boot_low():
@@ -142,12 +143,24 @@ def req_led_i():
     return wca(lambda v3v3, r_f: lim - v3v3 / (D["r_led_ohm"] * r_f), v3v3=V3V3, r_f=Param(min=r.min, max=r.max), unit="A")
 
 
+def cx_max():
+    """Highest value of one crystal capacitor (C_X1 and C_X2 are the same part): tolerance, and the larger temperature change of the
+    coefficient above 25 degC and the printed limit at -10 degC, because the coefficient is not printed below 25 degC."""
+    tol, tc, cold = SEL_CX.part.param("tolerance"), SEL_CX.part.param("tc"), SEL_CX.part.param("capdrift_m10_c0g")
+    return D["cx_f"] * (1 + tol.max) * (1 + max(tc.max * (TA.max - T_REF_CX), cold.max))
+
+
+def cl_xtal(stray):
+    """Load the crystal sees: C_X1 and C_X2, each with the stray capacitance of its pin, in series. The two sides are equal."""
+    return (cx_max() + stray) / 2
+
+
 def req_xtal_start():
-    """4 ESR (2 pi f)^2 (C0 + CL)^2 with CL the crystal's rated load plus cl_extra_f (AN2867, gm critical)."""
-    lim, f, cl = limit(HERE, "XTAL-START"), xtal.param("f_nom").typ, xtal.param("cl").typ
+    """4 ESR (2 pi f)^2 (C0 + CL)^2 with CL from the fitted capacitors and the stray capacitance per pin (AN2867, gm critical)."""
+    lim, f = limit(HERE, "XTAL-START"), xtal.param("f_nom").typ
     esr, c0 = xtal.param("esr").max, xtal.param("c0").max
-    return wca(lambda extra: lim - 4 * esr * (2 * math.pi * f) ** 2 * (c0 + cl + extra) ** 2,
-               extra=Param(min=0.0, max=D["cl_extra_f"]), unit="A/V")
+    return wca(lambda stray: lim - 4 * esr * (2 * math.pi * f) ** 2 * (c0 + cl_xtal(stray)) ** 2,
+               stray=Param(min=0.0, max=D["cx_stray_max_f"]), unit="A/V")
 
 
 def req_spi_read():
@@ -163,3 +176,79 @@ def req_spi_edge():
     half = 0.5 / D["spi_hz"]
     return wca(lambda r_f: half - math.log(9.0) * (D["r_drv_max_ohm"] + D["r_spi_ohm"] * r_f) * C_BUS - lim,
                r_f=Param(min=r.min, max=r.max), unit="s")
+
+
+AF = read_toml(Path(mcu.path) / "alternate_functions.toml")
+TOPO = read_toml(HERE / "topology.toml")
+
+
+def _groups():
+    """{group: {signal: pin}} of [pinmap] and [banks]; a pin is named without its suffix (PH0-OSC_IN -> PH0)."""
+    g = {k: v for k, v in TOPO["pinmap"].items() if isinstance(v, dict)} | TOPO["banks"]
+    return {k: {s: p.split("-")[0] for s, p in v.items()} for k, v in g.items()}
+
+
+def gpio_left():
+    """(GPIOs in no [pinmap] group, those of them outside the bootloader and debug lists); banks count as free."""
+    taken = {p for k, v in _groups().items() if k not in TOPO["banks"] for p in v.values()}
+    free = set(AF) - taken
+    return len(free), len(free - set(TOPO["pinmap"]["bootloader"]) - set(TOPO["pinmap"]["debug"]))
+
+
+ALIAS = {"SCLK": "SCK"}  # the block's port name for the SPI clock, ST's function name
+
+
+def bank_problems():
+    """Each [pinmap] bus pin or [banks] pin that does not carry its function, and each pin in two groups."""
+    out, seen = [], {}
+    for k, v in _groups().items():
+        for s, p in v.items():
+            if p in seen:
+                out.append(f"{p} in {seen[p]} and {k}")
+            seen[p] = k
+            fn = f"{k}_{ALIAS.get(s, s)}"
+            if (k in TOPO["banks"] or k.startswith(("SPI", "I2C"))) and fn not in AF.get(p, []):
+                out.append(f"{p} has no {fn}")
+    return out
+
+
+def req_io_16ch():
+    """Count, not a corner: the pin table of the datasheet and the pin map decide it."""
+    n, safe = gpio_left()
+    need = limit(HERE, "IO-16CH")
+    return wca(lambda: min(n - need, safe - D["n_channels"] * D["n_channel_safe_signals"]), unit="")
+
+
+def req_banks_af():
+    return wca(lambda: limit(HERE, "BANKS-AF") - len(bank_problems()), unit="")
+
+
+def interfaces(kind):
+    """Buses of one kind (SPI, I2C, UART or CAN) that [pinmap] and [banks] bring out; BANKS-AF checks their pins' functions."""
+    pre = {"SPI": ("SPI",), "I2C": ("I2C",), "UART": ("USART", "UART", "LPUART"), "CAN": ("FDCAN",)}[kind]
+    return sorted(k for k in _groups() if k.startswith(pre))
+
+
+def _if(kind):
+    n = len(interfaces(kind))
+    return wca(lambda: n - limit(HERE, f"IF-{kind}"), unit="")
+
+
+def req_if_spi():
+    """Count, not a corner: the SPI buses of the pin map and the banks."""
+    return _if("SPI")
+
+
+def req_if_i2c():
+    """Count, not a corner: the I2C buses of the pin map and the banks."""
+    return _if("I2C")
+
+
+def req_if_uart():
+    """Count, not a corner: the UART buses of the banks."""
+    return _if("UART")
+
+
+def req_if_can():
+    """Count, not a corner: the CAN buses of the banks."""
+    return _if("CAN")

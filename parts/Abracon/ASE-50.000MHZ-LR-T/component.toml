@@ -34,7 +34,7 @@ row_span = "land_span"
 
 [[pin]]
 number   = "1"
-name     = "EN"
+name     = "STBY"
 type     = "input"
 function = "Tri-state (standby): high (0.7 x Vdd or more) or open = oscillation, low (under 0.3 x Vdd) = no oscillation, output high impedance"
 cite     = "DS p.5, Mechanical Dimensions, Pin table, pin 1; DS p.2, Tri-state function"
@@ -313,3 +313,9 @@ cite       = "DS p.5, Mechanical Dimensions, Bottom view, (1.0)"
 
 [model]
 draw = "ceramic_can"
+
+[footprint]
+reviewed = "kb1lqc 2026-12-31 5795f1a60acc"
+
+[pins]
+reviewed = "kb1lqc 2026-12-31 e945c6fba105"

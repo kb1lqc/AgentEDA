@@ -34,157 +34,195 @@
 #   the RMII timing on the first board); OI-esd-test.
 
 [[req]]
+id = "PORTS"
+statement = "Ethernet ports the block brings out: one isolated RJ45 jack with its magnetics (role J), counted from topology.toml"
+limit = 1
+unit = ""
+
+[[req]]
+id = "SPEED"
+statement = "Link data rate the PHY carries, at or above 100 Mbit/s (100BASE-TX; the RMII timing and clock checks hold at that rate). 10 Mbit/s is also carried, a specification"
+limit = 100
+unit = "Mbit/s"
+
+[[req]]
 id = "RMII-TX-SETUP"
+kind = "check"
 statement = "RMII_TX_EN and RMII_TXD0/1 valid before the clock edge at the PHY: slowest MCU output, fastest clock, t_skew_s against it"
 limit = "DP83826ERHB:t_rmii_follower_setup.min"
 unit = "s"
 
 [[req]]
 id = "RMII-TX-HOLD"
+kind = "check"
 statement = "RMII_TX_EN and RMII_TXD0/1 held after the clock edge at the PHY: fastest MCU output, t_skew_s against it"
 limit = "DP83826ERHB:t_rmii_follower_hold.min"
 unit = "s"
 
 [[req]]
 id = "RMII-RX-SETUP"
+kind = "check"
 statement = "RMII_RXD0/1 and RMII_CRS_DV valid before the clock edge at the MCU: slowest PHY output, fastest clock, t_skew_s against it"
 limit = "STM32H723ZET6:tsu_rxd_full.min"
 unit = "s"
 
 [[req]]
 id = "RMII-RX-HOLD"
+kind = "check"
 statement = "RMII_RXD0/1 and RMII_CRS_DV held after the clock edge at the MCU: fastest PHY output, t_skew_s against it"
 limit = "STM32H723ZET6:tih_rxd_full.min"
 unit = "s"
 
 [[req]]
 id = "MDIO-WRITE-SETUP"
+kind = "check"
 statement = "MDIO valid before the rising MDC edge at the PHY: MCU changes it on the falling edge, slowest output, shortest low time (ASSUMPTION: MDC duty)"
 limit = "DP83826ERHB:t_smi_mdio_setup.min"
 unit = "s"
 
 [[req]]
 id = "MDIO-WRITE-HOLD"
+kind = "check"
 statement = "MDIO held after the rising MDC edge at the PHY: MCU changes it on the falling edge, fastest output, shortest high time (ASSUMPTION: MDC duty)"
 limit = "DP83826ERHB:t_smi_mdio_hold.min"
 unit = "s"
 
 [[req]]
 id = "MDIO-READ-SETUP"
+kind = "check"
 statement = "MDIO valid before the next rising MDC edge at the MCU: slowest PHY output"
 limit = "STM32H723ZET6:tsu_mdio_full_x2.min"
 unit = "s"
 
 [[req]]
 id = "MDIO-READ-HOLD"
+kind = "check"
 statement = "MDIO held after the rising MDC edge at the MCU: fastest PHY output, no wiring delay counted"
 limit = "STM32H723ZET6:th_mdio_full_x2.min"
 unit = "s"
 
 [[req]]
 id = "CLK-PPM"
+kind = "check"
 statement = "Clock frequency error: stability over temperature, supply and load plus first-year ageing"
 limit = "DP83826ERHB:t_xi50_ppm.max"
 unit = "1"
 
 [[req]]
 id = "CLK-DUTY"
+kind = "check"
 statement = "Clock duty cycle, highest (the lowest is judged against the matching minimum in the same function)"
 limit = "DP83826ERHB:t_xi50_duty.max"
 unit = "1"
 
 [[req]]
 id = "CLK-EDGE"
+kind = "check"
 statement = "Clock rise and fall time at the PHY"
 limit = "DP83826ERHB:t_xi50_edge.max"
 unit = "s"
 
 [[req]]
 id = "CLK-JITTER"
+kind = "check"
 statement = "Clock jitter: oscillator maximum against the PHY limit"
 limit = "DP83826ERHB:t_xi50_jitter.max"
 unit = "s"
 
 [[req]]
 id = "CLK-LOAD"
+kind = "check"
 statement = "Load on the oscillator output: both chips' pins and the clock wiring c_clk_trace_f (ESTIMATE: typical pin capacitances)"
 limit = "ASE-50.000MHZ-LR-T:c_load.max"
 unit = "F"
 
 [[req]]
 id = "STRAP-HIGH"
+kind = "check"
 statement = "Level of a pin strapped high at reset: V3V3 min, pull-up at its highest, PHY pull-down at its lowest, pin leakage"
 limit = "DP83826ERHB:vih_strap_3v3.min"
 unit = "V"
 
 [[req]]
 id = "STRAP-LOW"
+kind = "check"
 statement = "Level of a pin strapped low at reset: PHY pull-down at its highest, leakage of the PHY and MCU pins, MCU pull-ups off"
 limit = "DP83826ERHB:vil_strap_3v3.max"
 unit = "V"
 
 [[req]]
 id = "LOGIC-RX-HIGH"
+kind = "check"
 statement = "PHY output high into the MCU, V3V3 max: the MCU threshold is a share of the supply"
 limit = "DP83826ERHB:voh_3v3.min"
 unit = "V"
 
 [[req]]
 id = "LOGIC-RX-LOW"
+kind = "check"
 statement = "PHY output low into the MCU, V3V3 min"
 limit = "DP83826ERHB:vol_3v3.max"
 unit = "V"
 
 [[req]]
 id = "LOGIC-TX-HIGH"
+kind = "check"
 statement = "MCU output high into the PHY, V3V3 min"
 limit = "DP83826ERHB:vih_3v3.min"
 unit = "V"
 
 [[req]]
 id = "LOGIC-TX-LOW"
+kind = "check"
 statement = "MCU output low into the PHY"
 limit = "DP83826ERHB:vil_3v3.max"
 unit = "V"
 
 [[req]]
 id = "SUPPLY-OSC-MIN"
+kind = "check"
 statement = "Oscillator supply at V3V3 min"
 limit = "ASE-50.000MHZ-LR-T:vdd_rec.min"
 unit = "V"
 
 [[req]]
 id = "SUPPLY-OSC-MAX"
+kind = "check"
 statement = "Oscillator supply at V3V3 max"
 limit = "ASE-50.000MHZ-LR-T:vdd_rec.max"
 unit = "V"
 
 [[req]]
 id = "TJ-MAX"
+kind = "check"
 statement = "PHY junction temperature from the board at ta_max_c, V3V3 max, 100 Mbit/s traffic, both LEDs on; judged against the ambient rating because TI prints no junction limit (ESTIMATE: typical thermal resistance)"
 limit = "DP83826ERHB:ta_rec.max"
 unit = "degC"
 
 [[req]]
 id = "I-BLOCK"
+kind = "spec"
 statement = "Current from V3V3 at V3V3 max: PHY in RMII follower mode with traffic, oscillator, both LEDs, MDIO and the three pulled-up mode pins held low"
 limit = "design:i_block_max_a"
 unit = "A"
 
 [[req]]
 id = "LED-I"
+kind = "check"
 statement = "Current of each jack LED with the LED shorted, V3V3 max, resistor at its lowest"
 limit = "design:i_led_max_a"
 unit = "A"
 
 [[req]]
 id = "RBIAS-TOL"
+kind = "check"
 statement = "Bias resistor error over tolerance, temperature, soldering and the endurance test limit"
 limit = "design:rbias_tol"
 unit = "1"
 
 [[req]]
 id = "CHASSIS-ESD"
+kind = "check"
 statement = "Voltage on the CHASSIS capacitor after a static discharge v_esd_v from c_esd_f with nothing else carrying the charge (ESTIMATE: typical capacitance under voltage)"
 limit = "design:c_ch_rated_v"
 unit = "V"

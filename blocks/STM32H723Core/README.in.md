@@ -1,6 +1,6 @@
 # STM32H723Core
 
-An STM32H723ZET6 microcontroller that runs from one 3.3 V rail, with SPI, USB, Ethernet, debug, a voltage reference and 90 free I/O pins and two analog inputs.
+An STM32H723ZET6 microcontroller that runs from one 3.3 V rail, with SPI, USB, Ethernet, two I2C buses, debug, a voltage reference and 86 free I/O pins and two analog inputs. 20 more buses (SPI, I2C, UART and CAN) are brought out as banks: a board uses a bank's bus or takes its pins as plain I/O.
 
 {{status}}
 
@@ -36,19 +36,54 @@ flowchart LR
 | `RMII_REF_CLK`, `RMII_CRS_DV`, `RMII_RXD0`, `RMII_RXD1`, `RMII_TX_EN`, `RMII_TXD0`, `RMII_TXD1`, `RMII_MDC`, `RMII_MDIO` | Ethernet PHY. The PHY block supplies the 50 MHz clock on `RMII_REF_CLK` |
 | `PHY_RST_N` | Low holds the PHY in reset |
 | `VREF` | Output: 2.5 V, at most {{i_ref_ma:g}} mA and {{design.cvref_board_max_f*1e6:g}} µF added. Input, with the internal reference off: at most `V3V3` |
-| I/O pins | Named after the chip's pins, listed below |
+| `I2C1_SCL`, `I2C1_SDA`, `I2C2_SCL`, `I2C2_SDA` | Two I2C buses, always I2C. Pull-ups on the board |
+| I/O pins | Named after the chip's pins, listed below; the banks group them |
+
+### I/O Banks
+
+{{figure banks | The port panel: the dedicated I2C buses, the banks and the free I/O pins}}
+
+The block provides at least one SPI, I2C, UART and CAN interface (requirements `IF-SPI`, `IF-I2C`, `IF-UART`, `IF-CAN`). Each bank is a bus that fits on pins no other port uses. **A board uses the bus, or takes its pins as plain I/O pins: never both.**
+Transceivers (CAN, RS-422 UART), I2C pull-ups and SPI series resistors (at the source: `SCK` and `MOSI` here, `MISO` at the peripheral) are the board's. The 16-channel HighSideSwitchMonitor card needs 80 of the I/O pins, so it gives
+back almost every bank (requirement `IO-16CH`); a board with fewer channels keeps the buses it needs. Each kind is numbered without a gap: I2C1 and I2C2 are the
+dedicated buses and SPI5 is the block's own. SPI6 and LPUART1 are not among the banks.
+
+| Bank | Bus | Pins |
+|---|---|---|
+| SPI1 | SPI | SCK `PA5`, MISO `PA6`, MOSI `PB5` |
+| SPI2 | SPI | SCK `PD3`, MISO `PB14`, MOSI `PB15` |
+| SPI3 | SPI | SCK `PC10`, MISO `PB4`, MOSI `PB2` |
+| SPI4 | SPI | SCK `PE12`, MISO `PE13`, MOSI `PE14` |
+| I2C3 | I2C | SCL `PA8`, SDA `PC9` |
+| I2C4 | I2C | SCL `PF14`, SDA `PF15` |
+| I2C5 | I2C | SCL `PF1`, SDA `PF0` |
+| USART1 | UART | TX `PB6`, RX `PA10` |
+| USART2 | UART | TX `PD5`, RX `PA3` |
+| USART3 | UART | TX `PD8`, RX `PD9` |
+| UART4 | UART | TX `PA0`, RX `PC11` |
+| UART5 | UART | TX `PC12`, RX `PD2` |
+| USART6 | UART | TX `PC6`, RX `PC7` |
+| UART7 | UART | TX `PA15`, RX `PE7` |
+| UART8 | UART | TX `PE1`, RX `PE0` |
+| UART9 | UART | TX `PD15`, RX `PD14` |
+| USART10 | UART | TX `PE3`, RX `PE2` |
+| FDCAN1 | CAN | TX `PB9`, RX `PD0` |
+| FDCAN2 | CAN | TX `PB13`, RX `PB12` |
+| FDCAN3 | CAN | TX `PD13`, RX `PD12` |
 
 ### I/O Pins
 
-**Put a load enable (`EN`) only on a pin from the first row, with a pull-down on the board.** The bootloader or debug port drives the
-pins of the second row, which can turn a load on.
+**Put a load enable (`EN`) or a HighSideSwitchMonitor `ALERT_N` only on a pin from the first row, with a pull-down on `EN` on the board.**
+The bootloader or debug port pulls up or drives the pins of the second row, which can turn a load on: `ALERT_N` is also the switch's on/off input.
 
 | Use | Pins |
 |---|---|
-| Any signal, including `EN` | `PA0`, `PB0`, `PB1`, `PB2`, `PB5`, `PB7`, `PB8`, `PB12`, `PB13`, `PB14`, `PB15`, `PC0`, `PC6`, `PC7`, `PC8`, `PC13`, `PC14`, `PC15`, `PD2`, `PD3`, `PD4`, `PD5`, `PD6`, `PD7`, `PD10`, `PD11`, `PD12`, `PD13`, `PD14`, `PD15`, `PE0`, `PE1`, `PE2`, `PE3`, `PE4`, `PE5`, `PE6`, `PE7`, `PE8`, `PE9`, `PE10`, `PE15`, `PF2`, `PF3`, `PF4`, `PF5`, `PF6`, `PF10`, `PF11`, `PF12`, `PF13`, `PF14`, `PF15`, `PG1`, `PG2`, `PG3`, `PG4`, `PG5`, `PG6`, `PG7`, `PG8`, `PG9`, `PG10`, `PG14` |
-| Anything but `EN` | `PA3`, `PA4`, `PA5`, `PA6`, `PA8`, `PA10`, `PA15`, `PB4`, `PB6`, `PB9`, `PB10`, `PB11`, `PC9`, `PC10`, `PC11`, `PC12`, `PD0`, `PD1`, `PD8`, `PD9`, `PE11`, `PE12`, `PE13`, `PE14`, `PF0`, `PF1` |
-| Analog inputs | `PC2_C`, `PC3_C`. Not for `EN`: at most 1 mA, and digital use needs firmware to close a switch inside the chip |
+| Any signal, including `EN` and `ALERT_N` | `PA0`, `PB0`, `PB1`, `PB2`, `PB5`, `PB12`, `PB13`, `PB14`, `PB15`, `PC0`, `PC6`, `PC7`, `PC8`, `PC13`, `PC14`, `PC15`, `PD2`, `PD3`, `PD4`, `PD5`, `PD6`, `PD7`, `PD10`, `PD11`, `PD12`, `PD13`, `PD14`, `PD15`, `PE0`, `PE1`, `PE2`, `PE3`, `PE4`, `PE5`, `PE6`, `PE7`, `PE8`, `PE9`, `PE10`, `PE15`, `PF2`, `PF3`, `PF4`, `PF5`, `PF6`, `PF10`, `PF11`, `PF12`, `PF13`, `PF14`, `PF15`, `PG1`, `PG2`, `PG3`, `PG4`, `PG5`, `PG6`, `PG7`, `PG8`, `PG9`, `PG10`, `PG14` |
+| Anything but `EN` and `ALERT_N` | `PA3`, `PA4`, `PA5`, `PA6`, `PA8`, `PA10`, `PA15`, `PB4`, `PB6`, `PB9`, `PC9`, `PC10`, `PC11`, `PC12`, `PD0`, `PD1`, `PD8`, `PD9`, `PE11`, `PE12`, `PE13`, `PE14`, `PF0`, `PF1` |
+| Analog inputs | `PC2_C`, `PC3_C`. Not for `EN` or `ALERT_N`: at most 1 mA, and digital use needs firmware to close a switch inside the chip |
 
+- **One interrupt per pin number.** `PA3`, `PB3` and `PC3` share one interrupt line. On the 16-channel card put each channel's `FAULT_N` on a pin
+  number of its own, as an interrupt; firmware polls `ALERT_N`, which while low holds its switch input low by itself. Every pin number has free pins in the first row.
 - **At most 20 mA from one pin and 140 mA from all together.** `PC13`, `PC14` and `PC15` are weaker outputs, specified at 3 mA.
 - **`PA4`, `PA5`, `PB0`, `PE7`, `PE8`, `PE9`, `PG1`, `PC2_C` and `PC3_C` must stay below `V3V3` + 0.3 V.** The other I/O pins accept 5 V logic, but only while
   `V3V3` is up, with the chip's own pull resistors off, and not when used as analog inputs. With `V3V3` off, no pin may see more than 4 V.
@@ -157,7 +192,7 @@ t_{edge} = 2.2\,(R_{pin} + R_1)\,C_{bus} = 2.2 \cdot {{r_edge:.0f}}\,Ω \cdot {{
 | Firmware hangs | The watchdog resets the chip, if firmware has turned it on |
 | One SPI chip jams the bus | No chip on the bus can be read. Firmware must turn every load off |
 | `EN` pin stuck high | Firmware cannot turn that load off. Emergency power removal belongs to the rack |
-| Reset with SW1 held | The bootloader starts. Loads stay off only if every `EN` is on a pin from the first row [above](#io-pins) |
+| Reset with SW1 held | The bootloader starts. Loads stay off only if every `EN` and `ALERT_N` is on a pin from the first row [above](#io-pins) |
 
 ## Firmware
 
@@ -175,6 +210,7 @@ t_{edge} = 2.2\,(R_{pin} + R_1)\,C_{bus} = 2.2 \cdot {{r_edge:.0f}}\,Ω \cdot {{
 
 - **SPI timing at {{design.spi_hz*1e-6:g}} MHz rests on assumed wiring (E).** Do not raise the speed before it is measured.
 - **Crystal capacitors C22 and C23 are a first value.** Retrim them after layout.
+- **One interrupt line per pin number is from the reference manual, not yet in the library.** The datasheet gives only the line count (DS p.31).
 - **Capacitance lost to DC voltage is not in the analysis yet.** This affects the reference capacitor C20 most.
 - **Board temperature is a requirement on the layout, not a result.**
 - **ADC accuracy is not guaranteed.** The datasheet gives typical figures only.

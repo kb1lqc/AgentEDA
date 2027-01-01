@@ -48,6 +48,7 @@ function = "Other winding end"
 cite     = "DS p.4, outline drawing, top view, note 'Indicates direction of terminals and start (short) lead'"
 
 [param.l_tol]
+reviewed = "kb1lqc 2026-12-28 2d3416b70825"
 name       = "Inductance tolerance"
 kind       = "electrical"
 scope      = "25C"
@@ -59,6 +60,7 @@ cite       = "DS p.1, specification table, Inductance +/-20 % column"
 note       = "The table prints one tolerance for every value; code M in the part number."
 
 [param.v_op]
+reviewed = "kb1lqc 2026-12-28 3e3503f96f60"
 name       = "Operating voltage"
 kind       = "rec_op"
 scope      = "na"
@@ -81,6 +83,7 @@ cite       = "DS p.1, front page, Ambient temperature"
 check_ambient = true
 
 [param.t_part]
+reviewed = "kb1lqc 2026-12-28 f3cf42cfe511"
 name       = "Maximum part temperature"
 kind       = "abs_max"
 scope      = "na"
@@ -246,3 +249,9 @@ cite       = "DS p.4, Recommended Land Pattern, 4,04"
 
 [model]
 draw = "molded_inductor"
+
+[pins]
+reviewed = "kb1lqc 2026-12-28 c22cb8025ea0"
+
+[footprint]
+reviewed = "kb1lqc 2026-12-28 85d7ff40963b"

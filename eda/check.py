@@ -168,7 +168,8 @@ def check_land(land, params):
 
 
 def check_calc(folder, params, check_inputs=True):
-    """calc.py: imports only math, EXAMPLES reproduce, INPUTS name real functions, arguments and rows."""
+    """calc.py: imports only math, EXAMPLES reproduce, INPUTS name real functions, arguments and rows, ROWS names real
+    functions and rows."""
     path = folder / "calc.py"
     if not path.exists():
         return []
@@ -202,6 +203,13 @@ def check_calc(folder, params, check_inputs=True):
                 out.append(f"INPUTS: {fname}.{arg} -> unknown param '{name}'")
             elif fld and not (fld in params[name] or ("tol_pct" in params[name] and fld in ("min", "max"))):
                 out.append(f"INPUTS: {fname}.{arg} -> '{key}': the row gives no {fld}")
+    for fname, keys in (getattr(calc, "ROWS", {}) if check_inputs else {}).items():
+        if not callable(getattr(calc, fname, None)):
+            out.append(f"ROWS: function '{fname}' does not exist")
+        if not isinstance(keys, list) or not keys or not all(isinstance(k, str) for k in keys):
+            out.append(f"ROWS: {fname} must name a non-empty list of rows")
+            continue
+        out += [f"ROWS: {fname} -> unknown param '{k}'" for k in keys if k not in params]
     return out
 
 

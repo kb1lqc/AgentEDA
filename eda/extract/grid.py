@@ -407,6 +407,63 @@ def check(row, page_words, lines, rules, prev_lines=None, memo=None):
     return "AGREE", "grid: one cell per stored column; number and unit equal: " + where
 
 
+def formula(t):
+    """A limit printed as a share of a rail ('0.3V DD(1)', '0.4 x VDD - 0.1') as its sorted characters, or None. Sorted, because a
+    subscript set on its own line comes out of the PDF in another place ('0.47V + DD (2) 0.25')."""
+    s = re.sub(r"\(\d\)", "", norm(t))
+    s = re.sub(r"[\sx*\u00d7]", "", s)
+    return "".join(sorted(s)) if re.search(r"\d", s) and "v" in s and re.fullmatch(r"[\d.+\-a-z]+", s) else None
+
+
+def locate(row, page_words, lines, rules, prev_lines=None):
+    """Where a [param] row stands in its ruled table, for a picture: {"table", "head" (bottom of the header cells), "values", "labels"}
+    (cells), or None. A cell is found by the cite's words, then by those of the conditions, and by its number only when both leave
+    several. So a cell that prints another number than the row is still the one shown; the caller compares."""
+    tabs = tables(page_words, *rules)
+    t, caption = pick(tabs, lines, row.get("cite", ""), prev_lines)
+    stored = {k: float(row[k]) for k in ("min", "typ", "max") if k in row} or ({"text": formula(row["text"])} if formula(row.get("text", "")) else {})
+    if t is None or not stored or (not caption and re.search(r"\bTable\s+\d+\b", row.get("cite", ""))):
+        return None                                            # the page's only table is not the one the cite names
+    l, tp, r, b = t["bbox"]
+    cs = grid(cells(t, [w for w in page_words if l - 1 <= (w[0] + w[2]) / 2 <= r + 1 and tp - 1 <= (w[1] + w[3]) / 2 <= b + 1]))
+    nums, words = cite_words(row.get("cite", ""), caption)
+    if not cs or not (nums or words):
+        return None
+    table_text = " | ".join(c["text"] for c in cs)
+    said = [w for w in _words(" ".join(str(row.get(k, "")) for k in ("conditions", "name")))[1] if holds(squash(table_text), w)]
+
+    plus_minus = "min" in stored and stored["min"] == -stored.get("max", 0) != 0  # one cell, often under Max, prints both
+
+    def printed(v, k):
+        if k == "text":
+            return formula(v["text"])
+        both = re.fullmatch(r"(?:\+/-|\u00b1)(\d+\.?\d*)", squash(v["text"]))
+        got = {"min": -float(both[1]), "max": float(both[1])} if both else value_of(v["text"])
+        return None if got is None else got.get(k, got.get("one"))
+
+    def best(k, kind):
+        found = [(v, context(v, cs)) for v in cs if not v["header"] and v["kind"] in kind and (printed(v, k) is not None or is_dash(v["text"]) and not plus_minus)]
+        found = [(v, ctx, labels) for v, (ctx, labels) in found if matches(ctx + (" | " + v["text"] if k == "text" or plus_minus else ""), nums, words, table_text)]
+        for score in (lambda v, ctx: sum(holds(squash(ctx), w) for w in said), lambda v, ctx: printed(v, k) == stored[k]):
+            top = max((score(v, ctx) for v, ctx, _ in found), default=0)
+            found = [f for f in found if score(f[0], f[1]) == top]
+        return found
+
+    left = {k: best(k, ("min", "typ", "max")) if k == "text" else best(k, ("min", "max", "value")) if plus_minus else best(k, (k,)) or best(k, ("value",)) for k in stored}
+    sure = [f[0][0] for f in left.values() if len(f) == 1]
+    same_row = lambda a, b: min(a["box"][3], b["box"][3]) - max(a["box"][1], b["box"][1]) > 1  # noqa: E731
+    left = {k: f if len(f) == 1 else [x for x in f if sure and all(same_row(x[0], v) for v in sure)] for k, f in left.items()}
+    if any(len(f) != 1 for f in left.values()):
+        return None
+    hits = {k: f[0] for k, f in left.items()}
+    values, labels = [], []
+    for v, _, ls in hits.values():
+        values += [v] if v not in values else []
+        labels += [c for c in ls if c not in labels]
+    return {"table": t, "head": max((c["box"][3] for c in cs if c["header"]), default=tp), "values": values, "labels": labels,
+            "differs": [k for k in stored if printed(hits[k][0], k) != stored[k]]}
+
+
 def value_check(row, stored, cands, cs):
     """A row against a Value column cell: 'a to b' must equal the stored min and max (and nothing else stored); a
     single number the row's one stored number."""

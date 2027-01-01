@@ -17,7 +17,7 @@ The math behind the numbers in the [README](README.md). [analysis.py](analysis.p
 | Heat with the junction at or below 105 °C | 0.96 W | [Board Cooling](#board-cooling) |
 | Board to air at 40, 50 and 60 °C air, rounded down | 31, 20, 10 °C/W | [Board Cooling](#board-cooling) |
 | Capacitance a board may add at `VREF` | 0.1 µF | [Reference Capacitor](#reference-capacitor) |
-| `VREF` capacitance | 0.77 to 1.49 µF | [Reference Capacitor](#reference-capacitor) |
+| `VREF` capacitance | 0.84 to 1.49 µF | [Reference Capacitor](#reference-capacitor) |
 | Boot pin below its limit | 0.71 V | [Boot Level](#boot-level) |
 | `SCLK` high time | 44.5 ns | [SPI Edges](#spi-edges) |
 | Crystal start-up | 1.11 mA/V | [Crystal Start-Up](#crystal-start-up) |
@@ -79,13 +79,13 @@ the 250 mA of that datasheet row, which makes the heat 0.958 W:
 The internal reference is stable only with 0.5 to 1.5 µF on `VREF`. Tolerance and temperature multiply:
 
 ```math
-C_{min} = C_{20}\,(1 - tol)(1 - tc) = 1 \cdot 0.765 = \mathbf{ 0.765\ µF}
+C_{min} = (C_{20} + C_{24})(1 - tol)(1 - tc) = (1 + 0.1) \cdot 0.765 = \mathbf{ 0.842\ µF}
 ```
 ```math
 C_{max} = (C_{20} + C_{24})(1 + tol)(1 + tc) + C_{board} = (1 + 0.1) \cdot 1.265 + 0.1 = \mathbf{ 1.491\ µF}
 ```
 
-C24 is left out of the minimum, which is on the safe side. Capacitance lost to DC voltage and aging is not included.
+The minimum has nothing added by the board. Capacitance lost to DC voltage and aging is not included.
 
 ## Boot Level
 
@@ -131,10 +131,14 @@ The chips need 40 ns. Chip and wiring capacitance are assumed, so measure the ed
 The oscillator starts reliably when the crystal needs less gain than the chip guarantees **(E)**:
 
 ```math
-g_m = 4\,ESR\,(2\pi f)^2 (C_0 + C_L + C_{extra})^2 = 4 \cdot 50 \cdot (2\pi \cdot 25\,MHz)^2 \cdot (3 + 10 + 2)^2\,pF^2 = \mathbf{ 1.11\ mA/V}
+C_L = \frac{C_{22} + C_{stray}}{2} = \frac{ 10.53 + 13.5 }{2} = 12.01\ pF
+```
+```math
+g_m = 4\,ESR\,(2\pi f)^2 (C_0 + C_L)^2 = 4 \cdot 50 \cdot (2\pi \cdot 25\,MHz)^2 \cdot (3 + 12.01)^2\,pF^2 = \mathbf{ 1.11\ mA/V}
 ```
 
-The chip starts crystals that need up to 1.5 mA/V. The extra 2 pF covers wiring above the estimate.
+The chip starts crystals that need up to 1.5 mA/V. C22 and C23 are equal and at their highest value, and
+in series with each other. The 13.5 pF of pin and wiring capacitance on each side is assumed, so check it against the layout.
 
 ## LED Current
 
@@ -151,20 +155,26 @@ I = \frac{V}{R_4} = \frac{ 3.399 }{ 1.8\,k\Omega \cdot 0.9550 } = \mathbf{ 1.98\
 Method: *corners of N* tries every combination of the lowest and highest values of N inputs. *Direct* works from worst values, or searches its
 own model, inside the function. Statements are in [requirements.toml](requirements.toml).
 
-| Requirement | Limit | Worst margin | Method | Math |
-|---|---|---|---|---|
-| `TJ-MAX` | 125 degC | 24.99 degC | corners of 2 | [Junction Temperature](#junction-temperature) |
-| `IDD-SUM` | 620 mA | 253.5 mA | corners of 1 | [Supply Current](#supply-current) |
-| `IDD-PIN` | 100 mA | 68.86 mA | corners of 1 | [Supply Current](#supply-current) |
-| `I-BLOCK` | 400 mA | 33.46 mA | corners of 1 | [Supply Current](#supply-current) |
-| `CLK-MAX` | 400 MHz | 100 MHz | direct | [analysis.py](analysis.py) |
-| `START-UP` | 2.78 V | 421 mV | corners of 1 | [analysis.py](analysis.py) |
-| `USB-SUPPLY` | 3 V | 201 mV | corners of 1 | [analysis.py](analysis.py) |
-| `VREF-SUPPLY` | 2.8 V | 401 mV | corners of 1 | [analysis.py](analysis.py) |
-| `VREF-CAP-MAX` | 1.5 uF | 8.5 nF | corners of 1 | [Reference Capacitor](#reference-capacitor) |
-| `VREF-CAP-MIN` | 500 nF | 265 nF | corners of 1 | [Reference Capacitor](#reference-capacitor) |
-| `BOOT-LOW` | 0 V | 0.708 V | corners of 2 | [Boot Level](#boot-level) |
-| `SPI-READ` | 200 us | 51.47 us | direct | [SPI Time](#spi-time) |
-| `SPI-EDGE` | 40 ns | 4.511 ns | corners of 1 **(E)** | [SPI Edges](#spi-edges) |
-| `XTAL-START` | 1.5 mA/V | 389.7 uA/V | corners of 1 | [Crystal Start-Up](#crystal-start-up) |
-| `LED-I` | 2 mA | 22.79 uA | corners of 2 | [LED Current](#led-current) |
+| Requirement | Kind | Limit | Worst margin | Method | Math |
+|---|---|---|---|---|---|
+| `IF-SPI` | requirement | 1 | 4 | direct | [analysis.py](analysis.py) |
+| `IF-I2C` | requirement | 1 | 4 | direct | [analysis.py](analysis.py) |
+| `IF-UART` | requirement | 1 | 9 | direct | [analysis.py](analysis.py) |
+| `IF-CAN` | requirement | 1 | 2 | direct | [analysis.py](analysis.py) |
+| `IO-16CH` | requirement | 80 | 6 | direct | [analysis.py](analysis.py) |
+| `START-UP` | requirement | 2.78 V | 421 mV | corners of 1 | [analysis.py](analysis.py) |
+| `BOOT-LOW` | requirement | 0 V | 0.708 V | corners of 2 | [Boot Level](#boot-level) |
+| `SPI-READ` | requirement | 200 us | 51.47 us | direct | [SPI Time](#spi-time) |
+| `BANKS-AF` | check | 0 | 0 | direct | [analysis.py](analysis.py) |
+| `TJ-MAX` | check | 125 degC | 24.99 degC | corners of 2 | [Junction Temperature](#junction-temperature) |
+| `IDD-SUM` | check | 620 mA | 253.5 mA | corners of 1 | [Supply Current](#supply-current) |
+| `IDD-PIN` | check | 100 mA | 68.86 mA | corners of 1 | [Supply Current](#supply-current) |
+| `CLK-MAX` | check | 400 MHz | 100 MHz | direct | [analysis.py](analysis.py) |
+| `USB-SUPPLY` | check | 3 V | 201 mV | corners of 1 | [analysis.py](analysis.py) |
+| `VREF-SUPPLY` | check | 2.8 V | 401 mV | corners of 1 | [analysis.py](analysis.py) |
+| `VREF-CAP-MAX` | check | 1.5 uF | 8.5 nF | corners of 1 | [Reference Capacitor](#reference-capacitor) |
+| `VREF-CAP-MIN` | check | 500 nF | 341.5 nF | corners of 2 | [Reference Capacitor](#reference-capacitor) |
+| `SPI-EDGE` | check | 40 ns | 4.511 ns | corners of 1 **(E)** | [SPI Edges](#spi-edges) |
+| `XTAL-START` | check | 1.5 mA/V | 387.7 uA/V | corners of 1 | [Crystal Start-Up](#crystal-start-up) |
+| `LED-I` | check | 2 mA | 22.79 uA | corners of 2 | [LED Current](#led-current) |
+| `I-BLOCK` | spec | 400 mA | 33.46 mA | corners of 1 | [Supply Current](#supply-current) |

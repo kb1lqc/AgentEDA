@@ -79,36 +79,42 @@
 
 [[req]]
 id = "VSENSE-HEADROOM"
+kind = "check"
 statement = "Self-heated worst sense voltage at the design current (both directions, solder-heat shift included, 0 to 70 degC) stays at or below adc_use_max (0.9) of the ADCRANGE 0 input range"
 limit = "INA229AIDGS:vdiff_adcr0_full.max"
 unit = "V"
 
 [[req]]
 id = "INA-TJ"
+kind = "check"
 statement = "INA229 junction temperature at the highest ambient (ESTIMATE, rtheta_ja typical) stays at or below tj_abs"
 limit = "INA229AIDGS:tj_abs.max"
 unit = "degC"
 
 [[req]]
 id = "DIFF-SHORT"
+kind = "check"
 statement = "Shunt power path open: the bus (vbus_hi_v) appears across IN+ / IN-; the differential input stays within vin_diff_abs"
 limit = "INA229AIDGS:vin_diff_abs.max"
 unit = "V"
 
 [[req]]
 id = "VIO-HIGH"
+kind = "check"
 statement = "Logic high level on MOSI, MISO, SCLK and ALERT_N (V3V3 max) stays at or below VS + vio_abs max, with VS at its min"
 limit = "INA229AIDGS:vio_abs.max"
 unit = "V"
 
 [[req]]
 id = "MISO-ROUT"
+kind = "check"
 statement = "R_MISO (33 ohm, fixed) drop at the VOH test current (1 mA, row conditions) stays within the VOH drop bound |voh_25c min|"
 limit = "INA229AIDGS:voh_25c.min"
 unit = "V"
 
 [[req]]
 id = "IOUT"
+kind = "check"
 statement = "ALERT_N sink current (VS max / R_ALERT) stays within the digital output current absolute maximum (iout_abs)"
 limit = "INA229AIDGS:iout_abs.max"
 unit = "A"
@@ -127,18 +133,21 @@ unit = "V"
 
 [[req]]
 id = "OV-RELEASE"
+kind = "spec"
 statement = "OV falling threshold, worst corner, at or above the 36 V nominal bus: after an OV trip the channel can turn on again without the bus dropping below nominal"
 limit = "design:vbus_nom_v"
 unit = "V"
 
 [[req]]
 id = "EN-PIN-VBUS-HI"
+kind = "check"
 statement = "EN/UVLO pin at the highest bus (vbus_hi_v), worst corner, within its recommended range"
 limit = "TPS48000QDGXQ1:rec_en_inp_cs_sel.max"
 unit = "V"
 
 [[req]]
 id = "OV-PIN-VBUS-HI"
+kind = "check"
 statement = "OV pin at the highest bus (vbus_hi_v), worst corner, within the input absolute maximum (no OV recommended row)"
 limit = "TPS48000QDGXQ1:abs_input_vs_pos.max"
 unit = "V"
@@ -157,48 +166,56 @@ unit = "A"
 
 [[req]]
 id = "SOFT-SHUNT-P"
+kind = "check"
 statement = "Overload: shunt power at the highest current that does not trip the ALERT, 70 degC, highest R self-heated (ESTIMATE), at or below p70 x derate"
 limit = "WSK2512:p70.max"
 unit = "W"
 
 [[req]]
 id = "SOFT-FET-TJ"
+kind = "check"
 statement = "Overload: FET Tj at the highest current that does not trip the ALERT, 70 degC (ESTIMATE: Rds(on) below VGS 10 V and thermal from typical curves)"
 limit = "ISC035N10NM5LF2:tj_tstg.max"
 unit = "degC"
 
 [[req]]
 id = "FET-TJ"
+kind = "check"
 statement = "FET Tj at the design current, 70 degC (ESTIMATE, typical curves; RthJA needs 6 cm2 of copper)"
 limit = "ISC035N10NM5LF2:tj_tstg.max"
 unit = "degC"
 
 [[req]]
 id = "SHUNT-P"
+kind = "check"
 statement = "Shunt power at the design current, 70 degC, highest R self-heated (ESTIMATE), at or below p70 x derate"
 limit = "WSK2512:p70.max"
 unit = "W"
 
 [[req]]
 id = "SHUNT-ELEM-T"
+kind = "check"
 statement = "Shunt element temperature at the design current, 70 degC (ESTIMATE), at or below the derating curve's zero-power point taken as the element limit (ASSUMPTION)"
 limit = "WSK2512:derate_zero.typ"
 unit = "degC"
 
 [[req]]
 id = "TPS-TJ"
+kind = "check"
 statement = "TPS48000 Tj at 70 degC (ESTIMATE, rth_ja typical): ground current at 37.8 V plus the FLT and FLT_GD sink"
 limit = "TPS48000QDGXQ1:tj_abs.max"
 unit = "degC"
 
 [[req]]
 id = "TURNON-TJ"
+kind = "check"
 statement = "FET Tj peak during turn-on into 200 uF, 10.8 and 37.8 V, constant-current and resistive loads, slow and fast ramp corners (ESTIMATE: Zth, SOA and hot gate threshold curve rows, typical)"
 limit = "ISC035N10NM5LF2:tj_tstg.max"
 unit = "degC"
 
 [[req]]
 id = "TURNON-SOA"
+kind = "check"
 statement = "Turn-on equivalent current over the TC 125 degC SOA limit at the ramp time, worst of the same cases, at or below 1 (ESTIMATE)"
 limit = 1.0
 unit = ""
@@ -211,36 +228,42 @@ unit = "V"
 
 [[req]]
 id = "FAULT-TJ"
+kind = "check"
 statement = "Overload between the trip levels: FET Tj after the highest fast-trip current (or i_fault_hi_a if higher) for the longest ALERT time (two shunt and one bus conversion plus t_alert_extra_s), from the SOFT-FET-TJ state (ESTIMATE)"
 limit = "ISC035N10NM5LF2:tj_tstg.max"
 unit = "degC"
 
 [[req]]
 id = "FAULT-I-LIMIT"
+kind = "check"
 statement = "Current that brings the FET to its Tj limit in the same time, at or above the highest supply limit i_fault_hi_a (ESTIMATE)"
 limit = "design:i_fault_hi_a"
 unit = "A"
 
 [[req]]
 id = "FAULT-ID-PULSE"
+kind = "check"
 statement = "Highest fast-trip current, or i_fault_hi_a if higher, at or below the FET pulsed drain current"
 limit = "ISC035N10NM5LF2:id_pulse.max"
 unit = "A"
 
 [[req]]
 id = "FAULT-CS"
+kind = "check"
 statement = "CS+ to CS- at the cable-short peak current through the highest shunt R at 70 degC, within its absolute maximum"
 limit = "TPS48000QDGXQ1:abs_cs_pair.max"
 unit = "V"
 
 [[req]]
 id = "AVALANCHE-E"
+kind = "check"
 statement = "Avalanche energy at turn-off, worst of the lead-inductance sweep, from the highest ALERT trip to the highest fast-trip current, 10.8 and 37.8 V, at or below eas (ESTIMATE: eas is printed at 50 A only, OI-AVALANCHE)"
 limit = "ISC035N10NM5LF2:eas.max"
 unit = "J"
 
 [[req]]
 id = "CBST-MIN"
+kind = "check"
 statement = "Bootstrap capacitor at its low corner (tolerance and temperature, no DC-bias or aging loss: OI-CBST) at or above the DS eq. 4 minimum with C1 at its maximum"
 limit = "design:cbst_f"
 unit = "F"
@@ -251,18 +274,21 @@ unit = "F"
 #   cannot describe a working part. The gate has to reach V(G_GOOD) at turn-on (DS 7.3.3); the pump refreshes to OFF.
 [[req]]
 id = "GATE-GOOD"
+kind = "check"
 statement = "V(G_GOOD) max at or below V(BST-SRC) OFF min, the top of the charge pump's refresh cycle: the gate always reaches the level at which short-circuit protection starts"
 limit = 0.0
 unit = "V"
 
 [[req]]
 id = "C1-VOLTAGE"
+kind = "check"
 statement = "C1 gate to GND, bus max plus V(BST-SRC_OFF) max, within the C1 rated voltage"
 limit = "design:c_small_rated_v"
 unit = "V"
 
 [[req]]
 id = "RATINGS"
+kind = "check"
 statement = "Every absolute maximum and recommended operating row the design applies (section 10 of the old report) holds: smallest margin as a fraction of its rating"
 limit = 0.0
 unit = ""
@@ -275,24 +301,28 @@ unit = "A"
 
 [[req]]
 id = "OV-RISE-MAX"
+kind = "check"
 statement = "OV rising trip, worst corner, at or below ov_top_v (45 V), the highest bus a turn-on into a resistive load is proven for (0.1 % divider)"
 limit = "design:ov_top_v"
 unit = "V"
 
 [[req]]
 id = "DIV-I-MAX"
+kind = "check"
 statement = "Divider current at vbus_hi_v, worst ERA-3AEB corner (limit proposed 2026-12-22, for review)"
 limit = 200.0
 unit = "uA"
 
 [[req]]
 id = "DIV-I-MIN"
+kind = "check"
 statement = "Divider current at vbus_lo_v, worst ERA-3AEB corner, at least about 40 x the EN/UVLO pin leakage max (limit proposed 2026-12-22, for review)"
 limit = 20.0
 unit = "uA"
 
 [[req]]
 id = "START-BLANK"
+kind = "check"
 statement = "FET VGS during the ramp at the design current plus fast-corner inrush stays below V(G_GOOD) min, so the short-circuit comparator stays unwatched (DS 7.3.3) and the inrush cannot trip it (ESTIMATE: square law from gfs min, Vth max plus its typical rise to 0 degC (curve))"
 limit = "TPS48000QDGXQ1:v_g_good.min"
 unit = "V"
@@ -311,12 +341,14 @@ unit = ""
 
 [[req]]
 id = "PWR-ERR-BOL"
+kind = "spec"
 statement = "Power error at 6 A, 10.8 to 37.8 V, product of the calibrated current and bus voltage errors (the device multiplies the two readings digitally; ptme_full, its uncalibrated total error, is not added on top)"
 limit = 0.0075
 unit = ""
 
 [[req]]
 id = "SHORT-ON-TJ"
+kind = "check"
 statement = "FET Tj peak when switched on into a dead short at vbus_hi_v, the bus, supply and other load capacitors plus an i_fault_hi_a supply, 70 degC, cut off by the INA229 ALERT (ESTIMATE; needs the firmware setup above)"
 limit = "ISC035N10NM5LF2:tj_tstg.max"
 unit = "degC"
@@ -341,72 +373,84 @@ unit = "V"
 
 [[req]]
 id = "CBYP-MIN"
+kind = "check"
 statement = "C_VS and C_SRC at the highest bus voltage, typical DC-bias curve with tolerance and temperature applied, stay at or above 0.1 uF (ESTIMATE: typical curve; aging not included)"
 limit = "design:cbyp_min_f"
 unit = "F"
 
 [[req]]
 id = "FAULT-FAR-TJ"
+kind = "check"
 statement = "FET Tj peak for a short at the end of a 12 ft or longer load lead with the channel on, fed by the board capacitor, the supply's output capacitor and 0 to 15 other channels' load capacitors: low lead inductance and resistance, until the fast trip turns it off (ESTIMATE)"
 limit = "ISC035N10NM5LF2:tj_tstg.max"
 unit = "degC"
 
 [[req]]
 id = "FAULT-FAR-I"
+kind = "check"
 statement = "Peak current in the same short at or below the FET pulsed drain current (ESTIMATE)"
 limit = "ISC035N10NM5LF2:id_pulse.max"
 unit = "A"
 
 [[req]]
 id = "TVS-STANDOFF"
+kind = "check"
 statement = "Highest bus at or below the output TVS stand-off voltage"
 limit = "SMBJ43A:vr.max"
 unit = "V"
 
 [[req]]
 id = "TVS-OV"
+kind = "check"
 statement = "Highest OV trip (the bus can sit there with the channel on) below the lowest TVS breakdown voltage at 0 degC"
 limit = 0.0
 unit = "V"
 
 [[req]]
 id = "TVS-FWD-I2T"
+kind = "check"
 statement = "TVS forward I2t when a short at the end of the load lead is cut off, as a fraction left of the IFSM half-sine I2t (ESTIMATE)"
 limit = 0.0
 unit = ""
 
 [[req]]
 id = "VBUS-NEG-I"
+kind = "check"
 statement = "INA229 VBUS pin current through R_VB while the TVS clamps BUS_OUT below ground at the same cut-off, within iin_abs (ESTIMATE)"
 limit = "INA229AIDGS:iin_abs.max"
 unit = "A"
 
 [[req]]
 id = "BUS-IN-PEAK"
+kind = "check"
 statement = "BUS_IN peak when the highest overload current in the 5 ft supply lead, or the lead currents of a cable short with 0 to 15 other loads fitted, are cut off into the board capacitor (cbus_tol low, any ESR up to cbus_esr_max_ohm), within the VS bypass rated voltage"
 limit = "design:cbyp_rated_v"
 unit = "V"
 
 [[req]]
 id = "TVS-FWD-E"
+kind = "check"
 statement = "Load-lead energy put into the TVS at the same cut-off, as a fraction left of its 10/1000 us rated pulse energy to the half-value point, derated to 70 degC (ESTIMATE)"
 limit = 0.0
 unit = ""
 
 [[req]]
 id = "TVS-IDLE"
+kind = "check"
 statement = "TVS with the bus at vbus_hi_v and 70 degC: leakage against Ipp, dissipation against PD, junction against the operating and storage ranges; smallest margin as a fraction of its rating"
 limit = 0.0
 unit = ""
 
 [[req]]
 id = "TURNON-SOA-25"
+kind = "check"
 statement = "Turn-on equivalent current over the TC 25 degC SOA limit at the ramp time, same cases as TURNON-SOA, at or below 1 (ESTIMATE; the TC 125 degC curve in TURNON-SOA is the stricter one)"
 limit = 1.0
 unit = ""
 
 [[req]]
 id = "BUS-UV-LATCH"
+kind = "spec"
 statement = "Lowest BUS_OUT at which the INA229 bus undervoltage limit v_buvl_v trips, above the highest bus voltage at which the TPS48000 turns off on undervoltage: a sagging bus trips the latched alert first, so Q1 does not turn back on by itself"
 limit = 0.0
 unit = "V"
@@ -419,6 +463,7 @@ unit = "V"
 
 [[req]]
 id = "BUS-OV-LATCH"
+kind = "spec"
 statement = "Highest BUS_OUT at which the INA229 bus overvoltage limit v_bovl_v trips, below the lowest bus voltage at which the TPS48000 turns off on overvoltage: a rising bus trips the latched alert first"
 limit = 0.0
 unit = "V"

@@ -37,3 +37,9 @@ def test_sensitivity_bound_only_uses_midpoint():
     s = sensitivity(lambda a, b: a * b, a=Param(min=1, max=3), b=Param(min=-1, max=1))
     assert s["b"] == pytest.approx(4)  # a held at the midpoint 2
     assert s["a"] == pytest.approx(0)  # b held at the midpoint 0
+
+
+def test_a_data_rate_takes_prefixes():
+    from eda.units import eng, to_si
+    assert to_si(100.0, "Mbit/s") == (1e8, "bit/s")
+    assert eng(1e7, "bit/s") == "10 Mbit/s"

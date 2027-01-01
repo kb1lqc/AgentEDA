@@ -561,7 +561,7 @@ cite     = "DS p.63, Table 7 (LQFP144 column), pin 70"
 number   = "71"
 name     = "VCAP"
 type     = "passive"
-function = "Regulator capacitor pin. Core regulator output; external 2.2 uF capacitor (Table 14). Pin 71 and pin 106 are both VCAP (DS note 3: connect all VCAP pins)"
+function = "Core regulator output; external 2.2 uF capacitor on each of pins 71 and 106 (Table 14)"
 cite     = "DS p.63, Table 7 (LQFP144 column), pin 71"
 
 [[pin]]
@@ -1065,8 +1065,8 @@ cite     = "DS p.71, Table 7 (LQFP144 column), pin 142"
 number   = "143"
 name     = "PDR_ON"
 type     = "input"
-function = "I/O structure S. Power-down reset disable input (DS Table 7 pin type S); configuration pin tied to VDD or VSS"
-cite     = "DS p.71, Table 7 (LQFP144 column), pin 143; DS p.71, Table 12 note 1"
+function = "Power-down reset (PDR) control: tied to VDD, the internal reset is on; tied to VSS, it is off (DS p.34)"
+cite     = "DS p.71, Table 7 (LQFP144 column), pin 143; DS p.91, Table 12 note 1"
 
 [[pin]]
 number   = "144"
@@ -1180,6 +1180,7 @@ unchecked    = "magnitude rating between ground pins (board layout), not a singl
 # -----------------------------------------------------------------------------------------------------------
 
 [param.abs_i_sum_vdd]
+reviewed = "kb1lqc 2026-12-27 f6b4107a12b8"
 name         = "Total current into sum of all VDD power lines (source)"
 symbol       = "SUM IVDD"
 kind         = "abs_max"
@@ -1202,6 +1203,7 @@ cite         = "DS p.89, Table 10. Current characteristics, SUM IVSS (note 1)"
 unchecked    = "current rating, not a voltage check; owner: module"
 
 [param.abs_i_vdd_pin]
+reviewed = "kb1lqc 2026-12-27 ee9b9b1b2656"
 name         = "Maximum current into each VDD power pin (source)"
 symbol       = "IVDD"
 kind         = "abs_max"
@@ -1224,6 +1226,7 @@ cite         = "DS p.89, Table 10. Current characteristics, IVSS (note 1)"
 unchecked    = "current rating, not a voltage check; owner: module"
 
 [param.abs_i_io]
+reviewed = "kb1lqc 2026-12-27 8a518b25dfe0"
 name         = "Output current sunk or sourced by any I/O and control pin, except Pxy_C"
 symbol       = "IIO"
 kind         = "abs_max"
@@ -1327,6 +1330,7 @@ cite         = "DS p.89, Table 11. Thermal characteristics, TSTG"
 unchecked    = "owner: assembly (storage)"
 
 [param.abs_tj_range6]
+reviewed = "kb1lqc 2026-12-27 cc86be2eab90"
 name         = "Maximum junction temperature, industrial temperature range 6"
 symbol       = "TJ"
 kind         = "abs_max"
@@ -1503,6 +1507,7 @@ cite         = "DS p.90, Table 12. General operating conditions, VDDLDO"
 unchecked    = "VDDLDO is an internal domain with no package pin (DS p.90, follows VDD); owner: module"
 
 [param.vdd33usb_op_usb]
+reviewed = "kb1lqc 2026-12-27 94c657198013"
 name         = "Standard operating voltage, USB domain, USB used"
 symbol       = "VDD33USB"
 kind         = "rec_op"
@@ -1568,6 +1573,7 @@ cite         = "DS p.90, Table 12. General operating conditions, VDDA, OPAMP use
 unchecked    = "minimum applies only when the OPAMP is used; owner: module (check VDDA against this row when OPAMP is used)"
 
 [param.vdda_op_vrefbuf]
+reviewed = "kb1lqc 2026-12-27 bcbde89aed3e"
 name         = "Analog operating voltage, VREFBUF used"
 symbol       = "VDDA"
 kind         = "rec_op"
@@ -1793,6 +1799,7 @@ note         = ""
 unchecked    = "clock frequency limit, not a voltage or temperature check; owner: module"
 
 [param.fcpu_vos1]
+reviewed = "kb1lqc 2026-12-27 4d7bb7ba3e7f"
 name         = "Arm Cortex-M7 clock frequency, VOS1"
 symbol       = "fCPU"
 kind         = "rec_op"
@@ -1800,7 +1807,7 @@ scope        = "full"
 max          = 400
 unit         = "MHz"
 conditions   = "Operating conditions VOS1"
-cite         = "DS p.90-91, Table 12. General operating conditions, fCPU, VOS1"
+cite         = "DS p.91, Table 12. General operating conditions, fCPU, VOS1"
 note         = ""
 unchecked    = "clock frequency limit, not a voltage or temperature check; owner: module"
 
@@ -2226,6 +2233,7 @@ cite         = "DS p.94, Table 16. Reset and power control block characteristics
 note         = "Scope full: DS p.94 derives the table from tests under the Table 12 ambient and VDD conditions; the DS does not print a temperature here (open item)."
 
 [param.vbor3_rise]
+reviewed = "kb1lqc 2026-12-27 a5365d0328f1"
 name         = "Brown-out reset threshold 3, rising edge"
 symbol       = "VBOR3"
 kind         = "electrical"
@@ -2756,6 +2764,7 @@ conditions   = ""
 cite         = "DS p.96, Table 19. USB regulator characteristics, VREGOUTV33V"
 
 [param.iout_usb]
+reviewed = "kb1lqc 2026-12-27 40128a017509"
 name         = "Output current load sinked by USB block"
 symbol       = "IOUT"
 kind         = "electrical"
@@ -2788,10 +2797,11 @@ scope        = "na"
 max          = 44.8
 unit         = "degC/W"
 conditions   = "LQFP144 - 20 x 20 mm /0.5 mm pitch"
-cite         = "DS p.229, Table 127. Thermal characteristics, theta_JA, LQFP144 row"
+cite         = "DS PDF p.229, Table 127. Thermal characteristics, theta_JA, LQFP144 row"
 note         = "Printed in the Value column with no MIN/TYP/MAX label: stored as max (defaults table). Board and test condition not printed in the DS."
 
 [param.theta_jb_lqfp144]
+reviewed = "kb1lqc 2026-12-27 e10e5d4fb018"
 name         = "Thermal resistance junction-board, LQFP144 20 x 20 mm / 0.5 mm pitch"
 symbol       = "theta_JB"
 kind         = "thermal"
@@ -2799,7 +2809,7 @@ scope        = "na"
 max          = 24.4
 unit         = "degC/W"
 conditions   = "LQFP144 - 20 x 20 mm /0.5 mm pitch"
-cite         = "DS p.229, Table 127. Thermal characteristics, theta_JB, LQFP144 row"
+cite         = "DS PDF p.229, Table 127. Thermal characteristics, theta_JB, LQFP144 row"
 note         = "No label: stored as max."
 
 [param.theta_jc_lqfp144]
@@ -2810,7 +2820,7 @@ scope        = "na"
 max          = 7.4
 unit         = "degC/W"
 conditions   = "LQFP144 - 20 x 20 mm /0.5 mm pitch"
-cite         = "DS p.229, Table 127. Thermal characteristics, theta_JC, LQFP144 row"
+cite         = "DS PDF p.229, Table 127. Thermal characteristics, theta_JC, LQFP144 row"
 note         = "No label: stored as max."
 
 # -----------------------------------------------------------------------------------------------------------
@@ -5286,6 +5296,7 @@ cite       = "DS p.99, Table 21. Typical and maximum current consumption in Run 
 note       = "Max columns are junction temperature TJ, not ambient TA. Guaranteed by characterization (DS note 2). Data in DTCM; cache has no influence (DS note 1)."
 
 [param.idd_run_flash_cacheon_pen_vos1_300mhz_max_tj125]
+reviewed = "kb1lqc 2026-12-27 1112e9c81bf6"
 name       = "Run-mode supply current, max at TJ=125 degC (code from flash, cache ON)"
 symbol     = "IDD"
 kind       = "electrical"
@@ -13642,6 +13653,7 @@ cite       = "DS p.113, Table 33. 4-50 MHz HSE oscillator characteristics, IDD(H
 note       = "Typ only."
 
 [param.hse_xtal_gm_critmax]
+reviewed = "kb1lqc 2026-12-27 63dd1761422f"
 name       = "Maximum critical crystal gm (HSE)"
 symbol     = "Gmcritmax"
 kind       = "electrical"
@@ -15727,6 +15739,7 @@ cite       = "DS p.125, 6.3.15 I/O current injection characteristics, Table 50. 
 note       = "NA printed: no positive-injection susceptibility value for this group."
 
 [param.io_vil_cmos_max]
+reviewed = "kb1lqc 2026-12-27 6c6cc9baad82"
 name       = "I/O input low level voltage, except BOOT0 (CMOS requirement)"
 symbol     = "VIL"
 kind       = "electrical"
@@ -15749,6 +15762,7 @@ cite       = "DS p.126, 6.3.16 I/O port characteristics, Table 51. I/O static ch
 note       = "Max is a fraction of VDD plus offset: stored as text. Footnote 2: guaranteed by design. Calc: vil_max. Table 51 footnotes on DS p.127."
 
 [param.io_vil_boot0_max]
+reviewed = "kb1lqc 2026-12-31 89448bbf52a1"
 name       = "BOOT0 I/O input low level voltage"
 symbol     = "VIL"
 kind       = "electrical"
@@ -15760,6 +15774,7 @@ cite       = "DS p.126, 6.3.16 I/O port characteristics, Table 51. I/O static ch
 note       = "Max is a fraction of VDD plus offset: stored as text. Footnote 2: guaranteed by design. Calc: vil_boot0_max. Table 51 footnotes on DS p.127."
 
 [param.io_vih_cmos_min]
+reviewed = "kb1lqc 2026-12-27 ca4775154248"
 name       = "I/O input high level voltage, except BOOT0 and Pxy_C"
 symbol     = "VIH"
 kind       = "electrical"
@@ -15849,6 +15864,7 @@ cite       = "DS p.126, 6.3.16 I/O port characteristics, Table 51. I/O static ch
 note       = "Footnotes 5, 6, 9: VIN < Max(VDDXXX) + 3.6 V; Max(VDDXXX) is the highest I/O supply. Pad leakage note (DS p.127 footnote 4): the pad leakage of the I/O itself; total product pad leakage is 10 uA + (number of I/Os where VIN is applied) x Ilkg(max). Table 51 footnotes on DS p.127."
 
 [param.io_ilkg_ft_u_in_range]
+reviewed = "kb1lqc 2026-12-27 999dc52963b2"
 name       = "FT_u I/O input leakage current, 0 < VIN <= Max(VDDXXX)"
 symbol     = "Ilkg"
 kind       = "electrical"
@@ -15884,6 +15900,7 @@ cite       = "DS p.126, 6.3.16 I/O port characteristics, Table 51. I/O static ch
 note       = "Printed +/-250 as a limit: min = -250, max = 250. Pad leakage note (DS p.127 footnote 4): the pad leakage of the I/O itself; total product pad leakage is 10 uA + (number of I/Os where VIN is applied) x Ilkg(max). Table 51 footnotes on DS p.127."
 
 [param.io_ilkg_vpp_vdd]
+reviewed = "kb1lqc 2026-12-27 1a95c879b57a"
 name       = "VPP (BOOT0 alternate function) input leakage current, 0 < VIN <= VDD"
 symbol     = "Ilkg"
 kind       = "electrical"
@@ -15932,6 +15949,7 @@ cite       = "DS p.126, 6.3.16 I/O port characteristics, Table 51. I/O static ch
 note       = "Footnote 8: true resistance in series with a switchable NMOS; NMOS contribution ~10%. Footnote 9: Max(VDDXXX) is the maximum of all I/O supplies. Table 51 footnotes on DS p.127."
 
 [param.io_cio]
+reviewed = "kb1lqc 2026-12-27 a00e77bde8fb"
 name       = "I/O pin capacitance"
 symbol     = "CIO"
 kind       = "electrical"
@@ -15943,6 +15961,7 @@ cite       = "DS p.126, 6.3.16 I/O port characteristics, Table 51. I/O static ch
 note       = "Typical only: a typ, not a bound. Scope full inferred from the Table 51 preamble. Table 51 footnotes on DS p.127."
 
 [param.io_vol_cmos_8ma]
+reviewed = "kb1lqc 2026-12-27 68ff8be4c3e1"
 name       = "Output low level voltage, CMOS port"
 symbol     = "VOL"
 kind       = "electrical"
@@ -15954,6 +15973,7 @@ cite       = "DS p.129, 6.3.16 I/O port characteristics, Table 52. Output voltag
 note       = "Footnote 2: CMOS/TTL compatible with JESD36/JESD52. Footnote 1: sum of I/O currents limited by ΣIIO."
 
 [param.io_voh_cmos_8ma]
+reviewed = "kb1lqc 2026-12-27 60f8072a4d5a"
 name       = "Output high level voltage, CMOS port"
 symbol     = "VOH"
 kind       = "electrical"
@@ -23005,6 +23025,7 @@ cite       = "DS p.180, Table 87. DAC accuracy (continued), ENOB, buffer OFF"
 note       = "Footnote 6: signal is -0.5 dBFS with Fsampling = 1 MHz. Guaranteed by characterization results (Table 87 note 1)."
 
 [param.vrefbuf_vdda_normal_v000]
+reviewed = "kb1lqc 2026-12-27 8d5ae08e6951"
 name       = "VREFBUF input VDDA range, normal mode, VSCALE = 000"
 symbol     = "VDDA"
 kind       = "rec_op"
@@ -23110,6 +23131,7 @@ note       = "Footnote 2 (p.182): in degraded mode the buffer cannot accurately 
 unchecked  = "range set by VSCALE (firmware); owner: module"
 
 [param.vrefbuf_out_normal_v000]
+reviewed = "kb1lqc 2026-12-27 0ad8ec6a103a"
 name       = "VREFBUF output voltage, normal mode, VSCALE = 000"
 symbol     = "VREFBUF_OUT"
 kind       = "electrical"
@@ -23227,6 +23249,7 @@ conditions = "-"
 cite       = "DS p.181, Table 88. VREFBUF characteristics, TRIM"
 
 [param.vrefbuf_cl]
+reviewed = "kb1lqc 2026-12-27 a83b12deedb0"
 name       = "Load capacitor"
 symbol     = "CL"
 kind       = "electrical"
@@ -23249,6 +23272,7 @@ conditions = "-"
 cite       = "DS p.181, Table 88. VREFBUF characteristics, esr"
 
 [param.vrefbuf_iload]
+reviewed = "kb1lqc 2026-12-27 472eb8157d5e"
 name       = "Static load current"
 symbol     = "ILOAD"
 kind       = "electrical"
@@ -24616,6 +24640,15 @@ conditions = "LQFP144 footprint example"
 cite       = "DS PDF p.226, Figure 69. LQFP144 - Footprint example, 22.60"
 note       = "Printed 22.60 twice (vertical and horizontal), between the outer edges of opposite rows."
 
+[param.land_outer_len]
+name       = "Land pattern row length (outer edge of the first pad to outer edge of the last pad)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 17.85
+unit       = "mm"
+conditions = "LQFP144 footprint example"
+cite       = "DS PDF p.226, Figure 69. LQFP144 - Footprint example, 17.85"
+
 [land]
 pad_count = "land_pad_count"
 pad_w     = "land_pad_w"
@@ -24623,6 +24656,7 @@ pad_l     = "land_pad_l"
 pitch     = "land_pitch"
 row_gap   = "land_row_gap"
 row_outer = "land_row_outer"
+outer_len = "land_outer_len"
 
 # ---- rows written by eda.intake (origin = script): unreviewed
 
@@ -27525,6 +27559,7 @@ cite       = "DS p.211, Table 116. Dynamics characteristics: Ethernet MAC signal
 origin     = "script"
 
 [param.td_mdio_full_x2]
+reviewed = "kb1lqc 2026-12-27 3aef1d5c434f"
 name       = "Write data valid time"
 symbol     = "Td(MDIO)"
 kind       = "electrical"
@@ -27538,6 +27573,7 @@ cite       = "DS p.211, Table 116. Dynamics characteristics: Ethernet MAC signal
 origin     = "script"
 
 [param.tsu_mdio_full_x2]
+reviewed = "kb1lqc 2026-12-27 5da2b78d11d5"
 name       = "Read data setup time"
 symbol     = "tsu(MDIO)"
 kind       = "electrical"
@@ -27549,6 +27585,7 @@ cite       = "DS p.211, Table 116. Dynamics characteristics: Ethernet MAC signal
 origin     = "script"
 
 [param.th_mdio_full_x2]
+reviewed = "kb1lqc 2026-12-27 3227e9025066"
 name       = "Read data hold time"
 symbol     = "th(MDIO)"
 kind       = "electrical"
@@ -27560,6 +27597,7 @@ cite       = "DS p.211, Table 116. Dynamics characteristics: Ethernet MAC signal
 origin     = "script"
 
 [param.tsu_rxd_full]
+reviewed = "kb1lqc 2026-12-27 816fc33f846e"
 name       = "Receive data setup time"
 symbol     = "tsu(RXD)"
 kind       = "electrical"
@@ -27571,6 +27609,7 @@ cite       = "DS p.212, Table 117. Dynamics characteristics: Ethernet MAC signal
 origin     = "script"
 
 [param.tih_rxd_full]
+reviewed = "kb1lqc 2026-12-27 f9e10f097768"
 name       = "Receive data hold time"
 symbol     = "tih(RXD)"
 kind       = "electrical"
@@ -27582,6 +27621,7 @@ cite       = "DS p.212, Table 117. Dynamics characteristics: Ethernet MAC signal
 origin     = "script"
 
 [param.tsu_crs_full]
+reviewed = "kb1lqc 2026-12-27 b7edb89172bd"
 name       = "Carrier sense setup time"
 symbol     = "tsu(CRS)"
 kind       = "electrical"
@@ -27593,6 +27633,7 @@ cite       = "DS p.212, Table 117. Dynamics characteristics: Ethernet MAC signal
 origin     = "script"
 
 [param.tih_crs_full]
+reviewed = "kb1lqc 2026-12-27 9ab13e3b74a1"
 name       = "Carrier sense hold time"
 symbol     = "tih(CRS)"
 kind       = "electrical"
@@ -27604,6 +27645,7 @@ cite       = "DS p.212, Table 117. Dynamics characteristics: Ethernet MAC signal
 origin     = "script"
 
 [param.td_txen_full]
+reviewed = "kb1lqc 2026-12-27 97695ad71c9d"
 name       = "Transmit enable valid delay time"
 symbol     = "td(TXEN)"
 kind       = "electrical"
@@ -27617,6 +27659,7 @@ cite       = "DS p.212, Table 117. Dynamics characteristics: Ethernet MAC signal
 origin     = "script"
 
 [param.td_txd_full]
+reviewed = "kb1lqc 2026-12-27 066e620e328a"
 name       = "Transmit data valid delay time"
 symbol     = "td(TXD)"
 kind       = "electrical"
@@ -27800,3 +27843,9 @@ stand_off = "mech_a1"
 length = "mech_d"
 width = "mech_e"
 height = "mech_a"
+
+[pins]
+reviewed = "kb1lqc 2026-12-27 edf7947e80ea"
+
+[footprint]
+reviewed = "kb1lqc 2026-12-27 7a6bb9d42c0f"

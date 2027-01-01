@@ -77,7 +77,7 @@ def test_a_swapped_shunt_fails_the_report_and_the_netlist_check(tmp_path, monkey
     monkeypatch.setattr(report, "ROOT", root)
     assert report.main([BLOCK.name]) == 1
     out = capsys.readouterr().out
-    assert "FAIL parts: role SHUNT" in out and re.search(r"FAIL: \S+ 58 of 58 requirements met, but the margins are not for", out)
+    assert "FAIL parts: role SHUNT" in out and re.search(r"FAIL: \S+ (\d+) of \1 requirements, (\d+) of \2 checks and (\d+) of \3 specifications met, but the margins are not for", out)
     assert "not for the parts of the block" in (root / "out/report" / f"{BLOCK.name}.md").read_text()
 
 

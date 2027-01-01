@@ -127,10 +127,10 @@ the divider puts {{en_hi:.2f}} V on `EN` at {{design.vin_hi_v:g}} V in, and {{en
 **Requirements:** `CIN-EFF`, `CIN-RIPPLE`, `CIN-RMS`, `VIN-PK`
 
 The regulator asks for {{limit.CIN-EFF*1e6:g}} µF on each side after the loss to DC voltage. TDK's typical curve leaves {{ci_hi_uf:.2f}} µF of 10 µF at {{design.vin_hi_v:g}} V, with tolerance and
-temperature on top **(E)**:
+temperature on top **(E)**. The 0.1 µF capacitor beside it adds {{chf_hi_nf:.0f}} nF, from Murata's typical curve with tolerance and temperature on top **(E)**:
 
 ```math
-C_{side} = C({{design.vin_hi_v:g}}\,V)\,(1 - tol)(1 - |tc|) = {{ci_hi_uf:.2f}} \cdot {{ci_k:.3f}} = \mathbf{ {{ci_min_uf:.2f}}\ µF}
+C_{side} = C({{design.vin_hi_v:g}}\,V)\,(1 - tol)(1 - |tc|) + C_{HF} = {{ci_hi_uf:.2f}} \cdot {{ci_k:.3f}} + {{chf_hi_nf*1e-3:.3f}} = \mathbf{ {{ci_side_uf:.2f}}\ µF}
 ```
 
 Aging is not included, because TDK prints no rate.
@@ -139,7 +139,7 @@ The input ripple must not carry the lowest supply voltage down to the turn-off p
 the [lockout](#supply-voltage-lockout) keeps clear. At the lowest input voltage the capacitance is:
 
 ```math
-C_{IN} = n\,C(V_{IN})\,(1 - tol)(1 - |tc|) = {{design.n_cin:g}} \cdot {{ci_one_uf:.3f}} \cdot {{ci_k:.3f}} = {{ci_lo_uf:.2f}}\ µF
+C_{IN} = n\,C(V_{IN})\,(1 - tol)(1 - |tc|) + n_{HF}\,C_{HF} = {{design.n_cin:g}} \cdot {{ci_one_uf:.3f}} \cdot {{ci_k:.3f}} + {{design.n_cinhf:g}} \cdot {{chf_lo_nf*1e-3:.3f}} = {{ci_lo_uf:.2f}}\ µF
 ```
 ```math
 \frac{\Delta V_{IN}}{2} = \frac{I_{OUT} D (1 - D)}{2 f C_{IN}} = \frac{ {{design.iout_max_a:g}} \cdot {{ci_d:.4f}}\,(1 - {{ci_d:.4f}})}{2 \cdot {{ci_f_khz:.1f}}\,kHz \cdot {{ci_lo_uf:.2f}}\,µF} = \mathbf{ {{ci_half:.3f}}\ V}
@@ -148,10 +148,11 @@ C_{IN} = n\,C(V_{IN})\,(1 - tol)(1 - |tc|) = {{design.n_cin:g}} \cdot {{ci_one_u
 D is the output voltage over the input voltage. The analysis sweeps the input voltage, because D and the capacitance both fall as it rises. The lowest input voltage is worst. The capacitors are taken to supply all the ripple current, and their
 series resistance and inductance are neglected.
 
-The regulator's datasheet puts the ripple current at half the load current. As if one capacitor carried all of it:
+The regulator's datasheet puts the ripple current at half the load current. As if one side carried all of it, shared between its 10 µF
+and 0.1 µF capacitors in proportion to capacitance, the largest 10 µF beside the smallest 0.1 µF:
 
 ```math
-I_{RMS} = \frac{I_{OUT}}{2} = {{ci_rms:g}}\ A \qquad T_{rise} = \mathbf{ {{ci_rise:.1f}}\ °C},\ limit\ {{limit.CIN-RMS:g}}\ °C
+I_{RMS} = \frac{I_{OUT}}{2} \cdot \frac{C_{IN,max}}{C_{IN,max} + C_{HF,min}} = {{ci_rms:g}} \cdot {{ci_share:.4f}} = {{ci_rms_one:.3f}}\ A \qquad T_{rise} = \mathbf{ {{ci_rise:.1f}}\ °C},\ limit\ {{limit.CIN-RMS:g}}\ °C
 ```
 
 The rise is read from TDK's typical curve at 1 MHz **(E)**, which is above its curves for 100 and 500 kHz. The limit comes from TDK's 2017 commercial-grade specification

@@ -20,22 +20,19 @@ risks = []
 "HighSideSwitchMonitor.kicad_sch" = "33e6a7427b081df2d8f083c514f292d369ced42febc7dbc72b3867f271c605c1"
 
 [page]
-date = "2026-12-25"
+date = "2026-12-31"
 reviewer = "fresh read-only agent"
 checked = [
-    "Open Risks start entry, ANALYSIS soft-start paragraph and Claims row against analysis.largest_pass and turn_on at 37.8 to 45 V",
-    "Open Risks restart entry, theory step 4, voltage window text and fault table: no hardware latch, step 6 required: tps4800-q1 p.4, p.19",
-    "firmware steps 1-8, including the new step 4 and step 6 wording, against the engineer's rule in requirements.toml",
-    "FAULT_N port row (wire to an interrupt input) against step 6",
-    "'U1 can still turn on up to 43.67 V' and 'a resistive load passes to 45 V' in README and ANALYSIS against analysis.trip_vin and turn_on",
-    "eda.readme --check: 0 problems; eda.report: 58 of 58",
-    "DIAG_ALRT bits SHNTOL 6, BUSOL 4, BUSUL 3, cleared by a read when latched: ina229 p.25-26 Table 7-16",
-    "step 6 retry rule: an INA229 trip leaves FAULT_N high, a U1 trip or bus fault pulls it low, a PGOOD_N timeout without SHNTOL stays off; 'After a trip' bullet, step 7 and requirements.toml agree",
+    "firmware step 6, latched ALERT holds its state until DIAG_ALRT is read (ALATCH, set by 8001h in step 1): ina229.pdf p.17, p.25 (page images)",
+    "step 6 against steps 1, 2, 7, the port table and requirements.toml header firmware rules: FAULT_N by interrupt for the bus-jump case, latched ALERT_N holds U1 INP low",
+    "status line 13 requirements, 41 checks, 4 specifications, all PASS: run of python -m eda.report HighSideSwitchMonitor and count of requirements.toml kinds",
+    "changelog 1.13 line: specifications are OV-RELEASE, PWR-ERR-BOL, BUS-UV-LATCH, BUS-OV-LATCH in requirements.toml",
+    "ANALYSIS.md All Requirements table Kind column against docs/BLOCK_ANALYSIS.md Method 1",
 ]
 risks = []
 
 [page.files]
-"README.in.md" = "e6ec63f58c0c80c2ca40b882191f53c745969cf1430bb7e247dfc9eca1993e70"
+"README.in.md" = "4571ccd13113a6fd2fdabff3c4eb6372139985e9c0d70d08f8bfbba88b255fc4"
 "ANALYSIS.in.md" = "c5c519b03bb8551b1708a4e43da138a2da66baa4eb53f87a54f55e9de01e2825"
 "readme_values.py" = "b0f2a3efb3e39a3fe5891edafdd89ee073ce0ed8db629bdf5b951f39e3231261"
 "figures/figures.toml" = "ca9f84e53dad78517a1aa193dd86275ebab92808d491c8cfa905dc157d28b833"

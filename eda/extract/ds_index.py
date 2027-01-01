@@ -155,6 +155,8 @@ def printed_pages(pages):
     best = sorted(votes.items(), key=lambda kv: (-kv[1], abs(kv[0]), kv[0]))[0]
     if best[1] < min(3, len(pages)):
         return {}, None
+    if best[1] < 3 and abs(best[0]) > len(pages):  # one or two votes for a far offset: a year ("2022") in a short sheet's footer
+        return {}, None
     off = best[0]
     return {i: i + off for i, c in cands.items() if i + off in c}, off
 

@@ -22,7 +22,7 @@ documented.
 ## Scripts first
 - A deterministic script does every step it can: `eda.newpart`, `eda.vendor`, `eda.fetch`, `eda.pkgdoc`, `eda.extract.*`,
   `eda.intake`, `eda.libdraw`, `eda.sheet_symbols`, `eda.step`, `eda.check`, `eda.review`, `eda.kicad`, `eda.lc`, `eda.report`, `eda.coverage`,
-  `eda.netcheck`, `eda.resistor`, `eda.figures`, `eda.readme`, `eda.simsurfing`, `eda.catalog`, `eda.peer`, `eda.block`, `eda.board`, `eda.gates`.
+  `eda.netcheck`, `eda.resistor`, `eda.figures`, `eda.readme`, `eda.simsurfing`, `eda.catalog`, `eda.peer`, `eda.block`, `eda.counted`, `eda.board`, `eda.gates`.
 - A repeatable step with no script gets one: write it in `eda/` with a test in `tests/`, stdlib only, then use it.
   Model judgement is for reading datasheet page images and deciding what a row means.
 - Before importing data for many parts, or writing a script that fetches, reduces or checks part data, load `library-data`.
@@ -130,12 +130,17 @@ documented.
 - A block is `blocks/<Block>/`: `topology.toml` (roles, connections, `[design]` values with their basis),
   `requirements.toml` (`[[req]]`: id, statement, limit, unit), `analysis.py` (one function per requirement, named
   `req_<id>`, returning a margin `Param` from `eda.wca`), `test_<Block>.py` and the schematic sheet.
-- Propose `requirements.toml` and wait for the engineer's approval before writing an analysis. `/grill-block` (new block) and
+- Propose `requirements.toml` and wait for the engineer's approval before writing an analysis. The best requirement is no requirement: a
+  row is a requirement only if, without it, the block's user fails their need. A part held within its own rating or a datasheet's design
+  guidance is a check (`kind = "check"`); what the finished design turns out to be is a specification (`kind = "spec"`). Both are
+  analyzed and gated the same, but never reviewed row by row (docs/BLOCK_ANALYSIS.md). `/grill-block` (new block) and
   `/grill-block-review` (existing block) are the structured way to reach that approval: interview in rounds, write
   nothing until the engineer agrees. Part equations are
   `calc.py` next to the part (only `import math`; `EXAMPLES` and `INPUTS` per `eda.check`).
 - Every block follows the method in `docs/BLOCK_ANALYSIS.md` and shows its math in `ANALYSIS.md`, in the format given there. Never
   invent another format for one block: change the standard, its scripts and every block that has the page together.
+- Every fitted part that affects a result is counted, in the minimum as in the maximum; never leave one out because that is on the safe side. Every review checks it and reports
+  an analysis that breaks it.
 - In new analysis code the worst-case factor of a resistor of the series in `eda.resistor.SERIES` comes from `eda.resistor`
   (`window(part, t_lo, t_hi, stage)`), not from factors written by hand; an existing block changes only when the engineer asks. Its `aged` stage adds the "endurance test limit": use that name, never "end of life". Which stage a
   block is judged at is the engineer's decision.
@@ -177,9 +182,10 @@ documented.
 
 ## Review marks
 - The engineer works only through you. A mark is their review decision. Run `eda.review mark` only for the exact rows
-  the engineer named as OK in chat, as one plain command (no `cd`, `&&`, `;` or pipe), with `--who` their login (ask
-  once per session, never guess). Their approval at the permission prompt is the stamp. Present the evidence first, the review
-  sheet picture included (`/review`); never mark on your own initiative, never mark rows they did not name, never write a `reviewed = ` line
+  the engineer named as OK in chat, as one plain command (no `cd`, `&&`, `;` or pipe), each row as `<Ref>@<hash12>` with
+  the hash it was shown with, and with `--who` their login (ask
+  once per session, never guess). A row that changed since it was shown is refused: show it again, never pass the new hash unseen. Their approval at the permission prompt is the stamp. Present the evidence first (`/review`): the
+  review sheet picture where there is a datasheet page to compare, a short table (`eda.review reqs`) for block requirements, never a picture of our own text; never mark on your own initiative, never mark rows they did not name, never write a `reviewed = ` line
   into a `.toml` any other way.
 - The engineer may confirm in any words ("OK", "verified", "correct", "approved"). It counts only when it names rows
   (or a whole part) or refers to the list you just showed ("all of those"). A bare "correct" stamps nothing: ask which

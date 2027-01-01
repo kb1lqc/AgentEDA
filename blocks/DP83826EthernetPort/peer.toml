@@ -1,23 +1,26 @@
 # Independent reviews of DP83826EthernetPort (python -m eda.peer record). Not an engineer's review mark.
 
 [design]
-date = "2026-12-26"
+date = "2026-12-31"
 reviewer = "fresh read-only agent"
 checked = [
-    "GCM188 note of rated_v_ds (zero-to-peak with AC on DC, peak-to-peak for AC or pulses, each within rated DC voltage; page number): GCM188R71H104KA57-01A p.12 (page image), Rating 3. Applied Voltage, 1-1 (1)",
-    "GCM31C note of rated_v_ds (zero-to-peak with AC on DC, peak-to-peak for AC or pulses, each within rated DC voltage; page number): GCM31CR71E475KA55-01A p.13 (page image), Rating 3. Applied Voltage, 1-1 (1)",
-    "removed exclusion covered GCM188 capacitors only (rails, bias, centre taps); GCM188:rated_v_ds still listed under stress; CHASSIS-ESD still limits C_CH to its own 630 V rating (GCM31B, untouched): topology.toml, requirements.toml, eda.report",
-    "eda.report and eda.coverage at HEAD (copy) against working tree: every requirement margin identical, 0 OPEN; only the ac_peak lines left the coverage list",
-    "change text in lifecycle.toml and README changelog line against git diff HEAD: true",
+    "U1 pin 28 COL/LED2/TX_ER/GPIO type changed bidirectional -> output in component.toml, DP83826ERHB.kicad_sym and the block sheet's embedded lib symbol, consistently (git diff HEAD): dp83826e.pdf p.6, Table 5-1, pin 28 'Reset: I, PD / Active: O / Strap4'",
+    "Pin 28 still open on the sheet: U1 at (95.25, 73.66) mirrored, lib pin at (25.4, -25.4) -> sheet point (69.85, 99.06), which carries a no_connect and no wire; U.28 is in topology.toml open list (line 259)",
+    "Leaving pin 28 open is right in ENHANCED mode: Strap4 is PHY_ADD2, default 0 (internal pull-down): dp83826e.pdf p.50, Table 8-10 PHY Address Bootstrap; COL/LED2 strapping is independent of the enhanced bootstrap flowchart: dp83826e.pdf p.49, 8.4.1.1; Strap4's leader/follower role (Table 8-12) is BASIC mode only: dp83826e.pdf p.51, 8.4.1.2",
+    "Block's stated address 0 (README lines 29, 95, 180; requirements.toml line 13) needs PHY_ADD2 = 0, consistent with pin 28 open: dp83826e.pdf p.50, Table 8-10",
+    "STRAP-LOW check (analysis.py req_strap_low) bounds an open pulled-down strap pin with PHY pull-down max and PHY plus MCU leakage; for pin 28 (no MCU pin) this is a superset, so it covers it",
+    "No README, ANALYSIS or note text contradicts pin 28 open or its output type; component.toml header comment (line 9) states pin 28 is address bit 2 in ENHANCED mode, matching p.50/p.51",
+    "kicad-cli sch erc on the block sheet: no entry for pin 28 or point (69.85, 99.06); remaining entries are standalone-sheet library-table and hierarchical-label artefacts unrelated to the change",
+    "lifecycle.toml change n=6 records the pin type change in user terms",
 ]
 risks = []
 
 [design.files]
-"requirements.toml" = "b1907d6102e679e41582f2de660735ed4c3d4275cd2572c182091f2216a794aa"
+"requirements.toml" = "d7fbee15d147b86025ec052afead74bfcaef659f7b6a567b9ba2f0f1a5c53bed"
 "topology.toml" = "4a7fb609c4b0613e3b37d6f35730b965b9de07e736fa2352131145ed17d07fc3"
-"analysis.py" = "9018cd07753516659607f5fa5a36e90fb0809d4d36d97a8e3ddfa7bf2de518a7"
-"test_DP83826EthernetPort.py" = "7ba1e979155f3c6828504e8e7908eddd39360c7bf38dba1e033dd20d28b3e13e"
-"DP83826EthernetPort.kicad_sch" = "f3df7a068e1b4b25834d916bbbd932ef94b70f412bcc327fcd3dcc248d434525"
+"analysis.py" = "92b272660fa3a8b81bfcf35b3dad056d6132283dd329a194786997e205827256"
+"test_DP83826EthernetPort.py" = "a4c8ae337d188516d5df292f0cfbfb8a6ed424891a48c6e5cf8b8b3489d934a6"
+"DP83826EthernetPort.kicad_sch" = "1a5982e0ec7adf758424c7a792b39965c3f594b0ea72baf9a1d53ac48518fe80"
 
 [page]
 date = "2026-12-26"

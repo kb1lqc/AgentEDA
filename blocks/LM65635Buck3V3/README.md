@@ -3,7 +3,7 @@
 
 A buck converter that makes 3.3 V at up to 3 A from the switched channels' bus or from a separate 12 V or 24 V rail.
 
-**Draft, version 1.5.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 21 of 21 [requirements](requirements.toml) are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
+**Draft, version 1.7.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 4 of 4 [requirements](requirements.toml), 14 of 14 checks and 3 of 3 specifications are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
 
 | Specification | Value |
 |---|---|
@@ -76,6 +76,12 @@ C11 lifts the driver of the upper switch above the input voltage, and C12 holds 
 
 **Fixed frequency.** With `MODE/SYNC` high, U1 does not skip pulses at light load. The current in L1 may briefly run backwards instead. This wastes some power at
 light load and keeps the ripple frequency where a filter can remove it. Spread spectrum moves the frequency around a little to lower radio noise.
+
+**Spread spectrum.** U1 moves its switching frequency around to spread radio noise over a wider band. It cannot be turned off with a pin: every
+`MODE/SYNC` setting has it, and only an external clock on that pin stops it (LM656x5-Q1 DS p.15, Table 7-2). This block has no clock to give it, so it uses one of the
+two narrower (±5 %) settings, `MODE/SYNC` high: a slow triangular sweep spanning 8.5 % and a fast random hop spanning 2 % (DS p.9, both typical).
+TI prints the sweep for `MODE/SYNC` at ground and the hop only for the 149.9 kΩ setting; both are taken to hold with it high **(E)**.
+Half of each, ±5.25 %, is added to both ends of the frequency tolerance in every result that depends on frequency **(E)**.
 
 | Set by | Function | Worst case |
 |---|---|---|
@@ -153,6 +159,8 @@ These figures cover the converter alone.
 
 | Version | Date | Change |
 |---|---|---|
+| 1.7 | 2026-12-31 | UVLO-FALL is now a specification: UVLO-RISE covers it, since the falling threshold is always below the rising one. The two 0.1 uF input capacitors (C_INHF) are now counted in the input ripple, input capacitor heating and effective input capacitance checks |
+| 1.6 | 2026-12-30 | Requirements cut to the five needs a user fails without (output within +/-3 % through MCU load steps, no reset on a load step, start and stay on at the lowest bus, 3 A); part ratings are now checks and the steady and 1.5 A step deviations specifications, analyzed and gated as before |
 | 1.5 | 2026-12-26 | Input voltage check reads the capacitors' rated voltage as the peak limit, without a separate AC row; no part, value, connection or margin changed |
 | 1.4 | 2026-12-26 | Symbols on the sheet redrawn from the library's own drawings, made from the datasheets; no part, value or connection changed |
 | 1.3 | 2026-12-25 | TDK 10 µF, 100 V input capacitors and a fifth output capacitor, so both keep enough capacitance under bias (CIN-EFF, COUT-EFF). |

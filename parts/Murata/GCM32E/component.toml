@@ -888,6 +888,7 @@ note       = "X7R loses capacitance under DC bias; the DS example curve (0.1 uF,
 # GCM32ER71C226ME19-01A (DS p.2). Every 1210 directory lists these rows.
 
 [param.tc_x7r]
+reviewed = "kb1lqc 2026-12-29 ff0abd6efc85"
 dielectric = "X7R"
 name       = "Temperature characteristic, R7 (X7R)"
 symbol     = "TC"
@@ -1010,3 +1011,9 @@ length      = "length_c0g"
 width       = "width_c0g"
 thickness_t = "thickness_t_c0g"
 dim_e       = "dim_e_c0g"
+
+[pins]
+reviewed = "kb1lqc 2026-12-29 b78130ca19ed"
+
+[footprint]
+reviewed = "kb1lqc 2026-12-29 9f321dfdc2fd"

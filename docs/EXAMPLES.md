@@ -111,7 +111,7 @@ Which of these are OK?
 
 > the pin table and the footprint are OK, including pin 4 as an input
 
-Stamping 2 rows as reviewed by <your login>: INA821IDGK:pins, INA821IDGK:footprint.
+Stamping 2 rows as reviewed by <your login>, as shown: INA821IDGK:pins@<hash>, INA821IDGK:footprint@<hash>.
 [permission prompt: run the stamp command?]   <- your approval here is the stamp
 MARKED INA821IDGK:pins ...   PASS: 2 marks written
 ```
@@ -137,7 +137,8 @@ TPS48000QDGXQ1:v_scp_r10k5.
 The picture is the datasheet itself, so your OK rests on the page, not on Claude's reading of it. Pins come as the
 stored pin list over the datasheet's pin table, a footprint as a drawing of its pads dimensioned like a land drawing
 (pad size, pitch, span, gap, overall; measured from the footprint file) with a table of each dimension beside its
-datasheet row, over the datasheet land pattern. In a terminal, which cannot draw pictures, Claude gives you the picture's path to open.
+datasheet row, over the datasheet land pattern. A block's requirements have no page to compare, so they come as a short table in the
+conversation, never as a picture, with what each margin is made of: every contributor, its value and its datasheet page or design value. In a terminal, which cannot draw pictures, Claude gives you the picture's path to open.
 
 Rules that always hold:
 - Claude stamps only rows you named as OK in chat, and the permission prompt is your final approval. If you say
@@ -349,7 +350,7 @@ hazards with no requirement, and values that tie the block to one board. Neither
 After your approval Claude builds the rest without being asked: analysis, schematic, figures, the README as an application note, and two reviews by agents that did
 not write the block, one of the design and one of the page. It reports the block as done only when their findings are fixed or listed for you:
 ```
-DONE: SoftStartSwitch, 11 of 11 steps; the engineer's review marks come next
+DONE: SoftStartSwitch, 12 of 12 steps; the engineer's review marks come next
 ```
 
 ### A board from blocks

@@ -79,3 +79,9 @@ n = 12
 date = "2026-12-26"
 text = "Coverage list only: the separate AC peak entry for the 0603 capacitors is gone, because their rated voltage already limits the peak; no part, value or connection changed"
 hash = "d3d662fbc33e7db8922d8954871b5840b84f7a763b22c8fd386dbc368a6f132c"
+
+[[rev.change]]
+n = 13
+date = "2026-12-30"
+text = "Requirements cut to the 13 needs a user fails without (readings, trip levels, no false trips, turn-on into its load, the host's enable); FET, TVS, divider and rating limits are now checks and the power error, OV release and bus-limit order specifications, analyzed and gated as before"
+hash = "74c271e1588b4a20f23cecc56eb930a90351e6fc0f33b4220ac83f3e1a91b998"

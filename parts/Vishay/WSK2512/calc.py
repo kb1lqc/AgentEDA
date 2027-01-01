@@ -138,6 +138,9 @@ EXAMPLES = [
     ),
 ]
 
+# Rows whose numbers a function holds in its code: calling it records them as read (eda.part).
+ROWS = {"max_working_voltage": ["max_working_voltage"]}
+
 INPUTS = {
     # function: {argument: component.toml param key}. Design choices (value, tolerance code, current, ambient
     # temperature, t_ref_c, p_w) are not mapped, so r, r0 and tol have no entry. The TCR depends on the value:

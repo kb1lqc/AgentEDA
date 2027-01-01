@@ -11,7 +11,7 @@ SRC = ROOT / "blocks" / "HighSideSwitchMonitor"
 def test_a_new_block_starts_at_its_requirements(tmp_path, capsys):
     (tmp_path / "blocks" / "New").mkdir(parents=True)
     assert block.main(["New"], tmp_path) == 1
-    assert "NEXT: New: requirements, 0 of 11 steps done" in capsys.readouterr().out
+    assert "NEXT: New: requirements, 0 of 12 steps done" in capsys.readouterr().out
 
 
 def test_steps_run_in_order_and_done_needs_all_of_them(tmp_path, monkeypatch, capsys):
@@ -35,3 +35,9 @@ def test_only_a_known_fail_may_stay_unmet(tmp_path, monkeypatch):
     monkeypatch.setattr(block.report, "evaluate", lambda *a: [{"id": "A-1", "margin": low}, {"id": "B-2", "margin": low}])
     (d / "requirements.toml").write_text("# KNOWN FAILS: A-1 (the engineer decides). B-2 is not one.\n")
     assert block.analysis(d, ROOT) == ["B-2 is not met: change the design, or ask the engineer"]
+
+
+def test_a_parallel_part_left_out_stops_the_block(monkeypatch):
+    from eda import counted
+    monkeypatch.setattr(counted, "check", lambda d, r: ({}, ["PARALLEL NOT COUNTED C2 beside C1 in R-1"]))
+    assert block.counted_step(SRC, ROOT) == ["PARALLEL NOT COUNTED C2 beside C1 in R-1: count it, or ask the engineer (docs/BLOCK_ANALYSIS.md)"]

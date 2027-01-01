@@ -25,6 +25,6 @@ def values(A, results):
         "theta_50": (D["ta_max_c"] - 50) / p105,
         "k_lo": lo, "k_hi": hi, "r_k_lo": r.min, "r_k_hi": r.max, "c_bus_pf": A.C_BUS * 1e12, "c_pin_pf": A.C_PIN * 1e12, "r_edge": r_edge,
         "t_edge_ns": math.log(9.0) * r_edge * A.C_BUS * 1e9, "t_half_ns": 0.5e9 / D["spi_hz"],
-        "esr": x.param("esr").max, "f_xtal": x.param("f_nom").typ, "c0_pf": x.param("c0").max * 1e12, "cl_pf": x.param("cl").typ * 1e12,
+        "esr": x.param("esr").max, "f_xtal": x.param("f_nom").typ, "c0_pf": x.param("c0").max * 1e12, "cx_hi_pf": A.cx_max() * 1e12, "cl_hi_pf": A.cl_xtal(D["cx_stray_max_f"]) * 1e12,
         "ilkg_ua": mcu.param("io_ilkg_vpp_vdd").max * 1e6,
     }

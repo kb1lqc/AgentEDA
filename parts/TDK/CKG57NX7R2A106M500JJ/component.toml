@@ -2,7 +2,7 @@
 # Sheets: the characterization sheet of this part (datasheet_file, supplied by the engineer), TDK's automotive MEGACAP catalog of December 2026
 #   (supplied by the engineer) and TDK specification C-MEGA-d of August 2017 for the CKG series, commercial grade (an RS Components copy), the only one
 #   found that prints the land pattern and the self-heating rule. TDK asks for the delivery specification of the automotive part: not on hand (open item).
-# Symbol: the capacitor symbol of this library (GCM32E). Footprint drawn by script to the midpoints of TDK's land table. 3D model drawn by `eda.step draw` from the rows below, in the form of TDK's structure drawing (0900766b815e1023.pdf, DS p.9).
+# Symbol: the capacitor symbol of this library (GCM32E). Footprint drawn by script to the midpoints of TDK's land table. 3D model drawn by `eda.step draw` from the rows below, in the form of TDK's structure drawing (0900766b815e1023.pdf, DS PDF p.9).
 # The curves are TYPICAL and are never a bound: tolerance and temperature go on top. Values were read by eda.extract.curves from the drawn lines.
 
 [part]
@@ -47,6 +47,7 @@ pad_l = "land_c"
 pad_w = "land_b"
 
 [param.capacitance]
+reviewed = "kb1lqc 2026-12-29 ec180ca68d8b"
 name       = "Capacitance"
 symbol     = "C"
 kind       = "electrical"
@@ -57,6 +58,7 @@ conditions = "nominal"
 cite       = "DS p.1, Capacitance, 10 uF"
 
 [param.tolerance]
+reviewed = "kb1lqc 2026-12-29 18c1a5732128"
 name       = "Capacitance tolerance"
 symbol     = ""
 kind       = "electrical"
@@ -68,6 +70,7 @@ conditions = "code M"
 cite       = "DS p.1, Capacitance Tolerance, M (+/-20 %)"
 
 [param.rated_v]
+reviewed = "kb1lqc 2026-12-29 6f1e5e4e2bef"
 name       = "Rated voltage"
 symbol     = ""
 kind       = "abs_max"
@@ -79,6 +82,7 @@ cite       = "DS p.1, Rated Voltage, 2A (100 Vdc)"
 unchecked  = "voltage between the two terminals, not a pin to ground limit: eda.stress checks it across the part; owner: this library"
 
 [param.tc]
+reviewed = "kb1lqc 2026-12-29 5d1f0a36b863"
 name       = "Temperature characteristic X7R"
 symbol     = ""
 kind       = "electrical"
@@ -90,6 +94,7 @@ conditions = "-55 to 125 degC, no DC bias"
 cite       = "DS p.1, Temperature Characteristic, X7R (-55 to +125 degC, +/-15 %)"
 
 [param.op_temp]
+reviewed = "kb1lqc 2026-12-29 1109b6aab960"
 name       = "Operating temperature range"
 symbol     = ""
 kind       = "rec_op"
@@ -132,6 +137,7 @@ conditions = ""
 cite       = "DS p.1, AEC-Q200, Yes"
 
 [param.c_dc_10v]
+reviewed = "kb1lqc 2026-12-29 b7bf9394814e"
 name       = "Capacitance change at 10 V DC (curve)"
 symbol     = "dC/C"
 kind       = "electrical"
@@ -144,6 +150,7 @@ curve      = true
 note       = "Read by eda.extract.curves from the drawn line. Typical, not a bound."
 
 [param.c_dc_16v]
+reviewed = "kb1lqc 2026-12-29 0011b43d1f34"
 name       = "Capacitance change at 16 V DC (curve)"
 symbol     = "dC/C"
 kind       = "electrical"
@@ -156,6 +163,7 @@ curve      = true
 note       = "Read by eda.extract.curves from the drawn line. Typical, not a bound."
 
 [param.c_dc_25v]
+reviewed = "kb1lqc 2026-12-29 4a017958b855"
 name       = "Capacitance change at 25 V DC (curve)"
 symbol     = "dC/C"
 kind       = "electrical"
@@ -168,6 +176,7 @@ curve      = true
 note       = "Read by eda.extract.curves from the drawn line. Typical, not a bound."
 
 [param.c_dc_30v]
+reviewed = "kb1lqc 2026-12-29 8c4fbd6bdb5b"
 name       = "Capacitance change at 30 V DC (curve)"
 symbol     = "dC/C"
 kind       = "electrical"
@@ -180,6 +189,7 @@ curve      = true
 note       = "Read by eda.extract.curves from the drawn line. Typical, not a bound."
 
 [param.c_dc_40v]
+reviewed = "kb1lqc 2026-12-29 bc47c230c6d6"
 name       = "Capacitance change at 40 V DC (curve)"
 symbol     = "dC/C"
 kind       = "electrical"
@@ -192,6 +202,7 @@ curve      = true
 note       = "Read by eda.extract.curves from the drawn line. Typical, not a bound."
 
 [param.c_dc_50v]
+reviewed = "kb1lqc 2026-12-29 accb40e8332e"
 name       = "Capacitance change at 50 V DC (curve)"
 symbol     = "dC/C"
 kind       = "electrical"
@@ -204,6 +215,7 @@ curve      = true
 note       = "Read by eda.extract.curves from the drawn line. Typical, not a bound."
 
 [param.c_dc_65v]
+reviewed = "kb1lqc 2026-12-29 bf59e2e98469"
 name       = "Capacitance change at 65 V DC (curve)"
 symbol     = "dC/C"
 kind       = "electrical"
@@ -216,6 +228,7 @@ curve      = true
 note       = "Read by eda.extract.curves from the drawn line. Typical, not a bound."
 
 [param.t_rise_1a]
+reviewed = "kb1lqc 2026-12-29 872fa2d609ab"
 name       = "Self-heating at 1 A rms and 1 MHz (curve)"
 symbol     = "dT"
 kind       = "thermal"
@@ -228,6 +241,7 @@ curve      = true
 note       = "The highest of the three lines (100 kHz red, 500 kHz blue, 1 MHz green), so it reads high at a lower frequency. Typical, not a bound."
 
 [param.t_rise_1a5]
+reviewed = "kb1lqc 2026-12-29 5591568ea32b"
 name       = "Self-heating at 1.5 A rms and 1 MHz (curve)"
 symbol     = "dT"
 kind       = "thermal"
@@ -240,6 +254,7 @@ curve      = true
 note       = "The highest of the three lines (100 kHz red, 500 kHz blue, 1 MHz green), so it reads high at a lower frequency. Typical, not a bound."
 
 [param.t_rise_2a]
+reviewed = "kb1lqc 2026-12-29 7b273ee3371a"
 name       = "Self-heating at 2 A rms and 1 MHz (curve)"
 symbol     = "dT"
 kind       = "thermal"
@@ -252,6 +267,7 @@ curve      = true
 note       = "The highest of the three lines (100 kHz red, 500 kHz blue, 1 MHz green), so it reads high at a lower frequency. Typical, not a bound."
 
 [param.t_rise_max]
+reviewed = "kb1lqc 2026-12-29 68bfac02e6bf"
 name       = "Highest self-heating at the surface"
 symbol     = ""
 kind       = "rec_op"
@@ -259,7 +275,7 @@ scope      = "na"
 max        = 20
 unit       = "degC"
 conditions = "AC or pulse load; the surface stays below the maximum operating temperature too"
-cite       = "DS p.11 (0900766b815e1023.pdf), 11. Caution, 2-1 2), below 20 degC"
+cite       = "DS PDF p.11 (0900766b815e1023.pdf), 11. Caution, 2-1 2), below 20 degC"
 unchecked  = "depends on the ripple current, not a DC net voltage; owner: module"
 note       = "Printed page 10, from the commercial grade specification C-MEGA-d of the same CKG series."
 
@@ -271,7 +287,7 @@ scope      = "na"
 max        = 250
 unit       = "degC"
 conditions = "at the metal cap surface; reflow soldering only"
-cite       = "DS p.10 (0900766b815e1023.pdf), 10. Soldering condition, 250 degC or less"
+cite       = "DS PDF p.10 (0900766b815e1023.pdf), 10. Soldering condition, 250 degC or less"
 unchecked  = "assembly, not a net voltage: above it the solder joint of the metal frame may melt; owner: assembly"
 note       = "Also p.16, 5-2 3). From the commercial grade specification C-MEGA-d of the same CKG series."
 
@@ -283,7 +299,7 @@ scope      = "na"
 text       = "The capacitors have aging in the capacitance: no rate printed"
 unit       = ""
 conditions = ""
-cite       = "DS p.20 (0900766b815e1023.pdf), 11. Caution, 10 Capacitance aging"
+cite       = "DS PDF p.20 (0900766b815e1023.pdf), 11. Caution, 10 Capacitance aging"
 note       = "From the commercial grade specification C-MEGA-d of the same CKG series. Open item: ask TDK for the rate."
 
 [param.land_a]
@@ -295,7 +311,7 @@ min        = 3.9
 max        = 4.3
 unit       = "mm"
 conditions = "Reflow soldering, CKG57N"
-cite       = "DS p.12 (0900766b815e1023.pdf), 3 Designing P.C. board, 3) recommended land dimensions, CKG57N, A"
+cite       = "DS PDF p.12 (0900766b815e1023.pdf), 3 Designing P.C. board, 3) recommended land dimensions, CKG57N, A"
 note       = "Printed page 11, from the commercial grade specification C-MEGA-d; the case size CKG57N is the same."
 
 [param.land_b]
@@ -307,7 +323,7 @@ min        = 1.5
 max        = 2.0
 unit       = "mm"
 conditions = "Reflow soldering, CKG57N"
-cite       = "DS p.12 (0900766b815e1023.pdf), 3 Designing P.C. board, 3) recommended land dimensions, CKG57N, B"
+cite       = "DS PDF p.12 (0900766b815e1023.pdf), 3 Designing P.C. board, 3) recommended land dimensions, CKG57N, B"
 note       = "Printed page 11, from the commercial grade specification C-MEGA-d; the case size CKG57N is the same."
 
 [param.land_c]
@@ -319,7 +335,7 @@ min        = 4.5
 max        = 5.0
 unit       = "mm"
 conditions = "Reflow soldering, CKG57N"
-cite       = "DS p.12 (0900766b815e1023.pdf), 3 Designing P.C. board, 3) recommended land dimensions, CKG57N, C"
+cite       = "DS PDF p.12 (0900766b815e1023.pdf), 3 Designing P.C. board, 3) recommended land dimensions, CKG57N, C"
 note       = "Printed page 11, from the commercial grade specification C-MEGA-d; the case size CKG57N is the same."
 
 [param.length]
@@ -386,3 +402,9 @@ draw = "stacked_frame"
 [sources]
 "0900766b815e1023.pdf" = { url = "https://nonprod.docs.rs-online.com/98f0/0900766b815e1023.pdf", sha256 = "e7d3bbd2a1c74ec023a17aba666ca849eb1463e9145b5d363b0b92bcaa6c504c" }
 "mlcc_automotive_megacap_en.pdf" = { url = "https://product.tdk.com/system/files/dam/doc/product/capacitor/ceramic/mlcc/catalog/mlcc_automotive_megacap_en.pdf", sha256 = "0d908790222b7e64d9f878c7dabf0ab9db1d36e41d9cbdf5254537285ab44919" }
+
+[pins]
+reviewed = "kb1lqc 2026-12-29 a17a37fd68cf"
+
+[footprint]
+reviewed = "kb1lqc 2026-12-29 841c651d3737"

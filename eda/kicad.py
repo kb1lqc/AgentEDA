@@ -19,6 +19,7 @@
 import copy
 import re
 import shutil
+import math
 import statistics
 import sys
 from pathlib import Path
@@ -125,7 +126,7 @@ def symbol_version(path):
 #   pad_gap     edge-to-edge of adjacent pads in a row (pitch - pad_w)
 #   pad_w       signal pad size along the row (the short side)
 #   pad_w_wide  the same of the wider pads, when some pads of the rows are wider than the rest and as long
-#   outer_len   one row, or rows of two pads each: outer edge of the first pad of a row to outer edge of its last (max - min + pad_w)
+#   outer_len   one row, rows of two pads each, or four equal rows: outer edge of the first pad of a row to outer edge of its last (max - min + pad_w)
 #   pad_l       signal pad size across the row (the long side)
 #   row_span    centre-to-centre of opposite rows
 #   row_gap     inner edge-to-edge of opposite rows (row_span - pad_l)
@@ -159,9 +160,17 @@ def symbol_version(path):
 # (a gap of a whole number of pitches is a position left without a pad: reported as a note, never a DIFF) and one row
 # span, plus the Kelvin case (4 pads: two large force pads and two small sense pads, point symmetric, each sense pad
 # flush with the force pad outer edge of its end); anything else is reported as not supported by v1 and leaves the state UNCHECKED.
+# A four-sided package may also have four corner pads of their own size (TI's WQFN-FCRLF: corner_w, corner_l, and their centres
+# corner_x, corner_y: TI's corner pad is an L whose two legs lie on the lines of the end row and of the side column; TI
+# dimensions those lines, measured on the pad's outline, and counts the legs with the signal pads in its pad width, "24X
+# (0.25)": corner_leg, checked against the pad_w rows unless mapped itself), side rows at different distances from the origin (col_x, row_y in place of row_span), and
+# pads placed at uneven steps: along_x and along_y are the distances from the origin of the pad centres along the rows (a set,
+# as TI prints them, "2X 0.55"), and stand in for pitch. ep_x and ep_y are the exposed pad's centre from the origin.
 
 QUANTITIES = ("pad_count", "positions", "row1_pos", "ep_far", "pitch", "pad_gap", "pad_w", "pad_w_wide", "pad_l", "outer_len", "row_span", "row_gap", "row_outer",
-              "ep_w", "ep_l", "force_len", "force_gap", "sense_len", "sense_wid", "fs_gap", "end_span")
+              "ep_w", "ep_l", "force_len", "force_gap", "sense_len", "sense_wid", "fs_gap", "end_span",
+              "corner_w", "corner_l", "corner_x", "corner_y", "corner_leg", "col_x", "row_y", "along_x", "along_y", "ep_x", "ep_y")
+SETS = ("along_x", "along_y")  # measured as a set of distances; its [land] rows together must give the same set
 KELVIN_QUANTITIES = ("pad_count", "force_len", "force_gap", "sense_len", "sense_wid", "fs_gap", "end_span")
 # DESIGN CHOICE: 0.01 mm, the resolution a datasheet land drawing prints and vendor files round to.
 DEFAULT_TOL_MM = 0.01
@@ -224,6 +233,29 @@ def pads(path):
     return out
 
 
+def pad_outlines(path):
+    """[polygon or None] for the pads of pads(path), in the same order: a custom pad drawn as one filled polygon (gr_poly) gives
+    its corners in board mm (anchor and rotation applied, y down); any other pad None (it is its rectangle)."""
+    out = []
+    for pad in find_all(read(path), "pad"):
+        if len(pad) < 2 or pad[1] == "":
+            continue
+        at = next((c for c in pad if isinstance(c, list) and c and c[0] == "at"), None)
+        size = next((c for c in pad if isinstance(c, list) and c and c[0] == "size"), None)
+        if not at or not size or len(at) < 3 or len(size) < 3:
+            continue
+        prims = next((c for c in pad if isinstance(c, list) and c and c[0] == "primitives"), None) or []
+        polys = [g for g in prims if isinstance(g, list) and g and g[0] == "gr_poly"]
+        if len(pad) < 4 or pad[3] != "custom" or len(polys) != 1 or len(prims) != 2:
+            out.append(None)
+            continue
+        x, y = float(at[1]), float(at[2])
+        q = round((float(at[3]) if len(at) > 3 else 0.0) / 90) % 4
+        turn = {0: lambda a, b: (a, b), 1: lambda a, b: (b, -a), 2: lambda a, b: (-a, -b), 3: lambda a, b: (-b, a)}[q]
+        out.append([(round(x + u, 6), round(y + v, 6)) for u, v in (turn(float(c[1]), float(c[2])) for c in find_all(polys[0], "xy"))])
+    return out
+
+
 def pad_radii(path):
     """[corner radius in mm] for the pads of pads(path), in the same order: roundrect = roundrect_rratio x the shorter
     side (KiCad's default ratio 0.25 when the file gives none), circle and oval = half the shorter side, else 0."""
@@ -244,6 +276,117 @@ def pad_radii(path):
             out.append(short / 2)
         else:
             out.append(0.0)
+    return out
+
+
+def _circle_radius(a, b, c):
+    """Radius of the circle through three points, None when they are on a line."""
+    ab, bc, ca = math.dist(a, b), math.dist(b, c), math.dist(c, a)
+    cross = abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]))
+    return ab * bc * ca / (2 * cross) if cross > 1e-12 else None
+
+
+def _on_circle(a, b, c, radius, toward):
+    """The point of the circle through a, b, c (of that radius) in the direction of the point toward from its centre."""
+    d = 2 * ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]))
+    u, v = ((q[0] - a[0]) ** 2 + (q[1] - a[1]) ** 2 for q in (b, c))
+    o = (a[0] + ((c[1] - a[1]) * u - (b[1] - a[1]) * v) / d, a[1] + ((b[0] - a[0]) * v - (c[0] - a[0]) * u) / d)
+    s = radius / math.dist(o, toward)
+    return o[0] + (toward[0] - o[0]) * s, o[1] + (toward[1] - o[1]) * s
+
+
+def _outline_arcs(poly):
+    """[(radius, (x, y) of the arc's midpoint)] of every arc drawn in a polygon: a run of at least 3 edges of one length that turn the same way by one small
+    angle (1 to 30 degrees), fitted with the circle through its first, middle and last point."""
+    n = len(poly)
+    edge = lambda i: (poly[(i + 1) % n][0] - poly[i % n][0], poly[(i + 1) % n][1] - poly[i % n][1])  # noqa: E731
+    first = max(range(n), key=lambda i: math.hypot(*edge(i)))           # the longest edge: no arc wraps past it
+    runs, run, last = [], [first], 0.0
+    for i in range(first + 1, first + n):
+        a, b = edge(i - 1), edge(i)
+        la, lb = math.hypot(*a), math.hypot(*b)
+        turn = math.degrees(math.atan2(a[0] * b[1] - a[1] * b[0], a[0] * b[0] + a[1] * b[1]))
+        joins = abs(la - lb) <= 0.15 * max(la, lb) and 1 < abs(turn) < 30 \
+            and (len(run) == 1 or (turn * last > 0 and abs(turn - last) <= 0.3 * abs(last)))
+        if joins:
+            run.append(i)
+        else:
+            runs.append(run)
+            run = [i]
+        last = turn
+    out = []
+    for r in runs + [run]:
+        if len(r) >= 3:
+            pts = [poly[i % n] for i in r + [r[-1] + 1]]
+            radius = _circle_radius(pts[0], pts[len(pts) // 2], pts[-1])
+            if radius:
+                m = len(pts) // 2                                  # the middle vertex, or the middle of the middle edge
+                mid = pts[m] if len(pts) % 2 else ((pts[m - 1][0] + pts[m][0]) / 2, (pts[m - 1][1] + pts[m][1]) / 2)
+                out.append((radius, _on_circle(pts[0], pts[m], pts[-1], radius, mid)))
+    return out
+
+
+def pad_arcs(path):
+    """[[(radius to 0.001 mm, (x, y) of the arc's midpoint in board mm)]] for the pads of pads(path), in the same order, one
+    entry per arc: the arcs of a custom pad's outline, else the four corners of a pad with a corner radius (pad_radii). A sharp
+    corner gives nothing."""
+    out = []
+    for (_, x, y, w, h), o, own in zip(pads(path), pad_outlines(path), pad_radii(path)):
+        if o:
+            arcs = _outline_arcs(o)
+        else:
+            d = own * math.sqrt(0.5)
+            arcs = [(own, (x + sx * (w / 2 - own + d), y + sy * (h / 2 - own + d))) for sx in (-1, 1) for sy in (-1, 1)]
+        out.append([(round(r, 3), p) for r, p in arcs if round(r, 3) > 0])
+    return out
+
+
+def arc_radii(path):
+    """[sorted distinct corner and arc radii in mm, to 0.001] for the pads of pads(path), in the same order: the arcs of a
+    custom pad's outline, else the pad's own corner radius (pad_radii). A sharp corner gives nothing."""
+    return [sorted({r for r, _ in arcs}) for arcs in pad_arcs(path)]
+
+
+def _corners(sig, tol=DEFAULT_TOL_MM):
+    """(corner pads, the rest) when four signal pads of one size, unlike every other, sit at the four corners mirrored about
+    the origin (TI's WQFN-FCRLF); None otherwise."""
+    sizes = {}
+    for p in sig:
+        sizes.setdefault((round(p[3], 4), round(p[4], 4)), []).append(p)
+    four = [v for v in sizes.values() if len(v) == 4]
+    if len(sizes) < 2 or len(four) != 1 or len(sig) < 8:
+        return None
+    c = four[0]
+    ax, ay = {round(abs(p[1]), 4) for p in c}, {round(abs(p[2]), 4) for p in c}
+    if max(ax) - min(ax) > tol or max(ay) - min(ay) > tol or {(p[1] > 0, p[2] > 0) for p in c} != {(a, b) for a in (0, 1) for b in (0, 1)}:
+        return None
+    if any(abs(q[1]) > max(ax) + tol or abs(q[2]) > max(ay) + tol for q in sig if q not in c and abs(q[1]) > min(ax) and abs(q[2]) > min(ay)):
+        return None
+    return c, [p for p in sig if p not in c]
+
+
+def _legs(poly, box):
+    """((x centre, width) of the leg that runs along y, (y centre, height) of the leg that runs along x) of an L-shaped corner
+    pad, cut a quarter of the way in from each leg's outer end; None when a cut does not cross the copper once."""
+    _, x, y, w, h = box
+    sx, sy = (1 if x > 0 else -1), (1 if y > 0 else -1)
+    edges = list(zip(poly, poly[1:] + poly[:1]))
+
+    def cut(i, at):  # the copper's span across the line coordinate[i] = at
+        j = 1 - i
+        hits = [a[j] + (b[j] - a[j]) * (at - a[i]) / (b[i] - a[i]) for a, b in edges if (a[i] - at) * (b[i] - at) < 0]
+        return ((min(hits) + max(hits)) / 2, max(hits) - min(hits)) if len(hits) == 2 else None
+    along_y, along_x = cut(1, y + sy * h / 2 - sy * h / 4), cut(0, x + sx * w / 2 - sx * w / 4)
+    return (along_y, along_x) if along_y and along_x else None
+
+
+def _corner_lines(c, outline, w):
+    """[(x of the leg along y, y of the leg along x, leg widths or None)] of the corner pads: measured on the outline of an
+    L-shaped pad, else the pad's own centre (a rectangle)."""
+    out = []
+    for p in c:
+        legs = _legs(outline[id(p)], p) if outline.get(id(p)) else None
+        out.append((legs[0][0], legs[1][0], (legs[0][1], legs[1][1])) if legs else (p[1], p[2], None))
     return out
 
 
@@ -326,6 +469,7 @@ def measure(path, tol=DEFAULT_TOL_MM):
     ps = pads(path)
     if not ps:
         return {}, ["no numbered pads"]
+    outline = {id(p): o for p, o in zip(ps, pad_outlines(path)) if o}
     kelvin = _kelvin(ps, tol)
     if kelvin:
         return kelvin
@@ -339,6 +483,19 @@ def measure(path, tol=DEFAULT_TOL_MM):
     dims = {"pad_count": len(ps)}
     if ep:
         dims["ep_w"], dims["ep_l"] = ep[3], ep[4]
+        dims["ep_x"], dims["ep_y"] = round(abs(ep[1]), 4), round(abs(ep[2]), 4)
+    corners = _corners(sig, tol)
+    if corners:
+        c, sig = corners
+        dims["corner_w"], dims["corner_l"] = c[0][3], c[0][4]
+        lines = _corner_lines(c, outline, None)
+        xs, ys = {round(abs(a), 4) for a, _, _ in lines}, {round(abs(b), 4) for _, b, _ in lines}
+        legs = {round(v, 4) for *_, lg in lines if lg for v in lg}
+        if len(xs) > 1 or len(ys) > 1 or len(legs) > 1 or any(lg is None for *_, lg in lines) and legs:
+            return dims, [f"corner pads not alike: leg lines x {sorted(xs)}, y {sorted(ys)}, leg widths {sorted(legs)}"]
+        dims["corner_x"], dims["corner_y"] = xs.pop(), ys.pop()
+        if legs:
+            dims["corner_leg"] = legs.pop()
     rows = _rows(sig)
     if rows is None:
         return dims, ["square signal pads; v1 cannot tell the row direction"]
@@ -371,27 +528,38 @@ def measure(path, tol=DEFAULT_TOL_MM):
         ms = sorted(members, key=lambda m: m[1] if d == "h" else m[2])
         coords = [m[1] if d == "h" else m[2] for m in ms]
         steps += [(round(b - a, 4), ms[i][0], ms[i + 1][0]) for i, (a, b) in enumerate(zip(coords, coords[1:]))]
-    positions = len(sig)
+    positions = len(sig) + (4 if corners else 0)
     if steps:
         pitch = min(s for s, _, _ in steps)
         # DESIGN CHOICE: a gap of a whole number of pitches (within tol) is a position left without a pad (TI's DGX0019A:
-        # pin 16 removed for creepage); any other step is a non-uniform pitch, not supported.
+        # pin 16 removed for creepage); any other step is a non-uniform pitch, supported only beside corner pads (along_x, along_y).
         odd = sorted({s for s, _, _ in steps if abs(s / pitch - round(s / pitch)) * pitch > tol + _EPS})
+        for d, q in (("h", "along_x"), ("v", "along_y")) if corners else ():
+            got = {round(abs(m[1] if d == "h" else m[2]), 4) for dd, _, ms in rows if dd == d for m in ms}
+            if got:
+                dims[q] = tuple(sorted(got))
         if odd:
-            return dims, [f"signal pad pitch not uniform: {sorted({pitch, *odd})}"]
+            if not corners:
+                return dims, [f"signal pad pitch not uniform: {sorted({pitch, *odd})}"]
+            dims["uneven"] = sorted({pitch, *odd})  # land_check asks for along_x and along_y in its place
+            steps = []
         for s, a, b in steps:
             n = round(s / pitch)
             if n > 1:
                 positions += n - 1
                 lo, hi = sorted((a, b), key=lambda t: (len(t), t))
                 dims.setdefault("empty", []).append(f"{n - 1} between pads {lo} and {hi}")
-        dims["pitch"] = pitch
-        dims["pad_gap"] = round(dims["pitch"] - dims["pad_w"], 4)
+        if "uneven" not in dims:
+            dims["pitch"] = pitch
+            dims["pad_gap"] = round(dims["pitch"] - dims["pad_w"], 4)
     dims["positions"] = positions
     spans = {}
     for d, k, _ in rows:
         spans.setdefault(d, []).append(k)
     span = {round(max(v) - min(v), 4) for v in spans.values() if len(v) > 1}
+    if len(span) > 1 and corners and all(len(v) == 2 and abs(v[0] + v[1]) < tol for v in spans.values()):
+        dims["col_x"], dims["row_y"] = round(abs(spans["v"][0]), 4), round(abs(spans["h"][0]), 4)
+        return dims, []
     if len(span) > 1:
         return dims, [f"row spans differ by side: {sorted(span)}"]
     if span:
@@ -402,6 +570,11 @@ def measure(path, tol=DEFAULT_TOL_MM):
         d, _, members = rows[0]
         coords = [m[1] if d == "h" else m[2] for m in members]
         dims["outer_len"] = round(max(coords) - min(coords) + dims["pad_w"], 4)
+    elif len(rows) == 4 and "pad_w_wide" not in dims:      # a four-sided package: its land drawing prints one length for every row
+        ends = [[m[1] if d == "h" else m[2] for m in ms] for d, _, ms in rows]
+        lengths = {round(max(c) - min(c) + dims["pad_w"], 4) for c in ends}
+        if len(lengths) == 1:
+            dims["outer_len"] = lengths.pop()
     return dims, []
 
 
@@ -421,6 +594,14 @@ def _passes(t, got, tol):
     return abs(want - got) <= tol + _EPS, f"{want:g} +/- {tol:g}"
 
 
+def _set_passes(rows, got, tol):
+    """(ok, wanted text) for a set quantity: every measured distance matches one row's typ and every row matches one distance."""
+    want = sorted(float(t["typ"]) for t in rows if "typ" in t)
+    ok = len(want) == len(rows) and all(any(abs(w - g) <= tol + _EPS for g in got) for w in want) \
+        and all(any(abs(w - g) <= tol + _EPS for w in want) for g in got)
+    return ok, ", ".join(f"{w:g}" for w in want)
+
+
 def land_table(folder, data):
     """[(quantity, row keys, datasheet text, footprint value or None, verdict)]: every quantity the footprint measures
     or [land] maps, the footprint's value beside the mapped datasheet row's, for the engineer to read side by side.
@@ -435,9 +616,13 @@ def land_table(folder, data):
     out = []
     for q in QUANTITIES:
         got = dims.get(q)
+        keys = mapping.get(q, []) or (mapping.get("pad_w", []) if q == "corner_leg" and got is not None else [])  # TI counts the legs in its pad width
+        if q in SETS and isinstance(got, tuple):
+            ok, want = _set_passes([params.get(k) or {} for k in keys], got, tol) if keys else (True, "-")
+            out.append((q, keys, want, ", ".join(f"{v:g}" for v in got), ("OK" if ok else "DIFF") if keys else "-"))
+            continue
         if not isinstance(got, (int, float)) or isinstance(got, bool):
             got = None
-        keys = mapping.get(q, [])
         if got is None and not keys:
             continue
         wants, ok = [], True
@@ -469,10 +654,10 @@ def printed(data, path):
     return out
 
 
-def land_dims(pads, wanted):
+def land_dims(pads, wanted, outlines=None):
     """[(kind, (x0, y0), (x1, y1), label, side)] of the wanted quantities {quantity: letter} on these pads: the same distances the
     maker's drawing shows, measured from the footprint. kind 'h' runs along x, 'v' along y; side is "near" (above, left) or "far". A
-    quantity that cannot be placed on the pads is left out."""
+    quantity that cannot be placed on the pads is left out. outlines (pad_outlines, same order) gives the legs of L-shaped corner pads."""
     sig = [p for p in pads if p[3] * p[4] < EP_AREA_RATIO * statistics.median(w * h for *_, w, h in pads)]
     ep = next((p for p in pads if p not in sig), None)
     top, left = min(p[2] - p[4] / 2 for p in pads), min(p[1] - p[3] / 2 for p in pads)
@@ -513,9 +698,38 @@ def land_dims(pads, wanted):
         for q, kind in (("ep_w", "h"), ("ep_l", "v")):
             if q in wanted:
                 add(q, kind, edge(ep, kind, -1), edge(ep, kind, 1), ep, ep, side="far")
+        for q, kind, i in (("ep_x", "h", 1), ("ep_y", "v", 2)):
+            if q in wanted and abs(ep[i]) > _EPS:
+                add(q, kind, 0, ep[i], ep, ep, side="far")
+    corners = _corners(sig)
+    if corners:
+        c, sig = corners
+        k = min(c, key=lambda m: (m[2], m[1]))               # the top left corner pad
+        lx, ly, legs = _corner_lines([k], {id(p): o for p, o in zip(pads, outlines or []) if o}, None)[0]
+        for q, kind, a, b in (("corner_w", "h", edge(k, "h", -1), edge(k, "h", 1)), ("corner_l", "v", edge(k, "v", -1), edge(k, "v", 1)),
+                              ("corner_x", "h", 0, lx), ("corner_y", "v", 0, ly)):
+            if q in wanted:
+                add(q, kind, a, b, k, k, 4 if q in ("corner_w", "corner_l") else 0)
     rows = _rows(sig)
     if not rows:
         return out
+    if corners:
+        first = min((r for r in rows if r[0] == "h"), key=lambda r: r[1], default=None)    # pads placed from the origin, as TI prints them
+        side = min((r for r in rows if r[0] == "v"), key=lambda r: r[1], default=None)
+        if first and "row_y" in wanted:
+            m = min(first[2], key=lambda m: m[1])
+            add("row_y", "v", 0, m[2], m, m)
+        if side and "col_x" in wanted:
+            m = min(side[2], key=lambda m: m[2])
+            add("col_x", "h", 0, m[1], m, m)
+        for q, r, i in (("along_x", first, 1), ("along_y", side, 2)):
+            if q not in wanted or not r:
+                continue
+            every = [m for d, _, ms in rows if d == r[0] for m in ms]
+            for v in sorted({round(abs(m[i]), 4) for m in r[2]}):
+                if v > _EPS:
+                    m = min((m for m in r[2] if abs(abs(m[i]) - v) < _EPS), key=lambda m: m[i])
+                    add(q, "h" if i == 1 else "v", 0, m[i], m, m, sum(abs(abs(e[i]) - v) < _EPS for e in every))
     one = next((r for r in rows if any(p[0] == "1" for p in r[2])), rows[0])
     al, ac = ("h", "v") if one[0] == "h" else ("v", "h")
     i, j = (1, 2) if al == "h" else (2, 1)
@@ -526,7 +740,8 @@ def land_dims(pads, wanted):
     steps = [(b[i] - a[i], a, b) for a, b in zip(line, line[1:])]
     _, a, b = min(steps, key=lambda s: round(s[0], 4)) if steps else (0, None, None)
     if "pad_w" in wanted:
-        add("pad_w", al, edge(p, al, -1), edge(p, al, 1), p, p, len(sig))
+        legs_too = corners and legs and all(abs(v - p[i + 2]) < _EPS for v in legs)   # TI counts the corner legs with the pads
+        add("pad_w", al, edge(p, al, -1), edge(p, al, 1), p, p, len(sig) + (2 * len(corners[0]) if legs_too else 0))
     if "pad_w_wide" in wanted:
         wide = max(sig, key=lambda m: min(m[3], m[4]))
         add("pad_w_wide", al, edge(wide, al, -1), edge(wide, al, 1), wide, wide)
@@ -592,6 +807,12 @@ def land_check(folder, data):
         need.append(("pad_w_wide",))
     if "ep_w" in dims:
         need += [("ep_w",), ("ep_l",)]
+    if "uneven" in dims or "corner_w" in dims:             # beside corner pads the drawing places each pad from the origin
+        need = [n for n in need if n != ("pitch", "pad_gap")] + [(q,) for q in SETS if q in dims]
+    if "corner_w" in dims:
+        need += [(q,) for q in ("corner_w", "corner_l", "corner_x", "corner_y")]
+    if "col_x" in dims:
+        need += [("col_x",), ("row_y",)]
     missing = [" or ".join(n) for n in need if not any(q in mapping for q in n)]
     if missing:
         return UNCHECKED, ["[land] map incomplete: " + ", ".join(missing)]
@@ -601,10 +822,20 @@ def land_check(folder, data):
         if got is None:
             diffs.append(f"{q} ({', '.join(ks)}): the footprint has none")
             continue
+        if q in SETS:
+            ok, want = _set_passes([params[k] for k in ks], got, tol)
+            if not ok:
+                diffs.append(f"{q} ({', '.join(ks)}): datasheet {want}, footprint {', '.join(f'{v:g}' for v in got)}")
+            continue
         for k in ks:
             ok, want = _passes(params[k], got, 0 if q in UNITLESS else tol)
             if not ok:
                 diffs.append(f"{q} ({k}): datasheet {want}, footprint {got:g}")
+    if "corner_leg" in dims and "corner_leg" not in mapping and "pad_w" in mapping:   # TI counts the legs in its pad width
+        for k in mapping["pad_w"]:
+            ok, want = _passes(params[k], dims["corner_leg"], tol)
+            if not ok:
+                diffs.append(f"corner_leg ({k}): datasheet {want}, footprint {dims['corner_leg']:g}")
     if diffs:
         return DIFF, diffs
     return VERIFIED, [f"note: position without a pad, {e}" for e in dims.get("empty", [])]

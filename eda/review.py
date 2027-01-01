@@ -6,6 +6,15 @@
         per part (rank 2); --unused lists them row by row. --all lists every row, reviewed ones too.
         --block / --board limit it to the parts those use. A block's requirements come first
         (`R | <Block>:<REQ-ID> | <state> | - | requirement: <statement>`): releasing a block needs each reviewed.
+    python -m eda.review next
+        The next review batch in the order of docs/review_queue.toml: the first item with anything due (a part's pins,
+        footprint, then rows an analysis uses; a block's parts, then its requirements five at a time), the command that
+        shows the batch, the item's `raise` lines, the `who` login and what is left in the queue.
+    python -m eda.review preflight [<Value>|<Block> ...]
+        Before a session (no argument: the queue's parts and blocks): fetch each part's PDFs, build the sheets of its
+        due rows and sort each into READY, LOOK (something for the engineer's eye, with the reason) or TOOL (a script
+        could not do it), and check a block's requirements and eda.counted. Full result in out/review/preflight.md.
+        Exit 1 on any TOOL, NEEDS UPLOAD or FAIL.
     python -m eda.review tables <Value> [<Value> ...]
         A part's parameter rows grouped by the datasheet table their cite names (a "(continued)" page joins its
         table): rows, review states, rows an analysis uses, the table_xcheck counts, how many rows a table mark
@@ -37,9 +46,19 @@
         <cite>`, then the picture paths. `<Value>:pins` shows the stored pins over the cited pin table page(s);
         `<Value>:footprint` a drawing of the footprint's pads (numbered, rounded corners, 1 mm scale bar) dimensioned
         in mm from the file with the dimensions and letters of the maker's own land drawing, a table of each beside its [land]
-        row, the land check and, with a [land] map, a close-up of the maker's drawing (its numbers outlined) and the cited page.
-    python -m eda.review mark <Ref> [<Ref> ...] [--who <login>]
-        The engineer's decision: run only for rows they named OK in chat (the permission prompt is their approval). Writes `reviewed = "<who> <YYYY-MM-DD> <hash12>"` over each row's current content.
+        row, the land check and, with a [land] map, a close-up of the maker's drawing (its numbers outlined), the cited page
+        and a table of every dimension that drawing prints, as printed, beside our value (OK, DIFF or not compared).
+        A picture is made only of something to compare with a page: a Ref with no page image is listed as NO PICTURE and
+        left out, and a block requirement is refused (`reqs` prints its table).
+    python -m eda.review reqs <Block> | <Block>:<REQ-ID> ...
+        Block requirements as one Markdown table for the chat: id, statement, limit, where the limit comes from (cite and
+        review state, or the design value's basis), worst margin and PASS or FAIL. A bare <Block> gives those not reviewed.
+        Then per requirement what the margin is made of (eda.buildup): every datasheet row and design value the analysis reads for it,
+        with cite, review state and basis, and its math from ANALYSIS.md.
+    python -m eda.review mark <Ref>@<hash12> [<Ref>@<hash12> ...] [--who <login>]
+        The engineer's decision: run only for rows they named OK in chat (the permission prompt is their approval). <hash12> is the row's hash
+        as `sheet`, `show`, `reqs` or `next` printed it. FAIL, writing nothing for any Ref, when one has no hash or the row's hash is now
+        another (it changed since it was shown). Writes `reviewed = "<who> <YYYY-MM-DD> <hash12>"` into each row.
         who: --who, else $AGENTEDA_WHO.
     python -m eda.review mark <Value> --table <title> --hash <hash12> [--who <login>]
         The engineer's decision on a whole table they named OK in chat, after `show --table`: marks each row of it,
@@ -50,7 +69,7 @@
 
 A Ref is "<Dir>:<key>": the part directory name (or a family's variant Value), and a [param] key, `pins` or
 `footprint` (a variant's own row: "<Variant>:<key>" or "<Dir>:variant.<Variant>.<key>"). "<Block>:<REQ-ID>" is a
-block requirement: `show` and `sheet` give the row, its limit resolved and its worst margin from the block's analysis;
+block requirement: `reqs` and `show` give the row, its limit resolved and its worst margin from the block's analysis;
 `mark` writes the mark into that [[req]] row of blocks/<Block>/requirements.toml.
 """
 
@@ -60,9 +79,14 @@ import os
 import re
 import subprocess
 import sys
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from . import fetch as F
 from .extract import ds_index as D
+from .extract import grid as G
+from .extract import pin_grid as PG
 from .extract import table_xcheck as T
 from .part import ROOT, block_parts, find, part_dirs, read_toml, review_rows, set_marks, variants_of
 
@@ -112,6 +136,15 @@ def used_scores(blocks=None):
     return scores
 
 
+_MARK_LINE = re.compile(rb"^[ \t]*reviewed[ \t]*=.*\n?", re.M)
+
+
+def _unmarked(f):
+    """A file's bytes without its review-mark lines: a mark changes no number, so it must not empty the score cache."""
+    data = f.read_bytes()
+    return _MARK_LINE.sub(b"", data) if f.suffix == ".toml" else data
+
+
 def block_scores(block_dir, report):
     """{ref: score} of one block. Kept in out/cache/scores/ under a hash of everything the analysis can read (the
     blocks, the parts and eda itself), so a change to any of them evaluates it again. Only this ranking is cached:
@@ -123,7 +156,7 @@ def block_scores(block_dir, report):
         h = hashlib.sha256(sys.version.encode())
         for top, pats in (("eda", ("*.py",)), ("blocks", ("*.py", "*.toml")), ("parts", ("*.toml", "*.py", "*.csv"))):
             for f in sorted(f for p in pats for f in (ROOT / top).rglob(p)):
-                h.update(f"{f.relative_to(ROOT)}\0".encode() + hashlib.sha256(f.read_bytes()).digest())
+                h.update(f"{f.relative_to(ROOT)}\0".encode() + hashlib.sha256(_unmarked(f)).digest())
         cache = ROOT / "out" / "cache" / "scores" / f"{block_dir.name}-{h.hexdigest()[:24]}.json"
         try:
             return json.loads(cache.read_text())
@@ -221,11 +254,15 @@ def block_dirs():
 
 
 def req_rows(block_dir):
-    """{id: {"state", "mark", "hash", "row"}} for a block's [[req]] rows; the hash is eda.part.row_hash of the row
-    as written (what eda.lc checks before a block is Released)."""
+    """{id: {"state", "mark", "hash", "row"}} for a block's [[req]] rows that take a review mark; the hash is eda.part.row_hash of
+    the row as written (what eda.lc checks before a block is Released). A check (kind = "check", eda.report) takes no mark and is
+    not here."""
     from .part import mark_state, row_hash
+    from .report import is_check
     out = {}
     for r in read_toml(Path(block_dir) / "requirements.toml").get("req", []):
+        if is_check(r):
+            continue
         h = row_hash(r)
         out[r["id"]] = {"state": mark_state(r.get("reviewed"), h), "mark": r.get("reviewed"), "hash": h, "row": r}
     return out
@@ -238,12 +275,25 @@ def req_ref(ref):
     d = ROOT / "blocks" / name
     if not name or not (d / "requirements.toml").is_file():
         return None
+    if rid not in req_rows(d) and any(r.get("id") == rid for r in read_toml(d / "requirements.toml").get("req", [])):
+        raise KeyError(f"{ref} is a check or specification (kind): it takes no review mark; the rows it reads are reviewed in their parts")
     if rid not in req_rows(d):
         raise KeyError(f"{ref}: no such requirement (ids: {', '.join(req_rows(d))})")
     return d, rid
 
 
 _EVAL = {}  # block dir -> eda.report.evaluate results, once per process
+
+
+def evaluated(block_dir):
+    """eda.report.evaluate(block_dir), once per process; the exception when the analysis cannot run (evidence too)."""
+    from . import report
+    if block_dir not in _EVAL:
+        try:
+            _EVAL[block_dir] = report.evaluate(block_dir)
+        except Exception as e:
+            _EVAL[block_dir] = e
+    return _EVAL[block_dir]
 
 
 def req_evidence(block_dir, rid):
@@ -274,12 +324,7 @@ def req_evidence(block_dir, rid):
         lines.append(f"limit: {lim} {r.get('unit', '')} (a number written in requirements.toml)")
     if not (block_dir / "analysis.py").is_file():
         return lines + ["analysis: no analysis.py: no margin"]
-    if block_dir not in _EVAL:
-        try:
-            _EVAL[block_dir] = report.evaluate(block_dir)
-        except Exception as e:  # an analysis that cannot run is evidence too
-            _EVAL[block_dir] = e
-    res = _EVAL[block_dir]
+    res = evaluated(block_dir)
     if isinstance(res, Exception):
         return lines + [f"analysis: FAILS to run: {type(res).__name__}: {res}"]
     x = next((q for q in res if q["id"] == rid), None)
@@ -302,6 +347,118 @@ def req_evidence(block_dir, rid):
     lines.append(f"library rows this block's analysis reads that are not reviewed: "
                  f"{', '.join(open_rows) if open_rows else 'none'}")
     return lines
+
+
+def req_cells(block_dir, rid):
+    """[id, statement, limit, limit source, worst margin, result] of one requirement, for the review table."""
+    from . import report
+    r = req_rows(block_dir)[rid]["row"]
+    lim, unit = r["limit"], r.get("unit", "")
+    value = f"{lim} {unit}"
+    if isinstance(lim, str) and lim.startswith("design:"):
+        topo = read_toml(block_dir / "topology.toml")
+        value = f"{topo.get('design', {}).get(lim[7:])} {unit}"
+        source = f"design value: {topo.get('basis', {}).get(lim[7:], 'no basis recorded')}"
+    elif isinstance(lim, str):
+        try:
+            folder, key = resolve(lim.rsplit(".", 1)[0])
+            row = review_rows(folder)[key]
+            source = f"{folder.name}, {row['cite']} ({row['state']})"
+        except KeyError as e:
+            source = f"NOT FOUND: {e.args[0]}"
+    else:
+        source = "a number in requirements.toml"
+    margin, result = "-", "no analysis"
+    if (block_dir / "analysis.py").is_file():
+        res = evaluated(block_dir)
+        x = None if isinstance(res, Exception) else next((q for q in res if q["id"] == rid), None)
+        if x:
+            value, margin = report.show(x, x["limit_si"]), report.show(x, x["margin"].min)
+            result = "PASS" if x["margin"].min >= 0 else "**FAIL**"
+        else:
+            result = f"analysis FAILS to run: {res}" if isinstance(res, Exception) else "no result"
+    return [rid, r.get("statement", ""), value, source, margin, result]
+
+
+def cmd_reqs(refs):
+    todo = []
+    for ref in refs:
+        d = ROOT / "blocks" / ref
+        try:
+            if ":" not in ref and (d / "requirements.toml").is_file():
+                todo += [(d, rid) for rid, r in req_rows(d).items() if r["state"] != "reviewed"]
+                continue
+            rq = req_ref(ref)
+        except KeyError as e:
+            print(f"FAIL: {e.args[0]}")
+            return 2
+        if not rq:
+            print(f"FAIL: {ref} is not a block or a block requirement")
+            return 2
+        todo.append(rq)
+    if not todo:
+        print("every requirement is reviewed")
+        return 0
+    print("| # | Requirement | What it checks | Limit | Limit from | Worst margin | Result | hash |")
+    print("|" + "---|" * 8)
+    for n, (d, rid) in enumerate(todo, 1):
+        cells = [n, *req_cells(d, rid), req_rows(d)[rid]["hash"][:12]]
+        print("| " + " | ".join(str(c).replace("|", "\\|") for c in cells) + " |")
+    shown = set()
+    for d, rid in todo:
+        print("\n".join(req_buildup(d, rid, shown)))
+    return 0
+
+
+def _short(conditions):
+    """A row's own conditions, without the table-wide header sentences a sheet repeats on every row."""
+    head = re.split(r";? (?:Limits apply|Unless otherwise|Typical values|Minimum and [Mm]aximum)", conditions)[0].strip("; ")
+    return head if len(head) <= 100 else head[:97] + "..."
+
+
+def req_buildup(block_dir, rid, shown):
+    """Lines: what a requirement's margin is made of (eda.buildup): its math, each datasheet row and each design value. `shown` holds the
+    ANALYSIS.md sections already printed."""
+    from . import buildup, report
+    f = block_dir / "analysis.py"
+    if not f.is_file():
+        return []
+    try:
+        rows, design, parts, written = buildup.inputs(report.load_analysis(block_dir), f.read_text(), report.fn_name(rid))
+    except Exception as e:  # an analysis that cannot run
+        return ["", f"## {rid}", f"analysis FAILS to run: {type(e).__name__}: {e}"]
+    topo = read_toml(block_dir / "topology.toml")
+    out = ["", f"## {rid}", "| Input | Value | Where it comes from |", "|---|---|---|"]
+    cells = [(f"{p.name} ({p.ref})", buildup.values(p) + (f"; {_short(p.conditions)}" if p.conditions else ""), f"{p.cite} ({p.review})")
+             for p in rows.values()]
+    cells += [(k, topo.get("design", {}).get(k), f"design value: {topo.get('basis', {}).get(k, 'no basis recorded')}") for k in design]
+    cells += [(p, "-", "a part read by a shared function: its rows are in component.toml") for p in parts]
+    cells += [(f"`{w}`", "-", "read while the code runs: look it up in analysis.py") for w in written]
+    out += ["| " + " | ".join(str(c).replace("|", "\\|").replace("\n", " ") for c in row) + " |" for row in cells]
+    _, _, limit, _, margin, result = req_cells(block_dir, rid)
+    out.append(f"total: worst margin {margin} against the limit {limit}: {result}")
+    open_rows = [p.ref for p in rows.values() if p.review != "reviewed"]
+    lim = req_rows(block_dir)[rid]["row"]["limit"]
+    if isinstance(lim, str) and not lim.startswith("design:"):
+        ref = lim.rsplit(".", 1)[0]
+        try:
+            folder, key = resolve(ref)
+            if review_rows(folder)[key]["state"] != "reviewed" and ref not in open_rows:
+                open_rows.append(f"{ref} (the limit)")
+        except KeyError:
+            open_rows.append(f"{ref} (the limit, not found)")
+    also = "; rows read only while the code runs, or through a shared function, are not counted here" if written or parts else ""
+    out.append(("datasheet rows not reviewed: " + ", ".join(open_rows) if open_rows else
+                f"every datasheet row above is reviewed ({len(rows)} of {len(rows)}), and so is a limit taken from a datasheet") + also)
+    section = buildup.math(block_dir, rid)
+    if not section:
+        out.append("math: no section in ANALYSIS.md; read the function in analysis.py")
+    elif section[0] in shown:
+        out.append(f"math: section {section[0]}, above")
+    else:
+        shown.add(section[0])
+        out += [f"math (ANALYSIS.md, {section[0]}):", section[1]]
+    return out
 
 
 def req_text(block_dir, rid):
@@ -593,6 +750,8 @@ def table_text(folder, key):
         _, v, k = key.split(".", 2)
         file, header = folder / "variants.toml", f"[variant.{v}.param.{k}]"
     lines = file.read_text(encoding="utf-8").split("\n")
+    if header not in lines and key.startswith("variant."):
+        header = f'[variant."{v}".param.{k}]'               # a variant name with a dash is quoted in TOML
     i = lines.index(header)
     end = next((j for j in range(i + 1, len(lines)) if lines[j].startswith("[")), len(lines))
     return "\n".join(lines[i:end]).rstrip()
@@ -655,8 +814,14 @@ def slug(text):
 
 
 def fmt_values(t):
-    vals = " / ".join("-" if t.get(k) is None else str(t[k]) for k in ("min", "typ", "max"))
-    return f"{vals} {t.get('unit', '')}".strip()
+    """The stored limit as a person reads it: 'min / typ / max unit', a number stated against another pin with that pin ('VDD -0.4'),
+    and a limit stored as text ('0.7 x VDD', unit V) as that text."""
+    def one(k):
+        return "-" if t.get(k) is None else f"{t[k + '_ref']} {t[k]:+g}" if t.get(k + "_ref") else str(t[k])
+    if t.get("text") and all(t.get(k) is None for k in ("min", "typ", "max")):
+        return f"{t['text']}" + (f"   (unit {t['unit']})" if t.get("unit") else "")
+    vals = " / ".join(one(k) for k in ("min", "typ", "max"))
+    return f"{vals} {t.get('unit', '')}".strip() + (f"   {t['text']}" if t.get("text") else "")
 
 
 def cmd_show_table(name, title):
@@ -767,6 +932,9 @@ def row_page(folder, row):
         pn = hits[0] if len(hits) == 1 else None
         if not pi["printed"]:  # a sheet that prints no page numbers: its page n is PDF page n
             pn = int(m[2])
+        offsets = {p - n for p, n in pi["printed"].items()}
+        if not hits and len(offsets) == 1 and int(m[2]) + min(offsets) not in pi["printed"]:
+            pn = int(m[2]) + offsets.pop()  # a page that prints no number (TI's package pages) counts on from the numbered ones
     if not pn or not 1 <= pn <= len(pi["pages"]):
         return None, None, f"cited p.{m[2]} not found once in {pdf.name}"
     return pdf, pn, pi["printed"].get(pn)
@@ -787,12 +955,15 @@ def _num_tokens(v):
 
 def find_row_lines(lines, row):
     """The visual lines (T.y_lines of a page) that hold a row: [(index, line)] of the best score (ties kept), []
-    when none scores enough. A line scores 3 for the row's symbol (2 for the row's name instead) and 2 for each
-    stored number it prints; it needs 3, or 2 with two words of the cite's last part or the row's name."""
+    when none scores enough. A line scores 3 for the row's symbol (2 for the row's name instead), 3 for a part number the
+    cite names (a table with one line per part: "XAL6060-682ME_") and 2 for each stored number it prints; it needs 3, or 2
+    with two words of the cite's last part or the row's name."""
     sym = re.sub(r"\s+", "", T.norm_minus(row.get("symbol", ""))).lower()
     nums = set().union(*(_num_tokens(row.get(k)) for k in ("min", "typ", "max")))
     name = re.sub(r"\s+", " ", row.get("name", "").lower())
     hint = {x for x in re.split(r"[\s,()]+", (row.get("cite", "").split(",")[-1] + " " + name).lower()) if len(x) > 2}
+    parts = {w.strip("_").lower() for w in re.split(r"[\s,()]+", row.get("cite", ""))
+             if len(w) >= 6 and "-" in w and re.search(r"[A-Za-z]", w) and re.search(r"\d", w)}
     scored = []
     for i, ln in enumerate(lines):
         toks = [T.norm_minus(w[4].replace("\u2010", "-").replace("\u2011", "-")).strip(",;:") for w in ln["words"]]
@@ -802,6 +973,8 @@ def find_row_lines(lines, row):
             s += 3
         elif name and len(name) >= 8 and name.split(",")[0] in " ".join(toks).lower():
             s += 2
+        if parts and any(t.strip("_").lower() in parts for t in toks):
+            s += 3
         s += 2 * len({t for t in toks if t in nums or t.lstrip("+-") in nums})
         common = len({x.lower() for x in toks} & hint)
         if s >= 3 or (s >= 2 and common >= 2):  # words of the cite's last part and the row's name break ties
@@ -825,9 +998,46 @@ def header_line(lines, i):
     return None
 
 
-def row_crop(pdf, pn, row):
-    """(image, how) for one row: header strip and the row's line outlined, or the whole table / page."""
+TALL = 200  # points: a label cell taller than this (one symbol over half a page) does not set how much of the table is shown
+
+
+def cell_crop(pdf, pn, row):
+    """(image, how, hit) of a row in a fully ruled table: the header, then whole rows as far as the row's label cells reach, its value cells
+    outlined thick and its label cells thin; None when eda.extract.grid does not find the row's cells. hit: see row_crop."""
     from . import sheet as S
+    pages = pdf_info(pdf)["pages"]
+    page = pages[pn - 1]
+    rules = G.page_rules(str(pdf), pn)
+    at = rules and G.locate(row, [w for ln in page["lines"] for w in ln["words"]], page["lines"], rules, pages[pn - 2]["lines"] if pn > 1 else None)
+    if not at:
+        return None
+    x0, top, x1, _ = at["table"]["bbox"]
+    short = [c["box"] for c in at["values"] + at["labels"] if c["box"][3] - c["box"][1] <= TALL] or [c["box"] for c in at["values"]]
+    y0, y1 = min(b[1] for b in short), max(b[3] for b in short)
+    dpi, s, parts = 150, 150 / 72, []
+    if y0 - at["head"] <= 40:
+        y0 = top - 18                                          # the header is close: one piece, with the table's title
+    else:
+        parts.append(S.render(pdf, pn, (x0 - 4, top - 18, x1 + 4, at["head"] + 1), dpi))
+    img = S.render(pdf, pn, (x0 - 4, y0 - 1, x1 + 4, y1 + 1), dpi)
+    if not img:
+        return None
+    for cs, t in ((at["labels"], 1), (at["values"], 4)):
+        for c in cs:
+            b = c["box"]
+            S.outline(img, ((b[0] - x0 + 5) * s, (b[1] - y0 + 2) * s, (b[2] - x0 + 3) * s, (b[3] - y0) * s), t=t)
+    text = " / ".join(c["text"] for c in at["values"])
+    how = f"cell found: '{text}'" + (f"; DIFFERS from the stored {', '.join(at['differs'])}" if at["differs"] else "")
+    return S.stack(parts + [img], gap=3), how, {"found": "exact cell", "text": text, "differs": at["differs"], "more": False}
+
+
+def row_crop(pdf, pn, row):
+    """(image, how, hit) for one row: its cells in a ruled table, else header strip and the row's line outlined, or the whole table / page.
+    hit: {"found": exact cell / line / whole page / not found, "text": the cell or line, "differs": [keys a cell prints otherwise], "more"}."""
+    from . import sheet as S
+    found = cell_crop(pdf, pn, row)
+    if found:
+        return found
     pi = pdf_info(pdf)
     page = pi["pages"][pn - 1]
     want = re.sub(r"\s+", " ", row.get("cite", "").lower())
@@ -842,7 +1052,8 @@ def row_crop(pdf, pn, row):
         box = [x0, table[1], x1, min(page["h"], table[1] + 420)] if table else [0, 0, page["w"], page["h"]]
         img = S.render(pdf, pn, box, dpi=150 if table else 130)
         why = "row line not found" if not hits else f"{len(hits)} lines match equally"
-        return img, f"{why}; {'the table' if table else 'the whole page'} shown"
+        found = "not found" if not hits else "whole page"
+        return img, f"{why}; {'the table' if table else 'the whole page'} shown", {"found": found, "text": "", "differs": [], "more": bool(hits)}
     ids = [i for i, _ in hits]
     lh = max(ln["y1"] - ln["y0"] for _, ln in hits)
     # one whole visual line of context above and below, never a line cut in half
@@ -873,7 +1084,95 @@ def row_crop(pdf, pn, row):
     parts.append(img)
     text = " ".join(w[4] for w in hits[0][1]["words"])
     how = f"line found: '{text[:70]}'" + (f" (and {len(hits) - 1} more)" if len(hits) > 1 else "")
-    return S.stack(parts, gap=3), how
+    return S.stack(parts, gap=3), how, {"found": "line", "text": text, "differs": [], "more": len(hits) > 1}
+
+
+# a number that states a test condition: after "=", "<", ">" or "at" ("VIN = 12 V", "at 25 degC", "TA = -40 to 125 degC")
+_COND = re.compile(r"(?:[=<>\u2264\u2265]|(?<![A-Za-z])at(?![A-Za-z]))\s*(?:\u00b1\s*|[-+])?\d*\.?\d+"
+                   r"(?:\s*[A-Za-z\u00b0\u00b5\u03bc\u2126\u03a9\u2103]{0,4}\s*(?:to|\.\.)\s*[-+]?\d*\.?\d+)?", re.I)
+
+
+def _number_tokens(text):
+    """[(values, is in a test condition)] of the numbers a datasheet line or cell prints, in printed order: "1,000" is 1000, "4,04" is
+    4.04, a hyphen after a digit is a range and no sign, and a plus-minus number counts with both signs (the minus first)."""
+    t = T.norm_minus(text).replace("\u2010", "-").replace("\u2011", "-").replace("+/-", "\u00b1")
+    t = re.sub(r"(\d),(\d{3})(?!\d)", r"\1\2", t)
+    t = re.sub(r"(\d),(\d)", r"\1.\2", t)
+    spans = [m.span() for m in _COND.finditer(t)]
+    out = []
+    for m in re.finditer(r"(?<![A-Za-z_\d.])(\u00b1\s*|[-+])?(\d*\.?\d+)", t):
+        sign, v = (m[1] or "").strip(), float(m[2])
+        values = [-v, v] if sign == "\u00b1" else [-v if sign == "-" else v]
+        out.append((values, any(a <= m.start(2) < b for a, b in spans)))
+    return out
+
+
+def _printed_numbers(text):
+    """The numbers a datasheet line or cell prints, in printed order (_number_tokens)."""
+    return [v for values, _ in _number_tokens(text) for v in values]
+
+
+def _value_numbers(text, conditions):
+    """The printed numbers of a line without those that are test conditions: the ones in a condition pattern, and for each number of the
+    row's own conditions text the leftmost occurrence on the line not already taken."""
+    tokens = _number_tokens(text)
+    keep = [not cond for _, cond in tokens]
+    taken = [values for values, cond in tokens if cond]
+    for values, _ in _number_tokens(conditions):
+        had = next((x for x in taken if set(x) & set(values)), None)
+        if had is not None:
+            taken.remove(had)
+            continue
+        i = next((i for i, (x, _) in enumerate(tokens) if keep[i] and set(x) & set(values)), None)
+        if i is not None:
+            keep[i] = False
+    return [v for (values, _), k in zip(tokens, keep) if k for v in values]
+
+
+def _two_rows(symbol, text):
+    """True when the line prints the row's symbol twice as a label (not as a condition, "VIN = 12 V"): two rows share the line."""
+    sym = re.sub(r"\s+", "", symbol or "")
+    if len(sym) < 3:
+        return False
+    pat = r"(?<![A-Za-z0-9])" + r"\s*".join(map(re.escape, sym)) + r"(?![A-Za-z0-9_(])(?!\s*[=<>\u2264\u2265])"
+    return len(re.findall(pat, text, re.I)) > 1
+
+
+def row_match(row, hit):
+    """"OK", "DIFF (<keys>)" or "UNSURE: <why>" of a stored row's numbers against the numbers of what row_crop found, whatever the
+    cross-check says. UNSURE only when nothing exact was found, the line does not say which number is which, or it prints a stored
+    number only as a test condition."""
+    if hit["found"] not in ("exact cell", "line"):
+        return "UNSURE: row not located"
+    if hit["more"]:
+        return "UNSURE: several lines match"
+    if hit["found"] == "exact cell":
+        return f"DIFF ({', '.join(hit['differs'])})" if hit["differs"] else "OK"
+    if any(row.get(k + "_ref") for k in ("min", "typ", "max")):
+        return "UNSURE: stated against a pin"
+    nums = {k: float(row[k]) for k in ("min", "typ", "max") if isinstance(row.get(k), (int, float))}
+    squash = lambda t: re.sub(r"\s+", "", t).lower()  # noqa: E731
+    if not nums:
+        return "OK" if row.get("text") and squash(row["text"]) in squash(hit["text"]) else "UNSURE: no number to compare"
+    seen = _printed_numbers(hit["text"])
+    same = lambda a, b: abs(a - b) <= 1e-9 * max(1.0, abs(a))  # noqa: E731
+    differs = [k for k, v in nums.items() if not any(same(v, p) for p in seen)]
+    if differs:
+        return f"DIFF ({', '.join(differs)})"
+    seen = _value_numbers(hit["text"], str(row.get("conditions", "")))
+    if any(not any(same(v, p) for p in seen) for v in nums.values()):
+        return "UNSURE: number also a condition"
+    if _two_rows(row.get("symbol"), hit["text"]):
+        return "UNSURE: two rows on one line"
+    rest = iter(seen)
+    if not all(any(same(v, p) for p in rest) for v in nums.values()):
+        return "UNSURE: numbers not in min/typ/max order"
+    return "OK"
+
+
+def short_verdict(verdict, why):
+    """The xcheck column: AGREE, DISAGREE, UNSURE, "not independent", "not checked" or "-" (no page)."""
+    return next((s for s in ("not independent", "not checked") if verdict == "UNSURE" and why.startswith(s)), verdict)
 
 
 def region_crop(pdf, pn, cite, height=650):
@@ -891,50 +1190,176 @@ def region_crop(pdf, pn, cite, height=650):
 
 
 def sheet_row(folder, key):
-    """(label lines, image, how) of one [param] row."""
+    """(label lines, image, how, summary) of one [param] row; summary is ("row", ours, datasheet, match, xcheck, found)."""
     data = read_toml(folder / "component.toml")
     row = data.get("param", {}).get(key) or {}
     if key.startswith("variant."):
         _, v, k = key.split(".", 2)
         row = variants_of(folder)[v]["param"][k]
     pdf, pn, extra = row_page(folder, row)
+    why = ""
     if pdf is None:
-        img, how, verdict = None, extra, "-"
+        img, how, verdict, hit = None, extra, "-", {"found": "not found", "text": "", "differs": [], "more": False}
     else:
-        img, how = row_crop(pdf, pn, row)
+        img, how, hit = row_crop(pdf, pn, row)
         ck = (pdf, folder / "component.toml")
         if ck not in _CHECKS:
-            _CHECKS[ck] = {} if CITE_RE.match(row.get("cite", ""))[3] else \
-                {k: (s, w) for k, s, w in T.check_rows(str(pdf), str(folder / "component.toml"))[0]}
-        verdict = _CHECKS[ck].get(key, ("UNSURE", "not checked"))[0]
+            # the PDF the row's cite names (the datasheet or a second sheet): only rows that cite it are looked up here
+            _CHECKS[ck] = {k: (s, w) for k, s, w in T.check_rows(str(pdf), str(folder / "component.toml"))[0]}
+        verdict, why = _CHECKS[ck].get(key, ("UNSURE", "not checked"))
     label = [f"{folder.name}:{key}   {review_rows(folder)[key]['state']}   {row.get('name', '')}",
              f"stored: {fmt_values(row)}" + (f"   conditions: {row['conditions']}" if row.get("conditions") else ""),
-             f"{row.get('cite', '')}   xcheck: {verdict}"]
-    if not how.startswith("line found") or "more)" in how:
+             f"xcheck: {verdict}   {row.get('cite', '')}"]
+    if not how.startswith(("line found", "cell found")) or "more)" in how or "DIFFERS" in how:
         label.append(("NO CROP: " if not img else "NOTE: ") + how)
-    return label, img, how
+    return label, img, how, ("row", fmt_values(row), hit["text"] or "-", row_match(row, hit), short_verdict(verdict, why), hit["found"])
+
+
+def pins_summary(total, table, extra=()):
+    """One line: the pin table check's result. table is pin_table_check's (rows, differences), or None when it could not run."""
+    if table is None:
+        return f"{total} pins: pin-table check not run (no cited page): UNSURE, compare by eye"
+    unread = [n for n, d in table[1].items() if d == ["row not read on the cited page"]]
+    bad = [f"pin {n}: {'; '.join(d)}" for n, d in table[1].items() if n not in unread] + list(extra)
+    wrong = {n for n in table[1] if n not in unread}
+    if len(unread) == total:
+        return f"{total} pins, the script's pin-table check read none of them: UNSURE, compare every pin by eye"
+    out = f"{total} pins, {total - len(wrong) - len(unread)} match the pin table"
+    if unread:
+        out += f", {len(unread)} not read by the script (UNSURE: {', '.join(unread[:12])}{', ...' if len(unread) > 12 else ''})"
+    return out + ", mismatches: " + (" | ".join(bad) if bad else "none")
+
+
+PIN_PAGES = 2  # a pin table over more pages than this is shown by the maker's pinout drawing, a side at a time
+
+
+def pinout_page(pages, pins):
+    """(page number, box of its pins) of the one page that prints every pin's number and name (the pinout drawing of a many-pin
+    package), or None when no page or several do: each number at least once, each name at least as often as we store it."""
+    names, numbers = Counter(p["name"] for p in pins), {p["number"] for p in pins}
+    hits = []
+    for n, page in enumerate(pages, 1):
+        words = [w for ln in page["lines"] for w in ln["words"]]
+        printed = Counter(w[4] for w in words)
+        if not (names - printed) and not (numbers - set(printed)):
+            at = [w for w in words if w[4] in names]
+            hits.append((n, (max(0, min(w[0] for w in at) - 25), max(0, min(w[1] for w in at) - 25),
+                             min(page["w"], max(w[2] for w in at) + 25), min(page["h"], max(w[3] for w in at) + 25))))
+    return hits[0] if len(hits) == 1 else None
+
+
+def pin_side(page, box, pins):
+    """(turned, box of the strip, [(pin, place along the side, printed name)]) of pins on one side of a pinout drawing, or None when a
+    number is not printed once inside the drawing or the pins are not on one side. The printed name is the pin name standing in the
+    number's own line, read by position. turned: the side's text runs upwards (top and bottom sides)."""
+    words = [w for ln in page["lines"] for w in ln["words"] if box[0] <= w[0] and w[2] <= box[2] and box[1] <= w[1] and w[3] <= box[3]]
+    mid = lambda w, i: (w[i] + w[i + 2]) / 2  # noqa: E731
+    at = [[w for w in words if w[4] == p["number"]] for p in pins]
+    if any(len(a) != 1 for a in at):
+        return None
+    nums = [a[0] for a in at]
+    spread = [max(mid(w, i) for w in nums) - min(mid(w, i) for w in nums) for i in (0, 1)]
+    if min(spread) > 8:
+        return None
+    turned = spread[1] < spread[0]
+    i, j = (0, 1) if turned else (1, 0)                       # i runs along the side, j across it
+    found, out = [], []
+    for p, n in zip(pins, nums):
+        line = [w for w in words if w is not n and re.search("[A-Za-z]", w[4]) and abs(mid(w, i) - mid(n, i)) < 2]
+        name = min(line, key=lambda w: max(w[j] - n[j + 2], n[j] - w[j + 2]), default=None)
+        found += [n] + ([name] if name else [])
+        out.append((p, mid(n, i), name[4] if name else "-"))
+    pad = 6
+    strip = tuple(min(w[k] for w in found) - pad for k in (0, 1)) + tuple(max(w[k] for w in found) + pad for k in (2, 3))
+    return turned, strip, out
+
+
+def pin_sides(folder):
+    """(pdf, page number, [side of pin_side]) of a part whose pin table runs over more than PIN_PAGES pages and whose maker draws every pin
+    in one pinout drawing, cut where the pins turn a corner; None for any other part."""
+    pins = read_toml(folder / "component.toml").get("pin", [])
+    where = {row_page(folder, {"cite": p.get("cite", "").split(";")[0]})[:2] for p in pins}
+    if len(where) <= PIN_PAGES or len({pdf for pdf, _ in where}) != 1 or None in next(iter(where)):
+        return None
+    pdf = next(iter(where))[0]
+    pages = pdf_info(pdf)["pages"]
+    drawing = pinout_page(pages, pins)
+    sides, left = [], pins
+    while drawing and left:
+        page = pages[drawing[0] - 1]
+        n = 0
+        while n < len(left) and pin_side(page, drawing[1], left[:n + 1]):
+            n += 1
+        if not n:
+            return None
+        sides.append(pin_side(page, drawing[1], left[:n]))
+        left = left[n:]
+    return (pdf, drawing[0], sides) if sides else None
+
+
+def pin_table_check(folder, pdf):
+    """(rows, differences) of eda.extract.pin_grid for every pin of a part, each page's ruling lines read side by side."""
+    data, info = read_toml(folder / "component.toml"), pdf_info(pdf)
+    page_of = {p["number"]: row_page(folder, {"cite": p.get("cite", "").split(";")[0]})[1] for p in data["pin"]}
+    need = sorted({n for n in page_of.values() if n})
+    with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as ex:
+        rules = dict(zip(need, ex.map(lambda n: G.page_rules(str(pdf), n), need)))
+    return PG.check(data["pin"], data["part"].get("package"), lambda p: page_of[p["number"]],
+                    lambda n: [w for ln in info["pages"][n - 1]["lines"] for w in ln["words"]], rules.get)
+
+
+def sheet_side(folder, pdf, pn, side, table, total):
+    """(label lines, image, how) of the pins on one side: the maker's pinout drawing with our pin on the same line, to its right, and the
+    type its pin table prints."""
+    from . import sheet as S
+    turned, strip, rows = side
+    read, bad = table
+    dpi, along, black = 300, 0 if turned else 1, "0 0 0"
+    img = S.render(pdf, pn, strip, dpi)
+    img = S.rotate_cw(img) if turned else img
+    text = []
+    for p, at, _ in rows:
+        row = read.get(p["number"])
+        text.append((at - strip[along], [(4, f"{p['number']}  {p['name']}", S.DIM_RGB), (72, p["type"], S.DIM_RGB),
+                                         (112, f"{row['type']} {(row['structure'] or '').strip('-')}" if row else "not read", black)]))
+    ours = S.column_image(text, 170, strip[along + 2] - strip[along], dpi)
+    first, last = rows[0][0]["number"], rows[-1][0]["number"]
+    names = [f"{p['number']}: {p['name']} / {seen}" for p, _, seen in rows if seen != p["name"]]
+    table_bad = [f"pin {p['number']} {p['name']}: {'; '.join(bad[p['number']])}" for p, _, _ in rows if p["number"] in bad]
+    label = [f"{folder.name}:pins   {review_rows(folder)['pins']['state']}   pins {first} to {last} of {total}   (red: ours; black: the datasheet)",
+             f"names against the pinout drawing, p.{pdf_info(pdf)['printed'].get(pn, pn)}: {', '.join(names) or 'all ' + str(len(rows)) + ' match'}",
+             f"by script, name, type, I/O structure and function names against the pin table: {len(rows) - len(table_bad)} of {len(rows)} match"]
+    label += ["   differs: " + t for t in table_bad]
+    how = f"pins {first}-{last} | pinout drawing: {len(names)} differ | pin table: {len(table_bad)} differ"
+    mine = {p["number"] for p, _, _ in rows}
+    summary = pins_summary(len(rows), (read, {n: d for n, d in bad.items() if n in mine}), [f"name on the drawing {t}" for t in names])
+    return label, S.beside(img, ours), how + "".join(f" | {t}" for t in names + table_bad), ("pins", f"pins {first} to {last}: {summary}")
 
 
 def sheet_pins(folder):
-    """(label lines, image, how) of the pin table: the stored pins over the cited pin table page(s)."""
+    """(label lines, image, how, summary) of the pin table: the stored pins over the cited pin table page(s), at most PIN_PAGES of them."""
     from . import sheet as S
     pins = read_toml(folder / "component.toml").get("pin", [])
     cells = [f"{p['number']} {p['name']} ({p['type']})" for p in pins]
     label = [f"{folder.name}:pins   {review_rows(folder)['pins']['state']}   {len(pins)} pins as stored:"]
     label += ["   ".join(cells[i:i + 6]) for i in range(0, len(cells), 6)]
-    pages, imgs, hows = [], [], []
+    pages, imgs, hows = {}, [], []
     for p in pins:
         cite = p.get("cite", "").split(";")[0]
         pdf, pn, _ = row_page(folder, {"cite": cite})
-        if pdf is not None and (pdf, pn) not in pages and len(pages) < 2:
-            pages.append((pdf, pn))
-            img, how = region_crop(pdf, pn, cite)
-            imgs.append(img)
-            hows.append(f"p.{pn} {how}")
+        if pdf is not None:
+            pages.setdefault((pdf, pn), cite)
+    for (pdf, pn), cite in list(pages.items())[:PIN_PAGES]:
+        img, how = region_crop(pdf, pn, cite)
+        imgs.append(img)
+        hows.append(f"p.{pn} {how}")
+    if len(pages) > PIN_PAGES:
+        label.append(f"NOTE: {PIN_PAGES} of the pin table's {len(pages)} pages shown")
     how = "pin table: " + ", ".join(hows) if hows else "no cited pin table page on this machine"
     if not hows:
         label.append("NO CROP: " + how)
-    return label, S.stack(imgs, gap=3) if imgs else None, how
+    table = pin_table_check(folder, next(iter(pages))[0]) if pages and len({p for p, _ in pages}) == 1 else None
+    return label, S.stack(imgs, gap=3) if imgs else None, how, ("pins", pins_summary(len(pins), table))
 
 
 def land_area(page, values):
@@ -963,8 +1388,7 @@ def land_closeup(data, pdf, pn, width=1000):
     """The maker's land drawing enlarged, each of the [land] rows' numbers outlined in red; None when it is not found on the page
     (a drawing with letters has its numbers in a table: the whole page shows both)."""
     from . import kicad, sheet as S
-    rows = [data["param"].get(ks[0], {}) for q, ks in kicad.land_map(data).items() if q not in kicad.UNITLESS]
-    found = land_area(pdf_info(pdf)["pages"][pn - 1], [float(r["typ"]) for r in rows if "typ" in r])
+    found = land_area(pdf_info(pdf)["pages"][pn - 1], _land_values(data))
     if not found:
         return None
     (x0, y0, x1, y1), words = found
@@ -975,8 +1399,178 @@ def land_closeup(data, pdf, pn, width=1000):
     return img
 
 
+_CALLOUT = re.compile(r"(?:(\d+)X )?(?:\((R)?(\d*\.?\d+)\)|(R)?((?(1)\d*\.?\d+|(?(4)\d*\.?\d+|\d*\.\d+))))((?: (?:TYP|PKG|MIN|MAX))*)")
+_WHAT = {"pad_w": "pad width", "pad_w_wide": "wide pad width", "pad_l": "pad length", "pitch": "pitch", "pad_gap": "gap between pads",
+         "row_span": "row centre to row centre", "row_gap": "gap between rows", "row_outer": "outer edges of the rows", "outer_len": "outer length",
+         "ep_w": "exposed pad width", "ep_l": "exposed pad length", "ep_x": "exposed pad centre x", "ep_y": "exposed pad centre y",
+         "corner_w": "corner pad width", "corner_l": "corner pad length", "corner_leg": "corner pad leg width",
+         "corner_x": "corner pad centre x", "corner_y": "corner pad centre y", "col_x": "side column centre x",
+         "row_y": "end row centre y", "along_x": "pad centre x in the end rows", "along_y": "pad centre y in the side columns"}
+
+
+def callouts(page, area=None):
+    """[(printed text, word box, match)] of the dimensions a drawing prints: the lines of the page's text that are nothing but
+    one dimension, "[<count>X ](<number>)" or a number with a count, R or decimal point, then TYP, PKG, MIN or MAX. A bare
+    whole number (a pin number) is none. area (x0, y0, x1, y1) keeps those centred inside it. A diameter sign that is not
+    in the PDF's text cannot be shown."""
+    out = []
+    for ln in page["lines"]:
+        text = " ".join(w[4] for w in ln["words"]).replace("( ", "(").replace(" )", ")")
+        text = re.sub(r"(\d) (?=\.\d)", r"\1", text)               # "0 .000", split by the PDF text
+        m = _CALLOUT.fullmatch(re.sub(r"(\d),(\d)", r"\1.\2", text))  # a decimal comma (Coilcraft: "4,04") reads as a point
+        ws = [w[:4] for w in ln["words"]]
+        box = (min(w[0] for w in ws), min(w[1] for w in ws), max(w[2] for w in ws), max(w[3] for w in ws)) if ws else None
+        if m and box and (not area or (area[0] <= (box[0] + box[2]) / 2 <= area[2] and area[1] <= (box[1] + box[3]) / 2 <= area[3])):
+            out.append((text, box, m))
+    return out
+
+
+def _ranges(numbers):
+    """"1-6, 9, 21" for pad numbers."""
+    out = []
+    for n in sorted(set(numbers), key=lambda n: (not n.isdigit(), int(n) if n.isdigit() else 0, n)):
+        if out and n.isdigit() and out[-1][1].isdigit() and int(n) == int(out[-1][1]) + 1:
+            out[-1][1] = n
+        else:
+            out.append([n, n])
+    return ", ".join(a if a == b else f"{a}-{b}" for a, b in out)
+
+
+def letter_callouts(data, page, pn, rows, dims):
+    """The callout table of a drawing that prints only letters (Murata "a, b, c", numbers in a table): one line per letter, with the
+    ranges of its [land] rows and our measured value. [] unless every [land] row on the page is named by a single letter that is its
+    symbol, ends its cite, and stands on the page. rows: (row key, quantity, ...) of the [land] rows that cite this page."""
+    from . import kicad
+    words = [w for ln in page["lines"] for w in ln["words"]]
+    by = {}
+    for k, q, *_ in rows:
+        row = data["param"][k]
+        sym, last = row.get("symbol", ""), row.get("cite", "").split(",")[-1].strip()
+        if not re.fullmatch(r"[A-Za-z]", sym) or last not in (sym, f"column {sym}") or q in kicad.SETS:
+            return []
+        by.setdefault(sym, []).append((k, q))
+    at = {sym: min(((w[1], w[0]) for w in words if w[4] == sym), default=None) for sym in by}
+    if not by or None in at.values():
+        return []
+    tol = float(data["land"].get("tol", kicad.DEFAULT_TOL_MM))
+    out = [f"callouts of the drawing on p.{pn} (letters; their numbers are in the page's table):", "maker's callout | ours | our value (mm) | check"]
+    for sym in sorted(by, key=at.get):
+        wants, what, shown, good = [], [], [], True
+        for k, q in by[sym]:
+            got = dims.get(q)
+            number = isinstance(got, (int, float)) and not isinstance(got, bool)
+            ok, want = kicad._passes(data["param"][k], got if number else 0.0, tol)
+            good = good and number and ok
+            wants += [want] if want not in wants else []
+            if _WHAT.get(q, q) not in what:
+                what.append(_WHAT.get(q, q))
+                shown.append(f"{got:g}" if number else "not measured")
+        out.append(f"{sym} = {' and '.join(wants)} | {'; '.join(what)} | {'; '.join(shown)} | {'OK' if good else 'DIFF'}")
+    return out
+
+
+def callout_table(folder, data, pdf, pn):
+    """The label lines that put our value beside every dimension the maker's land drawing prints, or [] when its text holds
+    none. A callout is compared with a [land] row whose cite is on this page and ends with the callout's text (", top",
+    ", left", ... after it picks the outermost of equal texts that way), and an R callout with the pads' measured radii;
+    every other one is "not compared". Order, to follow on the drawing: the text written upwards (along the top edge), left
+    to right; then the level text left of the middle, top to bottom; then that right of the middle, top to bottom."""
+    from . import kicad
+    page = pdf_info(pdf)["pages"][pn - 1]
+    found = land_area(page, _land_values(data))
+    calls = callouts(page, found and found[0])
+    fp = folder / data["part"].get("kicad_footprint", "-")
+    if not fp.is_file():
+        return []
+    tol = float(data["land"].get("tol", kicad.DEFAULT_TOL_MM))
+    dims, mapping = kicad.measure(fp, tol)[0], kicad.land_map(data)
+    if "corner_leg" in dims:
+        mapping.setdefault("corner_leg", mapping.get("pad_w", []))
+    pads, radii = kicad.pads(fp), kicad.arc_radii(fp)
+
+    rows = []                                                   # (row key, quantity, text its cite must end with, side)
+    for q, keys in mapping.items():
+        for k in keys:
+            row = data["param"].get(k) or {}
+            if q not in kicad.UNITLESS and "cite" in row and row_page(folder, row)[:2] == (pdf, pn):
+                m = re.fullmatch(r"(.*?)(?:, (top|bottom|left|right))?", row["cite"])
+                rows.append((k, q, m[1], m[2]))
+    letters = letter_callouts(data, page, pn, rows, dims)
+    if letters or not calls:
+        return letters
+
+    outer = {"top": (1, 1), "bottom": (3, -1), "left": (0, 1), "right": (2, -1)}
+
+    def cited(text, box, cite, side):
+        if not re.search(r"(?:^|, )" + re.escape(text) + "$", cite):
+            return False
+        if not side:
+            return True
+        i, sign = outer[side]
+        return sign * box[i] <= min(sign * b[i] for t, b, _ in calls if t == text) + 2
+
+    up = lambda b: b[3] - b[1] > b[2] - b[0]                   # noqa: E731  text written upwards
+    # a drawing in two units prints the inch value over the mm one: that inch line is the same dimension, compared in mm
+    val = lambda m: float(m[3] or m[5])                         # noqa: E731
+    inch = {}
+    for t, b, m in calls:
+        h = b[3] - b[1]
+        under = [t2 for t2, b2, m2 in calls if b2 is not b and 0 < b2[1] - b[1] <= 2.5 * h and b2[0] < b[2] and b[0] < b2[2]
+                 and val(m2) > val(m) and abs(val(m) * 25.4 - val(m2)) <= 0.03]
+        if under:
+            inch[id(b)] = under[0]
+
+    def compare(text, box, m):
+        if id(box) in inch:
+            return f"inch: the mm callout {inch[id(box)]} under it", "-", "-"
+        radius = m[2] or m[4]
+        value = val(m)
+        if radius:
+            hit = [(p[0], r) for p, rs in zip(pads, radii) for r in rs if abs(r - value) <= tol + 1e-9]
+            if hit:
+                names = _ranges(n for n, _ in hit)
+                return f"corner radius, {'pads' if len({n for n, _ in hit}) > 1 else 'pad'} {names}", ", ".join(f"{r:g}" for r in sorted({r for _, r in hit})), "OK"
+            return "corner radius", ", ".join(f"{r:g}" for r in sorted({r for rs in radii for r in rs})) or "none", "DIFF"
+        what, ours, good = [], [], True
+        for k, q, cite, side in rows:
+            # a zero "PKG" line is printed once for each axis, with one text: its direction says which one a set row means
+            if not cited(text, box, cite, side) or (value == 0 and "PKG" in m[6] and q in ("along_x", "along_y") and up(box) != (q == "along_x")):
+                continue
+            row, got = data["param"][k], dims.get(q)
+            if q in kicad.SETS and isinstance(got, tuple):
+                near = [g for g in got if "typ" in row and abs(g - float(row["typ"])) <= tol + 1e-9]
+                ok, shown = bool(near), ", ".join(f"{g:g}" for g in near or got)
+            else:
+                ok = isinstance(got, (int, float)) and kicad._passes(row, got, tol)[0]
+                shown = f"{got:g}" if isinstance(got, (int, float)) else "not measured"
+            if _WHAT.get(q, q) not in what:
+                what.append(_WHAT.get(q, q))
+                ours.append(shown)
+            good = good and ok
+        return ("; ".join(what), "; ".join(ours), "OK" if good else "DIFF") if what else ("-", "-", "not compared")
+
+    middle = (min(b[0] for _, b, _ in calls) + max(b[2] for _, b, _ in calls)) / 2
+    groups = [("written upwards, left to right", sorted((c for c in calls if up(c[1])), key=lambda c: (c[1][0], c[1][1]))),
+              ("left half, top to bottom", sorted((c for c in calls if not up(c[1]) and c[1][0] + c[1][2] < 2 * middle), key=lambda c: (c[1][1], c[1][0]))),
+              ("right half, top to bottom", sorted((c for c in calls if not up(c[1]) and c[1][0] + c[1][2] >= 2 * middle), key=lambda c: (c[1][1], c[1][0])))]
+    out = [f"callouts of the drawing on p.{pn} (counts such as 24X are not checked):", "maker's callout | ours | our value (mm) | check"]
+    for name, group in groups:
+        if group:
+            out.append(f"-- {name}")
+            out += [" | ".join((text,) + compare(text, box, m)) for text, box, m in group]
+    return out
+
+
+def _land_values(data):
+    """The numbers of the [land] rows, as land_area looks for them on the drawing (a set quantity prints one per row)."""
+    from . import kicad
+    rows = [data["param"].get(k, {}) for q, ks in kicad.land_map(data).items() if q not in kicad.UNITLESS
+            for k in (ks if q in kicad.SETS else ks[:1])]
+    return [float(r["typ"]) for r in rows if "typ" in r]
+
+
 def sheet_footprint(folder):
-    """(label lines, image, how) of the footprint: a drawing of its pads, the land check, the land rows' page."""
+    """(label lines, image, how, summary) of the footprint: a drawing of its pads, the land check, the land rows' page."""
     from . import kicad, sheet as S
     data = read_toml(folder / "component.toml")
     fp = folder / data["part"].get("kicad_footprint", "-")
@@ -987,20 +1581,23 @@ def sheet_footprint(folder):
              "pad sizes (mm): " + ", ".join(f"{w:g} x {h:g}" for w, h in sizes[:6]),
              f"land check: {state}" + (f" ({'; '.join(findings)[:160]})" if findings else "")]
     printed = kicad.printed(data, fp) if fp.is_file() else {}
-    dims = kicad.land_dims(pads, printed) if pads and printed else []
+    dims = kicad.land_dims(pads, printed, kicad.pad_outlines(fp)) if pads and printed else []
     table = [r for r in kicad.land_table(folder, data) if r[1] or not printed]  # what the maker's drawing prints, and no more
     if table:
         label.append("quantity | datasheet row | datasheet | footprint | check")
-        label += [f"{q} | {', '.join(ks) or '-'} | {want} | {'-' if got is None else f'{got:g}'} | {v}"
+        label += [f"{q} | {', '.join(ks) or '-'} | {want} | {'-' if got is None else got if isinstance(got, str) else f'{got:g}'} | {v}"
                   for q, ks, want, got, v in table]
     radii = kicad.pad_radii(fp) if fp.is_file() else None
+    arcs = sorted({r for rs in kicad.arc_radii(fp) for r in rs}) if fp.is_file() else []
     if radii:
-        label[1] += "   corner radius (mm): " + ", ".join(f"{r:.3g}" for r in sorted(set(radii))[:6])
-    imgs = [S.footprint_image(pads, radii=radii, dims=dims)]
+        label[1] += "   corner radius (mm): " + (", ".join(f"{r:g}" for r in arcs[:6]) or "0")
+    imgs = [S.footprint_image(pads, radii=radii, dims=dims, outlines=kicad.pad_outlines(fp) if fp.is_file() else None,
+                              arcs=kicad.pad_arcs(fp) if fp.is_file() else None)]
     how = f"drawing of {len(pads)} pads, " + ("with the dimensions of the datasheet's drawing" if dims else "dimensioned")
     if len(dims) < len(printed):
         label.append(f"{len(printed) - len(dims)} of the datasheet's dimensions could not be drawn on the pads: compare them in the table")
     land = kicad.land_map(data)
+    calls = []
     if land:
         first = data["param"].get(next(iter(land.values()))[0], {})
         pdf, pn, _ = row_page(folder, first)
@@ -1010,72 +1607,411 @@ def sheet_footprint(folder):
             imgs += [close, img]
             how += f"; {'close-up of the land drawing and ' if close else ''}land rows' page p.{pn} ({where})"
             label.append(f"land rows cite: {first.get('cite', '')}")
+            calls = callout_table(folder, data, pdf, pn)
+            label += calls
     else:
         label.append("no [land] map: compare the pads with the datasheet's land pattern by eye")
-    return label, S.stack(imgs, gap=3), how
+    return label, S.stack(imgs, gap=3), how, ("footprint", footprint_summary(calls, table, arcs, bool(land), state, findings))
 
 
-def sheet_req(block_dir, rid):
-    """(label lines, None, how) of a block requirement: no datasheet page, the evidence is the row and its margin."""
-    r = req_rows(block_dir)[rid]
-    row = r["row"]
-    label = [f"{block_dir.name}:{rid}   {r['state']}   requirement",
-             f"statement: {row.get('statement', '')}",
-             f"limit as written: {row.get('limit')}   unit: {row.get('unit', '')}"]
-    label += req_evidence(block_dir, rid)
-    import textwrap  # the sheet is 1200 px wide: wrap long lines rather than cut them off
-    label = [label[0]] + [w for ln in label[1:]
-                          for w in textwrap.wrap(ln, 120, subsequent_indent="      ", break_on_hyphens=False) or [""]]
-    return label, None, "requirement: row, limit and margin"
+def _md(cells):
+    return "| " + " | ".join(str(c).replace("|", "\\|") for c in cells) + " |"
+
+
+def footprint_summary(calls, table, arcs, mapped, state, findings):
+    """The text under a footprint's picture: the callout table in the drawing's order, the quantity table, what no callout checks."""
+    from . import sheet as S
+    out, skipped, printed = [], [], []
+    rows = [ln.split(" | ") for ln in calls[2:] if not ln.startswith("--")]
+    if rows:
+        out += [_md(["maker's callout", "ours", "our value (mm)", "check"]), "|---|---|---|---|"]
+        for c in rows:
+            out.append(_md(c))
+            if c[3] == "not compared":
+                skipped.append(c[0])
+            if c[1].startswith("corner radius") and c[3] == "OK":
+                printed += c[2].split(", ")
+    else:
+        out.append("no callout read from the maker's drawing: compare it by eye" if mapped else
+                   "no [land] map: compare the pads with the datasheet's land pattern by eye")
+    if table:
+        out += ["", _md(["quantity", "datasheet row", "datasheet", "ours", "check"]), "|---|---|---|---|---|"]
+        out += [_md([q, ", ".join(ks) or "-", want, "-" if got is None else got if isinstance(got, str) else f"{got:g}", v])
+                for q, ks, want, got, v in table]
+    radii = [f"{r:g}" for r in arcs if r >= S.R_MIN and f"{r:g}" not in printed]
+    out += ["", f"land check: {state}" + (f" ({'; '.join(findings)})" if findings else ""),
+            f"callouts not compared: {', '.join(skipped) or 'none'}; corner radii of ours that no callout prints (mm): {', '.join(radii) or 'none'}"]
+    return out
+
+
+def print_summary(items, hashes):
+    """The table to paste under the picture: items = [(number, ref, summary)]; hashes {ref: hash12 of what was shown}, for `mark`."""
+    rows = [(n, ref, s) for n, ref, s in items if s[0] == "row"]
+    if rows:
+        print("\n" + _md(["#", "Ref", "ours", "datasheet", "match", "xcheck", "found", "hash"]))
+        print("|---|---|---|---|---|---|---|---|")
+        for n, ref, (_, ours, sheet, match, xcheck, found) in rows:
+            print(_md([n, ref, ours, sheet if len(sheet) <= 110 else sheet[:107] + "...", match, xcheck, found, hashes[ref]]))
+    for n, ref, s in items:
+        if s[0] == "pins":
+            print(f"\n#{n} {ref}@{hashes[ref]}: {s[1]}")
+        elif s[0] == "footprint":
+            print("\n".join(["", f"#{n} {ref}@{hashes[ref]}:", *s[1]]))
+
+
+def sheet_item(folder, key):
+    """(label lines, image, how, summary, cite) of one item of a sheet: a row, the pins, the footprint, or one side of a
+    many-pin package (key = ("side", ...))."""
+    if key[0] == "side":
+        return (*sheet_side(folder, *key[1:]), "[[pin]] table")
+    make = {"pins": lambda: sheet_pins(folder), "footprint": lambda: sheet_footprint(folder)}.get(
+        key, lambda: sheet_row(folder, key))
+    return (*make(), review_rows(folder)[key]["cite"])
+
+
+def sheet_split(ref, folder, key):
+    """[(ref, folder, key)]: the pins of a many-pin part are one item per side of the package."""
+    cut = pin_sides(folder) if key == "pins" else None
+    if not cut:
+        return [(ref, folder, key)]
+    pdf, pn, sides = cut
+    table, total = pin_table_check(folder, pdf), sum(len(x[2]) for x in sides)
+    return [(ref, folder, ("side", pdf, pn, side, table, total)) for side in sides]
+
+
+def sheet_blocks(n, label, img):
+    """The two pieces of a picture for item number n: its label and its image."""
+    from . import sheet as S
+    label[0] = f"{n}  {label[0]}"
+    return [S.text_image(label, max(img[0], 1200)), img]
+
+
+def write_sheet(name, number, blocks):
+    from . import sheet as S
+    out = ROOT / "out" / "review" / f"sheet-{name}-{number}.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    S.write_png(out, S.stack(blocks, gap=6, gap_color=(90, 90, 90)))
+    return out
 
 
 def cmd_sheet(args):
-    from . import sheet as S
     name = option(args, "--name")
     refs = [a for i, a in enumerate(args) if a != "--name" and (i == 0 or args[i - 1] != "--name")]
     items = []
     for ref in refs:
         try:
-            rq = req_ref(ref)
-            folder, key = rq if rq else resolve(ref)
+            if req_ref(ref):
+                print(f"FAIL: {ref} is a block requirement: it has no page to show, so no picture. Use `eda.review reqs {ref}`")
+                return 2
+            folder, key = resolve(ref)
         except KeyError as e:
             print(f"FAIL: {e.args[0]}")
             return 2
-        items.append((ref, folder, ("req", key) if rq else key))
+        items += sheet_split(ref, folder, key)
     if not items:
         print("usage: python -m eda.review sheet <Ref> [<Ref> ...] [--name <name>]")
         return 2
     name = slug(name or items[0][1].name)
-    out_paths, n = [], 0
-    for start in range(0, len(items), PER_SHEET):
+    out_paths, n, summaries, hashes = [], 0, [], {}
+    batches = []                                               # up to PER_SHEET rows to a picture; one side of a package has its own
+    for it in items:
+        side = it[2][0] == "side"
+        if side or not batches or len(batches[-1]) == PER_SHEET or batches[-1][0][2][0] == "side":
+            batches.append([])
+        batches[-1].append(it)
+    for number, batch in enumerate(batches, 1):
         blocks = []
-        for ref, folder, key in items[start:start + PER_SHEET]:
+        for ref, folder, key in batch:
             n += 1
-            if isinstance(key, tuple):
-                label, img, how = sheet_req(folder, key[1])
-                cite = "requirements.toml"
-            else:
-                make = {"pins": lambda: sheet_pins(folder), "footprint": lambda: sheet_footprint(folder)}.get(
-                    key, lambda: sheet_row(folder, key))
-                label, img, how = make()
-                cite = review_rows(folder)[key]["cite"]
-            label[0] = f"{n}  {label[0]}"
-            blocks.append(S.text_image(label, max(img[0] if img else 0, 1200)))
-            blocks.append(img)
+            # taken before the row is read for the picture: an edit in between makes `mark` refuse, never pass
+            hashes[ref] = row_hashes(folder, "pins" if key[0] == "side" else key)
+            label, img, how, summary, cite = sheet_item(folder, key)
+            if img or summary[0] == "row":
+                summaries.append((n, ref, summary))
+            if not img:                                        # nothing to compare: a picture of our own text is no evidence
+                print(f"{n} | {ref} | NO PICTURE: {how} | {cite}")
+                continue
+            blocks += sheet_blocks(n, label, img)
             print(f"{n} | {ref} | {how} | {cite}")
-        out = ROOT / "out" / "review" / f"sheet-{name}-{start // PER_SHEET + 1}.png"
-        out.parent.mkdir(parents=True, exist_ok=True)
-        S.write_png(out, S.stack(blocks, gap=6, gap_color=(90, 90, 90)))
-        out_paths.append(out)
+        if blocks:
+            out_paths.append(write_sheet(name, number, blocks))
     for out in out_paths:
         print(f"sheet: {out.relative_to(ROOT)}")
+    print_summary(summaries, hashes)
     return 0
+
+
+# ---------------------------------------------------------------- queue
+
+QUEUE = "docs/review_queue.toml"
+
+
+def load_queue():
+    """(who, [(kind, name, raise lines)]) of docs/review_queue.toml, in its order; KeyError when it is missing or an item names
+    neither a part nor a block that exists."""
+    path = ROOT / QUEUE
+    if not path.is_file():
+        raise KeyError(f"no {QUEUE}")
+    data = read_toml(path)
+    items = []
+    for it in data.get("item", []):
+        kind = "block" if "block" in it else "part"
+        name = it.get(kind)
+        if not name:
+            raise KeyError(f"{QUEUE}: an [[item]] names no part and no block")
+        if kind == "block" and not (ROOT / "blocks" / name / "topology.toml").is_file():
+            raise KeyError(f"{QUEUE}: no blocks/{name}")
+        items.append((kind, name, it.get("raise", [])))
+    return data.get("who", ""), items
+
+
+def due_rows(folders, scores):
+    """Refs due row by row (pins, footprint, rows an analysis uses), one part after another in the order of each part's
+    first row of `ranked`; within a part pins, then footprint, then the rows as ranked."""
+    per = {}
+    for rank, ref, *_ in ranked(folders, scores):
+        if rank < 2:
+            per.setdefault(ref.split(":")[0], []).append(ref)
+    first = {"pins": 0, "footprint": 1}
+    return [r for refs in per.values() for r in sorted(refs, key=lambda r: first.get(r.partition(":")[2], 2))]
+
+
+def batches_of(refs):
+    """The due rows of one part as review batches: pins alone, footprint alone, then rows up to PER_SHEET."""
+    alone = [[r] for r in refs if r.partition(":")[2] in ("pins", "footprint")]
+    rows = [r for r in refs if r.partition(":")[2] not in ("pins", "footprint")]
+    return alone + [rows[i:i + PER_SHEET] for i in range(0, len(rows), PER_SHEET)]
+
+
+REQS_PER_BATCH = 5
+
+
+def cmd_next(args):
+    try:
+        who, items = load_queue()
+        scores = used_scores()
+        work = []                                  # per item: (kind, name, raise, [row refs], [requirement refs])
+        seen = set()                               # part folders queued as an item of their own
+        for kind, name, raised in items:
+            if kind == "part":
+                folder = find(name)[0]
+                seen.add(folder)
+                work.append((kind, name, raised, due_rows([folder], scores), []))
+            else:
+                rows = due_rows([f for f in parts_used_by(name) if f not in seen], scores)
+                work.append((kind, name, raised, rows, [ref for ref, _, _ in req_list_rows(name)]))
+    except (KeyError, FileNotFoundError) as e:
+        print(f"FAIL: {e.args[0]}")
+        return 2
+    left_rows = len({r for w in work for r in w[3]})
+    left_reqs = len({r for w in work for r in w[4]})
+    for n, (kind, name, raised, rows, reqs) in enumerate(work, 1):
+        if not rows and not reqs:
+            continue
+        print(f"next: item {n} of {len(work)}, {kind} {name} (who: {who or 'not set: ask'})")
+        if rows:
+            part = rows[0].split(":")[0]
+            batch = batches_of([r for r in rows if r.split(":")[0] == part])[0]
+            folder = find(part)[0]
+            missing = sorted({Path(f).name for f, _, _ in F.needs(folder) if D.check_file(str(ROOT / f))})
+            if missing:
+                print(f"first: .venv/bin/python -m eda.fetch {part} (not on this machine: {', '.join(missing)})")
+            print(f"batch: {' '.join(batch)}")
+            print(f"show: .venv/bin/python -m eda.review sheet {' '.join(batch)}")
+        else:
+            batch = reqs[:REQS_PER_BATCH]
+            print(f"batch: {' '.join(batch)}")
+            print(f"show: .venv/bin/python -m eda.review reqs {' '.join(batch)}")
+        if raised:
+            print("raise with the engineer:")
+            print("\n".join(f"- {x}" for x in raised))
+        print(f"left in the queue: {left_rows} rows, {left_reqs} requirements")
+        return 0
+    print("nothing due in the queue")
+    return 0
+
+
+# ---------------------------------------------------------------- preflight
+
+def missing_pdf(folder, key):
+    """File name of the PDF the row, pins or footprint cites when it is not on this machine, else None."""
+    data = read_toml(folder / "component.toml")
+    if key == "pins":
+        cites = [p.get("cite", "").split(";")[0] for p in data.get("pin", [])]
+    else:
+        if key == "footprint":
+            from . import kicad
+            land = kicad.land_map(data) if data.get("land") else {}
+            key = next(iter(land.values()))[0] if land else None
+        if key and key.startswith("variant."):
+            _, v, k = key.split(".", 2)
+            cites = [variants_of(folder)[v]["param"][k].get("cite", "")]
+        else:
+            cites = [data.get("param", {}).get(key, {}).get("cite", "")]
+    for cite in cites:
+        m = CITE_RE.match(cite)
+        if m:
+            file = f"docs/datasheets/{m[3]}" if m[3] else data["part"].get("datasheet_file", "")
+            if file and D.check_file(str(ROOT / file)):
+                return Path(file).name
+    return None
+
+
+def classify(how, summary, label):
+    """("READY" | "LOOK" | "TOOL", reason) of one built sheet item."""
+    kind = summary[0]
+    if kind == "row":
+        _, _, _, match, xcheck, found = summary
+        why = [f"match {match}"] if match != "OK" else []
+        why += ["xcheck DISAGREE"] if xcheck == "DISAGREE" else []
+        why += [found] if found not in ("exact cell", "line") else []
+        why += ["several lines"] if "more)" in how else []
+    elif kind == "pins":
+        text = summary[1]
+        why = [] if "mismatches: none" in text and "UNSURE" not in text else [text]
+    else:
+        lines = summary[1]
+        diff = [ln.split(" | ")[0].strip("| ") for ln in lines if ln.endswith("| DIFF |")]
+        why = [f"DIFF: {', '.join(diff)}"] if diff else []
+        why += [ln for ln in lines if ln.startswith(("no callout read", "no [land] map"))]
+        why += [ln for ln in lines if ln.startswith("land check:") and ln != "land check: VERIFIED"]
+        for ln in lines:
+            if ln.startswith("callouts not compared: "):
+                skipped, _, radii = ln[len("callouts not compared: "):].partition("; corner radii of ours that no callout prints (mm): ")
+                why += [f"callouts not compared: {skipped}"] if skipped != "none" else []
+                why += [f"radii no callout prints (mm): {radii}"] if radii not in ("none", "") else []
+        why += [ln for ln in label if "could not be drawn" in ln]
+    return ("LOOK", "; ".join(why)) if why else ("READY", "")
+
+
+def preflight_part(folder, scores):
+    """[(class, ref, reason)] of a part's PDFs (NEEDS UPLOAD / FAIL) and due rows (READY, LOOK, TOOL, WAIT: its PDF is missing)."""
+    out = []
+    needs = F.needs(folder)
+    with ThreadPoolExecutor(F.WORKERS) as pool:
+        got = list(pool.map(lambda x: F.fetch_one(folder.name, *x, False, ROOT), needs))
+    for (file, _, _), (status, detail) in zip(needs, got):
+        name = f"{folder.name}:{Path(file).name}"
+        out.append((status if status in ("NEEDS UPLOAD", "FAIL") else "PDF", name, detail))
+    number = 0
+    for batch in batches_of(due_rows([folder], scores)):
+        blocks, n = [], 0
+        for ref in batch:
+            try:
+                f, key = resolve(ref)
+                gone = missing_pdf(f, key)
+                if gone:
+                    out.append(("WAIT", ref, f"{gone} not on this machine"))
+                    continue
+                results = []
+                for _, f, k in sheet_split(ref, f, key):
+                    label, img, how, summary, _ = sheet_item(f, k)
+                    n += 1
+                    if not img:
+                        results.append(("TOOL", f"no picture: {how}"))
+                        continue
+                    results.append(classify(how, summary, label))
+                    blocks += sheet_blocks(n, label, img)
+                worst = max(results, key=lambda r: ("READY", "LOOK", "TOOL").index(r[0]))[0]
+                out.append((worst, ref, "; ".join(r[1] for r in results if r[1])))
+            except Exception as e:  # a bug in a script is what preflight is for: report it and go on
+                out.append(("TOOL", ref, f"{type(e).__name__}: {e}"))
+        if blocks:
+            number += 1
+            try:
+                write_sheet(slug(f"preflight-{folder.name}"), number, blocks)
+            except Exception as e:
+                out.append(("TOOL", " ".join(batch), f"picture not written: {type(e).__name__}: {e}"))
+    return out
+
+
+def preflight_reqs(block_dir):
+    """[(class, ref, reason)] of a block's requirements not reviewed, and of eda.counted's findings."""
+    from . import counted
+    out = []
+    reqs = req_rows(block_dir)
+    for rid, r in reqs.items():
+        if r["state"] == "reviewed":
+            continue
+        ref = f"{block_dir.name}:{rid}"
+        try:
+            _, statement, _, source, margin, result = req_cells(block_dir, rid)
+            broken = [ln for ln in req_buildup(block_dir, rid, set()) if ln.startswith("analysis FAILS to run")]
+            if broken or result not in ("PASS", "**FAIL**") or source.startswith("NOT FOUND"):
+                out.append(("TOOL", ref, broken[0] if broken else source if source.startswith("NOT FOUND") else result))
+                continue
+            why = [f"FAIL margin {margin}"] if result == "**FAIL**" else []
+            why += [f"rests on {w}" for w in ("ESTIMATE", "ASSUMPTION") if w in statement]
+            lim = r["row"]["limit"]
+            if isinstance(lim, str) and not lim.startswith("design:"):
+                folder, key = resolve(lim.rsplit(".", 1)[0])
+                if review_rows(folder)[key]["state"] != "reviewed":
+                    why.append(f"limit {lim} not reviewed")
+            out.append(("LOOK" if why else "READY", ref, "; ".join(why)))
+        except Exception as e:
+            out.append(("TOOL", ref, f"{type(e).__name__}: {e}"))
+    if (block_dir / "analysis.py").is_file():
+        try:
+            out += [("LOOK", f"{block_dir.name}:counted", x) for x in counted.check(block_dir, ROOT)[1]]
+        except Exception as e:
+            out.append(("TOOL", f"{block_dir.name}:counted", f"{type(e).__name__}: {e}"))
+    return out
+
+
+def cmd_preflight(names):
+    try:
+        names = names or [name for _, name, _ in load_queue()[1]]
+        todo, seen = [], set()                      # (title, "part" | "reqs", directory)
+        for name in names:
+            if (ROOT / "blocks" / name / "topology.toml").is_file():
+                parts = [("part", f) for f in parts_used_by(name)] + [("reqs", ROOT / "blocks" / name)]
+            else:
+                parts = [("part", find(name)[0])]
+            for kind, d in parts:
+                if (kind, d) not in seen:
+                    seen.add((kind, d))
+                    todo.append((f"{d.name} ({'part' if kind == 'part' else 'requirements'})", kind, d))
+    except (KeyError, FileNotFoundError) as e:
+        print(f"FAIL: {e.args[0]}")
+        return 2
+    scores = used_scores()
+    total, text, full = Counter(), [], []
+    for title, kind, d in todo:
+        found = preflight_part(d, scores) if kind == "part" else preflight_reqs(d)
+        count = Counter(c for c, _, _ in found)
+        total += count
+        head = f"## {title}: " + ", ".join(f"{count[c]} {c}" for c in ("READY", "LOOK", "TOOL"))
+        if kind == "part":
+            head += f"; {count['PDF']} PDFs present" + (f", {count['WAIT']} waiting for a PDF" if count["WAIT"] else "")
+        lines = [f"  {c} {ref}: {why}" for c, ref, why in found if c in ("LOOK", "TOOL", "NEEDS UPLOAD", "FAIL")]
+        print("\n".join([head] + lines))
+        text += [head] + lines
+        full += [head] + lines + [f"  {c} {ref}{': ' + why if why else ''}" for c, ref, why in found
+                                  if c in ("READY", "WAIT", "PDF")]
+    last = (f"PREFLIGHT: {total['READY']} READY, {total['LOOK']} LOOK, {total['TOOL']} TOOL, "
+            f"{total['NEEDS UPLOAD']} NEEDS UPLOAD") + (f", {total['FAIL']} FAIL" if total["FAIL"] else "")
+    print(last)
+    out = ROOT / "out" / "review" / "preflight.md"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\n".join(full + [last]) + "\n", encoding="utf-8")
+    return int(bool(total["TOOL"] or total["NEEDS UPLOAD"] or total["FAIL"]))
 
 
 # ---------------------------------------------------------------- mark
 
 def option(args, flag):
     return args[args.index(flag) + 1] if flag in args and args.index(flag) + 1 < len(args) else None
+
+
+def split_hash(arg):
+    """("<Ref>", "<hash12>" or None) of a mark argument "<Ref>@<hash12>"."""
+    ref, at, shown = arg.partition("@")
+    return ref, shown if at and shown else None
+
+
+def row_hashes(folder, key):
+    """The hash12 of a row as it is now, as every command that shows rows prints it."""
+    return review_rows(folder)[key]["hash"][:12]
 
 
 def cmd_mark(args):
@@ -1088,14 +2024,29 @@ def cmd_mark(args):
     today = datetime.date.today().isoformat()
     if "--table" in args:
         return mark_table(refs, option(args, "--table"), option(args, "--hash"), who, today)
-    reqs = [(ref, req_ref(ref)) for ref in refs]
-    targets = [resolve(ref) for ref, rq in reqs if not rq]  # every Ref must exist before any mark is written
-    reqs = [rq for _, rq in reqs if rq]
-    for folder, key in targets:
-        h = review_rows(folder)[key]["hash"]
-        if not h:
-            print(f"FAIL: {folder.name}:{key} has nothing to hash (missing file)")
-            return 1
+    targets, reqs, bad = [], [], []  # every Ref must exist and be as shown before any mark is written
+    for ref, shown in map(split_hash, refs):
+        try:
+            rq = req_ref(ref)
+        except KeyError as e:
+            bad.append(f"FAIL: {e.args[0]}")
+            continue
+        if rq:
+            reqs.append(rq)
+            now = req_rows(rq[0])[rq[1]]["hash"]
+        else:
+            folder, key = resolve(ref)
+            targets.append((folder, key))
+            now = review_rows(folder)[key]["hash"]
+        if not now:
+            bad.append(f"FAIL: {ref} has nothing to hash (missing file)")
+        elif not shown:
+            bad.append(f"FAIL: {ref} has no @<hash12>: mark <Ref>@<hash12> with the hash that was shown (show it again)")
+        elif shown != now[:12]:
+            bad.append(f"FAIL: {ref} changed since it was shown (shown {shown}, now {now[:12]}): show it again")
+    if bad:
+        print("\n".join(bad + ["nothing marked"]))
+        return 1
     for folder in dict.fromkeys(f for f, _ in targets):
         rows = review_rows(folder)
         set_marks(folder, {k: f"{who} {today} {rows[k]['hash'][:12]}" for f, k in targets if f == folder})
@@ -1141,8 +2092,8 @@ def mark_table(names, title, want_hash, who, today):
 def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
     cmds = {"list": cmd_list, "pdfs": cmd_pdfs, "attach": cmd_attach, "show": cmd_show, "mark": cmd_mark,
-            "tables": cmd_tables, "sheet": cmd_sheet}
-    if not args or args[0] not in cmds or (args[0] not in ("list", "pdfs") and len(args) < 2):
+            "tables": cmd_tables, "sheet": cmd_sheet, "reqs": cmd_reqs, "next": cmd_next, "preflight": cmd_preflight}
+    if not args or args[0] not in cmds or (args[0] not in ("list", "pdfs", "next", "preflight") and len(args) < 2):
         print(__doc__)
         return 2
     return cmds[args[0]](args[1:])

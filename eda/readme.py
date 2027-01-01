@@ -56,7 +56,8 @@ INTRO = """The math behind the numbers in the [README](README.md). [analysis.py]
 - The method and this format are the same for every block: [BLOCK_ANALYSIS.md](../../docs/BLOCK_ANALYSIS.md).
 """
 TABLE_NOTE = """Method: *corners of N* tries every combination of the lowest and highest values of N inputs. *Direct* works from worst values, or searches its
-own model, inside the function. Statements are in [requirements.toml](requirements.toml).
+own model, inside the function. A *requirement* is a need the block's user fails without; a *check* holds a part within its own datasheet
+rating or a datasheet's design guidance; a *spec* is what the finished design turns out to be. Statements are in [requirements.toml](requirements.toml).
 """
 
 
@@ -107,10 +108,10 @@ def prose_words(text):
 
 def status(block_dir, results):
     """The line under a README's first sentence."""
-    it, met = lc.Item(block_dir), sum(r["margin"].min >= 0 for r in results.values())
+    it = lc.Item(block_dir)
     rev = it.latest()
     return (f"**{it.state()}{f', version {lc.version(it)}' if rev else ''}.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a "
-            f"model or an assumption. {met} of {len(results)} [requirements](requirements.toml) are met by [analysis](analysis.py), and "
+            f"model or an assumption. {report.counts(list(results.values())).replace(' met', '').replace('requirements', '[requirements](requirements.toml)')} are met by [analysis](analysis.py), and "
             "[ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).")
 
 
@@ -166,13 +167,13 @@ def requirement_table(text, results):
     for h, body in math_sections(text):
         for i in re.findall(r"`([^`]+)`", " ".join(REQS.findall(body))):
             where.setdefault(i, []).append(f"[{h}](#{anchor(h)})")
-    rows = ["| Requirement | Limit | Worst margin | Method | Math |", "|---|---|---|---|---|"]
-    for rid, r in results.items():
+    rows = ["| Requirement | Kind | Limit | Worst margin | Method | Math |", "|---|---|---|---|---|---|"]
+    for rid, r in sorted(results.items(), key=lambda kv: report.KINDS.index(report.kind(kv[1]))):
         m = r["margin"]
         n = sum(isinstance(p, Param) and p.min != p.max for p in m.inputs.values())
         fn = getattr(sys.modules.get(getattr(m.fn, "__module__", "")), report.fn_name(rid), None)
         est = " **(E)**" if "ESTIMATE" in r["statement"] + (getattr(fn, "__doc__", None) or "") else ""
-        rows.append(f"| `{rid}` | {report.show(r, r['limit_si']).strip()} | {report.show(r, m.min).strip()}{'' if m.min >= 0 else ' **not met**'} | "
+        rows.append(f"| `{rid}` | {report.kind(r)} | {report.show(r, r['limit_si']).strip()} | {report.show(r, m.min).strip()}{'' if m.min >= 0 else ' **not met**'} | "
                     f"{f'corners of {n}' if n else 'direct'}{est} | {', '.join(where.get(rid, ['[analysis.py](analysis.py)']))} |")
     return "\n".join(rows)
 

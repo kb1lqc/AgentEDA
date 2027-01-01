@@ -3,7 +3,7 @@
 	(generator "eeschema")
 	(generator_version "10.0")
 	(uuid "65089a8a-cff2-50a5-af03-c3d114c2de6f")
-	(paper "USLedger")
+	(paper "C")
 	(title_block
 		(title "STM32H723Core")
 		(date "2026-12-24")
@@ -7397,7 +7397,7 @@
 		)
 		(uuid "1b4d6b14-e265-58df-8433-2aadd0ed123a")
 	)
-	(text "Never drive a load enable (EN) from these: the ROM bootloader or debug port pulls or drives them:\nPA3, PA4, PA5, PA6, PA8, PA10, PA15, PB6, PB9, PB10, PB11, PC9, PC10, PC11, PC12, PD0,\nPD1, PD8, PD9, PE11, PE12, PE13, PE14, PF0, PF1, PB4. Nor PC2_C, PC3_C: analog, 1 mA (DS p.89)"
+	(text "Never drive a load enable (EN) or an ALERT_N from these: the ROM bootloader or debug port pulls or drives them:\nPA3, PA4, PA5, PA6, PA8, PA10, PA15, PB6, PB9, PC9, PC10, PC11,\nPC12, PD0, PD1, PD8, PD9, PE11, PE12, PE13, PE14, PF0, PF1, PB4. Nor PC2_C, PC3_C: analog, 1 mA (DS p.89)"
 		(exclude_from_sim no)
 		(at 15.24 113.03 0)
 		(effects
@@ -12152,25 +12152,23 @@
 		)
 		(uuid "00be9a7e-6563-5094-a347-5230b3590262")
 	)
-	(hierarchical_label "PF1"
-		(shape bidirectional)
+	(label "PF1"
 		(at 160.02 71.12 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "00eff986-885f-5b83-96ce-0c9a495d4e6e")
 	)
-	(hierarchical_label "PB5"
-		(shape bidirectional)
+	(label "PB5"
 		(at 41.91 81.28 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "03768af3-00da-5d79-a456-63ff54a0550d")
 	)
@@ -12185,14 +12183,13 @@
 		)
 		(uuid "04ed2159-7aac-5503-8ef0-2d8082d80a39")
 	)
-	(hierarchical_label "PC12"
-		(shape bidirectional)
+	(label "PC12"
 		(at 107.95 55.88 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "07b03516-ad69-5ef6-bba3-5181a8d3642e")
 	)
@@ -12207,14 +12204,13 @@
 		)
 		(uuid "0a8d1792-bed4-5398-9776-a304350cfa9f")
 	)
-	(hierarchical_label "PC11"
-		(shape bidirectional)
+	(label "PC11"
 		(at 107.95 53.34 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "0b5d2eb1-3fbb-5f75-a621-708b64cc63cc")
 	)
@@ -12251,36 +12247,33 @@
 		)
 		(uuid "0f12c690-8e89-5e47-8c8d-d997ea620a67")
 	)
-	(hierarchical_label "PD11"
-		(shape bidirectional)
+	(label "PD11"
 		(at 107.95 96.52 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "0f65aadc-a0da-52ac-9a11-d7f8ada578b4")
 	)
-	(hierarchical_label "PF6"
-		(shape bidirectional)
+	(label "PF6"
 		(at 160.02 83.82 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "100b81ed-ed3b-52c9-a3a4-8bbc73ed3f4c")
 	)
-	(hierarchical_label "PD4"
-		(shape bidirectional)
+	(label "PD4"
 		(at 107.95 78.74 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "160542d3-45e6-560c-a1d9-389d8e6cfe65")
 	)
@@ -12295,25 +12288,23 @@
 		)
 		(uuid "17c72d75-e716-50dd-afc8-6527ad631169")
 	)
-	(hierarchical_label "PF14"
-		(shape bidirectional)
+	(label "PF14"
 		(at 160.02 104.14 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "18069243-b276-5df8-a5cb-55561c61c733")
 	)
-	(hierarchical_label "PF12"
-		(shape bidirectional)
+	(label "PF12"
 		(at 160.02 99.06 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "1974e4ef-ecd8-5487-b1bf-0479bc44d0e3")
 	)
@@ -12328,14 +12319,13 @@
 		)
 		(uuid "1cafd9f8-2ee8-51d9-9e35-82222a78a311")
 	)
-	(hierarchical_label "PF3"
-		(shape bidirectional)
+	(label "PF3"
 		(at 160.02 76.2 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "1f1cd175-7810-5878-a8eb-9d2998377b76")
 	)
@@ -12350,36 +12340,33 @@
 		)
 		(uuid "22e65740-0455-58a3-8b83-f24a5c777f52")
 	)
-	(hierarchical_label "PB8"
-		(shape bidirectional)
+	(label "I2C1_SCL"
 		(at 41.91 88.9 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "2ab21f07-af8d-5c2d-9135-41439873b157")
 	)
-	(hierarchical_label "PB15"
-		(shape bidirectional)
+	(label "PB15"
 		(at 41.91 106.68 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "2dd73a56-450f-5884-827c-9b53b0e68d5c")
 	)
-	(hierarchical_label "PC2_C"
-		(shape bidirectional)
+	(label "PC2_C"
 		(at 107.95 30.48 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "2f64af6a-5ceb-5335-93e0-3a087511f7e6")
 	)
@@ -12405,58 +12392,53 @@
 		)
 		(uuid "346ed96e-8939-5fcf-bff6-8db6114814d1")
 	)
-	(hierarchical_label "PE10"
-		(shape bidirectional)
+	(label "PE10"
 		(at 160.02 50.8 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "353f174b-3fc4-5204-8b33-e967c4390679")
 	)
-	(hierarchical_label "PE14"
-		(shape bidirectional)
+	(label "PE14"
 		(at 160.02 60.96 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "3736629d-1c18-56d2-8678-5e01897eb152")
 	)
-	(hierarchical_label "PE8"
-		(shape bidirectional)
+	(label "PE8"
 		(at 160.02 45.72 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "387818f2-513a-5b15-bb56-230a9204cc53")
 	)
-	(hierarchical_label "PG1"
-		(shape bidirectional)
+	(label "PG1"
 		(at 220.98 27.94 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "3a7c2018-08e9-56c7-8aba-9137f4ce9529")
 	)
-	(hierarchical_label "PE0"
-		(shape bidirectional)
+	(label "PE0"
 		(at 160.02 25.4 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "3b6e44c1-b34a-5fd0-9974-074b6d7d2c4e")
 	)
@@ -12482,36 +12464,33 @@
 		)
 		(uuid "3faf1d0b-2a29-55b6-85ad-b4ee7d31beff")
 	)
-	(hierarchical_label "PE12"
-		(shape bidirectional)
+	(label "PE12"
 		(at 160.02 55.88 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "401fbd0c-d924-54e6-9207-50ad335a6a48")
 	)
-	(hierarchical_label "PB0"
-		(shape bidirectional)
+	(label "PB0"
 		(at 41.91 68.58 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "469d559f-5498-545a-8f07-c904ab34b21e")
 	)
-	(hierarchical_label "PD2"
-		(shape bidirectional)
+	(label "PD2"
 		(at 107.95 73.66 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "4d3d8757-d219-5d36-9e94-f3d7613d2736")
 	)
@@ -12526,80 +12505,73 @@
 		)
 		(uuid "5098eb1c-e5f6-5b07-9400-c2189efa959f")
 	)
-	(hierarchical_label "PD14"
-		(shape bidirectional)
+	(label "PD14"
 		(at 107.95 104.14 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "569bc3d6-7c48-5573-8d92-d41080f84b06")
 	)
-	(hierarchical_label "PE15"
-		(shape bidirectional)
+	(label "PE15"
 		(at 160.02 63.5 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "5ac5d265-c768-519c-b84f-85f07434d9d5")
 	)
-	(hierarchical_label "PF10"
-		(shape bidirectional)
+	(label "PF10"
 		(at 160.02 93.98 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "5bb1e778-1cae-572d-9b72-079c1ebc065b")
 	)
-	(hierarchical_label "PC7"
-		(shape bidirectional)
+	(label "PC7"
 		(at 107.95 43.18 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "60e1a357-b2c3-5c1a-a4f8-9f3a348e9a76")
 	)
-	(hierarchical_label "PB1"
-		(shape bidirectional)
+	(label "PB1"
 		(at 41.91 71.12 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "618cb19a-73d9-5527-8247-967b01a270e9")
 	)
-	(hierarchical_label "PG7"
-		(shape bidirectional)
+	(label "PG7"
 		(at 220.98 43.18 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "61fe2434-b6e9-50a3-bc33-0db0cf804f23")
 	)
-	(hierarchical_label "PC6"
-		(shape bidirectional)
+	(label "PC6"
 		(at 107.95 40.64 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "63d443ba-735a-5457-823d-77c02f565f91")
 	)
@@ -12614,69 +12586,63 @@
 		)
 		(uuid "64eb9a43-9f5a-5a31-a1c7-e9f673531091")
 	)
-	(hierarchical_label "PE5"
-		(shape bidirectional)
+	(label "PE5"
 		(at 160.02 38.1 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "678b3579-61dc-565c-9a76-fcb5c8dad681")
 	)
-	(hierarchical_label "PC8"
-		(shape bidirectional)
+	(label "PC8"
 		(at 107.95 45.72 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "685ec2bc-0e06-5588-ab06-8173015bfcb4")
 	)
-	(hierarchical_label "PF2"
-		(shape bidirectional)
+	(label "PF2"
 		(at 160.02 73.66 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "6872cb7b-b1e8-52b0-b1be-e971f6706ce0")
 	)
-	(hierarchical_label "PC9"
-		(shape bidirectional)
+	(label "PC9"
 		(at 107.95 48.26 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "6ba19180-6921-53cc-b5c2-61d30d9f09de")
 	)
-	(hierarchical_label "PG9"
-		(shape bidirectional)
+	(label "PG9"
 		(at 220.98 48.26 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "6f0d4454-1a31-5f39-8275-282422554e36")
 	)
-	(hierarchical_label "PE9"
-		(shape bidirectional)
+	(label "PE9"
 		(at 160.02 48.26 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "6f5c48a2-f6b9-5c70-a315-53af5d579803")
 	)
@@ -12691,91 +12657,83 @@
 		)
 		(uuid "70a7549c-41ae-540c-b2dc-ef1532478bdb")
 	)
-	(hierarchical_label "PD3"
-		(shape bidirectional)
+	(label "PD3"
 		(at 107.95 76.2 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "75b31755-cd91-52ae-add1-c69c1b132655")
 	)
-	(hierarchical_label "PA15"
-		(shape bidirectional)
+	(label "PA15"
 		(at 41.91 63.5 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "7735b4e0-7bd9-5478-8a43-80bd53669436")
 	)
-	(hierarchical_label "PF11"
-		(shape bidirectional)
+	(label "PF11"
 		(at 160.02 96.52 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "7b3d4231-a7cc-5498-b6e6-6be8b2cf26f5")
 	)
-	(hierarchical_label "PC3_C"
-		(shape bidirectional)
+	(label "PC3_C"
 		(at 107.95 33.02 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "7bb1882c-2d82-590b-a9b3-bedd77d4393f")
 	)
-	(hierarchical_label "PB7"
-		(shape bidirectional)
+	(label "I2C1_SDA"
 		(at 41.91 86.36 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "7c7ca56e-8e78-5b59-89fc-0a6efb1d8860")
 	)
-	(hierarchical_label "PC13"
-		(shape bidirectional)
+	(label "PC13"
 		(at 107.95 58.42 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "7dc712f6-d80b-5107-af5a-dd3c6255447e")
 	)
-	(hierarchical_label "PB2"
-		(shape bidirectional)
+	(label "PB2"
 		(at 41.91 73.66 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "7debfe92-89e4-51bf-bee1-da355c591e3f")
 	)
-	(hierarchical_label "PA10"
-		(shape bidirectional)
+	(label "PA10"
 		(at 41.91 50.8 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "7df7cde0-3f5b-562f-aabb-b5d78f9f8581")
 	)
@@ -12790,25 +12748,23 @@
 		)
 		(uuid "7e100cdc-c311-5182-8ee6-458e47bdc048")
 	)
-	(hierarchical_label "PA4"
-		(shape bidirectional)
+	(label "PA4"
 		(at 41.91 35.56 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "7f20e53e-604e-5303-b1ea-3defc85b93a1")
 	)
-	(hierarchical_label "PE11"
-		(shape bidirectional)
+	(label "PE11"
 		(at 160.02 53.34 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "7fa78fc3-c42a-5801-8aa8-8e20316b85a0")
 	)
@@ -12834,14 +12790,13 @@
 		)
 		(uuid "80d43dba-47b4-5eb0-adf2-65ad3ccc84ff")
 	)
-	(hierarchical_label "PE2"
-		(shape bidirectional)
+	(label "PE2"
 		(at 160.02 30.48 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "8132a99d-071c-5b9d-b620-dd81e01267f4")
 	)
@@ -12856,14 +12811,13 @@
 		)
 		(uuid "8154b7b8-5141-5cc9-842a-c297747afdf5")
 	)
-	(hierarchical_label "PA6"
-		(shape bidirectional)
+	(label "PA6"
 		(at 41.91 40.64 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "87e180f2-4777-5786-9f8e-4c4fd03dd5e7")
 	)
@@ -12878,25 +12832,23 @@
 		)
 		(uuid "8b5120d2-96a8-5966-96d9-c65430357913")
 	)
-	(hierarchical_label "PE4"
-		(shape bidirectional)
+	(label "PE4"
 		(at 160.02 35.56 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "8b8abf49-f033-526c-b63e-219c297a217b")
 	)
-	(hierarchical_label "PF5"
-		(shape bidirectional)
+	(label "PF5"
 		(at 160.02 81.28 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "8e49ac47-69f3-5191-8c6e-f4e5f197df7e")
 	)
@@ -12911,69 +12863,63 @@
 		)
 		(uuid "8f753d15-f038-5f27-968c-d4bb88ad0e2c")
 	)
-	(hierarchical_label "PC10"
-		(shape bidirectional)
+	(label "PC10"
 		(at 107.95 50.8 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "900d0ebe-7956-5ec1-89dc-034091706b95")
 	)
-	(hierarchical_label "PB4"
-		(shape bidirectional)
+	(label "PB4"
 		(at 41.91 78.74 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "919a50b9-aaa0-5f6c-9cdb-7275101324ef")
 	)
-	(hierarchical_label "PG8"
-		(shape bidirectional)
+	(label "PG8"
 		(at 220.98 45.72 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "92a9798d-a33f-5b0e-a362-ed0624a433d3")
 	)
-	(hierarchical_label "PG5"
-		(shape bidirectional)
+	(label "PG5"
 		(at 220.98 38.1 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "93d3da06-1147-5b7c-8ddc-31b4f1a27b40")
 	)
-	(hierarchical_label "PE7"
-		(shape bidirectional)
+	(label "PE7"
 		(at 160.02 43.18 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "95dd840b-ebb1-521e-b12d-345e197f04d1")
 	)
-	(hierarchical_label "PB13"
-		(shape bidirectional)
+	(label "PB13"
 		(at 41.91 101.6 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "96e260bf-bde7-5691-b99b-36b3361219f1")
 	)
@@ -12988,25 +12934,23 @@
 		)
 		(uuid "96f47f7d-bb51-5ca1-b5ae-d79d07ab148a")
 	)
-	(hierarchical_label "PB9"
-		(shape bidirectional)
+	(label "PB9"
 		(at 41.91 91.44 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "987cf7cf-d1df-5421-ac7b-3775cda77ffd")
 	)
-	(hierarchical_label "PD6"
-		(shape bidirectional)
+	(label "PD6"
 		(at 107.95 83.82 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "9dca78d4-d30c-5e5f-8029-27b6036d3722")
 	)
@@ -13021,14 +12965,13 @@
 		)
 		(uuid "9eece923-189e-5bee-af14-1a578c6f558c")
 	)
-	(hierarchical_label "PF13"
-		(shape bidirectional)
+	(label "PF13"
 		(at 160.02 101.6 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "a08fe41a-62c7-55e9-902f-b7801cd94ec6")
 	)
@@ -13065,47 +13008,43 @@
 		)
 		(uuid "a306c989-9415-5b79-bf88-51e8a10c66de")
 	)
-	(hierarchical_label "PE13"
-		(shape bidirectional)
+	(label "PE13"
 		(at 160.02 58.42 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "a4d80c81-be39-5eca-b9b2-a45d3b74653b")
 	)
-	(hierarchical_label "PA8"
-		(shape bidirectional)
+	(label "PA8"
 		(at 41.91 45.72 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "a8f328c9-fd38-5b1c-944f-8629e0899e44")
 	)
-	(hierarchical_label "PC0"
-		(shape bidirectional)
+	(label "PC0"
 		(at 107.95 25.4 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "aa9ace11-f269-503f-9aad-4e7760c73b16")
 	)
-	(hierarchical_label "PD7"
-		(shape bidirectional)
+	(label "PD7"
 		(at 107.95 86.36 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "ab3c7d9c-330a-5ea1-aad1-3a387d4525eb")
 	)
@@ -13120,25 +13059,23 @@
 		)
 		(uuid "affb5b21-cb14-5f54-86fa-0967597abda6")
 	)
-	(hierarchical_label "PE1"
-		(shape bidirectional)
+	(label "PE1"
 		(at 160.02 27.94 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "b0078428-8b61-57b6-b987-c8b129d8aaa1")
 	)
-	(hierarchical_label "PF15"
-		(shape bidirectional)
+	(label "PF15"
 		(at 160.02 106.68 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "b067c6fd-7a24-55fe-b70d-4a2b93fb8d37")
 	)
@@ -13153,36 +13090,33 @@
 		)
 		(uuid "b236500c-ced1-5302-94ae-bed0a241ff3a")
 	)
-	(hierarchical_label "PD13"
-		(shape bidirectional)
+	(label "PD13"
 		(at 107.95 101.6 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "b28321aa-5228-569f-ab8f-6d09293525cc")
 	)
-	(hierarchical_label "PE6"
-		(shape bidirectional)
+	(label "PE6"
 		(at 160.02 40.64 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "b542400e-6c97-5c65-93c0-bcba42714d89")
 	)
-	(hierarchical_label "PE3"
-		(shape bidirectional)
+	(label "PE3"
 		(at 160.02 33.02 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "b5773653-2c9b-51b1-87e6-39610596f47e")
 	)
@@ -13197,157 +13131,143 @@
 		)
 		(uuid "b6160c58-6fbe-587b-a282-d857f1036a3d")
 	)
-	(hierarchical_label "PD0"
-		(shape bidirectional)
+	(label "PD0"
 		(at 107.95 68.58 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "bd370943-16c0-5074-b817-6b876c2772ad")
 	)
-	(hierarchical_label "PD10"
-		(shape bidirectional)
+	(label "PD10"
 		(at 107.95 93.98 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "bf270f75-7fc6-55dd-a0ef-98d7d261c06a")
 	)
-	(hierarchical_label "PG10"
-		(shape bidirectional)
+	(label "PG10"
 		(at 220.98 50.8 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "bf856f98-e59f-5959-abac-a110371bd51d")
 	)
-	(hierarchical_label "PG4"
-		(shape bidirectional)
+	(label "PG4"
 		(at 220.98 35.56 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "c823b8d8-a16e-558a-a3eb-ef81ea54fbfd")
 	)
-	(hierarchical_label "PF0"
-		(shape bidirectional)
+	(label "PF0"
 		(at 160.02 68.58 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "c8c30a25-37a6-53ab-a423-55958387bccc")
 	)
-	(hierarchical_label "PG14"
-		(shape bidirectional)
+	(label "PG14"
 		(at 220.98 60.96 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "cac75a30-a678-534a-bab1-6bb9eaba7ed0")
 	)
-	(hierarchical_label "PA0"
-		(shape bidirectional)
+	(label "PA0"
 		(at 41.91 25.4 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "cb2a324b-3808-5d5c-a8ec-35a315ee6c8a")
 	)
-	(hierarchical_label "PC14"
-		(shape bidirectional)
+	(label "PC14"
 		(at 107.95 60.96 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "cc846a3b-aa88-5b98-b48a-92467a0bd0a8")
 	)
-	(hierarchical_label "PD1"
-		(shape bidirectional)
+	(label "PD1"
 		(at 107.95 71.12 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "cee4991f-1acc-50ab-b3c4-3bd309fa14e3")
 	)
-	(hierarchical_label "PG2"
-		(shape bidirectional)
+	(label "PG2"
 		(at 220.98 30.48 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "cf0fe388-ee54-5fac-b95c-cfb9cda9f2ac")
 	)
-	(hierarchical_label "PG6"
-		(shape bidirectional)
+	(label "PG6"
 		(at 220.98 40.64 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "cf36d123-6354-53b0-8fd6-62b07b8a99ca")
 	)
-	(hierarchical_label "PG3"
-		(shape bidirectional)
+	(label "PG3"
 		(at 220.98 33.02 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "cf9394c0-ef90-5199-9251-83b69afbabf4")
 	)
-	(hierarchical_label "PD9"
-		(shape bidirectional)
+	(label "PD9"
 		(at 107.95 91.44 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "d1f2e18e-7f9b-501e-8696-88c0c6993e55")
 	)
-	(hierarchical_label "PB12"
-		(shape bidirectional)
+	(label "PB12"
 		(at 41.91 99.06 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "d300f603-26c1-505c-bdc6-4fe717ebf6e9")
 	)
@@ -13362,47 +13282,43 @@
 		)
 		(uuid "d33c418d-c4ff-5671-8726-7638ecf52705")
 	)
-	(hierarchical_label "PB6"
-		(shape bidirectional)
+	(label "PB6"
 		(at 41.91 83.82 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "d5912d43-71bd-5902-bdec-2c39ce6835ea")
 	)
-	(hierarchical_label "PD15"
-		(shape bidirectional)
+	(label "PD15"
 		(at 107.95 106.68 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "d85b3960-3b48-5faa-80f9-1102cf7c7bf1")
 	)
-	(hierarchical_label "PB11"
-		(shape bidirectional)
+	(label "I2C2_SDA"
 		(at 41.91 96.52 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "da730bdd-0ef8-5c87-b560-e40ccf72feba")
 	)
-	(hierarchical_label "PF4"
-		(shape bidirectional)
+	(label "PF4"
 		(at 160.02 78.74 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "df1f2d8c-4d0a-5828-8dab-604c1bd32e4c")
 	)
@@ -13417,47 +13333,43 @@
 		)
 		(uuid "e2d68625-da4a-5171-9b4a-e1863af6e992")
 	)
-	(hierarchical_label "PD12"
-		(shape bidirectional)
+	(label "PD12"
 		(at 107.95 99.06 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "e4ea8509-a5ba-587e-b68c-aaa9ea7b591d")
 	)
-	(hierarchical_label "PB10"
-		(shape bidirectional)
+	(label "I2C2_SCL"
 		(at 41.91 93.98 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "e76bcb84-278d-5156-9e40-5ec1cd862aa8")
 	)
-	(hierarchical_label "PD8"
-		(shape bidirectional)
+	(label "PD8"
 		(at 107.95 88.9 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "ee8ba435-b02f-5c0d-b13a-3b6d2dc13dcb")
 	)
-	(hierarchical_label "PD5"
-		(shape bidirectional)
+	(label "PD5"
 		(at 107.95 81.28 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "eeee607b-7f4d-5dfd-97d5-def5464db0a6")
 	)
@@ -13483,36 +13395,33 @@
 		)
 		(uuid "f0e3342b-4af3-52ec-9c0f-2cc200da3e0e")
 	)
-	(hierarchical_label "PB14"
-		(shape bidirectional)
+	(label "PB14"
 		(at 41.91 104.14 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "f20f54e1-aec1-58ef-809f-9588324ee9e5")
 	)
-	(hierarchical_label "PA3"
-		(shape bidirectional)
+	(label "PA3"
 		(at 41.91 33.02 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "f52c11ba-69fd-5ef8-b3e7-be98de44f605")
 	)
-	(hierarchical_label "PC15"
-		(shape bidirectional)
+	(label "PC15"
 		(at 107.95 63.5 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "f6b0fbec-ede9-517d-b4e7-4534d1475566")
 	)
@@ -13538,14 +13447,13 @@
 		)
 		(uuid "faec03b5-178e-5481-a782-759731a3ad08")
 	)
-	(hierarchical_label "PA5"
-		(shape bidirectional)
+	(label "PA5"
 		(at 41.91 38.1 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "fc9cc92f-a946-578d-9411-e480cbc12fde")
 	)
@@ -22092,6 +22000,3652 @@
 				)
 			)
 		)
+	)
+	(rectangle
+		(start 12.7 264.16)
+		(end 63.5 284.48)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "1709e4af-4ce1-5f3b-898f-44cd5fab0d0a")
+	)
+	(text "I2C1 (DEDICATED)"
+		(exclude_from_sim no)
+		(at 13.97 265.43 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "097899b9-46a5-52d0-8a99-cbc5fe1e8f59")
+	)
+	(text "pull-ups on the board"
+		(exclude_from_sim no)
+		(at 15.24 269.24 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "0eb2b963-1f2d-58f6-851b-88a4df591a28")
+	)
+	(hierarchical_label "I2C1_SDA"
+		(shape bidirectional)
+		(at 30.48 275.59 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "f979dfc6-a865-5606-9d95-04d1391f41ed")
+	)
+	(wire
+		(pts
+			(xy 30.48 275.59) (xy 45.72 275.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9fc05ae4-e6e2-5973-b733-3881b795cb29")
+	)
+	(label "I2C1_SDA"
+		(at 45.72 275.59 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "9b49e85f-7836-524f-bdac-7adb40622863")
+	)
+	(hierarchical_label "I2C1_SCL"
+		(shape bidirectional)
+		(at 30.48 278.13 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "15dc8f1b-9366-5dd1-9f4d-197e49f0bd21")
+	)
+	(wire
+		(pts
+			(xy 30.48 278.13) (xy 45.72 278.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "180c6de4-1bb8-5c41-a39a-8b8c64bdf5c0")
+	)
+	(label "I2C1_SCL"
+		(at 45.72 278.13 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d99b5881-cda8-59bc-a4e3-27d84a4d5f01")
+	)
+	(rectangle
+		(start 66.04 264.16)
+		(end 116.84 284.48)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "de7a65ab-52a3-52a5-95c2-3d237c99bb0b")
+	)
+	(text "I2C2 (DEDICATED)"
+		(exclude_from_sim no)
+		(at 67.31 265.43 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "cb329c7b-9058-57bd-9fae-1a46b3fa2b83")
+	)
+	(text "pull-ups on the board"
+		(exclude_from_sim no)
+		(at 68.58 269.24 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "343c1324-4f5b-5c7b-a5ae-d556b0582e93")
+	)
+	(hierarchical_label "I2C2_SDA"
+		(shape bidirectional)
+		(at 83.82 275.59 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "52ce06af-8e9d-5a49-96ed-be7ab55a524d")
+	)
+	(wire
+		(pts
+			(xy 83.82 275.59) (xy 99.06 275.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "16ef5725-4f5a-53a5-b6d9-267cd3c17f11")
+	)
+	(label "I2C2_SDA"
+		(at 99.06 275.59 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "279c5fdf-44f2-57c0-a05e-84b315d38e47")
+	)
+	(hierarchical_label "I2C2_SCL"
+		(shape bidirectional)
+		(at 83.82 278.13 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "f433e42f-11ea-5b06-be1e-f8b7aa7f083e")
+	)
+	(wire
+		(pts
+			(xy 83.82 278.13) (xy 99.06 278.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f094b9d4-0924-5030-83ec-ab019c70b9c2")
+	)
+	(label "I2C2_SCL"
+		(at 99.06 278.13 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b9c3c78e-cbba-518d-9b8b-bf03b23d4de4")
+	)
+	(rectangle
+		(start 119.38 264.16)
+		(end 170.18 284.48)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "1dc90f73-4829-5597-bec5-405192357680")
+	)
+	(text "SPI1 BANK (OR GPIO)"
+		(exclude_from_sim no)
+		(at 120.65 265.43 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "f9c8ae4b-b41b-5deb-84a8-2a953d3a8299")
+	)
+	(text "SCK PA5, MOSI PB5, MISO PA6\nseries resistors on the board"
+		(exclude_from_sim no)
+		(at 121.92 269.24 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "4131198c-c3a0-51dd-925b-cec8651e903b")
+	)
+	(hierarchical_label "PA5"
+		(shape bidirectional)
+		(at 137.16 275.59 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "f52f4b5d-fdc2-5d95-967c-edf3d8495e08")
+	)
+	(wire
+		(pts
+			(xy 137.16 275.59) (xy 152.4 275.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e280c8fa-f5fd-5e02-9186-71298183d233")
+	)
+	(label "PA5"
+		(at 152.4 275.59 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3bee0a45-0a6b-5075-a939-aaa24c40ad58")
+	)
+	(hierarchical_label "PB5"
+		(shape bidirectional)
+		(at 137.16 278.13 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "a4169e34-d9a9-5164-a726-4c2e593d94ff")
+	)
+	(wire
+		(pts
+			(xy 137.16 278.13) (xy 152.4 278.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cda19e91-06a3-50cb-83a2-b4666bb66ac9")
+	)
+	(label "PB5"
+		(at 152.4 278.13 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "e0888062-5208-51ec-b98a-bb1c37fa0cc6")
+	)
+	(hierarchical_label "PA6"
+		(shape bidirectional)
+		(at 137.16 280.67 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "238ddff7-b086-5036-b7c8-229effc6529c")
+	)
+	(wire
+		(pts
+			(xy 137.16 280.67) (xy 152.4 280.67)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ac81498d-bd9c-54d7-a9c5-c6426147f790")
+	)
+	(label "PA6"
+		(at 152.4 280.67 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "83d9be3b-b842-5adc-986e-57cd3d4da181")
+	)
+	(rectangle
+		(start 172.72 264.16)
+		(end 223.52 284.48)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "7c4dbde4-04d5-5f34-a349-90d9f0347050")
+	)
+	(text "SPI2 BANK (OR GPIO)"
+		(exclude_from_sim no)
+		(at 173.99 265.43 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "670b5070-ae0f-52b6-a46b-02250dc559be")
+	)
+	(text "SCK PD3, MOSI PB15, MISO PB14\nseries resistors on the board"
+		(exclude_from_sim no)
+		(at 175.26 269.24 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "155897a2-8a30-5b7a-b8fc-5bdf89feae9f")
+	)
+	(hierarchical_label "PD3"
+		(shape bidirectional)
+		(at 190.5 275.59 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "df09bbf8-16f5-594b-b74f-780ba119ab69")
+	)
+	(wire
+		(pts
+			(xy 190.5 275.59) (xy 205.74 275.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "eda4ed7d-eef0-57ae-b851-caab3cb39700")
+	)
+	(label "PD3"
+		(at 205.74 275.59 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "10ee0e23-3ee4-5907-9054-4e0f9acea52a")
+	)
+	(hierarchical_label "PB15"
+		(shape bidirectional)
+		(at 190.5 278.13 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "8bbaed2c-63cf-58fe-8606-c15ec4e62a64")
+	)
+	(wire
+		(pts
+			(xy 190.5 278.13) (xy 205.74 278.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "57cd6659-912e-5a1b-bce1-9fbcfe927669")
+	)
+	(label "PB15"
+		(at 205.74 278.13 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "a7852b82-837c-595f-bca8-dcab7f952373")
+	)
+	(hierarchical_label "PB14"
+		(shape bidirectional)
+		(at 190.5 280.67 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "abde957b-6d09-5159-a02b-788beeb68aa0")
+	)
+	(wire
+		(pts
+			(xy 190.5 280.67) (xy 205.74 280.67)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fdcae21a-2bf9-5e02-84d1-797ff79646c4")
+	)
+	(label "PB14"
+		(at 205.74 280.67 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b3de3235-04a8-57a6-9fe8-b58b95ed2f39")
+	)
+	(rectangle
+		(start 226.06 264.16)
+		(end 276.86 284.48)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "200cab4d-f18d-5db7-a751-9227a08b6c89")
+	)
+	(text "SPI3 BANK (OR GPIO)"
+		(exclude_from_sim no)
+		(at 227.33 265.43 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "e493a3fa-990e-5027-bee5-664bc80d4f9b")
+	)
+	(text "SCK PC10, MOSI PB2, MISO PB4\nseries resistors on the board"
+		(exclude_from_sim no)
+		(at 228.6 269.24 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "e484d089-dbf7-5d7f-9ad5-475d45e452f3")
+	)
+	(hierarchical_label "PC10"
+		(shape bidirectional)
+		(at 243.84 275.59 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "c2e47d63-a10f-55bc-a92c-4dad89a730e4")
+	)
+	(wire
+		(pts
+			(xy 243.84 275.59) (xy 259.08 275.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a42b666a-0c93-5412-8b80-cc5f0058262d")
+	)
+	(label "PC10"
+		(at 259.08 275.59 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b462e0be-2c79-5023-934e-d8d9b390db74")
+	)
+	(hierarchical_label "PB2"
+		(shape bidirectional)
+		(at 243.84 278.13 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "5ccd0e83-e261-5d3c-b4d1-be0e07a34e16")
+	)
+	(wire
+		(pts
+			(xy 243.84 278.13) (xy 259.08 278.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8d2497c8-6ae2-54ad-b123-f86fb529d936")
+	)
+	(label "PB2"
+		(at 259.08 278.13 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "36669272-e09e-5351-a714-01c9bf25bfc0")
+	)
+	(hierarchical_label "PB4"
+		(shape bidirectional)
+		(at 243.84 280.67 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "cc329148-34e7-5576-8cb6-6edfd97c2860")
+	)
+	(wire
+		(pts
+			(xy 243.84 280.67) (xy 259.08 280.67)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "78dff36b-da95-5e79-8470-372631966e0d")
+	)
+	(label "PB4"
+		(at 259.08 280.67 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "570b0348-a954-55bd-8107-d7649a565d96")
+	)
+	(rectangle
+		(start 279.4 264.16)
+		(end 330.2 284.48)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "7e628d47-7521-5230-8fcb-17ccf4be9e7f")
+	)
+	(text "SPI4 BANK (OR GPIO)"
+		(exclude_from_sim no)
+		(at 280.67 265.43 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "ace3ca23-402b-5529-ab8b-f1291c44553c")
+	)
+	(text "SCK PE12, MOSI PE14, MISO PE13\nseries resistors on the board"
+		(exclude_from_sim no)
+		(at 281.94 269.24 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "ad0cfc99-0ed0-5789-b3d8-e8381aa35ce8")
+	)
+	(hierarchical_label "PE12"
+		(shape bidirectional)
+		(at 297.18 275.59 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "e66eed94-299f-5d96-bbe6-d704814910bd")
+	)
+	(wire
+		(pts
+			(xy 297.18 275.59) (xy 312.42 275.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1e209111-5f18-5e1d-8064-a922b3d10a64")
+	)
+	(label "PE12"
+		(at 312.42 275.59 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "5384fee1-f109-5712-897a-fd7a301df784")
+	)
+	(hierarchical_label "PE14"
+		(shape bidirectional)
+		(at 297.18 278.13 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "51028198-fae7-5080-b698-6b281af75fa9")
+	)
+	(wire
+		(pts
+			(xy 297.18 278.13) (xy 312.42 278.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e17bd1f6-70df-5b7d-9c73-f65192b86a2a")
+	)
+	(label "PE14"
+		(at 312.42 278.13 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "7a60ca49-f263-5ed0-ba5c-94578c8a5873")
+	)
+	(hierarchical_label "PE13"
+		(shape bidirectional)
+		(at 297.18 280.67 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "651a0e61-7fb5-54b4-8fa5-a493afedc965")
+	)
+	(wire
+		(pts
+			(xy 297.18 280.67) (xy 312.42 280.67)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d61f4c25-a5a7-584e-a08a-a62b843272a2")
+	)
+	(label "PE13"
+		(at 312.42 280.67 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "73426352-4be3-51e4-ad20-ab070f13f59b")
+	)
+	(rectangle
+		(start 12.7 287.02)
+		(end 63.5 307.34)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "3411f195-a50f-57a7-8ff4-f63021dcc9f7")
+	)
+	(text "I2C3 BANK (OR GPIO)"
+		(exclude_from_sim no)
+		(at 13.97 288.29 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "ff840384-7c47-59e6-b12d-73e1c0c41312")
+	)
+	(text "SDA PC9, SCL PA8; pull-ups on the board"
+		(exclude_from_sim no)
+		(at 15.24 292.1 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "524f49cc-7be4-5185-aa5f-8cb83f884559")
+	)
+	(hierarchical_label "PC9"
+		(shape bidirectional)
+		(at 30.48 298.45 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "adaa9c61-d8c3-51f8-914a-505e9a0aece7")
+	)
+	(wire
+		(pts
+			(xy 30.48 298.45) (xy 45.72 298.45)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7800a02a-bc0b-5a38-8a65-58a891a49e0e")
+	)
+	(label "PC9"
+		(at 45.72 298.45 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "a0b8c25b-5824-5748-94fe-643e81936170")
+	)
+	(hierarchical_label "PA8"
+		(shape bidirectional)
+		(at 30.48 300.99 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "5fab522b-27e7-5feb-a661-63ec6f52e66c")
+	)
+	(wire
+		(pts
+			(xy 30.48 300.99) (xy 45.72 300.99)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "aee2b702-02a1-561e-90f3-8c1fb9de8c4f")
+	)
+	(label "PA8"
+		(at 45.72 300.99 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "403b7cab-4cce-5db6-9631-7cc6c3cbd241")
+	)
+	(rectangle
+		(start 66.04 287.02)
+		(end 116.84 307.34)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "3ae751c2-a111-5018-b8c5-bfcd3f0b2fb5")
+	)
+	(text "I2C4 BANK (OR GPIO)"
+		(exclude_from_sim no)
+		(at 67.31 288.29 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "fa45912e-9e42-5c0f-b8f0-40f6d1e7db40")
+	)
+	(text "SDA PF15, SCL PF14; pull-ups on the board"
+		(exclude_from_sim no)
+		(at 68.58 292.1 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "95a71b66-b3ca-5be4-9f07-dcbc167d4f32")
+	)
+	(hierarchical_label "PF15"
+		(shape bidirectional)
+		(at 83.82 298.45 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "101be4f0-91c4-5965-982e-360b0bccfcf3")
+	)
+	(wire
+		(pts
+			(xy 83.82 298.45) (xy 99.06 298.45)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "be611823-d4c4-5693-ad80-ad5f9d06274e")
+	)
+	(label "PF15"
+		(at 99.06 298.45 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "c61df499-3765-5211-a097-e3ad8e0f4519")
+	)
+	(hierarchical_label "PF14"
+		(shape bidirectional)
+		(at 83.82 300.99 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "c0508100-610c-539a-9d96-abf5355c8035")
+	)
+	(wire
+		(pts
+			(xy 83.82 300.99) (xy 99.06 300.99)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0563896b-6451-5da3-b3bc-16b30339574f")
+	)
+	(label "PF14"
+		(at 99.06 300.99 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3734ca2d-4f1b-560f-8eb9-bab3e3d4ea82")
+	)
+	(rectangle
+		(start 119.38 287.02)
+		(end 170.18 307.34)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "275291ba-9aed-55b0-8dc9-4f8421135e14")
+	)
+	(text "I2C5 BANK (OR GPIO)"
+		(exclude_from_sim no)
+		(at 120.65 288.29 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "374b93e9-935f-5d04-8e92-fe190a3265dc")
+	)
+	(text "SDA PF0, SCL PF1; pull-ups on the board"
+		(exclude_from_sim no)
+		(at 121.92 292.1 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "fa799e63-dae8-5091-a3cf-34c48f2dcec6")
+	)
+	(hierarchical_label "PF0"
+		(shape bidirectional)
+		(at 137.16 298.45 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "1e9da3bf-c6c2-5142-a8c9-1305a5201624")
+	)
+	(wire
+		(pts
+			(xy 137.16 298.45) (xy 152.4 298.45)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "91c1e11f-76c4-5c48-83e2-ef4636eb85b9")
+	)
+	(label "PF0"
+		(at 152.4 298.45 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "1bfb2ed1-301f-51a6-9b63-9cbbfd26dd39")
+	)
+	(hierarchical_label "PF1"
+		(shape bidirectional)
+		(at 137.16 300.99 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "d8dd1449-2c8a-5210-ae01-addbb2e1ce30")
+	)
+	(wire
+		(pts
+			(xy 137.16 300.99) (xy 152.4 300.99)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f68ae47b-02cb-52c8-b16d-a60a19d174da")
+	)
+	(label "PF1"
+		(at 152.4 300.99 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "8219e7d3-5ca6-537d-a087-cd1d0af921ee")
+	)
+	(rectangle
+		(start 12.7 309.88)
+		(end 63.5 330.2)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "20da3af6-295c-5774-8d7e-7d6c2b65a08b")
+	)
+	(text "USART1 BANK (OR GPIO)"
+		(exclude_from_sim no)
+		(at 13.97 311.15 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "25f51587-b605-5ddd-bbcd-ee802abab5bc")
+	)
+	(text "TX PB6, RX PA10; transceiver on the board"
+		(exclude_from_sim no)
+		(at 15.24 314.96 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "5ee693e7-91db-5d65-8710-8b4eb6ffe49a")
+	)
+	(hierarchical_label "PB6"
+		(shape bidirectional)
+		(at 30.48 321.31 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "52e5e2be-077e-5d5e-bdc7-d49d9ba7546f")
+	)
+	(wire
+		(pts
+			(xy 30.48 321.31) (xy 45.72 321.31)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4d8e05c7-2473-5af8-a244-38fb04bfa8ee")
+	)
+	(label "PB6"
+		(at 45.72 321.31 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "81faa5ab-c964-5562-bc2d-aa5c580bce3a")
+	)
+	(hierarchical_label "PA10"
+		(shape bidirectional)
+		(at 30.48 323.85 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "aa02821b-f6d9-511c-a8fe-36b65afd8cee")
+	)
+	(wire
+		(pts
+			(xy 30.48 323.85) (xy 45.72 323.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c931dcc1-6b8c-5d7c-a882-d873e5bbc9aa")
+	)
+	(label "PA10"
+		(at 45.72 323.85 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "be4c38bd-6833-58c3-835b-e6d229b83412")
+	)
+	(rectangle
+		(start 66.04 309.88)
+		(end 116.84 330.2)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "887eef79-3f3c-54f4-81b1-21da7c1103d1")
+	)
+	(text "USART2 BANK (OR GPIO)"
+		(exclude_from_sim no)
+		(at 67.31 311.15 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "573c4fdc-c529-5d40-8e4b-0a7f985d7096")
+	)
+	(text "TX PD5, RX PA3; transceiver on the board"
+		(exclude_from_sim no)
+		(at 68.58 314.96 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "757fe112-0511-54ce-bdfd-c370f7be208a")
+	)
+	(hierarchical_label "PD5"
+		(shape bidirectional)
+		(at 83.82 321.31 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "39a5259b-2791-5ff3-bca2-f2d7550f941f")
+	)
+	(wire
+		(pts
+			(xy 83.82 321.31) (xy 99.06 321.31)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9e1d53dc-050d-5996-9504-ce465622f961")
+	)
+	(label "PD5"
+		(at 99.06 321.31 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "adfa8d73-bc1f-5713-9160-dd32bf877ca2")
+	)
+	(hierarchical_label "PA3"
+		(shape bidirectional)
+		(at 83.82 323.85 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "c8d4f7de-13f3-5bcb-b049-59b0f77ca181")
+	)
+	(wire
+		(pts
+			(xy 83.82 323.85) (xy 99.06 323.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e47bdaa7-ab6e-5e38-9cb3-1eba33f6e16e")
+	)
+	(label "PA3"
+		(at 99.06 323.85 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "a387d72a-1624-52e0-9a4e-7182b1a6cb94")
+	)
+	(rectangle
+		(start 119.38 309.88)
+		(end 170.18 330.2)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "f72346cd-acfa-54ec-8274-2483218e142a")
+	)
+	(text "USART3 BANK (OR GPIO)"
+		(exclude_from_sim no)
+		(at 120.65 311.15 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "685a2ee7-2d9c-5da9-84c3-7b117c719793")
+	)
+	(text "TX PD8, RX PD9; transceiver on the board"
+		(exclude_from_sim no)
+		(at 121.92 314.96 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "71d8998e-a855-5c42-8c1a-66a84b6a0f9f")
+	)
+	(hierarchical_label "PD8"
+		(shape bidirectional)
+		(at 137.16 321.31 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "8132ea05-b9ca-5b4d-8c83-cb51dfc3e06b")
+	)
+	(wire
+		(pts
+			(xy 137.16 321.31) (xy 152.4 321.31)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5b74d080-bf27-5e57-86a0-c159e7286736")
+	)
+	(label "PD8"
+		(at 152.4 321.31 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "487b49eb-473f-5b59-9405-b935e9a30ebe")
+	)
+	(hierarchical_label "PD9"
+		(shape bidirectional)
+		(at 137.16 323.85 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "ff69a7ce-0326-569c-948f-460543979528")
+	)
+	(wire
+		(pts
+			(xy 137.16 323.85) (xy 152.4 323.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fa5124a4-c14c-5e94-89d0-b56e0ad5f7cb")
+	)
+	(label "PD9"
+		(at 152.4 323.85 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "a3bb18e9-a92b-55ec-a958-5527e4c14da8")
+	)
+	(rectangle
+		(start 172.72 309.88)
+		(end 223.52 330.2)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "46ad72b5-0f02-59ac-ae51-ddccf10b932e")
+	)
+	(text "UART4 BANK (OR GPIO)"
+		(exclude_from_sim no)
+		(at 173.99 311.15 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "1df33058-d820-59fe-b264-7df322350309")
+	)
+	(text "TX PA0, RX PC11; transceiver on the board"
+		(exclude_from_sim no)
+		(at 175.26 314.96 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "553afb82-8b31-585f-9dc4-8ffa287ae6af")
+	)
+	(hierarchical_label "PA0"
+		(shape bidirectional)
+		(at 190.5 321.31 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "783b0675-2e75-5022-ad89-37096646e44a")
+	)
+	(wire
+		(pts
+			(xy 190.5 321.31) (xy 205.74 321.31)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "658594d6-2344-5a1b-b4db-51e3c33d2cf3")
+	)
+	(label "PA0"
+		(at 205.74 321.31 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "6a3420f2-d572-5a8e-aff5-e8865d295a28")
+	)
+	(hierarchical_label "PC11"
+		(shape bidirectional)
+		(at 190.5 323.85 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "acbb0b45-3a29-5d6d-96ae-0eb7291734b2")
+	)
+	(wire
+		(pts
+			(xy 190.5 323.85) (xy 205.74 323.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f182c145-f140-57b0-96c8-58675a3f16f2")
+	)
+	(label "PC11"
+		(at 205.74 323.85 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "c6e7dd45-3b38-5119-9800-d3f2a89c5d40")
+	)
+	(rectangle
+		(start 226.06 309.88)
+		(end 276.86 330.2)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "47db664c-c965-5a5e-90d6-c136aa7705e5")
+	)
+	(text "UART5 BANK (OR GPIO)"
+		(exclude_from_sim no)
+		(at 227.33 311.15 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "461c17d3-0dc8-57bf-b6be-475853324d7b")
+	)
+	(text "TX PC12, RX PD2; transceiver on the board"
+		(exclude_from_sim no)
+		(at 228.6 314.96 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "910a0c91-f133-56a9-a861-67a4e9d1e141")
+	)
+	(hierarchical_label "PC12"
+		(shape bidirectional)
+		(at 243.84 321.31 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "ce829162-844e-51fa-95ef-9e7a564b64d2")
+	)
+	(wire
+		(pts
+			(xy 243.84 321.31) (xy 259.08 321.31)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "968503d5-1bb4-5fd4-ac13-9ad164304aaf")
+	)
+	(label "PC12"
+		(at 259.08 321.31 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "32603832-25d7-52c6-b6f2-0098a8f64fea")
+	)
+	(hierarchical_label "PD2"
+		(shape bidirectional)
+		(at 243.84 323.85 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "afbcdb1b-0d16-5a7d-b65c-bbdb2a16f533")
+	)
+	(wire
+		(pts
+			(xy 243.84 323.85) (xy 259.08 323.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "86f0f1f9-9236-5325-82f8-1b223a2a4730")
+	)
+	(label "PD2"
+		(at 259.08 323.85 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "37b5b99e-4051-5550-9988-1250cef2cc6d")
+	)
+	(rectangle
+		(start 279.4 309.88)
+		(end 330.2 330.2)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "dbfad0d3-4af7-56d2-8ed6-26494fa052f2")
+	)
+	(text "USART6 BANK (OR GPIO)"
+		(exclude_from_sim no)
+		(at 280.67 311.15 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "a2506180-ed15-53dc-8339-881f4dce9ad2")
+	)
+	(text "TX PC6, RX PC7; transceiver on the board"
+		(exclude_from_sim no)
+		(at 281.94 314.96 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "951649e4-604a-5b90-bcc5-608b3702ab82")
+	)
+	(hierarchical_label "PC6"
+		(shape bidirectional)
+		(at 297.18 321.31 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "052007f8-4fe1-5ea7-b6d2-5f35eab58feb")
+	)
+	(wire
+		(pts
+			(xy 297.18 321.31) (xy 312.42 321.31)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1344a831-a3f6-54a5-815b-32f2213686db")
+	)
+	(label "PC6"
+		(at 312.42 321.31 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "853bdead-b5b8-5bb1-b77c-558c9d7fabcf")
+	)
+	(hierarchical_label "PC7"
+		(shape bidirectional)
+		(at 297.18 323.85 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "5d2e95a7-3b13-5227-a2d6-82cd1678edc0")
+	)
+	(wire
+		(pts
+			(xy 297.18 323.85) (xy 312.42 323.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "637e4bd0-d70d-5ea9-bde7-9d2184904f5a")
+	)
+	(label "PC7"
+		(at 312.42 323.85 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "efeffc0c-2f78-5ca4-a56a-c57276cf4ccd")
+	)
+	(rectangle
+		(start 332.74 309.88)
+		(end 383.54 330.2)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "fae74479-e151-5f6d-a62d-44cc11da0f41")
+	)
+	(text "UART7 BANK (OR GPIO)"
+		(exclude_from_sim no)
+		(at 334.01 311.15 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "5de06b89-476d-59c9-abcb-a8f58d680b1f")
+	)
+	(text "TX PA15, RX PE7; transceiver on the board"
+		(exclude_from_sim no)
+		(at 335.28 314.96 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "f07f9059-01b4-57e3-90b1-892056a1d29c")
+	)
+	(hierarchical_label "PA15"
+		(shape bidirectional)
+		(at 350.52 321.31 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "6e0271db-0fcf-5978-8104-65ce555ec1be")
+	)
+	(wire
+		(pts
+			(xy 350.52 321.31) (xy 365.76 321.31)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b72761df-cd0a-5762-ab55-0b4b73f109f7")
+	)
+	(label "PA15"
+		(at 365.76 321.31 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "e664b93e-b8f0-5718-b988-92b2ad902665")
+	)
+	(hierarchical_label "PE7"
+		(shape bidirectional)
+		(at 350.52 323.85 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "a40bd459-d949-55b2-b3fd-85d10cce5b1b")
+	)
+	(wire
+		(pts
+			(xy 350.52 323.85) (xy 365.76 323.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7089b2ae-9e53-5ad7-a994-83a6ed4ac802")
+	)
+	(label "PE7"
+		(at 365.76 323.85 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "a5c71068-f72e-57b1-bd96-2b0dd9320f53")
+	)
+	(rectangle
+		(start 386.08 309.88)
+		(end 436.88 330.2)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "421c0938-a97d-508c-a5e1-5f78edcda71b")
+	)
+	(text "UART8 BANK (OR GPIO)"
+		(exclude_from_sim no)
+		(at 387.35 311.15 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "26f6a445-91bc-5919-b2ee-5ddcbc3ca301")
+	)
+	(text "TX PE1, RX PE0; transceiver on the board"
+		(exclude_from_sim no)
+		(at 388.62 314.96 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "42c3a25b-8c2b-540c-b9e4-6db4babafa0c")
+	)
+	(hierarchical_label "PE1"
+		(shape bidirectional)
+		(at 403.86 321.31 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "ee586928-53bf-5a7e-abd7-535478bcd807")
+	)
+	(wire
+		(pts
+			(xy 403.86 321.31) (xy 419.1 321.31)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e2f2539a-7ddc-53f7-825e-911a487967e3")
+	)
+	(label "PE1"
+		(at 419.1 321.31 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "82c49eda-c946-5877-b079-9df164c58537")
+	)
+	(hierarchical_label "PE0"
+		(shape bidirectional)
+		(at 403.86 323.85 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "b7830e4f-e1a8-5fe0-919b-06f7a5f10c18")
+	)
+	(wire
+		(pts
+			(xy 403.86 323.85) (xy 419.1 323.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cec5ce04-42bd-570b-8849-1469a6d4f7ff")
+	)
+	(label "PE0"
+		(at 419.1 323.85 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "fece1283-f483-5e9a-bc9c-4c81675c483d")
+	)
+	(rectangle
+		(start 12.7 332.74)
+		(end 63.5 353.06)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "060e8e7c-00b4-59b9-ae19-3b197cba1190")
+	)
+	(text "UART9 BANK (OR GPIO)"
+		(exclude_from_sim no)
+		(at 13.97 334.01 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "c651d6e9-d738-5bc0-ac46-a4ea540ebc15")
+	)
+	(text "TX PD15, RX PD14; transceiver on the board"
+		(exclude_from_sim no)
+		(at 15.24 337.82 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "8392f9df-d62f-5967-92f0-e33f72f483a6")
+	)
+	(hierarchical_label "PD15"
+		(shape bidirectional)
+		(at 30.48 344.17 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "bd9a84dd-32ae-50e0-8e45-e5fb9c18dae3")
+	)
+	(wire
+		(pts
+			(xy 30.48 344.17) (xy 45.72 344.17)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "68598bed-16cc-5091-a0b7-0c801f0afff4")
+	)
+	(label "PD15"
+		(at 45.72 344.17 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "08e3f438-7ee3-56b4-8245-82cbba4895b0")
+	)
+	(hierarchical_label "PD14"
+		(shape bidirectional)
+		(at 30.48 346.71 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "3ccd622f-0756-598e-b871-d8d30ae76d46")
+	)
+	(wire
+		(pts
+			(xy 30.48 346.71) (xy 45.72 346.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2ba16639-5618-5218-8149-f1127d5ab405")
+	)
+	(label "PD14"
+		(at 45.72 346.71 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "eec217ec-aaab-526d-8410-4e6ff70fe445")
+	)
+	(rectangle
+		(start 66.04 332.74)
+		(end 116.84 353.06)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "79d3ea14-6346-5936-aa88-cf31f6f72406")
+	)
+	(text "USART10 BANK (OR GPIO)"
+		(exclude_from_sim no)
+		(at 67.31 334.01 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "31bbd182-db6b-5b29-be35-b644ad11aabb")
+	)
+	(text "TX PE3, RX PE2; transceiver on the board"
+		(exclude_from_sim no)
+		(at 68.58 337.82 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "1269ea17-6d62-5635-9625-755c876d1dc4")
+	)
+	(hierarchical_label "PE3"
+		(shape bidirectional)
+		(at 83.82 344.17 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "1574a6a3-4bc3-581f-ac07-91092f693bb9")
+	)
+	(wire
+		(pts
+			(xy 83.82 344.17) (xy 99.06 344.17)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ee8c0094-48d5-5ee1-b632-6db4a8edd031")
+	)
+	(label "PE3"
+		(at 99.06 344.17 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "51459149-c0ac-5813-9f93-7a81e9ec0584")
+	)
+	(hierarchical_label "PE2"
+		(shape bidirectional)
+		(at 83.82 346.71 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "dcdff7e4-7df8-58b7-84fd-8784c6ada9f1")
+	)
+	(wire
+		(pts
+			(xy 83.82 346.71) (xy 99.06 346.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9f085af2-4b76-53d6-836c-c28472955ea0")
+	)
+	(label "PE2"
+		(at 99.06 346.71 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d51fb58f-2c22-5af8-bf3a-05c179756cb9")
+	)
+	(rectangle
+		(start 12.7 355.6)
+		(end 63.5 375.92)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "f4228ea2-b5a9-5d9c-b066-87a9dce279d5")
+	)
+	(text "FDCAN1 BANK (OR GPIO)"
+		(exclude_from_sim no)
+		(at 13.97 356.87 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "01506a50-f6d6-5d8e-b949-4e9571ad04a2")
+	)
+	(text "TX PB9, RX PD0; transceiver on the board"
+		(exclude_from_sim no)
+		(at 15.24 360.68 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "73a4d123-7853-5e00-97df-5d9f454ace1d")
+	)
+	(hierarchical_label "PB9"
+		(shape bidirectional)
+		(at 30.48 367.03 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "9ed5f0e4-6a86-5cf2-923d-64dee714cbaf")
+	)
+	(wire
+		(pts
+			(xy 30.48 367.03) (xy 45.72 367.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0f42e626-4a88-56e3-8910-21a2a0755e3d")
+	)
+	(label "PB9"
+		(at 45.72 367.03 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3719eb04-ac7c-51df-a091-786850e1b87d")
+	)
+	(hierarchical_label "PD0"
+		(shape bidirectional)
+		(at 30.48 369.57 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "73252fcf-b56a-546f-ac63-e998533f37de")
+	)
+	(wire
+		(pts
+			(xy 30.48 369.57) (xy 45.72 369.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c213ea59-e294-5e99-8744-f264f32b8be9")
+	)
+	(label "PD0"
+		(at 45.72 369.57 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "47ae8ff0-8ee3-58fc-895d-cbda30e2138c")
+	)
+	(rectangle
+		(start 66.04 355.6)
+		(end 116.84 375.92)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "aed8e96c-2a18-5db2-9ee2-ac6fce4ec3ba")
+	)
+	(text "FDCAN2 BANK (OR GPIO)"
+		(exclude_from_sim no)
+		(at 67.31 356.87 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "a3d6ceea-806c-5e51-b4e0-059343d7a8ff")
+	)
+	(text "TX PB13, RX PB12; transceiver on the board"
+		(exclude_from_sim no)
+		(at 68.58 360.68 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "1ab9c7d4-b7f5-5ac4-8b69-3bee5e98146b")
+	)
+	(hierarchical_label "PB13"
+		(shape bidirectional)
+		(at 83.82 367.03 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "9232df7d-7161-5124-bd16-b98811ec8ff8")
+	)
+	(wire
+		(pts
+			(xy 83.82 367.03) (xy 99.06 367.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8eab70df-9d0c-5e4f-b4c2-9fa0ff60387c")
+	)
+	(label "PB13"
+		(at 99.06 367.03 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "e6847d5d-a32a-5290-916a-43dcbce7d721")
+	)
+	(hierarchical_label "PB12"
+		(shape bidirectional)
+		(at 83.82 369.57 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "9cedec16-03af-57e3-99a5-0b4d209a746c")
+	)
+	(wire
+		(pts
+			(xy 83.82 369.57) (xy 99.06 369.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fbba0345-3efa-51da-9cd0-7e88013f47f4")
+	)
+	(label "PB12"
+		(at 99.06 369.57 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f8034bf9-cd2e-5a9c-81de-c64190919bbc")
+	)
+	(rectangle
+		(start 119.38 355.6)
+		(end 170.18 375.92)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "f52681f6-ed76-5599-a6f4-00a585b22ec7")
+	)
+	(text "FDCAN3 BANK (OR GPIO)"
+		(exclude_from_sim no)
+		(at 120.65 356.87 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "677683ae-56cb-5836-a153-b64c147f03f2")
+	)
+	(text "TX PD13, RX PD12; transceiver on the board"
+		(exclude_from_sim no)
+		(at 121.92 360.68 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "6c039a9e-06f8-55e5-af96-8603d08bdb5e")
+	)
+	(hierarchical_label "PD13"
+		(shape bidirectional)
+		(at 137.16 367.03 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "a1d00884-3d23-5ae8-b284-1bb2e674e7bf")
+	)
+	(wire
+		(pts
+			(xy 137.16 367.03) (xy 152.4 367.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "705bac37-6d37-5993-8dd5-864e44c935a3")
+	)
+	(label "PD13"
+		(at 152.4 367.03 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "35f77fac-edd4-572c-a79f-1647f8fec5e2")
+	)
+	(hierarchical_label "PD12"
+		(shape bidirectional)
+		(at 137.16 369.57 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "9c7857d0-fb08-5cac-8ce2-af29af034961")
+	)
+	(wire
+		(pts
+			(xy 137.16 369.57) (xy 152.4 369.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "476d3910-d350-576d-bd3d-c8bc9e41752e")
+	)
+	(label "PD12"
+		(at 152.4 369.57 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d57b506c-5919-58bb-9947-bf31cf5149af")
+	)
+	(rectangle
+		(start 12.7 378.46)
+		(end 264.16 414.02)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "76b8dcb9-b676-5fb6-8aed-0a5a1bf9cb16")
+	)
+	(text "GPIO"
+		(exclude_from_sim no)
+		(at 13.97 379.73 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "5a8e45ad-7909-59fe-9584-84c4bca0017e")
+	)
+	(hierarchical_label "PA4"
+		(shape bidirectional)
+		(at 25.4 384.81 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "8058eed9-b5ec-5b4b-a904-1a639b0f2e4a")
+	)
+	(wire
+		(pts
+			(xy 25.4 384.81) (xy 40.64 384.81)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f6c8782d-49bb-517a-a1c5-56ca1f80c082")
+	)
+	(label "PA4"
+		(at 40.64 384.81 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "cff4355e-cc8a-5023-bdeb-1668c9144719")
+	)
+	(hierarchical_label "PB0"
+		(shape bidirectional)
+		(at 25.4 387.35 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "fe27e305-e968-5664-9049-ba6f963e2d46")
+	)
+	(wire
+		(pts
+			(xy 25.4 387.35) (xy 40.64 387.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "722488a9-f4f7-598c-a431-ce5f2e229acd")
+	)
+	(label "PB0"
+		(at 40.64 387.35 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "7a32ef44-2f0f-5184-a88a-a13671aac170")
+	)
+	(hierarchical_label "PB1"
+		(shape bidirectional)
+		(at 25.4 389.89 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "c4510fe3-78d5-5aea-b483-7dc77d688014")
+	)
+	(wire
+		(pts
+			(xy 25.4 389.89) (xy 40.64 389.89)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5c87ef90-298e-540f-a70a-27c0e8e9a5ae")
+	)
+	(label "PB1"
+		(at 40.64 389.89 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "0296a6a7-1206-5947-b170-25b9d201ae79")
+	)
+	(hierarchical_label "PC0"
+		(shape bidirectional)
+		(at 60.96 384.81 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "10fa4a95-3fe9-58c2-868e-d39560d6334f")
+	)
+	(wire
+		(pts
+			(xy 60.96 384.81) (xy 76.2 384.81)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e518775c-eabf-58da-b578-559c04fd9b08")
+	)
+	(label "PC0"
+		(at 76.2 384.81 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f15bd4e9-6d13-5cc6-addc-65bd6ea0894f")
+	)
+	(hierarchical_label "PC2_C"
+		(shape bidirectional)
+		(at 60.96 387.35 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "a8c5dccc-3735-51b0-81ca-d0743a282448")
+	)
+	(wire
+		(pts
+			(xy 60.96 387.35) (xy 76.2 387.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "49f2dde8-3dca-545d-9674-968379995222")
+	)
+	(label "PC2_C"
+		(at 76.2 387.35 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "2bcded2b-1869-5bf4-afc7-8ba7e4a1cd42")
+	)
+	(hierarchical_label "PC3_C"
+		(shape bidirectional)
+		(at 60.96 389.89 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "e5114ab0-bb80-59bb-aaa4-d6b959f7e527")
+	)
+	(wire
+		(pts
+			(xy 60.96 389.89) (xy 76.2 389.89)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "03936fbd-b0fd-5bcd-91be-b79d5af0e542")
+	)
+	(label "PC3_C"
+		(at 76.2 389.89 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "bb7963d2-8ec0-5d29-ab67-3527675dc396")
+	)
+	(hierarchical_label "PC8"
+		(shape bidirectional)
+		(at 60.96 392.43 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "5d7c1db6-eea6-58b1-aa8a-d22c562de9da")
+	)
+	(wire
+		(pts
+			(xy 60.96 392.43) (xy 76.2 392.43)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f565483c-1a03-5568-8c27-ac358cc51423")
+	)
+	(label "PC8"
+		(at 76.2 392.43 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "73fed290-6979-58dc-9fc5-0c3c3efdd6c8")
+	)
+	(hierarchical_label "PC13"
+		(shape bidirectional)
+		(at 60.96 394.97 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "7ffd7396-81f6-5d7a-80f6-25a9f7d5da88")
+	)
+	(wire
+		(pts
+			(xy 60.96 394.97) (xy 76.2 394.97)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "56dc46bd-5cee-57aa-9985-80046af7d960")
+	)
+	(label "PC13"
+		(at 76.2 394.97 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f4cf2f09-5426-5e6d-8ca7-1595e2e61f66")
+	)
+	(hierarchical_label "PC14"
+		(shape bidirectional)
+		(at 60.96 397.51 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "e623283d-5527-509f-8592-60c3902a1032")
+	)
+	(wire
+		(pts
+			(xy 60.96 397.51) (xy 76.2 397.51)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a6a15ff2-a9db-58b3-8e82-10c5078f9b15")
+	)
+	(label "PC14"
+		(at 76.2 397.51 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "9fa2d8b8-289c-53a2-93b1-c9de29b4a33d")
+	)
+	(hierarchical_label "PC15"
+		(shape bidirectional)
+		(at 60.96 400.05 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "74c53620-607e-5a62-b658-6ddcdf5a835d")
+	)
+	(wire
+		(pts
+			(xy 60.96 400.05) (xy 76.2 400.05)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "76ea69cf-0e5d-50b3-8e80-de37f16a5a1a")
+	)
+	(label "PC15"
+		(at 76.2 400.05 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "07c850d1-742b-5d08-ad6f-dbbeb6ebf747")
+	)
+	(hierarchical_label "PD1"
+		(shape bidirectional)
+		(at 96.52 384.81 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "41eeef55-f8bc-56e3-827d-12dd6ab41534")
+	)
+	(wire
+		(pts
+			(xy 96.52 384.81) (xy 111.76 384.81)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ac1f28c5-3281-5003-bb72-789eaeb44e32")
+	)
+	(label "PD1"
+		(at 111.76 384.81 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "066cc134-f69f-5874-91dc-ccba434328f8")
+	)
+	(hierarchical_label "PD4"
+		(shape bidirectional)
+		(at 96.52 387.35 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "08762345-ed6d-5bfa-9834-c53f56eb6cf3")
+	)
+	(wire
+		(pts
+			(xy 96.52 387.35) (xy 111.76 387.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "705d835b-a467-5317-b4ac-da796db38ad1")
+	)
+	(label "PD4"
+		(at 111.76 387.35 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "8b3a075e-e9ad-5a04-a401-f8db7f5eafba")
+	)
+	(hierarchical_label "PD6"
+		(shape bidirectional)
+		(at 96.52 389.89 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "be26b9e2-fa66-5281-9188-681e02930711")
+	)
+	(wire
+		(pts
+			(xy 96.52 389.89) (xy 111.76 389.89)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2849f975-2770-5c96-b3af-3ef54432d715")
+	)
+	(label "PD6"
+		(at 111.76 389.89 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "41857fe7-26eb-5c54-9798-7bad02197771")
+	)
+	(hierarchical_label "PD7"
+		(shape bidirectional)
+		(at 96.52 392.43 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "04432b2f-4703-58d2-859b-b5af9cfd5d68")
+	)
+	(wire
+		(pts
+			(xy 96.52 392.43) (xy 111.76 392.43)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "631289bc-7732-5c2b-b615-12c0a99591c3")
+	)
+	(label "PD7"
+		(at 111.76 392.43 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "266676c2-a81a-53d6-95de-ed14674320ee")
+	)
+	(hierarchical_label "PD10"
+		(shape bidirectional)
+		(at 96.52 394.97 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "ab8087fd-8252-5615-9316-824a763de72d")
+	)
+	(wire
+		(pts
+			(xy 96.52 394.97) (xy 111.76 394.97)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "db13c8d1-2387-59f7-8c8a-1c9650d475a7")
+	)
+	(label "PD10"
+		(at 111.76 394.97 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "26765ba1-00bf-5e0f-863b-d834dfbd728c")
+	)
+	(hierarchical_label "PD11"
+		(shape bidirectional)
+		(at 96.52 397.51 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "55cd423a-bd10-5a12-91e1-e16b5bee0077")
+	)
+	(wire
+		(pts
+			(xy 96.52 397.51) (xy 111.76 397.51)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9c2da6c7-f358-5082-9cb7-6341f72f4a27")
+	)
+	(label "PD11"
+		(at 111.76 397.51 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "96c478b6-8e90-5ae5-8da0-fa745419ab2c")
+	)
+	(hierarchical_label "PE4"
+		(shape bidirectional)
+		(at 132.08 384.81 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "53975d53-25c7-572a-afe8-098ec3759e15")
+	)
+	(wire
+		(pts
+			(xy 132.08 384.81) (xy 147.32 384.81)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "dec144a6-39af-56b4-a965-85a3d10daefa")
+	)
+	(label "PE4"
+		(at 147.32 384.81 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "a3afd019-b19f-57f7-8d83-f06bbe023498")
+	)
+	(hierarchical_label "PE5"
+		(shape bidirectional)
+		(at 132.08 387.35 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "71539680-a33a-52e6-8214-376b4b254233")
+	)
+	(wire
+		(pts
+			(xy 132.08 387.35) (xy 147.32 387.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fcf302e1-c507-5c16-844d-986efe668e27")
+	)
+	(label "PE5"
+		(at 147.32 387.35 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b9a40962-d7f9-50f0-8473-28b47334faaa")
+	)
+	(hierarchical_label "PE6"
+		(shape bidirectional)
+		(at 132.08 389.89 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "5856cdcc-3c7d-5507-8ffc-8af516dbf805")
+	)
+	(wire
+		(pts
+			(xy 132.08 389.89) (xy 147.32 389.89)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "43e04ef3-3811-5839-9968-4812e0eb2a82")
+	)
+	(label "PE6"
+		(at 147.32 389.89 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "2b355aa1-89e0-5fbc-9cba-f2c661b535fa")
+	)
+	(hierarchical_label "PE8"
+		(shape bidirectional)
+		(at 132.08 392.43 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "6bc22beb-28e3-5ef3-871f-612b6d3fa2b5")
+	)
+	(wire
+		(pts
+			(xy 132.08 392.43) (xy 147.32 392.43)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "128a54f8-ffef-52ed-a028-b670f84e5df6")
+	)
+	(label "PE8"
+		(at 147.32 392.43 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "e146faea-9078-5409-9aa4-9f2bbb4e8032")
+	)
+	(hierarchical_label "PE9"
+		(shape bidirectional)
+		(at 132.08 394.97 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "910f2e12-e59d-523a-ba2f-e723f3e4fb32")
+	)
+	(wire
+		(pts
+			(xy 132.08 394.97) (xy 147.32 394.97)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f63c8b49-b73d-52fa-af27-307e9c59d1a8")
+	)
+	(label "PE9"
+		(at 147.32 394.97 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d4d84cb2-7219-5a34-a8eb-c8a8af910cfa")
+	)
+	(hierarchical_label "PE10"
+		(shape bidirectional)
+		(at 132.08 397.51 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "519cb01a-84c8-50ff-a919-8ccf934b270a")
+	)
+	(wire
+		(pts
+			(xy 132.08 397.51) (xy 147.32 397.51)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ff5a53ae-3024-5f6c-a406-0d520f6538b3")
+	)
+	(label "PE10"
+		(at 147.32 397.51 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "debe024d-f406-5828-97e1-35b795338851")
+	)
+	(hierarchical_label "PE11"
+		(shape bidirectional)
+		(at 132.08 400.05 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "be5810e8-200f-593e-870c-2aeab712e098")
+	)
+	(wire
+		(pts
+			(xy 132.08 400.05) (xy 147.32 400.05)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "228766b0-1272-5439-9e1d-69942cb23be5")
+	)
+	(label "PE11"
+		(at 147.32 400.05 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "a7f34a22-a83d-50d8-98b1-7528add67fe2")
+	)
+	(hierarchical_label "PE15"
+		(shape bidirectional)
+		(at 132.08 402.59 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "d76210d4-36ac-54dc-a35d-815dd831be71")
+	)
+	(wire
+		(pts
+			(xy 132.08 402.59) (xy 147.32 402.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c0ffb1b8-43e4-5a60-b5d2-e6dcecdf27a4")
+	)
+	(label "PE15"
+		(at 147.32 402.59 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "44bb3bc9-f3ff-5583-a612-5311f3d86690")
+	)
+	(hierarchical_label "PF2"
+		(shape bidirectional)
+		(at 167.64 384.81 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "eab348ee-7c6d-52a6-9bcc-265fb77c23a1")
+	)
+	(wire
+		(pts
+			(xy 167.64 384.81) (xy 182.88 384.81)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9e6638a7-5d8b-57f5-825a-38eb0bba143b")
+	)
+	(label "PF2"
+		(at 182.88 384.81 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "0b48ec11-7c24-5143-8b4f-0ceb2369faeb")
+	)
+	(hierarchical_label "PF3"
+		(shape bidirectional)
+		(at 167.64 387.35 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "a0c43223-bebe-51de-8fba-9bd05e10e163")
+	)
+	(wire
+		(pts
+			(xy 167.64 387.35) (xy 182.88 387.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3d9ca881-9d65-5b62-bd07-c4d5fe6f8497")
+	)
+	(label "PF3"
+		(at 182.88 387.35 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "015bdaca-a1dd-50df-b820-fdb2ebce797b")
+	)
+	(hierarchical_label "PF4"
+		(shape bidirectional)
+		(at 167.64 389.89 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "4bb9d433-00c0-5a86-8afe-82d97828d5df")
+	)
+	(wire
+		(pts
+			(xy 167.64 389.89) (xy 182.88 389.89)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c74af590-1398-5584-b4c4-49d65471edb6")
+	)
+	(label "PF4"
+		(at 182.88 389.89 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "77a50c60-5409-5520-ab33-12dc224f681d")
+	)
+	(hierarchical_label "PF5"
+		(shape bidirectional)
+		(at 167.64 392.43 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "423ed466-d2e1-5328-bf06-d0e75ff8aeb7")
+	)
+	(wire
+		(pts
+			(xy 167.64 392.43) (xy 182.88 392.43)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ec3946a1-1d95-5ad7-af0a-9f77b9efd6db")
+	)
+	(label "PF5"
+		(at 182.88 392.43 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "e615053f-51d1-5d8a-b32b-3e6a725a3cd2")
+	)
+	(hierarchical_label "PF6"
+		(shape bidirectional)
+		(at 167.64 394.97 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "e6b322f3-c9d6-57b5-a073-a2f6223247b1")
+	)
+	(wire
+		(pts
+			(xy 167.64 394.97) (xy 182.88 394.97)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "755a94f8-ffe3-5b67-b5f7-711e7174aa76")
+	)
+	(label "PF6"
+		(at 182.88 394.97 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "7b642193-c16b-529c-85cf-f81eb49f54fb")
+	)
+	(hierarchical_label "PF10"
+		(shape bidirectional)
+		(at 167.64 397.51 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "0ba04038-c860-5511-8d2c-bbf95305bfc8")
+	)
+	(wire
+		(pts
+			(xy 167.64 397.51) (xy 182.88 397.51)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "860c0151-abf8-5d63-ae04-6ad5d83152e5")
+	)
+	(label "PF10"
+		(at 182.88 397.51 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3db06dce-0f18-522e-b078-be07cac8d832")
+	)
+	(hierarchical_label "PF11"
+		(shape bidirectional)
+		(at 167.64 400.05 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "8a2051d4-98c5-5f7a-a466-b60b86ec13b1")
+	)
+	(wire
+		(pts
+			(xy 167.64 400.05) (xy 182.88 400.05)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "904e502b-47cf-592a-aa9a-447102f595b1")
+	)
+	(label "PF11"
+		(at 182.88 400.05 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "e29db97b-1b04-5d7b-8f6f-c0f2de833065")
+	)
+	(hierarchical_label "PF12"
+		(shape bidirectional)
+		(at 167.64 402.59 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "58e09acb-1972-596f-a1ff-b117c4b2b659")
+	)
+	(wire
+		(pts
+			(xy 167.64 402.59) (xy 182.88 402.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fdb573ba-2adf-5cb4-8076-a0eb5fcc5734")
+	)
+	(label "PF12"
+		(at 182.88 402.59 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "fbf1cf17-7f53-528e-9bc3-fc99c5a74a0a")
+	)
+	(hierarchical_label "PF13"
+		(shape bidirectional)
+		(at 167.64 405.13 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "8f65a5cb-b299-5ef2-9349-90b12ea96605")
+	)
+	(wire
+		(pts
+			(xy 167.64 405.13) (xy 182.88 405.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bc2c762c-2dcd-51cb-be1a-8579199fa391")
+	)
+	(label "PF13"
+		(at 182.88 405.13 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "590443b9-858a-5b54-ac38-47ddb0ba525a")
+	)
+	(hierarchical_label "PG1"
+		(shape bidirectional)
+		(at 203.2 384.81 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "3ffdb894-50cb-5821-bd11-ec3c9196482e")
+	)
+	(wire
+		(pts
+			(xy 203.2 384.81) (xy 218.44 384.81)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d37b8e66-a78c-5813-9b8b-ed1ca8861438")
+	)
+	(label "PG1"
+		(at 218.44 384.81 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3c278399-13cc-518c-8cc6-42d2f117a3b1")
+	)
+	(hierarchical_label "PG2"
+		(shape bidirectional)
+		(at 203.2 387.35 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "360f6995-4d02-5e72-a779-86797c6e8131")
+	)
+	(wire
+		(pts
+			(xy 203.2 387.35) (xy 218.44 387.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "31f759de-e4b1-5fee-b24a-97d306e1a40a")
+	)
+	(label "PG2"
+		(at 218.44 387.35 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "5b923e31-5adb-5ecd-a4ba-315a523c86db")
+	)
+	(hierarchical_label "PG3"
+		(shape bidirectional)
+		(at 203.2 389.89 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "b4cc403d-3d8f-55da-b77b-73ece1fc52ff")
+	)
+	(wire
+		(pts
+			(xy 203.2 389.89) (xy 218.44 389.89)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6655293d-64b7-590e-9cbd-7b405891e2ab")
+	)
+	(label "PG3"
+		(at 218.44 389.89 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f98c0c6b-a045-594b-8039-676cf5d31edb")
+	)
+	(hierarchical_label "PG4"
+		(shape bidirectional)
+		(at 203.2 392.43 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "45554af1-0fd8-541c-8264-8b797ab48db9")
+	)
+	(wire
+		(pts
+			(xy 203.2 392.43) (xy 218.44 392.43)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "580280e4-e1d7-58c7-a0e1-dd6ab1532fff")
+	)
+	(label "PG4"
+		(at 218.44 392.43 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b3c01fc7-30b2-5aac-9b22-868edbd68c82")
+	)
+	(hierarchical_label "PG5"
+		(shape bidirectional)
+		(at 203.2 394.97 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "fdfce2aa-c7c9-53eb-bbb4-e2a5e038e8b2")
+	)
+	(wire
+		(pts
+			(xy 203.2 394.97) (xy 218.44 394.97)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "df66482b-fa42-56f3-aa5e-6831b8d88c19")
+	)
+	(label "PG5"
+		(at 218.44 394.97 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d286df37-3e0b-5515-b9fd-7839512199df")
+	)
+	(hierarchical_label "PG6"
+		(shape bidirectional)
+		(at 203.2 397.51 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "a00a9072-448e-56ec-93a2-3c2da78c926e")
+	)
+	(wire
+		(pts
+			(xy 203.2 397.51) (xy 218.44 397.51)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c4a6cbf7-04bd-5e0b-87ec-140b9929c787")
+	)
+	(label "PG6"
+		(at 218.44 397.51 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "fa8dcd2c-0fc4-5376-8a41-aa11cad4c3cc")
+	)
+	(hierarchical_label "PG7"
+		(shape bidirectional)
+		(at 203.2 400.05 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "0924a0ab-3521-52f0-ae32-7a4bb41bf07b")
+	)
+	(wire
+		(pts
+			(xy 203.2 400.05) (xy 218.44 400.05)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c6b59367-449e-5a21-b35f-8d268e79bfb3")
+	)
+	(label "PG7"
+		(at 218.44 400.05 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "a58f015e-4ca2-5b9c-baf7-5a6af51d7153")
+	)
+	(hierarchical_label "PG8"
+		(shape bidirectional)
+		(at 203.2 402.59 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "ebd250ad-abb6-55be-91db-3b0c187264e8")
+	)
+	(wire
+		(pts
+			(xy 203.2 402.59) (xy 218.44 402.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "75aca438-6239-58a5-bed0-7eab776669fe")
+	)
+	(label "PG8"
+		(at 218.44 402.59 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "593a2c65-4b8f-51b5-be1b-bf1adbc11495")
+	)
+	(hierarchical_label "PG9"
+		(shape bidirectional)
+		(at 203.2 405.13 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "dea637ce-3b4c-586b-9b1a-88463f4892b7")
+	)
+	(wire
+		(pts
+			(xy 203.2 405.13) (xy 218.44 405.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "51c0fdaa-398d-596b-b8a7-3854491d1703")
+	)
+	(label "PG9"
+		(at 218.44 405.13 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "59acf08c-36d5-5ded-aa31-bcfcafbbe226")
+	)
+	(hierarchical_label "PG10"
+		(shape bidirectional)
+		(at 203.2 407.67 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "b5ee7bfb-90e0-580a-90ff-26f0ed8e0e8d")
+	)
+	(wire
+		(pts
+			(xy 203.2 407.67) (xy 218.44 407.67)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "91003737-0c1f-585c-b859-3fc59b2d2f7d")
+	)
+	(label "PG10"
+		(at 218.44 407.67 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "510c7a1b-6044-5777-a5f8-f368c32f0981")
+	)
+	(hierarchical_label "PG14"
+		(shape bidirectional)
+		(at 203.2 410.21 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "4aa251be-fa89-5588-b59b-dd17e14e29c3")
+	)
+	(wire
+		(pts
+			(xy 203.2 410.21) (xy 218.44 410.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3e0aff0e-488a-5667-8498-6a130628b3e4")
+	)
+	(label "PG14"
+		(at 218.44 410.21 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "51fca6d3-b342-5472-b2d8-cdaaba2dcbb5")
 	)
 	(sheet_instances
 		(path "/"

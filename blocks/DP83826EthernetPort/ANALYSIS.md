@@ -149,31 +149,33 @@ Hand check: with the average capacitance over that range, 5.95 nF, plain charge 
 Method: *corners of N* tries every combination of the lowest and highest values of N inputs. *Direct* works from worst values, or searches its
 own model, inside the function. Statements are in [requirements.toml](requirements.toml).
 
-| Requirement | Limit | Worst margin | Method | Math |
-|---|---|---|---|---|
-| `RMII-TX-SETUP` | 4 ns | 4.499 ns | corners of 1 | [RMII Timing](#rmii-timing) |
-| `RMII-TX-HOLD` | 2 ns | 4 ns | corners of 1 | [RMII Timing](#rmii-timing) |
-| `RMII-RX-SETUP` | 2 ns | 2.999 ns | corners of 1 | [RMII Timing](#rmii-timing) |
-| `RMII-RX-HOLD` | 2 ns | 1 ns | corners of 1 | [RMII Timing](#rmii-timing) |
-| `MDIO-WRITE-SETUP` | 10 ns | 146 ns | corners of 1 | [Register Bus](#register-bus) |
-| `MDIO-WRITE-HOLD` | 10 ns | 150.5 ns | corners of 1 | [Register Bus](#register-bus) |
-| `MDIO-READ-SETUP` | 12.5 ns | 374.5 ns | corners of 1 | [Register Bus](#register-bus) |
-| `MDIO-READ-HOLD` | 0 s | 0 s | corners of 1 | [Register Bus](#register-bus) |
-| `CLK-PPM` | 5e-05 | 2.2e-05 | direct | [Clock](#clock) |
-| `CLK-DUTY` | 0.6 | 0.05 | corners of 1 | [Clock](#clock) |
-| `CLK-EDGE` | 5 ns | 1 ns | direct | [Clock](#clock) |
-| `CLK-JITTER` | 50 ps | 45 ps | direct | [Clock](#clock) |
-| `CLK-LOAD` | 15 pF | 1 pF | direct **(E)** | [Clock](#clock) |
-| `STRAP-HIGH` | 1.3 V | 1.028 V | corners of 4 | [Mode Levels at Reset](#mode-levels-at-reset) |
-| `STRAP-LOW` | 600 mV | 283.1 mV | corners of 2 | [Mode Levels at Reset](#mode-levels-at-reset) |
-| `LOGIC-RX-HIGH` | 2.4 V | 20.7 mV | corners of 1 | [analysis.py](analysis.py) |
-| `LOGIC-RX-LOW` | 400 mV | 560.3 mV | corners of 1 | [analysis.py](analysis.py) |
-| `LOGIC-TX-HIGH` | 1.7 V | 1.101 V | corners of 1 | [analysis.py](analysis.py) |
-| `LOGIC-TX-LOW` | 800 mV | 400 mV | direct | [analysis.py](analysis.py) |
-| `SUPPLY-OSC-MIN` | 3.135 V | 66 mV | corners of 1 | [analysis.py](analysis.py) |
-| `SUPPLY-OSC-MAX` | 3.465 V | 66 mV | corners of 1 | [analysis.py](analysis.py) |
-| `TJ-MAX` | 105 degC | 27.06 degC | corners of 3 **(E)** | [Supply Current and Heat](#supply-current-and-heat) |
-| `I-BLOCK` | 100 mA | 1.165 mA | corners of 2 | [Supply Current and Heat](#supply-current-and-heat) |
-| `LED-I` | 4 mA | 441 uA | corners of 2 | [LEDs](#leds) |
-| `RBIAS-TOL` | 0.01 | 0.005749 | corners of 1 | [Bias Resistor](#bias-resistor) |
-| `CHASSIS-ESD` | 630 V | 433 V | direct **(E)** | [Chassis Discharge](#chassis-discharge) |
+| Requirement | Kind | Limit | Worst margin | Method | Math |
+|---|---|---|---|---|---|
+| `PORTS` | requirement | 1 | 0 | direct | [analysis.py](analysis.py) |
+| `SPEED` | requirement | 100 Mbit/s | 0 Mbit/s | direct | [analysis.py](analysis.py) |
+| `RMII-TX-SETUP` | check | 4 ns | 4.499 ns | corners of 1 **(E)** | [RMII Timing](#rmii-timing) |
+| `RMII-TX-HOLD` | check | 2 ns | 4 ns | corners of 1 **(E)** | [RMII Timing](#rmii-timing) |
+| `RMII-RX-SETUP` | check | 2 ns | 2.999 ns | corners of 1 **(E)** | [RMII Timing](#rmii-timing) |
+| `RMII-RX-HOLD` | check | 2 ns | 1 ns | corners of 1 **(E)** | [RMII Timing](#rmii-timing) |
+| `MDIO-WRITE-SETUP` | check | 10 ns | 146 ns | corners of 1 **(E)** | [Register Bus](#register-bus) |
+| `MDIO-WRITE-HOLD` | check | 10 ns | 150.5 ns | corners of 1 **(E)** | [Register Bus](#register-bus) |
+| `MDIO-READ-SETUP` | check | 12.5 ns | 374.5 ns | corners of 1 | [Register Bus](#register-bus) |
+| `MDIO-READ-HOLD` | check | 0 s | 0 s | corners of 1 | [Register Bus](#register-bus) |
+| `CLK-PPM` | check | 5e-05 | 2.2e-05 | direct | [Clock](#clock) |
+| `CLK-DUTY` | check | 0.6 | 0.05 | corners of 1 | [Clock](#clock) |
+| `CLK-EDGE` | check | 5 ns | 1 ns | direct | [Clock](#clock) |
+| `CLK-JITTER` | check | 50 ps | 45 ps | direct | [Clock](#clock) |
+| `CLK-LOAD` | check | 15 pF | 1 pF | direct **(E)** | [Clock](#clock) |
+| `STRAP-HIGH` | check | 1.3 V | 1.028 V | corners of 4 | [Mode Levels at Reset](#mode-levels-at-reset) |
+| `STRAP-LOW` | check | 600 mV | 283.1 mV | corners of 2 | [Mode Levels at Reset](#mode-levels-at-reset) |
+| `LOGIC-RX-HIGH` | check | 2.4 V | 20.7 mV | corners of 1 | [analysis.py](analysis.py) |
+| `LOGIC-RX-LOW` | check | 400 mV | 560.3 mV | corners of 1 | [analysis.py](analysis.py) |
+| `LOGIC-TX-HIGH` | check | 1.7 V | 1.101 V | corners of 1 | [analysis.py](analysis.py) |
+| `LOGIC-TX-LOW` | check | 800 mV | 400 mV | direct | [analysis.py](analysis.py) |
+| `SUPPLY-OSC-MIN` | check | 3.135 V | 66 mV | corners of 1 | [analysis.py](analysis.py) |
+| `SUPPLY-OSC-MAX` | check | 3.465 V | 66 mV | corners of 1 | [analysis.py](analysis.py) |
+| `TJ-MAX` | check | 105 degC | 27.06 degC | corners of 3 **(E)** | [Supply Current and Heat](#supply-current-and-heat) |
+| `LED-I` | check | 4 mA | 441 uA | corners of 2 | [LEDs](#leds) |
+| `RBIAS-TOL` | check | 0.01 | 0.005749 | corners of 1 | [Bias Resistor](#bias-resistor) |
+| `CHASSIS-ESD` | check | 630 V | 433 V | direct **(E)** | [Chassis Discharge](#chassis-discharge) |
+| `I-BLOCK` | spec | 100 mA | 1.165 mA | corners of 2 | [Supply Current and Heat](#supply-current-and-heat) |

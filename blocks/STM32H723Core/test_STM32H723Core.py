@@ -78,3 +78,7 @@ def test_the_readme_and_the_sheet_name_the_pins_that_may_drive_a_load_enable():
     assert rows == [io - never - analog, never, analog] and f"{len(io - analog)} free I/O pins" in text
     note = re.search(r'\(text "Never drive a load enable([^"]*)"', sheet)[1]
     assert set(re.findall(r"P[A-H]\d+(?:_C)?", note)) == never | analog
+
+
+def test_io_16ch_limit_is_the_channels_times_their_signals():
+    assert report.limit(A.HERE, "IO-16CH") == A.D["n_channels"] * A.D["n_channel_signals"]

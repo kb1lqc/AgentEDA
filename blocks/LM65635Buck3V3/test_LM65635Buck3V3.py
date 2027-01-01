@@ -57,7 +57,8 @@ def test_input_capacitors_on_the_board_are_the_analyzed_ones():
     roles = {r: v["mpn"] for r, v in TOPO["role"].items() if r.startswith("C_IN")}
     big = [m for r, m in roles.items() if not r.startswith("C_INHF")]
     assert len(big) == A.D["n_cin"] and set(big) == {A.CAP_IN.info["mpn"]}
-    assert {m for r, m in roles.items() if r.startswith("C_INHF")} == {A.SEL_INHF.mpn}
+    hf = [m for r, m in roles.items() if r.startswith("C_INHF")]
+    assert len(hf) == A.D["n_cinhf"] and set(hf) == {A.SEL_INHF.mpn}
 
 
 def test_input_ripple_current_is_below_half_the_load_current():

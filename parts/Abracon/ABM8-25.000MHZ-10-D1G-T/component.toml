@@ -270,3 +270,9 @@ cite       = "DS p.2, Outline Drawing, BOTTOM VIEW, 0.70 +/-0.10"
 
 [model]
 draw = "ceramic_can"
+
+[pins]
+reviewed = "kb1lqc 2026-12-27 23af585774fb"
+
+[footprint]
+reviewed = "kb1lqc 2026-12-27 da430be12346"

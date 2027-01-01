@@ -1,6 +1,7 @@
 """Land-pattern check (eda.kicad.land_check / measure), ported from AgentEDA-Parts tests/test_label.py and
 tests/test_land.py."""
 
+import math
 import shutil
 import tempfile
 import tomllib
@@ -475,8 +476,24 @@ class TestReviewDrawing(unittest.TestCase):
         dims = [d[3] for d in S.footprint_dims(ps)]
         self.assertEqual(dims[:3], ["6X 1.2", "6X 0.3", "4X 0.5"])
 
+    def test_four_equal_rows_have_one_length(self):
+        """An LQFP land drawing prints the length of a row; rows of different lengths have none."""
+        import tempfile
+        from pathlib import Path
+
+        def measured(last):
+            at = [(x, y, w, h) for k in range(4) for x, y, w, h in ((-5, k * 0.5 - 0.75, 1.2, 0.3), (5, k * 0.5 - 0.75, 1.2, 0.3), (k * 0.5 - 0.75, -5, 0.3, 1.2))]
+            at += [(k * 0.5 - 0.75, 5, 0.3, 1.2) for k in range(last)]
+            pads = " ".join(f'(pad "{i}" smd rect (at {x} {y}) (size {w} {h}) (layers "F.Cu"))' for i, (x, y, w, h) in enumerate(at, 1))
+            with tempfile.TemporaryDirectory() as d:
+                f = Path(d) / "a.kicad_mod"
+                f.write_text(f'(footprint "a" {pads})')
+                return land.measure(f)[0].get("outer_len")
+        self.assertEqual((measured(4), measured(3)), (1.8, None))
+
     def test_the_drawing_shows_what_the_datasheet_prints(self):
-        """Every mapped quantity of every part is drawn once, with the value eda.kicad measures and the datasheet's letter."""
+        """Every mapped quantity of every part is drawn once (a set quantity once per distance but 0), with the value eda.kicad
+        measures and the datasheet's letter."""
         from eda.part import read_toml
         seen = 0
         for f in sorted(ROOT.glob("parts/*/*/component.toml")):
@@ -485,11 +502,12 @@ class TestReviewDrawing(unittest.TestCase):
             wanted = land.printed(d, fp) if fp.is_file() else {}
             if not wanted:
                 continue
-            got, measured = land.land_dims(land.pads(fp), wanted), land.measure(fp)[0]
+            got, measured = land.land_dims(land.pads(fp), wanted, land.pad_outlines(fp)), land.measure(fp)[0]
             text = [t for *_, t, _ in got]
-            self.assertEqual(len(got), len(wanted), (f.parent.name, wanted, text))
+            want = [float(v) for q in wanted for v in (measured[q] if q in land.SETS else (measured[q],)) if q not in land.SETS or v]
+            self.assertEqual(len(got), len(want), (f.parent.name, wanted, text))
             values = sorted(float(t.split()[-1]) for t in text)
-            for a, b in zip(values, sorted(float(measured[q]) for q in wanted)):
+            for a, b in zip(values, sorted(want)):
                 self.assertAlmostEqual(a, b, places=3, msg=f.parent.name)
             self.assertTrue(all(any(t.startswith(f"{s} = ") for t in text) for s in wanted.values() if s), f.parent.name)
             seen += 1
@@ -520,3 +538,153 @@ class TestReviewDrawing(unittest.TestCase):
         self.assertEqual(table["pad_w"], (["lp_w"], "0.6 +/- 0.01", 0.6, "OK"))
         self.assertEqual(table["pitch"], (["lp_pitch"], "1.3 +/- 0.01", 1.27, "DIFF"))
         self.assertEqual(table["pad_gap"], ([], "-", 0.67, "-"))  # measured, no row mapped: nothing to compare
+
+
+def fcrlf(corner_x=1.05, end_x=(-0.55, -0.05, 0.5), leg=0.25):
+    """TI's WQFN-FCRLF land shape: side columns at x = +/-1.2 (pads long in x), end rows at y = +/-1.7 at uneven steps, four
+    L-shaped corner pads (legs 0.25 wide on x = +/-corner_x and y = +/-1.5) and an exposed pad off centre."""
+    ps = [pad(n, s * 1.2, y, 0.6, 0.25) for s, ns in ((-1, range(2, 7)), (1, range(16, 11, -1))) for n, y in zip(ns, (-1, -0.5, 0, 0.5, 1))]
+    ps += [pad(n, x, s * 1.7, 0.25, 0.6) for s, ns in ((1, (8, 9, 10)), (-1, (20, 19, 18))) for n, x in zip(ns, end_x)]
+    for n, sx, sy in ((1, -1, -1), (7, -1, 1), (11, 1, 1), (17, 1, -1)):
+        # the L: one leg along y in the end row's line, one along x in the side column's line, joined at the anchor
+        h = leg / 2
+        pts = [(h, h), (-0.45, h), (-0.45, -h), (-h, -h), (-h, -0.5), (h, -0.5)]
+        xy = " ".join(f"(xy {round(-sx * u, 4)} {round(-sy * v, 4)})" for u, v in pts)
+        ps.append(f'(pad "{n}" smd custom (at {sx * corner_x} {sy * 1.5}) (size 0.2 0.2) (layers "F.Cu") '
+                  f'(primitives (gr_poly (pts {xy}) (width 0) (fill yes))))')
+    ps.append(pad(21, -0.075, 0, 0.95, 2.1))
+    return "(footprint \"T\"\n" + "\n".join(ps) + "\n)\n"
+
+
+FCRLF_ROWS = (row("w", typ=0.25) + row("l", typ=0.6) + row("cw", typ=0.575) + row("cl", typ=0.625) + row("cx", typ=1.05)
+              + row("cy", typ=1.5) + row("col", typ=1.2) + row("rowy", typ=1.7) + row("ex1", typ=0.05) + row("ex2", typ=0.5)
+              + row("ex3", typ=0.55) + row("sy0", typ=0) + row("sy1", typ=0.5) + row("sy2", typ=1) + row("epw", typ=0.95)
+              + row("epl", typ=2.1) + row("epx", typ=0.075))
+FCRLF_MAP = {"pad_w": "w", "pad_l": "l", "corner_w": "cw", "corner_l": "cl", "corner_x": "cx", "corner_y": "cy", "col_x": "col",
+             "row_y": "rowy", "along_x": ["ex1", "ex2", "ex3"], "along_y": ["sy0", "sy1", "sy2"], "ep_w": "epw", "ep_l": "epl",
+             "ep_x": "epx"}
+
+
+class TestArcRadii(unittest.TestCase):
+    def test_arcs_of_a_custom_outline_and_roundrect_corners(self):
+        # a 1 x 0.6 rectangle with one corner of radius 0.2 and one of 0.05, chords to 4 decimals as footprint files store them
+        def arc(cx, cy, r, a0):
+            return [(round(cx + r * math.cos(math.radians(a0 + 10 * i)), 4), round(cy + r * math.sin(math.radians(a0 + 10 * i)), 4))
+                    for i in range(10)]
+        pts = [(-0.5, -0.3)] + arc(0.3, -0.1, 0.2, -90) + arc(0.45, 0.25, 0.05, 0) + [(-0.5, 0.3)]
+        xy = " ".join(f"(xy {x} {y})" for x, y in pts)
+        text = ('(footprint "T"\n(pad "1" smd custom (at 0 0) (size 0.2 0.2) (layers "F.Cu") '
+                f'(primitives (gr_poly (pts {xy}) (width 0) (fill yes))))\n'
+                '(pad "2" smd roundrect (at 2 0) (size 0.25 0.6) (layers "F.Cu") (roundrect_rratio 0.2))\n'
+                '(pad "3" smd rect (at 3 0) (size 0.25 0.6) (layers "F.Cu"))\n)\n')
+        with tempfile.TemporaryDirectory() as d:
+            fp = Path(d) / "t.kicad_mod"
+            fp.write_text(text)
+            self.assertEqual(land.arc_radii(fp), [[0.05, 0.2], [0.05], []])
+            arcs = land.pad_arcs(fp)
+            self.assertEqual([len(a) for a in arcs], [2, 4, 0])
+            mid = {r: p for r, p in arcs[0]}  # each arc spans 0 to 90 degrees of its circle: its midpoint is at 45
+            for r, cx, cy, a in ((0.2, 0.3, -0.1, -45), (0.05, 0.45, 0.25, 45)):
+                self.assertLess(math.dist(mid[r], (cx + r * math.cos(math.radians(a)), cy + r * math.sin(math.radians(a)))), 0.002)
+            inset = 0.05 * (1 - math.sqrt(0.5))  # the roundrect's top left corner, at 45 degrees
+            self.assertLess(math.dist(arcs[1][0][1], (2 - 0.125 + inset, -0.3 + inset)), 1e-9)
+
+    def test_one_label_for_each_radius(self):
+        from eda import sheet as S
+        p = (0.0, 0.0)
+        arcs = [[(0.05, p)] * 4, [(0.05, p)] * 4, [(0.1, p)], [(0.1, p)], [(0.223, p)] * 3 + [(0.005, p)]]
+        self.assertEqual([t for t, _ in S.radius_labels([None] * 5, arcs)], ["R0.05", "R0.1", "3X R0.223"])
+        self.assertEqual([t for t, _ in S.radius_labels([None] * 3, arcs[:3])], ["R0.05 TYP", "R0.1"])
+
+    def test_leaders_end_on_their_arcs_and_square_corners_get_none(self):
+        from eda import sheet as S
+        with tempfile.TemporaryDirectory() as d:
+            fp = Path(d) / "t.kicad_mod"
+            rounded = fcrlf().replace('(layers "F.Cu" "F.Mask" "F.Paste"))', '(layers "F.Cu") (roundrect_rratio 0.2))')
+            rounded = rounded.replace("smd rect", "smd roundrect")
+            for text, want in ((fcrlf(), []), (rounded, ["4X R0.19", "R0.05 TYP"])):
+                fp.write_text(text)
+                pads, arcs, got = land.pads(fp), land.pad_arcs(fp), []
+                S.footprint_image(pads, outlines=land.pad_outlines(fp), arcs=arcs, leaders=got)
+                self.assertEqual([t for t, _, _ in got], want)
+                for _, num, tip in got:
+                    self.assertIn(tip, [p for q, own in zip(pads, arcs) if q[0] == num for _, p in own])
+
+
+class TestCornerPads(unittest.TestCase):
+    def test_a_part_without_corner_pads_has_no_leg_line(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = part_dir(Path(tmp), soic8(), {"pad_w": "w"}, row("w", typ=0.6))
+            self.assertNotIn("corner_leg", [r[0] for r in land.land_table(d, data(d))])
+
+    """Four-sided packages with L-shaped corner pads, side rows at different distances and uneven steps (TI's RZT0020A)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def state(self, fp, land_map=FCRLF_MAP, rows=FCRLF_ROWS):
+        d = part_dir(self.root, fp, land_map, rows)
+        return land_check(d, data(d))
+
+    def test_measures_corner_legs_rows_and_positions(self):
+        f = self.root / "f.kicad_mod"
+        f.write_text(fcrlf())
+        dims, problems = land.measure(f)
+        self.assertEqual(problems, [])
+        self.assertEqual((dims["corner_w"], dims["corner_l"], dims["corner_x"], dims["corner_y"]), (0.575, 0.625, 1.05, 1.5))
+        self.assertEqual((dims["col_x"], dims["row_y"], dims["along_x"], dims["along_y"]), (1.2, 1.7, (0.05, 0.5, 0.55), (0.0, 0.5, 1.0)))
+        self.assertEqual((dims["ep_x"], dims["positions"], dims["corner_leg"]), (0.075, 20, 0.25))
+        self.assertNotIn("pitch", dims)
+
+    def test_verified(self):
+        self.assertEqual(self.state(fcrlf()), (land.VERIFIED, []))
+
+    def test_corner_off_its_line_is_diff(self):
+        st, why = self.state(fcrlf(corner_x=1.1))
+        self.assertEqual(st, land.DIFF)
+        self.assertEqual(why, ["corner_x (cx): datasheet 1.05 +/- 0.01, footprint 1.1"])
+
+    def test_pad_off_its_place_is_diff(self):
+        st, why = self.state(fcrlf(end_x=(-0.55, -0.05, 0.45)))
+        self.assertEqual(st, land.DIFF)
+        self.assertEqual(why, ["along_x (ex1, ex2, ex3): datasheet 0.05, 0.5, 0.55, footprint 0.05, 0.45, 0.55"])
+
+    def test_corner_legs_are_checked_against_the_pad_width(self):
+        """TI's "24X (0.25)" counts the eight corner legs with the sixteen pads: a leg of another width is a DIFF."""
+        st, why = self.state(fcrlf(leg=0.3))
+        self.assertEqual(st, land.DIFF)
+        self.assertIn("corner_leg (w): datasheet 0.25 +/- 0.01, footprint 0.3", why)
+
+    def test_positions_must_be_mapped(self):
+        m = {k: v for k, v in FCRLF_MAP.items() if k != "along_x"}
+        self.assertEqual(self.state(fcrlf(), land_map=m), (land.UNCHECKED, ["[land] map incomplete: along_x"]))
+
+    def test_uneven_steps_without_corner_pads_stay_unsupported(self):
+        ps = [pad(i + 1, x, 2.7, 0.6, 1.55) for i, x in enumerate((-1.9, -0.6, 0.6, 1.9))]
+        ps += [pad(8 - i, x, -2.7, 0.6, 1.55) for i, x in enumerate((-1.9, -0.6, 0.6, 1.9))]
+        f = self.root / "f.kicad_mod"
+        f.write_text("(footprint \"T\"\n" + "\n".join(ps) + "\n)\n")
+        self.assertEqual(land.measure(f)[1], ["signal pad pitch not uniform: [1.2, 1.3]"])
+
+    def test_dimensions_drawn_on_the_pads(self):
+        f = self.root / "f.kicad_mod"
+        f.write_text(fcrlf())
+        got = {d[3] for d in land.land_dims(land.pads(f), {q: "" for q in FCRLF_MAP}, land.pad_outlines(f))}
+        self.assertTrue({"1.05", "1.5", "1.2", "1.7", "0.05", "0.55", "0.075", "4X 0.575", "4X 0.625", "24X 0.25"} <= got, got)
+
+    def test_outlines_of_custom_pads(self):
+        f = self.root / "f.kicad_mod"
+        f.write_text(fcrlf())
+        outs = land.pad_outlines(f)
+        one = outs[[p[0] for p in land.pads(f)].index("1")]
+        self.assertEqual(len(one), 6)
+        self.assertIn((-1.5, -1.375), [(round(x, 4), round(y, 4)) for x, y in one])
+        self.assertIsNone(outs[0])
+
+    def test_real_footprint_lm656x5_q1(self):
+        folder = ROOT / "parts/TexasInstruments/LM656x5-Q1"
+        self.assertEqual(land_check(folder, data(folder)), (land.VERIFIED, []))

@@ -5,6 +5,7 @@ Used by `eda.review sheet` to put several rows' datasheet crops into one labelle
 inside Claude Code (in a cloud session it is shown inline).
 """
 
+import math
 import subprocess
 import tempfile
 import zlib
@@ -44,6 +45,37 @@ def render(pdf, pn, box, dpi=150):
                             "-W", str(w), "-H", str(h), "-singlefile", str(pdf), str(out)], capture_output=True)
         f = out.with_suffix(".ppm")
         return read_ppm(f.read_bytes()) if r.returncode == 0 and f.exists() else None
+
+
+def rotate_cw(img):
+    """The image turned 90 degrees clockwise (text that reads bottom to top becomes upright)."""
+    w, h, px = img
+    out = bytearray(w * h * 3)
+    for y in range(h):
+        for x in range(w):
+            i, j = (y * w + x) * 3, (x * h + h - 1 - y) * 3
+            out[j:j + 3] = px[i:i + 3]
+    return h, w, out
+
+
+def beside(a, b):
+    """Image a with image b to its right, white below the shorter one."""
+    h, out = max(a[1], b[1]), bytearray()
+    for y in range(h):
+        for w, ih, px in (a, b):
+            out += px[y * w * 3:(y + 1) * w * 3] if y < ih else bytes(WHITE) * w
+    return a[0] + b[0], h, out
+
+
+def column_image(rows, width_pt, height_pt, dpi, size=5.5):
+    """Lines of text at given heights: rows = [(y centre from the top in points, [(x, text, colour), ...])], each on a thin
+    rule; the first text of a line is bold, a colour is "r g b" from 0 to 1."""
+    ops = []
+    for y, cells in rows:
+        base = height_pt - y - size * 0.35
+        ops.append(f"0.85 0.85 0.85 RG 0.3 w 0 {base - size * 0.35:.2f} m {width_pt:.2f} {base - size * 0.35:.2f} l S")
+        ops += [f"{rgb} rg BT /F{2 if i == 0 else 1} {size} Tf {x:.2f} {base:.2f} Td ({_pdf_escape(t)}) Tj ET" for i, (x, t, rgb) in enumerate(cells)]
+    return _raster(_pdf(width_pt, height_pt, "\n".join(ops).encode("latin-1")), dpi)
 
 
 def _pdf_escape(t):
@@ -175,12 +207,115 @@ def footprint_dims(pads):
     return out
 
 
-def footprint_image(pads, width_px=1000, dpi=150, radii=None, dims=None):
+R_MIN = 0.01  # mm: a smaller corner radius is a square corner and gets no leader
+
+
+def radius_labels(pads, arcs):
+    """[(label, [(pad index, arc midpoint)])], one for each distinct radius of arcs (kicad.pad_arcs, in the order of pads), with
+    the arcs a leader for it may point at. The label: "3X R0.223" when one pad alone has the radius, on 3 arcs (arcs are
+    counted, not pads); else "R0.05 TYP" when more than half of the pads have it; else "R0.1"."""
+    found = {}
+    for i, own in enumerate(arcs):
+        for r, point in own:
+            if r >= R_MIN:
+                found.setdefault(r, []).append((i, point))
+    out = []
+    for r, at in sorted(found.items()):
+        holders = len({i for i, _ in at})
+        text = f"{len(at)}X R{r:g}" if holders == 1 and len(at) > 1 else f"R{r:g} TYP" if 2 * holders > len(pads) else f"R{r:g}"
+        out.append((text, at))
+    return out
+
+
+def _inside(p, poly):
+    """True when the point is inside the polygon."""
+    x, y, hit = p[0], p[1], False
+    for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]):
+        if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
+            hit = not hit
+    return hit
+
+
+def _number_at(poly, centre):
+    """Where a custom pad's number goes: centre (its box's) when that point is well inside the copper, else the point of the
+    copper farthest from its edge (on a 40 x 40 grid): an L-shaped pad's centre falls on its inner corner."""
+    def depth(p):
+        if not _inside(p, poly):
+            return 0.0
+        out = []
+        for a, b in zip(poly, poly[1:] + poly[:1]):
+            dx, dy = b[0] - a[0], b[1] - a[1]
+            t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy or 1.0)))
+            out.append(math.dist(p, (a[0] + t * dx, a[1] + t * dy)))
+        return min(out)
+
+    (x0, x1), (y0, y1) = ((min(c), max(c)) for c in zip(*poly))
+    grid = [(x0 + (x1 - x0) * i / 40, y0 + (y1 - y0) * j / 40) for i in range(41) for j in range(41)]
+    best = max(grid, key=depth)
+    return best if depth(best) > 1.5 * depth(centre) else centre
+
+
+def _overlap(a, b):
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+def _crosses(p, q, r, s):
+    """True when segments p-q and r-s cross."""
+    side = lambda a, b, c: (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])  # noqa: E731
+    return side(p, q, r) * side(p, q, s) < 0 and side(r, s, p) * side(r, s, q) < 0
+
+
+def _place_leader(label, tips, copper, boxes, lines, faint, page):
+    """(cost, tip index, tip, tail, text origin, label box) of the cheapest leader for label, in points. tips: the arcs it may
+    name. copper: pad polygons; boxes: texts already placed; lines: dimension lines and earlier leaders; faint: extension
+    lines. The cost is the leader's length plus a heavy charge for a label on copper, on a text or on a line, and for a leader
+    through copper or a text."""
+    w, h = _text_w(label) + 2, DIM_PT + 2
+    left, bottom = min(u for c in copper for u, _ in c), min(v for c in copper for _, v in c)
+    body = (left, bottom, max(u for c in copper for u, _ in c), max(v for c in copper for _, v in c))
+    turns = [(math.cos(math.radians(a)), math.sin(math.radians(a)), 0 if a % 90 == 45 else 4) for a in range(0, 360, 15)]
+    cand = sorted((d + extra, n, d, cs, sn) for n in range(len(tips)) for d in range(8, 240, 4) for cs, sn, extra in turns)
+    best = None
+    for base, n, d, cs, sn in cand:
+        if best and base >= best[0]:
+            break
+        tip = tips[n]
+        tail = (tip[0] + d * cs, tip[1] + d * sn)
+        x = tail[0] if cs > 0.3 else tail[0] - w if cs < -0.3 else tail[0] - w / 2
+        y = tail[1] - h / 2 if abs(cs) > 0.3 else tail[1] if sn > 0 else tail[1] - h
+        box = (x, y, x + w, y + h)
+        if x < 1 or y < 1 or box[2] > page[0] - 1 or box[3] > page[1] - 1:
+            continue
+        cost = base + 2000 * _overlap(box, body) + sum(1000 for b in boxes if _overlap(box, b))
+        corners = [(box[0], box[1]), (box[2], box[1]), (box[2], box[3]), (box[0], box[3])]
+        for segs, on_box, across in ((lines, 500, 25), (faint, 40, 2)):
+            for a, b in segs:
+                if _overlap(box, (min(a[0], b[0]) - 0.5, min(a[1], b[1]) - 0.5, max(a[0], b[0]) + 0.5, max(a[1], b[1]) + 0.5)):
+                    cost += on_box
+                cost += across * _crosses(tip, tail, a, b)
+        cost += sum(200 for a, b in zip(corners, corners[1:] + corners[:1]) if any(_crosses(a, b, *s) for s in lines))
+        if best and cost >= best[0]:
+            continue
+        for i in range(1, int((d - 1.5) / 1.5) + 1):  # every 1.5 pt of the leader, from just off the arc
+            t = 1.5 * i + 0.5
+            p = (tip[0] + t * cs, tip[1] + t * sn)
+            cost += 100 * any(_inside(p, c) for c in copper) + 60 * any(b[0] < p[0] < b[2] and b[1] < p[1] < b[3] for b in boxes)
+            if best and cost >= best[0]:
+                break
+        if not best or cost < best[0]:
+            best = (cost, n, tip, tail, (x + 1, y + 2), box)
+    return best
+
+
+def footprint_image(pads, width_px=1000, dpi=150, radii=None, dims=None, outlines=None, arcs=None, leaders=None):
     """A plan view of footprint pads [(number, x, y, w, h)] in mm (KiCad: y down), each pad filled, numbered and drawn
     with its corner radius (radii: mm per pad, same order; square corners when None), dimensioned in mm with dims
     (kicad.land_dims: the dimensions the maker's own drawing prints, with its letters), or without them with footprint_dims
     (pad size, pitch, centre-to-centre span above and left of the copper, the overall extent below and right). Grey extension
-    lines run to the features measured; there is a 1 mm scale bar. None when there are no pads."""
+    lines run to the features measured; there is a 1 mm scale bar. outlines (kicad.pad_outlines, same order) draws a custom pad
+    as its own polygon in place of its bounding box. arcs (kicad.pad_arcs, same order) adds one radius leader for each distinct
+    radius (radius_labels), its arrow on the midpoint of one arc; leaders, a list, receives (label, pad number, arc midpoint in
+    mm) for each one drawn. None when there are no pads."""
     if not pads:
         return None
     radii = radii or [0.0] * len(pads)
@@ -216,14 +351,22 @@ def footprint_image(pads, width_px=1000, dpi=150, radii=None, dims=None):
     ox, oy = m_left - min(xs) * k, hgt - m_top + min(ys) * k  # PDF y up: flip KiCad's y
     X, Y = (lambda v: ox + v * k), (lambda v: oy - v * k)
     ops = []
-    for (num, x, y, w, hh), r in zip(pads, radii):
-        ops.append(f"0.55 0.75 0.95 rg 0.1 0.2 0.5 RG 0.8 w {_rrect(X(x - w / 2), Y(y + hh / 2), w * k, hh * k, r * k)} B")
+    outlines = outlines or [None] * len(pads)
+    for (num, x, y, w, hh), r, poly in zip(pads, radii, outlines):
+        shape = (" ".join(f"{X(u):.2f} {Y(v):.2f} {'m' if i == 0 else 'l'}" for i, (u, v) in enumerate(poly)) + " h") if poly \
+            else _rrect(X(x - w / 2), Y(y + hh / 2), w * k, hh * k, r * k)
+        ops.append(f"0.55 0.75 0.95 rg 0.1 0.2 0.5 RG 0.8 w {shape} B")
         size = max(6, min(12, min(w, hh) * k * 0.5))
-        ops.append(f"0 0 0 rg BT /F2 {size:.1f} Tf {X(x) - size * 0.3 * len(str(num)):.2f} "
-                   f"{Y(y) - size * 0.35:.2f} Td ({_pdf_escape(str(num))}) Tj ET")
+        nx, ny = _number_at(poly, (x, y)) if poly else (x, y)
+        ops.append(f"0 0 0 rg BT /F2 {size:.1f} Tf {X(nx) - size * 0.3 * len(str(num)):.2f} "
+                   f"{Y(ny) - size * 0.35:.2f} Td ({_pdf_escape(str(num))}) Tj ET")
     copper = (X(min(xs)), Y(max(ys)), X(max(xs)), Y(min(ys)))  # left, bottom, right, top in points
 
+    boxes = [(18, 6, 46 + k, 18), (width_pt - 152, 2, width_pt, 12)]  # the scale bar and the footnote
+    lines, faint = [], []  # dimension lines and extension lines, for the radius leaders to keep clear of
+
     def ext(x0, y0, x1, y1):
+        faint.append(((x0, y0), (x1, y1)))
         return f"0.6 0.6 0.6 RG 0.4 w [2 2] 0 d {x0:.2f} {y0:.2f} m {x1:.2f} {y1:.2f} l S [] 0 d"
 
     labels = []  # drawn after every line, so no extension line crosses a label
@@ -234,7 +377,10 @@ def footprint_image(pads, width_px=1000, dpi=150, radii=None, dims=None):
             ops.append(ext(a, ya, a, at + 3 * sign) + " " + ext(b, yb, b, at + 3 * sign))
             ops.append(f"{DIM_RGB} RG {DIM_RGB} rg 0.7 w {a:.2f} {at:.2f} m {b:.2f} {at:.2f} l S "
                        f"{a:.2f} {at - 3:.2f} m {a:.2f} {at + 3:.2f} l S {b:.2f} {at - 3:.2f} m {b:.2f} {at + 3:.2f} l S")
-            labels.append(_label((a + b) / 2 - _text_w(label) / 2, at + 3 if sign > 0 else at - 3 - DIM_PT, label))
+            tx, ty = (a + b) / 2 - _text_w(label) / 2, at + 3 if sign > 0 else at - 3 - DIM_PT
+            labels.append(_label(tx, ty, label))
+            boxes.append((tx - 1, ty - 2, tx + _text_w(label) + 1, ty + DIM_PT))
+            lines += [((a, at), (b, at)), ((a, at - 3), (a, at + 3)), ((b, at - 3), (b, at + 3))]
     for lane, sign, room in ((left, -1, lane_w), (right, 1, lane_r)):
         for i, (_, (x0, y0), (x1, y1), label, _) in enumerate(lane):
             (a, xa), (b, xb) = sorted(((Y(y0), X(x0)), (Y(y1), X(x1))))
@@ -242,7 +388,26 @@ def footprint_image(pads, width_px=1000, dpi=150, radii=None, dims=None):
             ops.append(ext(xa, a, at + 3 * sign, a) + " " + ext(xb, b, at + 3 * sign, b))
             ops.append(f"{DIM_RGB} RG {DIM_RGB} rg 0.7 w {at:.2f} {a:.2f} m {at:.2f} {b:.2f} l S "
                        f"{at - 3:.2f} {a:.2f} m {at + 3:.2f} {a:.2f} l S {at - 3:.2f} {b:.2f} m {at + 3:.2f} {b:.2f} l S")
-            labels.append(_label(at - 4 - _text_w(label) if sign < 0 else at + 5, (a + b) / 2 - DIM_PT * 0.35, label))
+            tx, ty = at - 4 - _text_w(label) if sign < 0 else at + 5, (a + b) / 2 - DIM_PT * 0.35
+            labels.append(_label(tx, ty, label))
+            boxes.append((tx - 1, ty - 2, tx + _text_w(label) + 1, ty + DIM_PT))
+            lines += [((at, a), (at, b)), ((at - 3, a), (at + 3, a)), ((at - 3, b), (at + 3, b))]
+    copper_shapes = [[(X(u), Y(v)) for u, v in poly] if poly else
+                     [(X(x + sx * w / 2), Y(y + sy * hh / 2)) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+                     for (_, x, y, w, hh), poly in zip(pads, outlines)]
+    # the radius with the fewest arcs to choose from is placed first
+    for text, at in sorted(radius_labels(pads, arcs or []), key=lambda t: len(t[1])):
+        _, n, tip, tail, (tx, ty), box = _place_leader(text, [(X(u), Y(v)) for _, (u, v) in at], copper_shapes, boxes, lines,
+                                                       faint, (width_pt, hgt))
+        ux, uy = (tail[0] - tip[0]) / math.dist(tip, tail), (tail[1] - tip[1]) / math.dist(tip, tail)
+        wings = [(tip[0] + 5 * ux - s * 1.8 * uy, tip[1] + 5 * uy + s * 1.8 * ux) for s in (1, -1)]
+        ops.append(f"{DIM_RGB} RG {DIM_RGB} rg 0.7 w {tip[0]:.2f} {tip[1]:.2f} m {tail[0]:.2f} {tail[1]:.2f} l S "
+                   f"{tip[0]:.2f} {tip[1]:.2f} m " + " ".join(f"{u:.2f} {v:.2f} l" for u, v in wings) + " h f")
+        labels.append(_label(tx, ty, text))
+        boxes.append(box)
+        lines.append((tip, tail))
+        if leaders is not None:
+            leaders.append((text, pads[at[n][0]][0], at[n][1]))
     ops += labels
     ops.append(f"0 0 0 RG 0 0 0 rg 1.5 w 20 12 m {20 + k:.2f} 12 l S BT /F1 8 Tf {24 + k:.2f} 9 Td (1 mm) Tj ET")
     ops.append(f"0.4 0.4 0.4 rg BT /F1 7 Tf {width_pt - 150:.2f} 4 Td (dimensions in mm, from the footprint file) Tj ET")

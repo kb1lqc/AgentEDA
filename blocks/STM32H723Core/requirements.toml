@@ -15,8 +15,11 @@
 #   guaranteed ADC accuracy (the datasheet gives typical figures only); layout (not started).
 #
 # BOARD RULES
-#   No load enable (EN) on a pin listed in topology.toml [pinmap] bootloader or debug: the ROM bootloader's pull-ups can switch a load
-#     on during a firmware update. A script is to check each board's pin map (OI-en-pins).
+#   No load enable (EN) and no HighSideSwitchMonitor ALERT_N (also the switch's on/off input) on a pin listed in topology.toml [pinmap]
+#     bootloader or debug: the ROM bootloader's pull-ups can switch a load on during a firmware update. A script is to check each board's pin map (OI-en-pins).
+#   Pin interrupts: a GPIO interrupt line serves one pin number (PA3, PB3 and PC3 share a line; OI-exti), so put each HighSideSwitchMonitor
+#     FAULT_N on a pin number of its own, as an interrupt, and poll ALERT_N (while low it holds the switch input low by itself). Every pin
+#     number 0 to 15 has free pins outside the bootloader and debug lists.
 #   VREF as an output (2.5 V, internal reference): at most 4 mA in total and cvref_board_max_f of added capacitance. VREF as an input: at
 #     most V3V3, and firmware keeps the internal reference off.
 #   USB_VBUS_SENSE never sees more than 4.0 V, the PA9 limit with the board unpowered. USB never powers the card.
@@ -56,94 +59,146 @@
 #   at reset starts the bootloader with the loads off.
 # OPEN: OI-spi-edge (chip and wiring capacitance assumed: measure SCLK on the first board before raising spi_hz); OI-cap-bias (no DC bias data in the library yet; a separate PR adds it);
 #   OI-xtal-drive (drive level against the crystal's 100 uW: measure);
-#   OI-layout-cx (retrim the crystal capacitors after layout); OI-en-pins; OI-board-temp.
+#   OI-layout-cx (retrim the crystal capacitors after layout); OI-en-pins; OI-exti (cite RM0468 SYSCFG_EXTICR for one interrupt line per pin number: the datasheet, DS p.31, gives only the line count); OI-board-temp.
+
+[[req]]
+id = "IF-SPI"
+statement = "The block provides at least one SPI-capable interface: a bus of that kind in [pinmap] or [banks] of topology.toml, its pins carrying the bus functions (BANKS-AF). A bank counts even when a board uses its pins as I/O"
+limit = 1
+unit = ""
+
+[[req]]
+id = "IF-I2C"
+statement = "The block provides at least one I2C-capable interface: a bus of that kind in [pinmap] or [banks] of topology.toml, its pins carrying the bus functions (BANKS-AF). A bank counts even when a board uses its pins as I/O"
+limit = 1
+unit = ""
+
+[[req]]
+id = "IF-UART"
+statement = "The block provides at least one UART-capable interface: a bus of that kind in [pinmap] or [banks] of topology.toml, its pins carrying the bus functions (BANKS-AF). A bank counts even when a board uses its pins as I/O"
+limit = 1
+unit = ""
+
+[[req]]
+id = "IF-CAN"
+statement = "The block provides at least one CAN-capable interface: a bus of that kind in [pinmap] or [banks] of topology.toml, its pins carrying the bus functions (BANKS-AF). A bank counts even when a board uses its pins as I/O"
+limit = 1
+unit = ""
+
+[[req]]
+id = "IO-16CH"
+statement = "GPIOs left for the board with SPI5, USB, RMII, SWD, the LED, the crystal and the dedicated I2C1 and I2C2 taken and every bank given back, at or above n_channels x n_channel_signals (16 HighSideSwitchMonitor channels); the margin is the smaller of that and the pins outside the bootloader and debug lists left for each channel's n_channel_safe_signals (EN and ALERT_N)"
+limit = 80
+unit = ""
+
+[[req]]
+id = "BANKS-AF"
+kind = "check"
+statement = "Every pin of the [banks] and of the SPI and I2C buses of [pinmap] in topology.toml carries the bus function it is named for (alternate_functions.toml, read from DS Table 7), and no pin is in two groups"
+limit = 0
+unit = ""
 
 [[req]]
 id = "TJ-MAX"
+kind = "check"
 statement = "Junction temperature from the board at ta_max_c (datasheet junction-to-board resistance), V3V3 max, 300 MHz at VOS1, all peripherals on: run, USB, SPI and RMII port switching, full VREF port load and LED heat in the chip (GPIO load power not included)"
 limit = "STM32H723ZET6:abs_tj_range6.max"
 unit = "degC"
 
 [[req]]
 id = "IDD-SUM"
+kind = "check"
 statement = "Total current into the supply pins at the TJ-MAX conditions: run, USB, SPI and RMII port switching, full VREF port load and the LED"
 limit = "STM32H723ZET6:abs_i_sum_vdd.max"
 unit = "mA"
 
 [[req]]
 id = "IDD-PIN"
+kind = "check"
 statement = "Current into each VDD pin: run, SPI and RMII port switching and the LED (ASSUMPTION: the VDD pins share it equally; USB has its own supply pin)"
 limit = "STM32H723ZET6:abs_i_vdd_pin.max"
 unit = "mA"
 
 [[req]]
 id = "I-BLOCK"
+kind = "spec"
 statement = "V3V3 current of the block at the TJ-MAX conditions, LED on, no other load on the ports: VDD run current (includes VDDA: DS p.88, Figure 11), the USB block's maximum (iout_usb), SPI and RMII port switching, and the full VREF port load"
 limit = "design:i_block_max_a"
 unit = "A"
 
 [[req]]
 id = "CLK-MAX"
+kind = "check"
 statement = "CPU clock f_cpu_hz at or below the VOS1 limit"
 limit = "STM32H723ZET6:fcpu_vos1.max"
 unit = "MHz"
 
 [[req]]
 id = "START-UP"
+reviewed = "kb1lqc 2026-12-28 3ffd7d6ff3a0"
 statement = "V3V3 min at or above the highest rising brown-out level 3 threshold: the MCU always leaves reset"
 limit = "STM32H723ZET6:vbor3_rise.max"
 unit = "V"
 
 [[req]]
 id = "USB-SUPPLY"
+kind = "check"
 statement = "V3V3 min at or above the VDD33USB minimum with USB in use"
 limit = "STM32H723ZET6:vdd33usb_op_usb.min"
 unit = "V"
 
 [[req]]
 id = "VREF-SUPPLY"
+kind = "check"
 statement = "V3V3 min at or above the VDDA minimum of the internal reference in normal mode at 2.5 V, with VREF as an output"
 limit = "STM32H723ZET6:vrefbuf_vdda_normal_v000.min"
 unit = "V"
 
 [[req]]
 id = "VREF-CAP-MAX"
+kind = "check"
 statement = "Highest VREF capacitance (C_VREF and C_VREF_HF tolerance and temperature, plus cvref_board_max_f) at or below the internal reference's load limit"
 limit = "STM32H723ZET6:vrefbuf_cl.max"
 unit = "uF"
 
 [[req]]
 id = "VREF-CAP-MIN"
-statement = "Lowest VREF capacitance (C_VREF tolerance and temperature, nothing added by the board; DC bias and low ripple loss not included, OI-cap-bias) at or above the internal reference's load minimum"
+kind = "check"
+statement = "Lowest VREF capacitance (C_VREF and C_VREF_HF tolerance and temperature, nothing added by the board; DC bias and low ripple loss not included, OI-cap-bias) at or above the internal reference's load minimum"
 limit = "STM32H723ZET6:vrefbuf_cl.min"
 unit = "uF"
 
 [[req]]
 id = "BOOT-LOW"
+reviewed = "kb1lqc 2026-12-28 e9d1cf2fea92"
 statement = "BOOT0 low threshold (0.19 VDD + 0.1 V, V3V3 min) less the pin voltage with the button released (highest R_BOOT, highest BOOT0 leakage); the threshold is a printed formula, io_vil_boot0_max (DS p.126), so the limit is zero margin"
 limit = 0.0
 unit = "V"
 
 [[req]]
 id = "SPI-READ"
+reviewed = "kb1lqc 2026-12-28 c1a5c2209ec9"
 statement = "Bus time to read all n_spi chips once at spi_hz (spi_bits per chip in total, plus t_spi_gap_s for each of its spi_frames; firmware overhead not included)"
 limit = "design:t_read_max_s"
 unit = "s"
 
 [[req]]
 id = "SPI-EDGE"
+kind = "check"
 statement = "SCLK high time left at spi_hz, 50 % duty, after one 10 to 90 % edge through the pin's resistance plus R_SCLK into n_spi chips and the wiring (ESTIMATE: driver resistance; ASSUMPTION: chip and wiring capacitance)"
 limit = "design:t_sclk_high_min_s"
 unit = "s"
 
 [[req]]
 id = "XTAL-START"
-statement = "Oscillator transconductance the crystal needs, 4 ESR (2 pi f)^2 (C0 + CL + cl_extra_f)^2 with maximum ESR and C0, at or below the most the STM32 starts (ASSUMPTION: cl_extra_f)"
+kind = "check"
+statement = "Oscillator transconductance the crystal needs, 4 ESR (2 pi f)^2 (C0 + CL)^2 with maximum ESR and C0, and CL from C_X1 and C_X2 at their highest (tolerance and temperature) with cx_stray_max_f on each pin, at or below the most the STM32 starts (ASSUMPTION: cx_stray_max_f)"
 limit = "STM32H723ZET6:hse_xtal_gm_critmax.max"
 unit = "mA/V"
 
 [[req]]
 id = "LED-I"
+kind = "check"
 statement = "Highest LED current: V3V3 max, lowest R_LED, no drop in the pin, and the LED taken as a short because its datasheet prints no minimum forward voltage"
 limit = "design:i_led_max_a"
 unit = "A"

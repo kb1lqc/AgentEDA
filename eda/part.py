@@ -7,6 +7,7 @@ A family directory (variants.toml) holds several orderable values; load one with
 """
 
 import dataclasses
+import functools
 import hashlib
 import importlib.util
 import json
@@ -350,6 +351,20 @@ def load_calc(path):
     return module
 
 
+def _record_rows(part):
+    """Wrap each function calc.ROWS names, so that calling it records the component.toml rows whose numbers it holds
+    in its code (a printed formula, a table value as a constant) like Part.param does."""
+    for name, keys in getattr(part.calc, "ROWS", {}).items():
+        def wrap(fn, keys):
+            @functools.wraps(fn)
+            def call(*args, **kwargs):
+                for key in keys:
+                    part.param(key)
+                return fn(*args, **kwargs)
+            return call
+        setattr(part.calc, name, wrap(getattr(part.calc, name), keys))
+
+
 def variants_of(folder):
     """The [variant.<Value>] tables of a family directory's variants.toml ({} for a plain part)."""
     f = Path(folder) / "variants.toml"
@@ -419,7 +434,9 @@ def load(name, root=None, variant=None):
     else:
         params, hidden = {k: to_param(t, ref(k)) for k, t in raw.get("param", {}).items()}, {}
     calc = load_calc(path / "calc.py") if (path / "calc.py").exists() else None
-    return Part(path, raw.get("part", {}), raw.get("pin", []), params, calc, raw, variant=variant, hidden=hidden)
+    part = Part(path, raw.get("part", {}), raw.get("pin", []), params, calc, raw, variant=variant, hidden=hidden)
+    _record_rows(part)
+    return part
 
 
 def set_mark(folder, key, mark):
@@ -433,7 +450,10 @@ def _mark_target(folder, key):
     """(file, header line, path of keys in the parsed TOML) of the table a mark for `key` goes into."""
     if key.startswith("variant."):
         _, v, k = key.split(".", 2)
-        return folder / "variants.toml", f"[variant.{v}.param.{k}]", ("variant", v, "param", k)
+        file = folder / "variants.toml"
+        quoted = f'[variant."{v}".param.{k}]'               # TOML quotes a variant name with a dash or a dot
+        plain = file.is_file() and quoted not in file.read_text(encoding="utf-8").split("\n")
+        return file, f"[variant.{v}.param.{k}]" if plain else quoted, ("variant", v, "param", k)
     if key in ("pins", "footprint"):
         return folder / "component.toml", f"[{key}]", (key,)
     return folder / "component.toml", f"[param.{key}]", ("param", key)

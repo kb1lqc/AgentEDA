@@ -323,8 +323,9 @@ def guard(it, to, root=ROOT):
             out += [f"eda.roles: {p}" for p in roles.check(it.folder, root)[1]] + _block_tests(it)
         if to == "Released":
             from .part import mark_state, row_hash
+            from .report import is_check
             for r in read_toml(it.folder / "requirements.toml").get("req", []):
-                if mark_state(r.get("reviewed"), row_hash(r)) != "reviewed":
+                if not is_check(r) and mark_state(r.get("reviewed"), row_hash(r)) != "reviewed":
                     out.append(f"requirement {r.get('id')} not reviewed")
             out += [f"part {u.name} is {u.state()}, not Released" for u in map(Item, uses(it, root))
                     if u.state() != "Released"]
