@@ -458,6 +458,7 @@ origin     = "script"
 unchecked  = "only when VDDIO is a 1.8 V rail; owner: module"
 
 [param.ta_rec]
+reviewed = "kb1lqc 2027-01-01 abe157974ba3"
 name       = "Operating Free Air Temperature (DP83826E)"
 kind       = "rec_op"
 scope      = "na"
@@ -1173,6 +1174,7 @@ conditions = "over operating free-air temperature range, VDDA3V3 = 3.3 V (table 
 cite       = "DS p.13, 7.5 Electrical Characteristics, Power Consumption (Low power modes), I(VDDIO=1V8), RESET"
 
 [param.vih_strap_3v3]
+reviewed = "kb1lqc 2027-01-01 e07eaa28464d"
 name       = "High Level bootstrap threshold : 3V3"
 symbol     = "VIH_3v3"
 kind       = "electrical"
@@ -1184,6 +1186,7 @@ cite       = "DS p.13, 7.5 Electrical Characteristics, High Level bootstrap thre
 origin     = "script"
 
 [param.vil_strap_3v3]
+reviewed = "kb1lqc 2027-01-01 82df650ff0c4"
 name       = "Low Level bootstrap threshold : 3V3"
 symbol     = "VIL_3v3"
 kind       = "electrical"
@@ -1229,6 +1232,7 @@ cite       = "DS p.13, 7.5 Electrical Characteristics, External load capacitance
 origin     = "script"
 
 [param.vih_3v3]
+reviewed = "kb1lqc 2027-01-01 4c0668007658"
 name       = "High level input voltage"
 symbol     = "VIH_3V3"
 kind       = "electrical"
@@ -1240,6 +1244,7 @@ cite       = "DS p.14, 7.5 Electrical Characteristics, High level input voltage,
 origin     = "script"
 
 [param.vil_3v3]
+reviewed = "kb1lqc 2027-01-01 d5b45ac102ce"
 name       = "Low level input voltage"
 symbol     = "VIL_3V3"
 kind       = "electrical"
@@ -1251,6 +1256,7 @@ cite       = "DS p.14, 7.5 Electrical Characteristics, Low level input voltage, 
 origin     = "script"
 
 [param.voh_3v3]
+reviewed = "kb1lqc 2027-01-01 6ed07c34bd10"
 name       = "High level output voltage"
 symbol     = "VOH_3V3"
 kind       = "electrical"
