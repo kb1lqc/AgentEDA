@@ -549,3 +549,9 @@ unit       = "mm"
 conditions = "Non solder mask defined (preferred), all around"
 cite       = "DS p.29, Example Board Layout DQA0010A, Solder Mask Details, 0.07 MAX"
 origin     = "script"
+
+[pins]
+reviewed = "kb1lqc 2027-01-01 009721b355fa"
+
+[footprint]
+reviewed = "kb1lqc 2027-01-01 8660fec1826a"
