@@ -35,12 +35,14 @@
 
 [[req]]
 id = "PORTS"
+reviewed = "kb1lqc 2027-01-01 b6cdc43bb384"
 statement = "Ethernet ports the block brings out: one isolated RJ45 jack with its magnetics (role J), counted from topology.toml"
 limit = 1
 unit = ""
 
 [[req]]
 id = "SPEED"
+reviewed = "kb1lqc 2027-01-01 ee539ae5dd49"
 statement = "Link data rate the PHY carries, at or above 100 Mbit/s (100BASE-TX; the RMII timing and clock checks hold at that rate). 10 Mbit/s is also carried, a specification"
 limit = 100
 unit = "Mbit/s"
