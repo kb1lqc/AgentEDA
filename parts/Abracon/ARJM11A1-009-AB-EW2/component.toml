@@ -555,3 +555,6 @@ land_led_row   = "y 9-12 hole"
 
 [pins]
 reviewed = "kb1lqc 2027-01-01 3b3efd45fad2"
+
+[footprint]
+reviewed = "kb1lqc 2027-01-01 5e821cd43af0"
