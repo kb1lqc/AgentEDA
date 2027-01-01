@@ -1951,6 +1951,7 @@ conditions = "SMI Timing"
 cite       = "DS p.16, 7.6 Timing Requirements, SMI Timing, MDC to MDIO (output) delay"
 
 [param.t_smi_mdio_setup]
+reviewed = "kb1lqc 2027-01-01 7f20a70d8725"
 name       = "MDIO (input) to MDC setup time"
 symbol     = "T2"
 kind       = "electrical"
@@ -1961,6 +1962,7 @@ conditions = "SMI Timing"
 cite       = "DS p.16, 7.6 Timing Requirements, SMI Timing, MDIO (input) to MDC setup time"
 
 [param.t_smi_mdio_hold]
+reviewed = "kb1lqc 2027-01-01 3bef18887043"
 name       = "MDIO (input) to MDC hold time"
 symbol     = "T3"
 kind       = "electrical"
@@ -2122,6 +2124,7 @@ conditions = "25MHz Input Clock Tolerance"
 cite       = "DS p.16, 7.6 Timing Requirements, 25MHz Input Clock Tolerance, Duty cycle"
 
 [param.t_xi50_ppm]
+reviewed = "kb1lqc 2027-01-01 f508788aab0c"
 name       = "Frequency tolerance"
 kind       = "electrical"
 scope      = "na"
@@ -2132,6 +2135,7 @@ conditions = "50MHz Input Clock tolerance"
 cite       = "DS p.17, 7.6 Timing Requirements, 50MHz Input Clock tolerance, Frequency tolerance"
 
 [param.t_xi50_edge]
+reviewed = "kb1lqc 2027-01-01 2c4af5cbc53c"
 name       = "Rise or fall time"
 kind       = "electrical"
 scope      = "na"
@@ -2141,6 +2145,7 @@ conditions = "50MHz Input Clock tolerance"
 cite       = "DS p.17, 7.6 Timing Requirements, 50MHz Input Clock tolerance, Rise or fall time"
 
 [param.t_xi50_jitter]
+reviewed = "kb1lqc 2027-01-01 46f2bca48911"
 name       = "Jitter tolerance, RMS"
 kind       = "electrical"
 scope      = "na"
@@ -2150,6 +2155,7 @@ conditions = "50MHz Input Clock tolerance"
 cite       = "DS p.17, 7.6 Timing Requirements, 50MHz Input Clock tolerance, Jitter tolerance, RMS"
 
 [param.t_xi50_duty]
+reviewed = "kb1lqc 2027-01-01 d61ec33d663a"
 name       = "Duty cycle"
 kind       = "electrical"
 scope      = "na"
