@@ -96,3 +96,7 @@ is deleted when it is done or declined. Numbers come from the script or page nam
     they print. "0.05 MIN" (solder mask web between pads) is checked nowhere: add a mask-web quantity.
 35. A row whose value sits on the line below its symbol (INA229AIDGS `fosc_tol_full`, DS p.5: "±1 %" under the FOSC_TOL line) shows
     `DIFF`; the sheet's line finder should take the condition line that carries the numbers.
+36. Curve rows (`curve = true`) show `row not located` on the review sheet and the whole page. The sheet could run `eda.extract.curves`
+    on the cited diagram and print its reading beside ours (ISC035N10NM5LF2 Diagram 10, p.9: it reads 1.52 at 100 degC where we store 1.55).
+37. ISC035N10NM5LF2's footprint has no `[land]` map: its land pattern (DS p.13, Figure 2) is an image with no text, so the review sheet
+    shows only our pads. The pads need land rows read from that page (an `eda.intake` question) before the footprint can be compared.
