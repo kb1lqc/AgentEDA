@@ -184,7 +184,7 @@ def test_sheet_finds_the_row_line_and_writes_one_picture(tmp_path, monkeypatch, 
     assert out[2].startswith("3 | X:pins | pin table: p.4")
     assert out[3] == "sheet: out/review/sheet-x-1.png"
     assert out[5] == "| # | Ref | ours | datasheet | match | xcheck | found | hash |"
-    assert out[7].startswith("| 1 | X:vos | - / 10 / 35 uV | VOS Input offset voltage")
+    assert out[7].startswith("| 1 | X:vos | VOS: - / 10 / 35 uV | VOS Input offset voltage")
     assert out[7].endswith(f"| line | {hashes['vos']} |")
     assert out[8].startswith("| 2 | X:ghost | ") and "| UNSURE: row not located |" in out[8]
     assert out[8].endswith(f"| not found | {hashes['ghost']} |")
