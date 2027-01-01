@@ -1437,7 +1437,11 @@ def land_closeup(data, pdf, pn, width=1000):
     from . import kicad, sheet as S
     found = land_area(pdf_info(pdf)["pages"][pn - 1], _land_values(data))
     if not found:
-        return None
+        box = picture_box(pdf, pn) if not pdf_info(pdf)["pages"][pn - 1]["lines"] or not any(
+            f"{v:.2f}" in " ".join(w[4] for ln in pdf_info(pdf)["pages"][pn - 1]["lines"] for w in ln["words"]) for v in _land_values(data)) else None
+        if not box:
+            return None
+        found = box, []                                    # a drawing that is a picture: its numbers are not in the text to outline
     (x0, y0, x1, y1), words = found
     dpi = min(400, int(width * 72 / (x1 - x0)))
     img = S.render(pdf, pn, (x0, y0, x1, y1), dpi)
@@ -1662,6 +1666,8 @@ def sheet_footprint(folder):
              "pad sizes (mm): " + ", ".join(f"{w:g} x {h:g}" for w, h in sizes[:6]),
              f"land check: {state}" + (f" ({'; '.join(findings)[:160]})" if findings else "")]
     printed = kicad.printed(data, fp) if fp.is_file() else {}
+    if pads and "tab_along" in printed:                    # a fused-lead TDSON-8: as the maker draws it, copper and stencil apart
+        return sheet_fused(folder, data, fp, pads, printed, label, state, findings)
     dims = kicad.land_dims(pads, printed, kicad.pad_outlines(fp)) if pads and printed else []
     if not dims and fp.is_file() and kicad.hole_map(data):
         dims = kicad.hole_dims(kicad.holes(fp), kicad.hole_map(data).values())  # what the maker's through-hole drawing prints
@@ -1722,6 +1728,64 @@ def sheet_footprint(folder):
     summary = footprint_summary(calls, table, arcs, bool(land or calls), state, findings)
     summary += [ln for ln in label if ln.startswith("copper round each drill")]
     return label, S.stack(imgs, gap=3), how, ("footprint", summary)
+
+
+def sheet_fused(folder, data, fp, pads, printed, label, state, findings):
+    """sheet_footprint of a fused-lead TDSON-8 (Infineon's Figure "Boardpads & Apertures"): our pads turned a quarter turn, the drain up and pin 1
+    at the bottom left as the maker draws them, once with the copper dimensions and once with the stencil's, then the maker's drawing."""
+    from . import kicad, sheet as S
+    turn = [(n, y, -x, h, w) for n, x, y, w, h in pads]
+    paste = [(y, -x, h, w, r) for x, y, w, h, r in kicad.paste_pads(fp)]
+    copper = {q: v for q, v in printed.items() if q in kicad.FUSED_COPPER}
+    stencil = {q: v for q, v in printed.items() if q in kicad.FUSED_PASTE}
+    dims_cu, dims_st = kicad.land_dims(turn, copper), kicad.land_dims(turn, stencil, paste=paste)
+    table = [r for r in kicad.land_table(folder, data) if r[1]]
+    label.append("quantity | datasheet row | datasheet | footprint | check")
+    label += [f"{q} | {', '.join(ks)} | {want} | {'-' if got is None else f'{got:g}'} | {v}" for q, ks, want, got, v in table]
+    label.append("our pads turned a quarter turn to stand as the maker's drawing does: drain up, pin 1 at the bottom left; copper, then stencil")
+    if len(dims_cu) + len(dims_st) < len(copper) + len(stencil):
+        label.append(f"{len(copper) + len(stencil) - len(dims_cu) - len(dims_st)} of the datasheet's dimensions could not be drawn on the pads: compare them in the table")
+    imgs = [S.footprint_image(turn, dims=dims_cu), S.footprint_image(turn, dims=dims_st, paste=paste)]
+    first = data["param"][kicad.land_map(data)["tab_along"][0]]
+    pdf, pn, _ = row_page(folder, first)
+    how = f"drawing of {len(pads)} pads, copper and stencil, with the dimensions of the datasheet's drawing"
+    if pdf is not None:
+        close = land_closeup(data, pdf, pn)
+        imgs.append(close if close else region_crop(pdf, pn, "", height=0)[0])
+        how += f"; {'close-up of the land drawing' if close else 'the land rows page'} p.{pn}"
+        label.append(f"land rows cite: {first.get('cite', '')}")
+    summary = footprint_summary([], table, [], True, state, findings)
+    return label, S.stack([i for i in imgs if i], gap=3), how, ("footprint", summary)
+
+
+def picture_box(pdf, pn, gap=20):
+    """(x0, y0, x1, y1) in points of the largest drawing on a page whose drawing is a picture: the ink that is no word of the page's
+    text, in bands split by gap points with none; None when there is no ink."""
+    from . import sheet as S
+    page = pdf_info(pdf)["pages"][pn - 1]
+    img = S.render(pdf, pn, (0, 0, page["w"], page["h"]), 72)
+    if not img:
+        return None
+    w, h, px = img
+    words = [b for ln in page["lines"] for b in ln["words"]]
+    ink = {}
+    for y in range(h):
+        xs = [x for x in range(w) if sum(px[(y * w + x) * 3:(y * w + x) * 3 + 3]) < 600
+              and not any(b[0] - 2 <= x <= b[2] + 2 and b[1] - 2 <= y <= b[3] + 2 for b in words)]
+        if xs:
+            ink[y] = (min(xs), max(xs))
+    bands, cur = [], []
+    for y in sorted(ink):
+        if cur and y - cur[-1] > gap:
+            bands.append(cur)
+            cur = []
+        cur.append(y)
+    if cur:
+        bands.append(cur)
+    if not bands:
+        return None
+    band = max(bands, key=len)
+    return (min(ink[y][0] for y in band) - 2, band[0] - 2, max(ink[y][1] for y in band) + 2, band[-1] + 2)
 
 
 def _hole_words(spec):

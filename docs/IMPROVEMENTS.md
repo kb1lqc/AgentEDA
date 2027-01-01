@@ -98,5 +98,6 @@ is deleted when it is done or declined. Numbers come from the script or page nam
     `DIFF`; the sheet's line finder should take the condition line that carries the numbers.
 36. Curve rows (`curve = true`) show `row not located` on the review sheet and the whole page. The sheet could run `eda.extract.curves`
     on the cited diagram and print its reading beside ours (ISC035N10NM5LF2 Diagram 10, p.9: it reads 1.52 at 100 degC where we store 1.55).
-37. ISC035N10NM5LF2's footprint has no `[land]` map: its land pattern (DS p.13, Figure 2) is an image with no text, so the review sheet
-    shows only our pads. The pads need land rows read from that page (an `eda.intake` question) before the footprint can be compared.
+37. Done 2027-01-01: ISC035N10NM5LF2's footprint is drawn from 35 land rows read off DS p.13 Figure 2 (a picture). Left: the review
+    sheet cannot outline the maker's numbers on a picture drawing (`eda.extract.drawing_ocr` wants mm and inch); an mm-only OCR check
+    against the rows would give a second reader.

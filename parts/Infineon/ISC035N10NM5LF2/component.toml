@@ -1766,6 +1766,7 @@ conditions = ""
 cite       = "DS p.5, Table 4 Static characteristics, Gate resistance RG"
 
 [param.gfs]
+reviewed = "kb1lqc 2027-01-01 6cbf10da39b9"
 name       = "Transconductance"
 symbol     = "gfs"
 kind       = "electrical"
@@ -2155,6 +2156,358 @@ max        = 3.76
 unit       = "mm"
 conditions = ""
 cite       = "DS p.12, Figure 1 Outline PG-TDSON-8, E1"
+
+[land]
+tab_along        = "land_tab_along"
+tab_across       = "land_tab_across"
+finger_w         = "land_finger_w"
+finger_gap       = "land_finger_gap"
+finger_len       = "land_finger_len"
+tab_gap          = "land_tab_gap"
+src_len          = "land_src_len"
+gate_len         = "land_gate_len"
+src_along        = "land_src_along"
+src_bar          = "land_src_bar"
+tooth_w          = "land_tooth_w"
+tooth_gap        = "land_tooth_gap"
+src_over         = "land_src_over"
+gate_w           = "land_gate_w"
+gate_gap         = "land_gate_gap"
+gate_in          = "land_gate_in"
+fap_w            = "land_fap_w"
+fap_gap          = "land_fap_gap"
+fap_l            = "land_fap_l"
+fap_pos          = "land_fap_pos"
+fap_ep_gap       = "land_fap_ep_gap"
+ep_ap_along      = "land_ep_ap_along"
+ep_ap_across     = "land_ep_ap_across"
+ep_ap_gap_along  = "land_ep_ap_gap_along"
+ep_ap_gap_across = "land_ep_ap_gap_across"
+ep_ap_pos        = "land_ep_ap_pos"
+src_ap_gap       = "land_src_ap_gap"
+bar_ap_w         = "land_bar_ap_w"
+bar_ap_gap       = "land_bar_ap_gap"
+bar_ap_l         = "land_bar_ap_l"
+tooth_ap_sep     = "land_tooth_ap_sep"
+tooth_ap_l       = "land_tooth_ap_l"
+tooth_ap_w       = "land_tooth_ap_w"
+tooth_ap_gap     = "land_tooth_ap_gap"
+gate_ap_w        = "land_gate_ap_w"
+
+[param.land_tab_along]
+name       = "Drain copper width along the rows, over the four drain fingers"
+kind       = "mechanical"
+scope      = "na"
+typ        = 4.41
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, copper"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, copper drawing (left), 4.41 (top)"
+
+[param.land_tab_across]
+name       = "Drain copper height across the rows, fingers included"
+kind       = "mechanical"
+scope      = "na"
+typ        = 4.55
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, copper"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, copper drawing (left), 4.55 (right)"
+
+[param.land_finger_w]
+name       = "Drain finger width along the row"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.60
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, copper"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, copper drawing (left), 0.60 (top right)"
+
+[param.land_finger_gap]
+name       = "Gap between two drain fingers along the row"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.67
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, copper"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, copper drawing (left), 0.67 (top)"
+
+[param.land_finger_len]
+name       = "Drain finger length: depth of the notches between the fingers"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.80
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, copper"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, copper drawing (left), 0.80 (top left)"
+
+[param.land_tab_gap]
+name       = "Gap from the drain copper to the source and gate pads"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.00
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, copper"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, copper drawing (left), 1.00 (right)"
+
+[param.land_src_len]
+name       = "Fused source pad length across the row, teeth included"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.10
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, copper"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, copper drawing (left), 1.10 (right of the source pad)"
+
+[param.land_gate_len]
+name       = "Gate pad length across the row"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.10
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, copper"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, copper drawing (left), 1.10 (right of the gate pad)"
+
+[param.land_src_along]
+name       = "Fused source pad length along the row"
+kind       = "mechanical"
+scope      = "na"
+typ        = 3.20
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, copper"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, copper drawing (left), 3.20 (bottom)"
+
+[param.land_src_bar]
+name       = "Fused source bar width across the row, from its edge toward the drain to the teeth"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.50
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, copper"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, copper drawing (left), 0.50 (over the source pad, upright)"
+
+[param.land_tooth_w]
+name       = "Source tooth width along the row"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.50
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, copper"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, copper drawing (left), 0.50 (bottom left)"
+
+[param.land_tooth_gap]
+name       = "Gap between two source teeth along the row"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.77
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, copper"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, copper drawing (left), 0.77 (bottom, between the teeth)"
+
+[param.land_src_over]
+name       = "Fused source pad beyond the drain copper's edge on the pin-1 end"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.11
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, copper"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, copper drawing (left), 0.11 (left)"
+
+[param.land_gate_w]
+name       = "Gate pad width along the row"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.50
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, copper"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, copper drawing (left), 0.50 (bottom right)"
+
+[param.land_gate_gap]
+name       = "Gap from the fused source pad to the gate pad along the row"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.77
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, copper"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, copper drawing (left), 0.77 (bottom, source pad to gate pad)"
+
+[param.land_gate_in]
+name       = "Gate pad's outer edge inside the drain copper's edge along the row"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.05
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, copper"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, copper drawing (left), 0.05 (right)"
+
+[param.land_fap_w]
+name       = "Drain finger stencil aperture width along the row"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.50
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, stencil apertures"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, stencil drawing (right), 0.50 (top right)"
+
+[param.land_fap_gap]
+name       = "Gap between two drain finger apertures along the row"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.77
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, stencil apertures"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, stencil drawing (right), 0.77 (top)"
+
+[param.land_fap_l]
+name       = "Drain finger aperture length across the row"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.75
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, stencil apertures"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, stencil drawing (right), 0.75 (right, top)"
+
+[param.land_fap_pos]
+name       = "Crosshair to the drain finger apertures' inner edge, across the row"
+kind       = "mechanical"
+scope      = "na"
+typ        = 2.52
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, stencil apertures"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, stencil drawing (right), 2.52 (left)"
+
+[param.land_fap_ep_gap]
+name       = "Gap from the drain finger apertures to the drain apertures, across the row"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.28
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, stencil apertures"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, stencil drawing (right), 0.28 (right)"
+
+[param.land_ep_ap_along]
+name       = "Drain aperture size along the row (four apertures)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.50
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, stencil apertures"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, stencil drawing (right), 1.50 (bottom)"
+
+[param.land_ep_ap_across]
+name       = "Drain aperture size across the row (four apertures)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.50
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, stencil apertures"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, stencil drawing (right), 1.50 (right)"
+
+[param.land_ep_ap_gap_along]
+name       = "Gap between the drain apertures along the row"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.20
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, stencil apertures"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, stencil drawing (right), 0.20 (bottom, between the drain aperture columns)"
+
+[param.land_ep_ap_gap_across]
+name       = "Gap between the drain apertures across the row"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.20
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, stencil apertures"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, stencil drawing (right), 0.20 (right, between the drain aperture rows)"
+
+[param.land_ep_ap_pos]
+name       = "Crosshair to the drain apertures' edge toward the source, across the row"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.95
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, stencil apertures"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, stencil drawing (right), 0.95 (left)"
+
+[param.land_src_ap_gap]
+name       = "Gap from the drain apertures to the source and gate apertures, across the row"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.32
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, stencil apertures"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, stencil drawing (right), 1.32 (left)"
+
+[param.land_bar_ap_w]
+name       = "Source bar aperture width along the row (three apertures)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.90
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, stencil apertures"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, stencil drawing (right), 0.90 (bottom)"
+
+[param.land_bar_ap_gap]
+name       = "Gap between two source bar apertures along the row"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.20
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, stencil apertures"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, stencil drawing (right), 0.20 (bottom, between the source bar apertures)"
+
+[param.land_bar_ap_l]
+name       = "Source bar and gate aperture length across the row (upper row)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.45
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, stencil apertures"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, stencil drawing (right), 0.45 (right)"
+
+[param.land_tooth_ap_sep]
+name       = "Gap across the row from the upper source and gate apertures to the lower ones"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.20
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, stencil apertures"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, stencil drawing (right), 0.20 (right, between the two aperture rows)"
+
+[param.land_tooth_ap_l]
+name       = "Tooth and lower gate aperture length across the row (lower row)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.35
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, stencil apertures"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, stencil drawing (right), 0.35 (right)"
+
+[param.land_tooth_ap_w]
+name       = "Tooth aperture width along the row"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.40
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, stencil apertures"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, stencil drawing (right), 0.40 (bottom)"
+
+[param.land_tooth_ap_gap]
+name       = "Gap between two apertures of the lower row along the row"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.87
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, stencil apertures"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, stencil drawing (right), 0.87 (bottom, twice)"
+
+[param.land_gate_ap_w]
+name       = "Gate aperture width along the row (both rows)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.40
+unit       = "mm"
+conditions = "Footprint PG-TDSON-8 fused leads, stencil apertures"
+cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, stencil drawing (right), 0.40 (bottom right)"
 
 [model]
 draw = "tdson8_fused"

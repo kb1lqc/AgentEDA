@@ -502,7 +502,7 @@ class TestReviewDrawing(unittest.TestCase):
             wanted = land.printed(d, fp) if fp.is_file() else {}
             if not wanted:
                 continue
-            got, measured = land.land_dims(land.pads(fp), wanted, land.pad_outlines(fp)), land.measure(fp)[0]
+            got, measured = land.land_dims(land.pads(fp), wanted, land.pad_outlines(fp), land.paste_pads(fp)), land.measure(fp)[0]
             text = [t for *_, t, _ in got]
             want = [float(v) for q in wanted for v in (measured[q] if q in land.SETS else (measured[q],)) if q not in land.SETS or v]
             self.assertEqual(len(got), len(want), (f.parent.name, wanted, text))

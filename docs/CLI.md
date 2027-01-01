@@ -1453,7 +1453,7 @@ GCM319 | footprint | would be drawn | 2 differences
   a part that has a symbol keeps the place and the unit of every pin, so sheets that use it stay connected. The body follows the category: capacitor, resistor,
   MOSFET, TVS diode, LED, crystal, inductor, push button, D-sub, RJ45 jack with magnetics; every other part is a box. A connector with no room for pin names shows a contact at each pin.
 - `footprint` draws from the `[land]` rows: chip parts, two or four rows of leads, an exposed pad (with its mask opening), four-terminal shunts,
-  a TDSON-8 with drain tab, two-row pin headers, tactile switches, SMB diodes from their solder pad limits. Connectors whose holes follow no row (`eda/connector_pads.py`: RJ45, USB-C,
+  a TDSON-8 with drain tab, a TDSON-8 with fused leads (Infineon's "Boardpads & Apertures": copper and its printed stencil, the origin at the drawing's crosshair; the review sheet turns it to stand as the maker draws it and dimensions copper and stencil apart), two-row pin headers, tactile switches, SMB diodes from their solder pad limits. Connectors whose holes follow no row (`eda/connector_pads.py`: RJ45, USB-C,
   banana socket, Powerpole pair) come from their own rows. A missing row is refused, never copied from the old file.
 - `model` replaces a maker's 3D model by one drawn from the size rows (below), reading the rows it lacks from the package outline.
 - `compare` lists pins or pads that differ from another file. The datasheet page decides, not the other file.

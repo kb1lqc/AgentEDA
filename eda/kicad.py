@@ -170,6 +170,25 @@ def symbol_version(path):
 QUANTITIES = ("pad_count", "positions", "row1_pos", "ep_far", "pitch", "pad_gap", "pad_w", "pad_w_wide", "pad_l", "outer_len", "row_span", "row_gap", "row_outer",
               "ep_w", "ep_l", "force_len", "force_gap", "sense_len", "sense_wid", "fs_gap", "end_span",
               "corner_w", "corner_l", "corner_x", "corner_y", "corner_leg", "col_x", "row_y", "along_x", "along_y", "ep_x", "ep_y")
+# Infineon's TDSON-8 with fused leads (PG-TDSON-8-59, Figure 2 "Boardpads & Apertures"): pads 1 to 3 are one source pad (a bar with a tooth
+# per lead), pad 4 the gate, pad 5 the drain copper with a finger per drain lead (5 to 8). "along" runs with the leads' row, "across" from
+# the source to the drain. The drawing dimensions the copper edge to edge and the stencil from its crosshair, the footprint's origin.
+#   tab_along, tab_across      drain copper along; across, fingers included        finger_w, finger_gap, finger_len   drain fingers
+#   tab_gap                    drain copper to the source and gate pads, across   src_len, gate_len                  pad lengths across
+#   src_along, src_bar         source pad along; its bar across                   tooth_w, tooth_gap                 source teeth along
+#   src_over                   source pad beyond the drain copper on the pin-1 end  gate_w, gate_gap, gate_in       gate along; gap to the source; inside the drain edge
+# Stencil apertures (unnumbered F.Paste pads), each set measured alike on every aperture of it:
+#   fap_w, fap_gap, fap_l      drain finger apertures along, gap, across          fap_pos                            origin to their inner edge
+#   fap_ep_gap                 finger apertures to the drain apertures            ep_ap_along, ep_ap_across          drain apertures (2 x 2)
+#   ep_ap_gap_along, ep_ap_gap_across  between the drain apertures                ep_ap_pos                          origin to their edge toward the source
+#   src_ap_gap                 drain apertures to the upper source and gate ones  bar_ap_w, bar_ap_gap, bar_ap_l     source bar apertures (upper row)
+#   tooth_ap_sep               upper row to lower row, across                     tooth_ap_l, tooth_ap_w             lower row (teeth and gate)
+#   tooth_ap_gap               between apertures of the lower row, along          gate_ap_w                          gate apertures along
+FUSED_COPPER = ("tab_along", "tab_across", "finger_w", "finger_gap", "finger_len", "tab_gap", "src_len", "gate_len", "src_along", "src_bar",
+                "tooth_w", "tooth_gap", "src_over", "gate_w", "gate_gap", "gate_in")
+FUSED_PASTE = ("fap_w", "fap_gap", "fap_l", "fap_pos", "fap_ep_gap", "ep_ap_along", "ep_ap_across", "ep_ap_gap_along", "ep_ap_gap_across",
+               "ep_ap_pos", "src_ap_gap", "bar_ap_w", "bar_ap_gap", "bar_ap_l", "tooth_ap_sep", "tooth_ap_l", "tooth_ap_w", "tooth_ap_gap", "gate_ap_w")
+QUANTITIES += FUSED_COPPER + FUSED_PASTE
 SETS = ("along_x", "along_y")  # measured as a set of distances; its [land] rows together must give the same set
 KELVIN_QUANTITIES = ("pad_count", "force_len", "force_gap", "sense_len", "sense_wid", "fs_gap", "end_span")
 # DESIGN CHOICE: 0.01 mm, the resolution a datasheet land drawing prints and vendor files round to.
@@ -586,11 +605,119 @@ def _kelvin(ps, tol=DEFAULT_TOL_MM):
     return dims, []
 
 
+def _fused_frame(ps):
+    """(to_frame, groups) of a fused-lead TDSON-8, else None. to_frame maps a pad (x, y, w, h) to (u, v, along size, across size), u along
+    the leads' row from pin 1 toward the gate, v across from the source toward the drain; groups: tab, fingers, bar, teeth, gate."""
+    nums = [p[0] for p in ps]
+    if set(nums) != set("12345678") or nums.count("1") < 2 or nums.count("5") < 2:
+        return None
+    tab = max((p for p in ps if p[0] == "5"), key=lambda p: p[3] * p[4])
+    gate = next(p for p in ps if p[0] == "4")
+    source = [p for p in ps if p[0] in "123"]
+    bar = max(source, key=lambda p: p[3] * p[4])
+    one = next(p for p in ps if p[0] == "1" and p is not bar)
+    across_x = abs(tab[1] - gate[1]) >= abs(tab[2] - gate[2])
+    sv = 1 if (tab[1] - gate[1] if across_x else tab[2] - gate[2]) > 0 else -1
+    su = 1 if (gate[2] - one[2] if across_x else gate[1] - one[1]) > 0 else -1
+
+    def to_frame(p):
+        x, y, w, h = p[-4:]
+        return (su * y, sv * x, h, w) if across_x else (su * x, sv * y, w, h)
+    groups = {"tab": tab, "fingers": [p for p in ps if p[0] in "5678" and p is not tab], "bar": bar,
+              "teeth": [p for p in source if p is not bar], "gate": gate}
+    return to_frame, groups
+
+
+def _fused_apertures(frame, groups, paste, tol=DEFAULT_TOL_MM):
+    """{group: [(x, y, w, h)]} of the paste apertures over each copper group of a fused-lead TDSON-8, and gate_up and lower: the gate's
+    aperture in the upper row (beside the source bar's) and the lower row (the teeth's and the gate's other one)."""
+    def inside(a, p):
+        return abs(a[0] - p[1]) < p[3] / 2 and abs(a[1] - p[2]) < p[4] / 2
+    aps = [tuple(a[:4]) for a in paste]
+    ap = {k: [a for a in aps if any(inside(a, p) for p in (v if isinstance(v, list) else [v]))] for k, v in groups.items()}
+    upper = max((frame(("",) + a)[1] for a in ap["bar"]), default=None)      # the source bar's apertures stand in the upper row
+    ap["gate_up"] = [a for a in ap["gate"] if upper is not None and abs(frame(("",) + a)[1] - upper) < tol]
+    ap["lower"] = ap["teeth"] + [a for a in ap["gate"] if a not in ap["gate_up"]]
+    return ap
+
+
+def _fused(ps, paste, tol=DEFAULT_TOL_MM):
+    """(dims, problems) of a fused-lead TDSON-8 (FUSED_COPPER, and FUSED_PASTE when the footprint has paste apertures), else None."""
+    got = _fused_frame(ps)
+    if not got:
+        return None
+    frame, g = got
+    lo = lambda p, i: frame(p)[i] - frame(p)[i + 2] / 2     # noqa: E731  low edge: i 0 along, 1 across
+    hi = lambda p, i: frame(p)[i] + frame(p)[i + 2] / 2     # noqa: E731
+    problems = []
+
+    def one(values, what):
+        vs = sorted({round(v, 4) for v in values})
+        if len(vs) > 1 and vs[-1] - vs[0] > tol:
+            problems.append(f"{what} not alike: {', '.join(f'{v:g}' for v in vs)}")
+        return vs[0]
+
+    def gaps(group):
+        line = sorted(group, key=lambda p: frame(p)[0])
+        return [lo(b, 0) - hi(a, 0) for a, b in zip(line, line[1:])]
+    tab, fingers, bar, teeth, gate = g["tab"], g["fingers"], g["bar"], g["teeth"], g["gate"]
+    source = [bar] + teeth
+    drain = [tab] + fingers
+    d = {"pad_count": len(ps)}
+    d["tab_along"] = round(max(hi(p, 0) for p in drain) - min(lo(p, 0) for p in drain), 4)
+    d["tab_across"] = round(max(hi(p, 1) for p in drain) - lo(tab, 1), 4)
+    d["finger_w"] = one((frame(p)[2] for p in fingers), "drain fingers")
+    d["finger_gap"] = one(gaps(fingers), "gaps between the drain fingers")
+    d["finger_len"] = one((hi(p, 1) - hi(tab, 1) for p in fingers), "drain finger lengths")
+    d["tab_gap"] = round(lo(tab, 1) - max(hi(bar, 1), hi(gate, 1)), 4)
+    d["src_len"] = round(max(hi(p, 1) for p in source) - min(lo(p, 1) for p in source), 4)
+    d["gate_len"] = round(frame(gate)[3], 4)
+    d["src_along"] = round(max(hi(p, 0) for p in source) - min(lo(p, 0) for p in source), 4)
+    d["src_bar"] = round(frame(bar)[3], 4)
+    d["tooth_w"] = one((frame(p)[2] for p in teeth), "source teeth")
+    d["tooth_gap"] = one(gaps(teeth), "gaps between the source teeth")
+    d["src_over"] = round(min(lo(p, 0) for p in drain) - min(lo(p, 0) for p in source), 4)
+    d["gate_w"] = round(frame(gate)[2], 4)
+    d["gate_gap"] = round(lo(gate, 0) - max(hi(p, 0) for p in source), 4)
+    d["gate_in"] = round(max(hi(p, 0) for p in drain) - hi(gate, 0), 4)
+    if paste:
+        ap = _fused_apertures(frame, g, paste, tol)
+        if not all(ap[k] for k in g):
+            problems.append("paste apertures missing over: " + ", ".join(k for k in g if not ap[k]))
+            return d, problems
+        gate_up, lower = ap["gate_up"], ap["lower"]
+        d["fap_w"] = one((frame(a)[2] for a in ap["fingers"]), "finger apertures")
+        d["fap_gap"] = one(gaps(ap["fingers"]), "gaps between the finger apertures")
+        d["fap_l"] = one((frame(a)[3] for a in ap["fingers"]), "finger aperture lengths")
+        d["fap_pos"] = one((lo(a, 1) for a in ap["fingers"]), "finger aperture inner edges")
+        d["fap_ep_gap"] = round(d["fap_pos"] - max(hi(a, 1) for a in ap["tab"]), 4)
+        d["ep_ap_along"] = one((frame(a)[2] for a in ap["tab"]), "drain apertures")
+        d["ep_ap_across"] = one((frame(a)[3] for a in ap["tab"]), "drain apertures")
+        cols = sorted({round(lo(a, 0), 4) for a in ap["tab"]})
+        rows = sorted({round(lo(a, 1), 4) for a in ap["tab"]})
+        d["ep_ap_gap_along"] = round(cols[-1] - cols[0] - d["ep_ap_along"], 4) if len(cols) > 1 else 0
+        d["ep_ap_gap_across"] = round(rows[-1] - rows[0] - d["ep_ap_across"], 4) if len(rows) > 1 else 0
+        d["ep_ap_pos"] = round(-min(lo(a, 1) for a in ap["tab"]), 4)
+        d["src_ap_gap"] = round(min(lo(a, 1) for a in ap["tab"]) - max(hi(a, 1) for a in ap["bar"] + gate_up), 4)
+        d["bar_ap_w"] = one((frame(a)[2] for a in ap["bar"]), "source bar apertures")
+        d["bar_ap_gap"] = one(gaps(ap["bar"]), "gaps between the source bar apertures")
+        d["bar_ap_l"] = one((frame(a)[3] for a in ap["bar"] + gate_up), "upper aperture lengths")
+        d["tooth_ap_sep"] = round(min(lo(a, 1) for a in ap["bar"] + gate_up) - max(hi(a, 1) for a in lower), 4)
+        d["tooth_ap_l"] = one((frame(a)[3] for a in lower), "lower aperture lengths")
+        d["tooth_ap_w"] = one((frame(a)[2] for a in ap["teeth"]), "tooth apertures")
+        d["tooth_ap_gap"] = one(gaps(lower), "gaps between the lower apertures")
+        d["gate_ap_w"] = one((frame(a)[2] for a in ap["gate"]), "gate apertures")
+    return d, problems
+
+
 def measure(path, tol=DEFAULT_TOL_MM):
     """(dims, problems): dims has the QUANTITIES measured from the footprint; problems lists why v1 cannot measure."""
     ps = pads(path)
     if not ps:
         return {}, ["no numbered pads"]
+    fused = _fused(ps, paste_pads(path), tol)
+    if fused:
+        return fused
     outline = {id(p): o for p, o in zip(ps, pad_outlines(path)) if o}
     kelvin = _kelvin(ps, tol)
     if kelvin:
@@ -779,10 +906,62 @@ def printed(data, path):
     return out
 
 
-def land_dims(pads, wanted, outlines=None):
+def _fused_dims(pads, wanted, paste, add, edge):
+    """land_dims of a fused-lead TDSON-8: the copper quantities on the pads, the stencil ones on paste [(x, y, w, h, r)]."""
+    frame, g = _fused_frame(pads)
+    tab, gate, bar = g["tab"], g["gate"], g["bar"]
+    A, C = ("v", "h") if abs(tab[1] - gate[1]) >= abs(tab[2] - gate[2]) else ("h", "v")
+    i = 1 if C == "h" else 2
+    s = 1 if tab[i] > bar[i] else -1                       # across: from the source toward the drain
+    u = 1 if gate[3 - i] > bar[3 - i] else -1              # along: from pin 1 toward the gate
+    line = lambda ps: sorted(ps, key=lambda p: u * p[3 - i])   # noqa: E731  along the row, from the pin-1 end
+    fingers, teeth = line(g["fingers"]), line(g["teeth"])
+    source, drain = [bar] + teeth, [tab] + fingers
+    end = lambda ps, k, sg: (max if sg > 0 else min)(edge(p, k, sg) for p in ps)   # noqa: E731
+    one = lambda ps, k, sg: (max if sg > 0 else min)(ps, key=lambda p: edge(p, k, sg))   # noqa: E731
+    cu = [("tab_along", A, end(drain, A, -1), end(drain, A, 1), tab, tab), ("tab_across", C, edge(tab, C, -s), end(fingers, C, s), tab, fingers[0]),
+          ("finger_w", A, edge(fingers[0], A, -1), edge(fingers[0], A, 1), fingers[0], fingers[0]),
+          ("finger_gap", A, edge(fingers[0], A, u), edge(fingers[1], A, -u), fingers[0], fingers[1]),
+          ("finger_len", C, edge(tab, C, s), edge(fingers[0], C, s), fingers[0], fingers[0]),
+          ("tab_gap", C, edge(bar, C, s), edge(tab, C, -s), bar, tab), ("src_len", C, edge(teeth[0], C, -s), edge(bar, C, s), teeth[0], bar),
+          ("gate_len", C, edge(gate, C, -1), edge(gate, C, 1), gate, gate), ("src_along", A, end(source, A, -1), end(source, A, 1), bar, bar),
+          ("src_bar", C, edge(bar, C, -1), edge(bar, C, 1), bar, bar), ("tooth_w", A, edge(teeth[0], A, -1), edge(teeth[0], A, 1), teeth[0], teeth[0]),
+          ("tooth_gap", A, edge(teeth[0], A, u), edge(teeth[1], A, -u), teeth[0], teeth[1]),
+          ("src_over", A, end(source, A, -u), end(drain, A, -u), one(source, A, -u), one(drain, A, -u)),
+          ("gate_w", A, edge(gate, A, -1), edge(gate, A, 1), gate, gate), ("gate_gap", A, end(source, A, u), edge(gate, A, -u), one(source, A, u), gate),
+          ("gate_in", A, edge(gate, A, u), end(drain, A, u), gate, one(drain, A, u))]
+    rows = [r for r in cu if r[0] in wanted]
+    if paste:
+        ap = {k: [("",) + a for a in v] for k, v in _fused_apertures(frame, g, paste).items()}
+        if all(ap[k] for k in g):
+            fa, ea, ba, ta, lo, ga = line(ap["fingers"]), ap["tab"], line(ap["bar"]), line(ap["teeth"]), line(ap["lower"]), ap["gate"][0]
+            cols = line(ea)
+            e0, e1 = cols[0], next(p for p in cols if abs(p[3 - i] - cols[0][3 - i]) > 1e-6)
+            r0 = one(ea, C, -s)
+            r1 = next(p for p in ea if abs(p[3 - i] - r0[3 - i]) < 1e-6 and p is not r0)
+            up = ap["bar"] + ap["gate_up"]
+            rows += [("fap_w", A, edge(fa[0], A, -1), edge(fa[0], A, 1), fa[0], fa[0]), ("fap_gap", A, edge(fa[0], A, u), edge(fa[1], A, -u), fa[0], fa[1]),
+                     ("fap_l", C, edge(fa[0], C, -1), edge(fa[0], C, 1), fa[0], fa[0]), ("fap_pos", C, 0, edge(fa[-1], C, -s), fa[-1], fa[-1]),
+                     ("fap_ep_gap", C, end(ea, C, s), edge(fa[0], C, -s), one(ea, C, s), fa[0]),
+                     ("ep_ap_along", A, edge(e0, A, -1), edge(e0, A, 1), e0, e0), ("ep_ap_across", C, edge(r0, C, -1), edge(r0, C, 1), r0, r0),
+                     ("ep_ap_gap_along", A, edge(e0, A, u), edge(e1, A, -u), e0, e1), ("ep_ap_gap_across", C, edge(r0, C, s), edge(r1, C, -s), r0, r1),
+                     ("ep_ap_pos", C, 0, end(ea, C, -s), r0, r0), ("src_ap_gap", C, end(up, C, s), end(ea, C, -s), ba[0], r0),
+                     ("bar_ap_w", A, edge(ba[0], A, -1), edge(ba[0], A, 1), ba[0], ba[0]), ("bar_ap_gap", A, edge(ba[0], A, u), edge(ba[1], A, -u), ba[0], ba[1]),
+                     ("bar_ap_l", C, edge(ba[0], C, -1), edge(ba[0], C, 1), ba[0], ba[0]),
+                     ("tooth_ap_sep", C, end(lo, C, s), end(up, C, -s), lo[-1], ga if ga in ap["gate_up"] else ba[-1]),
+                     ("tooth_ap_l", C, edge(lo[-1], C, -1), edge(lo[-1], C, 1), lo[-1], lo[-1]),
+                     ("tooth_ap_w", A, edge(ta[0], A, -1), edge(ta[0], A, 1), ta[0], ta[0]), ("tooth_ap_gap", A, edge(lo[0], A, u), edge(lo[1], A, -u), lo[0], lo[1]),
+                     ("gate_ap_w", A, edge(lo[-1], A, -1), edge(lo[-1], A, 1), lo[-1], lo[-1])]
+            rows = [r for r in rows if r[0] in wanted]
+    for q, kind, a, b, p, r in rows:
+        add(q, kind, a, b, p, r)
+
+
+def land_dims(pads, wanted, outlines=None, paste=None):
     """[(kind, (x0, y0), (x1, y1), label, side)] of the wanted quantities {quantity: letter} on these pads: the same distances the
     maker's drawing shows, measured from the footprint. kind 'h' runs along x, 'v' along y; side is "near" (above, left) or "far". A
-    quantity that cannot be placed on the pads is left out. outlines (pad_outlines, same order) gives the legs of L-shaped corner pads."""
+    quantity that cannot be placed on the pads is left out. outlines (pad_outlines, same order) gives the legs of L-shaped corner pads;
+    paste (paste_pads) the stencil apertures a fused-lead TDSON-8's stencil quantities are measured on."""
     sig = [p for p in pads if p[3] * p[4] < EP_AREA_RATIO * statistics.median(w * h for *_, w, h in pads)]
     ep = next((p for p in pads if p not in sig), None)
     top, left = min(p[2] - p[4] / 2 for p in pads), min(p[1] - p[3] / 2 for p in pads)
@@ -805,6 +984,9 @@ def land_dims(pads, wanted, outlines=None):
         value = f"{round(b - a, 4):g}"
         out.append((kind, *ends, (f"{wanted[q]} = " if wanted[q] else f"{count}X " if count > 2 else "") + value, side))
 
+    if _fused_frame(pads):
+        _fused_dims(pads, wanted, paste, add, edge)
+        return out
     kelvin = _kelvin(pads)
     if kelvin and not kelvin[1]:
         small, large = (sorted(g) for g in zip(*[(sorted(pads, key=lambda p: p[3] * p[4])[i], sorted(pads, key=lambda p: p[3] * p[4])[i + 2]) for i in range(2)]))
@@ -917,6 +1099,10 @@ def land_check(folder, data):
             return UNCHECKED, ["[land] map error: not measured for a Kelvin footprint: "
                                + ", ".join(f"{q} = {', '.join(mapping[q])}" for q in wrong)]
         missing = [q for q in KELVIN_QUANTITIES if q not in mapping]
+        if missing:
+            return UNCHECKED, ["[land] map incomplete: " + ", ".join(missing)]
+    elif "tab_along" in dims:
+        missing = [q for q in FUSED_COPPER if q not in mapping]
         if missing:
             return UNCHECKED, ["[land] map incomplete: " + ", ".join(missing)]
     else:

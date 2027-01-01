@@ -567,6 +567,64 @@ def pads_tab(land, names):
     return out + [(str(5 + i), round(far - TAB_LEAD / 2, 4), (1.5 - i) * pitch, TAB_LEAD, round(across - 3 * pitch, 4)) for i in range(4)]
 
 
+def _fused_across(land):
+    """Across positions (x, source side negative) of a fused-lead TDSON-8: (source outer edge, source inner edge, drain near edge, finger
+    base, finger end). DESIGN CHOICE: the origin is the centre of the copper across, where the drawing's crosshair stands (measured on
+    DS p.13 to 0.02 mm; the stencil rows, dimensioned from that crosshair, then sit evenly inside the copper)."""
+    total = land("src_len") + land("tab_gap") + land("tab_across")
+    out = -total / 2
+    return out, out + land("src_len"), out + land("src_len") + land("tab_gap"), total / 2 - land("finger_len"), total / 2
+
+
+def pads_fused(land, names):
+    """Infineon TDSON-8 with fused leads (Figure 2 'Boardpads & Apertures'): the source bar with a tooth per lead 1 to 3 on the left, the gate
+    (4) beside it, the drain copper (5) with a finger per drain lead (5 to 8) on the right, pin 1 at the top. Along the rows (y) the drain is
+    centred; its fingers start flush with its edges; the source pad stands src_over past the drain's pin-1 edge, its teeth end flush with
+    its gate end (as drawn), and the gate follows gate_gap after it."""
+    if set(names) != set("12345678"):
+        raise ValueError("a fused-lead TDSON-8 has pins 1 to 8")
+    a, fw, fg, tw, tg = land("tab_along"), land("finger_w"), land("finger_gap"), land("tooth_w"), land("tooth_gap")
+    if abs(4 * fw + 3 * fg - a) > 0.01 or abs(land("src_along") + land("gate_gap") + land("gate_w") - land("src_over") + land("gate_in") - a) > 0.01:
+        raise ValueError("the fused TDSON-8 land rows do not add up along the rows")
+    out, inner, near, base, end = _fused_across(land)
+    r = lambda v: round(v, 4)                              # noqa: E731
+    top = -a / 2 - land("src_over")
+    bottom = top + land("src_along")
+    pads = [("1", r(inner - land("src_bar") / 2), r((top + bottom) / 2), land("src_bar"), land("src_along"))]
+    teeth_len = land("src_len") - land("src_bar")
+    pads += [(str(3 - i), r(out + teeth_len / 2), r(bottom - tw / 2 - i * (tw + tg)), r(teeth_len), tw) for i in range(3)]
+    gate = bottom + land("gate_gap") + land("gate_w") / 2
+    pads.append(("4", r(out + land("gate_len") / 2), r(gate), land("gate_len"), land("gate_w")))
+    pads.append(("5", r((near + base) / 2), 0.0, r(base - near), a))
+    pads += [(str(8 - i), r((base + end) / 2), r(-a / 2 + fw / 2 + i * (fw + fg)), land("finger_len"), fw) for i in range(4)]
+    return pads
+
+
+def paste_fused(land, pads):
+    """[(x, y, w, h)] (w along x, across the rows) of the stencil apertures of a fused-lead TDSON-8, placed from the crosshair (the origin) as the drawing prints them."""
+    at = {}
+    for num, x, y, w, h in pads:
+        at.setdefault(num, []).append((x, y, w, h))
+    r = lambda v: round(v, 4)                              # noqa: E731
+    fingers = [p for p in at["5"] if p[2] < 1.5] + [p for k in "678" for p in at[k]]
+    out = []
+    lo, fl = land("fap_pos"), land("fap_l")
+    out += [(r(lo + fl / 2), y, fl, land("fap_w")) for _, y, _, _ in fingers]
+    ew, el, gw, gl, e0 = land("ep_ap_along"), land("ep_ap_across"), land("ep_ap_gap_along"), land("ep_ap_gap_across"), -land("ep_ap_pos")
+    out += [(r(e0 + el / 2 + j * (el + gl)), r(sy * (gw + ew) / 2), el, ew) for j in (0, 1) for sy in (-1, 1)]
+    up_hi = e0 - land("src_ap_gap")
+    up, lw = r(up_hi - land("bar_ap_l") / 2), up_hi - land("bar_ap_l") - land("tooth_ap_sep")
+    low = r(lw - land("tooth_ap_l") / 2)
+    bar = max(at["1"], key=lambda p: p[2] * p[3])
+    bw, bg = land("bar_ap_w"), land("bar_ap_gap")
+    out += [(up, r(bar[1] + k * (bw + bg)), land("bar_ap_l"), bw) for k in (-1, 0, 1)]
+    teeth = [p for k in "123" for p in at[k] if p is not bar]
+    out += [(low, y, land("tooth_ap_l"), land("tooth_ap_w")) for _, y, _, _ in teeth]
+    gx, gy = at["4"][0][:2]
+    out += [(up, gy, land("bar_ap_l"), land("gate_ap_w")), (low, gy, land("tooth_ap_l"), land("gate_ap_w"))]
+    return out
+
+
 def pads_kelvin(land, names):
     """A four-terminal resistor: current pads (I) and sense pads (E), flush at the outer ends, turned half round from end to end."""
     fl, sl, sw, end = land("force_len"), land("sense_len"), land("sense_wid"), land("end_span")
@@ -605,6 +663,8 @@ def layout(folder, data):
         return [(n, s * _snap(land("pitch") / 2), 0, land("pad_w"), land("pad_l")) for n, s in zip(sorted(names), (-1, 1))]
     if len(names) == 4 and land.has("pad_w", "pad_l") and (land.has("pad_gap", "row_gap") or land.has("pitch", "row_span") and not land.has("pad_count")):
         return pads_corners(land, set(names))
+    if land.has("src_bar"):
+        return pads_fused(land, names)
     if land.has("row1_pos"):
         return pads_tab(land, names)
     if re.search("connector_header", category) and land.has("pitch", "row_outer", "pad_w", "pad_l"):
@@ -648,7 +708,11 @@ def footprint_text(folder, data):
     if lead_r is None and ti:
         lead_r = TI_RADIUS
     out = []
-    for i, (num, x, y, w, h) in enumerate(pads):
+    if Land(data).has("src_bar", "fap_w"):                 # the maker prints the stencil: every aperture is a pad of its own
+        out = [_pad(num, x, y, w, h, layers='"F.Cu" "F.Mask"', mask=clear) for num, x, y, w, h in pads]
+        out += [_pad("", x, y, w, h, layers='"F.Paste"') for x, y, w, h in paste_fused(Land(data), pads)]
+        eps = set()
+    for i, (num, x, y, w, h) in enumerate(pads if not out else []):
         ep = i in eps
         r = ep_r if ep else lead_r
         out.append(_pad(num, x, y, w, h, r / min(w, h) if r else 0,
