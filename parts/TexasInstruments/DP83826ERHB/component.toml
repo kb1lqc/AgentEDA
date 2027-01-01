@@ -2676,3 +2676,6 @@ unit       = "mm"
 conditions = "Example stencil design, exposed pad, 80% printed coverage by area"
 cite       = "DS PDF p.113, Example Stencil Design RHB0032M, Solder Paste Example, (R0.05) TYP"
 origin     = "script"
+
+[footprint]
+reviewed = "kb1lqc 2027-01-01 11c518779a01"
