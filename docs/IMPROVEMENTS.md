@@ -77,3 +77,5 @@ is deleted when it is done or declined. Numbers come from the script or page nam
 31. **Breaking points of HighSideSwitchMonitor take 13 minutes** on 4 cores. Its turn-on simulation is repeated for every step; a requirement that does not read the moved row could keep its cached result.
 33. **The brief of a second analysis leaves out what the block fixes in `analysis.py` (2026-12-31).** The INA229 conversion times and averaging of HighSideSwitchMonitor stand only in its `RATES`, so the
     second analyst had to assume them. Such settings belong in `[design]`; `eda.second brief` could also list the numbers in `analysis.py` that no `[design]` key holds.
+34. **`eda.trade` says little about a block that fails a requirement today (2027-01-01).** On HighSideSwitchMonitor every need reads "not met" and each count prints an empty `****`, because what already fails hides the
+    rest. It could name the rows that fail as designed once, leave them out, and show the edges of the others. `n_ch_bus` there is a need (its basis says "parameter", in lower case) and is taken for a part count.

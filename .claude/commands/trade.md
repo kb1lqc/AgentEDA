@@ -17,5 +17,6 @@ The engineer decides what is worth paying for. This shows what each need costs, 
    - **Paid for nothing**: a part whose loss gives up no requirement. Say what check or specification it does hold, and whether that is a rating or only a maker's suggestion.
    - **Nearest wall**: what gives way first, and the cheapest change that moves it.
    Name every edge that rests on an assumption, and what the assumption is.
-4. "Nothing gives way" means only that no row of the analysis fails. `not judged` means that no row looks at it at all. Layout rules, cost, noise and stock are outside the map: say so when you recommend taking a part out.
+4. "Nothing gives way" means only that no row of the analysis fails. `not judged` means that no row looks at it at all, and `not judged by <rows>` that
+   those rows read the part but not how many there are: never call such a part free; read the `req_` functions and say what the rows would miss. Layout rules, cost, noise and stock are outside the map: say so when you recommend taking a part out.
 5. A change is the engineer's decision. After they take one, change the block as always (`eda.block <Block>`), never the limits to make a wall go away.

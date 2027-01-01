@@ -30,6 +30,24 @@ def test_an_edge_passes_and_a_step_past_it_fails(tables):
             assert not at[0] and set(e["fails"]) & set(at[1])
 
 
+def test_an_edge_on_a_round_limit_is_that_number(tables):
+    """3.5 A passes with no margin: the search must say 3.5 A, not stop just short of it."""
+    at = {a["key"]: e for a, e in zip(tables["axes"], tables["cases"][0]["edges"])}
+    assert at["iout_max_a"]["value"] == 3.5 and at["iout_max_a"]["fails"] == ["IOUT"]
+    assert [trade._roundest(*p) for p in ((3.497, 3.502), (0.0751, 0.0748), (9.9, 10.2), (43.02, 43.11))] == [3.5, 0.075, 10.0, 43.1]
+
+
+def test_a_row_that_does_not_read_the_count_is_named(tables):
+    """CIN-EFF looks at one side of the regulator: one input capacitor less must not read as "nothing"."""
+    for c in tables["cases"]:
+        if {"n_cin", "n_cinhf"} & set(c["change"]):
+            assert "CIN-EFF" in c["blind"]
+        if "n_cout" in c["change"]:
+            assert c["blind"] == []
+    lines = [x for x in trade.markdown(tables).splitlines() if "input capacitors" in x]
+    assert len(lines) == 4 and all("not judged by" in x and "nothing" not in x for x in lines)
+
+
 def test_a_missing_part_gives_up_what_it_paid_for(tables):
     by = {json.dumps(c["change"]): c for c in tables["cases"]}
     assert by['{"n_cout": 4}']["fails"] == by['{"n_cout": 4}']["spare"] == ["COUT-EFF"]

@@ -53,10 +53,10 @@ By a fresh AI agent in the position of a senior electrical engineer. It is not a
 
 **Verdict: would use it, with changes. Build about a third of the proposal.**
 
-Errors found in what exists (not fixed yet):
+Errors found in what exists (the two `/trade` errors were fixed 2027-01-01; the wire rating is open):
 
-- **`/trade` calls a needed capacitor free.** "Large input capacitors: 1 (now 2): nothing." The regulator needs 4.7 uF on each side, but `req_cin_eff` looks at one side and never reads `n_cin`; `n_cinhf` has the same flaw. Checked.
-- **`/trade` says load current goes up to 3.497 A.** Exactly 3.5 A passes with no margin; the search stops just short. Checked.
+- **`/trade` calls a needed capacitor free.** "Large input capacitors: 1 (now 2): nothing." The regulator needs 4.7 uF on each side, but `req_cin_eff` looks at one side and never reads `n_cin`; `n_cinhf` has the same flaw. Checked. **Fixed:** it now says "not judged by CIN-EFF".
+- **`/trade` says load current goes up to 3.497 A.** Exactly 3.5 A passes with no margin; the search stops just short. Checked. **Fixed:** it says 3.5 A.
 - **No load wire rating is stated**, though a channel may carry up to 11.2 A without tripping (current from the README, not rerun; no gauge in the block: checked).
 
 Errors in the questions above:

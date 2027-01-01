@@ -1065,12 +1065,14 @@ How far each need can go, what gives way first, and which part pays for it: `/tr
 | Highest input voltage | 37.8 V | up to 43.02 V, then CIN-EFF |
 | Largest load step | 1.5 A | up to 2.518 A, then VOUT-STEP-MAX |
 ...
+| Large input capacitors: 1 (now 2) | **not judged by CIN-RMS, CIN-EFF, VIN-PK (read the part, not how many there are)** | no edge above |
 | Output capacitors: 3 (now 5) | **VOUT-STEP-CORE (requirement), VOUT-STEP-MAX (spec), COUT-EFF (check)** | does not meet the requirements |
-| Output capacitors: 4 (now 5) | COUT-EFF (check) | Largest load step: up to 1.996 A, then VOUT-STEP-MAX (was up to 2.518 A, then VOUT-STEP-MAX); ... |
+| Output capacitors: 4 (now 5) | COUT-EFF (check) | Largest load step: up to 2 A, then VOUT-STEP-MAX (was up to 2.518 A, then VOUT-STEP-MAX); ... |
 .venv/bin/python -m eda.trade LM65635Buck3V3               # and the map, out/trade/LM65635Buck3V3/trade.html: minutes
 ```
 `trade.html` is one file that needs no server: two needs across and up, the worst-case safe region, the design as a point to drag, and a button per part count. Each point of its 11 by 11 grid is a full run; between them it draws
-straight lines, so an edge on the map can differ a little from the table's. `not judged` means that no result depends on a count: never read it as "free". Nothing is committed and nothing is decided by it.
+straight lines, so an edge on the map can differ a little from the table's. `not judged` means that no result depends on a count, and
+`not judged by CIN-EFF` that this row reads the part but not how many there are (it looks at one side of the regulator): never read either as "free". Nothing is committed and nothing is decided by it.
 
 ### Independent reviews (eda.peer)
 

@@ -15,11 +15,15 @@ A need is a [design] number whose [basis] says "Parameter": the engineer may set
     [choices]
     cbus_f = [0.0002, 0.0004, 0.0006]
 
+A row that uses the counted parts but not their number (one that looks at one side of a regulator, say) cannot tell what a part less would do. It is
+named as "not judged by", so that its silence is never read as "nothing gives way". The parts of a count are the roles of its name: n_cin counts C_IN1, C_IN2.
+
 Nothing here is a decision or a review mark, and no file of the block is written: the result is not committed, and is as old as the last run.
 On the map each point of the grid is one full analysis; between points the page draws straight lines, so an edge there is good to about one cell.
 """
 
 import json
+import math
 import os
 import re
 import sys
@@ -27,7 +31,7 @@ from concurrent.futures import ProcessPoolExecutor
 from itertools import combinations
 from pathlib import Path
 
-from . import breakpoints, report
+from . import breakpoints, counted, report
 from .part import ROOT, read_toml
 from .units import eng
 
@@ -74,14 +78,38 @@ def choices(block_dir):
     return list(seen.values())
 
 
+def blind(block_dir, key, root=ROOT):
+    """[rows that use the parts a count n_... stands for, but not the count], or None when topology.toml has no such parts."""
+    topo, squeeze = read_toml(Path(block_dir) / "topology.toml"), lambda s: s.replace("_", "").lower()
+    roles = [r for r in topo.get("role", {}) if squeeze(re.sub(r"\d+$", "", r)) == squeeze(key[2:])]
+    if len(roles) != topo["design"][key]:
+        return None
+    code = counted.Analysis(Path(block_dir) / "analysis.py", topo["design"], root)
+    return [i for i in counted.check(block_dir, root)[0].get(roles[0], []) if key not in code.reads(report.fn_name(i))[0]]
+
+
+def _roundest(a, b):
+    """The number with the fewest digits strictly between two positive numbers: where a limit most likely stands."""
+    lo, hi = sorted((a, b))
+    for e in range(math.floor(math.log10(hi)), -30, -1):
+        c = float(f"{math.floor(lo / 10.0 ** e) + 1}e{e}")
+        if lo < c < hi:
+            return c
+    return lo
+
+
 def _edge(job):
-    """(factor of the last passing value or None, [what fails], pushed as far as) of one axis with `base` design changes in place, `spare` rows left out."""
+    """{factor: last passing value over today's (None: none found up to FAR), value: that value, fails: what fails past it} of one axis, with
+    `base` design changes in place and `spare` rows left out."""
     block_dir, a, base, spare, root = job
     sign = -1 if a["side"] == "below" else 1
 
-    def fails(k):
-        m = breakpoints.margins(block_dir, base | {a["key"]: repr(a["value"] * k ** sign)}, None, None, root)
+    def at(v):
+        m = breakpoints.margins(block_dir, base | {a["key"]: repr(v)}, None, None, root)
         return [r for r in breakpoints.failed(m) if r not in spare]
+
+    def fails(k):
+        return at(a["value"] * k ** sign)
 
     if bad := fails(1.0):
         return {"factor": 0.0, "fails": sorted(bad)}
@@ -97,7 +125,13 @@ def _edge(job):
         mid = (lo * hi) ** 0.5
         now = fails(mid)
         lo, hi, bad = (lo, mid, now) if now else (mid, hi, bad)
-    return {"factor": lo ** sign, "fails": sorted(bad)}
+    last, past = a["value"] * lo ** sign, a["value"] * hi ** sign
+    v = _roundest(last, past)  # a limit that is a round number still passes at that number, and halving only ever comes near it
+    if now := at(v):
+        bad = now
+    else:
+        last = v
+    return {"factor": last / a["value"], "value": last, "fails": sorted(bad)}
 
 
 def _point(job):
@@ -131,6 +165,9 @@ def compute(block, quick=False, root=ROOT, workers=None):
         points = list(pool.map(_point, [(d, c, order, root) for c in cases]))
         out["cases"] = [{"change": {k: json.loads(v) for k, v in c.items()}, "fails": [i for i, m in zip(order, p) if m is None or m < 0],
                          "judged": not c or p != points[0]} for c, p in zip(cases, points)]
+        counts = {p["key"]: blind(d, p["key"], root) for p in picks if p["key"].startswith("n_")}
+        for c in out["cases"]:
+            c["blind"] = next((counts[k] for k in c["change"] if k in counts), [])
         for c in out["cases"]:  # a check or specification given up with this change does not hide what fails next; a requirement does
             c["spare"] = [i for i in c["fails"] if kinds[i] != "requirement"]
         live = [n for n, c in enumerate(out["cases"]) if c["judged"]]
@@ -161,7 +198,14 @@ def reach(a, e):
     if e["factor"] == 0:
         return "not met"
     word = "down to" if a["side"] == "below" else "up to"
-    return f"{word} {value(a, e['factor'])}, then {', '.join(e['fails'])}" if e["factor"] else f"past {value(a, 1 / FAR if a['side'] == 'below' else FAR)}"
+    return f"{word} {value(a, e['value'] / a['value'])}, then {', '.join(e['fails'])}" if e["factor"] else f"past {value(a, 1 / FAR if a['side'] == 'below' else FAR)}"
+
+
+def unseen(c):
+    """What the analysis cannot say about a changed count, in words; "" when every row that uses the parts reads their number."""
+    if c["blind"] is None:
+        return "not judged: topology.toml has no parts of this name to compare the count with"
+    return f"not judged by {', '.join(c['blind'])} (read the part, not how many there are)" if c["blind"] else ""
 
 
 def label(t, c):
@@ -183,12 +227,13 @@ def markdown(t):
             out.append(f"| {label(t, c)} | **not judged**: no result of the analysis depends on this count | |")
             continue
         gone = [f"{i} ({kinds[i]})" for i in c["fails"] if i not in base["fails"]]
+        note = f"**{unseen(c)}**" if unseen(c) else ""
         if c["fails"] != c["spare"]:
             out.append(f"| {label(t, c)} | **{', '.join(gone)}** | does not meet the requirements |")
             continue
         moves = [f"{a['name']}: {reach(a, now)} (was {reach(a, was)})" for a, now, was in zip(t["axes"], c["edges"], base["edges"])
                  if abs((now["factor"] or 99) / (was["factor"] or 99) - 1) > 0.02]
-        out.append(f"| {label(t, c)} | {', '.join(gone) or 'nothing'} | {'; '.join(moves) or 'nothing'} |")
+        out.append(f"| {label(t, c)} | {'; '.join(filter(None, [', '.join(gone), note])) or 'nothing'} | {'; '.join(moves) or ('no edge above' if note else 'nothing')} |")
     return "\n".join(out) + "\n\nWhere a change gives up a check or specification, \"What moves\" leaves that one out.\n"
 
 
@@ -207,7 +252,7 @@ def page(t):
     start = max((m for m in t["maps"] if m["case"] == 0), key=lambda m: _tied(t["axes"], m), default={"x": 0, "y": 1})
     data = {"axes": t["axes"], "rows": [t["rows"][i] for i in keep], "cases": t["cases"], "labels": ["As designed", *(label(t, c) for c in t["cases"][1:])],
             "shown": sorted({m["case"] for m in t["maps"]}), "start": [start["x"], start["y"]],
-            "flat": [label(t, c) for i, c in enumerate(t["cases"]) if c["judged"] and c["fails"] == c["spare"] and not any(m["case"] == i for m in t["maps"])],
+            "unseen": [unseen(c) for c in t["cases"]], "flat": [label(t, c) + (f" ({unseen(c)})" if unseen(c) else "") for i, c in enumerate(t["cases"]) if c["judged"] and c["fails"] == c["spare"] and not any(m["case"] == i for m in t["maps"])],
             "never": [label(t, c) for c in t["cases"] if c["fails"] != c["spare"]],
             "maps": [m | {"margins": [[p[i] for i in keep] for p in m["margins"]]} for m in t["maps"]]}
     text = json.dumps(data, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
