@@ -434,13 +434,32 @@ def pad_arcs(path):
     entry per arc: the arcs of a custom pad's outline, else the four corners of a pad with a corner radius (pad_radii). A sharp
     corner gives nothing."""
     out = []
-    for (_, x, y, w, h), o, own in zip(pads(path), pad_outlines(path), pad_radii(path)):
+    for (_, x, y, w, h), o, own, ring in zip(pads(path), pad_outlines(path), pad_radii(path), _rings(path)):
+        if ring:                                           # a round pad, or the ring round a drill: no corner to dimension
+            out.append([])
+            continue
         if o:
             arcs = _outline_arcs(o)
         else:
             d = own * math.sqrt(0.5)
             arcs = [(own, (x + sx * (w / 2 - own + d), y + sy * (h / 2 - own + d))) for sx in (-1, 1) for sy in (-1, 1)]
         out.append([(round(r, 3), p) for r, p in arcs if round(r, 3) > 0])
+    return out
+
+
+def _rings(path):
+    """[True for a circular pad or a plated hole's pad] for the pads of pads(path), in the same order: their roundness is the
+    copper round a hole (or a round land), not a corner radius a land drawing prints."""
+    out = []
+    for pad in find_all(read(path), "pad"):
+        if len(pad) < 2 or pad[1] == "":
+            continue
+        at = next((c for c in pad if isinstance(c, list) and c and c[0] == "at"), None)
+        size = next((c for c in pad if isinstance(c, list) and c and c[0] == "size"), None)
+        if not at or not size or len(at) < 3 or len(size) < 3:
+            continue
+        drill = any(isinstance(c, list) and c and c[0] == "drill" for c in pad)
+        out.append((len(pad) > 3 and pad[3] == "circle") or (drill and len(pad) > 3 and pad[3] == "oval"))
     return out
 
 

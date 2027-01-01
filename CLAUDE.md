@@ -14,7 +14,7 @@ documented.
 - The engineer never types CLI commands: they use slash commands and plain words. The CLI is your reference. Never
   hand them a command to run.
 - Shell state does not persist between commands, so never rely on an activated venv: run `.venv/bin/python -m ...`.
-- No `.venv`, or tools missing (`pdftotext`, `pdftoppm`)? Run `/setup`.
+- No `.venv`, or tools missing (`eda.setup` lists every program the scripts start: poppler, tesseract, git, KiCad)? Run `/setup`.
 - The `agenteda` plugin's skills and output style may describe an `agenteda` CLI, separate AgentEDA-Parts and
   AgentEDA-Blocks repos and `tools/stamp.py`. None of that exists here. Use `python -m eda.<name>` and the commands
   below.

@@ -12,8 +12,23 @@ Contents: 1 Setup and status, 2 Import a part, 3 Series part numbers, 4 Review, 
 
 ## 1. Setup and status
 
-The `/setup` command's steps. It creates `.venv` (Python 3.12 or newer), `docs/vendor/`, `docs/datasheets/`, checks `pdftotext` and `pdftoppm` (if missing, ask the engineer in chat, then `brew install poppler`
-through the permission prompt) and `kicad-cli` 10 (a cloud session installs it from the KiCad 10 package archive, `ppa:kicad/kicad-10.0-releases`), runs the gates.
+The `/setup` command's steps. It creates `.venv` (Python 3.12 or newer), `docs/vendor/`, `docs/datasheets/`, checks every program the scripts
+start with `eda.setup` (if one is missing: a cloud session runs `eda.setup --install`; on the engineer's computer ask in chat, then the `brew
+install` it prints, through the permission prompt) and `kicad-cli` 10 (a cloud session installs it from the KiCad 10 package archive,
+`ppa:kicad/kicad-10.0-releases`), runs the gates.
+
+`.venv/bin/python -m eda.setup` lists them (`tests/test_setup.py` fails when a script starts a program it does not name):
+```
+ok | pdftotext | /usr/local/bin/pdftotext | datasheet text: eda.extract.*, eda.review, eda.intake
+ok | tesseract | /usr/bin/tesseract | land drawings that are pictures: eda.extract.drawing_ocr, footprint sheets
+ok | kicad-cli | /usr/bin/kicad-cli | KiCad 10: block figures, netlists, the library load check (/setup installs it)
+...
+PASS: 9 of 9 programs here, 0 needed missing
+```
+A missing needed program prints `MISSING | tesseract | not found | ... | cloud: apt-get install -y tesseract-ocr; a Mac: brew install
+tesseract` and the closing line `FAIL: ... 1 needed missing` (exit 1); an optional one (kicad-cli, gh, node) prints `absent`.
+`.venv/bin/python -m eda.setup --install` (Linux with apt-get, as root: a cloud container) installs the missing needed programs'
+packages and checks again; it installs nothing on a Mac, and leaves KiCad to `/setup`.
 
 The `/status` command runs `eda.gates` (section 18) and `eda.review list`. `eda.check` prints one closing line:
 

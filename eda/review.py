@@ -1656,6 +1656,12 @@ def sheet_footprint(folder):
                 label += extra
                 calls = (calls or [f"callouts of the drawing on p.{pn}:", "maker's callout | ours | our value (mm) | check"]) + extra
     elif kicad.hole_map(data):
+        rings = {}
+        for (num, x, y, w, h), (_, hx, hy, d) in ((p, next((q for q in kicad.holes(fp) if q[0] == p[0] and abs(q[1] - p[1]) < 1e-6
+                                                             and abs(q[2] - p[2]) < 1e-6), None) or (None, 0, 0, 0)) for p in pads):
+            rings.setdefault((f"{w:g}" if w == h else f"{w:g} x {h:g}", f"{d:g}"), []).append(num)
+        label.append("copper round each drill (ours: the maker's drawing prints the holes only): " + "; ".join(
+            f"{len(ns)}X Ø{size} on drill Ø{d} (pads {_ranges(ns)})" for (size, d), ns in rings.items()))
         calls, img, where = hole_callouts(folder, data)
         label += calls
         if img is not None:
@@ -1665,7 +1671,9 @@ def sheet_footprint(folder):
             label.append(f"the maker's drawing was not found ({where}): compare the table with the land rows' page by eye")
     else:
         label.append("no [land] map: compare the pads with the datasheet's land pattern by eye")
-    return label, S.stack(imgs, gap=3), how, ("footprint", footprint_summary(calls, table, arcs, bool(land or calls), state, findings))
+    summary = footprint_summary(calls, table, arcs, bool(land or calls), state, findings)
+    summary += [ln for ln in label if ln.startswith("copper round each drill")]
+    return label, S.stack(imgs, gap=3), how, ("footprint", summary)
 
 
 def _hole_words(spec):

@@ -108,7 +108,7 @@ the datasheet: that happens at import and in your review. And a requirement a bl
 1. Open a terminal in this directory (the one holding `CLAUDE.md`) and run `claude`. Start it here: Claude Code loads
    the rules and the commands from the directory it starts in.
 2. Type `/setup` the first time. Claude creates the Python environment and runs the tests. It asks before installing
-   anything on your system (poppler, for reading datasheet PDFs).
+   anything on your system (poppler, for reading datasheet PDFs, and tesseract, for land drawings printed as pictures).
 3. Use the commands below, or just ask in plain words. You never type a script command yourself.
 
 **Getting updates.** Say "update AgentEDA": Claude gets the newest version from GitHub and runs the checks. Then say `/build-library` so that KiCad has the changed parts. Each block's README ends
@@ -118,7 +118,7 @@ with a changelog of what changed and why. A board keeps its copies of the blocks
 
 | Command | What happens | Best run |
 |---|---|---|
-| `/setup` | Python 3.12+ environment, working folders, poppler and KiCad 10 check (installs both in a cloud session), downloads the datasheets, runs every test and check | either |
+| `/setup` | Python 3.12+ environment, working folders, poppler, tesseract and KiCad 10 check (installs them in a cloud session), downloads the datasheets, runs every test and check | either |
 | `/status` | Test and check results, lifecycle, datasheets missing, rows waiting for review | either |
 | `/import-part <Mfr> <Value> [<datasheet-url>]` | Imports a part from its datasheet (a URL, or drag / upload the PDF); it ends `unreviewed` | cloud or local |
 | `/review [<Value>]` | Shows a picture of each row's stored values over its datasheet line (and pins over the pin table, footprint pads over the land pattern), and a block's requirements as a short table; stamps the rows you approve | **cloud** (pictures inline) |

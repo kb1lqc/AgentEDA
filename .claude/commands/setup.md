@@ -1,5 +1,5 @@
 ---
-description: Set up this workspace (venv, folders, poppler, KiCad 10) and run the gates
+description: Set up this workspace (venv, folders, poppler, tesseract, KiCad 10) and run the gates
 ---
 
 Set up the AgentEDA workspace from this directory. Do each step, report the result of each in one line.
@@ -8,12 +8,11 @@ Set up the AgentEDA workspace from this directory. Do each step, report the resu
    install.
 2. If `.venv` is missing: `<python> -m venv .venv`, then `.venv/bin/pip install pytest`.
 3. `mkdir -p docs/vendor docs/datasheets` (git-ignored folders for datasheet PDFs and any files the engineer gives).
-4. Check `pdftotext` and `pdftoppm` exist (`command -v`). If not: in a cloud session (a Linux container) run
-   `apt-get install -y poppler-utils`; on the engineer's computer ask in chat whether to run `brew install poppler`
-   and run it only after they say yes.
-   Check `tesseract` exists too (the footprint sheet reads a through-hole land drawing that is a picture with it; without it the
-   sheet falls back to the stored rows): in a cloud session run `apt-get install -y tesseract-ocr`; on the engineer's computer ask
-   whether to run `brew install tesseract`.
+4. Run `.venv/bin/python -m eda.setup`: one line per program the scripts start (poppler's pdftotext, pdftoppm, pdftocairo and
+   pdfinfo, tesseract, git; kicad-cli, gh and node are optional), `ok`, `MISSING` or `absent`, with how to install it. If a needed one
+   is missing: in a cloud session (a Linux container) run `.venv/bin/python -m eda.setup --install`, which apt-installs them and
+   checks again; on the engineer's computer ask in chat whether to run the `brew install` lines it prints, and run them only after
+   they say yes.
 5. Check `kicad-cli version` reports 10 (block figures, netlists and the check of a built library need it; the sheets are in KiCad 10
    format). If not: in a cloud session on Ubuntu run `add-apt-repository -y ppa:kicad/kicad-10.0-releases` and then
    `apt-get install -y --no-install-recommends kicad` (141 MB to download). On the engineer's computer look in
