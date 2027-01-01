@@ -1660,6 +1660,7 @@ cite       = "DS p.5, Table 4 Static characteristics, Drain-source on-state resi
 note       = "Table 1 prints RDS(on),max 3.5 mohm (DS p.1), same value. Tj = 25 degC only: no RDS(on) row over temperature (open item, see calc.py)."
 
 [param.norm_rds_100c]
+reviewed = "kb1lqc 2027-01-01 354a1355944e"
 name       = "Normalized drain-source on-state resistance at Tj = 100 degC (curve)"
 symbol     = "RDS(on)/RDS(on)25C"
 kind       = "electrical"
@@ -1698,6 +1699,7 @@ note       = "Axis fit (200 dpi, gridlines): Tj = -75 + (x - 960) / 2.1036 degC;
 unchecked  = "curve read off Diagram 10, not a voltage; owner: module"
 
 [param.norm_rds_25c]
+reviewed = "kb1lqc 2027-01-01 15670657462c"
 name       = "Normalized drain-source on-state resistance at Tj = 25 degC (curve)"
 symbol     = "RDS(on)/RDS(on)25C"
 kind       = "electrical"
@@ -1711,6 +1713,7 @@ note       = "Axis fit (200 dpi, gridlines): Tj = -75 + (x - 960) / 2.1036 degC;
 unchecked  = "curve read off Diagram 10, not a voltage; owner: module"
 
 [param.norm_rds_75c]
+reviewed = "kb1lqc 2027-01-01 8f49fdc6f775"
 name       = "Normalized drain-source on-state resistance at Tj = 75 degC (curve)"
 symbol     = "RDS(on)/RDS(on)25C"
 kind       = "electrical"
@@ -1724,6 +1727,7 @@ note       = "Axis fit (200 dpi, gridlines): Tj = -75 + (x - 960) / 2.1036 degC;
 unchecked  = "curve read off Diagram 10, not a voltage; owner: module"
 
 [param.norm_rds_125c]
+reviewed = "kb1lqc 2027-01-01 f6494a35460d"
 name       = "Normalized drain-source on-state resistance at Tj = 125 degC (curve)"
 symbol     = "RDS(on)/RDS(on)25C"
 kind       = "electrical"
@@ -1737,6 +1741,7 @@ note       = "Axis fit (200 dpi, gridlines): Tj = -75 + (x - 960) / 2.1036 degC;
 unchecked  = "curve read off Diagram 10, not a voltage; owner: module"
 
 [param.norm_rds_175c]
+reviewed = "kb1lqc 2027-01-01 d04ebc2a610d"
 name       = "Normalized drain-source on-state resistance at Tj = 175 degC (curve)"
 symbol     = "RDS(on)/RDS(on)25C"
 kind       = "electrical"
@@ -1767,10 +1772,10 @@ kind       = "electrical"
 scope      = "25C"
 min        = 26
 typ        = 52
-unit       = "A/V"
+unit       = "S"
 conditions = "|VDS| >= 2|ID| RDS(on)max, ID = 50 A"
 cite       = "DS p.5, Table 4 Static characteristics, Transconductance gfs (footnote 6)"
-note       = "Printed unit S; S = A/V, stored as A/V (loader has no S unit). Footnote 6: defined by design, not subject to production test."
+note       = "Footnote 6: defined by design, not subject to production test."
 
 # ---------------------------------------------------------------------------------------------------------------
 # Dynamic characteristics: DS p.5, Table 5 (at Tj = 25 degC). Ciss, Coss, Crss are defined by design (footnote 7).
