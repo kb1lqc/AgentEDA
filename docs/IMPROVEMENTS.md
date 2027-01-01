@@ -71,3 +71,7 @@ is deleted when it is done or declined. Numbers come from the script or page nam
 29. **Formula cells come out garbled on review sheets.** The PDF text layer splits a subscript off its letter, so STM32H723ZET6:io_vil_boot0_max (printed
     "0.19VDD+0.1") showed in the sheet's datasheet column as "0.19V +0.1 DD (2)". A text row (a printed formula) could be matched and shown after joining a
     one- or two-letter subscript run back onto the letter before it, with the footnote mark kept apart.
+30. **Callout table misses callouts of TI land drawings.** On DP83826ERHB (RHB0032M, DS PDF p.112) the footprint sheet's callout table lists only the left-half callouts and
+    one `(4.8)` as not compared, though `land_row_span` checks 4.8. It leaves out `(□2.1)` (checked as `land_ep`), `(R0.05) TYP` (ours 0.05, from roundrect_rratio 0.2),
+    the second `(4.8)`, `2X (0.8)` and `(Ø0.2) VIA TYP` (optional thermal vias, note 5; we draw none) and the `0.07` solder mask callouts. The close-up also crops off the
+    right and lower half of the drawing. The callout reader should take the whole drawing and map `(4.8)` to row_span, `(□n)` to the exposed pad and `(Rn) TYP` to the pad radius.
