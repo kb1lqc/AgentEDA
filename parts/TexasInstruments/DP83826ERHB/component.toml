@@ -1933,6 +1933,7 @@ conditions = "100M RMII Follower Timing"
 cite       = "DS p.16, 7.6 Timing Requirements, 100M RMII Follower Timing, RX_D[1:0], RX_ER, CRS_DV delay from reference clock rising"
 
 [param.t_smi_mdio_delay]
+reviewed = "kb1lqc 2027-01-01 7e45505ba2fe"
 name       = "MDC to MDIO (output) delay"
 symbol     = "T1"
 kind       = "electrical"
