@@ -1434,6 +1434,7 @@ def callouts(page, area=None):
                 out.append(("VIA TYP", box, None))
             continue
         text = re.sub(r"(\d) (?=\.\d)", r"\1", text)               # "0 .000", split by the PDF text
+        text = re.sub(r"(\(?R) (?=\.?\d)", r"\1", text)          # "(R 0.05) TYP": TI's R stands apart from its number
         m = _CALLOUT.fullmatch(re.sub(r"(\d),(\d)", r"\1.\2", text))  # a decimal comma (Coilcraft: "4,04") reads as a point
         ws = [w[:4] for w in ln["words"]]
         box = (min(w[0] for w in ws), min(w[1] for w in ws), max(w[2] for w in ws), max(w[3] for w in ws)) if ws else None

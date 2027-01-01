@@ -365,6 +365,8 @@ def test_callouts_are_the_lines_that_are_one_dimension():
                       line("4X", "0.625"), line("20"), line("WQFN", "-", "0.7", "mm"), line("4228518/C", "06/2022"), line("(2.1)", y=500)]}
     assert [c[0] for c in review.callouts(page)] == ["24X (0.25)", "(R0.05) TYP", "2X (1)", "0.000 PKG", "4X 0.625", "(2.1)"]
     assert [c[0] for c in review.callouts(page, (0, 0, 100, 100))][-1] == "4X 0.625"
+    split = {"lines": [line("(R", "0.05", ")", "TYP")]}           # TI's DQA land page: the R stands apart from its number
+    assert [c[0] for c in review.callouts(split)] == ["(R0.05) TYP"]
 
 
 def test_footprint_sheet_puts_our_value_beside_each_callout():
