@@ -1,19 +1,18 @@
 # Independent reviews of DP83826EthernetPort (python -m eda.peer record). Not an engineer's review mark.
 
 [design]
-date = "2026-12-31"
+date = "2027-01-01"
 reviewer = "fresh read-only agent"
 checked = [
-    "Selection.nominal_at (eda/part.py): scales the curve by nominal over its 0 V value; for GCM31BR72J103KWB1 the only curve held is 1 Vrms, 9.9147 nF at 0 V, so nominal_at(0) = 10 nF and nominal_at(194) = 5.201 nF (run)",
-    "Tolerance is stated at 25 degC, 1.0 +/-0.2 Vrms, no bias named, the level of the curve: GCM31B5C2E123FX01-00B-EN.pdf p.5, No. 17 (rendered; this is the series' C0G sheet, the library holds no X7R sheet for this thickness)",
-    "c_chassis: tolerance -10 % (catalog.csv) and X7R -15 % (component.toml tc_x7r) each applied once, on the nominal curve; both lower C and so raise the voltage, the worst corner",
-    "v_chassis: separate charge-balance integration at 0.1 V steps gives 194.3 V (196.7 V on the unscaled curve); analysis.py gives 194.5 V at its 0.5 V step, margin 435.5 V to 630 V",
-    "v_bleed: 101.6 V on one resistor against the 150 V v_limit row of ERJ-6ENF (run)",
-    "CHASSIS-ESD statement, ESTIMATE label, topology.toml bases of v_esd_v, c_esd_f, c_ch_f and c_ch_rated_v: consistent with analysis.py",
-    "Sheet note 194 V, README.md, ANALYSIS.md and the change 1.6 text against the analysis: agree. BREAKPOINTS.md edge factor 0.5283: separate integration gives 625.6 V, at the 630 V limit within the search step",
-    "eda.report: 2 of 2 requirements, 25 of 25 checks, 1 of 1 specifications met; block tests and tests/test_simsurfing.py pass; sheet diff is the one note",
-    "Not repeated: pins, straps, timing and other parts, unchanged since the last recorded design review",
-    "Figures redrawn after this review found them stale: eda.figures --check passes (13 figures, 0 problems), sheet.svg and jack.svg say 194 V, no figure says 197 V, all three carry the present sheet's sha256",
+    "Scope: the merge of two separately reviewed changes (pin 28 type, capacitor tolerance basis); the rest of the block was not reviewed again",
+    "Merged sheet against both parents and their merge base: it differs from one parent only by the U1 pin 28 type (bidirectional to output) and from the other only by the C2 note (197 V to 194 V); nothing else changed or was lost",
+    "analysis.py, topology.toml, requirements.toml, test, contract.toml, BREAKPOINTS.md and ANALYSIS.md are identical to the branch's; component.toml and DP83826ERHB.kicad_sym are identical to main's",
+    "U1 pin 28 COL/LED2/TX_ER/GPIO 'Reset: I, PD; Active: O; Strap4', so output agrees in component.toml, the library symbol and the sheet's symbol: dp83826e.pdf p.6, Table 5-1 (page image)",
+    "Pin 28 open gives PHY_ADD2 = 0, its default: dp83826e.pdf p.50, Table 8-10 (page image); no_connect at (69.85, 99.06), U.28 in the open list of topology.toml; kicad-cli sch erc reports nothing on pin 28",
+    "Chassis voltage: separate charge-balance integration of c_chassis() at 0.1 V steps gives 194.3 V, nominal_at(0) = 10 nF; eda.report margin 435.5 V to 630 V; the sheet note, README, ANALYSIS and figures say 194 V, and 197 V stands only in the change text",
+    "lifecycle.toml: change 6 is main's pin 28 entry, unaltered; change 7 is the branch's capacitor entry, renumbered with its text unaltered; README says version 1.7 and its changelog lists both; eda.lc status passes",
+    "Figures carry the merged sheet's sha256 (75d93c88...); eda.figures --check, eda.readme --check, eda.breakpoints --check and eda.check pass",
+    "eda.report: 2 of 2 requirements, 25 of 25 checks, 1 of 1 specifications met; block tests and tests/test_sheet_symbols.py pass",
 ]
 risks = []
 
@@ -22,7 +21,7 @@ risks = []
 "topology.toml" = "4a7fb609c4b0613e3b37d6f35730b965b9de07e736fa2352131145ed17d07fc3"
 "analysis.py" = "18d394439ccf297185a39097621fd50c9f1b48bdae1e6e38ba3bb53dada3f865"
 "test_DP83826EthernetPort.py" = "a4c8ae337d188516d5df292f0cfbfb8a6ed424891a48c6e5cf8b8b3489d934a6"
-"DP83826EthernetPort.kicad_sch" = "320fbcac2d1fbf3fd013e420b10bcba368e4124ff958b2e5d7cebe7743330c30"
+"DP83826EthernetPort.kicad_sch" = "75d93c889dfabea65f16adb7abf149e5d36e473810032cd17064f3f68d56349b"
 
 [page]
 date = "2026-12-31"

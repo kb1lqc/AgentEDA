@@ -1448,8 +1448,8 @@ connector; a test measures it on every footprint of the library. A new kind of p
 .venv/bin/python -m eda.sheet_symbols --write <Block or sheet.kicad_sch>...
 ```
 The first names each symbol drawn differently from the library, the second replaces the drawings. Fields, wires and placed parts stay as they are. A symbol whose
-pins have another place, unit, number or type is refused. A pin that only takes a new name keeps its wires: it is drawn, and the line says so
-(`drawn (pin 1 renamed EN -> STBY)`). A board's `locked/` sheets follow their blocks (`eda.board draw`); its top sheet is the engineer's: ask first.
+pins have another place, unit or number is refused. A pin that only takes a new name or type keeps its wires: it is drawn, and the line says so
+(`drawn (pin 1 renamed EN -> STBY)`, `drawn (pin 28 type bidirectional -> output)`). A board's `locked/` sheets follow their blocks (`eda.board draw`); its top sheet is the engineer's: ask first.
 Look at the sheet once rendered: a field may now stand in a drawing. A block's symbols that differ from the library fail `tests/test_sheet_symbols.py`.
 
 **3D models.** `.venv/bin/python -m eda.step [<Value> ...]` reads each STEP file (units, assembly positions, body box after the

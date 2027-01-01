@@ -51,5 +51,11 @@ hash = "b75bbcd01d44ded285cfb1d73ff2b06990a04e21b6cdee79135b7d9c27fadc93"
 [[rev.change]]
 n = 6
 date = "2026-12-31"
+text = "PHY pin 28 (COL/LED2/TX_ER/GPIO) is now an output in its symbol, as the datasheet's pin table prints it (Active: O); the pin stays open here."
+hash = "77a61a960be4afc7e2ad82de695d5208d6ee7bf1ff61a40974ca5cacb4166c37"
+
+[[rev.change]]
+n = 7
+date = "2027-01-01"
 text = "Capacitor tolerance is now taken around the nominal value, not around where Murata's typical curve starts (engineer, 2026-12-31); the chassis reaches 194 V after a discharge in place of 197 V, and no part or limit changed"
-hash = "7103f85c6a1133dd996c517f211e63509243325939af8753d9fa701d9324a7bf"
+hash = "bf54c2e5cc2a76c0a36c4def5a4c2b8b70484980e9f742789861b7b9677904c1"
