@@ -688,3 +688,100 @@ class TestCornerPads(unittest.TestCase):
     def test_real_footprint_lm656x5_q1(self):
         folder = ROOT / "parts/TexasInstruments/LM656x5-Q1"
         self.assertEqual(land_check(folder, data(folder)), (land.VERIFIED, []))
+
+
+def th(n, x, y, drill, kind="thru_hole circle"):
+    return f'(pad "{n}" {kind} (at {x} {y}) (size {drill + 1} {drill + 1}) (drill {drill}) (layers "*.Cu" "*.Mask"))'
+
+
+def jack(stagger=1.27, peg_x=-1.27):
+    """Eight pins in two staggered rows, two LEDs, two shield tabs and two unnumbered pegs, as an RJ45 land drawing places them."""
+    ps = [th(i + 1, round(i * stagger, 4), 0 if i % 2 == 0 else -2.54, 0.9) for i in range(8)]
+    ps += [th(9, -2.23, 10.41, 0.9), th(10, 0.31, 10.41, 0.9), th(11, 8.58, 10.41, 0.9), th(12, 11.12, 10.41, 0.9)]
+    ps += [th("SH", -3.405, 3.3, 1.7), th("SH", 12.295, 3.3, 1.7)]
+    ps += [th("", peg_x, 6.35, 3.2, "np_thru_hole circle"), th("", round(peg_x + 11.43, 4), 6.35, 3.2, "np_thru_hole circle")]
+    return "(footprint \"T\"\n" + "\n".join(ps) + "\n)\n"
+
+
+JACK_ROWS = (row("l_span", typ=8.89) + row("l_rp", typ=2.54) + row("l_p", typ=1.27) + row("l_h", typ=0.9) + row("l_tab", typ=1.7)
+             + row("l_peg", typ=3.2) + row("l_in", typ=8.27) + row("l_pegs", typ=11.43) + row("l_out", typ=13.35) + row("l_tabs", typ=15.7)
+             + row("l_r2", typ=8.89) + row("l_r1", typ=6.35) + row("l_tr", typ=3.05) + row("l_led", typ=4.06))
+JACK_HOLES = ('[land.holes]\nl_span = "x 1-8"\nl_rp = "x pitch 1,3,5,7"\nl_p = "x pitch 1-8"\nl_h = "drill 1-12"\nl_tab = "drill SH"\n'
+              'l_peg = "drill hole"\nl_in = "x 10 11"\nl_pegs = "x hole"\nl_out = "x 9 12"\nl_tabs = "x SH"\nl_r2 = "y 2,4,6,8 hole"\n'
+              'l_r1 = "y 1,3,5,7 hole"\nl_tr = "y SH hole"\nl_led = "y 9-12 hole"\n')
+
+
+class TestHoles(unittest.TestCase):
+    """[land.holes]: a through-hole land drawing's rows, each measured between hole centres or as a drill (eda.kicad.hole_check)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def make(self, fp, holes=JACK_HOLES, rows=JACK_ROWS):
+        return part_dir(self.root, fp, rows=holes + "\n" + rows)
+
+    def test_every_row_matches(self):
+        d = self.make(jack())
+        self.assertEqual(land_check(d, data(d)), ("VERIFIED", []))
+        table = {k: (got, v) for k, _, _, got, v, _ in land.hole_table(d, data(d))}
+        self.assertEqual(table["l_r2"], (8.89, "OK"))
+        self.assertEqual(table["l_pegs"], (11.43, "OK"))
+        self.assertEqual(table["l_h"], (0.9, "OK"))
+
+    def test_a_moved_hole_is_a_diff(self):
+        d = self.make(jack(stagger=1.3))           # pitch 1.3: the 1.27 and 2.54 rows and the 8.89 span differ
+        state, found = land_check(d, data(d))
+        self.assertEqual(state, "DIFF")
+        self.assertTrue(any(f.startswith("l_p (x pitch 1-8): datasheet 1.27 +/- 0.01, footprint 1.3") for f in found), found)
+
+    def test_a_hole_no_row_places_is_unchecked(self):
+        holes = JACK_HOLES.replace('l_led = "y 9-12 hole"\n', "")
+        d = self.make(jack(), holes=holes, rows=JACK_ROWS.replace("[param.l_led]", "[param.l_led_unused]"))
+        state, found = land_check(d, data(d))
+        self.assertEqual(state, "UNCHECKED")
+        self.assertIn("y: 9, 10, 11, 12", found[0])
+
+    def test_specs(self):
+        d = self.make(jack())
+        hs = land.holes(d / "T1.kicad_mod")
+        self.assertEqual(land.hole_value(hs, "x 1 8"), (8.89, None))
+        self.assertEqual(land.hole_value(hs, "y 2 hole"), (8.89, None))
+        self.assertIsNone(land.hole_value(hs, "y 1-8 hole")[0])          # two rows are not one line
+        self.assertIn("no pad 13", land.hole_value(hs, "drill 13")[1])
+        self.assertIn("drills differ", land.hole_value(hs, "drill 1,SH")[1])
+        self.assertIn("not \"drill", land.hole_value(hs, "z 1 2")[1])
+
+    def test_eda_check_validates_the_table(self):
+        from eda.check import check_land
+        params = tomllib.loads(JACK_ROWS)["param"]
+        self.assertEqual(check_land(tomllib.loads(JACK_HOLES)["land"], params), [])
+        bad = check_land({"holes": {"l_h": "radius 1", "l_missing": "drill 1"}}, params)
+        self.assertTrue(any("l_h" in b and "not" in b for b in bad) and any("no [param.l_missing]" in b for b in bad), bad)
+
+
+class TestDrawingBox(unittest.TestCase):
+    """eda.review.drawing_box: the maker's drawing under the title that ends a land row's cite heading."""
+
+    def page(self):
+        def line(text, x, y):
+            words, at = [], x
+            for w in text.split():
+                words.append((at, y, at + 5 * len(w), y + 12, w))
+                at += 5 * len(w) + 3
+            return {"words": words}
+        return {"w": 612, "h": 792, "lines": [line("Recommended Layout", 46, 140), line("8 Pins, no LED", 130, 199),
+                                              line("8 Pins, w/ LED", 409, 199), line("For 100 Base-T", 408, 211),
+                                              line("10 Pins, w/ LED", 407, 454)]}
+
+    def test_the_drawing_under_its_title(self):
+        from eda.review import drawing_box
+        x0, y0, x1, y1 = drawing_box(self.page(), "Recommended Layout, Pin Layout = 1, 8 Pins, w/ LED")
+        self.assertTrue(250 < x0 < 320 and x1 == 612 and y0 < 199 and 440 < y1 < 454, (x0, y0, x1, y1))
+
+    def test_no_title_no_box(self):
+        from eda.review import drawing_box
+        self.assertIsNone(drawing_box(self.page(), "Recommended Layout, 6 Pins"))

@@ -881,6 +881,8 @@ def land_check(folder, data):
     if not part.get("kicad_footprint") or not fp.is_file():
         return UNCHECKED, ["no footprint file"]
     mapping = land_map(data)
+    if not mapping and hole_map(data):
+        return hole_check(folder, data)
     if not mapping:
         return UNCHECKED, ["no [land] map to datasheet land rows"]
     bad = sorted((q, k) for q, ks in mapping.items() for k in ks if not isinstance(params.get(k), dict))
@@ -949,6 +951,136 @@ def land_check(folder, data):
     if diffs:
         return DIFF, diffs
     return VERIFIED, [f"note: position without a pad, {e}" for e in dims.get("empty", [])]
+
+
+# Through-hole land patterns. A connector's land drawing places hole centres from each other (pitch, row to row, peg line to
+# a row, spans across the part) and prints each drill diameter; its holes follow no row pattern that measure() knows. The
+# [land.holes] table names, for each land row, in the order the maker's drawing prints them, what the row measures:
+#   "drill <sel>"          every selected pad's drill is the row
+#   "x <sel>"              the span of the selected centres along x (y for "y ...")
+#   "x <sel> <sel>"        the distance along x between two selections, each standing on one line across x
+#   "x pitch <sel>"        every step between neighbouring selected centres along x
+# <sel> is comma-separated pad numbers, number ranges ("1-8", "9-12") and "hole" (the unnumbered, non-plated holes).
+HOLE_FORMS = ("drill", "x", "y")
+
+
+def holes(path):
+    """[(number or "", x, y, drill)] of every pad with a drill, in file order (an oval drill: its larger size)."""
+    out = []
+    for pad in find_all(read(path), "pad"):
+        at = next((c for c in pad if isinstance(c, list) and c and c[0] == "at"), None)
+        drill = next((c for c in pad if isinstance(c, list) and c and c[0] == "drill"), None)
+        sizes = [float(v) for v in (drill or [])[1:] if re.fullmatch(r"\d*\.?\d+", str(v))]
+        if at and len(at) >= 3 and sizes:
+            out.append((pad[1] if len(pad) > 1 else "", float(at[1]), float(at[2]), max(sizes)))
+    return out
+
+
+def _hole_sel(hs, sel):
+    """The holes a selector names, or a problem text."""
+    got = []
+    for item in sel.split(","):
+        m = re.fullmatch(r"(\d+)-(\d+)", item)
+        names = [str(n) for n in range(int(m[1]), int(m[2]) + 1)] if m else ["" if item == "hole" else item]
+        for n in names:
+            these = [h for h in hs if h[0] == n]
+            if not these:
+                return f"no {'unnumbered hole' if n == '' else 'pad ' + n}"
+            got += these
+    return got
+
+
+def hole_value(hs, spec, tol=DEFAULT_TOL_MM):
+    """(value in mm, None) that a [land.holes] spec measures on these holes, or (None, problem)."""
+    words = str(spec).split()
+    if not words or words[0] not in HOLE_FORMS or not 2 <= len(words) <= 3:
+        return None, f'"{spec}": not "drill <sel>", "x|y <sel>", "x|y <sel> <sel>" or "x|y pitch <sel>"'
+    if words[0] == "drill":
+        sel = _hole_sel(hs, words[1]) if len(words) == 2 else "drill takes one selector"
+        if isinstance(sel, str):
+            return None, f'"{spec}": {sel}'
+        drills = sorted({round(h[3], 4) for h in sel})
+        return (drills[0], None) if len(drills) == 1 else (None, f'"{spec}": drills differ: {", ".join(f"{d:g}" for d in drills)}')
+    i = 1 if words[0] == "x" else 2
+    if words[1] == "pitch":
+        sel = _hole_sel(hs, words[2]) if len(words) == 3 else "pitch takes one selector"
+        if isinstance(sel, str):
+            return None, f'"{spec}": {sel}'
+        cs = sorted(h[i] for h in sel)
+        steps = sorted({round(b - a, 4) for a, b in zip(cs, cs[1:])})
+        if len(steps) != 1 or steps[-1] - steps[0] > tol:
+            return None, f'"{spec}": steps not equal: {", ".join(f"{s:g}" for s in steps) or "one hole"}'
+        return steps[0], None
+    sels = [_hole_sel(hs, w) for w in words[1:]]
+    bad = next((s for s in sels if isinstance(s, str)), None)
+    if bad:
+        return None, f'"{spec}": {bad}'
+    if len(sels) == 1:
+        cs = [h[i] for h in sels[0]]
+        return (round(max(cs) - min(cs), 4), None) if len(cs) > 1 else (None, f'"{spec}": a span needs two holes')
+    lines = []
+    for w, s in zip(words[1:], sels):
+        cs = [h[i] for h in s]
+        if max(cs) - min(cs) > tol + _EPS:
+            return None, f'"{spec}": {w} do not stand on one line across {words[0]}'
+        lines.append(sum(cs) / len(cs))
+    return round(abs(lines[1] - lines[0]), 4), None
+
+
+def hole_map(data):
+    """{row key: spec} of [land.holes], in the order written."""
+    t = (data.get("land") or {}).get("holes")
+    return dict(t) if isinstance(t, dict) else {}
+
+
+def hole_table(folder, data):
+    """[(row key, spec, datasheet text, ours or None, verdict, problem)] for every [land.holes] row: OK, DIFF, or
+    UNCHECKED when the spec cannot be measured (problem says why)."""
+    part, params = data.get("part") or {}, data.get("param") or {}
+    fp = Path(folder) / part.get("kicad_footprint", "-")
+    hs = holes(fp) if part.get("kicad_footprint") and fp.is_file() else []
+    tol = float((data.get("land") or {}).get("tol", DEFAULT_TOL_MM))
+    out = []
+    for k, spec in hole_map(data).items():
+        t = params.get(k)
+        if not isinstance(t, dict) or not ("typ" in t or {"min", "max"} <= t.keys()):
+            out.append((k, spec, "no value", None, UNCHECKED, f"[param.{k}] has no typ or min and max"))
+            continue
+        got, problem = hole_value(hs, spec, tol) if hs else (None, "no holes in the footprint")
+        ok, want = _passes(t, got if got is not None else float("nan"), tol)
+        out.append((k, spec, want, got, UNCHECKED if problem else "OK" if ok else DIFF, problem))
+    return out
+
+
+def hole_check(folder, data):
+    """(state, findings) of a [land.holes] map: VERIFIED when every row matches the footprint and every hole's drill and its
+    place along x and along y are named by some row; DIFF lists each difference; UNCHECKED names what cannot be measured or is
+    left unnamed (a hole that no row places is a dimension the check cannot see)."""
+    rows = hole_table(folder, data)
+    bad = [f"{k}: {p}" for k, _, _, _, v, p in rows if v == UNCHECKED]
+    if bad:
+        return UNCHECKED, bad
+    fp = Path(folder) / (data.get("part") or {}).get("kicad_footprint", "-")
+    hs, named = holes(fp), {"drill": set(), "x": set(), "y": set()}
+    for _, spec, *_ in rows:
+        words = spec.split()
+        for w in words[1:]:
+            if w != "pitch":
+                named[words[0]].update(id(h) for h in _hole_sel(hs, w))
+    left = [f"{form}: {_ranges_of([h[0] or 'hole' for h in hs if id(h) not in ids])}" for form, ids in named.items()
+            if any(id(h) not in ids for h in hs)]
+    if left:
+        return UNCHECKED, ["[land.holes] names no row for " + "; ".join(left)]
+    diffs = [f"{k} ({spec}): datasheet {want}, footprint {got:g}" for k, spec, want, got, v, _ in rows if v == DIFF]
+    return (DIFF, diffs) if diffs else (VERIFIED, [])
+
+
+def _ranges_of(names):
+    seen = []
+    for n in names:
+        if n not in seen:
+            seen.append(n)
+    return ", ".join(seen)
 
 
 # ---------------------------------------------------------------- library build

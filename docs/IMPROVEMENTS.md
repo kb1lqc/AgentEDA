@@ -78,8 +78,8 @@ is deleted when it is done or declined. Numbers come from the script or page nam
     LM5164, LM5164-Q1 and THVD1452D print (R0.05) TYP on pads the reader cannot measure, so their radius stays eda.libdraw's TI default; LM5163-Q1's
     datasheet has no land drawing. Parts of other makers get no mask margin unless their datasheet prints one: the engineer decides whether a library
     default should stand in. The optional thermal vias of a TI drawing (`(Ø0.2) VIA TYP`, note 5) are not drawn; their number is not in the PDF's text.
-31. **Through-hole footprint sheets compare nothing (2027-01-01).** ARJM11A1-009-AB-EW2's footprint sheet printed `land check: UNCHECKED (no [land]
-    map)` although the part has eleven cited `land_*` rows (DS p.12: pitch, row offsets, hole diameters, LED, tab and peg spans). The sheet also left out the
-    two non-plated 3.20 mm peg holes and the p.12 drawing, so it showed only our pads. The review measured the pads by a one-off script instead: every
-    callout matched. A `[land]` map for through-hole parts (hole-centre spans and drills against rows, measured from the peg row as the maker does) and the
-    NPTH holes on the sheet would let `eda.review sheet` print the callout table as it does for SMD land patterns.
+31. **Through-hole footprint sheets: what is left (2027-01-01).** `[land.holes]` and `eda.kicad.hole_check` now check a connector's
+    holes against its land rows, and the footprint sheet prints one callout line per row with the maker's drawing under our pads
+    (ARJM11A1-009-AB-EW2 is the first part with it). Still open: the pad drawing leaves out unnumbered non-plated holes (`kicad.pads`
+    skips them), so the pegs the drawing dimensions from are not drawn; other through-hole connectors (USB-C stakes, Powerpole,
+    banana) have no `[land.holes]` yet; and the drawing's own numbers are not read by script where the PDF has them only as a picture.

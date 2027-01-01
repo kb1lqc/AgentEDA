@@ -151,6 +151,19 @@ def check_land(land, params):
             if isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0:
                 out.append("[land] tol must be a number of mm >= 0")
             continue
+        if q == "holes":
+            if not isinstance(v, dict) or not v:
+                out.append("[land.holes] must map land rows to what they measure")
+                continue
+            for k, spec in v.items():
+                words = spec.split() if isinstance(spec, str) else []
+                if not words or words[0] not in kicad.HOLE_FORMS:
+                    out.append(f'[land.holes] {k} = {spec!r}: not "drill <sel>", "x|y <sel>", "x|y <sel> <sel>" or "x|y pitch <sel>"')
+                elif not isinstance(params.get(k), dict):
+                    out.append(f"[land.holes] {k}: no [param.{k}]")
+                elif params[k].get("unit", "") != "mm" or not ("typ" in params[k] or {"min", "max"} <= set(params[k])):
+                    out.append(f'[land.holes] {k}: the row needs unit "mm" and typ or min and max')
+            continue
         if q not in kicad.QUANTITIES:
             out.append(f"[land] {q}: not one of {', '.join(kicad.QUANTITIES)}")
             continue

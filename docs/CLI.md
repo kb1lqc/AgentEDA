@@ -812,6 +812,28 @@ rows that together must give the same set: they stand in for `pitch`, and are ne
 `ep_y` are the exposed pad's centre from the origin. The footprint picture draws a custom pad as its own outline. Here: 52
 parts with a `[land]` map, all `VERIFIED`.
 
+**Through-hole land patterns** (`[land.holes]`). A connector's land drawing places hole centres from each other and prints each
+drill; its holes follow no row pattern. `[land.holes]` names, for each land row, in the order the drawing prints them, what the
+row measures on the footprint: `"drill <sel>"` (every selected drill), `"x <sel>"` (the span of the selected centres along x;
+`y` likewise), `"x <sel> <sel>"` (the distance along x between two selections, each on one line across x) and `"x pitch <sel>"`
+(every step between neighbouring centres). `<sel>` is comma-separated pad numbers, ranges (`1-8`) and `hole` (the unnumbered,
+non-plated holes):
+```
+[land.holes]
+land_pin_span = "x 1-8"
+land_pitch    = "x pitch 1-8"
+land_hole     = "drill 1-12"
+land_row1     = "y 1,3,5,7 hole"
+```
+`eda.kicad.hole_check` (what `land_check` runs for such a part) gives `VERIFIED` when every row matches within the land
+tolerance and every hole's drill, place along x and place along y is named by some row; `UNCHECKED` names the holes no row
+places (`[land.holes] names no row for y: 9, 10, 11, 12`) or a spec it cannot measure; `DIFF` lists each difference
+(`land_pitch (x pitch 1-8): datasheet 1.27 +/- 0.01, footprint 1.3`). Where two rows cite the same printed number, the cite
+ends `, top` or `, left` to tell them apart. The footprint sheet prints one callout line per row, in that order (`8.89 (top) |
+span along x, pads 1-8 (land_pin_span) | 8.89 | OK`), and under our pads the maker's drawing, cropped by `eda.review.drawing_box`
+under the title that ends the rows' cite heading ("8 Pins, w/ LED"). Such a drawing is often a picture: its numbers are not in
+the PDF's text, so the callout column is the rows as stored, and matching them to the drawing is read by eye.
+
 ## 12. Lifecycle
 
 Parts and blocks have revisions with a state (Draft, InReview, Released, Deprecated, Obsolete) in `lifecycle.toml`.

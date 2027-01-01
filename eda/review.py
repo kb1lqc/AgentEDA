@@ -1652,9 +1652,86 @@ def sheet_footprint(folder):
                 extra = [f"-- stencil and finish, p.{pn2}"] + [ln for ln in more[2:] if not ln.startswith("--")]
                 label += extra
                 calls = (calls or [f"callouts of the drawing on p.{pn}:", "maker's callout | ours | our value (mm) | check"]) + extra
+    elif kicad.hole_map(data):
+        calls, img, where = hole_callouts(folder, data)
+        label += calls
+        if img is not None:
+            imgs.append(img)
+            how += f"; the maker's drawing, {where}"
+        else:
+            label.append(f"the maker's drawing was not found ({where}): compare the table with the land rows' page by eye")
     else:
         label.append("no [land] map: compare the pads with the datasheet's land pattern by eye")
-    return label, S.stack(imgs, gap=3), how, ("footprint", footprint_summary(calls, table, arcs, bool(land), state, findings))
+    return label, S.stack(imgs, gap=3), how, ("footprint", footprint_summary(calls, table, arcs, bool(land or calls), state, findings))
+
+
+def _hole_words(spec):
+    """What a [land.holes] spec measures, in words."""
+    w = spec.split()
+    sel = lambda s: "the pegs" if s == "hole" else f"pads {s}" if ("," in s or "-" in s) else f"pad {s}"  # noqa: E731
+    if w[0] == "drill":
+        return f"drill, {sel(w[1])}"
+    if w[1] == "pitch":
+        return f"pitch along {w[0]}, {sel(w[2])}"
+    if len(w) == 2:
+        return f"span along {w[0]}, {sel(w[1])}"
+    return f"{sel(w[1])} to {sel(w[2])} along {w[0]}"
+
+
+def drawing_box(page, heading):
+    """(x0, y0, x1, y1) in points of the drawing under the title that ends a cite's heading ("8 Pins, w/ LED"), or None:
+    across, from halfway to the titles beside it; down, from the title to the first text after a gap (the next drawing's title)."""
+    norm = lambda t: re.sub(r"\s+", " ", t).strip().lower()  # noqa: E731
+    parts = [p.strip() for p in heading.split(",")]
+    lines = [(norm(" ".join(w[4] for w in ln["words"])), (min(w[0] for w in ln["words"]), min(w[1] for w in ln["words"]),
+              max(w[2] for w in ln["words"]), max(w[3] for w in ln["words"]))) for ln in page["lines"] if ln["words"]]
+    title = None
+    for n in range(len(parts), 0, -1):                      # the longest ending of the heading that is a line of its own
+        hit = [b for t, b in lines if t == norm(", ".join(parts[-n:]))]
+        if len(hit) == 1:
+            title = hit[0]
+            break
+    if title is None:
+        return None
+    mid = lambda b: (b[0] + b[2]) / 2  # noqa: E731
+    beside = [b for t, b in lines if b is not title and abs(b[1] - title[1]) < 3]
+    x0 = max([(mid(b) + mid(title)) / 2 for b in beside if mid(b) < mid(title)], default=0)
+    x1 = min([(mid(b) + mid(title)) / 2 for b in beside if mid(b) > mid(title)], default=page["w"])
+    below = sorted((b for t, b in lines if b[1] > title[1] + 1 and x0 <= mid(b) <= x1), key=lambda b: b[1])
+    y1, last = page["h"] - 36, title[3]
+    for b in below:
+        if b[1] - last > 20:                                 # DESIGN CHOICE: 20 pt of no text is the drawing itself
+            y1 = b[1] - 2
+            break
+        last = b[3]
+    return (x0, max(0, title[1] - 4), x1, y1)
+
+
+def hole_callouts(folder, data):
+    """(callout lines, image or None, where) for a part whose land rows are placed by [land.holes]: one line per row, in the
+    order written (the drawing's), its printed number from the end of its cite beside what it measures on our holes; and the
+    maker's drawing cropped under its title. The drawing's numbers are in the picture, not in the PDF's text, so they are read
+    by eye: the table is the rows as stored, checked against the footprint."""
+    from . import kicad, sheet as S
+    rows = kicad.hole_table(folder, data)
+    params = data.get("param") or {}
+    first = params.get(rows[0][0], {}) if rows else {}
+    pdf, pn, why = row_page(folder, first) if first else (None, None, "no rows")
+    out = [f"callouts of the drawing on p.{pn}, as the land rows store them (the drawing's numbers are in its picture, read by eye):",
+           "maker's callout | ours | our value (mm) | check"]
+    for k, spec, want, got, verdict, problem in rows:
+        printed = params.get(k, {}).get("cite", "").split(", ")
+        text = printed[-1] if printed[-1] not in ("top", "bottom", "left", "right") else f"{printed[-2]} ({printed[-1]})"
+        text = re.sub(r"^diameter ", "Ø", text)
+        out.append(f"{text} | {_hole_words(spec)} ({k}) | {'-' if got is None else f'{got:g}'} | {verdict if not problem else 'not measured: ' + problem}")
+    if pdf is None:
+        return out, None, why
+    m = re.fullmatch(r"DS p\.\d+(?: \([^)]*\))?, (.*?), [^,]+?(?:, (?:top|bottom|left|right))?", first.get("cite", ""))
+    box = drawing_box(pdf_info(pdf)["pages"][pn - 1], m[1]) if m else None
+    if box is None:
+        return out, None, f"no title of the cite's heading on p.{pn}"
+    img = S.render(pdf, pn, box, min(400, int(900 * 72 / (box[2] - box[0]))))
+    return out, img, f"p.{pn} under \"{m[1].split(', ')[-2] + ', ' + m[1].split(', ')[-1] if ', ' in m[1] else m[1]}\""
 
 
 def _md(cells):
