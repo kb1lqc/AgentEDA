@@ -710,8 +710,6 @@ def connector_text(folder, data, kind):
         if how == "smd":
             out.append(_pad(num, x, y, w, h))
             continue
-        if num == "1" and len(data["pin"]) > 1 and dw == dh:
-            shape = "rect"
         drill = f"(drill {n(dw)})" if dw == dh else f"(drill oval {n(dw)} {n(dh)})"
         ring = "np_thru_hole" if how == "hole" else "thru_hole"
         out.append(f'(pad {q(num)} {ring} {shape} (at {n(x)} {n(y)}) (size {n(w)} {n(h)}) {drill} (layers "*.Cu" "*.Mask"){" (remove_unused_layers no)" if how == "thru" else ""})')

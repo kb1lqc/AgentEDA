@@ -11,6 +11,9 @@ Set up the AgentEDA workspace from this directory. Do each step, report the resu
 4. Check `pdftotext` and `pdftoppm` exist (`command -v`). If not: in a cloud session (a Linux container) run
    `apt-get install -y poppler-utils`; on the engineer's computer ask in chat whether to run `brew install poppler`
    and run it only after they say yes.
+   Check `tesseract` exists too (the footprint sheet reads a through-hole land drawing that is a picture with it; without it the
+   sheet falls back to the stored rows): in a cloud session run `apt-get install -y tesseract-ocr`; on the engineer's computer ask
+   whether to run `brew install tesseract`.
 5. Check `kicad-cli version` reports 10 (block figures, netlists and the check of a built library need it; the sheets are in KiCad 10
    format). If not: in a cloud session on Ubuntu run `add-apt-repository -y ppa:kicad/kicad-10.0-releases` and then
    `apt-get install -y --no-install-recommends kicad` (141 MB to download). On the engineer's computer look in

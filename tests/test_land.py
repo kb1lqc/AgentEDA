@@ -763,6 +763,22 @@ class TestHoles(unittest.TestCase):
         self.assertTrue(any("l_h" in b and "not" in b for b in bad) and any("no [param.l_missing]" in b for b in bad), bad)
 
 
+class TestHoleDims(unittest.TestCase):
+    """eda.kicad.hole_dims: the pad drawing carries every dimension of the maker's through-hole drawing, where the maker prints it."""
+
+    def test_every_spec_drawn_on_its_side(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = part_dir(tmp, jack(), rows=JACK_HOLES + "\n" + JACK_ROWS)
+            dims = land.hole_dims(land.holes(d / "T1.kicad_mod"), land.hole_map(data(d)).values())
+        got = {(k, label, side) for k, _, _, label, side in dims}
+        self.assertEqual(len(dims), 14)
+        for want in (("h", "8.89", "near"), ("h", "2.54", "near"), ("h", "1.27", "near"), ("h", "12X Ø0.9", "near"),
+                     ("h", "11.43", "far"), ("h", "15.7", "far"), ("h", "Ø3.2", "far"), ("v", "8.89", "near"), ("v", "4.06", "near")):
+            self.assertIn(want, got)
+        span = next(dm for dm in dims if dm[3] == "8.89" and dm[0] == "h")
+        self.assertEqual((span[1], span[2]), ((0.0, 0.0), (8.89, -2.54)))   # pin 1 to pin 8, centre to centre
+
+
 class TestDrawingBox(unittest.TestCase):
     """eda.review.drawing_box: the maker's drawing under the title that ends a land row's cite heading."""
 

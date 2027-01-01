@@ -1615,6 +1615,8 @@ def sheet_footprint(folder):
              f"land check: {state}" + (f" ({'; '.join(findings)[:160]})" if findings else "")]
     printed = kicad.printed(data, fp) if fp.is_file() else {}
     dims = kicad.land_dims(pads, printed, kicad.pad_outlines(fp)) if pads and printed else []
+    if not dims and fp.is_file() and kicad.hole_map(data):
+        dims = kicad.hole_dims(kicad.holes(fp), kicad.hole_map(data).values())  # what the maker's through-hole drawing prints
     table = [r for r in kicad.land_table(folder, data) if r[1] or not printed]  # what the maker's drawing prints, and no more
     if table:
         label.append("quantity | datasheet row | datasheet | footprint | check")
@@ -1627,7 +1629,8 @@ def sheet_footprint(folder):
     fin = kicad.finish(fp) if fp.is_file() else {}
     imgs = [S.footprint_image(pads, radii=radii, dims=dims, outlines=kicad.pad_outlines(fp) if fp.is_file() else None,
                               arcs=kicad.pad_arcs(fp) if fp.is_file() else None, paste=kicad.paste_pads(fp) if fp.is_file() else None,
-                              mask=fin.get("mask_clear") if isinstance(fin.get("mask_clear"), float) else None)]
+                              mask=fin.get("mask_clear") if isinstance(fin.get("mask_clear"), float) else None,
+                              holes=kicad.holes(fp) if fp.is_file() else None)]
     how = f"drawing of {len(pads)} pads, " + ("with the dimensions of the datasheet's drawing" if dims else "dimensioned")
     if len(dims) < len(printed):
         label.append(f"{len(printed) - len(dims)} of the datasheet's dimensions could not be drawn on the pads: compare them in the table")
@@ -1708,30 +1711,65 @@ def drawing_box(page, heading):
 
 
 def hole_callouts(folder, data):
-    """(callout lines, image or None, where) for a part whose land rows are placed by [land.holes]: one line per row, in the
-    order written (the drawing's), its printed number from the end of its cite beside what it measures on our holes; and the
-    maker's drawing cropped under its title. The drawing's numbers are in the picture, not in the PDF's text, so they are read
-    by eye: the table is the rows as stored, checked against the footprint."""
+    """(callout lines, image or None, where) for a part whose land rows are placed by [land.holes], and the maker's drawing cropped
+    under the title that ends the rows' cite heading. With tesseract, each dimension is read off the drawing itself
+    (eda.extract.drawing_ocr: mm and inch must agree) and compared with our holes through the [land.holes] row of that value and
+    kind (a diameter with a drill, text written upwards with a y spec, level text with an x spec); a read dimension that no row
+    measures, and a row the drawing does not print, are listed. Without it, one line per row as stored, read by eye."""
     from . import kicad, sheet as S
+    from .extract import drawing_ocr
     rows = kicad.hole_table(folder, data)
     params = data.get("param") or {}
     first = params.get(rows[0][0], {}) if rows else {}
     pdf, pn, why = row_page(folder, first) if first else (None, None, "no rows")
-    out = [f"callouts of the drawing on p.{pn}, as the land rows store them (the drawing's numbers are in its picture, read by eye):",
-           "maker's callout | ours | our value (mm) | check"]
-    for k, spec, want, got, verdict, problem in rows:
-        printed = params.get(k, {}).get("cite", "").split(", ")
-        text = printed[-1] if printed[-1] not in ("top", "bottom", "left", "right") else f"{printed[-2]} ({printed[-1]})"
-        text = re.sub(r"^diameter ", "Ø", text)
-        out.append(f"{text} | {_hole_words(spec)} ({k}) | {'-' if got is None else f'{got:g}'} | {verdict if not problem else 'not measured: ' + problem}")
+    m = re.fullmatch(r"DS p\.\d+(?: \([^)]*\))?, (.*?), [^,]+?(?:, (?:top|bottom|left|right))?", first.get("cite", ""))
+    box = drawing_box(pdf_info(pdf)["pages"][pn - 1], m[1]) if pdf is not None and m else None
+    reads = drawing_ocr.read(pdf, pn, box) if box and drawing_ocr.available() else None
+    if reads is None:
+        out = [f"callouts of the drawing on p.{pn}, as the land rows store them ("
+               + ("tesseract not installed: " if box else "") + "the drawing's numbers are read by eye):",
+               "maker's callout | ours | our value (mm) | check"]
+        for k, spec, want, got, verdict, problem in rows:
+            printed = params.get(k, {}).get("cite", "").split(", ")
+            text = printed[-1] if printed[-1] not in ("top", "bottom", "left", "right") else f"{printed[-2]} ({printed[-1]})"
+            text = re.sub(r"^diameter ", "\u00d8", text)
+            out.append(f"{text} | {_hole_words(spec)} ({k}) | {'-' if got is None else f'{got:g}'} | {verdict if not problem else 'not measured: ' + problem}")
+    else:
+        fp = folder / data["part"]["kicad_footprint"]
+        hs, tol = kicad.holes(fp), float((data.get("land") or {}).get("tol", kicad.DEFAULT_TOL_MM))
+        out = [f"callouts read off the drawing on p.{pn} (mm and inch agree; written upwards left to right, then level top to bottom):",
+               "maker's callout | ours | our value (mm) | check"]
+        used = set()
+        for d in reads:
+            if d["state"] != "READ":
+                out.append(f"unsure ({', '.join(sorted(set(d['reads'])))[:60]}) | - | - | not read: the reads differ")
+                continue
+            text = ("\u00d8" if d["dia"] else "") + f"{d['value']:.2f}" + (" (up)" if d["up"] else "")
+            form = "drill" if d["dia"] else "y" if d["up"] else "x"
+            hits = [(k, spec) for k, spec, *_ in rows if spec.split()[0] == form and "typ" in params.get(k, {})
+                    and abs(float(params[k]["typ"]) - d["value"]) <= tol + 1e-9]
+            if not hits:
+                out.append(f"{text} | no [land.holes] row of this value and kind | - | not compared")
+                continue
+            k, spec = hits[0] if len(hits) == 1 or not [h for h in hits if h[0] not in used] else [h for h in hits if h[0] not in used][0]
+            used.add(k)
+            got, problem = kicad.hole_value(hs, spec, tol)
+            verdict = f"not measured: {problem}" if problem else "OK" if abs(got - d["value"]) <= tol + 1e-9 else "DIFF"
+            out.append(f"{text} | {_hole_words(spec)} ({k}) | {'-' if got is None else f'{got:g}'} | {verdict}")
+        for k, spec, *_ in rows:
+            if k not in used:
+                out.append(f"- | {_hole_words(spec)} ({k}): the drawing prints no such dimension | - | not on the drawing")
     if pdf is None:
         return out, None, why
-    m = re.fullmatch(r"DS p\.\d+(?: \([^)]*\))?, (.*?), [^,]+?(?:, (?:top|bottom|left|right))?", first.get("cite", ""))
-    box = drawing_box(pdf_info(pdf)["pages"][pn - 1], m[1]) if m else None
     if box is None:
         return out, None, f"no title of the cite's heading on p.{pn}"
-    img = S.render(pdf, pn, box, min(400, int(900 * 72 / (box[2] - box[0]))))
-    return out, img, f"p.{pn} under \"{m[1].split(', ')[-2] + ', ' + m[1].split(', ')[-1] if ', ' in m[1] else m[1]}\""
+    dpi = min(400, int(900 * 72 / (box[2] - box[0])))
+    img = S.render(pdf, pn, box, dpi)
+    for d in reads or []:
+        if img and d["state"] == "READ":
+            S.outline(img, [(v - o) * dpi / 72 + e for v, o, e in zip(d["box"], (box[0], box[1], box[0], box[1]), (-4, -4, 4, 4))])
+    title = ", ".join(m[1].split(", ")[-2:])
+    return out, img, f"p.{pn} under \"{title}\"" + (f", {sum(d['state'] == 'READ' for d in reads)} dimensions read off it" if reads else "")
 
 
 def _md(cells):

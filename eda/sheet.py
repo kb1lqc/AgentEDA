@@ -307,7 +307,7 @@ def _place_leader(label, tips, copper, boxes, lines, faint, page):
     return best
 
 
-def footprint_image(pads, width_px=1000, dpi=150, radii=None, dims=None, outlines=None, arcs=None, leaders=None, paste=None, mask=None):
+def footprint_image(pads, width_px=1000, dpi=150, radii=None, dims=None, outlines=None, arcs=None, leaders=None, paste=None, mask=None, holes=None):
     """A plan view of footprint pads [(number, x, y, w, h)] in mm (KiCad: y down), each pad filled, numbered and drawn
     with its corner radius (radii: mm per pad, same order; square corners when None), dimensioned in mm with dims
     (kicad.land_dims: the dimensions the maker's own drawing prints, with its letters), or without them with footprint_dims
@@ -316,7 +316,9 @@ def footprint_image(pads, width_px=1000, dpi=150, radii=None, dims=None, outline
     as its own polygon in place of its bounding box. arcs (kicad.pad_arcs, same order) adds one radius leader for each distinct
     radius (radius_labels), its arrow on the midpoint of one arc; leaders, a list, receives (label, pad number, arc midpoint in
     mm) for each one drawn. paste [(x, y, w, h, corner radius)]: apertures of their own (kicad.paste_pads), drawn in red over the copper;
-    mask: the solder mask margin in mm, drawn as a green outline that far around every pad. None when there are no pads."""
+    mask: the solder mask margin in mm, drawn as a green outline that far around every pad. holes [(number or "", x, y, drill)]
+    (kicad.holes): each drill drawn white in its copper, and an unnumbered hole (non-plated) as an outlined circle with a centre
+    cross, labelled NPTH, the copper extent taking it in. None when there are no pads."""
     if not pads:
         return None
     radii = radii or [0.0] * len(pads)
@@ -334,8 +336,9 @@ def footprint_image(pads, width_px=1000, dpi=150, radii=None, dims=None, outline
         return kind, (x0, y0), (x1, y1), label, "near"
 
     dims = dims or [placed(d) for d in footprint_dims(pads)]
-    xs = [v for _, x, _, w, _ in pads for v in (x - w / 2, x + w / 2)]
-    ys = [v for _, _, y, _, h in pads for v in (y - h / 2, y + h / 2)]
+    npth = [(x, y, d) for n, x, y, d in holes or [] if n == ""]
+    xs = [v for _, x, _, w, _ in pads for v in (x - w / 2, x + w / 2)] + [v for x, _, d in npth for v in (x - d / 2, x + d / 2)]
+    ys = [v for _, _, y, _, h in pads for v in (y - h / 2, y + h / 2)] + [v for _, y, d in npth for v in (y - d / 2, y + d / 2)]
     span_x, span_y = max(xs) - min(xs), max(ys) - min(ys)
     width_pt = width_px * 72 / dpi
     # dimension lanes, the shortest distance next to the copper: 'h' above (far: below), 'v' left (far: right)
@@ -357,6 +360,16 @@ def footprint_image(pads, width_px=1000, dpi=150, radii=None, dims=None, outline
         shape = (" ".join(f"{X(u):.2f} {Y(v):.2f} {'m' if i == 0 else 'l'}" for i, (u, v) in enumerate(poly)) + " h") if poly \
             else _rrect(X(x - w / 2), Y(y + hh / 2), w * k, hh * k, r * k)
         ops.append(f"0.55 0.75 0.95 rg 0.1 0.2 0.5 RG 0.8 w {shape} B")
+    for num, x, y, d in holes or []:
+        r = d / 2 * k
+        circle = _rrect(X(x) - r, Y(y) - r, 2 * r, 2 * r, r)
+        if num:
+            ops.append(f"1 1 1 rg 0.1 0.2 0.5 RG 0.4 w {circle} B")
+        else:
+            ops.append(f"1 1 1 rg 0.1 0.2 0.5 RG 0.8 w {circle} B 0.4 w {X(x) - r - 3:.2f} {Y(y):.2f} m {X(x) + r + 3:.2f} {Y(y):.2f} l S "
+                       f"{X(x):.2f} {Y(y) - r - 3:.2f} m {X(x):.2f} {Y(y) + r + 3:.2f} l S")
+            ops.append(f"0 0 0 rg BT /F2 7 Tf {X(x) - 9:.2f} {Y(y) - r - 10:.2f} Td (NPTH) Tj ET")
+    for (num, x, y, w, hh), r, poly in zip(pads, radii, outlines):
         size = max(6, min(12, min(w, hh) * k * 0.5))
         nx, ny = _number_at(poly, (x, y)) if poly else (x, y)
         ops.append(f"0 0 0 rg BT /F2 {size:.1f} Tf {X(nx) - size * 0.3 * len(str(num)):.2f} "

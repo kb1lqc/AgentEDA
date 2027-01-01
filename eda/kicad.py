@@ -1075,6 +1075,45 @@ def hole_check(folder, data):
     return (DIFF, diffs) if diffs else (VERIFIED, [])
 
 
+def hole_dims(hs, specs):
+    """[(kind, (x0, y0), (x1, y1), label, side)] for footprint_image (as land_dims gives them): one dimension per [land.holes]
+    spec, measured on these holes, between the hole centres the spec names (a drill across its hole, "12X Ø0.9"). DESIGN CHOICE,
+    to sit where a connector drawing prints them: a y dimension on the left; an x dimension above the copper when its holes stand
+    in the top third of the part (the pins' rows), else below it."""
+    if not hs:
+        return []
+    ys = [h[2] for h in hs]
+    third = min(ys) + (max(ys) - min(ys)) / 3
+    out = []
+    for spec in specs:
+        value, problem = hole_value(hs, spec)
+        if problem:
+            continue
+        words = spec.split()
+        if words[0] == "drill":
+            sel = _hole_sel(hs, words[1])
+            h = min(sel, key=lambda h: (h[2], h[1]))
+            side = "near" if h[2] <= third + _EPS else "far"
+            out.append(("h", (h[1] - h[3] / 2, h[2]), (h[1] + h[3] / 2, h[2]), f"{len(sel)}X Ø{value:g}" if len(sel) > 2 else f"Ø{value:g}", side))
+            continue
+        kind, i = ("h", 1) if words[0] == "x" else ("v", 2)
+        groups = [_hole_sel(hs, w) for w in words[1:] if w != "pitch"]
+        every = [h for g in groups for h in g]
+        side = "near" if kind == "v" or sum(h[2] for h in every) / len(every) <= third + _EPS else "far"
+        # the end of an extension line: the hole of a group nearest the lane (top or bottom for x, left for y)
+        pick = (lambda g: min(g, key=lambda h: h[1])) if kind == "v" else \
+            (lambda g: min(g, key=lambda h: h[2])) if side == "near" else (lambda g: max(g, key=lambda h: h[2]))
+        if words[1] == "pitch":
+            g = sorted(groups[0], key=lambda h: (h[i], h[3 - i]))
+            a, b = g[0], g[1]
+        elif len(groups) == 1:
+            a, b = min(groups[0], key=lambda h: h[i]), max(groups[0], key=lambda h: h[i])
+        else:
+            a, b = pick(groups[0]), pick(groups[1])
+        out.append((kind, (a[1], a[2]), (b[1], b[2]), f"{value:g}", side))
+    return out
+
+
 def _ranges_of(names):
     seen = []
     for n in names:

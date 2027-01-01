@@ -831,8 +831,32 @@ places (`[land.holes] names no row for y: 9, 10, 11, 12`) or a spec it cannot me
 (`land_pitch (x pitch 1-8): datasheet 1.27 +/- 0.01, footprint 1.3`). Where two rows cite the same printed number, the cite
 ends `, top` or `, left` to tell them apart. The footprint sheet prints one callout line per row, in that order (`8.89 (top) |
 span along x, pads 1-8 (land_pin_span) | 8.89 | OK`), and under our pads the maker's drawing, cropped by `eda.review.drawing_box`
-under the title that ends the rows' cite heading ("8 Pins, w/ LED"). Such a drawing is often a picture: its numbers are not in
-the PDF's text, so the callout column is the rows as stored, and matching them to the drawing is read by eye.
+under the title that ends the rows' cite heading ("8 Pins, w/ LED"), each dimension it read outlined in red. The pad drawing
+carries the same dimensions, measured on our holes (`eda.kicad.hole_dims`): every spec between the hole centres it names, drills
+as `12X Ø0.9`, non-plated holes drawn with a centre cross and `NPTH`; y dimensions on the left, x dimensions above the copper when
+their holes stand in the top third of the part, else below, as a connector drawing prints them.
+
+Such a drawing is often a picture: its numbers are not in the PDF's text. `eda.extract.drawing_ocr` reads them off the rendered
+page with tesseract (installed by `/setup`):
+```
+.venv/bin/python -m eda.extract.drawing_ocr docs/datasheets/ARJM11.pdf 12 301.4 195 612 452.5
+```
+```
+8.89 | - | up | 331 397 | READ (6 reads: 8.89 [.350], 8.89[.350])
+...
+0.9 | Ø | level | 364 260 | READ (6 reads: 0.90[.035], @0.90 [B.035], @O.90 [B.035], B0.90 [B.035])
+1.27 | - | level | 499 260 | READ (2 reads: 1.27 [.050], 1.27[.050])
+1.7 | Ø | level | 519 302 | READ (6 reads: 1.70[.067], 1.70[9.067], 21.70[.067], @1.70 [.067], @1.70 [9.067], @1.70 [O.067])
+```
+A dimension counts only when its mm and its bracketed inch value agree (mm / 25.4 within 0.0008 in): a misread digit ("7.27
+[.050]", "13.39 [.526]") is dropped, never kept. The box is read at 200, 300 and 400 dpi, with and without a digit whitelist,
+level and turned a quarter turn for text written upwards; reads at one place that pass but differ make it `UNSURE`. A sign before
+the number, read as a letter, or as a digit whose removal makes the inch check pass ("21.70 [.067]"), makes it a diameter. On the
+footprint sheet each read dimension is compared with our holes through the `[land.holes]` row of the same value and kind (a
+diameter with a `drill` spec, text written upwards with a `y` spec, level text with an `x` spec): `8.89 (up) | pads 2,4,6,8 to the
+pegs along y (land_row2) | 8.89 | OK`. A read dimension no row measures is `not compared`, and a row the drawing does not print is
+listed as `not on the drawing`: both need a look. Which holes a dimension line runs between is not read from the picture: the row's
+spec says it. Without tesseract the callout column falls back to the rows as stored, read by eye.
 
 ## 12. Lifecycle
 

@@ -78,8 +78,10 @@ is deleted when it is done or declined. Numbers come from the script or page nam
     LM5164, LM5164-Q1 and THVD1452D print (R0.05) TYP on pads the reader cannot measure, so their radius stays eda.libdraw's TI default; LM5163-Q1's
     datasheet has no land drawing. Parts of other makers get no mask margin unless their datasheet prints one: the engineer decides whether a library
     default should stand in. The optional thermal vias of a TI drawing (`(Ø0.2) VIA TYP`, note 5) are not drawn; their number is not in the PDF's text.
-31. **Through-hole footprint sheets: what is left (2027-01-01).** `[land.holes]` and `eda.kicad.hole_check` now check a connector's
-    holes against its land rows, and the footprint sheet prints one callout line per row with the maker's drawing under our pads
-    (ARJM11A1-009-AB-EW2 is the first part with it). Still open: the pad drawing leaves out unnumbered non-plated holes (`kicad.pads`
-    skips them), so the pegs the drawing dimensions from are not drawn; other through-hole connectors (USB-C stakes, Powerpole,
-    banana) have no `[land.holes]` yet; and the drawing's own numbers are not read by script where the PDF has them only as a picture.
+31. **Through-hole footprint sheets: what is left (2027-01-01).** `[land.holes]`, `eda.kicad.hole_check` and `eda.extract.drawing_ocr`
+    now check a connector's holes against the dimensions read off its land drawing (mm and inch agreeing), and the footprint sheet
+    draws our holes, NPTH included, with the maker's dimensions (ARJM11A1-009-AB-EW2 is the first part with it). Still open: which
+    holes a dimension line runs between is taken from the row's spec, not read from the picture (ARJM11's drawings are 125 dpi
+    bitmaps: the dimension lines could be traced in the pixels); other through-hole connectors (USB-C stakes, Powerpole, banana)
+    have no `[land.holes]` yet; `eda.intake` could write a connector's land rows from the OCR reads where mm and inch agree, as a
+    second reader beside the page image; and tesseract is installed by `/setup`, not by the cloud environment's setup script.
