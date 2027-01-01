@@ -1236,6 +1236,7 @@ rows | 68 new | 85 printed rows read, 17 need judgement
 pins | 10 read | from the datasheet's pin table
 pins | 0 filled | 0 need judgement
 land | 5 rows | map written
+land finish | 1 rows | land_mask_clear
 symbol | OK | drew it
 footprint | OK | drew it
 size | 7 rows | height, lead_span, body_l, body_w, foot_l, lead_t, stand_off
@@ -1286,6 +1287,24 @@ The readers can be run alone; none of these write anything:
 - `.venv/bin/python -m eda.extract.land <Value>`: land rows from the datasheet's land pattern drawing: Texas Instruments
   drawings by their printed counts (`8X (0.45)`) and, with an exposed pad, by measuring the drawing; others (ST, Microchip) by measuring the drawn pads. The library
   footprint is not looked at, so `eda.kicad.land_check` stays an independent check.
+- `.venv/bin/python -m eda.extract.landfinish <Value>`: what a footprint needs beyond its copper, from a Texas Instruments land drawing
+  and the stencil page after it: `land_pad_radius` and `land_ep_radius` (`(R0.05) TYP`, taken only where the pads are drawn with that radius at
+  the drawing's scale), `land_mask_clear` (the non solder mask defined detail, `0.07 MAX` stored as `max`; inches take the `[mm]` under them) and the
+  exposed pad's paste apertures `land_paste_ep_n`, `_w`, `_l`, `_x`, `_y`, `_radius` (the rectangles drawn in the paste colour inside the pad;
+  the printed coverage must agree). `eda.intake fill` writes them as `land finish` rows, for a part with a land map too; they are read by their keys, with no `[land]` entry.
+  `eda.libdraw` draws them (a `solder_mask_margin` on every pad, so the footprint and not the board sets the mask opening; the apertures as printed);
+  without them it keeps its own choices (TI's 0.05 mm lead radius, 2 x 2 apertures over 60 % of the pad, no mask margin). `eda.kicad.land_check` checks each
+  row against the footprint (`eda.kicad.finish`), and the footprint review sheet compares the stencil page's callouts too. Output for DP83826ERHB (rows cut short):
+  ```
+  [param.land_mask_clear]
+  max        = 0.07
+  cite       = "DS PDF p.112, Example Board Layout RHB0032M, Solder Mask Details, 0.07 MAX"
+  [param.land_paste_ep_w]
+  typ        = 0.94
+  cite       = "DS PDF p.113, Example Stencil Design RHB0032M, Solder Paste Example, 4X (0.94)"
+  9 rows
+  ```
+  What the drawing does not settle (exposed pad corners drawn with another radius, apertures not drawn in a colour of their own) prints as `QUESTION:`.
 - `.venv/bin/python -m eda.extract.landdraw <pdf> <page>`: the pad rows drawn on one page and the printed number each size
   fits. `eda.intake` takes them only for two or four rows whose pad count is the part's pin count,
   or one less with a rectangle in the middle: then that is the exposed pad. Power packages with a drain tab, ball grids, chip parts and drawings stored as pictures stay questions: read those yourself.

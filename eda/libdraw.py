@@ -35,7 +35,7 @@ COURTYARD = 0.25      # around pads and body, then outwards to 0.05 mm
 SILK, FAB, CRTYD = 0.12, 0.10, 0.05
 CONNECTOR_ROOM = 0.50   # the same for a connector
 SILK_CLEAR = 0.20     # silkscreen line to copper, line centre
-TI_RADIUS = 0.05      # Texas Instruments land drawings print (R0.05) TYP on their lead pads
+TI_RADIUS = 0.05      # Texas Instruments land drawings print (R0.05) TYP on their lead pads: used without a land_pad_radius row
 SMB_TOE, SMB_HEEL = 0.35, 0.10  # solder beyond the longest lead and inside the shortest foot, SMB diodes
 TAB_LEAD = 0.8        # length of a TDSON drain lead's own pad, inside the tab
 PASTE_WINDOWS, PASTE_SHARE = 2, 0.60  # an exposed pad: 2 x 2 paste windows over this share of its area
@@ -455,9 +455,38 @@ class Land:
         return float(rows[0]["typ"])
 
 
-def _pad(num, x, y, w, h, ratio=0.0, layers='"F.Cu" "F.Mask" "F.Paste"'):
+def _pad(num, x, y, w, h, ratio=0.0, layers='"F.Cu" "F.Mask" "F.Paste"', mask=None):
     shape = f"roundrect (at {n(x)} {n(y)}) (size {n(w)} {n(h)}) (roundrect_rratio {ratio:.6g})" if ratio else f"rect (at {n(x)} {n(y)}) (size {n(w)} {n(h)})"
-    return f"(pad {q(num)} smd {shape} (layers {layers}))"
+    return f"(pad {q(num)} smd {shape} (layers {layers}){'' if mask is None else f' (solder_mask_margin {n(mask)})'})"
+
+
+def finish_value(data, quantity):
+    """The size to draw of a finish row (eda.kicad.FINISH, land_<quantity>): its typ, else the one limit printed (0.07 MAX); None without a row."""
+    row = kicad.finish_rows(data).get(quantity)
+    if row is None:
+        return None
+    for k in ("typ", "max", "min"):
+        if k in row:
+            return float(row[k])
+    raise ValueError(f"land_{quantity} has no value")
+
+
+def paste_windows(data, x, y):
+    """[(x, y, w, h, corner radius)] of the paste apertures over an exposed pad centred at (x, y), from the land_paste_ep_* rows; None without them."""
+    count = finish_value(data, "paste_ep_n")
+    if count is None:
+        return None
+    w, h, r = finish_value(data, "paste_ep_w"), finish_value(data, "paste_ep_l"), finish_value(data, "paste_ep_radius") or 0.0
+    if w is None or h is None:
+        raise ValueError("land_paste_ep_n needs land_paste_ep_w and land_paste_ep_l")
+    if count == 1:
+        return [(x, y, w, h, r)]
+    if count == 4:
+        ox, oy = finish_value(data, "paste_ep_x"), finish_value(data, "paste_ep_y")
+        if ox is None or oy is None:
+            raise ValueError("four paste apertures need land_paste_ep_x and land_paste_ep_y")
+        return [(x + sx * ox, y + sy * oy, w, h, r) for sy in (-1, 1) for sx in (-1, 1)]
+    raise ValueError(f"{count:g} paste apertures over the exposed pad: eda.libdraw draws 1 or 4")
 
 
 def _snap(v):
@@ -615,19 +644,28 @@ def footprint_text(folder, data):
     leads = [p for i, p in enumerate(pads) if i not in eps]
     mask = [Land({**data, "land": {"ep_w": f"land_ep_mask_{k}"}}) for k in "wl"] if "land_ep_mask_w" in data["param"] else None
     ti = "ti.com" in info.get("datasheet_url", "")
+    lead_r, ep_r, clear = finish_value(data, "pad_radius"), finish_value(data, "ep_radius"), finish_value(data, "mask_clear")
+    if lead_r is None and ti:
+        lead_r = TI_RADIUS
     out = []
     for i, (num, x, y, w, h) in enumerate(pads):
         ep = i in eps
-        out.append(_pad(num, x, y, w, h, 0 if ep else (TI_RADIUS / min(w, h) if ti else 0),
-                        '"F.Cu"' if ep and mask else '"F.Cu" "F.Mask"' if ep else '"F.Cu" "F.Mask" "F.Paste"'))
+        r = ep_r if ep else lead_r
+        out.append(_pad(num, x, y, w, h, r / min(w, h) if r else 0,
+                        '"F.Cu"' if ep and mask else '"F.Cu" "F.Mask"' if ep else '"F.Cu" "F.Mask" "F.Paste"', clear))
         if ep:
             if mask:                                       # copper larger than the opening in the solder mask
-                w, h = mask[0]("ep_w"), mask[1]("ep_w")
-                out.append(_pad("", x, y, w, h, layers='"F.Mask"'))
-            if any(q is not pads[i] and abs(q[1] - x) < w / 2 and abs(q[2] - y) < h / 2 for q in pads):
-                w, x = w - 2 * TAB_LEAD, x - TAB_LEAD      # a tab: its leads have their own paste
-            k = math.sqrt(PASTE_SHARE) / PASTE_WINDOWS
-            out += [_pad("", x + sx * w / 4, y + sy * h / 4, _snap(w * k), _snap(h * k), layers='"F.Paste"') for sx in (-1, 1) for sy in (-1, 1)]
+                mw, mh = mask[0]("ep_w"), mask[1]("ep_w")
+                out.append(_pad("", x, y, mw, mh, layers='"F.Mask"', mask=None if clear is None else 0))
+            windows = paste_windows(data, x, y)
+            if windows is None:                            # DESIGN CHOICE: no stencil printed: PASTE_WINDOWS x PASTE_WINDOWS over PASTE_SHARE
+                if mask:
+                    w, h = mw, mh                          # of the opening in the solder mask
+                if any(q is not pads[i] and abs(q[1] - x) < w / 2 and abs(q[2] - y) < h / 2 for q in pads):
+                    w, x = w - 2 * TAB_LEAD, x - TAB_LEAD      # a tab: its leads have their own paste
+                k = math.sqrt(PASTE_SHARE) / PASTE_WINDOWS
+                windows = [(x + sx * w / 4, y + sy * h / 4, _snap(w * k), _snap(h * k), 0) for sx in (-1, 1) for sy in (-1, 1)]
+            out += [_pad("", wx, wy, ww, wh, r / min(ww, wh) if r else 0, layers='"F.Paste"') for wx, wy, ww, wh, r in windows]
     bx, by = body[0] / 2, body[1] / 2
     px, py = max(abs(x) + w / 2 for _, x, y, w, h in leads), max(abs(y) + h / 2 for _, x, y, w, h in leads)
     cathode = next((str(p["number"]) for p in data["pin"] if len(pads) == 2 and p["name"] in ("K", "C") and "diode" in info.get("category", "")), None)
@@ -771,6 +809,11 @@ def compare(new, old, tol=kicad.DEFAULT_TOL_MM):
         a, b = sets[0].get(num, []), sets[1].get(num, [])
         if len(a) != len(b) or any(abs(u - v) > tol + 1e-6 for p, r in zip(a, b) for u, v in zip(p, r)):
             out.append(f"pad {num}: {show(a)} | was {show(b)}")
+    done = [kicad.finish(f) for f in (new, old)]              # corner radii, solder mask margin, paste over the exposed pad
+    for k in kicad.FINISH:
+        a, b = done[0].get(k), done[1].get(k)
+        if a != b and not (isinstance(a, float) and isinstance(b, float) and abs(a - b) <= tol + 1e-6):
+            out.append(f"{k}: {a if a is not None else 'none'} | was {b if b is not None else 'none'}")
     return out
 
 

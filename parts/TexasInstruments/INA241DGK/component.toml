@@ -976,3 +976,23 @@ origin     = "script"
 draw   = "gullwing"
 length = "lead_span"
 width  = "body_l"
+
+[param.land_mask_clear]
+name       = "Solder mask opening beyond the pad copper, all around"
+kind       = "mechanical"
+scope      = "na"
+max        = 0.05
+unit       = "mm"
+conditions = "Non solder mask defined (preferred), all around"
+cite       = "DS PDF p.42, Example Board Layout DGK0008A, Solder Mask Details, 0.05 MAX"
+origin     = "script"
+
+[param.land_pad_radius]
+name       = "Land pad corner radius (lead pads)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.05
+unit       = "mm"
+conditions = "Example board layout, land pattern example, lead pads"
+cite       = "DS PDF p.42, Example Board Layout DGK0008A, Land Pattern Example, (R0.05) TYP"
+origin     = "script"

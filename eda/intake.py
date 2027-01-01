@@ -489,7 +489,7 @@ def save_queue(value, queue, root=ROOT):
 def fill(value, dry=False, root=ROOT):
     """(lines, questions) after writing what the scripts can settle."""
     from . import step
-    from .extract import land, pins, sibling
+    from .extract import land, landfinish, pins, sibling
     folder = find(value)[0]
     toml = folder / "component.toml"
     data = read_toml(toml)
@@ -543,6 +543,10 @@ def fill(value, dry=False, root=ROOT):
         if "PDF p." not in q["why"]:                       # nothing to read here: the maker has a document of the package
             q["why"] += ELSEWHERE.format(value)
     lines.append(f"land | {len(keys)} rows | {'; '.join(q['why'] for q in more) or 'map written' if keys or more else 'map already there'}")
+    ask += more
+    fin, fkeys, more = landfinish.propose(data, str(pdf), others)
+    block += fin
+    lines.append(f"land finish | {len(fkeys)} rows | " + (", ".join(fkeys) or "nothing new") + (f"; {len(more)} need judgement" if more else ""))
     ask += more
     if new or block:
         if not text.endswith("\n"):

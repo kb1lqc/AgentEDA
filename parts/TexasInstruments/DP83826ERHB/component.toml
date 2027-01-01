@@ -2529,7 +2529,7 @@ scope      = "na"
 typ        = 4.8
 unit       = "mm"
 conditions = ""
-cite       = "DS PDF p.112, Example Board Layout RHB0032M, Land Pattern Example, (4.8), both directions"
+cite       = "DS PDF p.112, Example Board Layout RHB0032M, Land Pattern Example, (4.8)"
 
 [param.data_rate]
 name       = "Ethernet data rate"
@@ -2548,7 +2548,7 @@ scope      = "na"
 typ        = 2.1
 unit       = "mm"
 conditions = ""
-cite       = "DS PDF p.112, Example Board Layout RHB0032M, Land Pattern Example, (square 2.1)"
+cite       = "DS PDF p.112, Example Board Layout RHB0032M, Land Pattern Example, square, (2.1)"
 
 [param.lead_w]
 name       = "Terminal width"
@@ -2586,3 +2586,93 @@ ep_l = "ep_size"
 
 [pins]
 reviewed = "kb1lqc 2027-01-01 938b84a5ced4"
+
+[param.land_mask_clear]
+name       = "Solder mask opening beyond the pad copper, all around"
+kind       = "mechanical"
+scope      = "na"
+max        = 0.07
+unit       = "mm"
+conditions = "Non solder mask defined (preferred), all around"
+cite       = "DS PDF p.112, Example Board Layout RHB0032M, Solder Mask Details, 0.07 MAX"
+origin     = "script"
+
+[param.land_pad_radius]
+name       = "Land pad corner radius (lead pads)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.05
+unit       = "mm"
+conditions = "Example board layout, land pattern example, lead pads"
+cite       = "DS PDF p.112, Example Board Layout RHB0032M, Land Pattern Example, (R0.05) TYP"
+origin     = "script"
+
+[param.land_ep_radius]
+name       = "Exposed pad corner radius"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.05
+unit       = "mm"
+conditions = "Example board layout, land pattern example, exposed pad"
+cite       = "DS PDF p.112, Example Board Layout RHB0032M, Land Pattern Example, (R0.05) TYP"
+origin     = "script"
+
+[param.land_paste_ep_n]
+name       = "Exposed pad paste apertures"
+kind       = "mechanical"
+scope      = "na"
+typ        = 4
+unit       = ""
+conditions = "Example stencil design, exposed pad, 80% printed coverage by area"
+cite       = "DS PDF p.113, Example Stencil Design RHB0032M, Solder Paste Example, 4X multiplier"
+origin     = "script"
+
+[param.land_paste_ep_w]
+name       = "Exposed pad paste aperture, along x"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.94
+unit       = "mm"
+conditions = "Example stencil design, exposed pad, 80% printed coverage by area"
+cite       = "DS PDF p.113, Example Stencil Design RHB0032M, Solder Paste Example, 4X (0.94)"
+origin     = "script"
+
+[param.land_paste_ep_l]
+name       = "Exposed pad paste aperture, along y"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.94
+unit       = "mm"
+conditions = "Example stencil design, exposed pad, 80% printed coverage by area"
+cite       = "DS PDF p.113, Example Stencil Design RHB0032M, Solder Paste Example, 4X (0.94)"
+origin     = "script"
+
+[param.land_paste_ep_x]
+name       = "Exposed pad paste aperture centre from the pad centre, along x"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.57
+unit       = "mm"
+conditions = "Example stencil design, exposed pad, 80% printed coverage by area"
+cite       = "DS PDF p.113, Example Stencil Design RHB0032M, Solder Paste Example, 2X (0.57)"
+origin     = "script"
+
+[param.land_paste_ep_y]
+name       = "Exposed pad paste aperture centre from the pad centre, along y"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.57
+unit       = "mm"
+conditions = "Example stencil design, exposed pad, 80% printed coverage by area"
+cite       = "DS PDF p.113, Example Stencil Design RHB0032M, Solder Paste Example, (0.57)"
+origin     = "script"
+
+[param.land_paste_ep_radius]
+name       = "Exposed pad paste aperture corner radius"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.05
+unit       = "mm"
+conditions = "Example stencil design, exposed pad, 80% printed coverage by area"
+cite       = "DS PDF p.113, Example Stencil Design RHB0032M, Solder Paste Example, (R0.05) TYP"
+origin     = "script"

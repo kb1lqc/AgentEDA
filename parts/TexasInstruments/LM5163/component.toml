@@ -993,3 +993,23 @@ unit       = "mm"
 conditions = ""
 cite       = "DS PDF p.36, Package Outline DDA0008B, 2.71 / 2.11"
 origin     = "script"
+
+[param.land_mask_clear]
+name       = "Solder mask opening beyond the pad copper, all around"
+kind       = "mechanical"
+scope      = "na"
+max        = 0.07
+unit       = "mm"
+conditions = "Non solder mask defined (preferred), all around"
+cite       = "DS PDF p.37, Example Board Layout DDA0008B, Solder Mask Details, 0.07 MAX"
+origin     = "script"
+
+[param.land_pad_radius]
+name       = "Land pad corner radius (lead pads)"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.05
+unit       = "mm"
+conditions = "Example board layout, land pattern example, lead pads"
+cite       = "DS PDF p.37, Example Board Layout DDA0008B, Land Pattern Example, (R0.05) TYP"
+origin     = "script"

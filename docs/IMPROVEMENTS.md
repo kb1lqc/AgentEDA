@@ -71,7 +71,10 @@ is deleted when it is done or declined. Numbers come from the script or page nam
 29. **Formula cells come out garbled on review sheets.** The PDF text layer splits a subscript off its letter, so STM32H723ZET6:io_vil_boot0_max (printed
     "0.19VDD+0.1") showed in the sheet's datasheet column as "0.19V +0.1 DD (2)". A text row (a printed formula) could be matched and shown after joining a
     one- or two-letter subscript run back onto the letter before it, with the footnote mark kept apart.
-30. **Callout table misses callouts of TI land drawings.** On DP83826ERHB (RHB0032M, DS PDF p.112) the footprint sheet's callout table lists only the left-half callouts and
-    one `(4.8)` as not compared, though `land_row_span` checks 4.8. It leaves out `(□2.1)` (checked as `land_ep`), `(R0.05) TYP` (ours 0.05, from roundrect_rratio 0.2),
-    the second `(4.8)`, `2X (0.8)` and `(Ø0.2) VIA TYP` (optional thermal vias, note 5; we draw none) and the `0.07` solder mask callouts. The close-up also crops off the
-    right and lower half of the drawing. The callout reader should take the whole drawing and map `(4.8)` to row_span, `(□n)` to the exposed pad and `(Rn) TYP` to the pad radius.
+30. **Land pattern finish: what is left (2027-01-01).** `eda.extract.landfinish` now reads TI's corner radius, solder mask clearance and stencil
+    apertures, `eda.libdraw` draws them and the footprint sheet compares every callout of the land and stencil pages. Still open:
+    LM656x5-Q1's footprint is a pcbnew file that the script cannot draw (corner pads, "[land] has no pitch"), so its `0.07 MAX` mask row was not written;
+    LM5163 and XTR111AIDGQ draw their PowerPAD exposed pad with other corners and their stencil apertures not in a colour of their own (questions);
+    LM5164, LM5164-Q1 and THVD1452D print (R0.05) TYP on pads the reader cannot measure, so their radius stays eda.libdraw's TI default; LM5163-Q1's
+    datasheet has no land drawing. Parts of other makers get no mask margin unless their datasheet prints one: the engineer decides whether a library
+    default should stand in. The optional thermal vias of a TI drawing (`(Ø0.2) VIA TYP`, note 5) are not drawn; their number is not in the PDF's text.

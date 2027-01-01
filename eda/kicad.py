@@ -279,6 +279,109 @@ def pad_radii(path):
     return out
 
 
+# The finish of a land pattern (eda.extract.landfinish): rows read by their keys, land_<quantity>, no [land] map entry.
+# pad_radius, ep_radius: corner radius of the lead pads and of the exposed pad; mask_clear: the solder mask opening beyond the copper
+# of every numbered pad (its solder_mask_margin; a footprint without one leaves it to the board); paste_ep_*: the paste apertures
+# over the exposed pad (count, size, centre from the pad's centre, corner radius).
+FINISH = ("pad_radius", "ep_radius", "mask_clear", "paste_ep_n", "paste_ep_w", "paste_ep_l", "paste_ep_x", "paste_ep_y", "paste_ep_radius")
+FINISH_UNITLESS = ("paste_ep_n",)
+
+
+def _pad_sexpr(pad):
+    """(number, x, y, w, h, shape, corner radius, layers, solder_mask_margin or None) of one pad s-expression (rotation 90/270 swaps the size)."""
+    at = next((c for c in pad if isinstance(c, list) and c and c[0] == "at"), None)
+    size = next((c for c in pad if isinstance(c, list) and c and c[0] == "size"), None)
+    if not at or not size or len(at) < 3 or len(size) < 3:
+        return None
+    w, h = float(size[1]), float(size[2])
+    if len(at) > 3 and abs(float(at[3]) % 180 - 90) < 1:
+        w, h = h, w
+    shape = pad[3] if len(pad) > 3 else ""
+    short = min(w, h)
+    ratio = next((float(c[1]) for c in pad if isinstance(c, list) and c and c[0] == "roundrect_rratio"), 0.25)
+    r = round(ratio * short, 6) if shape == "roundrect" else short / 2 if shape in ("circle", "oval") else 0.0
+    layers = next((tuple(c[1:]) for c in pad if isinstance(c, list) and c and c[0] == "layers"), ())
+    margin = next((float(c[1]) for c in pad if isinstance(c, list) and c and c[0] == "solder_mask_margin"), None)
+    return (pad[1], float(at[1]), float(at[2]), w, h, shape, r, layers, margin)
+
+
+def finish(path):
+    """{quantity of FINISH: value} measured on a footprint: a value where every pad of its kind agrees, a sorted tuple where they do not,
+    absent where there is nothing to measure (no exposed pad, no mask margin on any pad)."""
+    try:
+        every = [p for p in (_pad_sexpr(pad) for pad in find_all(read(path), "pad")) if p]
+    except (IndexError, ValueError):                       # no footprint in the file
+        return {}
+    numbered = [p for p in every if p[0] != ""]
+    if not numbered:
+        return {}
+    med = statistics.median(p[3] * p[4] for p in numbered)
+    big = [p for p in numbered if p[3] * p[4] >= EP_AREA_RATIO * med and len(numbered) > 4]
+    ep = big[0] if len(big) == 1 else None
+    leads = [p for p in numbered if p is not ep]
+
+    def one(values):
+        vs = sorted({round(v, 4) for v in values})
+        return vs[0] if len(vs) == 1 else tuple(vs)
+
+    out = {"pad_radius": one(p[6] for p in leads)}
+    margins = [p[8] for p in numbered]
+    if any(m is not None for m in margins):
+        out["mask_clear"] = "not on every pad" if None in margins else one(margins)
+    if ep:
+        out["ep_radius"] = round(ep[6], 4)
+        inside = [p for p in every if p[0] == "" and "F.Paste" in p[7] and "F.Cu" not in p[7]
+                  and abs(p[1] - ep[1]) < ep[3] / 2 and abs(p[2] - ep[2]) < ep[4] / 2]
+        if "F.Paste" in ep[7]:
+            inside.append(ep)
+        if inside:
+            out.update({"paste_ep_n": len(inside), "paste_ep_w": one(p[3] for p in inside), "paste_ep_l": one(p[4] for p in inside),
+                        "paste_ep_x": one(abs(p[1] - ep[1]) for p in inside), "paste_ep_y": one(abs(p[2] - ep[2]) for p in inside),
+                        "paste_ep_radius": one(p[6] for p in inside)})
+    return out
+
+
+def paste_pads(path):
+    """[(x, y, w, h, corner radius)] of the pads that are paste apertures of their own (unnumbered, F.Paste without copper)."""
+    every = [p for p in (_pad_sexpr(pad) for pad in find_all(read(path), "pad")) if p]
+    return [(p[1], p[2], p[3], p[4], p[6]) for p in every if p[0] == "" and "F.Paste" in p[7] and "F.Cu" not in p[7]]
+
+
+def finish_rows(data):
+    """{quantity: row} of the finish rows a part has (land_<quantity>)."""
+    params = data.get("param") or {}
+    return {q: params[f"land_{q}"] for q in FINISH if isinstance(params.get(f"land_{q}"), dict)}
+
+
+def _finish_passes(row, got, tol):
+    """(ok, wanted text) for a finish row, which may print one limit only (0.07 MAX)."""
+    if not isinstance(got, (int, float)):
+        return False, _finish_want(row, tol)
+    if "typ" in row or ("min" in row and "max" in row):
+        return _passes(row, got, tol)
+    if "max" in row:
+        return got <= float(row["max"]) + _EPS, f"{float(row['max']):g} max"
+    return got >= float(row["min"]) - _EPS, f"{float(row['min']):g} min"
+
+
+def _finish_want(row, tol):
+    if "typ" in row:
+        return f"{float(row['typ']):g} +/- {tol:g}"
+    if "min" in row and "max" in row:
+        return f"{float(row['min']):g} to {float(row['max']):g}"
+    return f"{float(row['max']):g} max" if "max" in row else f"{float(row['min']):g} min"
+
+
+def finish_table(path, data, tol=DEFAULT_TOL_MM):
+    """[(quantity, row key, datasheet text, footprint value or None, OK | DIFF)] for every finish row of the part."""
+    got = finish(path) if Path(path).is_file() else {}
+    out = []
+    for q, row in finish_rows(data).items():
+        ok, want = _finish_passes(row, got.get(q), 0 if q in FINISH_UNITLESS else tol)
+        out.append((q, f"land_{q}", want, got.get(q), "OK" if ok else "DIFF"))
+    return out
+
+
 def _circle_radius(a, b, c):
     """Radius of the circle through three points, None when they are on a line."""
     ab, bc, ca = math.dist(a, b), math.dist(b, c), math.dist(c, a)
@@ -638,6 +741,9 @@ def land_table(folder, data):
             wants.append(want)
             ok = ok and good
         out.append((q, keys, "; ".join(wants) or "-", got, ("OK" if ok else "DIFF") if keys else "-"))
+    for q, key, want, got, verdict in finish_table(fp, data, tol):
+        shown = got if isinstance(got, (int, float, str)) or got is None else ", ".join(f"{v:g}" for v in got)
+        out.append((q, [key], want, shown, verdict))
     return out
 
 
@@ -836,6 +942,10 @@ def land_check(folder, data):
             ok, want = _passes(params[k], dims["corner_leg"], tol)
             if not ok:
                 diffs.append(f"corner_leg ({k}): datasheet {want}, footprint {dims['corner_leg']:g}")
+    for q, key, want, got, verdict in finish_table(fp, data, tol):
+        if verdict != "OK":
+            shown = "none" if got is None else got if isinstance(got, str) else ", ".join(f"{v:g}" for v in got) if isinstance(got, tuple) else f"{got:g}"
+            diffs.append(f"{q} ({key}): datasheet {want}, footprint {shown}")
     if diffs:
         return DIFF, diffs
     return VERIFIED, [f"note: position without a pad, {e}" for e in dims.get("empty", [])]

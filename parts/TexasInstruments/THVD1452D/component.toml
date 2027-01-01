@@ -1031,3 +1031,13 @@ unit       = "mm"
 conditions = ""
 cite       = "DS PDF p.45, Package Outline D0014A, 0.25 / 0.10"
 origin     = "script"
+
+[param.land_mask_clear]
+name       = "Solder mask opening beyond the pad copper, all around"
+kind       = "mechanical"
+scope      = "na"
+max        = 0.07
+unit       = "mm"
+conditions = "Non solder mask defined (preferred), all around"
+cite       = "DS PDF p.46, Example Board Layout D0014A, Solder Mask Details, 0.07 MAX"
+origin     = "script"

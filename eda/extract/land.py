@@ -43,29 +43,37 @@ def drawings(pdf):
         if y is None:
             continue
         codes = {c for ln in lines for c in CODE.findall(ln["text"])}
-        dims = []
-        for ln in lines:
-            if ln["ymid"] > y:
-                break
-            ws = sorted(ln["words"], key=lambda w: w[0])
-            for i, w in enumerate(ws):
-                text, box = w[4], w
-                if text == "(" and i + 1 < len(ws) and ws[i + 1][0] - w[2] < 12:
-                    continue                               # '( 2.1)', with a square sign between
-                if i and ws[i - 1][4] == "(" and w[0] - ws[i - 1][2] < 12:
-                    text = "(" + text
-                if re.fullmatch(r"\d+X", text) and i + 1 < len(ws) and ws[i + 1][0] - w[2] < 8:
-                    continue
-                if i and re.fullmatch(r"\d+X", ws[i - 1][4]) and w[0] - ws[i - 1][2] < 8:
-                    text = ws[i - 1][4] + " " + text
-                if re.fullmatch(r"\(\d*\.\d+", w[4]) and i + 1 < len(ws) and ws[i + 1][4] == ")" and ws[i + 1][0] - w[2] < 8:
-                    text += ")"                            # '(.061 )'
-                m = DIM.match(text)
-                if m:
-                    dims.append((int(m[1]) if m[1] else None, float(m[2]), box))
+        dims = dims_above(lines, y)
         dims = millimetres(dims, [w for ln in lines if ln["ymid"] <= y for w in ln["words"]]) or dims
         out.append({"page": pn, "printed": printed.get(pn), "code": min(codes) if len(codes) == 1 else None, "dims": dims, "title_y": y})
     return out
+
+
+def dims_above(lines, y):
+    """[(count or None, value, word box)] of the dimensions printed above y: "NX (a)", "(a)", "( a)" with a sign between."""
+    dims = []
+    for ln in lines:
+        if ln["ymid"] > y:
+            break
+        ws = sorted(ln["words"], key=lambda w: w[0])
+        for i, w in enumerate(ws):
+            text, box = w[4], w
+            if text == "(" and i + 1 < len(ws) and ws[i + 1][0] - w[2] < 12:
+                continue                               # '( 2.1)', with a square sign between
+            if i and ws[i - 1][4] == "(" and w[0] - ws[i - 1][2] < 12:
+                text = "(" + text
+                if i > 1 and re.fullmatch(r"\d+X", ws[i - 2][4]) and ws[i - 1][0] - ws[i - 2][2] < 12:
+                    text = ws[i - 2][4] + " " + text           # '4X ( 0.94)'
+            if re.fullmatch(r"\d+X", text) and i + 1 < len(ws) and ws[i + 1][0] - w[2] < 8:
+                continue
+            if i and re.fullmatch(r"\d+X", ws[i - 1][4]) and w[0] - ws[i - 1][2] < 8:
+                text = ws[i - 1][4] + " " + text
+            if re.fullmatch(r"\(\d*\.\d+", w[4]) and i + 1 < len(ws) and ws[i + 1][4] == ")" and ws[i + 1][0] - w[2] < 8:
+                text += ")"                            # '(.061 )'
+            m = DIM.match(text)
+            if m:
+                dims.append((int(m[1]) if m[1] else None, float(m[2]), box))
+    return dims
 
 
 def millimetres(dims, words):
