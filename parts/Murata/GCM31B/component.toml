@@ -627,3 +627,6 @@ length      = "length_c0g"
 width       = "width_c0g"
 thickness_t = "thickness_t_c0g"
 dim_e       = "dim_e_c0g"
+
+[pins]
+reviewed = "kb1lqc 2027-01-01 b78130ca19ed"
