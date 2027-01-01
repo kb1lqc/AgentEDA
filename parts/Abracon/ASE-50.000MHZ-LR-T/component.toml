@@ -93,6 +93,7 @@ conditions = "25 degC, first year"
 cite       = "DS p.2, Key Electrical Specifications (continued), Aging at 25degC (first year)"
 
 [param.vdd_rec]
+reviewed = "kb1lqc 2027-01-01 a02229aa4928"
 name       = "Supply voltage"
 kind       = "rec_op"
 scope      = "na"
@@ -128,6 +129,7 @@ conditions = "at 1/2 Vdd, 0.5 to 80.0 MHz"
 cite       = "DS p.1, Key Electrical Specifications, Symmetry @ 1/2Vdd, 0.5 ~ 80.0MHz"
 
 [param.t_edge]
+reviewed = "kb1lqc 2027-01-01 9635db56b98e"
 name       = "Rise and fall time"
 kind       = "electrical"
 scope      = "na"
@@ -176,6 +178,7 @@ conditions = "40.01 to 60.0 MHz"
 cite       = "DS p.1, Key Electrical Specifications, Start-up Time, 40.01 ~ 60.0 MHz"
 
 [param.jitter_rms]
+reviewed = "kb1lqc 2027-01-01 abf6079507d7"
 name       = "RMS jitter"
 kind       = "electrical"
 scope      = "na"
