@@ -402,3 +402,6 @@ pad_l     = "land_c"
 
 [model]
 draw = "chip_resistor"
+
+[pins]
+reviewed = "kb1lqc 2027-01-01 cc2c2093ccd6"

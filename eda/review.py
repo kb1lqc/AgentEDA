@@ -1946,10 +1946,12 @@ def due_rows(folders, scores):
 
 
 def batches_of(refs):
-    """The due rows of one part as review batches: pins alone, footprint alone, then rows up to PER_SHEET."""
-    alone = [[r] for r in refs if r.partition(":")[2] in ("pins", "footprint")]
+    """The due rows of one part as review batches: the first has the pins, the footprint and up to PER_SHEET rows, so one
+    look and one answer cover the whole part; rows beyond go PER_SHEET at a time."""
+    whole = [r for r in refs if r.partition(":")[2] in ("pins", "footprint")]
     rows = [r for r in refs if r.partition(":")[2] not in ("pins", "footprint")]
-    return alone + [rows[i:i + PER_SHEET] for i in range(0, len(rows), PER_SHEET)]
+    first = whole + rows[:PER_SHEET]
+    return ([first] if first else []) + [rows[i:i + PER_SHEET] for i in range(PER_SHEET, len(rows), PER_SHEET)]
 
 
 REQS_PER_BATCH = 5

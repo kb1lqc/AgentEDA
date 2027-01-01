@@ -334,11 +334,12 @@ record a URL that serves the same file (a distributor's copy whose sha256 matche
 
 **The next batch.** `.venv/bin/python -m eda.review next` reads `docs/review_queue.toml` (`who`, then `[[item]]` with `part = "<Value>"` or
 `block = "<Block>"`, optional `raise = [...]`; written only on the engineer's word) and prints the first item with anything due: a part's
-pins, then footprint, then rows an analysis uses, up to six; a block's parts one at a time, then its requirements, five at a time:
+pins, footprint and rows an analysis uses, up to six, in one batch (one look and one answer for the whole part; more rows follow six at a
+time); a block's parts one at a time, then its requirements, five at a time:
 ```
 next: item 1 of 5, part GCM32E (who: kb1lqc)
-batch: GCM32E:pins
-show: .venv/bin/python -m eda.review sheet GCM32E:pins
+batch: GCM32E:pins GCM32E:footprint GCM32E:rated_v
+show: .venv/bin/python -m eda.review sheet GCM32E:pins GCM32E:footprint GCM32E:rated_v
 left in the queue: 179 rows, 105 requirements
 ```
 The item's `raise` lines are printed with every batch of that item; `first: .venv/bin/python -m eda.fetch <Value> ...` when a PDF is missing.

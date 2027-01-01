@@ -520,16 +520,15 @@ def fake_rows(monkeypatch, tmp_path, refs):
     monkeypatch.setattr(review.F, "needs", lambda folder: [])
 
 
-def test_next_gives_pins_then_footprint_then_six_rows(tmp_path, monkeypatch, capsys):
+def test_next_gives_the_whole_part_then_six_rows_at_a_time(tmp_path, monkeypatch, capsys):
     queue(tmp_path, monkeypatch, 'who = "me"\n[[item]]\npart = "A"\n[[item]]\npart = "B"\n')
     refs = ["B:footprint", "B:pins"] + [f"B:r{i}" for i in range(8)]
     fake_rows(monkeypatch, tmp_path, refs)
     assert review.cmd_next([]) == 0
     out = capsys.readouterr().out
-    assert "item 2 of 2, part B (who: me)" in out and "batch: B:pins\n" in out
+    assert "item 2 of 2, part B (who: me)" in out and "batch: B:pins B:footprint B:r0 B:r1 B:r2 B:r3 B:r4 B:r5\n" in out
     assert "left in the queue: 10 rows, 0 requirements" in out
-    assert review.batches_of(review.due_rows([tmp_path / "B"], {}))[1:] == [
-        ["B:footprint"], [f"B:r{i}" for i in range(6)], ["B:r6", "B:r7"]]
+    assert review.batches_of(review.due_rows([tmp_path / "B"], {}))[1:] == [["B:r6", "B:r7"]]
 
 
 def test_next_takes_a_blocks_parts_before_its_requirements(tmp_path, monkeypatch, capsys):
