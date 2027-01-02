@@ -569,6 +569,7 @@ note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the
 unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
 
 [param.soa_tc125_100us_80v]
+reviewed = "kb1lqc 2027-01-02 04e18aa1d3ee"
 name       = "Drain current limit, SOA, TC = 125 degC, tp = 100 us, VDS = 80 V (curve)"
 symbol     = "ID"
 kind       = "electrical"
@@ -634,6 +635,7 @@ note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the
 unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
 
 [param.soa_tc125_10ms_12v]
+reviewed = "kb1lqc 2027-01-02 967f89ec0020"
 name       = "Drain current limit, SOA, TC = 125 degC, tp = 10 ms, VDS = 12 V (curve)"
 symbol     = "ID"
 kind       = "electrical"
@@ -647,6 +649,7 @@ note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the
 unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
 
 [param.soa_tc125_10ms_20v]
+reviewed = "kb1lqc 2027-01-02 932ff0048333"
 name       = "Drain current limit, SOA, TC = 125 degC, tp = 10 ms, VDS = 20 V (curve)"
 symbol     = "ID"
 kind       = "electrical"
@@ -660,6 +663,7 @@ note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the
 unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
 
 [param.soa_tc125_10ms_40v]
+reviewed = "kb1lqc 2027-01-02 4ee49d9ecf20"
 name       = "Drain current limit, SOA, TC = 125 degC, tp = 10 ms, VDS = 40 V (curve)"
 symbol     = "ID"
 kind       = "electrical"
@@ -673,6 +677,7 @@ note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the
 unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
 
 [param.soa_tc125_10ms_50v]
+reviewed = "kb1lqc 2027-01-02 18432b4577ed"
 name       = "Drain current limit, SOA, TC = 125 degC, tp = 10 ms, VDS = 50 V (curve)"
 symbol     = "ID"
 kind       = "electrical"
@@ -686,6 +691,7 @@ note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the
 unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
 
 [param.soa_tc125_10ms_80v]
+reviewed = "kb1lqc 2027-01-02 e102a12d2afa"
 name       = "Drain current limit, SOA, TC = 125 degC, tp = 10 ms, VDS = 80 V (curve)"
 symbol     = "ID"
 kind       = "electrical"
