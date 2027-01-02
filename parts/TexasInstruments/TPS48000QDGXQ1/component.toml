@@ -510,6 +510,7 @@ note       = "Open-drain output of the part; the pull-up rail is set by the modu
 check_pins = ["FLT"]  # open drain: the circuit's pull-up rail sets the high level (DS p.3 Table 4-1)
 
 [param.rec_cap_vs_src]
+reviewed = "kb1lqc 2027-01-02 75eeabbae68e"
 name       = "External capacitor, VS and SRC to GND"
 symbol     = "C"
 kind       = "rec_op"
@@ -522,6 +523,7 @@ note       = "Printed MIN 22 nF only."
 unchecked  = "Capacitance requirement, not a voltage check; owner: module"
 
 [param.rec_cap_bst_src]
+reviewed = "kb1lqc 2027-01-02 f63c6fcd8d3c"
 name       = "External capacitor, BST to SRC"
 symbol     = "C"
 kind       = "rec_op"
@@ -534,6 +536,7 @@ note       = "Printed MIN 0.1 uF only. Charge-pump capacitor (see also DS p.17-1
 unchecked  = "Capacitance requirement, not a voltage check; owner: module"
 
 [param.rec_tj]
+reviewed = "kb1lqc 2027-01-02 5a1bf6925eec"
 name       = "Operating junction temperature, Tj (recommended)"
 symbol     = "Tj"
 kind       = "rec_op"
@@ -547,6 +550,7 @@ note       = "Junction temperature. TJ = TA + P x RthJA; the module must check t
 unchecked  = "TJ rating; needs dissipation; owner: module"
 
 [param.ta_grade_1]
+reviewed = "kb1lqc 2027-01-02 7d81a34b5bc9"
 name       = "Operating ambient temperature range, grade 1"
 kind       = "rec_op"
 scope      = "na"
@@ -563,6 +567,7 @@ check_ambient = true
 # ---------------------------------------------------------------------------------------------------------------
 
 [param.rth_ja]
+reviewed = "kb1lqc 2027-01-02 171d21a6bde3"
 name       = "Junction-to-ambient thermal resistance, RthJA"
 symbol     = "RthJA"
 kind       = "thermal"
@@ -996,6 +1001,7 @@ conditions = "R(ISCP) = 140.5 kohm"
 cite       = "DS p.7, 5.5 Electrical Characteristics, Short Circuit Protection, V(SCP), R(ISCP) = 140.5 kohm"
 
 [param.v_scp_r28k]
+reviewed = "kb1lqc 2027-01-02 9d92fd535f82"
 name       = "SCP threshold, R(ISCP) = 28 kohm"
 symbol     = "V(SCP)"
 kind       = "electrical"
@@ -1171,6 +1177,7 @@ note       = "Printed TYP 32 only (a count, unitless)."
 # Input control, fault flags (INP, FLT, FLT_GD, CS_SEL)
 
 [param.r_flt_pd]
+reviewed = "kb1lqc 2027-01-02 95c8d80d7382"
 name       = "FLT, FLT_GD pull-down resistance"
 symbol     = "R(FLT), R(FLT_GD)"
 kind       = "electrical"
@@ -1194,6 +1201,7 @@ cite       = "DS p.7, 5.5 Electrical Characteristics, Input Control, I(FLT), I(F
 note       = "Printed MAX only (410 nA)."
 
 [param.v_inp_h]
+reviewed = "kb1lqc 2027-01-02 116836cf6c9c"
 name       = "INP input logic high level"
 symbol     = "V(INP_H)"
 kind       = "electrical"
@@ -1205,6 +1213,7 @@ cite       = "DS p.7, 5.5 Electrical Characteristics, Input Control, V(INP_H)"
 note       = "Printed MAX only."
 
 [param.v_inp_l]
+reviewed = "kb1lqc 2027-01-02 b283c8ef5462"
 name       = "INP input logic low level"
 symbol     = "V(INP_L)"
 kind       = "electrical"
@@ -1280,6 +1289,7 @@ cite       = "DS p.7, 5.6 Switching Characteristics, tPU(INP_H), CL = 47 nF"
 note       = "Printed MIN 0.32, MAX 1.68 us; no TYP."
 
 [param.t_pd_inp_l]
+reviewed = "kb1lqc 2027-01-02 06885968ae2a"
 name       = "INP turn-OFF propagation delay (to PD)"
 symbol     = "tPD(INP_L)"
 kind       = "electrical"
@@ -1328,6 +1338,7 @@ cite       = "DS p.7, 5.6 Switching Characteristics, tPD(OV_OFF), CL = 47 nF"
 note       = "Printed TYP 4.5, MAX 5.55 us; no MIN."
 
 [param.t_sc_hard]
+reviewed = "kb1lqc 2027-01-02 fb421a0d69de"
 name       = "Hard short-circuit protection propagation delay"
 symbol     = "tSC"
 kind       = "electrical"
