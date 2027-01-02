@@ -106,7 +106,7 @@ The {{t_off*1e6:.0f}} µs turn-off is a datasheet limit, specified with nothing 
 
 ## Cable Short
 
-**Requirements:** `SC-TRIP-MIN`, `ALERT-RUN`, `FAULT-FAR-I`, `FAULT-CS`
+**Requirements:** `CH-INDEPENDENT`, `FAULT-FAR-I`, `FAULT-CS`
 
 A short at the end of a 12 ft load cable, bus at {{design.vbus_hi_v:g}} V, channel already carrying {{design.i_design_a:g}} A **(E)**.
 
@@ -152,7 +152,7 @@ to {{design.cbus_esr_max_ohm*1e3:g}} mΩ, and strongest and weakest Q1. The wors
 Recharge current is highest with one other loaded channel, which then takes all of it. Q1 is hottest at {{l_hot:g}} µH, the longest on-time for which
 a weak Q1 is still held at its saturation current.
 
-**Do the other channels stay on?**
+**Do the other channels stay on?** (`CH-INDEPENDENT`)
 
 - Fast trip: {{design.i_design_a:g}} A load + {{i_other:.1f}} A recharge = {{i_peak_other:.1f}} A, below the lowest fast trip, {{trip_lo:.1f}} A.
 - Slow trip at 1 kHz or slower: the recharge averages {{avg_1k:.2f}} A over a {{w_1k_us:.0f}} µs conversion. {{design.i_design_a:g}} A plus that is below {{alert_lo:.2f}} A.

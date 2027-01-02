@@ -509,16 +509,21 @@ def req_ov_pin_vbus_hi():
                f1=RF, f2=RF, f3=RF, **LEAK)
 
 
-def req_sc_trip_min():
-    """The lowest fast trip against the design current plus the highest recharge current of a cable short elsewhere."""
-    return wca(lambda: I_TRIP[0] - (I_DES + fault_far_worst()["recharge"]), unit="A")
+def sc_trip_margin():
+    """The lowest fast trip against the design current plus the highest recharge current of a cable short elsewhere (A)."""
+    return I_TRIP[0] - (I_DES + fault_far_worst()["recharge"])
 
 
-def req_alert_run():
+def alert_margin():
     """The lowest ALERT trip against the design current plus the highest average recharge current over one shunt conversion, for
-    every telemetry setting up to 1 kHz (README.md gives the 5 kHz limit)."""
+    every telemetry setting up to 1 kHz (README.md gives the 5 kHz limit) (A)."""
     w = min(ina.param(f"tct_{RATES[k][0]}h_25c").typ / FOSC for k in ("r10", "r100", "r1000"))
-    return wca(lambda: I_ALERT[0] - (I_DES + recharge_avg(w)), unit="A")
+    return I_ALERT[0] - (I_DES + recharge_avg(w))
+
+
+def req_ch_independent():
+    """A cable short on another channel trips neither this channel's fast trip nor its ALERT: the smaller of the two margins."""
+    return wca(lambda: min(sc_trip_margin(), alert_margin()), unit="A")
 
 
 def shunt_pulse():
@@ -1019,11 +1024,11 @@ def fault_far_worst():
 
 @functools.cache
 def recharge_avg(window):
-    """ESTIMATE: highest average recharge current of another channel over one shunt conversion of `window` s, strongest FET and
-    shortest load lead."""
+    """ESTIMATE: highest average recharge current of another channel over one shunt conversion of `window` s, strongest FET,
+    worst over every load lead inductance in L_LOAD (the longest gives the most)."""
     g = (VBST_OFF.max, fet.param("vgs_th").min, fet.param("gfs").typ)
-    return max(fault_far(*g, L_LOAD[0], ls, cb, 0.0, n, cl, t_post=6e-4, window=window)["avg"]
-               for ls in L_SUP for cb in C_BUS for n, cl in OTHERS[1:])
+    return max(fault_far(*g, ll, ls, cb, 0.0, n, cl, t_post=6e-4, window=window)["avg"]
+               for ll in L_LOAD for ls in L_SUP for cb in C_BUS for n, cl in OTHERS[1:])
 
 
 @functools.cache

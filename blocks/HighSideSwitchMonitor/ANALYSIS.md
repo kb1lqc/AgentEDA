@@ -16,7 +16,7 @@ The math behind the numbers in the [README](README.md). [analysis.py](analysis.p
 | Fast trip | 36 to 54 A, within 4 µs | [Fast Trip](#fast-trip) |
 | Cable short, peak current | 140 A | [Cable Short](#cable-short) |
 | Other channels' recharge current | 26 A | [Cable Short](#cable-short) |
-| Load current that survives another channel's short at 5 kHz | 3.7 A | [Cable Short](#cable-short) |
+| Load current that survives another channel's short at 5 kHz | 2.1 A | [Cable Short](#cable-short) |
 | Cables shorter than 12 ft | Holds at 9 ft, not at 6 ft or 3 ft | [Cable Short](#cable-short) |
 | `BUS_IN` peak | 41.4 V | [BUS_IN Peak](#bus_in-peak) |
 | Q1 peak temperatures | 119 to 139 °C | [Q1 Temperature](#q1-temperature) |
@@ -107,7 +107,7 @@ The 4 µs turn-off is a datasheet limit, specified with nothing on the TMR pin.
 
 ## Cable Short
 
-**Requirements:** `SC-TRIP-MIN`, `ALERT-RUN`, `FAULT-FAR-I`, `FAULT-CS`
+**Requirements:** `CH-INDEPENDENT`, `FAULT-FAR-I`, `FAULT-CS`
 
 A short at the end of a 12 ft load cable, bus at 37.8 V, channel already carrying 6 A **(E)**.
 
@@ -153,11 +153,11 @@ to 30 mΩ, and strongest and weakest Q1. The worst result at each load cable ind
 Recharge current is highest with one other loaded channel, which then takes all of it. Q1 is hottest at 6.2 µH, the longest on-time for which
 a weak Q1 is still held at its saturation current.
 
-**Do the other channels stay on?**
+**Do the other channels stay on?** (`CH-INDEPENDENT`)
 
 - Fast trip: 6 A load + 26.1 A recharge = 32.1 A, below the lowest fast trip, 36.0 A.
-- Slow trip at 1 kHz or slower: the recharge averages 0.66 A over a 535 µs conversion. 6 A plus that is below 8.85 A.
-- Slow trip at 5 kHz: it averages 5.16 A over 83 µs, so the load must stay below 8.85 − 5.16 = **3.7 A**.
+- Slow trip at 1 kHz or slower: the recharge averages 0.86 A over a 535 µs conversion. 6 A plus that is below 8.85 A.
+- Slow trip at 5 kHz: it averages 6.75 A over 83 µs, so the load must stay below 8.85 − 6.75 = **2.1 A**.
 
 **Shorter cables.** Same model, with cable inductance and resistance scaled by length:
 
@@ -429,8 +429,7 @@ own model, inside the function. Statements are in [requirements.toml](requiremen
 |---|---|---|---|---|---|
 | `UVLO-RISE` | requirement | 10.6 V | 0.5489 V | corners of 6 | [Voltage Window](#voltage-window) |
 | `OV-RISE` | requirement | 37.8 V | 1.234 V | corners of 6 | [Voltage Window](#voltage-window) |
-| `SC-TRIP-MIN` | requirement | 0 A | 3.83 A | direct **(E)** | [Cable Short](#cable-short) |
-| `ALERT-RUN` | requirement | 0 A | 2.183 A | direct **(E)** | [Cable Short](#cable-short) |
+| `CH-INDEPENDENT` | requirement | 0 A | 1.985 A | direct **(E)** | [Cable Short](#cable-short) |
 | `TURNON-VMAX` | requirement | 39 V | 500 mV | direct **(E)** | [Soft Start](#soft-start) |
 | `TRIP-MAX` | requirement | 20 A | 8.845 A | direct | [Slow Trip](#slow-trip) |
 | `CUR-ERR-BOL` | requirement | 0.005 | 0.0001544 | direct | [Current Error](#current-error) |

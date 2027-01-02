@@ -9,7 +9,7 @@ power measurement over SPI. Both use the same shunt, R10.
 |---|---|
 | Bus voltage | {{design.vbus_lo_v:g}} to {{design.vbus_hi_v:g}} V |
 | Load current | {{design.i_design_a:g}} A |
-| Load cable assumed for short-circuit results | 12 ft or longer. See [Open Risks](#open-risks) |
+| Load cable assumed for short-circuit results | 12 ft of close wire pair to 15 ft of spread wires ({{design.l_load_lo_uh:g}} to {{design.l_load_hi_uh:g}} µH), for every cable-short result. See [Open Risks](#open-risks) |
 | Load capacitance, use limit | 0 to {{design.cload_f*1e6:g}} µF per channel, any ESR |
 | Slow trip, overload | {{alert_lo:.1f}} to {{alert_hi:.1f}} A, off within {{t_alert_run_ms:.1f}} ms **(E)** |
 | Fast trip, short circuit **(E)** | {{trip_lo:.0f}} to {{trip_hi:.0f}} A, off within {{t_off*1e6:.0f}} µs |
@@ -233,10 +233,11 @@ at the 10 Hz setting below, where noise is lowest.
   leaves `BUS_OUT` between the two, it does not latch, however long the fault lasts. When the bus returns, U1 turns Q1 on, cannot see a short during the ramp, and U2 is still at its slower telemetry
   setting. This is accepted: there is no hardware latch, so **firmware step 6 is required, not optional**.
 - **The bus alert has {{margin.BUS-UV-RUN:.1f}} V of room at the lowest bus.** Whether a cable short on another channel can pull `BUS_OUT` that low for a whole conversion is not analyzed.
-- **Load cable length: an assumption, not a hard limit.** The cable-short results assume at least 12 ft of closely spaced heavy
-  wire, estimated at {{design.l_load_lo_uh:g}} µH and {{design.r_load_lead_ohm*1e3:g}} mΩ. A shorter cable works normally, but a short at its far end is harsher.
+- **Load cable length: an assumption, not a hard limit.** Every cable-short result is analyzed from 12 ft of closely spaced heavy
+  wire ({{design.l_load_lo_uh:g}} µH, {{design.r_load_lead_ohm*1e3:g}} mΩ) to 15 ft of spread wires ({{design.l_load_hi_uh:g}} µH). A shorter cable works normally, but a short at its far end is harsher.
   They still hold at 9 ft. At 6 ft it can trip other channels, and at 3 ft the current into U2 through R13 passes its
-  {{limit.VBUS-NEG-I*1e3:g}} mA rating **(E)**.
+  {{limit.VBUS-NEG-I*1e3:g}} mA rating **(E)**. A cable with more inductance than 15 ft of spread wires is not analyzed either: the `BUS_IN` peak and the
+  recharge current into the other channels (`CH-INDEPENDENT`, the 5 kHz limit) both rise with it.
 - **The `BUS_IN` capacitors are not optional.** Without them the supply cable's inductance drives `BUS_IN` past the ratings of U2, Q1 and U1
   when a short is cut off. With one pair on the bus it peaks at {{most.BUS-IN-PEAK:.1f}} V **(E)**, for 1 to {{design.n_ch_bus}} channels and one cable short at a time. Their part number is not chosen yet.
 - **A cable short can still trip other channels on overvoltage.** That peak is above the lowest overvoltage threshold, so with the bus near

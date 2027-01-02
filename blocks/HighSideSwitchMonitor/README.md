@@ -4,13 +4,13 @@
 One channel of a power distribution board: a high-side switch with overload and short-circuit protection, and a current, voltage and
 power measurement over SPI. Both use the same shunt, R10.
 
-**Draft, version 1.14.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 13 of 13 [requirements](requirements.toml), 40 of 40 checks and 4 of 4 specifications are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
+**Draft, version 1.19.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 12 of 12 [requirements](requirements.toml), 40 of 40 checks and 4 of 4 specifications are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
 
 | Specification | Value |
 |---|---|
 | Bus voltage | 10.8 to 37.8 V |
 | Load current | 6 A |
-| Load cable assumed for short-circuit results | 12 ft or longer. See [Open Risks](#open-risks) |
+| Load cable assumed for short-circuit results | 12 ft of close wire pair to 15 ft of spread wires (1.56 to 9 µH), for every cable-short result. See [Open Risks](#open-risks) |
 | Load capacitance, use limit | 0 to 200 µF per channel, any ESR |
 | Slow trip, overload | 8.8 to 11.2 A, off within 1.4 ms **(E)** |
 | Fast trip, short circuit **(E)** | 36 to 54 A, off within 4 µs |
@@ -216,7 +216,7 @@ at the 10 Hz setting below, where noise is lowest.
    Errors are worst case at 6 A after calibration, with half the current noise added. The accuracy requirements leave noise out. The datasheet gives no voltage noise.
    Above 1 kHz it gives no offset limit either; these errors assume the slower limit still holds.
    The 10 A alert is the slow trip: it stays active, and averaging does not delay it. **At 5 kHz a channel above
-   3.7 A can trip when another channel's cable shorts (E)**, because the shorter conversion averages the recharge less.
+   2.1 A can trip when another channel's cable shorts (E)**, because the shorter conversion averages the recharge less.
 4. **After the first full telemetry cycle, write BUVL = C66h and BOVL = 2FDBh** and read them back. These are 9.95 V and 38.4 V at `BUS_OUT`. From here a bus voltage
    that drifts out latches the channel off. After a jump, step 6 does. Earlier, the slow-rising `BUS_OUT` would trip them.
 5. Read CURRENT and VBUS on a timer at that rate. Multiply CURRENT by the calibration gain and VBUS by 1.00301. Power is
@@ -238,10 +238,11 @@ at the 10 Hz setting below, where noise is lowest.
   leaves `BUS_OUT` between the two, it does not latch, however long the fault lasts. When the bus returns, U1 turns Q1 on, cannot see a short during the ramp, and U2 is still at its slower telemetry
   setting. This is accepted: there is no hardware latch, so **firmware step 6 is required, not optional**.
 - **The bus alert has 0.7 V of room at the lowest bus.** Whether a cable short on another channel can pull `BUS_OUT` that low for a whole conversion is not analyzed.
-- **Load cable length: an assumption, not a hard limit.** The cable-short results assume at least 12 ft of closely spaced heavy
-  wire, estimated at 1.56 µH and 24 mΩ. A shorter cable works normally, but a short at its far end is harsher.
+- **Load cable length: an assumption, not a hard limit.** Every cable-short result is analyzed from 12 ft of closely spaced heavy
+  wire (1.56 µH, 24 mΩ) to 15 ft of spread wires (9 µH). A shorter cable works normally, but a short at its far end is harsher.
   They still hold at 9 ft. At 6 ft it can trip other channels, and at 3 ft the current into U2 through R13 passes its
-  5 mA rating **(E)**.
+  5 mA rating **(E)**. A cable with more inductance than 15 ft of spread wires is not analyzed either: the `BUS_IN` peak and the
+  recharge current into the other channels (`CH-INDEPENDENT`, the 5 kHz limit) both rise with it.
 - **The `BUS_IN` capacitors are not optional.** Without them the supply cable's inductance drives `BUS_IN` past the ratings of U2, Q1 and U1
   when a short is cut off. With one pair on the bus it peaks at 41.4 V **(E)**, for 1 to 16 channels and one cable short at a time. Their part number is not chosen yet.
 - **A cable short can still trip other channels on overvoltage.** That peak is above the lowest overvoltage threshold, so with the bus near
@@ -271,6 +272,11 @@ at the 10 Hz setting below, where noise is lowest.
 
 | Version | Date | Change |
 |---|---|---|
+| 1.19 | 2027-01-02 | FAULT-FAR-TJ names the case it judges: the lowest lead resistance, worst over the 12 to 15 ft inductance range. |
+| 1.18 | 2027-01-02 | README and FAULT-FAR-TJ give one analyzed load cable range for every cable-short result: 12 ft close pair to 15 ft spread wires. |
+| 1.17 | 2027-01-02 | CH-INDEPENDENT and the 5 kHz telemetry limit now take the worst load lead inductance for the averaged recharge current (the shortest lead only was used): CH-INDEPENDENT margin and the 5 kHz safe load drop; CH-INDEPENDENT states the 12 to 15 ft it is analyzed for. |
+| 1.16 | 2027-01-02 | CH-INDEPENDENT states what it covers: load cables of 12 ft or longer, fast trip and overcurrent alert; an overvoltage trip stays open (OI-other-ov). |
+| 1.15 | 2027-01-02 | SC-TRIP-MIN and ALERT-RUN merged into one requirement, CH-INDEPENDENT: a cable short on another channel does not turn this channel off (engineer 2027-01-02). Analysis unchanged. |
 | 1.14 | 2027-01-02 | Dropped TURNON-SOA-25: the TC 125 degC SOA check (TURNON-SOA) is the stricter one. TURNON-SOA no longer reads the 1 us, 10 us and DC SOA lines, which no turn-on case or the TURNON-VMAX sweep reaches; no margin changed. |
 | 1.13 | 2026-12-30 | Requirements cut to the 13 needs a user fails without (readings, trip levels, no false trips, turn-on into its load, the host's enable); FET, TVS, divider and rating limits are now checks and the power error, OV release and bus-limit order specifications, analyzed and gated as before |
 | 1.12 | 2026-12-26 | Coverage list only: the separate AC peak entry for the 0603 capacitors is gone, because their rated voltage already limits the peak; no part, value or connection changed |

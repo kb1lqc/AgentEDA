@@ -4,21 +4,26 @@
 date = "2027-01-02"
 reviewer = "fresh read-only agent"
 checked = [
-    "soa_limit new vs HEAD (HEAD source exec'd from scratch with __file__ in the block folder, no file placed there): identical at every point the analysis reaches - all TURNON-VMAX sweep points 12 to 80 V in 0.5 V steps x 4 load/ramp cases (ramp time 0.849 ms to 27.9 ms), the 8 judged turn-on cases, and test_HighSideSwitchMonitor's ov_top_v resistive cases: 0 differences",
-    "soa_limit over VDS 0 to 100 V x tp 0.1 us to 100 s: 4956 points differ, none less conservative (differences are tp < 100 us, where the new code returns the lower 100 us limit instead of interpolating toward the 1/10 us lines, or None); the DC line was already excluded by w != inf in HEAD",
-    "largest_pass(): 39.5 V in HEAD and new; turn_on_cases() results identical; turn_on at ov_top_v identical",
-    "eda.report HighSideSwitchMonitor HEAD (git stash) vs change: only difference is the removed TURNON-SOA-25 line and 41 -> 40 checks; every other margin unchanged; report rerun on the change afterwards",
-    "pytest -q blocks/HighSideSwitchMonitor: pass; tests/test_examples.py and tests/test_docs.py: pass",
-    "TC 125 degC (Diagram 4) vs TC 25 degC (Diagram 3) SOA, ISC035N10NM5LF2 DS p.7 rendered: every TC 25 line lies above its TC 125 line; with the library rows, soa_limit(TC125)/soa_limit(TC25) <= 0.818 for VDS 20 to 80 V, tp 0.84 to 30 ms. Below 20 V the library has no TC25 rows; the plot shows the TC25 lines continuing at slope about -1 (power limited, as 137 -> 68.3 A over 20 -> 40 V in the 100 us rows), e.g. 1 ms: 38.1 A at 20 V -> about 63 A at 12 V vs TC125 49.9 A, so TC125 stays stricter; the only ratio > 1 (1.31 at 12 V) came from the removed check's own stand-in of the 20 V TC25 value for lower VDS",
-    "eda.coverage: soa_tc25_* excluded with the note, 0 OPEN; eda.review list --all: soa_tc125 1us, 10us and dc rows now show as unused (no analysis reads them), the 18 rows read are 100us/1ms/10ms/100ms",
-    "README changelog 1.14, lifecycle change 14, ANALYSIS.md Soft Start requirement list and table, CLI.md example (57 = 13 + 40 + 4): consistent with the runs above; the analysis.py comment 'ramps from 0.85 ms up' matches the minimum ramp time 0.849 ms",
+    "req_ch_independent = min(sc_trip_margin, alert_margin): analysis.py:512-526 vs HEAD req_sc_trip_min/req_alert_run; same expressions, wca() called with no inputs so the min of the two scalars is the worst case; run: sc_trip 3.830 A, alert 1.985 A, CH-INDEPENDENT 1.985 A",
+    "recharge_avg fix (analysis.py:1026-1031): swept it independently over both gate corners (strong and weak FET), board ESR 0 and cbus_esr_max_ohm, t_post 0.6 ms and 2 ms, every L_LOAD, L_SUP, C_BUS and OTHERS[1:] case, 534.7 us window: worst 0.8603 A at 9 uH, 3 uH supply lead, 160 uF, one other 200 uF load, strong or weak FET, ESR 0; recharge_avg returns 0.8603 A, so the gate, ESR and t_post corners it fixes do not hide a worse case; the fault_far sliding window (analysis.py:971-983) takes the worst window placement",
+    "other callers of recharge_avg: alert_margin (analysis.py:521) and readme_values.py:63 (i_ok_5k), :122 (avg_1k), :123 (avg_5k) all call recharge_avg, so all get the L_LOAD sweep; 5 kHz window 83.2 us gives 6.748 A",
+    "limit 0.0 A, unit A: both components are margins in A, consistent",
+    "CH-INDEPENDENT statement (requirements.toml) against analysis.py: '12 to 15 ft, as analyzed' matches L_LOAD from l_load_lo_uh (1.56 uH, 12 ft close pair) to l_load_hi_uh (9 uH, 15 ft spread wires; topology.toml:333-334, 415, 418); fast trip = sc_trip_margin, alert up to 1 kHz = alert_margin (r10, r100, r1000); overvoltage named as OI-other-ov",
+    "README.in.md:12 row matches the statement",
+    "old ids SC-TRIP-MIN / ALERT-RUN: only in the lifecycle change text, the requirements.toml history comment and generated files (ANALYSIS.md, out/report) that eda.readme / eda.report rewrite; neither old row carried a review mark",
+    "pytest blocks/HighSideSwitchMonitor: all pass (previous pass)",
+    "no datasheet row changed in this edit",
+    "README.in.md:236-241 Open Risks 'Load cable length' now states the upper bound: results for a short on another channel (CH-INDEPENDENT, 5 kHz limit) hold up to l_load_hi_uh (9 uH, topology.toml:334, 15 ft spread wires per :418) and more inductance is not analyzed; matches the sweep, whose worst average (0.8603 A) is at 9 uH",
+    "FAULT-FAR-TJ statement '12 to 15 ft load lead (as analyzed)' against req_fault_far_tj (analysis.py:1056-1058): fault_far_worst is the max over fault_far_cases, i.e. every L_LOAD from 1.56 uH (12 ft close pair) to 9 uH (15 ft spread wires), both gate corners, ESR 0 and max, all supply, board-capacitor and other-load cases; lead resistance fixed at r_load_lead_ohm 24 mohm (12 ft, lowest: the harsher side for a 15 ft lead). Run: Tj 146.2 / 146.0 / 150.4 / 114.5 / 114.5 degC and BUS_IN peak 40.49 / 40.42 / 40.79 / 40.84 / 41.36 V at 1.56 / 4.0 / 6.2 / 6.5 / 9.0 uH",
+    "README.in.md:12 and Open Risks 'Load cable length' (236-240): one analyzed range 12 ft close pair to 15 ft spread wires (l_load_lo_uh to l_load_hi_uh) for every cable-short result; matches L_LOAD, and the stated rise of the BUS_IN peak with inductance matches the run above",
+    "FAULT-FAR-TJ statement (requirements.toml:381) now names the lowest lead resistance (24 mohm, topology.toml:338) and the worst over the 12 to 15 ft inductance range: matches req_fault_far_tj, max Tj over fault_far_cases (150.4 degC at 6.2 uH) with r_load_lead_ohm fixed",
 ]
 risks = []
 
 [design.files]
-"requirements.toml" = "82f66d39fdadf23b72cd154d13c777a8a9100dce6452e4c5efea97508423ee11"
+"requirements.toml" = "da0b407e39e1856be46587fb9fa5b151beadcd51c23726298419eca9b714c6de"
 "topology.toml" = "34a090f274e817ea1da96440c0e6d67161d81a794a086fe34b3b31a88cbe2dfd"
-"analysis.py" = "caaee73708a646c0eb7485e317fe3f0b6b55b71ed70e13e20f817c8d87eb8640"
+"analysis.py" = "dc17c84116aa94c2d05b65e29e890342d3dabda9be4373524f20c4db9ada2cc0"
 "test_HighSideSwitchMonitor.py" = "ec494f7c51d69d71cca831bcefa345cf6ee71de799ba992542c2c5031c749254"
 "HighSideSwitchMonitor.kicad_sch" = "33e6a7427b081df2d8f083c514f292d369ced42febc7dbc72b3867f271c605c1"
 
@@ -26,18 +31,16 @@ risks = []
 date = "2027-01-02"
 reviewer = "fresh read-only agent"
 checked = [
-    "SOA / 25 degC / TURNON-SOA-25 mentions in README.md, README.in.md, ANALYSIS.md, ANALYSIS.in.md, readme_values.py, figures/figures.toml and HighSideSwitchMonitor.kicad_sch: only the Soft Start requirement list (TURNON-SOA-25 removed), the TURNON-SOA summary row and the 1.14 changelog remain; the schematic has no SOA note",
-    "README status line 13 of 13 requirements, 40 of 40 checks, 4 of 4 specifications, version 1.14: eda.report HighSideSwitchMonitor output",
-    "Changelog 'no margin changed': eda.report gives TURNON-SOA 0.06014, TURNON-TJ 45.96 degC, TURNON-VMAX 500 mV, same as HEAD ANALYSIS.md",
-    "Changelog 'no turn-on case or the TURNON-VMAX sweep reaches the 1 us, 10 us and DC lines': turn-on case ramp times run from 0.85 ms to 13.2 ms (analysis.turn_on_cases / SLEW); the sweep to 80 V at the slow slew 2864 V/s takes 80/2864 s, which is inside the 100 ms line",
-    "Soft Start 'compares each step with the safe operating area' (ANALYSIS.md:333) makes no claim about the 25 degC curves: still true",
-    "topology.toml coverage exclusion for ISC035N10NM5LF2:soa_tc25_* matches the changelog reason",
-    "docs/CLI.md:946-950 eda.report example (VSENSE-HEADROOM (check) 113.9 mV, INA-TJ (check) 78.99 degC, '13 of 13 requirements, 40 of 40 checks and 4 of 4 specifications met'): matches a real eda.report HighSideSwitchMonitor run line for line",
+    "README.md:13 and README.md:241-245 (regenerated 17:20:35, after the README.in.md edit at 17:16:11): one range, 1.56 to 9 uH (12 ft close pair to 15 ft spread), for every cable-short result; says BUS_IN peak and recharge rise with more inductance, matching the ANALYSIS.md Cable Short table (BUS_IN 40.4 -> 41.4 V, recharge 19.8 -> 26.1 A from 4 to 9 uH) and topology.toml:415/418",
+    "old 'or longer' / 'Longer is not unlimited' wording: gone from README.md and ANALYSIS.md apart from the Changelog 1.16 history line",
+    "requirements.toml:381 FAULT-FAR-TJ (24 mohm lowest lead resistance, worst over the inductance range): matches topology.toml r_load_lead_ohm 0.024 and fault_far_cases sweeping L_LOAD; ANALYSIS.md:473 margin 24.56 degC against 175 degC is consistent with the 150 degC worst row of the Cable Short table",
+    "CH-INDEPENDENT: requirements.toml:159 '12 to 15 ft, as analyzed'; ANALYSIS.md Cable Short section names and tags it; ANALYSIS.md:159-160 0.86 A and 6.75 A -> 2.1 A; ANALYSIS.md:432 margin 1.985 A; README.md:219 gives 2.1 A at 5 kHz",
+    "old ids SC-TRIP-MIN / ALERT-RUN: none in the generated pages apart from the Changelog history line",
 ]
 risks = []
 
 [page.files]
-"README.in.md" = "4571ccd13113a6fd2fdabff3c4eb6372139985e9c0d70d08f8bfbba88b255fc4"
-"ANALYSIS.in.md" = "14b387f23ed0f82b3549cf771417c54a7049e2cb10a4feba5ffb7a908f15cfef"
+"README.in.md" = "5efc37256a68fa510615fa66ffbbeacd5f709e055b83b8927820403a0cc76233"
+"ANALYSIS.in.md" = "84031ffce0d1b41b2fb91b5632c671edec5387f3d38bfde81a70984bb5da3724"
 "readme_values.py" = "b0f2a3efb3e39a3fe5891edafdd89ee073ce0ed8db629bdf5b951f39e3231261"
 "figures/figures.toml" = "ca9f84e53dad78517a1aa193dd86275ebab92808d491c8cfa905dc157d28b833"

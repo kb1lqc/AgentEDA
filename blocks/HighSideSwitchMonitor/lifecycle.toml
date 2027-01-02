@@ -91,3 +91,33 @@ n = 14
 date = "2027-01-02"
 text = "Dropped TURNON-SOA-25: the TC 125 degC SOA check (TURNON-SOA) is the stricter one. TURNON-SOA no longer reads the 1 us, 10 us and DC SOA lines, which no turn-on case or the TURNON-VMAX sweep reaches; no margin changed."
 hash = "1c11494006400b966e6daa26d1ae46866f4c340f87066c98dc1dc1ff30684c48"
+
+[[rev.change]]
+n = 15
+date = "2027-01-02"
+text = "SC-TRIP-MIN and ALERT-RUN merged into one requirement, CH-INDEPENDENT: a cable short on another channel does not turn this channel off (engineer 2027-01-02). Analysis unchanged."
+hash = "878cc5c3eff40efb8223be70ff55d501bff31bdaeab89a65970087de99cef891"
+
+[[rev.change]]
+n = 16
+date = "2027-01-02"
+text = "CH-INDEPENDENT states what it covers: load cables of 12 ft or longer, fast trip and overcurrent alert; an overvoltage trip stays open (OI-other-ov)."
+hash = "9daa4e35af812494ef1cc773592d3bd5d5ad7af62eb0dd60914c470892716fb3"
+
+[[rev.change]]
+n = 17
+date = "2027-01-02"
+text = "CH-INDEPENDENT and the 5 kHz telemetry limit now take the worst load lead inductance for the averaged recharge current (the shortest lead only was used): CH-INDEPENDENT margin and the 5 kHz safe load drop; CH-INDEPENDENT states the 12 to 15 ft it is analyzed for."
+hash = "c74f2fe0b58bbdf2cf7c0032d9965d859af8540b05777d8b913bc3f32533137e"
+
+[[rev.change]]
+n = 18
+date = "2027-01-02"
+text = "README and FAULT-FAR-TJ give one analyzed load cable range for every cable-short result: 12 ft close pair to 15 ft spread wires."
+hash = "338383b37ac9624c73ce1fa0abe162ae6a3cfa0a469a2435c37387ccb403f8c0"
+
+[[rev.change]]
+n = 19
+date = "2027-01-02"
+text = "FAULT-FAR-TJ names the case it judges: the lowest lead resistance, worst over the 12 to 15 ft inductance range."
+hash = "3c1c2c2ee01a8b2689e44b48f0f711681727d5f6b28c44ac7666e67e17a48acf"

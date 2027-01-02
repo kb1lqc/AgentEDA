@@ -45,7 +45,7 @@
 #   part of this (OI-eol).
 # DECIDED 2026-12-24 BY THE ENGINEER: two trip levels. C_TMR (470 pF) removed, R_ISCP 100 kohm (was 13.3 kohm), i_alert_a 10 A (was 12 A),
 #   two 100 uF 63 V hybrid capacitors at the board input (the 200 uF the earlier analysis counted on was not on the board). Closes
-#   OI-other-channels: SC-TRIP-MIN and ALERT-RUN keep a 6 A channel on through a cable short on another one.
+#   OI-other-channels: CH-INDEPENDENT (was SC-TRIP-MIN and ALERT-RUN) keeps a 6 A channel on through a cable short on another one.
 # DECIDED 2026-12-24 BY THE ENGINEER: R_EN_PD, 100 kohm from EN to GND (EN-OFF); C_VS and C_SRC 470 nF 0805, the same part as C_BST (were 100 nF 0603) for the
 #   capacitance lost to DC voltage (CBYP-MIN).
 # OPEN: OI-cbus (pick the two capacitors: tolerance and ESR against cbus_tol and cbus_esr_max_ohm); OI-tsc-rtmr (tSC max is printed with TMR
@@ -155,14 +155,8 @@ limit = "TPS48000QDGXQ1:abs_input_vs_pos.max"
 unit = "V"
 
 [[req]]
-id = "SC-TRIP-MIN"
-statement = "Fast trip minimum (V(SCP) min with the RISCP error, highest shunt R, ESTIMATE) at or above the design current plus the highest recharge current that a cable short on another channel causes: a channel at the design current stays on"
-limit = 0.0
-unit = "A"
-
-[[req]]
-id = "ALERT-RUN"
-statement = "Lowest INA229 ALERT trip with the channel on, at or above the design current plus the highest recharge current of a cable short on another channel, averaged over one shunt conversion, telemetry up to 1 kHz (ESTIMATE)"
+id = "CH-INDEPENDENT"
+statement = "A short at the end of another channel's load cable (12 to 15 ft, as analyzed) does not trip this channel while it carries the design current: neither its fast trip nor its overcurrent alert (telemetry up to 1 kHz) is reached (ESTIMATE; an overvoltage trip is OI-other-ov)"
 limit = 0.0
 unit = "A"
 
@@ -384,7 +378,7 @@ unit = "F"
 [[req]]
 id = "FAULT-FAR-TJ"
 kind = "check"
-statement = "FET Tj peak for a short at the end of a 12 ft or longer load lead with the channel on, fed by the board capacitor, the supply's output capacitor and 0 to 15 other channels' load capacitors: low lead inductance and resistance, until the fast trip turns it off (ESTIMATE)"
+statement = "FET Tj peak for a short at the end of a 12 to 15 ft load lead (as analyzed) with the channel on, fed by the board capacitor, the supply's output capacitor and 0 to 15 other channels' load capacitors: the lowest lead resistance (24 mohm), worst over that inductance range, until the fast trip turns it off (ESTIMATE)"
 limit = "ISC035N10NM5LF2:tj_tstg.max"
 unit = "degC"
 
