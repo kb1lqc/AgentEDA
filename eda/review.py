@@ -1031,10 +1031,54 @@ def cell_crop(pdf, pn, row):
     return S.stack(parts + [img], gap=3), how, {"found": "exact cell", "text": text, "differs": at["differs"], "more": False}
 
 
+FIGURE_PT = 290  # points below a figure's title line that hold the graph and its caption
+
+
+def figure_title(cite):
+    """The figure label a curve row's cite names ("Diagram 9", "Figure 6-3"), or None."""
+    m = re.search(r"\b((?:Diagram|Figure|Fig\.)\s*[\w.-]*\d)", str(cite))
+    return m.group(1) if m else None
+
+
+def figure_line(lines, label):
+    """Index of the one page line holding the figure label as a whole word ("Diagram 9" not "Diagram 90"), else None."""
+    want = re.compile(re.escape(label).replace(r"\ ", r"\s*") + r"(?![\w.])", re.I)
+    hits = [i for i, ln in enumerate(lines) if want.search(" ".join(w[4] for w in ln["words"]))]
+    return hits[0] if len(hits) == 1 else None
+
+
+def figure_crop(pdf, pn, row):
+    """(image, how, hit) of a curve row: its cited figure from the title line down through the graph, the title outlined, full width
+    (a page prints figures side by side); the whole page when the title is not found once. A curve's numbers are not on the page as
+    text, so hit["found"] is "figure" and the row is compared by eye."""
+    from . import sheet as S
+    page = pdf_info(pdf)["pages"][pn - 1]
+    lines = T.y_lines(page)
+    label = figure_title(row.get("cite", ""))
+    i = figure_line(lines, label) if label else None
+    if i is None:
+        img = S.render(pdf, pn, [0, 0, page["w"], page["h"]], dpi=130)
+        return img, "curve: figure title not found; the whole page shown", {"found": "not found", "text": "", "differs": [], "more": False}
+    ln = lines[i]
+    y0, dpi = max(0, ln["y0"] - 4), 150
+    img = S.render(pdf, pn, (0, y0, page["w"], min(page["h"], ln["y0"] + FIGURE_PT)), dpi)
+    if img:
+        s = dpi / 72
+        # outline the cited figure's title: from its label to the next figure label on the line, or the line's end
+        ws = ln["words"]
+        start = next((k for k, w in enumerate(ws) if label.split()[0].lower() in w[4].lower()
+                      and re.search(re.escape(label.split()[-1]) + r"\b", " ".join(x[4] for x in ws[k:k + 2]))), 0)
+        end = next((k for k in range(start + 2, len(ws)) if ws[k][4].lower().startswith(label.split()[0].lower())), len(ws))
+        S.outline(img, ((ws[start][0] - 3) * s, (ln["y0"] - y0 - 2) * s, (ws[end - 1][2] + 3) * s, (ln["y1"] - y0 + 2) * s))
+    return img, f"curve: figure '{label}' shown; compare the reading by eye", {"found": "figure", "text": label, "differs": [], "more": False}
+
+
 def row_crop(pdf, pn, row):
     """(image, how, hit) for one row: its cells in a ruled table, else header strip and the row's line outlined, or the whole table / page.
     hit: {"found": exact cell / line / whole page / not found, "text": the cell or line, "differs": [keys a cell prints otherwise], "more"}."""
     from . import sheet as S
+    if row.get("curve"):
+        return figure_crop(pdf, pn, row)
     found = cell_crop(pdf, pn, row)
     if found:
         return found
@@ -1179,6 +1223,8 @@ def row_match(row, hit):
     """"OK", "DIFF (<keys>)" or "UNSURE: <why>" of a stored row's numbers against the numbers of what row_crop found, whatever the
     cross-check says. UNSURE only when nothing exact was found, the line does not say which number is which, or it prints a stored
     number only as a test condition."""
+    if hit["found"] == "figure":
+        return "BY EYE: curve reading"
     if hit["found"] not in ("exact cell", "line"):
         return "UNSURE: row not located"
     if hit["more"]:
@@ -1249,7 +1295,7 @@ def sheet_row(folder, key):
     label = [f"{folder.name}:{key}   {review_rows(folder)[key]['state']}   {row.get('symbol', '')} {row.get('name', '')}".rstrip(),
              f"stored: {fmt_values(row)}" + (f"   conditions: {row['conditions']}" if row.get("conditions") else ""),
              f"xcheck: {verdict}   {row.get('cite', '')}"]
-    if not how.startswith(("line found", "cell found")) or "more)" in how or "DIFFERS" in how:
+    if not how.startswith(("line found", "cell found", "curve: figure '")) or "more)" in how or "DIFFERS" in how:
         label.append(("NO CROP: " if not img else "NOTE: ") + how)
     return label, img, how, ("row", ours_text(row), hit["text"] or "-", row_match(row, hit), short_verdict(verdict, why), hit["found"])
 
