@@ -106,3 +106,7 @@ is deleted when it is done or declined. Numbers come from the script or page nam
     0.50, so the bar is 0.60. The rule a script can run: every chain of printed numbers across a pad or between two features must add up
     to the printed total, or be flagged at import (this drawing's stencil does not: -0.95 + 1.50 + 0.20 + 1.50 + 0.28 = 2.53 against a
     printed 2.52). Pixel measurement is no substitute: at about 0.025 mm a pixel it can tell 0.5 from 0.6 but not 0.27 from 0.28.
+39. A land pattern printed as one-sided limits (SMBJ43A, DS p.5: I >= 2.26, J >= 2.16, K <= 2.74 mm) gets no land check and no quantity
+    table on the review sheet ("no [land] map: compare by eye"), though `eda.kicad._passes` could take a min-only or max-only row.
+    Checked by hand on 2027-01-02: pads 2.3 x 2.2, gap 1.95, all inside. The same page prints K as 0.107 in and 2.740 mm, which do not
+    agree (0.107 in = 2.718 mm): a unit cross-check at import would raise it.
