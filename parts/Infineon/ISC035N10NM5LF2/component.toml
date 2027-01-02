@@ -2512,3 +2512,6 @@ cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, stencil drawing (r
 
 [model]
 draw = "tdson8_fused"
+
+[footprint]
+reviewed = "kb1lqc 2027-01-02 86508ec32d22"
