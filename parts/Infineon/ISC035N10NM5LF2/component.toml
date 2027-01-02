@@ -696,6 +696,7 @@ note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the
 unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
 
 [param.soa_tc125_100ms_12v]
+reviewed = "kb1lqc 2027-01-02 cf0aba75b733"
 name       = "Drain current limit, SOA, TC = 125 degC, tp = 100 ms, VDS = 12 V (curve)"
 symbol     = "ID"
 kind       = "electrical"
@@ -709,6 +710,7 @@ note       = "Read off the drawn line of the PDF (eda.extract.curves: 14.16 A), 
 unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
 
 [param.soa_tc125_100ms_20v]
+reviewed = "kb1lqc 2027-01-02 f048d86fd1a3"
 name       = "Drain current limit, SOA, TC = 125 degC, tp = 100 ms, VDS = 20 V (curve)"
 symbol     = "ID"
 kind       = "electrical"
@@ -1125,6 +1127,7 @@ note       = "Axis fit (200 dpi, gridlines): ID = 217 + 1.7053 x A px; RDS(on) =
 unchecked  = "curve read off Diagram 7, not a voltage; owner: module"
 
 [param.rds_tj25_vgs10v_id50a]
+reviewed = "kb1lqc 2027-01-02 0e13e4fc9e60"
 name       = "Drain-source on resistance, Tj = 25 degC, VGS = 10 V, ID = 50 A (curve)"
 symbol     = "RDS(on)"
 kind       = "electrical"
@@ -1164,6 +1167,7 @@ note       = "Axis fit (200 dpi, gridlines): ID = 217 + 1.7053 x A px; RDS(on) =
 unchecked  = "curve read off Diagram 7, not a voltage; owner: module"
 
 [param.rds_tj25_vgs8p24v_id50a]
+reviewed = "kb1lqc 2027-01-02 b4b7fcc45193"
 name       = "Drain-source on resistance, Tj = 25 degC, VGS = 8.24 V, ID = 50 A (curve)"
 symbol     = "RDS(on)"
 kind       = "electrical"
@@ -1177,6 +1181,7 @@ note       = "Curve reading. Axis fit (200 dpi): VGS = 218 + 60.1 x (VGS - 6) px
 unchecked  = "curve read off Diagram 9, not a voltage; owner: module"
 
 [param.rds_tj175_vgs8p24v_id50a]
+reviewed = "kb1lqc 2027-01-02 2b97b7810073"
 name       = "Drain-source on resistance, Tj = 175 degC, VGS = 8.24 V, ID = 50 A (curve)"
 symbol     = "RDS(on)"
 kind       = "electrical"
@@ -1190,6 +1195,7 @@ note       = "Curve reading. Axis fit (200 dpi): VGS = 218 + 60.1 x (VGS - 6) px
 unchecked  = "curve read off Diagram 9, not a voltage; owner: module"
 
 [param.rds_tj175_vgs10v_id50a]
+reviewed = "kb1lqc 2027-01-02 7dc0463977dd"
 name       = "Drain-source on resistance, Tj = 175 degC, VGS = 10 V, ID = 50 A (curve)"
 symbol     = "RDS(on)"
 kind       = "electrical"
