@@ -25,3 +25,18 @@ def test_figure_line_whole_word():
 
 def test_row_match_figure_is_by_eye():
     assert R.row_match({"typ": 6.86}, {"found": "figure", "more": False, "text": "Diagram 9", "differs": []}) == "BY EYE: curve reading"
+
+
+def test_curve_x_is_last_condition_number():
+    assert R.curve_x("ID = f(VDS), TC = 125 degC, D = 0; tp = 100 ms; VDS = 12 V") == 12.0
+    assert R.curve_x("RDS(on) = f(VGS), ID = 50 A; parameter Tj = 175 degC; VGS = 8.24 V") == 8.24
+    assert R.curve_x("no numbers") is None
+
+
+def test_circle_draws_ring_only():
+    from eda import sheet as S
+    img = S.blank(40, 40)
+    S.circle(img, 20, 20, 9, t=2)
+    w, _, px = img
+    at = lambda x, y: bytes(px[(y * w + x) * 3:(y * w + x) * 3 + 3])  # noqa: E731
+    assert at(20, 20) == bytes(S.WHITE) and at(29, 20) == bytes(S.RED) and at(20, 11) == bytes(S.RED)

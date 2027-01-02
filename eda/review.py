@@ -1047,6 +1047,27 @@ def figure_line(lines, label):
     return hits[0] if len(hits) == 1 else None
 
 
+def curve_x(conditions):
+    """The x of a curve row: the number of the last "<name> = <number>" in its conditions ("...; VDS = 12 V" gives 12), or None."""
+    hits = re.findall(r"=\s*(-?\d+(?:\.\d+)?)", str(conditions))
+    return float(hits[-1]) if hits else None
+
+
+def curve_point(pdf, pn, label, row):
+    """(x, y) in page points where the row's stored value stands on its cited graph (x from its conditions, y its typ, min or max),
+    or None when the graph, its scales or the numbers are not found."""
+    from .extract import curves as C
+    x = curve_x(row.get("conditions", ""))
+    y = next((row[k] for k in ("typ", "min", "max") if isinstance(row.get(k), (int, float))), None)
+    if x is None or y is None:
+        return None
+    want = re.compile(re.escape(label).replace(r"\ ", r"\s*") + r"(?![\w.])", re.I)
+    gs = [g for g in C.graphs(str(pdf), pn) if want.search(g["caption"]) and g["x"] and g["y"]]
+    if len(gs) != 1 or (gs[0]["y"][2] and y <= 0) or (gs[0]["x"][2] and x <= 0):
+        return None
+    return C.place(gs[0]["x"], x), C.place(gs[0]["y"], y)
+
+
 def figure_crop(pdf, pn, row):
     """(image, how, hit) of a curve row: its cited figure from the title line down through the graph, the title outlined, full width
     (a page prints figures side by side); the whole page when the title is not found once. A curve's numbers are not on the page as
@@ -1070,6 +1091,9 @@ def figure_crop(pdf, pn, row):
                       and re.search(re.escape(label.split()[-1]) + r"\b", " ".join(x[4] for x in ws[k:k + 2]))), 0)
         end = next((k for k in range(start + 2, len(ws)) if ws[k][4].lower().startswith(label.split()[0].lower())), len(ws))
         S.outline(img, ((ws[start][0] - 3) * s, (ln["y0"] - y0 - 2) * s, (ws[end - 1][2] + 3) * s, (ln["y1"] - y0 + 2) * s))
+        pt = curve_point(pdf, pn, label, row)
+        if pt:
+            S.circle(img, pt[0] * s, (pt[1] - y0) * s, 9, t=2)
     return img, f"curve: figure '{label}' shown; compare the reading by eye", {"found": "figure", "text": label, "differs": [], "more": False}
 
 

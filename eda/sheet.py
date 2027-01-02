@@ -486,6 +486,17 @@ def outline(img, box, color=RED, t=3):
     return img
 
 
+def circle(img, cx, cy, r, color=RED, t=3):
+    """Draw a ring of radius r and thickness t centred on (cx, cy) in pixels, clipped to the image; in place."""
+    w, h, px = img
+    c = bytes(color)
+    for y in range(max(0, int(cy - r - 1)), min(h, int(cy + r + 2))):
+        for x in range(max(0, int(cx - r - 1)), min(w, int(cx + r + 2))):
+            if r - t <= ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5 <= r:
+                px[(y * w + x) * 3:(y * w + x) * 3 + 3] = c
+    return img
+
+
 def stack(images, gap=0, gap_color=GREY, width=None):
     """Images one under another, left-aligned on white, gap rows of gap_color between them."""
     images = [i for i in images if i]
