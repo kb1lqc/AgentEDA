@@ -307,11 +307,10 @@ def _place_leader(label, tips, copper, boxes, lines, faint, page):
     return best
 
 
-OVERLAY = {"shortest": ("0.85 0.35 0 RG 1.4 w []0 d", "orange: leads, shortest span G min with longest foot E max"),
-           "longest": ("0.5 0 0.6 RG 1.4 w [4 2]0 d", "purple dashed: leads, longest span G max with longest foot E max"),
-           "nominal": ("0.85 0.35 0 RG 1.4 w []0 d", "orange: terminals where they stand on the board, nominal rows (the 3D model)"),
-           "largest": ("0.5 0 0.6 RG 1.4 w [4 2]0 d", "purple dashed: the same with every row at its max"),
-           "body": ("0 0 0 RG 0.8 w [2 2]0 d", "black dotted: the part seen from above, every row at its max")}
+OVERLAY = {"nominal": ("0.85 0.35 0 RG 1.2 w []0 d", "orange: terminals seen from above, nominal rows (the 3D model)"),
+           "reach": ("0.5 0 0.6 RG 1.2 w [4 2]0 d", "purple dashed: the furthest a terminal can reach, every row's tolerance added up"),
+           "always": ("0 0.55 0.2 RG 1.2 w [4 2]0 d", "green dashed: where a terminal always stands, every row's tolerance added up"),
+           "body": ("0 0 0 RG 0.8 w [2 2]0 d", "black dotted: the furthest the part reaches, seen from above")}
 
 
 def footprint_image(pads, width_px=1000, dpi=150, radii=None, dims=None, outlines=None, arcs=None, leaders=None, paste=None, mask=None, holes=None,
@@ -328,7 +327,7 @@ def footprint_image(pads, width_px=1000, dpi=150, radii=None, dims=None, outline
     (kicad.holes): each drill drawn white in its copper, and an unnumbered hole (non-plated) as an outlined circle with a centre
     cross, labelled NPTH, the copper extent taking it in. under [(x, y, w, h)]: copper under the solder mask, drawn grey beneath the pads
     (which are then the mask openings). overlay [(kind, x, y, w, h)]: the part's leads or body drawn as outlines over the pads, kind a key of
-    OVERLAY (eda.review.smb_overlay), each kind named in the key. None when there are no pads."""
+    OVERLAY (eda.outline.overlay), each kind named in the key. None when there are no pads."""
     if not pads:
         return None
     radii = radii or [0.0] * len(pads)

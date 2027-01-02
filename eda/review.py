@@ -1733,26 +1733,13 @@ def sheet_footprint(folder):
     return label, S.stack(imgs, gap=3), how, ("footprint", summary)
 
 
-def smb_overlay(data):
-    """The leads and body of an SMB diode drawn over its pads (eda.sheet.OVERLAY): the foot E max long and A max wide at the shortest
-    span G min (where the heel comes nearest the centre) and at the longest span G max (where the toe goes furthest out), and the
-    largest body, B max along the leads by C max across. Footprint frame: pads along x, centred on 0."""
-    from .step import Dims
-    dim = Dims(data)
-    e, a = dim("dim_e", "max"), dim("dim_a", "max")
-    out = []
-    for kind, g in (("shortest", dim("dim_g", "min")), ("longest", dim("dim_g", "max"))):
-        out += [(kind, side * (g / 2 - e / 2), 0.0, e, a) for side in (-1, 1)]
-    return out + [("body", 0.0, 0.0, dim("dim_b", "max"), dim("dim_c", "max"))]
-
-
 def part_overlay(folder, data, fp):
-    """What the footprint picture draws of the part over its pads: an SMB diode's worst-case leads (smb_overlay), else the terminals
-    and outline of its drawn 3D model (eda.outline)."""
+    """What the footprint picture draws of the part over its pads: the terminals and outline of its drawn 3D model, nominal and at
+    every row's worst case (eda.outline)."""
     from . import kicad, outline
     if not fp.is_file():
         return None
-    return smb_overlay(data) if kicad.smb_map(data, fp) else outline.overlay(folder, data) or None
+    return outline.overlay(folder, data) or None
 
 
 def smb_basis(data):

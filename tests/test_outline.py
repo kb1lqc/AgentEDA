@@ -18,7 +18,7 @@ def test_every_terminal_of_a_gullwing_stands_on_its_pad():
     pads = kicad.pads(d / data["part"]["kicad_footprint"])
     ov = outline.overlay(d, data)
     feet = [b for k, *b in ov if k == "nominal"]
-    assert len(feet) == len(pads) == 16 and sum(k == "largest" for k, *_ in ov) == 16 and [k for k, *_ in ov][-1] == "body"
+    assert len(feet) == len(pads) == 16 and sum(k == "reach" for k, *_ in ov) == 16 and [k for k, *_ in ov][-1] == "body"
     for x, y, w, h in feet:
         assert any(abs(x - px) < pw / 2 and abs(y - py) < ph / 2 for _, px, py, pw, ph in pads), (x, y)
 
@@ -31,15 +31,17 @@ def test_every_drawn_model_gives_an_overlay():
         s = (data.get("model") or {}).get("draw")
         if s and s not in shapes:
             shapes[s] = outline.overlay(f.parent, data)
-    assert shapes and all({"nominal", "largest", "body"} <= {k for k, *_ in ov} for ov in shapes.values()), \
+    assert shapes and all({"nominal", "reach", "body"} <= {k for k, *_ in ov} for ov in shapes.values()), \
         [s for s, ov in shapes.items() if not ov]
 
 
-def test_the_max_rows_make_a_larger_body_and_smb_keeps_its_worst_case():
-    d, data = next(load(p.parent.parent.name, p.parent.name) for p in ROOT.glob("parts/*/GCM155/component.toml"))
-    nom, big = outline.solids(d, data), outline.solids(d, data, "max")
-    span = lambda parts: max(p[0] for _, ps in parts for p in ps) - min(p[0] for _, ps in parts for p in ps)  # noqa: E731
-    assert span(big) > span(nom)
+def test_the_envelope_stacks_every_row_of_an_smb_lead():
+    """SMBJ43A: furthest reach = heel at G min with E max, toe at G max, width A max; always = heel at G max with E min, toe at
+    G min, width A min (DS p.5 rows)."""
     d, data = load("Littelfuse", "SMBJ43A")
+    box = {k: (round(x - w / 2, 3), round(x + w / 2, 3), round(h / 2, 3)) for k, x, y, w, h in outline.overlay(d, data) if x > 0}
+    assert box["nominal"] == (1.56, 2.7, 1.032)
+    assert box["reach"] == (1.085, 2.795, 1.1)
+    assert box["always"] == (2.035, 2.605, 0.965)
     fp = d / data["part"]["kicad_footprint"]
-    assert review.part_overlay(d, data, fp) == review.smb_overlay(data)
+    assert review.part_overlay(d, data, fp) == outline.overlay(d, data)

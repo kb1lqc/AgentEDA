@@ -816,15 +816,3 @@ def test_one_sided_smb_limits_are_checked():
     basis = review.smb_basis(data)
     assert basis[1].startswith("  gap 1.95 = G min 5.21 - 2 x E max 1.52") and all(len(line) < 110 for line in basis)
     assert kicad._passes({"max": 2.74}, 2.8, 0.01)[0] is False and kicad._passes({"min": 2.26}, 2.2, 0.01)[0] is False
-
-
-def test_smb_sheet_draws_worst_case_leads():
-    """The SMB footprint picture draws the foot E max long and A max wide at G min and G max, and the largest body."""
-    import tomllib
-    from eda import review
-    data = tomllib.loads((ROOT / "parts" / "Littelfuse" / "SMBJ43A" / "component.toml").read_text())
-    ov = review.smb_overlay(data)
-    assert [k for k, *_ in ov] == ["shortest", "shortest", "longest", "longest", "body"]
-    kind, x, _, w, h = ov[1]
-    assert round(x - w / 2, 3) == 1.085 and (w, h) == (1.52, 2.2)      # the heel at G min
-    assert round(ov[3][1] + ov[3][3] / 2, 3) == 2.795 and ov[4][3:] == (4.75, 3.94)

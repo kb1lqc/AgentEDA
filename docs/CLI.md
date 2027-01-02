@@ -456,9 +456,10 @@ reads as a hyphen, `~{EF}` as `EF`) and the type: `O` allows output, open collec
 `DIGITAL`) is not compared. For a table it cannot read, the pins are compared by eye.
 
 Every footprint picture draws the part itself over the pads, from the 3D model `eda.step_shapes` draws from its rows (`eda.outline`):
-orange, its terminals where they stand on the board at the nominal rows; purple dashed, the same with every row at its max; black
-dotted, the part seen from above at every row's max. An SMB diode draws its worst-case leads instead (the foot E max at G min and at
-G max). So the sheet shows how the pads sit under the leads, not only their sizes.
+orange, each terminal seen from above at the nominal rows; purple dashed, the furthest it can reach and green dashed, where it always
+stands, with every row the model reads taken at its min and its max and the shifts of each edge added up (a worst-case stack: span,
+foot length, lead width and the rest together); black dotted, the furthest the part reaches. So the sheet shows how the pads sit under
+the leads over all their tolerances, not only their sizes.
 
 `<Value>:footprint` gets the callout table (`maker's callout | ours | our value (mm) | check`, in the drawing's order), the quantity table
 (`quantity | datasheet row | datasheet | ours | check`), the land check, and a last line with every `not compared` callout and every corner radius of ours that
@@ -851,7 +852,7 @@ land_row1     = "y 1,3,5,7 hole"
 A datasheet that prints an SMB diode's solder pads only as limits (Littelfuse: pad I and J at least, gap K at most) needs no
 `[land]` map: `eda.kicad.smb_map` maps `land_i`, `land_j` and `land_k` itself, a row with only `min` or only `max` passes on its one
 side ("at least 2.26"), and the review sheet adds how `eda.libdraw.pads_smb` chose our pads inside them (gap from the lead rows
-E and G, rounded to 0.05) and draws the worst-case leads (foot E max at G min and at G max) and the largest body over the pads.
+E and G, rounded to 0.05).
 
 `eda.kicad.hole_check` (what `land_check` runs for such a part) gives `VERIFIED` when every row matches within the land
 tolerance and every hole's drill, place along x and place along y is named by some row; `UNCHECKED` names the holes no row
