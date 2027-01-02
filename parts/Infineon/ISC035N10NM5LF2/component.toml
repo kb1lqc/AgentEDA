@@ -583,6 +583,7 @@ note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the
 unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
 
 [param.soa_tc125_1ms_12v]
+reviewed = "kb1lqc 2027-01-02 a58d17a752e6"
 name       = "Drain current limit, SOA, TC = 125 degC, tp = 1 ms, VDS = 12 V (curve)"
 symbol     = "ID"
 kind       = "electrical"
@@ -596,6 +597,7 @@ note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the
 unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
 
 [param.soa_tc125_1ms_40v]
+reviewed = "kb1lqc 2027-01-02 5d6bf7b53106"
 name       = "Drain current limit, SOA, TC = 125 degC, tp = 1 ms, VDS = 40 V (curve)"
 symbol     = "ID"
 kind       = "electrical"
@@ -609,6 +611,7 @@ note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the
 unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
 
 [param.soa_tc125_1ms_50v]
+reviewed = "kb1lqc 2027-01-02 e2f335441ae6"
 name       = "Drain current limit, SOA, TC = 125 degC, tp = 1 ms, VDS = 50 V (curve)"
 symbol     = "ID"
 kind       = "electrical"
@@ -622,6 +625,7 @@ note       = "Pixel read of the printed trace at 200 dpi (log axes fitted to the
 unchecked  = "curve read off Diagram 4 (DS p.7, TC = 125 degC, D = 0), not a voltage; owner: module"
 
 [param.soa_tc125_1ms_80v]
+reviewed = "kb1lqc 2027-01-02 8237e0f3a577"
 name       = "Drain current limit, SOA, TC = 125 degC, tp = 1 ms, VDS = 80 V (curve)"
 symbol     = "ID"
 kind       = "electrical"
@@ -1583,6 +1587,7 @@ conditions = "VGS = 0 V, ID = 1 mA"
 cite       = "DS p.5, Table 4 Static characteristics, Drain-source breakdown voltage V(BR)DSS"
 
 [param.vgs_th]
+reviewed = "kb1lqc 2027-01-02 9c76ff5b6d03"
 name       = "Gate threshold voltage"
 symbol     = "VGS(th)"
 kind       = "electrical"
@@ -1595,6 +1600,7 @@ conditions = "VDS = VGS, ID = 115 uA"
 cite       = "DS p.5, Table 4 Static characteristics, Gate threshold voltage VGS(th)"
 
 [param.vgs_th_typ_0c]
+reviewed = "kb1lqc 2027-01-02 8963d29ae090"
 name       = "Gate threshold voltage at Tj = 0 degC, typical (curve)"
 symbol     = "VGS(th)"
 kind       = "electrical"
@@ -1607,6 +1613,7 @@ curve      = true
 note       = "Read off the drawn line with eda.extract.curves (page 9, graph 3, curve 1, the lower one). Typical: no limit line printed."
 
 [param.vgs_th_typ_25c]
+reviewed = "kb1lqc 2027-01-02 a486488b2a63"
 name       = "Gate threshold voltage at Tj = 25 degC, typical (curve)"
 symbol     = "VGS(th)"
 kind       = "electrical"
@@ -1619,6 +1626,7 @@ curve      = true
 note       = "Read off the drawn line with eda.extract.curves (page 9, graph 3, curve 1, the lower one). Typical: no limit line printed."
 
 [param.vgs_th_typ_175c]
+reviewed = "kb1lqc 2027-01-02 ed5e91a30005"
 name       = "Gate threshold voltage at Tj = 175 degC, typical (curve)"
 symbol     = "VGS(th)"
 kind       = "electrical"
