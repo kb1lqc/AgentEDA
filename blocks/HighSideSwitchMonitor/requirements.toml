@@ -121,12 +121,14 @@ unit = "A"
 
 [[req]]
 id = "UVLO-RISE"
+reviewed = "kb1lqc 2027-01-02 3d7d8fbc27e5"
 statement = "UVLO rising trip, worst corner (thresholds, ERA-3AEB tolerance, TCR, solder-heat and endurance test limits, pin leakage), at or below vbus_lo_v (10.8 V) less 0.2 V margin: turn-on guaranteed"
 limit = 10.6
 unit = "V"
 
 [[req]]
 id = "OV-RISE"
+reviewed = "kb1lqc 2027-01-02 4ab90ca89b9c"
 statement = "OV rising trip, worst corner, at or above vbus_hi_v (37.8 V, 36 V nominal +5 %): OV never trips in normal use"
 limit = "design:vbus_hi_v"
 unit = "V"
@@ -222,6 +224,7 @@ unit = ""
 
 [[req]]
 id = "TURNON-VMAX"
+reviewed = "kb1lqc 2027-01-02 3368dac14d81"
 statement = "Largest bus voltage (0.5 V grid from 12 V) up to which every turn-on case passes Tj and SOA, at or above v_start_max_v (ESTIMATE)"
 limit = "design:v_start_max_v"
 unit = "V"
