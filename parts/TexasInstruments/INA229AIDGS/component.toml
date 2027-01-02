@@ -789,6 +789,7 @@ cite       = "DS p.5, 6.5 Electrical Characteristics, DC ACCURACY, ADC conversio
 note       = "DS footnote (1) (p.6): subject to oscillator accuracy and drift. TYP only."
 
 [param.tct_4h_25c]
+reviewed = "kb1lqc 2027-01-02 bc14ec58a608"
 name       = "ADC conversion time, field = 4h"
 symbol     = "TCT"
 kind       = "electrical"
