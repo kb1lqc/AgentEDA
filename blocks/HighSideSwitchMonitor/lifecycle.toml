@@ -85,3 +85,9 @@ n = 13
 date = "2026-12-30"
 text = "Requirements cut to the 13 needs a user fails without (readings, trip levels, no false trips, turn-on into its load, the host's enable); FET, TVS, divider and rating limits are now checks and the power error, OV release and bus-limit order specifications, analyzed and gated as before"
 hash = "74c271e1588b4a20f23cecc56eb930a90351e6fc0f33b4220ac83f3e1a91b998"
+
+[[rev.change]]
+n = 14
+date = "2027-01-02"
+text = "Dropped TURNON-SOA-25: the TC 125 degC SOA check (TURNON-SOA) is the stricter one. TURNON-SOA no longer reads the 1 us, 10 us and DC SOA lines, which no turn-on case or the TURNON-VMAX sweep reaches; no margin changed."
+hash = "1c11494006400b966e6daa26d1ae46866f4c340f87066c98dc1dc1ff30684c48"

@@ -86,10 +86,12 @@ kind       = "electrical"
 scope      = "25C"
 max        = 3.5
 unit       = "V"
-conditions = "50 A, unidirectional only; single die (SMBJ43A carries no stacked-die mark)"
-cite       = "DS p.1, Maximum Ratings and Thermal Characteristics, VF 3.5 / 5.0 and Note 4"
+conditions = "IF = 50 A, unidirectional parts only"
+cite       = "DS p.1, Maximum Ratings and Thermal Characteristics, Maximum Instantaneous Forward Voltage at 50 A, VF 3.5 / 5.0 V"
+note       = "The row prints two values, 3.5 / 5.0 V; Note 4 says 3.5 V is for single-die parts and 5.0 V for stacked-die parts (marked * in the DS p.2 table). SMBJ43A has no *, so it is single die: 3.5 V."
 
 [param.tj_oper]
+reviewed = "kb1lqc 2027-01-02 a1cb139009a2"
 name       = "Operating temperature range"
 symbol     = "TJ"
 kind       = "abs_max"
@@ -102,6 +104,7 @@ cite       = "DS p.1, Maximum Ratings and Thermal Characteristics, Operating Tem
 unchecked  = "junction range; owner: module"
 
 [param.tstg]
+reviewed = "kb1lqc 2027-01-02 ad7edd53df18"
 name       = "Storage temperature range"
 symbol     = "TSTG"
 kind       = "abs_max"
@@ -124,6 +127,7 @@ conditions = ""
 cite       = "DS p.1, Maximum Ratings and Thermal Characteristics, Typical Thermal Resistance Junction to Lead"
 
 [param.rth_ja]
+reviewed = "kb1lqc 2027-01-02 b5e358e243e1"
 name       = "Typical thermal resistance, junction to ambient"
 symbol     = "RthJA"
 kind       = "thermal"
@@ -134,6 +138,7 @@ conditions = ""
 cite       = "DS p.1, Maximum Ratings and Thermal Characteristics, Typical Thermal Resistance Junction to Ambient"
 
 [param.vr]
+reviewed = "kb1lqc 2027-01-02 295c5a8a5752"
 name       = "Reverse stand-off voltage"
 symbol     = "VR"
 kind       = "rec_op"
@@ -145,6 +150,7 @@ cite       = "DS p.2, Electrical Characteristics, SMBJ43A row, Reverse Stand off
 unchecked  = "checked by the block (TVS-STANDOFF); owner: module"
 
 [param.vbr]
+reviewed = "kb1lqc 2027-01-02 975be34341be"
 name       = "Breakdown voltage"
 symbol     = "VBR"
 kind       = "electrical"
@@ -193,11 +199,10 @@ name       = "Maximum temperature coefficient of VBR"
 symbol     = "aT"
 kind       = "electrical"
 scope      = "na"
-max        = 1000
-unit       = "ppm/degC"
+max        = 0.100
+unit       = "%/degC"
 conditions = "VBR(TJ) = VBR(25 degC) x (1 + aT x (TJ - 25)) (DS p.1)"
 cite       = "DS p.2, Electrical Characteristics, SMBJ43A row, Maximum Temperature coefficient of VBR"
-note       = "Printed 0.100 %/C; stored as 1000 ppm/degC (exact)."
 
 [param.land_i]
 name       = "Solder pad width across the part, I"
@@ -296,6 +301,7 @@ conditions = ""
 cite       = "DS p.5, Dimensions, DO-214AA (SMB J-Bend), G"
 
 [param.vf_typ_10a]
+reviewed = "kb1lqc 2027-01-02 84a88ff6eb81"
 name       = "Forward voltage, typical, single die, 10 A"
 symbol     = "VF"
 kind       = "electrical"
@@ -308,6 +314,7 @@ curve      = true
 note       = "Read off the graph at 400 dpi to about 0.1 V."
 
 [param.vf_typ_50a]
+reviewed = "kb1lqc 2027-01-02 9060d74d93cd"
 name       = "Forward voltage, typical, single die, 50 A"
 symbol     = "VF"
 kind       = "electrical"
@@ -320,6 +327,7 @@ curve      = true
 note       = "Read off the graph at 400 dpi to about 0.1 V."
 
 [param.vf_typ_100a]
+reviewed = "kb1lqc 2027-01-02 a9e45a36749e"
 name       = "Forward voltage, typical, single die, 100 A"
 symbol     = "VF"
 kind       = "electrical"

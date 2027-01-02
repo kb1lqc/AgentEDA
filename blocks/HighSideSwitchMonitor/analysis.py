@@ -256,9 +256,9 @@ assert D["ta_min_c"] >= 0.0  # the curve is read from 0 degC up
 SLEW = {"slow": slew_rate(VBST_ON.min, VGS_START[1], D["c1_f"] * C1_HI, D["r1_ohm"] * RF.max),
         "fast": slew_rate(VBST_OFF.max, VGS_START[0], D["c1_f"] * C1_LO, D["r1_ohm"] * RF.min)}
 assert D["cload_f"] * SLEW["slow"] <= 2.0  # what VGS_START allows for at the slow corner
-SOA_LAY125 = [(1e-6, "1us", [12, 20, 40, 50, 80]), (1e-5, "10us", [20, 40, 80]), (1e-4, "100us", [12, 40, 50, 80]),
-              (1e-3, "1ms", [12, 40, 50, 80]), (1e-2, "10ms", [12, 20, 40, 50, 80]),
-              (1e-1, "100ms", [12, 20, 40, 50, 80]), (math.inf, "dc", [12, 20, 40, 50, 80])]
+# The lines the turn-on cases and the TURNON-VMAX sweep (to 80 V) can reach: ramps from 0.85 ms up. The 1 us, 10 us and DC lines change no result.
+SOA_LAY125 = [(1e-4, "100us", [12, 40, 50, 80]), (1e-3, "1ms", [12, 40, 50, 80]), (1e-2, "10ms", [12, 20, 40, 50, 80]),
+              (1e-1, "100ms", [12, 20, 40, 50, 80])]
 SOA125 = {lab: [(float(v), fet.param(f"soa_tc125_{lab}_{v}v").typ) for v in vs] for _, lab, vs in SOA_LAY125}
 
 
@@ -268,11 +268,6 @@ def _loglog(pts, x):
         i += 1
     (x0, y0), (x1, y1) = pts[i], pts[i + 1]
     return y0 * (x / x0) ** (math.log(y1 / y0) / math.log(x1 / x0))
-
-
-SOA_LAY25 = [(1e-6, "1us", [12, 20, 40, 50, 80]), (1e-5, "10us", [50, 80]), (1e-4, "100us", [20, 40, 50, 80]),
-             (1e-3, "1ms", [20, 40, 50, 80]), (1e-2, "10ms", [20, 40, 50, 80])]
-SOA25 = {lab: [(float(v), fet.param(f"soa_tc25_{lab}_{v}v").typ) for v in vs] for _, lab, vs in SOA_LAY25}
 
 
 def soa_limit(vds, tp, lay=SOA_LAY125, soa=SOA125):
@@ -582,15 +577,6 @@ def req_turnon_soa():
     lim = limit(HERE, "TURNON-SOA")
     ratios = [r[1] for r in turn_on_cases().values()]
     return wca(lambda: -math.inf if None in ratios else lim - max(ratios), unit="1")
-
-
-def req_turnon_soa_25():
-    """The 25 degC curves start at 20 V from 100 us up: the limit at 20 V stands for a lower VDS (it is no higher)."""
-    lim, out = limit(HERE, "TURNON-SOA-25"), []
-    for (load, s, vb), r in turn_on_cases().items():
-        t = vb / SLEW[s]
-        out.append(r[1] * soa_limit(vb, t) / soa_limit(max(vb, 20.0), t, SOA_LAY25, SOA25))
-    return wca(lambda: lim - max(out), unit="1")
 
 
 def req_turnon_vmax():

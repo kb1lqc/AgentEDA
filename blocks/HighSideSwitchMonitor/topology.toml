@@ -442,3 +442,4 @@ shunt_pulse_rise_c = "ESTIMATE: same calculator: the energy falls on a straight 
 "GCM188:self_heating" = "100 nF on a 3.3 V rail has no AC or pulse load; owner: module"
 "ERJ-3EKF:v_overload" = "overload test voltage, far above any voltage across these resistors; owner: module"
 "ERJ-3EKF:rcwv_rule" = "formula rating, far above any voltage across these resistors; owner: module"
+"ISC035N10NM5LF2:soa_tc25_*" = "accepted by the engineer 2027-01-02: the TC 125 degC curves (soa_tc125_*, TURNON-SOA) are the stricter ones; owner: this block"

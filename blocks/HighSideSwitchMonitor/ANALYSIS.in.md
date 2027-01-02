@@ -308,7 +308,7 @@ The register values in the README include the {{k_vb:.5f}} divider factor of R13
 
 ## Soft Start
 
-**Requirements:** `ALERT-START`, `START-BLANK`, `TURNON-TJ`, `TURNON-SOA`, `TURNON-SOA-25`, `TURNON-VMAX`
+**Requirements:** `ALERT-START`, `START-BLANK`, `TURNON-TJ`, `TURNON-SOA`, `TURNON-VMAX`
 
 While `BUS_OUT` follows the gate, C1 rides up with it. R4 therefore keeps the same voltage across it, the drive V<sub>BST</sub> less the gate-to-source voltage of
 Q1, and charges C2 with a constant current. That sets the rise rate, and the rate sets the inrush current:

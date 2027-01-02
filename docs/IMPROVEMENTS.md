@@ -119,3 +119,7 @@ is deleted when it is done or declined. Numbers come from the script or page nam
     `eda.extract.curves` reads it, always high, which is the optimistic side for a limit. When a figure has vector lines, curve rows
     should be written from `eda.extract.curves` and the review sheet should print its reading beside ours (a second reader for curve
     rows, which now show `BY EYE`).
+42. The review sheet's curve circle (2027-01-02) takes x from the row's last condition and y from its value. A graph drawn with the
+    axes the other way (SMBJ43A Figure 7: VF across, IF up, while the row stores VF at an IF) gets no circle, and neither does a graph
+    whose caption `eda.extract.curves` puts on another graph on the page (same page: Figure 7's caption went to the graph above it). Both
+    need a reader: which axis a row's value is on (by unit), and captions matched to frames by nearest position.

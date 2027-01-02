@@ -1,38 +1,43 @@
 # Independent reviews of HighSideSwitchMonitor (python -m eda.peer record). Not an engineer's review mark.
 
 [design]
-date = "2026-12-26"
+date = "2027-01-02"
 reviewer = "fresh read-only agent"
 checked = [
-    "GCM188 note of rated_v_ds (zero-to-peak with AC on DC, peak-to-peak for AC or pulses, each within rated DC voltage; page number): GCM188R71H104KA57-01A p.12 (page image), Rating 3. Applied Voltage, 1-1 (1)",
-    "GCM21B note of rated_v_ds (zero-to-peak with AC on DC, peak-to-peak for AC or pulses, each within rated DC voltage; page number): GCM21BR72A104KA37-01A p.12 (page image), Rating 3. Applied Voltage, 1-1 (1)",
-    "surge and pulse checks remain: C1 gate capacitor, C_BST and VS/SRC bypass against rated_v in analysis.py (lines 645, 688-690), BUS_IN peak against cbyp_rated_v in requirements.toml line 386",
-    "eda.report and eda.coverage at HEAD (copy) against working tree: every requirement margin identical, 0 OPEN; only the ac_peak lines left the coverage list",
-    "change text in lifecycle.toml and README changelog line against git diff HEAD: true",
+    "soa_limit new vs HEAD (HEAD source exec'd from scratch with __file__ in the block folder, no file placed there): identical at every point the analysis reaches - all TURNON-VMAX sweep points 12 to 80 V in 0.5 V steps x 4 load/ramp cases (ramp time 0.849 ms to 27.9 ms), the 8 judged turn-on cases, and test_HighSideSwitchMonitor's ov_top_v resistive cases: 0 differences",
+    "soa_limit over VDS 0 to 100 V x tp 0.1 us to 100 s: 4956 points differ, none less conservative (differences are tp < 100 us, where the new code returns the lower 100 us limit instead of interpolating toward the 1/10 us lines, or None); the DC line was already excluded by w != inf in HEAD",
+    "largest_pass(): 39.5 V in HEAD and new; turn_on_cases() results identical; turn_on at ov_top_v identical",
+    "eda.report HighSideSwitchMonitor HEAD (git stash) vs change: only difference is the removed TURNON-SOA-25 line and 41 -> 40 checks; every other margin unchanged; report rerun on the change afterwards",
+    "pytest -q blocks/HighSideSwitchMonitor: pass; tests/test_examples.py and tests/test_docs.py: pass",
+    "TC 125 degC (Diagram 4) vs TC 25 degC (Diagram 3) SOA, ISC035N10NM5LF2 DS p.7 rendered: every TC 25 line lies above its TC 125 line; with the library rows, soa_limit(TC125)/soa_limit(TC25) <= 0.818 for VDS 20 to 80 V, tp 0.84 to 30 ms. Below 20 V the library has no TC25 rows; the plot shows the TC25 lines continuing at slope about -1 (power limited, as 137 -> 68.3 A over 20 -> 40 V in the 100 us rows), e.g. 1 ms: 38.1 A at 20 V -> about 63 A at 12 V vs TC125 49.9 A, so TC125 stays stricter; the only ratio > 1 (1.31 at 12 V) came from the removed check's own stand-in of the 20 V TC25 value for lower VDS",
+    "eda.coverage: soa_tc25_* excluded with the note, 0 OPEN; eda.review list --all: soa_tc125 1us, 10us and dc rows now show as unused (no analysis reads them), the 18 rows read are 100us/1ms/10ms/100ms",
+    "README changelog 1.14, lifecycle change 14, ANALYSIS.md Soft Start requirement list and table, CLI.md example (57 = 13 + 40 + 4): consistent with the runs above; the analysis.py comment 'ramps from 0.85 ms up' matches the minimum ramp time 0.849 ms",
 ]
 risks = []
 
 [design.files]
-"requirements.toml" = "6da2fad4a600086113744e813b89c0b5271b672cb1d9386d9a5f03bcc51d9d3b"
-"topology.toml" = "8cbb36176952fee5bc05be5f404e915b455bd0f6c88657a786f1259943a948e7"
-"analysis.py" = "7709a9b6292eba5b5c06a5f7db4fab1ba8121eb1a58cb9abeb49367363a5766c"
+"requirements.toml" = "82f66d39fdadf23b72cd154d13c777a8a9100dce6452e4c5efea97508423ee11"
+"topology.toml" = "34a090f274e817ea1da96440c0e6d67161d81a794a086fe34b3b31a88cbe2dfd"
+"analysis.py" = "caaee73708a646c0eb7485e317fe3f0b6b55b71ed70e13e20f817c8d87eb8640"
 "test_HighSideSwitchMonitor.py" = "ec494f7c51d69d71cca831bcefa345cf6ee71de799ba992542c2c5031c749254"
 "HighSideSwitchMonitor.kicad_sch" = "33e6a7427b081df2d8f083c514f292d369ced42febc7dbc72b3867f271c605c1"
 
 [page]
-date = "2026-12-31"
+date = "2027-01-02"
 reviewer = "fresh read-only agent"
 checked = [
-    "firmware step 6, latched ALERT holds its state until DIAG_ALRT is read (ALATCH, set by 8001h in step 1): ina229.pdf p.17, p.25 (page images)",
-    "step 6 against steps 1, 2, 7, the port table and requirements.toml header firmware rules: FAULT_N by interrupt for the bus-jump case, latched ALERT_N holds U1 INP low",
-    "status line 13 requirements, 41 checks, 4 specifications, all PASS: run of python -m eda.report HighSideSwitchMonitor and count of requirements.toml kinds",
-    "changelog 1.13 line: specifications are OV-RELEASE, PWR-ERR-BOL, BUS-UV-LATCH, BUS-OV-LATCH in requirements.toml",
-    "ANALYSIS.md All Requirements table Kind column against docs/BLOCK_ANALYSIS.md Method 1",
+    "SOA / 25 degC / TURNON-SOA-25 mentions in README.md, README.in.md, ANALYSIS.md, ANALYSIS.in.md, readme_values.py, figures/figures.toml and HighSideSwitchMonitor.kicad_sch: only the Soft Start requirement list (TURNON-SOA-25 removed), the TURNON-SOA summary row and the 1.14 changelog remain; the schematic has no SOA note",
+    "README status line 13 of 13 requirements, 40 of 40 checks, 4 of 4 specifications, version 1.14: eda.report HighSideSwitchMonitor output",
+    "Changelog 'no margin changed': eda.report gives TURNON-SOA 0.06014, TURNON-TJ 45.96 degC, TURNON-VMAX 500 mV, same as HEAD ANALYSIS.md",
+    "Changelog 'no turn-on case or the TURNON-VMAX sweep reaches the 1 us, 10 us and DC lines': turn-on case ramp times run from 0.85 ms to 13.2 ms (analysis.turn_on_cases / SLEW); the sweep to 80 V at the slow slew 2864 V/s takes 80/2864 s, which is inside the 100 ms line",
+    "Soft Start 'compares each step with the safe operating area' (ANALYSIS.md:333) makes no claim about the 25 degC curves: still true",
+    "topology.toml coverage exclusion for ISC035N10NM5LF2:soa_tc25_* matches the changelog reason",
+    "docs/CLI.md:946-950 eda.report example (VSENSE-HEADROOM (check) 113.9 mV, INA-TJ (check) 78.99 degC, '13 of 13 requirements, 40 of 40 checks and 4 of 4 specifications met'): matches a real eda.report HighSideSwitchMonitor run line for line",
 ]
 risks = []
 
 [page.files]
 "README.in.md" = "4571ccd13113a6fd2fdabff3c4eb6372139985e9c0d70d08f8bfbba88b255fc4"
-"ANALYSIS.in.md" = "c5c519b03bb8551b1708a4e43da138a2da66baa4eb53f87a54f55e9de01e2825"
+"ANALYSIS.in.md" = "14b387f23ed0f82b3549cf771417c54a7049e2cb10a4feba5ffb7a908f15cfef"
 "readme_values.py" = "b0f2a3efb3e39a3fe5891edafdd89ee073ce0ed8db629bdf5b951f39e3231261"
 "figures/figures.toml" = "ca9f84e53dad78517a1aa193dd86275ebab92808d491c8cfa905dc157d28b833"

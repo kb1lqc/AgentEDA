@@ -442,13 +442,6 @@ limit = 0.0
 unit = ""
 
 [[req]]
-id = "TURNON-SOA-25"
-kind = "check"
-statement = "Turn-on equivalent current over the TC 25 degC SOA limit at the ramp time, same cases as TURNON-SOA, at or below 1 (ESTIMATE; the TC 125 degC curve in TURNON-SOA is the stricter one)"
-limit = 1.0
-unit = ""
-
-[[req]]
 id = "BUS-UV-LATCH"
 kind = "spec"
 statement = "Lowest BUS_OUT at which the INA229 bus undervoltage limit v_buvl_v trips, above the highest bus voltage at which the TPS48000 turns off on undervoltage: a sagging bus trips the latched alert first, so Q1 does not turn back on by itself"

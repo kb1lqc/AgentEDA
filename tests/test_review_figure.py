@@ -40,3 +40,10 @@ def test_circle_draws_ring_only():
     w, _, px = img
     at = lambda x, y: bytes(px[(y * w + x) * 3:(y * w + x) * 3 + 3])  # noqa: E731
     assert at(20, 20) == bytes(S.WHITE) and at(29, 20) == bytes(S.RED) and at(20, 11) == bytes(S.RED)
+
+
+def test_row_named_by_part_number_in_cite():
+    lines = [_line("SMBJ8.5A SMBJ8.5CA KT AT 8.5 9.44 10.40 1 14.4 41.7 20 0.066 X"),
+             _line("SMBJ43A SMBJ43CA MT CT 43.0 47.80 52.80 1 69.4 8.7 1 0.100 X", 200)]
+    row = {"symbol": "aT", "max": 0.100, "cite": "DS p.2, Electrical Characteristics, SMBJ43A row, Maximum Temperature coefficient"}
+    assert [i for i, _ in R.find_row_lines(lines, row)] == [1]

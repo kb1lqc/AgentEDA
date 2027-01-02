@@ -964,6 +964,8 @@ def find_row_lines(lines, row):
     hint = {x for x in re.split(r"[\s,()]+", (row.get("cite", "").split(",")[-1] + " " + name).lower()) if len(x) > 2}
     parts = {w.strip("_").lower() for w in re.split(r"[\s,()]+", row.get("cite", ""))
              if len(w) >= 6 and "-" in w and re.search(r"[A-Za-z]", w) and re.search(r"\d", w)}
+    # "SMBJ43A row": the part number the cite names by its row, with or without a hyphen
+    parts |= {m.lower() for m in re.findall(r"\b([A-Za-z]+\d[\w.-]*)\s+row\b", row.get("cite", "")) if len(m) >= 5}
     scored = []
     for i, ln in enumerate(lines):
         toks = [T.norm_minus(w[4].replace("\u2010", "-").replace("\u2011", "-")).strip(",;:") for w in ln["words"]]
@@ -973,13 +975,14 @@ def find_row_lines(lines, row):
             s += 3
         elif name and len(name) >= 8 and name.split(",")[0] in " ".join(toks).lower():
             s += 2
-        if parts and any(t.strip("_").lower() in parts for t in toks):
+        named = bool(parts) and any(t.strip("_").lower() in parts for t in toks)
+        if named:
             s += 3
         s += 2 * len({t for t in toks if t in nums or t.lstrip("+-") in nums})
         common = len({x.lower() for x in toks} & hint)
         if s >= 3 or (s >= 2 and common >= 2):  # words of the cite's last part and the row's name break ties
             s = max(s, 3) + 0.1 * min(5, common)
-            scored.append((s, i, ln))
+            scored.append((s + (100 if named else 0), i, ln))  # the line of the part the cite names beats any other
     if not scored:
         return []
     best = max(s for s, _, _ in scored)
@@ -1065,7 +1068,9 @@ def curve_point(pdf, pn, label, row):
     gs = [g for g in C.graphs(str(pdf), pn) if want.search(g["caption"]) and g["x"] and g["y"]]
     if len(gs) != 1 or (gs[0]["y"][2] and y <= 0) or (gs[0]["x"][2] and x <= 0):
         return None
-    return C.place(gs[0]["x"], x), C.place(gs[0]["y"], y)
+    px, py = C.place(gs[0]["x"], x), C.place(gs[0]["y"], y)
+    x0, y0, x1, y1 = gs[0]["frame"]
+    return (px, py) if x0 <= px <= x1 and y0 <= py <= y1 else None  # off its graph: a caption put on the wrong graph, or axes the other way
 
 
 def figure_crop(pdf, pn, row):
@@ -1092,7 +1097,7 @@ def figure_crop(pdf, pn, row):
         end = next((k for k in range(start + 2, len(ws)) if ws[k][4].lower().startswith(label.split()[0].lower())), len(ws))
         S.outline(img, ((ws[start][0] - 3) * s, (ln["y0"] - y0 - 2) * s, (ws[end - 1][2] + 3) * s, (ln["y1"] - y0 + 2) * s))
         pt = curve_point(pdf, pn, label, row)
-        if pt:
+        if pt and ln["y1"] < pt[1] < ln["y0"] + FIGURE_PT:  # the graph under this title, not one above it
             S.circle(img, pt[0] * s, (pt[1] - y0) * s, 9, t=2)
     return img, f"curve: figure '{label}' shown; compare the reading by eye", {"found": "figure", "text": label, "differs": [], "more": False}
 

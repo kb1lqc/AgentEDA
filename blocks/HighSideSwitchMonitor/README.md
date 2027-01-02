@@ -4,7 +4,7 @@
 One channel of a power distribution board: a high-side switch with overload and short-circuit protection, and a current, voltage and
 power measurement over SPI. Both use the same shunt, R10.
 
-**Draft, version 1.13.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 13 of 13 [requirements](requirements.toml), 41 of 41 checks and 4 of 4 specifications are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
+**Draft, version 1.14.** Values are worst case unless called nominal, and **(E)** marks an estimate from a typical curve, a model or an assumption. 13 of 13 [requirements](requirements.toml), 40 of 40 checks and 4 of 4 specifications are met by [analysis](analysis.py), and [ANALYSIS.md](ANALYSIS.md) shows the math. The reason for each part value is in [topology.toml](topology.toml). [Full schematic](figures/sheet.svg).
 
 | Specification | Value |
 |---|---|
@@ -271,6 +271,7 @@ at the 10 Hz setting below, where noise is lowest.
 
 | Version | Date | Change |
 |---|---|---|
+| 1.14 | 2027-01-02 | Dropped TURNON-SOA-25: the TC 125 degC SOA check (TURNON-SOA) is the stricter one. TURNON-SOA no longer reads the 1 us, 10 us and DC SOA lines, which no turn-on case or the TURNON-VMAX sweep reaches; no margin changed. |
 | 1.13 | 2026-12-30 | Requirements cut to the 13 needs a user fails without (readings, trip levels, no false trips, turn-on into its load, the host's enable); FET, TVS, divider and rating limits are now checks and the power error, OV release and bus-limit order specifications, analyzed and gated as before |
 | 1.12 | 2026-12-26 | Coverage list only: the separate AC peak entry for the 0603 capacitors is gone, because their rated voltage already limits the peak; no part, value or connection changed |
 | 1.11 | 2026-12-26 | Symbols on the sheet redrawn from the library's own drawings, made from the datasheets; no part, value or connection changed |

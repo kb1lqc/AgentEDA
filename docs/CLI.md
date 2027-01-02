@@ -944,12 +944,10 @@ Here: `HighSideSwitchMonitor`, a high-side switch and power monitor on one shunt
 `requirements.toml` first and wait for approval before writing `analysis.py` (CLAUDE.md).
 ```
 .venv/bin/python -m eda.report HighSideSwitchMonitor
-  PASS VSENSE-HEADROOM: margin 113.9 mV
-  PASS INA-TJ: margin 78.99 degC
+  PASS VSENSE-HEADROOM (check): margin 113.9 mV
+  PASS INA-TJ (check): margin 78.99 degC
   ...
-  PASS TURNON-SOA-25: margin 0.3341
-  ...
-PASS: HighSideSwitchMonitor 58 of 58 requirements met; <repo>/out/report/HighSideSwitchMonitor.md
+PASS: HighSideSwitchMonitor 13 of 13 requirements, 40 of 40 checks and 4 of 4 specifications met; <repo>/out/report/HighSideSwitchMonitor.md
 ```
 `out/report/<Block>.md` has a table of limits, worst margins and results, then per requirement the inputs ranked by
 how far they move the margin, each with its library row and review state (`reviewed` / `unreviewed`). `eda.review list
