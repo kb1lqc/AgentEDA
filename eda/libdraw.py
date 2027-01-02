@@ -590,8 +590,8 @@ def pads_fused(land, names):
     r = lambda v: round(v, 4)                              # noqa: E731
     top = -a / 2 - land("src_over")
     bottom = top + land("src_along")
-    pads = [("1", r(inner - land("src_bar") / 2), r((top + bottom) / 2), land("src_bar"), land("src_along"))]
-    teeth_len = land("src_len") - land("src_bar")
+    teeth_len, bar = land("tooth_len"), r(land("src_len") - land("tooth_len"))
+    pads = [("1", r(inner - bar / 2), r((top + bottom) / 2), bar, land("src_along"))]
     pads += [(str(3 - i), r(out + teeth_len / 2), r(bottom - tw / 2 - i * (tw + tg)), r(teeth_len), tw) for i in range(3)]
     gate = bottom + land("gate_gap") + land("gate_w") / 2
     pads.append(("4", r(out + land("gate_len") / 2), r(gate), land("gate_len"), land("gate_w")))
@@ -674,7 +674,7 @@ def layout(folder, data):
         return [(n, s * _snap(land("pitch") / 2), 0, land("pad_w"), land("pad_l")) for n, s in zip(sorted(names), (-1, 1))]
     if len(names) == 4 and land.has("pad_w", "pad_l") and (land.has("pad_gap", "row_gap") or land.has("pitch", "row_span") and not land.has("pad_count")):
         return pads_corners(land, set(names))
-    if land.has("src_bar"):
+    if land.has("tooth_len", "src_len"):
         return pads_fused(land, names)
     if land.has("row1_pos"):
         return pads_tab(land, names)
@@ -719,7 +719,7 @@ def footprint_text(folder, data):
     if lead_r is None and ti:
         lead_r = TI_RADIUS
     out = []
-    if Land(data).has("src_bar", "fap_w"):                 # solder mask defined: copper without mask, the openings on it; the printed stencil
+    if Land(data).has("tooth_len", "fap_w"):                 # solder mask defined: copper without mask, the openings on it; the printed stencil
         out = [_pad(num, x, y, w, h, layers='"F.Cu"') for num, x, y, w, h in copper_fused(Land(data))]
         out += [_pad(num, x, y, w, h, layers='"F.Cu" "F.Mask"', mask=0.0 if clear is None else clear) for num, x, y, w, h in pads]
         out += [_pad("", x, y, w, h, layers='"F.Paste"') for x, y, w, h in paste_fused(Land(data), pads)]

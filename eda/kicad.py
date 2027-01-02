@@ -177,7 +177,7 @@ QUANTITIES = ("pad_count", "positions", "row1_pos", "ep_far", "pitch", "pad_gap"
 # the source to the drain. The drawing dimensions the copper edge to edge and the stencil from its crosshair, the footprint's origin.
 #   tab_along, tab_across      drain copper along; across, fingers included        finger_w, finger_gap, finger_len   drain fingers
 #   tab_gap                    drain copper to the source and gate pads, across   src_len, gate_len                  pad lengths across
-#   src_along, src_bar         source pad along; its bar across                   tooth_w, tooth_gap                 source teeth along
+#   src_along, tooth_len       source pad along; its teeth across (notch depth)   tooth_w, tooth_gap                 source teeth along
 #   src_over                   source pad beyond the drain copper on the pin-1 end  gate_w, gate_gap, gate_in       gate along; gap to the source; inside the drain edge
 # Stencil apertures (unnumbered F.Paste pads), each set measured alike on every aperture of it:
 #   fap_w, fap_gap, fap_l      drain finger apertures along, gap, across          fap_pos                            origin to their inner edge
@@ -186,7 +186,7 @@ QUANTITIES = ("pad_count", "positions", "row1_pos", "ep_far", "pitch", "pad_gap"
 #   src_ap_gap                 drain apertures to the upper source and gate ones  bar_ap_w, bar_ap_gap, bar_ap_l     source bar apertures (upper row)
 #   tooth_ap_sep               upper row to lower row, across                     tooth_ap_l, tooth_ap_w             lower row (teeth and gate)
 #   tooth_ap_gap               between apertures of the lower row, along          gate_ap_w                          gate apertures along
-FUSED_COPPER = ("tab_along", "tab_across", "finger_w", "finger_gap", "finger_len", "tab_gap", "src_len", "gate_len", "src_along", "src_bar",
+FUSED_COPPER = ("tab_along", "tab_across", "finger_w", "finger_gap", "finger_len", "tab_gap", "src_len", "gate_len", "src_along", "tooth_len",
                 "tooth_w", "tooth_gap", "src_over", "gate_w", "gate_gap", "gate_in")
 FUSED_PASTE = ("fap_w", "fap_gap", "fap_l", "fap_pos", "fap_ep_gap", "ep_ap_along", "ep_ap_across", "ep_ap_gap_along", "ep_ap_gap_across",
                "ep_ap_pos", "src_ap_gap", "bar_ap_w", "bar_ap_gap", "bar_ap_l", "tooth_ap_sep", "tooth_ap_l", "tooth_ap_w", "tooth_ap_gap", "gate_ap_w")
@@ -687,7 +687,7 @@ def _fused(ps, paste, tol=DEFAULT_TOL_MM):
     d["src_len"] = round(max(hi(p, 1) for p in source) - min(lo(p, 1) for p in source), 4)
     d["gate_len"] = round(frame(gate)[3], 4)
     d["src_along"] = round(max(hi(p, 0) for p in source) - min(lo(p, 0) for p in source), 4)
-    d["src_bar"] = round(frame(bar)[3], 4)
+    d["tooth_len"] = one((frame(p)[3] for p in teeth), "source tooth lengths")
     d["tooth_w"] = one((frame(p)[2] for p in teeth), "source teeth")
     d["tooth_gap"] = one(gaps(teeth), "gaps between the source teeth")
     d["src_over"] = round(min(lo(p, 0) for p in drain) - min(lo(p, 0) for p in source), 4)
@@ -900,7 +900,9 @@ def land_table(folder, data):
                 want = f"{t['min']:g} to {t['max']:g}" if "min" in t and "max" in t else f"{float(t['typ']):g}"
             wants.append(want)
             ok = ok and good
-        out.append((q, keys, "; ".join(wants) or "-", got, ("OK" if ok else "DIFF") if keys else "-"))
+        off = max((abs(float(params[k]["typ"]) - got) for k in keys if isinstance(params.get(k), dict) and "typ" in params[k] and got is not None), default=0)
+        verdict = ("DIFF" if not ok else f"OK, off by {off:.4g} (tolerance {tol:g})" if off > _EPS else "OK") if keys else "-"
+        out.append((q, keys, "; ".join(wants) or "-", got, verdict))  # a difference inside the tolerance is shown, never hidden
     for q, key, want, got, verdict in finish_table(fp, data, tol):
         shown = got if isinstance(got, (int, float, str)) or got is None else ", ".join(f"{v:g}" for v in got)
         out.append((q, [key], want, shown, verdict))
@@ -940,7 +942,7 @@ def _fused_dims(pads, wanted, paste, add, edge):
           ("finger_len", C, edge(tab, C, s), edge(fingers[0], C, s), fingers[0], fingers[0]),
           ("tab_gap", C, edge(bar, C, s), edge(tab, C, -s), bar, tab), ("src_len", C, edge(teeth[0], C, -s), edge(bar, C, s), teeth[0], bar),
           ("gate_len", C, edge(gate, C, -1), edge(gate, C, 1), gate, gate), ("src_along", A, end(source, A, -1), end(source, A, 1), bar, bar),
-          ("src_bar", C, edge(bar, C, -1), edge(bar, C, 1), bar, bar), ("tooth_w", A, edge(teeth[0], A, -1), edge(teeth[0], A, 1), teeth[0], teeth[0]),
+          ("tooth_len", C, edge(teeth[0], C, -1), edge(teeth[0], C, 1), teeth[0], teeth[0]), ("tooth_w", A, edge(teeth[0], A, -1), edge(teeth[0], A, 1), teeth[0], teeth[0]),
           ("tooth_gap", A, edge(teeth[0], A, u), edge(teeth[1], A, -u), teeth[0], teeth[1]),
           ("src_over", A, end(source, A, -u), end(drain, A, -u), one(source, A, -u), one(drain, A, -u)),
           ("gate_w", A, edge(gate, A, -1), edge(gate, A, 1), gate, gate), ("gate_gap", A, end(source, A, u), edge(gate, A, -u), one(source, A, u), gate),

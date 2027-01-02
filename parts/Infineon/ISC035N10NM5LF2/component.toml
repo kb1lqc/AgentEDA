@@ -2167,7 +2167,7 @@ tab_gap          = "land_tab_gap"
 src_len          = "land_src_len"
 gate_len         = "land_gate_len"
 src_along        = "land_src_along"
-src_bar          = "land_src_bar"
+tooth_len        = "land_tooth_len"
 tooth_w          = "land_tooth_w"
 tooth_gap        = "land_tooth_gap"
 src_over         = "land_src_over"
@@ -2275,14 +2275,15 @@ unit       = "mm"
 conditions = "Footprint PG-TDSON-8 fused leads, copper"
 cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, copper drawing (left), 3.20 (bottom)"
 
-[param.land_src_bar]
-name       = "Fused source bar width across the row, from its edge toward the drain to the teeth"
+[param.land_tooth_len]
+name       = "Source tooth length across the row: depth of the notches between the teeth"
 kind       = "mechanical"
 scope      = "na"
 typ        = 0.50
 unit       = "mm"
 conditions = "Footprint PG-TDSON-8 fused leads, copper"
 cite       = "DS p.13, Figure 2 Footprint drawing PG-TDSON-8, copper drawing (left), 0.50 (over the source pad, upright)"
+note       = "The arrows run from the notches' top line to the teeth's outer edge: the teeth, not the bar (which is 1.10 - 0.50 = 0.60)."
 
 [param.land_tooth_w]
 name       = "Source tooth width along the row"
