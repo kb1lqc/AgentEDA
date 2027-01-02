@@ -307,7 +307,7 @@ def _place_leader(label, tips, copper, boxes, lines, faint, page):
     return best
 
 
-OVERLAY = {"nominal": ("0.85 0.35 0 RG 1.2 w []0 d", "orange: terminals seen from above, nominal rows (the 3D model)"),
+OVERLAY = {"nominal": ("0.85 0.35 0 RG 1.2 w []0 d", "orange: terminals up to the 0.25 mm gage plane (to their outer face), nominal rows (the 3D model)"),
            "reach": ("0.5 0 0.6 RG 1.2 w [4 2]0 d", "purple dashed: the furthest a terminal can reach, every row's tolerance added up"),
            "always": ("0 0.55 0.2 RG 1.2 w [4 2]0 d", "green dashed: where a terminal always stands, every row's tolerance added up"),
            "body": ("0 0 0 RG 0.8 w [2 2]0 d", "black dotted: the furthest the part reaches, seen from above")}

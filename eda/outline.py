@@ -8,6 +8,7 @@ Nothing here is a new number: every size is a cited row the model already reads,
 from . import kicad, step, step_draw, step_shapes
 
 ON_BOARD = 0.005  # mm: a solid whose underside is this close to the board stands on it (bodies sit step_shapes.FLOOR above it)
+GAGE = 0.25       # mm: the gage plane above the seating plane, where a lead's foot length is measured (JEDEC; TI DGX0019A Detail A)
 
 
 class _Corners(step_draw.Writer):
@@ -15,10 +16,11 @@ class _Corners(step_draw.Writer):
 
     def __init__(self):
         super().__init__()
-        self.got = []
+        self.got, self.rings = [], {}
 
     def solid(self, name, lo, hi, rgb, holes=()):
         self.got.append((name, [tuple(map(float, p)) for p in (*lo, *hi)]))
+        self.rings[len(self.got) - 1] = [[tuple(map(float, p)) for p in ring] for ring in (lo, hi)]
 
     def prism(self, name, axis, profile, lo, hi, rgb):
         pts = []
@@ -28,9 +30,14 @@ class _Corners(step_draw.Writer):
                 p[axis], p[(axis + 1) % 3], p[(axis + 2) % 3] = w, u, v
                 pts.append(tuple(p))
         self.got.append((name, pts))
+        n = len(profile)
+        self.rings[len(self.got) - 1] = [pts[:n], pts[n:]]
+        for i in range(n):                                  # the side faces too: a prism drawn out along z has its profile flat
+            j = (i + 1) % n
+            self.rings[len(self.got) - 1].append([pts[i], pts[j], pts[n + j], pts[n + i]])
 
     def text(self, name):
-        return self.got
+        return [(name, pts, self.rings.get(i, [pts])) for i, (name, pts) in enumerate(self.got)]
 
 
 class _At(step.Dims):
@@ -72,7 +79,8 @@ def solids(folder, data, columns=None, read=None):
         step_shapes.Writer, step_draw.Writer = saved
     if read is not None:
         read |= dims.read
-    return [(name, [(x, -y, z) for x, y, z in pts]) for name, pts in got or []]
+    flip = lambda ps: [(x, -y, z) for x, y, z in ps]  # noqa: E731
+    return [(name, flip(pts), [flip(r) for r in rings]) for name, pts, rings in got or []]
 
 
 def _edges(pts):
@@ -80,18 +88,43 @@ def _edges(pts):
     return [min(xs), max(xs), min(ys), max(ys)]
 
 
-def terminals(parts):
-    """[x0, x1, y0, y1] of each solid that stands on the board, seen from above (the plan view the datasheet's lead sizes describe)."""
+def _below(rings, z):
+    """The corners of the rings at or below height z, and each ring edge cut where it crosses z."""
     out = []
-    for _, pts in parts:
+    for ring in rings:
+        for a, b in zip(ring, ring[1:] + ring[:1]):
+            if a[2] <= z:
+                out.append(a)
+            if (a[2] - z) * (b[2] - z) < 0:
+                f = (z - a[2]) / (b[2] - a[2])
+                out.append(tuple(u + f * (v - u) for u, v in zip(a, b)))
+    return out
+
+
+def terminals(parts):
+    """[x0, x1, y0, y1] of each solid that stands on the board: its metal up to the gage plane (GAGE above its underside, where the
+    datasheet measures a foot), except that the edges facing away from the part's centre reach as far as the metal does seen from
+    above. So a J-bend's rounded toe counts to its outer face, as the datasheet's span does, and a gullwing's shoulder, in the air
+    between its foot and the body, does not."""
+    found = []
+    for _, pts, rings in parts:
         low = min(p[2] for p in pts)
         if low <= ON_BOARD:
-            out.append(_edges(pts))
+            found.append((_edges(_below(rings, low + GAGE)), _edges(pts)))
+    if not found:
+        return []
+    cx = (min(u[0] for u, _ in found) + max(u[1] for u, _ in found)) / 2
+    cy = (min(u[2] for u, _ in found) + max(u[3] for u, _ in found)) / 2
+    out = []
+    for under, plan in found:
+        mx, my = (under[0] + under[1]) / 2, (under[2] + under[3]) / 2
+        out.append([plan[0] if mx < cx else under[0], plan[1] if mx > cx else under[1],
+                    plan[2] if my < cy else under[2], plan[3] if my > cy else under[3]])
     return out
 
 
 def _body(parts):
-    every = [p for _, pts in parts for p in pts if p[2] > ON_BOARD]
+    every = [p for _, pts, _ in parts for p in pts if p[2] > ON_BOARD]
     return [_edges(every)] if every else []
 
 

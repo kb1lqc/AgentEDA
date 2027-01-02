@@ -45,3 +45,13 @@ def test_the_envelope_stacks_every_row_of_an_smb_lead():
     assert box["always"] == (2.035, 2.605, 0.965)
     fp = d / data["part"]["kicad_footprint"]
     assert review.part_overlay(d, data, fp) == outline.overlay(d, data)
+
+
+def test_a_gullwing_foot_is_cut_at_the_gage_plane():
+    """TPS48000 (DGX0019A, p.35): the foot is measured at the 0.25 mm gage plane, so the drawn foot is about foot_l long (0.4 to 0.7,
+    nominal 0.55) and stops short of the shoulder: at every row's worst case it stays on the pad."""
+    d, data = next(load(p.parent.parent.name, p.parent.name) for p in ROOT.glob("parts/*/TPS48000QDGXQ1/component.toml"))
+    pad = next(q for q in kicad.pads(d / data["part"]["kicad_footprint"]) if q[0] == "1")
+    box = {k: (x - w / 2, x + w / 2) for k, x, y, w, h in outline.overlay(d, data) if abs(y - pad[2]) < 0.2 and x < 0}
+    assert 0.5 < box["nominal"][1] - box["nominal"][0] < 0.6
+    assert pad[1] - pad[3] / 2 < box["reach"][0] and box["reach"][1] < pad[1] + pad[3] / 2

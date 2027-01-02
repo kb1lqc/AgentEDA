@@ -662,6 +662,7 @@ conditions = ""
 cite       = "DS p.6, 5.5 Electrical Characteristics, Supply Voltage, V(S_PORF)"
 
 [param.i_gnd_full]
+reviewed = "kb1lqc 2027-01-02 c40fad5948d3"
 name       = "Total system quiescent current, operating"
 symbol     = "I(GND)"
 kind       = "electrical"
@@ -724,6 +725,7 @@ conditions = ""
 cite       = "DS p.6, 5.5 Electrical Characteristics, Enable, UVLO, V(UVLOR)"
 
 [param.v_uvlof]
+reviewed = "kb1lqc 2027-01-02 724cdba06af3"
 name       = "UVLO threshold voltage, falling (EN/UVLO)"
 symbol     = "V(UVLOF)"
 kind       = "electrical"
@@ -821,6 +823,7 @@ cite       = "DS p.6, 5.5 Electrical Characteristics, Overvoltage Protection, V(
 note       = "The design example text (DS p.24) uses V(OVR) = 1.225 V; that value is not in this row (see the decision log)."
 
 [param.v_ovf]
+reviewed = "kb1lqc 2027-01-02 4febcfd751d0"
 name       = "Overvoltage threshold input, falling (OV)"
 symbol     = "V(OVF)"
 kind       = "electrical"
@@ -901,6 +904,7 @@ conditions = "V(EN/UVLO) = 2 V"
 cite       = "DS p.6, 5.5 Electrical Characteristics, Charge Pump, V(BST-SRC_ON)"
 
 [param.v_bst_src_off]
+reviewed = "kb1lqc 2027-01-02 539f6cb4ba43"
 name       = "Charge pump turn OFF voltage"
 symbol     = "V(BST-SRC_OFF)"
 kind       = "electrical"
@@ -965,6 +969,7 @@ cite       = "DS p.7, 5.5 Electrical Characteristics, Gate Driver Outputs, V(G_G
 # Short circuit protection (ISCP)
 
 [param.i_iscp]
+reviewed = "kb1lqc 2027-01-02 44fee0ed0e09"
 name       = "SCP input bias current"
 symbol     = "I(ISCP)"
 kind       = "electrical"
@@ -1211,6 +1216,7 @@ cite       = "DS p.7, 5.5 Electrical Characteristics, Input Control, V(INP_L)"
 note       = "Printed MIN only."
 
 [param.i_inp]
+reviewed = "kb1lqc 2027-01-02 abdb55d3fc0f"
 name       = "INP input leakage current"
 symbol     = "I(INP)"
 kind       = "electrical"
