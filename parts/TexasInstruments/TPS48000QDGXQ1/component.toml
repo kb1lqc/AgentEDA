@@ -1560,3 +1560,6 @@ unit       = "mm"
 conditions = "Example board layout, land pattern example, lead pads"
 cite       = "DS PDF p.36, Example Board Layout DGX0019A, Land Pattern Example, (R0.05) TYP"
 origin     = "script"
+
+[footprint]
+reviewed = "kb1lqc 2027-01-02 94d364ae9e7c"
