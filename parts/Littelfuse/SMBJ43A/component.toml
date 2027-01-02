@@ -351,3 +351,6 @@ height = "dim_d"
 
 [pins]
 reviewed = "kb1lqc 2027-01-02 d853b0dbd232"
+
+[footprint]
+reviewed = "kb1lqc 2027-01-02 64bcb302eb4b"
