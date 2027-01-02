@@ -1775,7 +1775,7 @@ def sheet_fused(folder, data, fp, pads, printed, label, state, findings):
                  " grey: copper under the mask, blue: the mask openings the dimensions measure")
     if len(dims_cu) + len(dims_st) < len(copper) + len(stencil):
         label.append(f"{len(copper) + len(stencil) - len(dims_cu) - len(dims_st)} of the datasheet's dimensions could not be drawn on the pads: compare them in the table")
-    over = [(k, y, -x, h, w) for k, x, y, w, h in part_overlay(folder, data, fp) or []]
+    over = [(k, y, -x, h, w, *([[(v, -u) for u, v in rest[0]]] if rest else [])) for k, x, y, w, h, *rest in part_overlay(folder, data, fp) or []]
     imgs = [S.footprint_image(turn, dims=dims_cu, under=under, overlay=over), S.footprint_image(turn, dims=dims_st, paste=paste, under=under)]
     first = data["param"][kicad.land_map(data)["tab_along"][0]]
     pdf, pn, _ = row_page(folder, first)

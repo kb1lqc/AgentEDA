@@ -137,8 +137,9 @@ def _prongs(poly, axis, out):
     return out_boxes
 
 
-def terminals(parts):
-    """[x0, x1, y0, y1] of each solid that stands on the board: its metal up to the gage plane (GAGE above its underside, where the
+def terminals(parts, whole=False):
+    """[x0, x1, y0, y1] of each solid that stands on the board (whole: [(edges, outline or None)], a slotted piece whole, as its outline
+    [(x, y)]; else its prongs as boxes): its metal up to the gage plane (GAGE above its underside, where the
     datasheet measures a foot), except that the edges facing away from the part's centre reach as far as the metal does seen from
     above. So a J-bend's rounded toe counts to its outer face, as the datasheet's span does, and a gullwing's shoulder, in the air
     between its foot and the body, does not."""
@@ -159,11 +160,15 @@ def terminals(parts):
         mx, my = (under[0] + under[1]) / 2, (under[2] + under[3]) / 2
         axis = 0 if abs(mx - cx) / wx >= abs(my - cy) / wy else 1
         split = flat and _prongs(flat, axis, 1 if (mx - cx, my - cy)[axis] > 0 else -1)
+        if split and whole:
+            out.append((_edges(flat), [(p[0], p[1]) for p in flat]))    # one slotted piece, as its own outline
+            continue
         if split:
             out += split
             continue
-        out.append([plan[0] if mx < cx else under[0], plan[1] if mx > cx else under[1],
-                    plan[2] if my < cy else under[2], plan[3] if my > cy else under[3]])
+        edges = [plan[0] if mx < cx else under[0], plan[1] if mx > cx else under[1],
+                 plan[2] if my < cy else under[2], plan[3] if my > cy else under[3]]
+        out.append((edges, None) if whole else edges)
     return out
 
 
@@ -217,9 +222,12 @@ def _box(kind, e):
 
 
 def overlay(folder, data):
-    """[(kind, x, y, w, h)] for eda.sheet.OVERLAY from envelope(): "nominal", "reach", "always" and "body". [] with no drawn model."""
+    """[(kind, x, y, w, h[, outline])] for eda.sheet.OVERLAY from envelope(): "nominal" (a slotted terminal whole, with its outline
+    [(x, y)]), and "reach", "always" and "body" per piece. [] with no drawn model."""
     env = envelope(folder, data)
     if not env:
         return []
-    nominal, reach, always, body = env
-    return [_box(k, e) for k, es in (("nominal", nominal), ("reach", reach), ("always", always), ("body", body)) for e in es]
+    _, reach, always, body = env
+    whole = terminals(solids(folder, data), whole=True)
+    return ([(*_box("nominal", e), poly) if poly else _box("nominal", e) for e, poly in whole]
+            + [_box(k, e) for k, es in (("reach", reach), ("always", always), ("body", body)) for e in es])

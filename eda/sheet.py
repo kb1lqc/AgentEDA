@@ -326,7 +326,7 @@ def footprint_image(pads, width_px=1000, dpi=150, radii=None, dims=None, outline
     mask: the solder mask margin in mm, drawn as a green outline that far around every pad. holes [(number or "", x, y, drill)]
     (kicad.holes): each drill drawn white in its copper, and an unnumbered hole (non-plated) as an outlined circle with a centre
     cross, labelled NPTH, the copper extent taking it in. under [(x, y, w, h)]: copper under the solder mask, drawn grey beneath the pads
-    (which are then the mask openings). overlay [(kind, x, y, w, h)]: the part's leads or body drawn as outlines over the pads, kind a key of
+    (which are then the mask openings). overlay [(kind, x, y, w, h[, outline [(x, y)]])]: the part's leads or body drawn as outlines over the pads (a polygon where given), kind a key of
     OVERLAY (eda.outline.overlay), each kind named in the key. None when there are no pads."""
     if not pads:
         return None
@@ -346,8 +346,9 @@ def footprint_image(pads, width_px=1000, dpi=150, radii=None, dims=None, outline
 
     dims = dims or [placed(d) for d in footprint_dims(pads)]
     npth = [(x, y, d) for n, x, y, d in holes or [] if n == ""]
-    xs = [v for _, x, _, w, _ in [*pads, *(overlay or [])] for v in (x - w / 2, x + w / 2)] + [v for x, _, d in npth for v in (x - d / 2, x + d / 2)]
-    ys = [v for _, _, y, _, h in [*pads, *(overlay or [])] for v in (y - h / 2, y + h / 2)] + [v for _, y, d in npth for v in (y - d / 2, y + d / 2)]
+    boxes_ = [*pads, *(o[:5] for o in overlay or [])]
+    xs = [v for _, x, _, w, _ in boxes_ for v in (x - w / 2, x + w / 2)] + [v for x, _, d in npth for v in (x - d / 2, x + d / 2)]
+    ys = [v for _, _, y, _, h in boxes_ for v in (y - h / 2, y + h / 2)] + [v for _, y, d in npth for v in (y - d / 2, y + d / 2)]
     span_x, span_y = max(xs) - min(xs), max(ys) - min(ys)
     width_pt = width_px * 72 / dpi
     # dimension lanes, the shortest distance next to the copper: 'h' above (far: below), 'v' left (far: right)
@@ -370,8 +371,10 @@ def footprint_image(pads, width_px=1000, dpi=150, radii=None, dims=None, outline
         shape = (" ".join(f"{X(u):.2f} {Y(v):.2f} {'m' if i == 0 else 'l'}" for i, (u, v) in enumerate(poly)) + " h") if poly \
             else _rrect(X(x - w / 2), Y(y + hh / 2), w * k, hh * k, r * k)
         ops.append(f"0.55 0.75 0.95 rg 0.1 0.2 0.5 RG 0.8 w {shape} B")
-    for kind, x, y, w, hh in overlay or []:
-        ops.append(f"q {OVERLAY[kind][0]} {_rrect(X(x - w / 2), Y(y + hh / 2), w * k, hh * k, 0)} S Q")
+    for kind, x, y, w, hh, *poly in overlay or []:
+        shape = (" ".join(f"{X(u):.2f} {Y(v):.2f} {'m' if i == 0 else 'l'}" for i, (u, v) in enumerate(poly[0])) + " h") if poly and poly[0] \
+            else _rrect(X(x - w / 2), Y(y + hh / 2), w * k, hh * k, 0)
+        ops.append(f"q {OVERLAY[kind][0]} {shape} S Q")
     for i, kind in enumerate(keyed):
         ops.append(f"0.3 0.3 0.3 rg BT /F1 7 Tf 20 {24 + 10 * i + (10 if paste or mask or under else 0)} Td ({_pdf_escape(OVERLAY[kind][1])}) Tj ET")
     for num, x, y, d in holes or []:
