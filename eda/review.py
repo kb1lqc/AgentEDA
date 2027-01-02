@@ -1684,7 +1684,8 @@ def sheet_footprint(folder):
     imgs = [S.footprint_image(pads, radii=radii, dims=dims, outlines=kicad.pad_outlines(fp) if fp.is_file() else None,
                               arcs=kicad.pad_arcs(fp) if fp.is_file() else None, paste=kicad.paste_pads(fp) if fp.is_file() else None,
                               mask=fin.get("mask_clear") if isinstance(fin.get("mask_clear"), float) else None,
-                              holes=kicad.holes(fp) if fp.is_file() else None)]
+                              holes=kicad.holes(fp) if fp.is_file() else None,
+                              overlay=part_overlay(folder, data, fp))]
     how = f"drawing of {len(pads)} pads, " + ("with the dimensions of the datasheet's drawing" if dims else "dimensioned")
     if len(dims) < len(printed):
         label.append(f"{len(printed) - len(dims)} of the datasheet's dimensions could not be drawn on the pads: compare them in the table")
@@ -1732,6 +1733,28 @@ def sheet_footprint(folder):
     return label, S.stack(imgs, gap=3), how, ("footprint", summary)
 
 
+def smb_overlay(data):
+    """The leads and body of an SMB diode drawn over its pads (eda.sheet.OVERLAY): the foot E max long and A max wide at the shortest
+    span G min (where the heel comes nearest the centre) and at the longest span G max (where the toe goes furthest out), and the
+    largest body, B max along the leads by C max across. Footprint frame: pads along x, centred on 0."""
+    from .step import Dims
+    dim = Dims(data)
+    e, a = dim("dim_e", "max"), dim("dim_a", "max")
+    out = []
+    for kind, g in (("shortest", dim("dim_g", "min")), ("longest", dim("dim_g", "max"))):
+        out += [(kind, side * (g / 2 - e / 2), 0.0, e, a) for side in (-1, 1)]
+    return out + [("body", 0.0, 0.0, dim("dim_b", "max"), dim("dim_c", "max"))]
+
+
+def part_overlay(folder, data, fp):
+    """What the footprint picture draws of the part over its pads: an SMB diode's worst-case leads (smb_overlay), else the terminals
+    and outline of its drawn 3D model (eda.outline)."""
+    from . import kicad, outline
+    if not fp.is_file():
+        return None
+    return smb_overlay(data) if kicad.smb_map(data, fp) else outline.overlay(folder, data) or None
+
+
 def smb_basis(data):
     """How eda.libdraw.pads_smb chose an SMB diode's pads inside the datasheet's one-sided limits, in numbers."""
     from . import libdraw
@@ -1765,7 +1788,8 @@ def sheet_fused(folder, data, fp, pads, printed, label, state, findings):
                  " grey: copper under the mask, blue: the mask openings the dimensions measure")
     if len(dims_cu) + len(dims_st) < len(copper) + len(stencil):
         label.append(f"{len(copper) + len(stencil) - len(dims_cu) - len(dims_st)} of the datasheet's dimensions could not be drawn on the pads: compare them in the table")
-    imgs = [S.footprint_image(turn, dims=dims_cu, under=under), S.footprint_image(turn, dims=dims_st, paste=paste, under=under)]
+    over = [(k, y, -x, h, w) for k, x, y, w, h in part_overlay(folder, data, fp) or []]
+    imgs = [S.footprint_image(turn, dims=dims_cu, under=under, overlay=over), S.footprint_image(turn, dims=dims_st, paste=paste, under=under)]
     first = data["param"][kicad.land_map(data)["tab_along"][0]]
     pdf, pn, _ = row_page(folder, first)
     how = f"drawing of {len(pads)} pads, copper and stencil, with the dimensions of the datasheet's drawing"

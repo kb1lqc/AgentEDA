@@ -307,8 +307,15 @@ def _place_leader(label, tips, copper, boxes, lines, faint, page):
     return best
 
 
+OVERLAY = {"shortest": ("0.85 0.35 0 RG 1.4 w []0 d", "orange: leads, shortest span G min with longest foot E max"),
+           "longest": ("0.5 0 0.6 RG 1.4 w [4 2]0 d", "purple dashed: leads, longest span G max with longest foot E max"),
+           "nominal": ("0.85 0.35 0 RG 1.4 w []0 d", "orange: terminals where they stand on the board, nominal rows (the 3D model)"),
+           "largest": ("0.5 0 0.6 RG 1.4 w [4 2]0 d", "purple dashed: the same with every row at its max"),
+           "body": ("0 0 0 RG 0.8 w [2 2]0 d", "black dotted: the part seen from above, every row at its max")}
+
+
 def footprint_image(pads, width_px=1000, dpi=150, radii=None, dims=None, outlines=None, arcs=None, leaders=None, paste=None, mask=None, holes=None,
-                    under=None):
+                    under=None, overlay=None):
     """A plan view of footprint pads [(number, x, y, w, h)] in mm (KiCad: y down), each pad filled, numbered and drawn
     with its corner radius (radii: mm per pad, same order; square corners when None), dimensioned in mm with dims
     (kicad.land_dims: the dimensions the maker's own drawing prints, with its letters), or without them with footprint_dims
@@ -320,7 +327,8 @@ def footprint_image(pads, width_px=1000, dpi=150, radii=None, dims=None, outline
     mask: the solder mask margin in mm, drawn as a green outline that far around every pad. holes [(number or "", x, y, drill)]
     (kicad.holes): each drill drawn white in its copper, and an unnumbered hole (non-plated) as an outlined circle with a centre
     cross, labelled NPTH, the copper extent taking it in. under [(x, y, w, h)]: copper under the solder mask, drawn grey beneath the pads
-    (which are then the mask openings). None when there are no pads."""
+    (which are then the mask openings). overlay [(kind, x, y, w, h)]: the part's leads or body drawn as outlines over the pads, kind a key of
+    OVERLAY (eda.review.smb_overlay), each kind named in the key. None when there are no pads."""
     if not pads:
         return None
     radii = radii or [0.0] * len(pads)
@@ -339,8 +347,8 @@ def footprint_image(pads, width_px=1000, dpi=150, radii=None, dims=None, outline
 
     dims = dims or [placed(d) for d in footprint_dims(pads)]
     npth = [(x, y, d) for n, x, y, d in holes or [] if n == ""]
-    xs = [v for _, x, _, w, _ in pads for v in (x - w / 2, x + w / 2)] + [v for x, _, d in npth for v in (x - d / 2, x + d / 2)]
-    ys = [v for _, _, y, _, h in pads for v in (y - h / 2, y + h / 2)] + [v for _, y, d in npth for v in (y - d / 2, y + d / 2)]
+    xs = [v for _, x, _, w, _ in [*pads, *(overlay or [])] for v in (x - w / 2, x + w / 2)] + [v for x, _, d in npth for v in (x - d / 2, x + d / 2)]
+    ys = [v for _, _, y, _, h in [*pads, *(overlay or [])] for v in (y - h / 2, y + h / 2)] + [v for _, y, d in npth for v in (y - d / 2, y + d / 2)]
     span_x, span_y = max(xs) - min(xs), max(ys) - min(ys)
     width_pt = width_px * 72 / dpi
     # dimension lanes, the shortest distance next to the copper: 'h' above (far: below), 'v' left (far: right)
@@ -351,7 +359,8 @@ def footprint_image(pads, width_px=1000, dpi=150, radii=None, dims=None, outline
     widths = lambda lane: [max(_text_w(d[3]) + 14, 30) for d in lane]  # noqa: E731
     lane_w, lane_r = widths(left), widths(right)
     m_left, m_right = 20 + sum(lane_w), 30 + sum(lane_r)
-    m_top, m_bot = 14 + lane_h * len(top), 30 + lane_h * max(1, len(below)) + (10 if paste or mask or under else 0)
+    keyed = sorted({kind for kind, *_ in overlay or []}, key=list(OVERLAY).index)
+    m_top, m_bot = 14 + lane_h * len(top), 30 + lane_h * max(1, len(below)) + (10 if paste or mask or under else 0) + 10 * len(keyed)
     k = min((width_pt - m_left - m_right) / max(span_x, 0.1), 360 / max(span_y, 0.1))  # points per mm
     hgt = span_y * k + m_top + m_bot
     ox, oy = m_left - min(xs) * k, hgt - m_top + min(ys) * k  # PDF y up: flip KiCad's y
@@ -362,6 +371,10 @@ def footprint_image(pads, width_px=1000, dpi=150, radii=None, dims=None, outline
         shape = (" ".join(f"{X(u):.2f} {Y(v):.2f} {'m' if i == 0 else 'l'}" for i, (u, v) in enumerate(poly)) + " h") if poly \
             else _rrect(X(x - w / 2), Y(y + hh / 2), w * k, hh * k, r * k)
         ops.append(f"0.55 0.75 0.95 rg 0.1 0.2 0.5 RG 0.8 w {shape} B")
+    for kind, x, y, w, hh in overlay or []:
+        ops.append(f"q {OVERLAY[kind][0]} {_rrect(X(x - w / 2), Y(y + hh / 2), w * k, hh * k, 0)} S Q")
+    for i, kind in enumerate(keyed):
+        ops.append(f"0.3 0.3 0.3 rg BT /F1 7 Tf 20 {24 + 10 * i + (10 if paste or mask or under else 0)} Td ({_pdf_escape(OVERLAY[kind][1])}) Tj ET")
     for num, x, y, d in holes or []:
         r = d / 2 * k
         circle = _rrect(X(x) - r, Y(y) - r, 2 * r, 2 * r, r)
