@@ -80,6 +80,7 @@ cite       = "DS p.1, Maximum Ratings and Thermal Characteristics, IFSM and Note
 unchecked  = "not a voltage; owner: module"
 
 [param.vf_50a]
+reviewed = "kb1lqc 2027-01-02 be3456db636e"
 name       = "Maximum instantaneous forward voltage at 50 A, single die"
 symbol     = "VF"
 kind       = "electrical"
@@ -195,6 +196,7 @@ conditions = "VR = 43.0 V"
 cite       = "DS p.2, Electrical Characteristics, SMBJ43A row, Maximum Reverse Leakage IR @ VR"
 
 [param.tc_vbr]
+reviewed = "kb1lqc 2027-01-02 720dfcefacf5"
 name       = "Maximum temperature coefficient of VBR"
 symbol     = "aT"
 kind       = "electrical"
