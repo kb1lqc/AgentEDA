@@ -115,3 +115,7 @@ is deleted when it is done or declined. Numbers come from the script or page nam
     number in a many-part table, then the value by its column header (DS p.2 `ipp`, `ir`); a number that also stands in the Features
     bullets (`pppm`: prefer the line in the cited table); a graph whose tick labels do not stand on grid lines (`eda.extract.curves`,
     Figure 3); and `eda.extract.table_xcheck` for this layout, which now checks nothing ("not checked").
+41. Curve rows read by pixel (ISC035N10NM5LF2 SOA, Diagram 4, 2027-01-02) sit 0.8 to 1.8 % above the PDF's drawn line as
+    `eda.extract.curves` reads it, always high, which is the optimistic side for a limit. When a figure has vector lines, curve rows
+    should be written from `eda.extract.curves` and the review sheet should print its reading beside ours (a second reader for curve
+    rows, which now show `BY EYE`).
