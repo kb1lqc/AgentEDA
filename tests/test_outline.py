@@ -55,3 +55,16 @@ def test_a_gullwing_foot_is_cut_at_the_gage_plane():
     box = {k: (x - w / 2, x + w / 2) for k, x, y, w, h in outline.overlay(d, data) if abs(y - pad[2]) < 0.2 and x < 0}
     assert 0.5 < box["nominal"][1] - box["nominal"][0] < 0.6
     assert pad[1] - pad[3] / 2 < box["reach"][0] and box["reach"][1] < pad[1] + pad[3] / 2
+
+
+def test_a_slotted_terminal_is_drawn_as_its_prongs():
+    """WSK2512 (DS p.2, every row +/-0.254): each end's metal is a force prong and a sense finger parted by a slot of width B, joined
+    inside it; each prong gets its own envelope. The force prong's slot edge is at W/2 - A - B: W max, A min and B min move it
+    0.127 + 0.254 + 0.254 toward the slot."""
+    d, data = load("Vishay", "WSK2512")
+    boxes = [(k, round(x - w / 2, 3), round(x + w / 2, 3), round(y - h / 2, 3), round(y + h / 2, 3))
+             for k, x, y, w, h in outline.overlay(d, data) if x < 0]
+    assert sum(k == "nominal" for k, *_ in boxes) == 3
+    force = next(b for b in boxes if b[0] == "nominal" and b[3] == -1.59 and b[4] < 1)
+    assert force[4] == 0.32
+    assert ("reach", -3.302, -2.47, -1.717, 0.955) in boxes

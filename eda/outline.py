@@ -101,6 +101,42 @@ def _below(rings, z):
     return out
 
 
+def _section(poly, axis, level):
+    """The stretches [(lo, hi)] across (the other axis) where a flat polygon covers the line at `level` along `axis`."""
+    cuts = []
+    for a, b in zip(poly, poly[1:] + poly[:1]):
+        if (a[axis] - level) * (b[axis] - level) < 0:
+            f = (level - a[axis]) / (b[axis] - a[axis])
+            cuts.append(a[1 - axis] + f * (b[1 - axis] - a[1 - axis]))
+    cuts.sort()
+    return list(zip(cuts[::2], cuts[1::2]))
+
+
+def _prongs(poly, axis, out):
+    """A flat terminal with slots cut in from its outer end (a Kelvin strip's sense finger beside its force prong) as [x0, x1, y0, y1]
+    boxes: each prong from the slot bottom to the outer end, and the joined bar inside them; None when no slot parts its outer end.
+    axis: the axis the terminal points along; out: +1 or -1, which way is outward."""
+    levels = sorted({p[axis] for p in poly}, key=lambda v: v * out)
+    if len(levels) < 2:
+        return None
+    parts = [((u + v) / 2, u, v) for u, v in zip(levels, levels[1:])]  # inner to outer
+    if len(_section(poly, axis, parts[-1][0])) < 2:
+        return None
+    k = len(parts) - 1
+    while k > 0 and len(_section(poly, axis, parts[k - 1][0])) > 1:
+        k -= 1
+    bottom, inner, outer = parts[k][1], levels[0], levels[-1]
+
+    def box(a0, a1, c0, c1):
+        a0, a1 = sorted((a0, a1))
+        return [a0, a1, c0, c1] if axis == 0 else [c0, c1, a0, a1]
+    out_boxes = [box(bottom, outer, c0, c1) for c0, c1 in _section(poly, axis, parts[-1][0])]
+    if k > 0:
+        across = _section(poly, axis, parts[0][0])
+        out_boxes.append(box(inner, bottom, min(c for c, _ in across), max(c for _, c in across)))
+    return out_boxes
+
+
 def terminals(parts):
     """[x0, x1, y0, y1] of each solid that stands on the board: its metal up to the gage plane (GAGE above its underside, where the
     datasheet measures a foot), except that the edges facing away from the part's centre reach as far as the metal does seen from
@@ -110,14 +146,22 @@ def terminals(parts):
     for _, pts, rings in parts:
         low = min(p[2] for p in pts)
         if low <= ON_BOARD:
-            found.append((_edges(_below(rings, low + GAGE)), _edges(pts)))
+            flat = next((r for r in rings if len(r) > 4 and max(p[2] for p in r) <= low + ON_BOARD), None)  # a slab's underside
+            found.append((_edges(_below(rings, low + GAGE)), _edges(pts), flat))
     if not found:
         return []
-    cx = (min(u[0] for u, _ in found) + max(u[1] for u, _ in found)) / 2
-    cy = (min(u[2] for u, _ in found) + max(u[3] for u, _ in found)) / 2
+    cx = (min(u[0] for u, _, _ in found) + max(u[1] for u, _, _ in found)) / 2
+    cy = (min(u[2] for u, _, _ in found) + max(u[3] for u, _, _ in found)) / 2
+    wx = max(u[1] for u, _, _ in found) - min(u[0] for u, _, _ in found) or 1.0
+    wy = max(u[3] for u, _, _ in found) - min(u[2] for u, _, _ in found) or 1.0
     out = []
-    for under, plan in found:
+    for under, plan, flat in found:
         mx, my = (under[0] + under[1]) / 2, (under[2] + under[3]) / 2
+        axis = 0 if abs(mx - cx) / wx >= abs(my - cy) / wy else 1
+        split = flat and _prongs(flat, axis, 1 if (mx - cx, my - cy)[axis] > 0 else -1)
+        if split:
+            out += split
+            continue
         out.append([plan[0] if mx < cx else under[0], plan[1] if mx > cx else under[1],
                     plan[2] if my < cy else under[2], plan[3] if my > cy else under[3]])
     return out

@@ -457,7 +457,9 @@ reads as a hyphen, `~{EF}` as `EF`) and the type: `O` allows output, open collec
 
 Every footprint picture draws the part itself over the pads, from the 3D model `eda.step_shapes` draws from its rows (`eda.outline`):
 orange, each terminal at the nominal rows, drawn as its metal up to the 0.25 mm gage plane where a datasheet measures a foot
-(so a gullwing's shoulder, in the air, is left out) and, on the side away from the part's centre, to its outer face (a J-bend's toe); purple dashed, the furthest it can reach and green dashed, where it always
+(so a gullwing's shoulder, in the air, is left out) and, on the side away from the part's centre, to its outer face (a J-bend's toe);
+a flat terminal with a slot cut in from its outer end (a Kelvin strip's sense finger, a TDSON's drain fingers) is drawn as its prongs
+and the bar that joins them, each with its own envelope; purple dashed, the furthest it can reach and green dashed, where it always
 stands, with every row the model reads taken at its min and its max and the shifts of each edge added up (a worst-case stack: span,
 foot length, lead width and the rest together); black dotted, the furthest the part reaches. So the sheet shows how the pads sit under
 the leads over all their tolerances, not only their sizes.
