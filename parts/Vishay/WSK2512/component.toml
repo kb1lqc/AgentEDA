@@ -139,6 +139,7 @@ cite       = "DS p.1, Standard Electrical Specifications, TOL. +/-0.5 % column; 
 note       = "The DS does not state the reference temperature for the tolerance."
 
 [param.tol_f]
+reviewed = "kb1lqc 2027-01-02 4796894b0e05"
 name       = "Resistance tolerance, code F"
 symbol     = "TOL"
 kind       = "electrical"
