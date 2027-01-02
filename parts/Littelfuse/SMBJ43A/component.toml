@@ -55,6 +55,7 @@ cite       = "DS p.1, Maximum Ratings and Thermal Characteristics, PPPM, Single 
 unchecked  = "not a voltage; owner: module"
 
 [param.pd]
+reviewed = "kb1lqc 2027-01-02 6e90a6901a0e"
 name       = "Power dissipation on infinite heat sink"
 symbol     = "PD"
 kind       = "abs_max"
@@ -66,6 +67,7 @@ cite       = "DS p.1, Maximum Ratings and Thermal Characteristics, PD"
 unchecked  = "not a voltage; owner: module"
 
 [param.ifsm]
+reviewed = "kb1lqc 2027-01-02 58c59e71c0aa"
 name       = "Peak forward surge current"
 symbol     = "IFSM"
 kind       = "abs_max"
@@ -163,6 +165,7 @@ conditions = "Ipp = 8.7 A"
 cite       = "DS p.2, Electrical Characteristics, SMBJ43A row, Maximum Clamping Voltage VC @ Ipp"
 
 [param.ipp]
+reviewed = "kb1lqc 2027-01-02 befe719e9a90"
 name       = "Maximum peak pulse current"
 symbol     = "Ipp"
 kind       = "abs_max"
@@ -174,6 +177,7 @@ cite       = "DS p.2, Electrical Characteristics, SMBJ43A row, Maximum Peak Puls
 unchecked  = "not a voltage; owner: module"
 
 [param.ir]
+reviewed = "kb1lqc 2027-01-02 53055bb14de5"
 name       = "Maximum reverse leakage"
 symbol     = "IR"
 kind       = "electrical"
