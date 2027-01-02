@@ -197,22 +197,22 @@
 		(solder_mask_margin 0)
 	)
 	(pad "" smd rect
-		(at 2.895 1.905)
+		(at 2.905 1.905)
 		(size 0.75 0.5)
 		(layers "F.Paste")
 	)
 	(pad "" smd rect
-		(at 2.895 0.635)
+		(at 2.905 0.635)
 		(size 0.75 0.5)
 		(layers "F.Paste")
 	)
 	(pad "" smd rect
-		(at 2.895 -0.635)
+		(at 2.905 -0.635)
 		(size 0.75 0.5)
 		(layers "F.Paste")
 	)
 	(pad "" smd rect
-		(at 2.895 -1.905)
+		(at 2.905 -1.905)
 		(size 0.75 0.5)
 		(layers "F.Paste")
 	)

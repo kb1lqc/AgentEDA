@@ -101,7 +101,8 @@ is deleted when it is done or declined. Numbers come from the script or page nam
 37. Done 2027-01-01: ISC035N10NM5LF2's footprint is drawn from 35 land rows read off DS p.13 Figure 2 (a picture). Left: the review
     sheet cannot outline the maker's numbers on a picture drawing (`eda.extract.drawing_ocr` wants mm and inch); an mm-only OCR check
     against the rows would give a second reader.
-38. A land drawing that is a picture has one reader only: ours. ISC035N10NM5LF2's source bar was read as 0.50 where the drawing's 0.50
-    is the tooth length (the bar is 0.60), and the land check, which compares the footprint with our own rows, passed it. A script that
-    measures the drawing's outlines in pixels (scale from one printed dimension, then every edge) would give the second reader; measured
-    by hand on 2027-01-02 it put every other copper and stencil row within one pixel (0.025 mm).
+38. A land drawing that is a picture has one reader only: ours, and the land check compares the footprint with our own rows. ISC035N10NM5LF2's
+    source bar was read as 0.50 where the drawing's 0.50 is the tooth length. The engineer caught it by arithmetic: the pad is 1.10, the tooth
+    0.50, so the bar is 0.60. The rule a script can run: every chain of printed numbers across a pad or between two features must add up
+    to the printed total, or be flagged at import (this drawing's stencil does not: -0.95 + 1.50 + 0.20 + 1.50 + 0.28 = 2.53 against a
+    printed 2.52). Pixel measurement is no substitute: at about 0.025 mm a pixel it can tell 0.5 from 0.6 but not 0.27 from 0.28.

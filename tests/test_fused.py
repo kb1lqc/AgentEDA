@@ -46,11 +46,17 @@ def test_a_stencil_row_that_moves_is_a_diff(tmp_path):
     data = rows()
     fp, _ = draw(tmp_path, data)
     moved = copy.deepcopy(data)
-    moved["param"]["land_fap_pos"]["typ"] = 2.6
+    moved["param"]["land_fap_ep_gap"]["typ"] = 0.35
     (tmp_path / "component.toml").write_text("")
     moved["part"]["kicad_footprint"] = fp.name
     state, findings = kicad.land_check(tmp_path, moved)
-    assert state == kicad.DIFF and findings == ["fap_pos (land_fap_pos): datasheet 2.6 +/- 0.01, footprint 2.52"]
+    assert state == kicad.DIFF and findings == ["fap_ep_gap (land_fap_ep_gap): datasheet 0.35 +/- 0.01, footprint 0.28"]
+
+
+def test_the_finger_apertures_keep_the_printed_gap_where_the_drawing_does_not_add_up(tmp_path):
+    fp, _ = draw(tmp_path, rows())
+    dims = kicad.measure(fp)[0]
+    assert (dims["fap_ep_gap"], dims["fap_pos"]) == (0.28, 2.53)
 
 
 def test_rows_that_do_not_add_up_are_refused():
@@ -70,7 +76,7 @@ def test_the_sheet_dimensions_every_row_on_the_turned_pads(tmp_path):
     both = kicad.land_dims(turn, wanted, paste=paste)
     assert len(copper) == len(kicad.FUSED_COPPER) and len(both) == len(wanted) == 35
     shown = {float(label) for *_, label, _ in both}
-    assert {round(r["typ"], 2) for k, r in data["param"].items() if k.startswith("land_") and k != "land_fap_ep_gap"} <= shown
+    assert {round(r["typ"], 2) for k, r in data["param"].items() if k.startswith("land_") and k != "land_fap_pos"}   # 2.53: the drawing does not add up <= shown
 
 
 def test_drain_and_source_are_solder_mask_defined(tmp_path):

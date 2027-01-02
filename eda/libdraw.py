@@ -619,9 +619,11 @@ def paste_fused(land, pads):
     r = lambda v: round(v, 4)                              # noqa: E731
     fingers = [p for p in at["5"] if p[2] < 1.5] + [p for k in "678" for p in at[k]]
     out = []
-    lo, fl = land("fap_pos"), land("fap_l")
-    out += [(r(lo + fl / 2), y, fl, land("fap_w")) for _, y, _, _ in fingers]
     ew, el, gw, gl, e0 = land("ep_ap_along"), land("ep_ap_across"), land("ep_ap_gap_along"), land("ep_ap_gap_across"), -land("ep_ap_pos")
+    # DESIGN CHOICE (the engineer's, 2027-01-02): the drawing does not add up across the drain (-0.95 + 1.50 + 0.20 + 1.50 + 0.28 = 2.53,
+    # printed 2.52); the finger apertures keep the printed gap to the drain apertures, and fap_pos is 0.01 off
+    lo, fl = e0 + 2 * el + gl + land("fap_ep_gap"), land("fap_l")
+    out += [(r(lo + fl / 2), y, fl, land("fap_w")) for _, y, _, _ in fingers]
     out += [(r(e0 + el / 2 + j * (el + gl)), r(sy * (gw + ew) / 2), el, ew) for j in (0, 1) for sy in (-1, 1)]
     up_hi = e0 - land("src_ap_gap")
     up, lw = r(up_hi - land("bar_ap_l") / 2), up_hi - land("bar_ap_l") - land("tooth_ap_sep")
