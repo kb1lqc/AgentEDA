@@ -110,3 +110,8 @@ is deleted when it is done or declined. Numbers come from the script or page nam
     table on the review sheet ("no [land] map: compare by eye"), though `eda.kicad._passes` could take a min-only or max-only row.
     Checked by hand on 2027-01-02: pads 2.3 x 2.2, gap 1.95, all inside. The same page prints K as 0.107 in and 2.740 mm, which do not
     agree (0.107 in = 2.718 mm): a unit cross-check at import would raise it.
+40. Littelfuse datasheets (SMBJ43A, 2027-01-02): every row of the batch needed a look by eye. The readers to add, each with a test:
+    a parameter name that wraps over two or three lines with its value on another line (DS p.1 `ifsm`, `pd`); a row found by its part
+    number in a many-part table, then the value by its column header (DS p.2 `ipp`, `ir`); a number that also stands in the Features
+    bullets (`pppm`: prefer the line in the cited table); a graph whose tick labels do not stand on grid lines (`eda.extract.curves`,
+    Figure 3); and `eda.extract.table_xcheck` for this layout, which now checks nothing ("not checked").

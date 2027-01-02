@@ -801,3 +801,18 @@ class TestDrawingBox(unittest.TestCase):
     def test_no_title_no_box(self):
         from eda.review import drawing_box
         self.assertIsNone(drawing_box(self.page(), "Recommended Layout, 6 Pins"))
+
+
+def test_one_sided_smb_limits_are_checked():
+    """Littelfuse prints SMB pads as limits only (I, J at least, K at most): the land check and table use them, and the sheet says
+    how our pads were chosen inside them."""
+    import tomllib
+    from eda import kicad, review
+    d = ROOT / "parts" / "Littelfuse" / "SMBJ43A"
+    data = tomllib.loads((d / "component.toml").read_text())
+    assert kicad.land_check(d, data) == ("VERIFIED", [])
+    rows = {q: (want, got, ok) for q, _, want, got, ok in kicad.land_table(d, data)}
+    assert rows["pad_gap"] == ("at most 2.74", 1.95, "OK") and rows["pad_l"][0] == "at least 2.26"
+    basis = review.smb_basis(data)
+    assert basis[1].startswith("  gap 1.95 = G min 5.21 - 2 x E max 1.52") and all(len(line) < 110 for line in basis)
+    assert kicad._passes({"max": 2.74}, 2.8, 0.01)[0] is False and kicad._passes({"min": 2.26}, 2.2, 0.01)[0] is False

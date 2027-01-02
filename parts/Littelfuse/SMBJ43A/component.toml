@@ -40,7 +40,7 @@ type     = "passive"
 function = "Anode, the end without the band"
 cite     = "DS p.5, Dimensions, DO-214AA drawing, Cathode Band (uni-directional products only)"
 
-# No [land] map: the datasheet prints one-sided limits (I >= 2.26, J >= 2.16, K <= 2.74 mm), which eda.kicad.land_check cannot use.
+# No [land] map: the datasheet prints one-sided limits (I >= 2.26, J >= 2.16, K <= 2.74 mm), which eda.kicad.smb_map checks.
 # Compared by hand 2026-12-22: pads 2.286 across x 2.1844 along, gap 1.524 mm: all three hold.
 
 [param.pppm]

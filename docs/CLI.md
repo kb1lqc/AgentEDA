@@ -843,6 +843,11 @@ land_pitch    = "x pitch 1-8"
 land_hole     = "drill 1-12"
 land_row1     = "y 1,3,5,7 hole"
 ```
+A datasheet that prints an SMB diode's solder pads only as limits (Littelfuse: pad I and J at least, gap K at most) needs no
+`[land]` map: `eda.kicad.smb_map` maps `land_i`, `land_j` and `land_k` itself, a row with only `min` or only `max` passes on its one
+side ("at least 2.26"), and the review sheet adds how `eda.libdraw.pads_smb` chose our pads inside them (gap from the lead rows
+E and G, rounded to 0.05).
+
 `eda.kicad.hole_check` (what `land_check` runs for such a part) gives `VERIFIED` when every row matches within the land
 tolerance and every hole's drill, place along x and place along y is named by some row; `UNCHECKED` names the holes no row
 places (`[land.holes] names no row for y: 9, 10, 11, 12`) or a spec it cannot measure; `DIFF` lists each difference

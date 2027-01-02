@@ -853,6 +853,10 @@ def _passes(t, got, tol):
     if "min" in t and "max" in t:
         lo, hi = float(t["min"]), float(t["max"])
         return lo - _EPS <= got <= hi + _EPS, f"{lo:g} to {hi:g}"
+    if "typ" not in t and ("min" in t) != ("max" in t):     # a one-sided limit (Littelfuse's SMB pads: I >= 2.26, K <= 2.74)
+        if "min" in t:
+            return got >= float(t["min"]) - _EPS, f"at least {float(t['min']):g}"
+        return got <= float(t["max"]) + _EPS, f"at most {float(t['max']):g}"
     want = float(t["typ"])
     return abs(want - got) <= tol + _EPS, f"{want:g} +/- {tol:g}"
 
@@ -875,7 +879,7 @@ def land_table(folder, data):
         return []
     tol = float((data.get("land") or {}).get("tol", DEFAULT_TOL_MM))
     dims, _ = measure(fp, tol)
-    mapping = land_map(data)
+    mapping = land_map(data) or smb_map(data, fp)
     out = []
     for q in QUANTITIES:
         got = dims.get(q)
@@ -891,7 +895,7 @@ def land_table(folder, data):
         wants, ok = [], True
         for k in keys:
             t = params.get(k)
-            if not isinstance(t, dict) or not ({"typ"} <= t.keys() or {"min", "max"} <= t.keys()):
+            if not isinstance(t, dict) or not ({"typ"} <= t.keys() or "min" in t or "max" in t):
                 wants.append(f"{k}: no value")
                 ok = False
                 continue
@@ -909,13 +913,19 @@ def land_table(folder, data):
     return out
 
 
+def smb_map(data, path):
+    """{quantity: [row]} of an SMB diode whose datasheet prints its solder pads as one-sided limits I, J and K (pad width and length at
+    least, gap at most) and no [land] map; {} otherwise."""
+    if land_map(data) or not {"land_i", "land_j", "land_k"} <= set(data.get("param") or {}) or not Path(path).is_file():
+        return {}
+    upright = "row_span" not in measure(path)[0]  # which side of the pad is its long one decides the quantity's name
+    return {q: [k] for q, k in zip(("pad_l", "pad_w", "pad_gap") if upright else ("pad_w", "pad_l", "row_gap"), ("land_i", "land_j", "land_k"))}
+
+
 def printed(data, path):
     """{quantity: letter or ""} of the dimensions the maker's land drawing prints: the [land] map, or an SMB diode's I, J and K. {} when no row names one."""
     params, out = data.get("param") or {}, {}
-    mapping = {q: ks[0] for q, ks in land_map(data).items() if ks and q not in UNITLESS}
-    if not mapping and {"land_i", "land_j", "land_k"} <= set(params):
-        upright = "row_span" not in measure(path)[0]  # which side of the pad is its long one decides the quantity's name
-        mapping = dict(zip(("pad_l", "pad_w", "pad_gap") if upright else ("pad_w", "pad_l", "row_gap"), ("land_i", "land_j", "land_k")))
+    mapping = {q: ks[0] for q, ks in land_map(data).items() if ks and q not in UNITLESS} or {q: ks[0] for q, ks in smb_map(data, path).items()}
     for q, k in mapping.items():
         letter = str((params.get(k) or {}).get("symbol", ""))
         out[q] = letter if len(letter) <= 3 and "ti.com" not in (data.get("part") or {}).get("datasheet_url", "") else ""  # TI's land drawings print no letters
@@ -1098,7 +1108,7 @@ def land_check(folder, data):
     fp = folder / part.get("kicad_footprint", "")
     if not part.get("kicad_footprint") or not fp.is_file():
         return UNCHECKED, ["no footprint file"]
-    mapping = land_map(data)
+    mapping = land_map(data) or smb_map(data, fp)
     if not mapping and hole_map(data):
         return hole_check(folder, data)
     if not mapping:

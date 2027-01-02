@@ -1521,7 +1521,7 @@ def letter_callouts(data, page, pn, rows, dims):
     at = {sym: min(((w[1], w[0]) for w in words if w[4] == sym), default=None) for sym in by}
     if not by or None in at.values():
         return []
-    tol = float(data["land"].get("tol", kicad.DEFAULT_TOL_MM))
+    tol = float((data.get("land") or {}).get("tol", kicad.DEFAULT_TOL_MM))
     out = [f"callouts of the drawing on p.{pn} (letters; their numbers are in the page's table):", "maker's callout | ours | our value (mm) | check"]
     for sym in sorted(by, key=at.get):
         wants, what, shown, good = [], [], [], True
@@ -1552,8 +1552,8 @@ def callout_table(folder, data, pdf, pn):
     fp = folder / data["part"].get("kicad_footprint", "-")
     if not fp.is_file():
         return []
-    tol = float(data["land"].get("tol", kicad.DEFAULT_TOL_MM))
-    dims, mapping = {**kicad.measure(fp, tol)[0], **kicad.finish(fp)}, kicad.land_map(data)
+    tol = float((data.get("land") or {}).get("tol", kicad.DEFAULT_TOL_MM))
+    dims, mapping = {**kicad.measure(fp, tol)[0], **kicad.finish(fp)}, kicad.land_map(data) or kicad.smb_map(data, fp)
     mapping.update({q: [f"land_{q}"] for q in kicad.finish_rows(data)})
     if "corner_leg" in dims:
         mapping.setdefault("corner_leg", mapping.get("pad_w", []))
@@ -1688,7 +1688,9 @@ def sheet_footprint(folder):
     how = f"drawing of {len(pads)} pads, " + ("with the dimensions of the datasheet's drawing" if dims else "dimensioned")
     if len(dims) < len(printed):
         label.append(f"{len(printed) - len(dims)} of the datasheet's dimensions could not be drawn on the pads: compare them in the table")
-    land = kicad.land_map(data)
+    land = kicad.land_map(data) or (kicad.smb_map(data, fp) if fp.is_file() else {})
+    if land and not kicad.land_map(data):
+        label.extend(smb_basis(data))
     calls = []
     if land:
         first = data["param"].get(next(iter(land.values()))[0], {})
@@ -1728,6 +1730,20 @@ def sheet_footprint(folder):
     summary = footprint_summary(calls, table, arcs, bool(land or calls), state, findings)
     summary += [ln for ln in label if ln.startswith("copper round each drill")]
     return label, S.stack(imgs, gap=3), how, ("footprint", summary)
+
+
+def smb_basis(data):
+    """How eda.libdraw.pads_smb chose an SMB diode's pads inside the datasheet's one-sided limits, in numbers."""
+    from . import libdraw
+    from .step import Dims
+    dim = Dims(data)
+    e, g0, g1 = dim("dim_e", "max"), dim("dim_g", "min"), dim("dim_g", "max")
+    pads = libdraw.pads_smb(dim)
+    gap, length, width = round(pads[1][1] - pads[0][1] - pads[0][3], 4), pads[0][3], pads[0][4]
+    return ["our pads, a DESIGN CHOICE inside the limits (eda.libdraw.pads_smb), rounded to 0.05:",
+            f"  gap {gap:g} = G min {g0:g} - 2 x E max {e:g} - 2 x heel {libdraw.SMB_HEEL:g}, rounded down (K: at most {dim('land_k', 'max'):g})",
+            f"  pad width {length:g} = larger of J min {dim('land_j', 'min'):g} and (G max {g1:g} - gap) / 2 + toe {libdraw.SMB_TOE:g}, rounded up",
+            f"  pad height {width:g} = I min {dim('land_i', 'min'):g}, rounded up"]
 
 
 def sheet_fused(folder, data, fp, pads, printed, label, state, findings):
